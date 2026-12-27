@@ -41,6 +41,8 @@ export type MidwayRequest =
   | { type: 'let-go' }
   /** Puts the stopper into the rain bowl that the player stands by. */
   | { type: 'stopper' }
+  /** Takes the hat back from the small one who has it, in the Overnight Wood by night. */
+  | { type: 'hat' }
   /** Reads the answer on the plate of Doubtful Isle, or leaves a fish on it. */
   | { type: 'plate' }
   /** Lays something down for what everybody builds: `station` is where, and `item` the fish for the pot. */
@@ -335,7 +337,8 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     return struck && { type, note: struck };
   }
   if (type === 'set-light') return { type };
-  if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
+  if (type === 'let-go' || type === 'hat' || type === 'stopper' || type === 'plate')
+    return { type };
   if (type === 'listen' || type === 'guess' || type === 'brush' || type === 'lay-bone')
     return { type };
   return undefined;

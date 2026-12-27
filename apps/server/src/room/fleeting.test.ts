@@ -97,7 +97,9 @@ function room(fish: Fish[] = []) {
   const grove = new Grove(around, wood, {
     now: () => now.ms,
     isIn: (x, z) => Math.hypot(x - wood.x, z - wood.z) < 28,
+    hour: () => now.hour,
     gave: (_, count) => did.push(`let-go ${count}`),
+    gotHat: () => did.push('hat'),
   });
   const fleeting = new Fleeting(around, FLEETING, {
     now: () => now.seconds,
@@ -161,6 +163,22 @@ describe('the Overnight Wood in a room', () => {
     expect(last('given')).toMatchObject({ fish: 4, points: 7, mine: 7 });
     expect(did).toEqual(['let-go 4']);
     expect(grove.letGo(a.seat)).toBe('spare');
+  });
+
+  it('has somebody with a hat in it on a wicked night, and at no other time', () => {
+    const { a, grove, now, did } = room();
+    now.hour = 23;
+    a.stand(wood.x, wood.z);
+    grove.force(1);
+    expect(grove.hat(a.seat)).toBe('away');
+    grove.force(2);
+    a.stand(wood.x + 60, wood.z);
+    expect(grove.hat(a.seat)).toBe('away');
+    a.stand(wood.x, wood.z);
+    expect(grove.hat(a.seat)).toBeUndefined();
+    now.hour = 12;
+    expect(grove.hat(a.seat)).toBe('away');
+    expect(did).toEqual(['hat']);
   });
 
   it('thanks each once for what they gave in all', () => {

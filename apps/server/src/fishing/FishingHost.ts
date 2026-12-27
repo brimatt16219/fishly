@@ -1,5 +1,6 @@
 import type {
   AreaId,
+  BiteRules,
   FruitId,
   GearGives,
   OutlineId,
@@ -168,6 +169,8 @@ export interface Water {
   hook?: number;
   /** What its depth costs a line that was let down (`packages/shared/src/deep.ts`). */
   depth?: Deepness;
+  /** The fish here bite back, and by these rules (`packages/shared/src/reel.ts`). */
+  bites?: BiteRules;
 }
 
 /** The water about a great fish that has come by (`room/Hunts.ts`). */
@@ -619,7 +622,14 @@ export class FishingHost {
         : { ...gifted, giants: Math.min(MOST_GEAR.giants, gifted.giants * likelier) };
     // The more line is out, the less of the catch is there at the start.
     const longer = water.depth ? eased(water.depth, knocked.plumb).longer : 0;
-    const gear = { ...knocked, reel: { ...knocked.reel, start: knocked.reel.start - longer } };
+    const gear = {
+      ...knocked,
+      reel: {
+        ...knocked.reel,
+        start: knocked.reel.start - longer,
+        ...(water.bites && { bites: water.bites }),
+      },
+    };
     const asked = this.options.asked?.() ?? [];
     const again = this.comesAgain(gear, water, seed);
     const conditions = {

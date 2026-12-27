@@ -25,6 +25,7 @@ import {
   replayReel,
   startReel,
   stepReel,
+  widthOf,
 } from './reel.ts';
 import { playReel } from './reelBot.ts';
 import { canHook } from './weight.ts';
@@ -870,6 +871,67 @@ describe('the reel code', () => {
       'random.ts',
     ]) {
       expect(inexact.test(source(name)), name).toBe(false);
+    }
+  });
+});
+
+describe('a fish that bites back', () => {
+  const { bites: RULE } = CONTENT.fleeting.wood.wicked;
+  const bitten = (rod: RodStats = STARTER): ReelSetup => ({
+    ...reelSetup(0.5, rod, RULES, { ...NO_HELP, bites: RULE }),
+    // So that a fight lasts as long as the bar needs watching.
+    fill: 0,
+    drain: 0,
+    helped: { steps: 0, fill: 0, drain: 0, strike: 0 },
+  });
+  const seconds = (count: number): number => Math.round(count * RATE);
+
+  it('takes a piece after a while outside the bar, and more in time, but never all of it', () => {
+    const rules = bitten();
+    const state = startReel(rules);
+    // Let go, the bar lies at the left end, far from a fish at the right one.
+    play(state, rules, rules.graceSteps, 0.99, false);
+    expect(state.bitten).toBe(0);
+    play(state, rules, seconds(RULE.after), 0.99, false);
+    expect(state.bitten).toBe(1);
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth * (1 - RULE.piece));
+    play(state, rules, seconds(RULE.every), 0.99, false);
+    expect(state.bitten).toBe(2);
+    play(state, rules, seconds(RULE.every * 9), 0.99, false);
+    expect(state.bitten).toBe(RULE.most);
+    expect(widthOf(state, rules)).toBeGreaterThan(rules.barWidth * 0.4);
+  });
+
+  it('gives the bar back to whoever keeps it inside for a moment without a slip', () => {
+    const rules = bitten();
+    const state = startReel(rules);
+    play(state, rules, rules.graceSteps + seconds(RULE.after), 0.99, false);
+    follow(state, rules, seconds(RULE.heals) - 1);
+    expect(state.bitten).toBe(1);
+    play(state, rules, 1, 0.99, false);
+    follow(state, rules, seconds(RULE.heals) - 1);
+    expect(state.bitten).toBe(1);
+    follow(state, rules, 1);
+    expect(state.bitten).toBe(0);
+    expect(widthOf(state, rules)).toBe(rules.barWidth);
+  });
+
+  it('leaves the bar as it is in any other water', () => {
+    const rules = { ...setup(), fill: 0, drain: 0 };
+    const state = startReel(rules);
+    play(state, rules, 600, 0.99, false);
+    expect(state.bitten).toBe(0);
+    expect(widthOf(state, rules)).toBe(rules.barWidth);
+  });
+
+  it('is the same fight for the room as for the page', () => {
+    const help = { reel: { ...NO_HELP, bites: RULE }, path: {} };
+    const rod: RodStats = { ...STARTER, strength: 100, control: 6 };
+    for (let seed = 0; seed < 40; seed++) {
+      const fight = () => startFight(CONTENT, 'thumbnip', rod, seed, help);
+      const { setup: rules, path } = fight();
+      const { toggles, ...played } = playReel(rules, path, 15);
+      expect(replayReel(rules, fight().path, toggles)).toEqual(played);
     }
   });
 });

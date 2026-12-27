@@ -229,6 +229,7 @@ import {
   type WardrobeProblem,
   WOULD_BURN,
   weatherKind,
+  widthOf,
   winchOf,
   withinReach,
 } from '@fishly/shared';
@@ -575,6 +576,8 @@ const NOTE_SECONDS = 3;
 const GUIDE_SAYS_SECONDS = 6;
 /** How to steer takes longer to read. */
 const HELM_NOTE_SECONDS = 7;
+/** Under the bar while a fish that bites back has a piece of it. */
+const BITTEN = 'It bit the bar. Keep it inside, and the bar heals.';
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
@@ -2326,6 +2329,11 @@ async function start(): Promise<void> {
         fleeting: {
           weather: () => weatherSeen(),
           night: () => ({ day: late.day, moonless: late.isMoonless }),
+          noise: (name, x, z) => sound.playAt(name, x, z),
+          hat: {
+            worn: () => look.hat !== 'none',
+            hide: (off) => character.setLook(off ? { ...look, hat: 'none' } : look),
+          },
           spare: {
             wood: () => forTheWood(bagPanel.view?.fish ?? []),
             plate: () => forThePlate(bagPanel.view?.fish ?? []),
@@ -7924,6 +7932,10 @@ async function start(): Promise<void> {
         say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
+      bitten: (isGone) => {
+        if (isGone) sound.play('bite', { size: 1.6 });
+        else sound.play('stoneRight');
+      },
       saved: (left) => {
         sound.play('bite', { size: 2 });
         const more = left > 0 ? `${left} left` : 'the last one';
@@ -8696,7 +8708,8 @@ async function start(): Promise<void> {
       hud.showReel(
         {
           bar: reel.state.bar,
-          barWidth: reel.setup.barWidth,
+          barWidth: widthOf(reel.state, reel.setup),
+          ...(reel.state.bitten > 0 && { whole: reel.setup.barWidth }),
           fish: reel.fish,
           progress: reel.state.progress,
           inside: reel.state.inside,
@@ -8718,7 +8731,8 @@ async function start(): Promise<void> {
         },
         seconds,
       );
-      hud.say(reel.sign && fightWords(reel.sign, reel.state, reel.setup), seconds);
+      const told = reel.sign && fightWords(reel.sign, reel.state, reel.setup);
+      hud.say(reel.state.bitten > 0 ? BITTEN : told, seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {

@@ -1,4 +1,4 @@
-import type { ReelRules, RodStats } from '@fishly/content';
+import type { BiteRules, ReelRules, RodStats } from '@fishly/content';
 import {
   afterWays,
   holdOf,
@@ -77,6 +77,11 @@ export interface ReelSetup {
   spares?: number;
   /** With a rod that minds the ends less: how near to one the fish must be, and what a slip there costs, in times. */
   ends?: { within: number; drain: number };
+  /**
+   * With a fish that bites back: steps outside the bar until a piece of it is gone and from one
+   * to the next, how wide a piece is, the most that can be gone, and steps inside until it is whole.
+   */
+  bites?: { after: number; every: number; piece: number; most: number; heals: number };
   /** At a trial: the one rule of it. */
   trial?: TrialStep;
   /** With a fish of the later ways to fight: what they make of the bar. */
@@ -110,6 +115,8 @@ export interface ReelHelp {
   spares?: number;
   /** Near either end of the track a slip costs so many times as much. */
   ends?: { within: number; drain: number };
+  /** The fish bites back: in seconds, and `piece` as a share of the bar. */
+  bites?: BiteRules;
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -151,6 +158,9 @@ export interface ReelState {
   way: number;
   /** Whether the first slip has been forgiven, with a rod that does so. */
   spared: boolean;
+  /** Pieces bitten out of the bar, and steps in a row that the fish has been outside it. */
+  bitten: number;
+  out: number;
   /** At a trial, what its rule remembers. */
   trial?: TrialKept;
   /** What the later ways to fight remember. */
@@ -248,6 +258,15 @@ export function reelSetup(
     ...(help.swaps && { swaps: Math.round(help.swaps * rate) }),
     ...(help.spares && { spares: Math.round(help.spares * rate) }),
     ...(help.ends && { ends: { ...help.ends } }),
+    ...(help.bites && {
+      bites: {
+        after: Math.round(help.bites.after * rate),
+        every: Math.round(help.bites.every * rate),
+        piece: barWidth(rod.control, rules) * help.bites.piece,
+        most: help.bites.most,
+        heals: Math.round(help.bites.heals * rate),
+      },
+    }),
   };
 }
 
@@ -273,6 +292,8 @@ export function startReel(setup: ReelSetup): ReelState {
     safeUntil: setup.graceSteps,
     way: -1,
     spared: false,
+    bitten: 0,
+    out: 0,
     ...(setup.trial && { trial: startKept() }),
     ...(setup.ways && { ways: startWays() }),
     outcome: 'fighting',
@@ -284,6 +305,22 @@ export function startReel(setup: ReelSetup): ReelState {
  */
 export function heatOf({ hot }: ReelState, { heat }: ReelSetup): number {
   return heat ? Math.min(heat.most, Math.floor(hot / heat.steps)) : 0;
+}
+
+/** How wide the bar is now, without what a fish has bitten out of it. */
+export const widthOf = ({ bitten }: Readonly<ReelState>, { barWidth, bites }: ReelSetup): number =>
+  bites ? barWidth - bites.piece * bitten : barWidth;
+
+/** The bar after a step against a fish that bites back: another piece gone, or whole again. */
+function bite(state: ReelState, bites: NonNullable<ReelSetup['bites']>): void {
+  if (state.inside) {
+    state.out = 0;
+    if (state.hot >= bites.heals) state.bitten = 0;
+    return;
+  }
+  state.out++;
+  const since = state.out - bites.after;
+  if (since >= 0 && since % bites.every === 0 && state.bitten < bites.most) state.bitten++;
 }
 
 /** Which way the next press takes the bar, with a rod that swaps: 1 to the right, -1 to the left. */
@@ -385,7 +422,7 @@ export function stepReel(
   if (speed < -fastest) speed = -fastest;
   speed = blownSpeed(setup.trial, state.step, holding) ?? speed;
   let bar = state.bar + speed + (swayed?.carried ?? 0);
-  const half = setup.barWidth / 2;
+  const half = widthOf(state, setup) / 2;
   if (bar < half) {
     bar = half;
     if (speed < 0) speed = -speed * setup.bounce;
@@ -449,6 +486,7 @@ export function stepReel(
       state.outsideSteps++;
     }
   }
+  if (setup.bites && !isInTheAir(fish) && step >= setup.graceSteps) bite(state, setup.bites);
   if (beaten) pressBeat(state, setup, fish);
   if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
     state.frost = Math.max(0, state.frost - setup.frost.melts);

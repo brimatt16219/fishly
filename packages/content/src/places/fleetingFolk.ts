@@ -11,6 +11,7 @@ import { WOOD_AT } from './overnightWood.ts';
  * and whoever winds the colours up when a rainbow is over.
  */
 const WOOD = 'as-the-wood-goes';
+const HATS = 'nothing-at-night';
 const BOWL = 'a-bowl-kept-full';
 const TEA = 'tea-for-nobody';
 const LIGHTS = 'all-seven-colours';
@@ -44,6 +45,15 @@ export const FLEETING_FOLK: readonly Townsperson[] = [
       {
         when: { friend: true },
         line: 'Two of you! Stand still. One, two. I like to be sure.',
+      },
+      {
+        when: { carrying: { fish: 'what-hollis-heard' } },
+        line: 'That is a branch. You have caught a branch. I do not wish to see it from the front.',
+      },
+      {
+        when: { time: ['night'] },
+        greet: 'I am asleep.',
+        line: 'Violet? They are brown. It is dark, that is all it is. Go to bed. Mind your hat.',
       },
       {
         when: { carrying: { fish: 'next-year' } },
@@ -202,6 +212,56 @@ export const FLEETING_QUESTS: readonly Quest[] = [
       },
     ],
     prize: { coins: 1300, xp: 1500, bait: { id: 'glow-grub', count: 12 } },
+  },
+  {
+    // The nights of the wood from its summer on, of which he will not hear.
+    id: HATS,
+    name: 'Nothing Happens at Night',
+    kind: 'errand',
+    giver: 'hollis',
+    needs: { quests: [WOOD] },
+    ask: [
+      'I hang my hat on the third mound of an evening. Summer comes, and in the morning it is gone. I am careless.',
+      'There is nothing here at night. I have counted. But if you should be up in any case, would you look for it?',
+    ],
+    replies: [
+      {
+        say: 'I heard giggling',
+        answer: 'That will have been a branch. They do that. I have it down as a branch.',
+      },
+      {
+        say: 'Why only from the summer on?',
+        answer: 'In seed and in spring I lose nothing. It is the leaves, I expect. A man looks up.',
+      },
+    ],
+    no: 'Quite right. There is nothing to see. I sleep like a log, and so do they.',
+    steps: [
+      {
+        goal: 'Land 2 Thumbnips from the pond at night',
+        waiting:
+          'After nine, in summer, windfall or winter. They bite the bar. Keep them inside, and it heals.',
+        task: { by: 'catch', count: 2, area: 'midway-isles', fish: 'thumbnip' },
+      },
+      {
+        goal: 'Take the hat back from whoever wears it',
+        waiting:
+          'By night, from the summer on. Somebody small, by one of the trees. He runs twice, then he is spent.',
+        task: { by: 'act', act: 'hat', count: 1 },
+      },
+      {
+        goal: 'Bring Hollis Tally his hat',
+        task: {
+          by: 'talk',
+          person: 'hollis',
+          lines: [
+            'My hat! Behind a TREE. Well, there you are. The wind. It will have been the wind.',
+            'There is a bite out of the brim. Moths. Do not tell me otherwise, please. I have to sleep here.',
+            'For your trouble. And if you should hear anything at night, you did not.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 2200, xp: 2600, bait: { id: 'silver-minnow', count: 12 } },
   },
   {
     id: BOWL,

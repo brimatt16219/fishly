@@ -103,6 +103,8 @@ export function forThePlate(fish: readonly BagFish[]): string | undefined {
 /** Where a quest that asks for one of the three things to do there leads. */
 export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
   if (act === 'let-go') return wood.root;
+  // Behind which tree he is, is for the player to find out.
+  if (act === 'hat') return { x: wood.x, z: wood.z, reach: 14 };
   if (act === 'listen') {
     const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
     const [tree = COPPERWOOD] = [...COPPERWOOD.trees].sort((a, b) => away(a) - away(b));

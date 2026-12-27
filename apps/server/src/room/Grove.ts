@@ -1,5 +1,6 @@
 import type { WoodRules } from '@fishly/content';
 import {
+  isWicked,
   type MidwayMessage,
   type MidwayProblem,
   mayLay,
@@ -23,10 +24,14 @@ const woodOf = new WeakMap<object, WoodStages>();
 export interface GroveHost {
   /** Milliseconds since 1970. */
   now(): number;
+  /** The hour of the clock. */
+  hour(): number;
   /** Whether a spot is on the islet of the wood. */
   isIn(x: number, z: number): boolean;
   /** Somebody let so many fish of the wood go. */
   gave(seat: Seat, count: number): void;
+  /** Somebody took a hat back from the small one who had it. */
+  gotHat(seat: Seat): void;
 }
 
 /**
@@ -99,6 +104,17 @@ export class Grove {
     seat.bag.handOver(items);
     this.count(seat, fish, items);
     this.room.bagChanged(seat);
+    return undefined;
+  }
+
+  /**
+   * Takes a hat back by night. Behind which tree the small one is, is each page's own; the room
+   * looks to it only that there is such a night and that the player is in the wood.
+   */
+  hat(seat: Seat): MidwayProblem | undefined {
+    const { x, z } = seat.placed;
+    if (!this.host.isIn(x, z) || !isWicked(this.rules, this.age, this.host.hour())) return 'away';
+    this.host.gotHat(seat);
     return undefined;
   }
 

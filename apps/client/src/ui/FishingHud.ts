@@ -89,6 +89,8 @@ function frame(width: number, height: number, inside: number, edge = CREAM): Spr
 export interface ReelPicture {
   bar: number;
   barWidth: number;
+  /** With a piece bitten out of the bar: how wide it was, and will be again. */
+  whole?: number;
   fish: number;
   progress: number;
   inside: boolean;
@@ -129,6 +131,26 @@ function drawNext(
   overlay(sprite, arrow, x, top + Math.floor((TRACK_HEIGHT - arrow.height) / 2));
 }
 
+/** The ends of a bar that a fish has bitten into: marks of teeth in it, and a thin rail as far as it reached. */
+function drawBitten(
+  sprite: Sprite,
+  { bar, whole = 0 }: ReelPicture,
+  { left: from, top, room, tall }: Track,
+  { left, wide }: { left: number; wide: number },
+): void {
+  const all = Math.round(whole * room);
+  const start = Math.max(from, from + Math.round((bar - whole / 2) * room));
+  const end = Math.min(from + room, start + all);
+  for (const y of [top, top + tall - 1]) {
+    fill(sprite, start, y, Math.max(0, left - start), 1, CREAM);
+    fill(sprite, left + wide, y, Math.max(0, end - left - wide), 1, CREAM);
+  }
+  for (let y = 1; y < tall - 1; y += 4) {
+    fill(sprite, left, top + y, 2, 2, DARK);
+    fill(sprite, left + wide - 2, top + y, 2, 2, DARK);
+  }
+}
+
 /** The reel bar, in its own pixels: a progress meter over the track. `inks`: as the rod in hand colours it. */
 export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS): Sprite {
   const { rim, track, rest, mark } = inks;
@@ -156,6 +178,7 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     // Bright ends, so the bar's reach reads without colour.
     fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
     fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+    if (picture.whole !== undefined) drawBitten(sprite, picture, lies, { left, wide: barWide });
     if (picture.next)
       drawNext(sprite, picture.next, isOn ? DARK : CREAM, { left, wide: barWide, top });
   }
@@ -528,6 +551,7 @@ export class FishingHud {
       width,
       Math.round(picture.bar * room),
       Math.round(picture.barWidth * room),
+      picture.whole ?? '',
       Math.round(picture.fish * room),
       Math.round(picture.progress * room),
       picture.inside,

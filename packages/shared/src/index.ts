@@ -906,6 +906,7 @@ export {
   startReel,
   stepReel,
   untilBeat,
+  widthOf,
 } from './reel.ts';
 export * from './returning.ts';
 export {
