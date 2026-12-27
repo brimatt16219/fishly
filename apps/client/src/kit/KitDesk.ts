@@ -231,8 +231,10 @@ export class KitDesk {
     });
   }
 
-  /** The button for the act at the helm: what it says, or nothing while the boat rests. */
+  /** The button for the act at the helm: what it says, or nothing while the boat rests or races. */
   actOf(boatId: string | undefined): string | undefined {
+    // Nothing more over the boat than there has to be while it races: a phone has little room.
+    if (this.race?.view.state === 'runs') return undefined;
     const act = boatId === undefined ? undefined : actOf(boatId);
     return act && this.seconds >= this.restedAt ? act.name : undefined;
   }
