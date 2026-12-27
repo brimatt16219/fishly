@@ -2180,6 +2180,11 @@ async function start(): Promise<void> {
         talkTo: (person) => talkToKeeper(person),
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
+        yaw: () => rig.yawAngle,
+        lookers: () => [
+          { x: player.position.x, z: player.position.z, facing },
+          ...others.all.map(({ at, facing: way }) => ({ x: at.x, z: at.z, facing: way })),
+        ],
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -4786,7 +4791,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
-      drained: small?.quarry.dry(sky.hour) ?? [],
+      drained: small?.open(sky.hour) ?? [],
       festival: festival.id,
     });
     return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));

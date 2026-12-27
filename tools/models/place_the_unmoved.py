@@ -335,6 +335,19 @@ def unmoved_statue(m, v):
         reach(-1, -0.12, 0.1)
 
 
+@here("unmoved-eye", sits="free")
+def unmoved_eye(m, v):
+    """The eye over a statue that somebody looks at, cut from flat pieces, facing +z."""
+    rows = ("..xxxxx..", ".x.....x.", "x..ooo..x", "x..ooo..x", ".x.....x.", "..xxxxx..")
+    size = 0.085
+    for j, row in enumerate(rows):
+        for i, mark in enumerate(row):
+            x, y = (i - 4) * size, (len(rows) / 2 - j) * size
+            if mark != "." or (0 < j < 5 and "x" in row[:i] and "x" in row[i + 1:]):
+                colour = {"x": "inkIndigo", "o": "paintBlue", ".": "moonWhite"}[mark]
+                m.box(size, size, 0.05).at(x, y, 0).paint(colour).use("window")
+
+
 # --- Its people --------------------------------------------------------------------------
 
 

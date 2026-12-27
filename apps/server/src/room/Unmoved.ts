@@ -152,7 +152,7 @@ export class Unmoved {
   }
 
   /** For looking at it: the night of this plan from its start, or with the lantern so far on her way. */
-  choose({ plan, lantern = 0 }: NonNullable<ClockChange['garden']>): void {
+  choose({ plan, lantern = 0 }: Partial<NonNullable<ClockChange['garden']>>): void {
     if (typeof plan !== 'number' || typeof lantern !== 'number') return;
     const { plans, rest, behind } = this.rules;
     const state = nightFalls(this.rules, Math.max(0, Math.floor(plan)) % plans.length);
