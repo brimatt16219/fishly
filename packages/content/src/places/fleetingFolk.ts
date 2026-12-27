@@ -146,6 +146,10 @@ export const FLEETING_FOLK: readonly Townsperson[] = [
         when: { carrying: { fish: 'crock' } },
         line: 'You have found the crock! And everybody down there looks at the END of the rainbow. It is one of two.',
       },
+      {
+        when: { friend: true },
+        line: 'Two at once! Stand apart a little. It was only ever wound for one.',
+      },
     ],
   },
 ];

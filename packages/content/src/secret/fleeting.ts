@@ -29,7 +29,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
     even: ['time'],
-    fight: { behaviours: ['darter', 'diver'], tempo: 0.52, stamina: 0.56 },
+    fight: { behaviours: ['darter', 'diver'], tempo: 0.56, stamina: 0.62 },
   },
   'old-dry': {
     habitats: ['rain-bowl'],

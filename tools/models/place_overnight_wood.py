@@ -82,7 +82,7 @@ def isle(m, v):
 @here("wood-root")
 def wood_root(m, v):
     """A great root that comes up by the pond and goes down into it again, worn smooth in the middle where hands were."""
-    arc = [(-1.7, 0.0, 0.62), (-1.35, 0.75, 0.54), (-0.8, 1.35, 0.46), (0, 1.62, 0.4), (0.8, 1.35, 0.44), (1.35, 0.75, 0.52), (1.7, 0.0, 0.6)]
+    arc = [(-1.7, 0.12, 0.62), (-1.35, 0.75, 0.54), (-0.8, 1.35, 0.46), (0, 1.62, 0.4), (0.8, 1.35, 0.44), (1.35, 0.75, 0.52), (1.7, 0.12, 0.6)]
     ring = lambda x, y, r, dx, dy: [(x + dy * math.cos(a) * r, y - dx * math.cos(a) * r, math.sin(a) * r) for a in (k / 7 * math.tau for k in range(7))]
     rings = []
     for i, (x, y, r) in enumerate(arc):
@@ -237,7 +237,7 @@ def wood_litter(m, v):
         m.lathe([(0.6, 0), (0.4, 0.07), (0, 0.1)], 7).at(1.0, 0, 0.5).paint("dustWhite")
 
 
-@model("rain-bowl", "kit-clutter")
+@model("bit-rain-bowl", "kit-clutter")
 def rain_bowl(m, v):
     """A stone bowl older than whatever is round it, a groove worn in its lip, and a stopper on a chain."""
     # One skin from its foot over the lip and down inside: a lathe that ends open is given a lid.

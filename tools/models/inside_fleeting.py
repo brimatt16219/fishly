@@ -35,8 +35,8 @@ def doubtful_isle(m, v):
     room = ROOMS["doubtful-isle"]
     isle = room["raised"]["isle"]
     edge, y = ring(isle["outline"]), isle["y"]
-    m.land(grow(edge, 2.6), -1.7, -3, 1).paint("seabedDeep")
-    m.land(m.uneven(grow(edge, 0.9), 4, 0.3), -0.1, -2, 0.8).paint("dropRock")
+    m.land(grow(edge, 2.6), -1.3, -1.6, 1).paint("seabedDeep")
+    m.land(m.uneven(grow(edge, 0.9), 4, 0.3), -0.1, -1.6, 0.8).paint("dropRock")
     m.land(grow(edge, 0.35), y - 0.28, -1).paint("slateViolet")
     m.land(grow(edge, 0.42), y, y - 0.3).paint("mossBlue")
     for i, (x, z, r) in enumerate(((-2, -1, 2.0), (3, -5, 2.2), (-5, -7.4, 1.6), (5.6, -1.4, 1.4), (1, -9.4, 1.6))):
@@ -232,7 +232,7 @@ def bright_bow(m, v):
             x, y = 7.0 + math.cos(a) * r, math.sin(a) * r
             nx, ny = math.cos(a) * 0.21, math.sin(a) * 0.21
             rings.append([(x - nx, y - ny, -0.22), (x + nx, y + ny, -0.22), (x + nx, y + ny, 0.22), (x - nx, y - ny, 0.22)])
-        m.loft(rings).at(-1.5, -0.3, -0.6).paint(colour).use("flame")
+        m.loft(rings).at(-1.5, -0.15, -0.6).paint(colour).use("flame")
     for i in range(6):
         m.ball(0.55 + 0.12 * (i % 2)).at(-2.2 + i * 0.75, -0.25, 0.1 - 0.9 * (i % 2)).paint(("cloudWhite", "cloudBlue")[i % 2])
     m.stands(4.2, 1.4)

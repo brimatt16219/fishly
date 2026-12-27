@@ -438,7 +438,7 @@ function withBowls(islet: Islet): Islet {
     things: [
       ...islet.things,
       ...own.map(({ x, z, base }) => ({
-        model: 'rain-bowl',
+        model: 'bit-rain-bowl',
         x,
         y: base,
         z,
@@ -492,7 +492,6 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-hatch': 0.8,
   driftwood: 0.6,
   'bar-door': 1,
-  'rain-bowl': 1,
   ...KIT_BLOCKING,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
