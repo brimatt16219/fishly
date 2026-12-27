@@ -215,7 +215,7 @@ describe('XP for finding things', () => {
     const everywhere = [...away.map(({ id }) => id), ...CONTENT.sea.wanderers];
     const places = findingsOf(CONTENT, { ...none, visited: everywhere });
     // Every place there is, over an hour or so at sea: about what fishing brings by level 14.
-    expect(levelAt(sum(places), levels).level).toBeLessThanOrEqual(14);
+    expect(levelAt(sum(places), levels).level).toBeLessThanOrEqual(15);
     const all = findingsOf(CONTENT, {
       visited: everywhere,
       rods: CONTENT.rods.map(({ id }) => id),

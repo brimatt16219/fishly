@@ -46,6 +46,7 @@ export interface HalfMadeOptions {
   /** The fish the cook would get. */
   pot: () => { id: string; name: string } | undefined;
   sit: () => void;
+  isSitting: () => boolean;
 }
 
 /**
@@ -62,6 +63,8 @@ export class HalfMadeShow {
 
   private onSlip: { key: string; model: THREE.Object3D } | undefined;
   private light: THREE.Object3D | undefined;
+  /** Four floats that keep its room until then. */
+  private site: THREE.Object3D | undefined;
   private readonly beam: THREE.Group;
   private bench: { key: string; group: THREE.Group } | undefined;
   private readonly bows = new Map<string, THREE.Object3D>();
@@ -182,7 +185,8 @@ export class HalfMadeShow {
     const station = stationNear(HALF_MADE, { x, z });
     if (!station) {
       const away = BENCH && this.isFinished(BENCH) ? awayFrom(BENCH, { x, z }) : undefined;
-      return away !== undefined && away <= 1.1 ? { label: 'Sit down', away, use: sit } : undefined;
+      const isFree = away !== undefined && away <= 1.2 && !this.options.isSitting();
+      return isFree ? { label: 'Sit down', away, use: sit } : undefined;
     }
     const away = from(station);
     const fish = station.part ? undefined : pot();
@@ -252,7 +256,14 @@ export class HalfMadeShow {
 
   private drawLight(): void {
     const { models } = this.options;
-    const isThere = this.isFinished(LIGHT) && this.away(FAR_LIGHT_AT) < DRAWN_WITHIN;
+    const isNear = this.known !== undefined && this.away(FAR_LIGHT_AT) < DRAWN_WITHIN;
+    const isThere = isNear && this.isFinished(LIGHT);
+    if (isNear && !isThere && !this.site && models.ready('works-site')) {
+      this.site = models.spawn('works-site');
+      this.site.position.set(FAR_LIGHT_AT.x, 0, FAR_LIGHT_AT.z);
+      this.group.add(this.site);
+    }
+    if (this.site) this.site.visible = isNear && !isThere;
     if (isThere && !this.light && models.ready('works-light')) {
       this.light = models.spawn('works-light', PICTURES - 1);
       this.light.position.set(FAR_LIGHT_AT.x, 0, FAR_LIGHT_AT.z);

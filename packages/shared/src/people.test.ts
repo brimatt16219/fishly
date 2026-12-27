@@ -1,4 +1,4 @@
-import { AQUARIUM, SEA_MAP, SOCIAL } from '@fishly/content';
+import { AQUARIUM, LONG_BENCH_SEAT, SEA_MAP, SOCIAL } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { hallWalkMap } from './hall.ts';
 import {
@@ -49,8 +49,9 @@ describe('seats', () => {
   });
 
   it('have their legs over water at the edge of a dock, and boards behind', () => {
-    // The two stools of the Unpaid Bill stand at a table, and not at an edge.
-    for (const { id, x, z, turn } of RULES.edges.filter((one) => !one.id.includes('stool'))) {
+    // The two stools of the Unpaid Bill stand at a table, and the Long Bench on salt.
+    const isOnLand = (id: string) => id.includes('stool') || id.startsWith(LONG_BENCH_SEAT);
+    for (const { id, x, z, turn } of RULES.edges.filter((one) => !isOnLand(one.id))) {
       const facing = (turn * Math.PI) / 180;
       const at = (far: number) => [x + Math.sin(facing) * far, z + Math.cos(facing) * far] as const;
       expect(walk.waterAt(...at(0.6)), id).toBeDefined();

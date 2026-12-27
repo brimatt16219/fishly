@@ -2305,6 +2305,7 @@ async function start(): Promise<void> {
         halfMade: {
           pot: () => forThePot(bagPanel.view?.fish ?? []),
           sit: () => link.act({ type: 'emote', id: 'sit' }),
+          isSitting: () => character.isSitting,
         },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,

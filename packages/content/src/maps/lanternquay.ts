@@ -254,6 +254,6 @@ export const SEA_MAP: IslandMap = {
       SEA_MARKS_RULES.marks.map(({ id, x, z, turn }) => [`mark-${id}`, x, 0, z, turn] as const),
     ),
     // Four floats and a sign keep the room for the light that everybody builds.
-    ...placements([['works-site', FAR_LIGHT_AT.x, 0, FAR_LIGHT_AT.z, 30]]),
+    ...placements([['works-site', FAR_LIGHT_AT.x, 0, FAR_LIGHT_AT.z]]),
   ],
 };

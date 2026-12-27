@@ -2320,6 +2320,21 @@ Proposed (tasks 5.14 and 5.55). That there is an isle that comes and goes, a woo
 - **Saved** are what one gave to the wood, the state of one's plate, errands and finds; the age of the wood is a table with nothing of a player in it. The bowls are the room's.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: with the Reefheart Rod the Overnight Wood -3% and +1%, Doubtful Isle +25% and +26%, Brightfoot +12% and +30%; the rain bowls +8% and 0% with the Lamplighter Rod. The two that are seldom there are richer on purpose.
 
+### The Half-Made Island: what everybody builds
+
+Proposed, and built as a first version (task 5.117.4). An isle at -330, -440, on the page of the Midway Isles, for levels 22 to 50. Its west is only drawn, in pencil on squared paper; its middle is nailed; its east is painted, on the side that one sees. Each third has its own water, with twelve fish in all. In the middle stands a slip, and on it whatever all seas together are building.
+
+- **One number for every server,** kept as the age of the Overnight Wood is (`wood_stages`, which now holds more than one count). Whoever comes lays something down: a Sea Oak on the stack or a Tarred Twine on the post, two strokes each, or a small fish of any kind into the cook's pot, one to three. The page offers the most ordinary fish of the bag by name, and the room takes no favourite and nothing special or rarer than Rare.
+- **Nothing is ever sold, and nothing given is lost.** No coins go into it and no money. A stroke is 9 XP at once. **Nobody is asked for more than twelve strokes a day;** the twelfth brings a bowl from the cook (450 coins, 350 XP, bait), and there are thanks at 24, 96 and 240 strokes in all. Whoever stays away misses nothing: it goes on by itself.
+- **How long a work takes:** two days at least and two weeks at most, by the clock on the wall. What it needs follows how much was given to the one before, so it fits ten players or ten thousand. Four pictures on the slip show how far it is, and the plan on the nail says how many strokes or hours are left and which of them were one's own.
+- **What is finished stays for good, at its own place, in every sea.** Everybody hears of it at once, and for an hour fish come sooner at the island (three quarters of the wait). Whoever comes to a finished work for the first time, on that day or a year later, goes through a ribbon: 800 coins, 800 XP, bait, once for each work.
+- **The first work is the Far Light,** by the tap at -600, 860, the mark that is farthest from anywhere. From 18 to 6 its beam goes round, and fish bite sooner within 26 m of it (0.6 of the wait). Until it is there four floats keep its room.
+- **The second is the Long Bench:** eighty metres in thirty-two pieces along the far shore of Skyglass Flats, with 64 seats to sit on and look at the sky in the salt. By it the wait is three quarters. Until then pegs and a string stand there.
+- **When no plan is left** everybody builds "the other half of the island", again and again, so that a gift always has somewhere to go. A work that a later version adds begins on the day it comes.
+- **Its people:** Lavinia Almost, the surveyor, with the errand Many Hands and the title Anybody; Otis Dumpling, the cook. Hidden: a door that is only drawn, on which one can knock.
+- **Left:** the bandstand, first on the list of works, was not built, since a pier for music is being made for Everybody's Evening. A third work needs a line in `packages/content/src/halfMade.ts`, its pictures and what it does.
+- **Measured** with `pnpm places`: @MEASURED@
+
 ### Dullstone, and gems
 
 Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.

@@ -114,8 +114,8 @@ export const HALF_MADE_ISLAND: PlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -4.8, z: 16.6, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 0, z: 23, turn: -90, length: 15, beam: 4.7 },
+      { x: -4.7, z: 16.9, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 0, z: 22.8, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };

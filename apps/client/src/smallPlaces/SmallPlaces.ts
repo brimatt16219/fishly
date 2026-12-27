@@ -62,7 +62,7 @@ export interface SmallPlacesOptions {
   talkTo: (person: string) => TrapUse['also'];
   /** What the places that come and go ask of the page. */
   fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night'>;
-  halfMade: Pick<HalfMadeOptions, 'pot' | 'sit'>;
+  halfMade: Pick<HalfMadeOptions, 'pot' | 'sit' | 'isSitting'>;
 }
 
 /**

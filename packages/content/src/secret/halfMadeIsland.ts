@@ -38,7 +38,7 @@ export const HALF_MADE_SECRETS: Readonly<Record<string, FishSecret>> = {
   'spirit-level': {
     habitats: ['nailed-middle'],
     share: 1,
-    prefers: { time: ['day'], bait: ['shore-shrimp'] },
+    prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
     even: ['time'],
     fight: { behaviours: ['drifter', 'circler'], tempo: 0.42, stamina: 0.44 },
   },

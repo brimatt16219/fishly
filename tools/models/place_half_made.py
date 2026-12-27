@@ -24,7 +24,7 @@ _MAP = os.path.join(
 with open(_MAP, encoding="utf-8") as _file:
     SHAPE = json.load(_file)
 
-GROUP = "islet-half-made"
+GROUP = "islet-half-made-island"
 # What is seen far from the island, so that nobody loads all of it for a bench.
 AFAR = "islet-works-afar"
 LAWN = 0.95
