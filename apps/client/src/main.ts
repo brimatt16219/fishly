@@ -30,6 +30,7 @@ import {
   DANGLES,
   DAWDLER,
   DAYLIGHT,
+  DRAUGHTS,
   DREAMS,
   FESTIVALS,
   FISH,
@@ -289,6 +290,7 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
+import { DraughtsDesk } from './draughts/DraughtsDesk';
 import { GearAuras } from './effects/auras/GearAuras';
 import { effectPicture, isEffect } from './effects/auras/lookPictures';
 import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
@@ -354,6 +356,7 @@ import { HalfPintDesk } from './halfPint/HalfPintDesk';
 import { decorModel } from './hall/decorModel';
 import { Furnish } from './hall/Furnish';
 import { GrottoScene } from './hall/GrottoScene';
+import { HallCaller } from './hall/HallCaller';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
@@ -466,6 +469,7 @@ import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
 import { WalkersShow } from './town/WalkersShow';
+import { ToyShow } from './toys/ToyShow';
 import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
@@ -492,7 +496,7 @@ import { GuildHallPanel } from './ui/GuildHallPanel';
 import { deedWords, findingWords, prizeWords, thingWords } from './ui/gear';
 import { givesWords } from './ui/givesWords';
 import { HallPanel } from './ui/HallPanel';
-import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
+import { baitList, decorName, HALL_PROBLEMS, nameOfFish } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
@@ -1302,7 +1306,21 @@ async function start(): Promise<void> {
   const curator = TOWNSFOLK.people.find((person) => person.id === AQUARIUM.keeper.person);
   const hall =
     world && curator
-      ? new HallScene(AQUARIUM, models, curator, TOWNSFOLK.greetReach, others.names)
+      ? new HallScene(
+          AQUARIUM,
+          models,
+          curator,
+          TOWNSFOLK.greetReach,
+          others.names,
+          new HallCaller(
+            AQUARIUM,
+            models,
+            TOWNSFOLK.people,
+            TOWNSFOLK.greetReach,
+            others.names,
+            nameOfFish,
+          ),
+        )
       : undefined;
   if (hall) scene.add(hall.group);
   /** The altar's grotto under Tidelight Knoll, when the player is down there. */
@@ -1608,6 +1626,37 @@ async function start(): Promise<void> {
     },
   });
   if (world) scene.add(glides.group, together.group);
+  const makeRoom = (): boolean => {
+    if (loop.busy) return false;
+    loop.walk();
+    shutPanels();
+    return true;
+  };
+  /** Fireworks and toys, everybody's, and the draughts board on the green. */
+  const toys = new ToyShow({
+    me: () => link.id ?? '',
+    ask: (request) => link.askToy(request),
+    say: (words) => say(words),
+    coins: () => bagPanel.view?.coins ?? 0,
+    at: (id) =>
+      id === link.id ? player.position : others.all.find((other) => other.id === id)?.at,
+    ground: (x, z) => footing?.topAt(x, z) ?? 0,
+    isMuted: (id) => chatPanel.isMuted(id),
+    others: () => settings.fireworks,
+    lessFlashing: () => settings.lessFlashing,
+    play: (effect, isMine, x, z) => (isMine ? sound.play(effect) : sound.playOthers(effect, x, z)),
+    makeWay: makeRoom,
+  });
+  scene.add(toys.group);
+  const draughts = new DraughtsDesk({
+    rules: DRAUGHTS,
+    house: TOWNSFOLK.people.find(({ id }) => id === DRAUGHTS.house.person)?.name ?? '',
+    ask: (request) => link.askDraughts(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    position: () => player.position,
+    makeWay: makeRoom,
+  });
   /** The festival that is on, the gifts of the day, and what two do together. */
   const festival = new FestivalDesk({
     festivals: FESTIVALS,
@@ -2180,6 +2229,7 @@ async function start(): Promise<void> {
   if (hunts) pipeline.unreflected.push(hunts.light);
   pipeline.unreflected.push(
     sparks.mesh,
+    toys.group,
     auras.group,
     weatherShow.group,
     strays.group,
@@ -2460,7 +2510,7 @@ async function start(): Promise<void> {
     rig,
     sun,
     water,
-    sized: [sparks, auras, gearAuras, weatherShow],
+    sized: [sparks, toys.sparks, auras, gearAuras, weatherShow],
     level: () => quality,
     changed: (size) => {
       pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
@@ -2795,6 +2845,8 @@ async function start(): Promise<void> {
         comforts,
         glides,
         together,
+        toys,
+        draughts,
         festival,
         late,
         unlanded,
@@ -3104,6 +3156,7 @@ async function start(): Promise<void> {
         child !== hunts?.light &&
         child !== strays.group &&
         child !== sparks.mesh &&
+        child !== toys.group &&
         child !== blueLight?.group &&
         child !== fen?.group &&
         child !== homes?.group &&
@@ -3710,8 +3763,10 @@ async function start(): Promise<void> {
     (id) => {
       const fish = FISH.find((entry) => entry.id === statueFish(id));
       if (!fish) {
-        const { model, variant } = decorModel(id);
-        return models.spawn(model, variant);
+        const { model, variant, scale = 1 } = decorModel(id);
+        const small = models.spawn(model, variant);
+        small.scale.setScalar(scale);
+        return new THREE.Group().add(small);
       }
       const statue = new FishModel(goldFish(designOf(fish)));
       statue.root.rotation.y = Math.PI / 2;
@@ -3729,6 +3784,7 @@ async function start(): Promise<void> {
     decor: (id) => decorPortraits.get(id),
     piece: (kind, paint) => piecePortraits.get(`${kind} ${paint}`),
     room: () => hall?.room?.id,
+    isDone: (quest) => questLog.isDone(quest),
     furnish: (id) => {
       hallPanel.close();
       furnish.open(id);
@@ -3796,6 +3852,10 @@ async function start(): Promise<void> {
           else if (income && income.coins > 0) {
             const ready = income.coins.toLocaleString('en-GB');
             say(`Your fish have earned ${ready} coins. Collect them from ${curator?.name}.`);
+          } else if (message.hall.guest) {
+            const person = message.hall.guest.person;
+            const guest = TOWNSFOLK.people.find(({ id }) => id === person)?.name;
+            if (guest) say(`${guest} has come to look at your fish.`);
           }
         }
         hall?.set(message.hall);
@@ -3822,6 +3882,10 @@ async function start(): Promise<void> {
       case 'halls':
         visitPanel.list(message.halls, message.name);
         break;
+      case 'best':
+        sound.play(message.after > message.before ? 'coin' : 'page');
+        hallPanel.best(message);
+        break;
       case 'signed':
         sound.play('stamp');
         visitPanel.say('Your sticker is in the book.');
@@ -3840,7 +3904,9 @@ async function start(): Promise<void> {
           hallPanel.say('It is yours, and waits under Yours to be set out.');
           break;
         }
-        hallPanel.say(`Bought ${name}.`);
+        hallPanel.say(
+          kind === 'decor' ? `${name} is yours. Go to a tank to set it out.` : `Bought ${name}.`,
+        );
         const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
         const wing = AQUARIUM.rooms.find((entry) => entry.id === tank?.room);
         if (kind === 'tank' && wing?.from && first?.id === id) {
@@ -4465,7 +4531,7 @@ async function start(): Promise<void> {
   });
   /** The inns of the large towns, and those who know it all there. */
   const town = new TownSide({
-    drinks: (person) => drinks.extras(person),
+    drinks: (person) => [...drinks.extras(person), ...toys.extras(person)],
     ask: (request) => link.askTown(request),
     noticed,
     carried: () => bagPanel.view?.fish ?? [],
@@ -5177,6 +5243,8 @@ async function start(): Promise<void> {
       nowPanel,
       glides.panel,
       together.panel,
+      toys.panel,
+      draughts.panel,
       todayPanel,
       swapPanel,
       ownStallPanel,
@@ -5225,6 +5293,8 @@ async function start(): Promise<void> {
       nowPanel,
       glides.panel,
       together.panel,
+      toys.panel,
+      draughts.panel,
       todayPanel,
       swapPanel,
       ownStallPanel,
@@ -5286,6 +5356,7 @@ async function start(): Promise<void> {
         true,
       );
       sparks.update(0, rig.camera, rig.pixelsPerMetre);
+      toys.update(0, rig.camera, rig.pixelsPerMetre);
       ribbons.update(0, rig.camera, rig.pixelsPerMetre);
       auras.update(0, rig.camera, rig.pixelsPerMetre);
       gearAuras.update(0, rig.camera, rig.pixelsPerMetre, rig.focus);
@@ -5313,6 +5384,7 @@ async function start(): Promise<void> {
     shutter: () => sound.play('page'),
   });
   social.emotes.photo = () => photo.open();
+  social.emotes.toys = () => toys.open('box');
   document.body.append(photo.element, photo.panel.element);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
@@ -6254,6 +6326,14 @@ async function start(): Promise<void> {
           } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
         });
     }
+    const caller = hall?.caller.talk(x, z);
+    if (caller) {
+      const { person, words, away } = caller;
+      add(away, away, `Talk to ${person.name}`, () => {
+        loop.walk();
+        noticePanel.open(person.name, [words], person.role);
+      });
+    }
     if (!room.from && !view.guild) {
       const { guestBook } = AQUARIUM;
       add(from(guestBook), guestBook.reach, 'Guest book', () => visitPanel.openBook());
@@ -6554,6 +6634,8 @@ async function start(): Promise<void> {
     comforts.left();
     glides.forget();
     together.left();
+    toys.left();
+    draughts.left();
     festival.left();
     doorsOpen = undefined;
     bossShow?.clear();
@@ -6815,6 +6897,8 @@ async function start(): Promise<void> {
     festival: (message) => festival.hearFestival(message),
     daily: (message) => festival.hearDaily(message),
     drinks: (message) => drinks.hear(message),
+    toys: (message) => toys.hear(message),
+    draughts: (message) => draughts.hear(message),
     glide: (message) => glides.hear(message),
     together: (message) => together.hear(message),
     stuck: (message) => {
@@ -9374,6 +9458,7 @@ async function start(): Promise<void> {
           comforts.use(player.position.x, player.position.z) ??
           glides.use(player.position.x, player.position.z) ??
           together.use(player.position.x, player.position.z) ??
+          draughts.use() ??
           festival.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z) ??
           firsts.use(player.position.x, player.position.z));
@@ -9739,6 +9824,7 @@ async function start(): Promise<void> {
     }
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    toys.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     ribbons.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     weatherShow.update(weatherFrame(drawnDelta));
     if (island) strays.hear(island.strays, frameNow);

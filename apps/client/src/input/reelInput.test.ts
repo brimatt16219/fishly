@@ -49,6 +49,7 @@ describe('settings', () => {
       ambience: 10,
       others: 10,
       sparks: 'all',
+      fireworks: 'all',
     } as const;
     expect(readSettings(settingsText(chosen))).toEqual(chosen);
   });

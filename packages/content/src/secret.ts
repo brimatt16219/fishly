@@ -34,6 +34,7 @@ import { DAILY } from './daily.ts';
 import { DANGLES } from './dangles.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
+import { DRAUGHTS } from './draughts.ts';
 import { DREAMS } from './dreams.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
@@ -49,6 +50,7 @@ import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HALF_PINT } from './halfPint.ts';
+import { HALL_GUESTS, PRIZE_CHOICES } from './hallGuests.ts';
 import { HANDS } from './handActs.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -185,6 +187,7 @@ import { ONCE_GIFTS, TOPICS } from './topics.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
+import { TOYS } from './toys.ts';
 import { NETS, TRAPS } from './traps.ts';
 import { TRAVELS } from './travellers.ts';
 import type { Content, FishSecret } from './types.ts';
@@ -416,6 +419,10 @@ export const CONTENT: Content = {
   onceGifts: ONCE_GIFTS,
   drinks: DRINKS,
   pourers: POURERS,
+  toys: TOYS,
+  draughts: DRAUGHTS,
+  hallGuests: HALL_GUESTS,
+  prizeChoices: PRIZE_CHOICES,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

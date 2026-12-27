@@ -50,6 +50,8 @@ import {
   type Device,
   type DoorMessage,
   type DoorRequest,
+  type DraughtsMessage,
+  type DraughtsRequest,
   type DreamMessage,
   type DreamRequest,
   type DrinkMessage,
@@ -153,6 +155,8 @@ import {
   type TogetherRequest,
   type TownMessage,
   type TownRequest,
+  type ToyMessage,
+  type ToyRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -416,6 +420,9 @@ export interface RoomEvents {
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
   drinks(message: DrinkMessage): void;
+  /** Fireworks and toys: what is in the box, and those that go off. The draughts board. */
+  toys(message: ToyMessage): void;
+  draughts(message: DraughtsMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -868,6 +875,14 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.drinks, request);
   }
 
+  askToy(request: ToyRequest): void {
+    if (this.available) this.room?.send(ROOM.toys, request);
+  }
+
+  askDraughts(request: DraughtsRequest): void {
+    if (this.available) this.room?.send(ROOM.draughts, request);
+  }
+
   askGlide(request: GlideRequest): void {
     if (this.available) this.room?.send(ROOM.glide, request);
   }
@@ -1152,6 +1167,8 @@ export class Connection implements FishingLink {
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
+    on(ROOM.toys, (message: ToyMessage) => this.events.toys(message));
+    on(ROOM.draughts, (message: DraughtsMessage) => this.events.draughts(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.glide, (message: GlideMessage) => this.events.glide(message));
     on(ROOM.together, (message: TogetherMessage) => this.events.together(message));

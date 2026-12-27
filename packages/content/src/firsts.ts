@@ -35,7 +35,9 @@ export type FirstDeed =
   /** Something bit, and nobody struck. */
   | 'missed'
   /** One that had got away was landed after all. */
-  | 'back';
+  | 'back'
+  /** A game of draughts was played to its end on the board. */
+  | 'draughts';
 
 /** What has to be so at one moment. Whatever is left out does not matter. */
 export interface FirstScene {
@@ -728,6 +730,13 @@ const DAFT: readonly Row[] = [
     'Something took the hook, and you were elsewhere in your head.',
     'Be elsewhere in your head when something bites.',
     { by: 'did', did: 'missed' },
+  ],
+  [
+    'draughts',
+    'Crowned, or Not',
+    'You played a whole game of draughts. Nobody got anything. It was lovely.',
+    'Sit down to a board, and see it through.',
+    { by: 'did', did: 'draughts' },
   ],
   [
     'dance-in-rain',

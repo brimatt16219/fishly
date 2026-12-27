@@ -162,6 +162,7 @@ export type * from './danglesTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DAYLIGHT } from './daylight.ts';
 export type * from './daylightTypes.ts';
+export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
@@ -244,6 +245,13 @@ export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HALF_PINT } from './halfPint.ts';
 export type * from './halfPintTypes.ts';
 export { PINT_PIECES } from './halfPintTypes.ts';
+export {
+  HALL_GUESTS,
+  type HallGuest,
+  type HallGuestTopic,
+  PRIZE_CHOICES,
+  type PrizeChoice,
+} from './hallGuests.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
@@ -436,6 +444,7 @@ export { TOWNSFOLK } from './townsfolk.ts';
 export { LONG_BEAM_QUEST } from './townTales.ts';
 export type * from './townTypes.ts';
 export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
+export { TOYS, type Toy, type ToyRules } from './toys.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export {

@@ -344,6 +344,10 @@ export const ROOM = {
   glide: 'glide',
   /** Browser to room: a TogetherRequest, on the south beach. Room to browser: a TogetherMessage (`together.ts`). */
   together: 'together',
+  /** Browser to room: a ToyRequest. Room to browser: a ToyMessage, fireworks and toys (`toys.ts`). */
+  toys: 'toys',
+  /** Browser to room: a DraughtsRequest, at the board. Room to browser: a DraughtsMessage (`draughts.ts`). */
+  draughts: 'draughts',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -419,6 +423,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   /** Has this player have been down so many of the ways by glider, or done these things with somebody (`together.ts`). */
   glides?: number;
   together?: string[];
+  /** So many of every firework, and each toy. A board of draughts in the player's own game, theirs to move. */
+  toys?: number;
+  draughts?: string;
   /**
    * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
    * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out

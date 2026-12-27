@@ -19,6 +19,7 @@ import {
   pieceTurn,
   type SpotProblem,
 } from './furniture.ts';
+import type { HallGuestView } from './hallGuests.ts';
 import { WalkMap } from './walk.ts';
 
 /**
@@ -163,6 +164,10 @@ export interface HallView {
   /** It is a guild's hall, where `mine` is never so: `may` says what a member can do. */
   guild?: GuildHallView;
   about: OwnerView;
+  /** Who of the townsfolk has come to look today, and at which fish (`hallGuests.ts`). */
+  guest?: HallGuestView;
+  /** For the owner: the quests after which one of two prizes is still to be chosen. */
+  choices?: string[];
   /** The guest book, newest first. */
   guests: GuestSticker[];
   /** A visitor may leave one sticker a day. */
@@ -184,6 +189,8 @@ export type HallRequest =
   /** In the player's own hall: see it afresh, take what has been earned, feed the fish. */
   | { type: 'look' }
   | { type: 'collect' }
+  /** Put the fish that earn the most into the tanks, all at once (`bestEarners.ts`). */
+  | { type: 'best' }
   | { type: 'feed'; foodId: string }
   | { type: 'buyTank'; tankId: string }
   | { type: 'buyHabitat'; habitatId: string }
@@ -245,6 +252,15 @@ export type HallMessage =
   | { type: 'collected'; coins: number; xp: number; bait: { id: string; count: number }[] }
   | { type: 'halls'; halls: HallListing[]; name?: string }
   | { type: 'signed' }
+  /** The best earners are in: how many went in and came out, and coins an hour before and after. */
+  | {
+      type: 'best';
+      put: number;
+      taken: number;
+      before: number;
+      after: number;
+      favourites: number;
+    }
   /** Whether the player's own hall is open to visitors: on joining, and when it changes. */
   | { type: 'doors'; open: boolean }
   | { type: 'refused'; problem: HallProblem };
@@ -298,6 +314,7 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
     case 'leave':
     case 'look':
     case 'collect':
+    case 'best':
       return { type };
     case 'halls': {
       if (name === undefined) return { type };

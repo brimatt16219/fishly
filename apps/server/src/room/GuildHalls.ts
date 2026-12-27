@@ -308,7 +308,7 @@ export class GuildHalls {
         const ware =
           kind === 'habitat'
             ? aquarium.habitats.find((one) => one.id === id)
-            : aquarium.decor.find((one) => one.id === id && !one.earn);
+            : aquarium.decor.find((one) => one.id === id && !one.earn && !one.choice);
         // The first habitat is every tank's from the start.
         if (!ware || ware.price === 0) return 'unknown';
         const { price } = ware;

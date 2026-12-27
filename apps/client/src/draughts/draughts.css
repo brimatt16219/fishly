@@ -1,0 +1,40 @@
+/* The draughts board: 8 by 8 squares, each as large as its picture. */
+#draughts .clock {
+  margin: 0 0 6px;
+  text-align: center;
+}
+#draughts .clock.short {
+  color: #ffd84a;
+}
+#draughts .board {
+  display: grid;
+  grid-template-columns: repeat(8, var(--square));
+  grid-auto-rows: var(--square);
+  justify-content: center;
+}
+#draughts .board > span {
+  background-color: #d6b684;
+}
+#draughts .board > .square {
+  position: relative;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background-color: #2f4a63;
+  opacity: 1;
+}
+#draughts .board > .square.last {
+  background-color: #47708c;
+}
+#draughts .board > .square canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  image-rendering: pixelated;
+}

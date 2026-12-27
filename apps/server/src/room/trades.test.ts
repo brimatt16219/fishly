@@ -206,6 +206,10 @@ describe('a trade in the room', () => {
         { type: 'bucket', fish: [mine], x: 0, z: 0 },
       ],
       drinks: [{ drink: 'clover-fizz' }, { drink: 'jig-juice' }],
+      toys: [
+        { type: 'buy', toy: 'harbour-rocket', count: 1 },
+        { type: 'use', toy: 'harbour-rocket' },
+      ],
       late: [{ type: 'toll', door: 'red', fish: mine }],
       unlanded: [{ type: 'tell', fish: mine, said: ['looked'] }],
       swap: [{ swap: 'minnows', stay: 0 }],

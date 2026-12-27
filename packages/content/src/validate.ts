@@ -94,6 +94,7 @@ import { checkPassers } from './validatePassers.ts';
 import { checkPets } from './validatePets.ts';
 import { checkPost } from './validatePost.ts';
 import { checkPour } from './validatePour.ts';
+import { checkQuay } from './validateQuay.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -173,6 +174,7 @@ export function validate(content: Content): string[] {
   checkMarket(content, problems);
   checkUnlanded(content, problems);
   checkFurniture(content, problems);
+  checkQuay(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
