@@ -8,7 +8,7 @@
  * `O` for the men and kings of side 0, who begins at the top and moves first, `x` and `X` for
  * those of side 1, and `.` for nobody.
  */
-export type Side = 0 | 1;
+export type DraughtsSide = 0 | 1;
 
 export const FRESH_BOARD = `${'o'.repeat(12)}${'.'.repeat(8)}${'x'.repeat(12)}`;
 
@@ -27,11 +27,11 @@ function squareAt(row: number, col: number): number | undefined {
   return row * 4 + (col >> 1);
 }
 
-export const sideOf = (piece: string | undefined): Side | undefined =>
+export const ownerOf = (piece: string | undefined): DraughtsSide | undefined =>
   piece === 'o' || piece === 'O' ? 0 : piece === 'x' || piece === 'X' ? 1 : undefined;
 export const isKing = (piece: string | undefined): boolean => piece === 'O' || piece === 'X';
-const other = (side: Side): Side => (side === 0 ? 1 : 0);
-const lastRow = (side: Side): number => (side === 0 ? ROWS - 1 : 0);
+const other = (side: DraughtsSide): DraughtsSide => (side === 0 ? 1 : 0);
+const lastRow = (side: DraughtsSide): number => (side === 0 ? ROWS - 1 : 0);
 
 const WAYS = [
   [1, -1],
@@ -50,16 +50,16 @@ const NEXT = Array.from({ length: SQUARES }, (_, square) =>
 );
 
 const goes = (piece: string, down: number): boolean =>
-  isKing(piece) || down === (sideOf(piece) === 0 ? 1 : -1);
+  isKing(piece) || down === (ownerOf(piece) === 0 ? 1 : -1);
 
 /** Every whole chain of captures of a piece that has come to `at`, on a board it has been lifted from. */
 function chains(board: string[], piece: string, at: number, path: number[], out: number[][]): void {
-  const side = sideOf(piece) as Side;
+  const side = ownerOf(piece) as DraughtsSide;
   let isOver = true;
   for (const { down, near, far } of NEXT[at] ?? []) {
     if (near === undefined || far === undefined || !goes(piece, down)) continue;
     const taken = board[near] ?? '.';
-    if (sideOf(taken) !== other(side) || board[far] !== '.') continue;
+    if (ownerOf(taken) !== other(side) || board[far] !== '.') continue;
     isOver = false;
     const on = [...path, far];
     if (!isKing(piece) && rowOf(far) === lastRow(side)) {
@@ -74,13 +74,13 @@ function chains(board: string[], piece: string, at: number, path: number[], out:
 }
 
 /** Every move a side may make: the squares a piece goes over, from the one it stands on. */
-export function draughtsMoves(board: string, side: Side): number[][] {
+export function draughtsMoves(board: string, side: DraughtsSide): number[][] {
   const captures: number[][] = [];
   const steps: number[][] = [];
   const cells = [...board];
   for (let from = 0; from < SQUARES; from++) {
     const piece = cells[from] ?? '.';
-    if (sideOf(piece) !== side) continue;
+    if (ownerOf(piece) !== side) continue;
     cells[from] = '.';
     chains(cells, piece, from, [from], captures);
     cells[from] = piece;
@@ -109,7 +109,7 @@ export function afterMove(board: string, path: readonly number[]): string {
     const over = takenBetween(path[i - 1] ?? 0, path[i] ?? 0);
     if (over !== undefined) cells[over] = '.';
   }
-  const side = sideOf(piece);
+  const side = ownerOf(piece);
   cells[to] = side !== undefined && rowOf(to) === lastRow(side) ? KINGS[side] : piece;
   return cells.join('');
 }
@@ -120,13 +120,13 @@ export const samePath = (a: readonly number[], b: readonly number[]): boolean =>
 /** A game between two, as far as the rules go. */
 export interface DraughtsGame {
   board: string;
-  turn: Side;
+  turn: DraughtsSide;
   /** Moves by both together since the last capture, or man moved. */
   quiet: number;
   /** How often each board with the same side to move has stood. */
   seen: Map<string, number>;
   /** Who has won, or that nobody has, once it is over. */
-  won?: Side | 'nobody';
+  won?: DraughtsSide | 'nobody';
 }
 
 export const newGame = (): DraughtsGame => ({
@@ -175,11 +175,11 @@ const LOST = 100_000;
 /** A chain of captures is followed so much farther than they look ahead, so that none is left half counted. */
 const FARTHER = 6;
 
-function worthTo(board: string, side: Side): number {
+function worthTo(board: string, side: DraughtsSide): number {
   let sum = 0;
   for (let i = 0; i < SQUARES; i++) {
     const piece = board[i];
-    const own = sideOf(piece);
+    const own = ownerOf(piece);
     if (own === undefined) continue;
     const row = rowOf(i);
     const gone = own === 0 ? row : ROWS - 1 - row;
@@ -194,7 +194,13 @@ function worthTo(board: string, side: Side): number {
   return sum;
 }
 
-function search(board: string, side: Side, depth: number, low: number, high: number): number {
+function search(
+  board: string,
+  side: DraughtsSide,
+  depth: number,
+  low: number,
+  high: number,
+): number {
   const moves = draughtsMoves(board, side);
   const [first] = moves;
   if (!first) return -LOST - depth;
@@ -219,7 +225,7 @@ const NODS_OFF = 0.1;
 /** What the townsperson moves. `draw` gives numbers from 0 to 1. */
 export function houseMove(
   board: string,
-  side: Side,
+  side: DraughtsSide,
   looks: number,
   draw: () => number,
 ): number[] | undefined {
@@ -243,7 +249,7 @@ export function houseMove(
 }
 
 /** How many a side has left, kings with them. */
-export const piecesOf = (board: string, side: Side): number =>
+export const piecesOf = (board: string, side: DraughtsSide): number =>
   [...board].filter((piece) => piece === MEN[side] || piece === KINGS[side]).length;
 
 // ---------------------------------------------------------------- what is said
@@ -262,11 +268,11 @@ export type DraughtsRequest =
 export type DraughtsEnd = 'board' | 'clock' | 'gaveUp';
 
 export interface DraughtsView {
-  side: Side;
+  side: DraughtsSide;
   /** Who sits across, or nothing for the townsperson. */
   against?: string;
   board: string;
-  turn: Side;
+  turn: DraughtsSide;
   /** The last move made. */
   last?: number[];
   /** Seconds left for this move. */

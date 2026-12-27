@@ -25,6 +25,7 @@ import {
   LAMP_ROUND,
   NIGHT,
   type OutlineId,
+  PRIZE_CHOICES,
   pageOf,
   QUESTS,
   RARITIES,
@@ -314,7 +315,11 @@ export function prizeWords(prize: {
 export function deedWords(questId: string): string[] {
   const opens = QUESTS.find(({ id }) => id === questId)?.opens;
   const rod = RODS.find(({ id }) => id === opens);
-  return rod ? [`For the ${rod.name}, which its shop then sells you`] : [];
+  const isChoice = PRIZE_CHOICES.some(({ quest }) => quest === questId);
+  return [
+    ...(rod ? [`For the ${rod.name}, which its shop then sells you`] : []),
+    ...(isChoice ? ['One of two things for a tank: choose at the aquarium, from Ambrose'] : []),
+  ];
 }
 
 /** XP for finding things, such as "220 XP for landing at Coral Steps". */

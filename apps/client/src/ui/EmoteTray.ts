@@ -38,6 +38,23 @@ const CAMERA = [
   '###############',
 ] as const;
 
+/** A rocket, for the toy box. */
+const ROCKET = [
+  '......#......',
+  '.....###.....',
+  '....##.##....',
+  '....#...#....',
+  '....##.##....',
+  '....#####....',
+  '....#...#....',
+  '...##...##...',
+  '..#.#####.#..',
+  '..#..#.#..#..',
+  '.....#.#.....',
+  '......#......',
+  '......#......',
+] as const;
+
 const PAGES = [
   { id: 'usual', name: 'Usual' },
   { id: 'learnt', name: 'Learnt' },
@@ -86,6 +103,8 @@ export class EmoteTray {
   private page: PageId = 'usual';
   /** Frames a picture: it stands last on the first page, as a pose is half of one. */
   photo: (() => void) | undefined;
+  /** Opens the toy box, which stands beside it. */
+  toys: (() => void) | undefined;
   private pixel = 3;
   private ratio = 1;
 
@@ -214,6 +233,14 @@ export class EmoteTray {
             this.photo?.();
           },
         ),
+      );
+      const box = blank(PICTURE_SIZE, PICTURE_SIZE);
+      fill(box, 0, 0, PICTURE_SIZE, PICTURE_SIZE, NAVY);
+      things.push(
+        this.thing('Toys', 'Your toy box', stamp(box, ROCKET, GOLD), () => {
+          this.close();
+          this.toys?.();
+        }),
       );
     }
     this.things.replaceChildren(...things);

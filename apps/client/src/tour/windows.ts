@@ -33,15 +33,17 @@ import {
   TOGETHER,
   TOPICS,
   TOWNSFOLK,
+  TOYS,
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
-import { type Mood, type PetView, WalkMap } from '@fishly/shared';
+import { type DraughtsView, type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { keyWords } from '../access/keyWords';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
+import { DraughtsPanel } from '../draughts/DraughtsPanel';
 import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
@@ -62,6 +64,7 @@ import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
 import { TogetherPanel } from '../together/TogetherPanel';
+import { ToysPanel } from '../toys/ToysPanel';
 import { TrapBook } from '../traps/TrapBook';
 import { AltarPanel } from '../ui/AltarPanel';
 import { BagPanel } from '../ui/BagPanel';
@@ -361,6 +364,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       decor: () => oval(28, 28),
       piece: () => oval(28, 28),
       room: () => AQUARIUM.rooms[0]?.id,
+      isDone: () => isFull,
       furnish: nothing,
     }),
   );
@@ -538,6 +542,34 @@ export function makeWindows(player: MadeUp): Opening[] {
       ask: nothing,
     }),
   );
+
+  const toys = add(
+    new ToysPanel({
+      rules: TOYS,
+      box: () =>
+        new Map(isFull ? TOYS.toys.map(({ id, kind }) => [id, kind === 'toy' ? 1 : 20]) : []),
+      coins: () => bag.coins,
+      ask: nothing,
+    }),
+  );
+  const draughtsPanel = add(
+    new DraughtsPanel({ ask: nothing, house: 'Old Bascombe', isNear: () => true }),
+  );
+  /** Kings of both sides, a piece that must take two, and the longest name there is. */
+  const GAME: DraughtsView = {
+    side: 1,
+    against: LONG_NAME,
+    board: '.X......o.o....o.o.x..O..x.x..xx',
+    turn: 1,
+    last: [14, 10],
+    left: 45,
+  };
+  const draughtsAt = (game: DraughtsView | undefined): void => {
+    draughtsPanel.forget();
+    draughtsPanel.setTable(isFull ? LONG_NAME : undefined, false);
+    draughtsPanel.open();
+    if (game) draughtsPanel.setGame(game);
+  };
 
   const now = add(
     new NowPanel({
@@ -974,6 +1006,14 @@ export function makeWindows(player: MadeUp): Opening[] {
       },
     },
     { name: 'together', open: () => company.open('board') },
+    { name: 'toys', open: () => toys.open('box') },
+    { name: 'toy shop', open: () => toys.open('shop') },
+    { name: 'draughts', open: () => draughtsAt(undefined) },
+    { name: 'draughts game', open: () => draughtsAt(GAME) },
+    {
+      name: 'draughts over',
+      open: () => draughtsAt({ ...GAME, over: { won: false, how: 'clock' } }),
+    },
     {
       name: 'castle',
       open: () => {

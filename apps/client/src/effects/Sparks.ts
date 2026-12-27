@@ -12,7 +12,7 @@ import { glows } from '../render/glow';
 import { bayerThreshold } from './dither';
 import { SHAPE_SIZE, SHAPES, type ShapeName, shapeIndex, shapeStrip } from './sparkShapes';
 
-/** The most sparks alive at once. Older ones are reused first. */
+/** The most sparks alive at once, unless one is made for more. Older ones are reused first. */
 const MAX_SPARKS = 160;
 /**
  * Sparks move and change on a fixed clock of 12 steps a second, as pixel art
@@ -83,18 +83,14 @@ export function fadeOf(age: number, life: number): number {
  */
 export class Sparks {
   readonly mesh: THREE.InstancedMesh;
+  private readonly most: number;
+  private readonly thins: boolean;
   /** The share of sparks each effect throws, 0 to 1. Lower quality throws fewer. */
   share = 1;
 
-  private readonly live: Live[] = Array.from({ length: MAX_SPARKS }, () => ({
-    spark: { x: 0, y: 0, z: 0, life: 1, ramp: [], shapes: [] },
-    position: new THREE.Vector3(),
-    velocity: new THREE.Vector3(),
-    age: 0,
-    alive: false,
-  }));
+  private readonly live: Live[];
   /** Per spark: which shape, and how much is left of it. */
-  private readonly looks = new Float32Array(MAX_SPARKS * 2);
+  private readonly looks: Float32Array;
   private readonly lookAttribute: THREE.InstancedBufferAttribute;
   private readonly matrix = new THREE.Matrix4();
   private readonly hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -110,7 +106,18 @@ export class Sparks {
   /** Where pixel middles fall, across and up, from whether the picture is an odd or even number of pixels. */
   private phase = { across: 0.5, up: 0.5 };
 
-  constructor() {
+  /** `most` alive at once. Without `thins` a spark is whole until it goes out, and its shapes say how it ends. */
+  constructor({ most = MAX_SPARKS, thins = true }: { most?: number; thins?: boolean } = {}) {
+    this.most = most;
+    this.thins = thins;
+    this.live = Array.from({ length: most }, () => ({
+      spark: { x: 0, y: 0, z: 0, life: 1, ramp: [], shapes: [] },
+      position: new THREE.Vector3(),
+      velocity: new THREE.Vector3(),
+      age: 0,
+      alive: false,
+    }));
+    this.looks = new Float32Array(most * 2);
     const strip = shapeStrip();
     const shapes = new THREE.DataTexture(strip.data, strip.width, strip.height);
     shapes.magFilter = THREE.NearestFilter;
@@ -143,10 +150,10 @@ export class Sparks {
     material.fog = false;
     glows(material, instanceColor.mul(0.8));
 
-    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, MAX_SPARKS);
+    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, most);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
-    for (let i = 0; i < MAX_SPARKS; i++) {
+    for (let i = 0; i < most; i++) {
       this.mesh.setMatrixAt(i, this.hidden);
       this.mesh.setColorAt(i, this.black);
     }
@@ -174,7 +181,7 @@ export class Sparks {
   /** Throws one spark. Effects call this; it does not look at `share`. */
   add(spark: Spark): void {
     const live = this.live[this.next];
-    this.next = (this.next + 1) % MAX_SPARKS;
+    this.next = (this.next + 1) % this.most;
     if (!live) return;
     if (!live.alive) this.count++;
     live.spark = spark;
@@ -227,7 +234,7 @@ export class Sparks {
     this.up.setFromMatrixColumn(camera.matrixWorld, 1);
     this.toward.setFromMatrixColumn(camera.matrixWorld, 2);
     this.scale.setScalar(SHAPE_SIZE / pixelsPerMetre);
-    for (let i = 0; i < MAX_SPARKS; i++) {
+    for (let i = 0; i < this.most; i++) {
       const live = this.live[i];
       if (!live?.alive || live.age < 0) {
         this.mesh.setMatrixAt(i, this.hidden);
@@ -250,7 +257,7 @@ export class Sparks {
       this.mesh.setColorAt(i, colour);
       const shape = spark.shapes[stepOf(live.age, spark.life, spark.shapes.length)] ?? 'dot';
       this.looks[i * 2] = shapeIndex(shape);
-      this.looks[i * 2 + 1] = fadeOf(live.age, spark.life);
+      this.looks[i * 2 + 1] = this.thins ? fadeOf(live.age, spark.life) : 1;
     }
     this.mesh.instanceMatrix.needsUpdate = true;
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;

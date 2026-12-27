@@ -3,6 +3,7 @@ import {
   afterMove,
   colOf,
   type DraughtsGame,
+  type DraughtsSide,
   draughtsMoves,
   FRESH_BOARD,
   houseMove,
@@ -11,7 +12,6 @@ import {
   playMove,
   readDraughtsRequest,
   rowOf,
-  type Side,
 } from './draughts.ts';
 import { stream } from './random.ts';
 
@@ -20,7 +20,7 @@ const QUIET = 80;
 /** A board with these pieces on these squares. */
 const board = (pieces: Record<number, string>): string =>
   Array.from({ length: 32 }, (_, i) => pieces[i] ?? '.').join('');
-const game = (pieces: Record<number, string>, turn: Side): DraughtsGame => ({
+const game = (pieces: Record<number, string>, turn: DraughtsSide): DraughtsGame => ({
   board: board(pieces),
   turn,
   quiet: 0,
@@ -35,7 +35,7 @@ describe('draughts', () => {
   });
 
   it('counts as many games as there are known to be', () => {
-    const count = (now: string, side: Side, depth: number): number =>
+    const count = (now: string, side: DraughtsSide, depth: number): number =>
       depth === 0
         ? 1
         : draughtsMoves(now, side).reduce(

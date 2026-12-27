@@ -128,7 +128,7 @@ export interface PrizeChoice {
 export const PRIZE_CHOICES: readonly PrizeChoice[] = [
   { quest: 'the-curators-eye', of: ['small-port-mark', 'small-starboard-mark'], price: 1_500 },
   { quest: 'what-the-tide-took', of: ['ball-that-sank', 'castle-that-stayed'], price: 1_000 },
-  { quest: 'nine-lamps', of: ['small-ninth-lamp', 'small-tenth-lamp'], price: 3_000 },
+  { quest: 'nine-lamps', of: ['small-lamp-post', 'small-lamp-line'], price: 3_000 },
 ];
 
 const NAMES: Readonly<Record<string, string>> = {
@@ -136,8 +136,8 @@ const NAMES: Readonly<Record<string, string>> = {
   'small-starboard-mark': 'Small Green Mark',
   'ball-that-sank': 'Ball That Sank',
   'castle-that-stayed': 'Castle That Stayed',
-  'small-ninth-lamp': 'Small Ninth Lamp',
-  'small-tenth-lamp': 'Small Tenth Lamp',
+  'small-lamp-post': 'Small Lamp Post',
+  'small-lamp-line': 'Small Lamp Line',
 };
 
 /** They are things that stand about the island, made small (`apps/client/src/hall/decorModel.ts`). */

@@ -4,13 +4,13 @@ import {
   type DraughtsMessage,
   type DraughtsProblem,
   type DraughtsRequest,
+  type DraughtsSide,
   type DraughtsView,
   houseMove,
   newGame,
   playMove,
   ROOM,
   readDraughtsRequest,
-  type Side,
 } from '@fishly/shared';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
@@ -182,7 +182,7 @@ export class Draughts {
 
   private viewOf(table: Table, key: string): DraughtsView {
     const { players, game, last } = table;
-    const side: Side = players[0]?.key === key ? 0 : 1;
+    const side: DraughtsSide = players[0]?.key === key ? 0 : 1;
     const against = players[side === 0 ? 1 : 0]?.name;
     return {
       side,
@@ -201,7 +201,7 @@ export class Draughts {
     }
   }
 
-  private end(table: Table, won: Side | 'nobody', how: DraughtsEnd): void {
+  private end(table: Table, won: DraughtsSide | 'nobody', how: DraughtsEnd): void {
     table.players.forEach((player, side) => {
       if (!player) return;
       this.tables.delete(player.key);
@@ -267,7 +267,7 @@ export class Draughts {
     const key = this.keyOf(seat);
     const table = this.tables.get(key);
     if (!table || !/^[.oOxX]{32}$/.test(board)) return;
-    const turn: Side = table.players[0]?.key === key ? 0 : 1;
+    const turn: DraughtsSide = table.players[0]?.key === key ? 0 : 1;
     table.game = { board, turn, quiet: 0, seen: new Map() };
     delete table.last;
     this.nextTurn(table);

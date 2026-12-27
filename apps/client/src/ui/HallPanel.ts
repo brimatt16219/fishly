@@ -8,6 +8,8 @@ import {
   FISH,
   type FishSpecies,
   type FurnitureKind,
+  PRIZE_CHOICES,
+  QUESTS,
   RARITIES,
   type Tank,
   type TankHabitat,
@@ -18,6 +20,7 @@ import {
   type BookRecord,
   type Deeds,
   earnProgress,
+  type HallMessage,
   type HallProblem,
   type HallRequest,
   type HallView,
@@ -84,6 +87,8 @@ export interface HallPanelOptions {
   piece: (kind: string, paint: number) => Promise<ImageData>;
   /** The room the player is in, whose furniture they can move. */
   room: () => string | undefined;
+  /** Whether a quest is done, for the prizes that are chosen after one. */
+  isDone: (quest: string) => boolean;
   /** A small picture of a decoration. */
   decor: (id: string) => Promise<ImageData>;
 }
@@ -358,6 +363,7 @@ export class HallPanel extends ListPanel {
         `${earning} of ${earners} fish earning. The best ${earners} in the hall count, and a second of one kind earns less`,
         `Each wing you open keeps ${keeps.wing} more hours`,
       ],
+      buttons: [this.goButton('Best in', () => this.askBest())],
     };
     const foods = rules.income.foods.map(
       ({ id, name, description, price, multiplier, hours: lasts }): Row => {
@@ -426,16 +432,67 @@ export class HallPanel extends ListPanel {
     return { picture, name, details, buttons: [use] };
   }
 
+  /** Asks before every tank is changed at once, and says what stays as it is. */
+  private askBest(): void {
+    this.ask(
+      'Put the fish that earn the most into your tanks? Others may go back into your bag. Your favourites stay where they are.',
+      () => this.options.request({ type: 'best' }),
+    );
+  }
+
+  /** What came of it. */
+  best({ put, taken, before, after, favourites }: Extract<HallMessage, { type: 'best' }>): void {
+    const left =
+      favourites > 0
+        ? ` ${favourites === 1 ? 'A favourite' : `${favourites} favourites`} in your bag would earn more, and stayed there.`
+        : '';
+    const news =
+      after > before
+        ? `${put} in, ${taken} out: ${coins(after)} an hour, before ${before.toLocaleString('en-GB')}.`
+        : 'The best that have a place are in already.';
+    this.say(`${news}${left}`);
+  }
+
+  /** Two prizes after a quest, of which one is still to be taken. */
+  private choiceRows(hall: HallView): (Row | HTMLElement)[] {
+    return PRIZE_CHOICES.filter(({ quest }) => hall.choices?.includes(quest)).flatMap(
+      ({ quest, of, price }) => [
+        this.group(`For ${QUESTS.find(({ id }) => id === quest)?.name ?? 'your help'}: choose one`),
+        ...of.map((id): Row => {
+          const name = decorName(this.options.rules, id);
+          const take = this.goButton('Choose', () =>
+            this.ask(`Take the ${name}? The other costs ${coins(price)} after that.`, () =>
+              this.options.request({ type: 'buyDecor', decorId: id }),
+            ),
+          );
+          take.setAttribute('aria-label', `Choose the ${name}`);
+          return {
+            key: id,
+            name,
+            details: [
+              'One of the two is yours, for nothing.',
+              `The other then costs ${coins(price)}.`,
+            ],
+            buttons: [take],
+            cell: { ...this.art(id), foot: 'Choose' },
+          };
+        }),
+      ],
+    );
+  }
+
   private decorRows(hall: HallView): (Row | HTMLElement)[] {
     const { rules } = this.options;
     const statues = Object.keys(hall.decor).filter(
       (id) => !rules.decor.some((entry) => entry.id === id),
     );
+    const choosing = new Set(hall.choices);
     return [
+      ...this.choiceRows(hall),
       ...DECOR_KINDS.flatMap((kind) => [
         this.group(`${KIND_NAMES[kind]}s`),
         ...rules.decor
-          .filter((entry) => entry.kind === kind)
+          .filter((entry) => entry.kind === kind && !(entry.choice && choosing.has(entry.choice)))
           .map((entry) => ofThing('decor', entry.id, this.ware(hall, entry))),
       ]),
       this.group('Gold statues'),
@@ -609,6 +666,12 @@ export class HallPanel extends ListPanel {
       const words = `To earn: ${earnWords(decor.earn)}${so}`;
       const cell = { ...art, foot: need > 1 ? shareWords(done, need) : undefined };
       return { key, name, details: [{ words, as: 'todo' }], locked: true, cell };
+    }
+    // Until its quest is done it is not for sale. The room says what is still to be chosen.
+    if (decor.choice && !this.options.isDone(decor.choice)) {
+      const quest = QUESTS.find(({ id }) => id === decor.choice)?.name ?? 'a job';
+      const words = `One of two to choose from after ${quest}`;
+      return { key, name, details: [{ words, as: 'todo' }], locked: true, cell: art };
     }
     const buy = this.buy(name, decor.price, { type: 'buyDecor', decorId: decor.id });
     const cell = { ...art, ...this.priced(decor.price) };
