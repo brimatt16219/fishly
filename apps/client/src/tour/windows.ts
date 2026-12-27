@@ -542,7 +542,7 @@ export function makeWindows(player: MadeUp): Opening[] {
         isAwake: false,
         boats: isFull ? BOATS.map(({ id }) => id) : [],
         sails: isFull
-          ? { known: VARIANTS.coats.slice(0, 12).map(({ id }) => id), worn: 'frozen' }
+          ? { known: VARIANTS.coats.slice(0, 12).map(({ id }) => id), worn: 'galaxy' }
           : { known: [], worn: '' },
         coats: isFull ? VARIANTS.coats.slice(10, 16).map(({ id }) => id) : [],
         races: isFull ? { sailed: 1204, won: 1001 } : { sailed: 0, won: 0 },

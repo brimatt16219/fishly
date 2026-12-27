@@ -2852,6 +2852,8 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV) {
     Object.assign(window, {
       fishly: {
+        kit,
+        boats,
         tackle,
         player,
         comforts,

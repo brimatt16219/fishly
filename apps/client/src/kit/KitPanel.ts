@@ -161,7 +161,7 @@ export class KitPanel extends ListPanel {
         ...(later.length > 0 ? [this.group('Still to be earned'), ...later.map(row)] : []),
       ],
       lines: 5,
-      hint: 'It helps underneath as well as on show. What is seen on you, you choose at a wardrobe.',
+      hint: 'It helps underneath too. A wardrobe decides what is seen.',
     };
   }
 
@@ -220,7 +220,7 @@ export class KitPanel extends ListPanel {
             ]),
       ],
       lines: 4,
-      hint: 'Plain fish, at half the XP, and only while you fish yourself. Stand at the water to prop one up.',
+      hint: 'Plain fish at half the XP, while you fish yourself. Set up at the water.',
     };
   }
 
@@ -229,7 +229,9 @@ export class KitPanel extends ListPanel {
   private boats(facts: KitFacts): Pick<ListPage, 'body' | 'hint' | 'lines'> {
     const { sails, coats, races } = facts;
     const { known, worn } = sails;
-    const held = VARIANTS.coats.filter(({ id }) => coats.includes(id) && !known.includes(id));
+    const held = VARIANTS.coats.filter(
+      ({ id }) => coats.includes(id) && !known.includes(id) && id !== worn,
+    );
     const coatRow = (id: string, isNew: boolean): Row => {
       const name = nameOf(id, VARIANTS.coats);
       const isOn = worn === id;
@@ -248,7 +250,7 @@ export class KitPanel extends ListPanel {
           isOn
             ? { words: 'On your sails', as: 'taken' }
             : isNew
-              ? 'A fish in your bag wears it. Held out to the sail, it stays yours'
+              ? 'In your bag. You keep the fish'
               : 'Your sails have learnt it',
         ],
         buttons: [press],

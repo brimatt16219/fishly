@@ -1,7 +1,7 @@
-import { type ArchesRules, type Boat, RACES } from '@fishly/content';
+import { type ArchesRules, BOAT_ACT_RULES, type Boat, RACES } from '@fishly/content';
 import {
   actOf,
-  actRests,
+  doesHelp,
   homeInOrder,
   isRaceOver,
   type PlayMessage,
@@ -36,6 +36,8 @@ export interface PlayRoom {
 interface Sailor extends Sails {
   /** When the act may be done again. */
   restedAt: number;
+  /** When an act of theirs last helped. */
+  helpedAt?: number;
   sailed: number;
   won: number;
   gust?: number;
@@ -124,16 +126,18 @@ export class BoatPlay {
     const now = this.host.now();
     if (now < sailor.restedAt) return 'rests';
     if (this.room.inFight(seat)) return 'fight';
-    const rests = actRests(act);
+    const { rests } = BOAT_ACT_RULES;
     sailor.restedAt = now + rests;
     this.host.acted(seat);
-    if (act.helps) {
+    const helps = doesHelp(act, now, sailor.helpedAt);
+    if (act.helps && helps) {
+      sailor.helpedAt = now;
       const { x, z } = seat.placed;
       const { radius, wait, seconds } = act.helps;
       this.helps = this.helps.filter(({ until }) => until > now);
       this.helps.push({ x, z, radius, wait, until: now + seconds });
     }
-    this.tell(seat, { type: 'did', rests, ...(act.helps && { helps: true as const }) });
+    this.tell(seat, { type: 'did', rests, ...(helps && { helps }) });
     return undefined;
   }
 

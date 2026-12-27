@@ -17,7 +17,7 @@ describe('what each boat alone does', () => {
   });
 
   it('throws only shapes that are drawn', () => {
-    const known = Object.keys(SHAPES);
+    const known: readonly string[] = SHAPES;
     for (const { throws } of Object.values(BOAT_ACTS)) expect(known).toContain(throws.shape);
   });
 });

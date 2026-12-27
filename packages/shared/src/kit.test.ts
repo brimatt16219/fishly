@@ -2,6 +2,8 @@ import { ARCHES, CLOTHES, CLOTHES_POWERS, LOOKS, powerKey, RODS, VARIANTS } from
 import { describe, expect, it } from 'vitest';
 import type { Passed } from './arches.ts';
 import {
+  actOf,
+  doesHelp,
   homeInOrder,
   isRaceOver,
   type Racing,
@@ -147,5 +149,17 @@ describe('a race through the arches', () => {
     expect(isRaceOver(racers, 999)).toBe(true);
     expect(homeInOrder(racers).map(({ id }) => id)).toEqual(['b', 'a']);
     expect(readRaces([racesRecord({ sailed: 7, won: 3 })])).toEqual({ sailed: 7, won: 3 });
+  });
+});
+
+describe('an act that helps', () => {
+  it('helps once, and again only after its rest', () => {
+    const boat = actOf('fishing-boat');
+    const plain = actOf('rowboat');
+    if (!boat || !plain) throw new Error('no such act');
+    expect(doesHelp(plain, 0, undefined)).toBe(false);
+    expect(doesHelp(boat, 10, undefined)).toBe(true);
+    expect(doesHelp(boat, 16, 10)).toBe(false);
+    expect(doesHelp(boat, 160, 10)).toBe(true);
   });
 });

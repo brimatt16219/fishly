@@ -57,7 +57,7 @@ export interface BoatAct {
 }
 
 export const BOAT_ACT_RULES = {
-  /** Seconds from one act to the next, and from one that helps. */
+  /** Seconds from one act to the next, and from one that helped to the next that does. */
   rests: 6,
   helpRests: 150,
 } as const;

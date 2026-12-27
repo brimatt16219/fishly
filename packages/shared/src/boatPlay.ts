@@ -18,9 +18,9 @@ import { newQuest, type QuestRecord } from './quests.ts';
 
 export const actOf = (boat: string): BoatAct | undefined => BOAT_ACTS[boat];
 
-/** Seconds from an act of this boat to its next. */
-export const actRests = (act: BoatAct): number =>
-  act.helps ? BOAT_ACT_RULES.helpRests : BOAT_ACT_RULES.rests;
+/** Whether an act helps the fish to bite: one that would, and only so often for each player. */
+export const doesHelp = (act: BoatAct, now: number, helpedAt: number | undefined): boolean =>
+  act.helps !== undefined && (helpedAt === undefined || now - helpedAt >= BOAT_ACT_RULES.helpRests);
 
 // ---------------------------------------------------------------- sails
 
