@@ -14,12 +14,12 @@ const at = (room: string, x: number, z: number) => ({
 });
 const TALE = 'a-warm-wall';
 
-/** The runs of wax that sound, along the ledge of their hall. */
+/** The runs of wax that sound, along the ledge of their hall, each shorter than the one before. */
 const RUNS = [
-  { id: 'thin', x: 16.2, z: -4.6 },
-  { id: 'fat', x: 16.4, z: -2 },
-  { id: 'crooked', x: 16.4, z: 0.6 },
-  { id: 'new', x: 16.2, z: 3.2 },
+  { id: 'long', x: 16.2, z: -4.6, scale: 1.15 },
+  { id: 'middling', x: 16.4, z: -2, scale: 0.95 },
+  { id: 'short', x: 16.4, z: 0.6, scale: 0.8 },
+  { id: 'new', x: 16.2, z: 3.2, scale: 0.65 },
 ] as const;
 
 export const CANDLE_FOLK: readonly Townsperson[] = [
@@ -210,7 +210,12 @@ export const CANDLE_PUZZLES: readonly Puzzle[] = [
     reach: 1.5,
     model: 'wax-run',
     lift: 0.7,
-    pieces: RUNS.map(({ id, x, z }) => ({ id, ...inRoom('candle-runs', x, z), y: CANDLE_LEDGE })),
+    pieces: RUNS.map(({ id, x, z, scale }) => ({
+      id,
+      ...inRoom('candle-runs', x, z),
+      y: CANDLE_LEDGE,
+      scale,
+    })),
     sings: {
       label: 'Listen to it drip',
       ...inRoom('candle-runs', 13, -6.4),

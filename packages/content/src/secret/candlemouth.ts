@@ -9,6 +9,8 @@ import type { FishSecret } from '../types.ts';
  * exception is the Long Taper, for whoever tries the last two halls by every light.
  *
  * No weather comes in, and the hours count a little, as people come in with them.
+ * The Uncommon fish keep other hours than the rarer ones of their waters: with one fish of each
+ * rarity to a water, it would not stay as likely over the day (`likings.test.ts`).
  */
 const HALLS = ['drip', 'stubs', 'runs', 'burn'] as const;
 type Hall = (typeof HALLS)[number];
@@ -54,7 +56,7 @@ export const CANDLEMOUTH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'dipped-loach': {
     habitats: turning(0),
     share: 1,
-    prefers: { time: ['night', 'dawn'], bait: ['lugworm'] },
+    prefers: { time: ['day', 'dusk'], bait: ['lugworm'] },
     even: ['time'],
     fight: { behaviours: ['diver', 'drifter'], tempo: 0.46, stamina: 0.42 },
   },
@@ -69,14 +71,14 @@ export const CANDLEMOUTH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'guttering-dab': {
     habitats: turning(2),
     share: 1,
-    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
+    prefers: { time: ['dawn', 'day'], bait: ['glow-grub'] },
     even: ['time'],
     fight: { behaviours: ['drifter', 'feinter'], tempo: 0.48, stamina: 0.42 },
   },
   'nightlight-gurnard': {
     habitats: turning(3),
     share: 1,
-    prefers: { time: ['night'], bait: ['shore-shrimp'] },
+    prefers: { time: ['day', 'night'], bait: ['shore-shrimp'] },
     even: ['time'],
     fight: { behaviours: ['darter', 'diver'], tempo: 0.5, stamina: 0.44 },
   },

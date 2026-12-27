@@ -459,17 +459,15 @@ def wax_run_base(m, v):
     m.stands()
 
 
-@candle("wax-run", variants=4)
+@candle("wax-run", variants=2)
 def wax_run(m, v):
-    """One of the four that sound: thin, fat, crooked or new. Hung from an iron arm, so that it can swing."""
+    """One of the four that sound: 0 hangs still, 1 rings and is lit. Hung from an iron arm, so that it can swing."""
     m.box(0.08, 2.5, 0.08).at(0, 0, -0.42).paint("iron")
     m.box(0.08, 0.08, 0.5).at(0, 2.44, -0.2).paint("iron")
-    if v == 2:
-        m.loft([ring(0.06, 2.4, 6), ring(0.12, 1.9, 6, 0.14), ring(0.13, 1.4, 6, -0.1), ring(0.16, 0.95, 6, 0.12), ring(0.05, 0.62, 6, 0.06)]).paint("glassPale")
-    else:
-        wide = (0.11, 0.28, 0, 0.18)[v]
-        long = (1.95, 1.5, 0, 1.0)[v]
-        m.lathe([(wide * 0.5, 2.44), (wide * 0.8, 2.44 - long * 0.6), (wide, 2.44 - long * 0.9), (wide * 0.3, 2.44 - long)], 7).paint(("glassWhite", "verdigris", "", "blossom")[v])
+    m.lathe([(0.1, 2.44), (0.15, 1.7), (0.2, 0.95), (0.06, 0.7)], 7).paint("glassWhite" if v else "verdigris")
+    if v:
+        m.lathe([(0.23, 1.2), (0.25, 1.0), (0.21, 0.86)], 7).paint("sunGold").use("flame")
+        m.light(0, 1.1, 0)
     m.stands(0.4, 0.4)
 
 

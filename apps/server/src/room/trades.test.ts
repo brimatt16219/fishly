@@ -157,6 +157,7 @@ describe('a trade in the room', () => {
     const before = JSON.stringify(a.seat.bag.view());
     // A channel added later has to say whether it waits, or this does not compile.
     const asked: Partial<Record<keyof typeof ROOM, object[]>> = {
+      candle: [{ type: 'buy', lamp: 'brine' }],
       bag: [
         { type: 'sell', itemId: mine },
         { type: 'sellAll' },
