@@ -21,6 +21,7 @@ export const RIDDLES: RiddleWords = {
     'day+night': 'at noon and at midnight, and never in between',
     'dawn+dusk+night': 'at any hour but a respectable one',
     'dawn+day+dusk': 'for as long as it can see its own tail',
+    'dawn+day+night': "at every hour but the lamplighter's",
   },
   weather: {
     clear: 'under an empty sky',
