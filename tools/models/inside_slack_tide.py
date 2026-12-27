@@ -93,7 +93,7 @@ def slack_piano(m, v):
 def slack_window(m, v):
     """A great window with the sea on the other side: blue-green, a fish that looks in, and the lamp of the street."""
     m.box(2.2, 1.7, 0.1).at(0, 0.8, 0.05).paint("woodPale")
-    m.box(1.96, 1.46, 0.12).at(0, 0.92, 0.05).paint("poolDeep").use("window")
+    m.box(1.96, 1.46, 0.12).at(0, 0.92, 0.05).paint("poolTurquoise")
     m.box(1.96, 0.4, 0.13).at(0, 0.92, 0.05).paint("glassDeep")
     for x, y, w in ((-0.4, 1.7, 0.42), (0.3, 1.4, 0.3)):
         m.box(w, 0.2, 0.03).at(x, y, 0.12).paint("oddGold")

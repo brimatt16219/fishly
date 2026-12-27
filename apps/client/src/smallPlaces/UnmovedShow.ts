@@ -37,6 +37,8 @@ const POOL_DOWN = 0.6;
 const CATCHES_UP = 6;
 /** Nobody walks so far in one frame: the hedge has handed them out. */
 const CARRIED = 1.6;
+/** No hedge moves anybody further than this. */
+const ASIDE = 5;
 
 export interface UnmovedOptions {
   models: ModelLibrary;
@@ -172,10 +174,10 @@ export class UnmovedShow {
     const pool = pools.find(({ habitat }) => habitat === UNMOVED.habitat);
     if (pool) {
       const material = new ToonMaterial({ transparent: true });
-      material.color.set(PALETTE.inkIndigo);
-      material.emissive.set(PALETTE.lampYellow);
-      material.emissiveIntensity = 0.12;
-      material.opacity = 0.8;
+      material.color.set(PALETTE.poolDeep);
+      material.emissive.set(PALETTE.poolTurquoise);
+      material.emissiveIntensity = 0.22;
+      material.opacity = 0.86;
       const mesh = new THREE.Mesh(poolShape(pool), material);
       mesh.receiveShadow = true;
       mesh.renderOrder = 1;
@@ -283,8 +285,12 @@ export class UnmovedShow {
     this.last = { x: player.x, z: player.z };
     const { state } = this;
     const { words } = UNMOVED;
-    if (before && Math.hypot(player.x - before.x, player.z - before.z) > CARRIED) {
-      this.options.say(state.isNight ? words.aside : words.carried, 5);
+    const jump = before ? Math.hypot(player.x - before.x, player.z - before.z) : 0;
+    if (jump > CARRIED) {
+      const { out } = UNMOVED;
+      // A hedge moves people a step, and the court hands them out at one spot. Nothing else is said here.
+      if (Math.hypot(player.x - out.x, player.z - out.z) < 1) this.options.say(words.carried, 5);
+      else if (jump < ASIDE) this.options.say(words.aside, 5);
       this.waits = 0;
       return;
     }

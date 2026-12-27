@@ -14,7 +14,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Clipped on both sides, by somebody with an eye for it.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 19.2,
+    pricePerKg: 14.8,
     look: {
       length: 0.28,
       depth: 0.36,
@@ -40,7 +40,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Rakes itself.',
     weight: { min: 0.08, max: 0.7 },
-    pricePerKg: 24.6,
+    pricePerKg: 18.9,
     look: {
       length: 0.24,
       depth: 0.3,
@@ -66,7 +66,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'A clean white front, and nothing whatever to say.',
     weight: { min: 0.5, max: 3 },
-    pricePerKg: 13.5,
+    pricePerKg: 10.4,
     look: {
       length: 0.38,
       depth: 0.58,
@@ -92,7 +92,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'A small flame under water, and a fish that is proud of it.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 47.2,
+    pricePerKg: 36.3,
     look: {
       length: 0.26,
       depth: 0.34,
@@ -118,7 +118,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Turns round in three movements, like a cupboard.',
     weight: { min: 2, max: 12 },
-    pricePerKg: 12,
+    pricePerKg: 9.2,
     look: {
       length: 0.58,
       depth: 0.44,
@@ -144,7 +144,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Nobody has seen it bite.',
     weight: { min: 1.2, max: 7 },
-    pricePerKg: 20.5,
+    pricePerKg: 15.8,
     look: {
       length: 0.44,
       depth: 0.52,
@@ -170,7 +170,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Bows when it is landed. It may be the slope of the bank.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 23,
+    pricePerKg: 17.7,
     look: {
       length: 0.66,
       depth: 0.42,
@@ -196,7 +196,7 @@ export const UNMOVED_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'It was there the whole time. One only had to stay.',
     weight: { min: 8, max: 40 },
-    pricePerKg: 36.2,
+    pricePerKg: 27.9,
     look: {
       length: 0.8,
       depth: 0.5,

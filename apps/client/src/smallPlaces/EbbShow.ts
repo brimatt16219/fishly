@@ -40,10 +40,10 @@ const DIAL_REACH = 1.9;
 /** By how much of it stands over the stones, in a few flat steps, so that the street shows through as it comes up. */
 const DEPTHS = [
   { under: 0.1, color: PALETTE.poolMint, opacity: 0.3 },
-  { under: 0.5, color: PALETTE.poolTurquoise, opacity: 0.42 },
-  { under: 1.2, color: PALETTE.poolTurquoise, opacity: 0.54 },
-  { under: 2, color: PALETTE.poolDeep, opacity: 0.58 },
-  { under: Number.POSITIVE_INFINITY, color: PALETTE.deepWater, opacity: 0.62 },
+  { under: 0.5, color: PALETTE.poolTurquoise, opacity: 0.45 },
+  { under: 1.2, color: PALETTE.poolTurquoise, opacity: 0.58 },
+  { under: 2, color: PALETTE.poolDeep, opacity: 0.68 },
+  { under: Number.POSITIVE_INFINITY, color: PALETTE.deepWater, opacity: 0.74 },
 ] as const;
 
 export interface EbbOptions {

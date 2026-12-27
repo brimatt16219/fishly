@@ -116,7 +116,7 @@ export const UNMOVED_QUESTS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Read the plinth',
-          reach: 1.7,
+          reach: 2.1,
           spots: [
             { id: 'lantern', ...plinth(0) },
             { id: 'snuffer', ...plinth(1) },

@@ -40,7 +40,7 @@ export const SLACK_TIDE: Inside = {
           area: 'midway-isles',
           habitat: 'cellar-tide',
           pool: 'cellar',
-          glow: { rim: 0x9ce8d4, deep: 0x12403c, light: 0xb8f0e0 },
+          glow: { rim: 0x3f9c94, deep: 0x12403c, light: 0x58a8a0 },
           shines: [],
         },
       ],

@@ -171,6 +171,29 @@ export const PLACES = [
     levels: [70, 100],
     waters: { 'running-sand': { often: 3 }, 'neck-pool': {}, 'last-minute': { often: 2 } },
   },
+  // Shares of each part of the day in which the sea is over the street, on its way, or gone.
+  {
+    name: 'Ebb Street',
+    area: 'midway-isles',
+    levels: [30, 55],
+    waters: {
+      'street-high': { open: { dawn: 0.33, day: 0.6, dusk: 0, night: 0.62 } },
+      'turning-tide': { often: 3, open: { dawn: 0.3, day: 0.09, dusk: 0.29, night: 0.11 } },
+      'gate-pool': { open: { dawn: 0.37, day: 0.31, dusk: 0.71, night: 0.27 } },
+      'kept-tub': { often: 2, walk: 4, open: { dawn: 0.37, day: 0.31, dusk: 0.71, night: 0.27 } },
+      'cellar-tide': {},
+    },
+  },
+  // The pool from when the lantern has come to it: at about the middle of the night.
+  {
+    name: 'The Unmoved',
+    area: 'far-isles',
+    levels: [100, 140],
+    waters: {
+      'stone-canal': {},
+      'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
+    },
+  },
   {
     name: 'Dullstone',
     area: 'far-isles',
