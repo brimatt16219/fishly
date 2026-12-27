@@ -175,7 +175,7 @@ export const EVENING_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Gets up. Then those behind it have to, or they see nothing.',
     weight: { min: 1.8, max: 8.4 },
-    pricePerKg: 51,
+    pricePerKg: 38,
     look: {
       length: 0.66,
       depth: 0.54,
@@ -202,7 +202,7 @@ export const EVENING_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'Comes when all have said good night and nobody has gone.',
     weight: { min: 20, max: 84 },
-    pricePerKg: 18,
+    pricePerKg: 12.5,
     look: {
       length: 1.5,
       depth: 0.4,

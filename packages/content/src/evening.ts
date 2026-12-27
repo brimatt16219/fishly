@@ -137,7 +137,7 @@ export const EVENING: EveningRules = {
     const { x, z } = EVENING_SHAPE.stones[i] ?? { x: 0, z: 0 };
     return { ...stone, x: EVENING_AT.x + x, y: LAWN, z: EVENING_AT.z + z };
   }),
-  on: 1.05,
+  on: 1.3,
   step: 0.24,
   // Home, up, a sadder one, and back by the way of the kitchen.
   roots: [0, 5, -3, 7],
