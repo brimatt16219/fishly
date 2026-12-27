@@ -44,6 +44,8 @@ export class Brushwork {
   /** When it last went under to be laid anew, and when it last came up. */
   private downAt = 0;
   private cameUp = 0;
+  /** When each player last cast into the water of the animal. */
+  private readonly casts = new Map<string, number>();
   private wasNight = false;
   /** Who has brushed in each square since it last gave a bone. */
   private readonly hands: Set<string>[];
@@ -150,7 +152,8 @@ export class Brushwork {
   }
 
   private isFishedBeside(seat: Seat): boolean {
-    return this.near().some((one) => one !== seat && one.host.busy);
+    const since = this.host.now() - this.rules.swims.stays;
+    return this.near().some((one) => one !== seat && (this.casts.get(one.id) ?? 0) > since);
   }
 
   lay(seat: Seat): MidwayProblem | undefined {
@@ -172,8 +175,11 @@ export class Brushwork {
     return undefined;
   }
 
-  water<W extends { area: AreaId; habitat: string }>(water: W): W {
-    return brushWater(this.rules, water, this.beast);
+  /** `caster`: whose line comes down there, if it is one. */
+  water<W extends { area: AreaId; habitat: string }>(water: W, caster?: Seat): W {
+    const found = brushWater(this.rules, water, this.beast);
+    if (caster && found !== water) this.casts.set(caster.id, this.host.now());
+    return found;
   }
 
   greet({ id }: Seat): void {
@@ -183,6 +189,7 @@ export class Brushwork {
   left({ id }: Seat): void {
     this.told.delete(id);
     this.brushed.delete(id);
+    this.casts.delete(id);
     for (const hands of this.hands) hands.delete(id);
   }
 

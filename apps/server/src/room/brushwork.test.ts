@@ -13,11 +13,7 @@ function room() {
   const said: { id: string; message: MidwayMessage }[] = [];
   const did: string[] = [];
   const seat = (id: string) =>
-    ({
-      id,
-      placed: { x: BRUSHWORK.x, z: BRUSHWORK.z + 12 },
-      host: { busy: false },
-    }) as unknown as Seat;
+    ({ id, placed: { x: BRUSHWORK.x, z: BRUSHWORK.z + 12 } }) as unknown as Seat;
   const [a, b] = [seat('a'), seat('b')];
   const cove = new Brushwork(
     {
@@ -96,8 +92,10 @@ describe('Brushwork Cove in the room', () => {
     time.hour = 21;
     wait(1);
     cove.force();
-    Object.assign(b, { host: { busy: true } });
+    // Their own line keeps nobody from the table.
+    cove.water(quiet, a);
     goes(a, slots[0]);
+    cove.water(quiet, b);
     expect(cove.lay(a)).toBe('fished');
     expect(last().beast).toEqual(first);
     wait(swims.stays);

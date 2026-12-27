@@ -4256,7 +4256,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const found = ebbed && this.unmoved.water(ebbed);
     const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
     const fought =
-      named && this.brushwork.water(this.evening.water(this.forts.water(named, { x, z })));
+      named && this.brushwork.water(this.evening.water(this.forts.water(named, { x, z })), seat);
     const lowered = fought && this.quarry.water(fought, { x, z }, this.state.hour);
     const fled = lowered && this.fleeting.water(lowered, { x, z });
     const there = fled && this.undertow.water(fled, { x, z }, seat);
