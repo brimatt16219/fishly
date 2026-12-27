@@ -21,9 +21,9 @@ export const EBB_STREET_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['darter'], tempo: 0.36, stamina: 0.3 },
   },
   cobblefoot: {
-    habitats: [...STREET, 'kept-tub'],
+    habitats: ALL,
     share: 1,
-    prefers: { weather: ['clear', 'rain'], bait: ['peeler-crab'] },
+    prefers: { weather: ['clear', 'fog'], bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.42, stamina: 0.45 },
   },
   'letterbox-eel': {
@@ -50,6 +50,7 @@ export const EBB_STREET_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['cellar-tide'],
     share: 1,
     prefers: { season: ['autumn', 'winter'], bait: ['peeler-crab'] },
+    even: ['season'],
     fight: { behaviours: ['diver', 'circler'], tempo: 0.5, stamina: 0.6 },
   },
   'last-order': {

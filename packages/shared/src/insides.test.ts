@@ -52,6 +52,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   quarterholm: { x: -470 + 1.6, z: -478 + 21.9 },
   'the-lowering': { x: 72, z: -656 + 28 },
   dullstone: { x: -360, z: -615 + 15.6 },
+  'ebb-street': { x: 330, z: 510 + 25.2 },
   'upturned-glass': { x: 640, z: 420 + 17.3 },
   'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
 };

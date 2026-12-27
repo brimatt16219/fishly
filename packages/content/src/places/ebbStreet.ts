@@ -15,7 +15,7 @@ import shape from './ebbStreet.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const EBB_AT = { x: 330, z: 440 } as const;
+export const EBB_AT = { x: 330, z: 510 } as const;
 /** How high the wall is, the water when it is in, and the stones of the street. */
 export const EBB_HEIGHTS = { rim: shape.rim, brim: shape.brim, floor: shape.floor } as const;
 const { rim: RIM, floor: FLOOR } = shape;
