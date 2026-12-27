@@ -66,6 +66,7 @@ import {
   waitLeft,
 } from '@fishly/shared';
 import { actSpot } from '../smallPlaces/fleeting';
+import { buildSpot } from '../smallPlaces/halfMade';
 import { undertowSpot } from '../smallPlaces/undertow';
 
 /** Something a quest has a player see to at one spot, or what is left there afterwards. */
@@ -675,7 +676,10 @@ export class QuestLog {
       }
       case 'act':
         return (
-          this.options.grab?.(task.act) ?? undertowSpot(task.act, from) ?? actSpot(task.act, from)
+          this.options.grab?.(task.act) ??
+          buildSpot(task.act) ??
+          undertowSpot(task.act, from) ??
+          actSpot(task.act, from)
         );
       case 'walk':
         return this.options.oldest?.();

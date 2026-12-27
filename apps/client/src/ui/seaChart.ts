@@ -474,6 +474,8 @@ const SIGNS = {
   ],
   /** Raftmarket from above: three awnings on a square of boards. */
   rafts: ['kkkkkkkkk', 'krrtbbtgk', 'krrtbbtgk', 'ktttttttk', 'ktttttttk', 'kkkkkkkkk'],
+  /** The Lantern Drift: a lamp among its lights. */
+  drift: ['..kkk....', 'y.kyk..y.', '..kyk....', '..kkk.y..', '.y.k.....', '..kkk...y'],
   /** The Swallow, blowing. */
   whale: [
     '.w.w.....',

@@ -6,7 +6,9 @@ import {
   FORTS,
   GEMS,
   GEODE,
+  HALF_MADE,
   HEARTH,
+  LANTERN_DRIFT,
   MOTHS,
   ORCHARD,
   UNDERTOW,
@@ -53,6 +55,8 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   busy: 'Land your fish first.',
   landing: UNDERTOW.fleet.words.others,
   dressed: 'They hang level. Leave them so.',
+  enough: HALF_MADE.words.enough,
+  lit: LANTERN_DRIFT.words.again,
 };
 
 export interface MidwayOptions {

@@ -1,4 +1,4 @@
-import { DAWDLER, RAFTMARKET, type SeaRules, SWALLOW } from '@fishly/content';
+import { DAWDLER, LANTERN_DRIFT, RAFTMARKET, type SeaRules, SWALLOW } from '@fishly/content';
 import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Arrow, smallArrow, wayOf } from './arrows';
@@ -92,6 +92,18 @@ export function raftsAhead(
   const away = middle - RAFTMARKET.radius;
   if (away <= IN_VIEW || (!isWanted && away > RAFTS_AWAY)) return [];
   return [{ name: RAFTMARKET.name, x, z, away }];
+}
+
+/** The Lantern Drift, for a boat's crew: its lights are seen from far off. */
+export function driftAhead(
+  middle: number,
+  { x, z }: { x: number; z: number },
+  isKnown: boolean,
+  isWanted: boolean,
+): SeaMark[] {
+  const away = middle - LANTERN_DRIFT.radius;
+  if (away <= IN_VIEW || (!isWanted && away > RAFTS_AWAY)) return [];
+  return [{ name: isKnown ? LANTERN_DRIFT.name : LANTERN_DRIFT.rumour, x, z, away }];
 }
 
 /** From how far the Swallow is pointed to while she is up: by whoever has been in her, and by the breath of her alone. */

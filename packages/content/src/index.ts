@@ -27,10 +27,12 @@ import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
+import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
+import { DRIFT_FISH } from './fish/lanternDrift.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LASHINGS_BELOW_FISH } from './fish/lashingsBelow.ts';
@@ -217,6 +219,8 @@ export { FLEETING } from './fleeting.ts';
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
+export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
+export type * from './driftTypes.ts';
 export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
@@ -289,6 +293,9 @@ export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
+export { FAR_LIGHT_AT, HALF_MADE, LONG_BENCH, LONG_BENCH_SEAT } from './halfMade.ts';
+export { BUILD_AT } from './halfMadeFolk.ts';
+export type * from './halfMadeTypes.ts';
 export { HALF_PINT } from './halfPint.ts';
 export type * from './halfPintTypes.ts';
 export { PINT_PIECES } from './halfPintTypes.ts';
@@ -741,6 +748,8 @@ export const FISH: readonly FishSpecies[] = [
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
+  ...HALF_MADE_FISH,
+  ...DRIFT_FISH,
   ...PLUGHOLE_FISH,
   ...REHEARSAL_FISH,
   ...FLEET_FISH,

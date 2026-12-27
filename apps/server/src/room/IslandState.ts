@@ -191,6 +191,8 @@ export const IslandState = schema(
     /** Seconds the Swallow is into her round, written now and then, and what is in her pool: a place among `seas` and one more, or 0. */
     swallow: t.float32().default(0),
     mouthful: t.uint8().default(0),
+    /** Seconds the Lantern Drift is along its way, written now and then, or -1 by day. */
+    drift: t.float32().default(-1),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
     /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */

@@ -7,6 +7,7 @@
 
 import { FESTIVALS } from '../festivals.ts';
 import { GUILDS } from '../guilds.ts';
+import { FAR_LIGHT_AT } from '../halfMade.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
 import { SEA_MARKS_RULES } from '../seaMarks.ts';
@@ -42,6 +43,7 @@ export {
 export { EVENING_AT, EVERYBODYS_EVENING } from '../places/everybodysEvening.ts';
 export { FORT_PRETEND, FORTS_AT } from '../places/fortPretend.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
+export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
@@ -254,5 +256,7 @@ export const SEA_MAP: IslandMap = {
     ...placements(
       SEA_MARKS_RULES.marks.map(({ id, x, z, turn }) => [`mark-${id}`, x, 0, z, turn] as const),
     ),
+    // Four floats and a sign keep the room for the light that everybody builds.
+    ...placements([['works-site', FAR_LIGHT_AT.x, 0, FAR_LIGHT_AT.z]]),
   ],
 };

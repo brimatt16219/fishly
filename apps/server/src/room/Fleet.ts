@@ -25,6 +25,7 @@ import {
 } from '@fishly/shared';
 import type { Carrier } from './Carrier.ts';
 import { Dawdler } from './Dawdler.ts';
+import { LanternDrift } from './LanternDrift.ts';
 import { Raftmarket } from './Raftmarket.ts';
 import { SwallowCarrier } from './SwallowCarrier.ts';
 
@@ -92,6 +93,8 @@ export class Fleet {
   readonly raftmarket: Raftmarket;
   /** The whale with the inn in her, while she is up. */
   readonly swallow: SwallowCarrier;
+  /** The raft that goes with the lights, by night. */
+  readonly drift: LanternDrift;
   /** All of them, in the order that pages know them by. They carry players as a boat does. */
   readonly carriers: readonly Carrier[];
   /** What carries players and no boats, and moves none aside: the beasts of Old Daylight. The room sets it. */
@@ -103,12 +106,14 @@ export class Fleet {
     dawdler = new Dawdler(content.dawdler),
     raftmarket = new Raftmarket(content.raftmarket),
     swallow = new SwallowCarrier(content.swallow),
+    drift = new LanternDrift(content.drift, content.world.dayLengthSeconds),
   ) {
     this.walk = walk;
     this.dawdler = dawdler;
     this.raftmarket = raftmarket;
     this.swallow = swallow;
-    this.carriers = [dawdler, raftmarket, swallow];
+    this.drift = drift;
+    this.carriers = [dawdler, raftmarket, swallow, drift];
     this.sea = new SeaMap(walk.map, walk);
     this.mists = mistsOf(content.sea);
     this.docks = content.boatDocks.filter((dock) => dock.area === walk.map.area);

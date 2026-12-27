@@ -317,6 +317,7 @@ export * from './deep.ts';
 export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
+export * from './drift.ts';
 export * from './drinks.ts';
 export * from './ebb.ts';
 export {
@@ -509,6 +510,7 @@ export {
   visitAt,
   writeBarrow,
 } from './haggle.ts';
+export * from './halfMade.ts';
 export * from './halfPint.ts';
 export {
   BELLOWS_AT,

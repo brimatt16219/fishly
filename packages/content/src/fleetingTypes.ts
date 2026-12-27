@@ -139,5 +139,7 @@ export const ACTS = [
   'haul',
   'map',
   'chest',
+  'build',
+  'set-light',
 ] as const;
 export type ActId = (typeof ACTS)[number];

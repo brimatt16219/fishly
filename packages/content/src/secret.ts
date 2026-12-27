@@ -37,6 +37,7 @@ import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DRAUGHTS } from './draughts.ts';
 import { DREAMS } from './dreams.ts';
+import { LANTERN_DRIFT } from './drift.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FESTIVALS } from './festivals.ts';
@@ -52,6 +53,7 @@ import { GRAB } from './grab.ts';
 import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HALF_MADE } from './halfMade.ts';
 import { HALF_PINT } from './halfPint.ts';
 import { HALL_GUESTS, PRIZE_CHOICES } from './hallGuests.ts';
 import { HANDS } from './handActs.ts';
@@ -122,12 +124,14 @@ import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GRAB_ODDS } from './secret/grab.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
+import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
+import { DRIFT_SECRETS } from './secret/lanternDrift.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { LASHINGS_BELOW_SECRETS, LASHINGS_SECRETS } from './secret/lashings.ts';
 import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
@@ -324,6 +328,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...BRUSHWORK_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
+  ...HALF_MADE_SECRETS,
+  ...DRIFT_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -423,6 +429,8 @@ export const CONTENT: Content = {
   lock: OVERLOCK_RULES,
   lines: LINES,
   fleeting: FLEETING,
+  halfMade: HALF_MADE,
+  drift: LANTERN_DRIFT,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

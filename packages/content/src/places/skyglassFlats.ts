@@ -9,6 +9,39 @@ export const FLATS = { water: 0.2, bed: -0.02, rim: 0.36, boards: 0.5 } as const
 /** The water of the flats, which mirrors the sky (`apps/client/src/skyglass`), round the place's middle. */
 export const FLATS_PAN = shape.pan as unknown as Outline;
 
+/**
+ * Where the bench of eighty metres goes once everybody has built it (`halfMade.ts`): along the far
+ * shore, its back to the sea, in pieces of 2.5 m. `turn` is in degrees. Until then pegs and a string
+ * stand there, and nobody walks on that last metre and a half of salt either way.
+ */
+export const BENCH_PIECE = 2.5;
+const salt = shape.land.salt as unknown as Outline;
+const inwards = ([x, z]: Corner, by: number): Corner => {
+  const share = 1 - by / Math.hypot(x, z);
+  return [x * share, z * share];
+};
+const farShore = salt.slice(14, 32);
+export const FLATS_BENCH: readonly { x: number; z: number; turn: number }[] = (() => {
+  const line = farShore.map((corner) => inwards(corner, 0.8));
+  const pieces: { x: number; z: number; turn: number }[] = [];
+  let from = BENCH_PIECE / 2;
+  line.slice(1).forEach(([bx, bz], i) => {
+    const [ax, az] = line[i] ?? [bx, bz];
+    const long = Math.hypot(bx - ax, bz - az);
+    for (; from <= long && pieces.length < 80 / BENCH_PIECE; from += BENCH_PIECE) {
+      const share = from / long;
+      const turn = (Math.atan2(az - bz, bx - ax) * 180) / Math.PI;
+      pieces.push({
+        x: ax + (bx - ax) * share,
+        z: az + (bz - az) * share,
+        turn: Math.round(turn + 180),
+      });
+    }
+    from -= long;
+  });
+  return pieces;
+})();
+
 /** The square of boards that the walk leads to, and how far it reaches from its middle. */
 const BOARDS = { x: 0, z: 14, half: 2.6 } as const;
 
@@ -75,6 +108,7 @@ export const SKYGLASS_FLATS: PlaceData = {
     ['buoy', 9.4, 0, 40.4],
   ],
   land: shape.land as unknown as Readonly<Record<string, Outline>>,
+  walls: [farShore.map((corner) => inwards(corner, 1.35))],
   waters: [],
   pools: [{ habitat: 'skyglass', y: FLATS.water, outline: FLATS_PAN, still: true }],
   blocking: {

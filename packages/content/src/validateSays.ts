@@ -18,10 +18,11 @@ const LONGEST_OWN = 16;
 /** Only pages this near a hunt are told which it is, in metres. */
 const HUNT_HEARD = 110;
 
-const everyone = ({ townsfolk, dawdler, raftmarket, pastFolk }: Content): Townsperson[] => [
+const everyone = ({ townsfolk, dawdler, raftmarket, drift, pastFolk }: Content): Townsperson[] => [
   ...townsfolk.people,
   ...dawdler.people,
   ...raftmarket.people,
+  ...drift.people,
   ...pastFolk,
 ];
 

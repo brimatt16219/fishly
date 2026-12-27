@@ -353,6 +353,8 @@ export interface IslandView {
   raftLeft: number;
   /** Seconds the Swallow is into her round. Written every few seconds. */
   swallow: number;
+  /** Seconds the Lantern Drift is along its way, or -1 by day. Written every few seconds. */
+  drift: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */

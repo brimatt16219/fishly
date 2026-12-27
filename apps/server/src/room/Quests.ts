@@ -227,10 +227,14 @@ export class Quests {
     return this.found;
   }
 
-  /** The hidden places a player stands in, by what they do there: with a button, or simply by being there. */
-  placeAt(spot: { x: number; z: number }, id?: string): HiddenPlace | undefined {
+  /**
+   * The hidden places a player stands in, by what they do there: with a button, or simply by
+   * being there. `on` is what carries them, whose deck the spot is on.
+   */
+  placeAt(spot: { x: number; z: number }, id?: string, on?: string): HiddenPlace | undefined {
     return this.content.hidden.find(
       (place) =>
+        place.on === on &&
         (id === undefined ? place.label === undefined : place.id === id) &&
         Math.hypot(place.x - spot.x, place.z - spot.z) <= place.reach,
     );
