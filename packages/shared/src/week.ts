@@ -12,6 +12,7 @@ import { GREAT_PAGE, RARITY_IDS } from '@fishly/content';
 import type { CaughtFish } from './messages.ts';
 import type { LandedIn } from './quests.ts';
 import { pick, stream } from './random.ts';
+import { isGreat } from './scales.ts';
 
 /**
  * The Tide Table: nine jobs a week, dealt from a seed, and what moves each of them on.
@@ -213,7 +214,7 @@ function fits(
   if (count.sized && fish.size !== 'giant' && fish.size !== 'tiny') return false;
   if (count.lava && !lava) return false;
   // One great fish would weigh as much as a week's: those have jobs of their own.
-  if (count.sum === 'kilos' && water.area === GREAT_PAGE) return false;
+  if (count.sum === 'kilos' && (water.area === GREAT_PAGE || isGreat(fish.fishId))) return false;
   return !(count.shoal && !shoal) && !(count.baited && !baited);
 }
 

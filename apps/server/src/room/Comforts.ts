@@ -1,4 +1,4 @@
-import { type ComfortRules, GREAT_PAGE, isWonder, RARITY_IDS } from '@fishly/content';
+import { type ComfortRules, isWonder, RARITY_IDS } from '@fishly/content';
 import type { Plenty } from '@fishly/content/secret';
 import {
   breakOff,
@@ -14,6 +14,7 @@ import {
   goodLeft,
   type HalfDay,
   halfDay,
+  isGreat,
   mayLay,
   newQuest,
   piecesFound,
@@ -413,7 +414,7 @@ export class Comforts {
       wet: weather === 'rain' || weather === 'storm',
       rare: isWonder(species.rarity) || RARITY_IDS.indexOf(species.rarity) >= RARE,
     });
-    if (species.area !== GREAT_PAGE) this.weigh(seat, kept, fish);
+    if (!isGreat(fish.fishId)) this.weigh(seat, kept, fish);
   }
 
   /** A fish got away. */

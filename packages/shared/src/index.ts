@@ -970,6 +970,7 @@ export {
 export {
   hangsLevel,
   heaviestForStone,
+  isGreat,
   leanOf,
   levelBetween,
   mayLay,

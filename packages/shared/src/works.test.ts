@@ -82,8 +82,8 @@ describe('the scales of the Weighhouse', () => {
   it('have a stone that grows with the best catch, and that twelve fish can always match', () => {
     expect(stoneGrams(WEIGHHOUSE, 0)).toBe(2000);
     let before = 0;
-    // The great fish of the hunts lie in neither bowl (below).
-    for (const fish of FISH.filter(({ area }) => area !== 'great-fish')) {
+    // The great fish of the hunts and the giants lie in neither bowl (below).
+    for (const fish of FISH.filter(({ id }) => mayLay({ favourite: false, fishId: id }))) {
       const heaviest = fish.weight.max * 1000 * CONTENT.rules.weight.giantMost;
       const weight = stoneGrams(WEIGHHOUSE, heaviest);
       // Somebody who can land one so heavy balances it with a few usual ones of the kind, or with less.
@@ -102,11 +102,13 @@ describe('the scales of the Weighhouse', () => {
     expect(mayLay({ favourite: false, coat: 'mossback' })).toBe(false);
   });
 
-  it('leave the great fish of the hunts out, in the bowl and in the stone', () => {
+  it('leave the great fish of the hunts and the giants out, in the bowl and in the stone', () => {
     expect(mayLay({ favourite: false, fishId: 'hum-below' })).toBe(false);
+    expect(mayLay({ favourite: false, fishId: 'the-counterpane' })).toBe(false);
     expect(
       heaviestForStone([
         { fishId: 'hum-below', heaviestGrams: 1_400_000 },
+        { fishId: 'what-was-quiet', heaviestGrams: 90_000_000 },
         { fishId: 'kelp-wrasse', heaviestGrams: 3000 },
       ]),
     ).toBe(3000);
