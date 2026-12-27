@@ -255,6 +255,10 @@ export const ROOM = {
   tackle: 'tackle',
   /** Browser to room: a BirdRequest, for the diving bird. Room to browser: a BirdMessage. */
   bird: 'bird',
+  /** Browser to room: a KitRequest, about clothes that help and what comes in by itself. Room to browser: a KitMessage. */
+  kit: 'kit',
+  /** Browser to room: a PlayRequest, about a boat's act, its sail and races. Room to browser: a PlayMessage. */
+  play: 'play',
   /** Browser to room: a PetRequest, for the animals won by kindness. Room to browser: a PetMessage. */
   pets: 'pets',
   /** Browser to room: an EmberRequest. Room to browser: an EmberMessage. For the kiln and the beds of the Ember Isles. */
@@ -485,6 +489,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   castle?: number;
   /** So many fish landed at the Lowering since dawn. */
   quarry?: number;
+  /** The night of the Unmoved by this plan (0 to 6), at once, with the lantern so many metres on her way. Set the hour to a night, too. */
+  garden?: { plan: number; lantern?: number };
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */

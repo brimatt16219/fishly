@@ -14,6 +14,7 @@ export const KEY_ACTIONS = [
   { code: 'Space', label: 'Cast and reel' },
   { code: 'KeyE', label: 'Use what is in reach' },
   { code: 'KeyH', label: 'The second thing there' },
+  { code: 'KeyC', label: 'What your boat does' },
   { code: 'KeyI', label: 'Bag' },
   { code: 'KeyJ', label: 'Book' },
   { code: 'KeyZ', label: 'Quests' },

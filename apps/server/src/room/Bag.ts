@@ -268,6 +268,11 @@ export class Bag {
     return bobber !== undefined && this.ownsBobber(bobber);
   }
 
+  /** Whether a fish with this coat on is in the bag. */
+  hasCoat(coat: string): boolean {
+    return [...this.fish.values()].some((fish) => fish.coat === coat);
+  }
+
   get fishCount(): number {
     return this.fish.size;
   }

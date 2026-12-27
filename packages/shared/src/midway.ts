@@ -4,6 +4,7 @@ import type { CapMove } from './caps.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
+import type { GardenEvent, GardenState } from './unmoved.ts';
 
 /** What the page and the room say to each other about the small places that have a rule of their own. */
 
@@ -67,6 +68,10 @@ export type MidwayMessage =
   | { type: 'caps'; caps: CapMove[] }
   /** So many fish have been landed at the Lowering since dawn: when that changes, and on joining. */
   | { type: 'quarry'; landed: number }
+  /** The tubs of Ebb Street that have given the player their fish on this tide: when that changes, and on joining. */
+  | { type: 'tubs'; taken: number[] }
+  /** How the garden of the Unmoved stands, for whoever is there: twice a second, and what has just come of it. */
+  | { type: 'unmoved'; garden: GardenState; events?: (GardenEvent | 'late')[] }
   /** The fire in the Rest of Winter: whenever somebody feeds it, and on joining. */
   | ({ type: 'hearth'; by?: string } & HearthState)
   /** The player has an armful of wood now, or has not. */

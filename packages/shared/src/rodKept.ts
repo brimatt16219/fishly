@@ -49,10 +49,25 @@ export const remembers = ({
   cup,
   seventh,
   chord,
+  refrain,
+  encore,
+  returns,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, sprouts, chill, cup, seventh, chord].some(
-    (one) => one !== undefined,
-  );
+  [
+    hearts,
+    falls,
+    grows,
+    helper,
+    leaves,
+    sprouts,
+    chill,
+    cup,
+    seventh,
+    chord,
+    refrain,
+    encore,
+    returns,
+  ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
@@ -89,11 +104,20 @@ export function keptAfterCatch(
     const turns = kept.turns >= gives.chord.every ? 0 : kept.turns + (clean ? 1 : 0);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
+  // The catch that comes on after the roll begins the count again, whatever it was.
+  if (gives.encore) {
+    const turns = kept.turns >= gives.encore.every ? 0 : kept.turns + (clean ? 1 : 0);
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
+  }
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
   const { cup } = gives;
   // It is drunk with the first fish that comes up after it was full.
   const meals = cup && kept.meals >= cup.fish ? 0 : kept.meals;
   const after = { ...kept, hearts: saved, falls: 0, turns, meals };
+  if (gives.refrain && fish !== undefined) {
+    return { kept: { ...after, kinds: [fish] }, due: turns === every };
+  }
+  if (gives.returns) return { kept: { ...after, kinds: [] }, due: turns === every };
   if (!sprouts || fish === undefined) return { kept: after, due: turns === every };
   // A kind that has just been takes every leaf along, and is the first of the next.
   const before = kept.kinds ?? [];
@@ -121,10 +145,22 @@ export function chilled(
 
 export const turned = (kept: RodKept): RodKept => ({ ...kept, turns: 0 });
 
+/** Stands in for the kind of a fish that nobody has seen. */
+export const UNSEEN = '?';
+
+/** What a page may know of it: that something got away, but never what it was. */
+export const keptShown = (kept: RodKept, gives: GearGives = {}): RodKept =>
+  gives.returns && kept.kinds?.length ? { ...kept, kinds: [UNSEEN] } : kept;
+
 /** After one got away in the fight. Every heart it had is gone, or it would have gone on. */
-export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0): RodKept {
+export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0, fish?: string): RodKept {
   const falls = gives.falls ? Math.min(gives.falls.most, kept.falls + 1) : 0;
-  return { ...kept, hearts: Math.max(0, kept.hearts - spent), falls };
+  return {
+    ...kept,
+    hearts: Math.max(0, kept.hearts - spent),
+    falls,
+    ...(gives.returns && fish !== undefined && { kinds: [fish] }),
+  };
 }
 
 /** The step a rod that grows has come to, counted from 0 for none, and the meals to the next. */

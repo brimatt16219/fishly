@@ -107,7 +107,7 @@ import { trapWords } from './benchWords';
 import { type CellPicture, cellMark, cellSprite, isCellPicture } from './cellPictures';
 import { shareWords, shortNumber, shortWeight } from './cellWords';
 import { Fresh } from './Fresh';
-import { coinCount, type Kept } from './GameWindow';
+import { coinCount, type Kept, tabCanvas } from './GameWindow';
 import {
   baitWords,
   boatWords,
@@ -272,6 +272,8 @@ export interface BagPanelOptions {
     picture: (kind: string, hat: string) => Promise<ImageData | undefined>;
     open: () => void;
   };
+  /** What helps without being held: clothes, a second rod, and what boats have of their own. */
+  kit?: { words: () => string; open: () => void };
   /** The player's diving bird, if it is theirs, and the panel where it is seen to. */
   bird?: {
     view: () => BirdView | null;
@@ -1581,6 +1583,21 @@ export class BagPanel extends ListPanel {
     ];
   }
 
+  /** The way to what helps by itself, for everybody. */
+  private kitRow(): Row[] {
+    const { kit } = this.options;
+    if (!kit) return [];
+    return [
+      {
+        key: 'kit',
+        name: 'What helps by itself',
+        cell: { art: 'kit', draw: () => tabCanvas('hat'), foot: 'Clothes' },
+        details: [kit.words()],
+        buttons: [this.button('Look', () => kit.open())],
+      },
+    ];
+  }
+
   /** The animals, for whoever has met one. */
   private petRow(): Row[] {
     const { pets } = this.options;
@@ -1607,7 +1624,7 @@ export class BagPanel extends ListPanel {
   private trapRows(bag: BagView): (Row | HTMLElement)[] {
     const { traps, level } = this.options;
     const { open, next } = traps.places(level());
-    const rows: (Row | HTMLElement)[] = [...this.birdRow(), ...this.petRow()];
+    const rows: (Row | HTMLElement)[] = [...this.kitRow(), ...this.birdRow(), ...this.petRow()];
     if (open > 0) rows.push(this.group(`In the water: ${traps.all.length} of ${open}`));
     rows.push(...traps.all.map((trap) => ofThing('trap', trap.kindId, this.trapRow(trap))));
     if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'label'));

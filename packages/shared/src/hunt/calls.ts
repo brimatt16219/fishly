@@ -81,7 +81,7 @@ export class HuntCalls {
   }
 
   /** Somebody landed a fish in some area's waters. */
-  caught(player: string, area: string, now: number): void {
+  caught(player: string, area: string, now: number, counts = 1): void {
     for (const hunt of this.rules.hunts) {
       const { begins } = hunt;
       if (begins.by !== 'meter' || hunt.area !== area || this.isHere(hunt)) continue;
@@ -97,7 +97,8 @@ export class HuntCalls {
       for (const [id, times] of all) {
         if (id !== player && now - (times.at(-1) ?? 0) < COUNTED * 1000) others++;
       }
-      const share = (this.full.get(hunt.id) ?? 0) + 1 / (begins.catches + begins.eachMore * others);
+      const share =
+        (this.full.get(hunt.id) ?? 0) + counts / (begins.catches + begins.eachMore * others);
       this.full.set(hunt.id, share);
       if (share < 1 - 1e-6) continue;
       this.full.set(hunt.id, 0);

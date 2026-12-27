@@ -114,7 +114,7 @@ export const LATE_RODS: readonly Rod[] = [
     price: 3_800_000,
     level: 218,
     stats: { lure: 78, luck: 270, control: 30, calm: 32, strength: 330_000 },
-    gives: { chord: { every: 8, coat: 'bellcast' } },
+    gives: { chord: { every: 8, coat: 'bellcast' }, plays: 'pipes' },
     effect: { kind: 'glint', colors: [0xffffff, 0xffe49c, 0xb494f4], rate: 1.7, burst: 14 },
   },
   {

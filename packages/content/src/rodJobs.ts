@@ -138,4 +138,11 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'night-light-rod': [at('godsdeep', 80), night(60), coats(45)],
   'any-old-rod': [any(150), baited(60), rare(25)],
   'bare-hook-rod': [clean(40), row(8), rare(10, 'epic')],
+  // ---- Instruments, and what is warm
+  'tin-banjo-rod': [any(110), at('swelter', 40), row(5)],
+  'soup-drum-rod': [clean(60), at('stormcrown-isles', 45), night(45)],
+  'squeezebox-rod': [any(150), at('sunken-choir', 45), rare(14)],
+  'bed-warmer-rod': [at('frostspire-reach', 45), night(35), clean(35)],
+  'toasting-fork-rod': [baited(70), at('frostspire-reach', 40), by(['dawn'], 20)],
+  'stovepipe-rod': [clean(55), at('frostspire-reach', 50), rare(12)],
 };

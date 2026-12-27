@@ -14,6 +14,7 @@ import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { DULLSTONE_FISH } from './fish/dullstone.ts';
+import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
@@ -64,6 +65,7 @@ import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
+import { UNMOVED_FISH } from './fish/theUnmoved.ts';
 import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
@@ -80,14 +82,17 @@ export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { ARCHES } from './arches.ts';
 export { AREAS } from './areas.ts';
+export { ASIDE } from './aside.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
+export { BAND, COLD } from './bandGear.ts';
 export { BELL } from './bell.ts';
 export { BELLOWS_HATCH, BREATH } from './bellows.ts';
 export type * from './bellowsTypes.ts';
 export { BERTH_VISITORS, VISITOR_BOAT } from './berthVisitors.ts';
 export { BIRD } from './bird.ts';
 export type * from './birdTypes.ts';
+export * from './boatActs.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export {
@@ -158,6 +163,13 @@ export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CLOAKROOM, type CloakroomRules } from './cloakroom.ts';
+export {
+  CLOTHES,
+  CLOTHES_POWERS,
+  type ClothesPower,
+  checkClothes,
+  powerKey,
+} from './clothesPowers.ts';
 export { COMFORTS } from './comforts.ts';
 export type * from './comfortTypes.ts';
 export { CRATES } from './crates.ts';
@@ -176,6 +188,7 @@ export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
+export { EBB, type EbbRules, type EbbTide } from './ebb.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export { FAMOUS } from './famous.ts';
@@ -617,6 +630,7 @@ export {
 export { MARKET } from './undersold.ts';
 export { UNLANDED } from './unlanded.ts';
 export type * from './unlandedTypes.ts';
+export { type GardenHedge, type GardenPlan, UNMOVED, type UnmovedRules } from './unmoved.ts';
 export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
@@ -669,6 +683,8 @@ export const FISH: readonly FishSpecies[] = [
   ...DULLSTONE_FISH,
   ...CANDLEMOUTH_FISH,
   ...UPTURNED_GLASS_FISH,
+  ...EBB_STREET_FISH,
+  ...UNMOVED_FISH,
   ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,

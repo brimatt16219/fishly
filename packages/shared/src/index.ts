@@ -102,6 +102,7 @@ export {
   type BoatRequest,
   readBoatRequest,
 } from './boat.ts';
+export * from './boatPlay.ts';
 export * from './bones.ts';
 export {
   addToBook,
@@ -315,6 +316,7 @@ export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export * from './drinks.ts';
+export * from './ebb.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -418,6 +420,7 @@ export {
   type Gear,
   gearOf,
   givesNow,
+  isCold,
   leavesOn,
   MOST_GEAR,
   type Moment,
@@ -631,6 +634,7 @@ export {
 export * from './jar.ts';
 export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
+export * from './kit.ts';
 export {
   bandAt,
   fliesFrom,
@@ -919,6 +923,7 @@ export {
   isSeventh,
   keptAfterCatch,
   keptAfterLoss,
+  keptShown,
   type LeftView,
   nothingKept,
   RODS_RECORD,
@@ -1126,6 +1131,7 @@ export * from './trial.ts';
 export * from './trialRule.ts';
 export * from './turtle.ts';
 export * from './unlanded.ts';
+export * from './unmoved.ts';
 export * from './unstuck.ts';
 export {
   type CoatConditions,

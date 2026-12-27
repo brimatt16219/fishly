@@ -636,7 +636,12 @@ export interface Bait {
   /** An hour that fish believe it is while it is on the hook (`GearGives.lends`). */
   lends?: { time?: TimeOfDay; weather?: Weather };
   /** What gear gives besides its stats, of which a bait has only these. */
-  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours'>;
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours' | 'reel'>;
+  /**
+   * It calls what is great: with this chance a cast counts as beside a great dark shape, and each
+   * fish landed on it counts so many times towards a hunt that catches bring on.
+   */
+  calls?: { chance: number; counts: number };
   /** With `draw`: it draws every fish of this outline, in every water, and no fish has it for a favourite. */
   kin?: Exclude<OutlineId, 'great' | 'skim'>;
   /**
@@ -1819,7 +1824,10 @@ export interface WatersBeyond {
 export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
-  /** The water of the Lowering has gone under this ledge of it (`lowering.ts`). */
+  /**
+   * The water of the Lowering has gone under this ledge of it (`lowering.ts`), the sea has left
+   * this stair of Ebb Street (`ebb.ts`), or this hedge of the Unmoved is open (`unmoved.ts`).
+   */
   | { by: 'drained'; ledge: string }
   /** The song of the Sunken Choir that fills it is not being sung. */
   | { by: 'song'; fills: Song }

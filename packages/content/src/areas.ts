@@ -319,6 +319,11 @@ export const AREAS: readonly Area[] = [
       { id: 'ledge-water', name: 'Between the Ledges', baseXp: 26 },
       { id: 'old-water', name: 'The Old Water', baseXp: 26 },
       { id: 'snap-hole', name: 'The Hole in the Floor', baseXp: 26 },
+      { id: 'street-high', name: 'Over the Street', baseXp: 26 },
+      { id: 'turning-tide', name: 'The Turn of the Tide', baseXp: 28 },
+      { id: 'gate-pool', name: 'By the Gate', baseXp: 26 },
+      { id: 'kept-tub', name: 'A Tub on Ebb Street', baseXp: 28 },
+      { id: 'cellar-tide', name: "The Slack Tide's Cellar", baseXp: 26 },
     ],
   },
   {
@@ -351,6 +356,8 @@ export const AREAS: readonly Area[] = [
       { id: 'running-sand', name: 'Running Sand' },
       { id: 'neck-pool', name: 'The Blue in the Neck' },
       { id: 'last-minute', name: 'The Last Minute', baseXp: 30 },
+      { id: 'stone-canal', name: 'The Long Water', baseXp: 30 },
+      { id: 'lantern-pool', name: 'The Pool of the Lantern', baseXp: 32 },
     ],
   },
   {

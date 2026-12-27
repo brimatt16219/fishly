@@ -9,7 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import { NOTHING_KEPT, seaAnimalOf } from '@fishly/content';
+import { isWonder, NOTHING_KEPT, seaAnimalOf } from '@fishly/content';
 import type { Content, Plenty } from '@fishly/content/secret';
 import {
   biteRarity,
@@ -31,11 +31,13 @@ import {
   gearOf,
   type HauledFish,
   headed,
+  isCold,
   isLendable,
   isPerfectCast,
   isSeventh,
   keptAfterCatch,
   keptAfterLoss,
+  keptShown,
   type LandedIn,
   type Loadout,
   letGoOf,
@@ -156,6 +158,8 @@ export interface Water {
   comes?: readonly Coming[];
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
+  /** What XP is multiplied by for the others who play an instrument beside this player. */
+  band?: number;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
   gift?: { id: string; chance: number };
   /** How much likelier a Giant is here. */
@@ -212,7 +216,7 @@ export type Change =
       fish: CaughtFish;
       water?: LandedIn;
       /** Whether it came out of a shoal, and on bait. */
-      how?: { shoal: boolean; baited: boolean };
+      how?: { shoal: boolean; baited: boolean; bait?: string | undefined };
       /** Every part and relic rolled beside it, found or not. */
       drops?: readonly DropRoll[];
       /** The boss that owed the first of them its coat. */
@@ -262,6 +266,8 @@ export interface HostOptions {
   loadout?: () => Loadout;
   /** What the animal gives that goes along with them. Without this, nothing. */
   pet?: () => GearGives | undefined;
+  /** What their clothes give, seen or not. */
+  clothes?: () => readonly GearGives[];
   /** What the altar put on a rod, the first slot first. Without this, nothing. */
   enchants?: (rodId: string) => readonly { gives: GearGives }[];
   /** Fish landed since the last of each part and relic. Without this, none come up. */
@@ -368,7 +374,7 @@ function conditionsOf({
   gear,
 }: Pick<Hooked, 'water' | 'worn' | 'gear'>): CatchConditions {
   const { depth, wait } = water;
-  const { plumb, shoal, stats, lends } = gear;
+  const { plumb, shoal, stats, lends, refrain } = gear;
   const { heavier, giants, tinies, asked, outOfHours, baitStronger, xp } = gear;
   return {
     ...water,
@@ -381,7 +387,16 @@ function conditionsOf({
     ...(worn.bait && { bait: worn.bait.id }),
     // What a water lends of its own comes before what the gear does.
     borrowed: { ...lends, ...water.borrowed },
-    gear: { heavier, giants, tinies, asked, outOfHours, baitStronger, xp },
+    gear: {
+      heavier,
+      giants,
+      tinies,
+      asked,
+      outOfHours,
+      baitStronger,
+      refrain,
+      xp: xp * (water.band ?? 1),
+    },
   };
 }
 
@@ -559,28 +574,29 @@ export class FishingHost {
       send({ type: 'refused', reason: BAG_FULL });
       return;
     }
-    const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);
-    if (!water) {
+    const asCast = this.options.waterAt(spot.x, spot.z, { x, z }, power);
+    if (!asCast) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
       return;
     }
-    if (water.shut) {
-      send({ type: 'refused', reason: water.shut });
+    if (asCast.shut) {
+      send({ type: 'refused', reason: asCast.shut });
       return;
     }
     // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
-    if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
+    if (!mayCastInto(this.rod, asCast.liquid ?? 'water')) {
       send({ type: 'refused', reason: WOULD_BURN });
       return;
     }
-    const refused = refusedHere(content, this.rod.id, water);
+    const refused = refusedHere(content, this.rod.id, asCast);
     if (refused) {
       send({ type: 'refused', reason: refused });
       return;
     }
     const seed = this.options.seed();
+    const water = this.withCall(asCast, seed);
     // A great fish takes any hook, and leaves the bait on it.
-    const { hunt, told } = water;
+    const { hunt, told } = asCast;
     const worn = hunt || told ? this.bare() : this.worn();
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
@@ -596,7 +612,12 @@ export class FishingHost {
     const longer = water.depth ? eased(water.depth, knocked.plumb).longer : 0;
     const gear = { ...knocked, reel: { ...knocked.reel, start: knocked.reel.start - longer } };
     const asked = this.options.asked?.() ?? [];
-    const conditions = { ...conditionsOf({ water, worn, gear }), asked };
+    const again = this.comesAgain(gear, water, seed);
+    const conditions = {
+      ...conditionsOf({ water, worn, gear }),
+      asked,
+      ...(again && { comes: [again, ...(water.comes ?? [])] }),
+    };
     const other = this.otherWater(gear, water, spot, seed);
     const back = told && this.toldAgain(told);
     if (back === 'heavy') {
@@ -616,7 +637,9 @@ export class FishingHost {
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
     // A kite and a line let down are not thrown, and what is great comes in its own time.
     const isPerfect = !flown && !hunt && !water.depth && isPerfectCast(power, content.cast);
-    const waits = Math.round(rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1));
+    const waits = Math.round(
+      rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1) * gear.encore,
+    );
     const usual = { ...rolled, waitMs: hunt ? soon : waits + this.wary };
     const fish = this.called(usual, water) ?? usual;
     this.hooked = { seed, fish, water, worn, gear, spot: { x: spot.x, z: spot.z } };
@@ -647,6 +670,30 @@ export class FishingHost {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
     this.after(flight + fish.waitMs, () => this.bite());
+  }
+
+  /** The fish that got away last, if this is its water and it takes the hook again. */
+  private comesAgain({ returns }: Gear, water: Water, seed: number): Coming | undefined {
+    const { hunt, told, lone, area, habitat } = water;
+    if (!returns || hunt || told || lone || stream(seed, 'returns')() >= returns.chance) return;
+    const { content } = this.options;
+    const fish = content.fish.find(({ id }) => id === returns.fishId);
+    const lives = content.secrets[returns.fishId]?.habitats.includes(habitat);
+    if (!fish || fish.area !== area || !lives || isWonder(fish.rarity)) return;
+    return { fishId: fish.id, chance: 1 };
+  }
+
+  /** The water as a bait has it that calls what is great: now and then a great shape turns to the hook. */
+  private withCall(water: Water, seed: number): Water {
+    const { calls } = this.options.loadout?.().bait ?? {};
+    if (!calls || water.hunt || water.told || water.lone || water.seen) return water;
+    return stream(seed, 'calls')() < calls.chance ? { ...water, seen: 'great' } : water;
+  }
+
+  /** A great fish of a hunt, or one that was told, is not one that a rod can call back. */
+  private slipped(): string | undefined {
+    const { hooked } = this;
+    return hooked && !hooked.water.hunt && !hooked.water.told ? hooked.fish.fishId : undefined;
   }
 
   /**
@@ -1079,7 +1126,7 @@ export class FishingHost {
       type: 'catch',
       fish: caught,
       water: { area, habitat, time, weather, rod: this.rod.id },
-      how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
+      how: { shoal: water.shoal === true, baited: worn.bait !== undefined, bait: worn.bait?.id },
       drops,
       ...(water.told && { told: water.told.id }),
       ...(owed?.boss !== undefined && { owedBy: owed.boss }),
@@ -1132,7 +1179,7 @@ export class FishingHost {
     const { working: rod } = this;
     const { kept, keep } = this.options;
     if (!kept || !remembers(rod.gives)) return;
-    keep?.(rod.id, keptAfterLoss(kept(rod.id), rod.gives ?? {}, spent));
+    keep?.(rod.id, keptAfterLoss(kept(rod.id), rod.gives ?? {}, spent, this.slipped()));
     this.showKept();
   }
 
@@ -1140,7 +1187,8 @@ export class FishingHost {
   showKept(): void {
     const { working: rod } = this;
     const { kept, send } = this.options;
-    if (kept && remembers(rod.gives)) send({ type: 'kept', rodId: rod.id, kept: kept(rod.id) });
+    if (!kept || !remembers(rod.gives)) return;
+    send({ type: 'kept', rodId: rod.id, kept: keptShown(kept(rod.id), rod.gives) });
   }
 
   /** Counts one landed fish in the book and the XP, and says all there is to say of it. */
@@ -1253,11 +1301,13 @@ export class FishingHost {
   private worn(): Worn {
     const { loadout, enchants } = this.options;
     const pet = this.options.pet?.();
+    const clothes = this.options.clothes?.() ?? [];
     const { working } = this;
     const { rings } = working.gives ?? {};
     const caught = (id: string): boolean => this.caught.has(id);
     return {
       ...(pet && { pet }),
+      ...(clothes.length > 0 && { clothes }),
       ...(rings && { rings: ringsOn(rings, this.options.content.fish, caught) }),
       rod: borrowing(headed(this.rod, this.options.head?.()), working),
       enchants: enchants?.(this.rod.id) ?? [],
@@ -1267,9 +1317,14 @@ export class FishingHost {
   }
 
   /** What the gear in use comes to in a water, at an hour, under a sky. */
-  gearIn(at: Pick<Water, 'area' | 'time' | 'weather'>, worn = this.worn()): Gear {
+  gearIn(
+    at: Pick<Water, 'area' | 'time' | 'weather'> & { season?: Season },
+    worn = this.worn(),
+  ): Gear {
     const sky = weatherKind(this.options.content.weather, at.weather);
-    return gearOf(worn, { area: at.area, time: at.time, sky, streak: this.run });
+    const { area, time, season } = at;
+    const cold = isCold(area, season);
+    return gearOf(worn, { area, time, sky, cold, streak: this.run });
   }
 
   /** The same with nothing on the hook, for the line on a boss. */

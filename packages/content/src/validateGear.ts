@@ -134,6 +134,11 @@ function checkAbility(
     waters,
     chord,
     rings,
+    refrain,
+    encore,
+    returns,
+    inCold,
+    hearth,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
@@ -195,6 +200,21 @@ function checkAbility(
     for (const value of Object.values(rings.each)) {
       if (value <= 0) entry.fail('a ring makes it worse.');
     }
+  }
+  if (refrain !== undefined) entry.range('gives.refrain', refrain, 1.5, 4);
+  if (encore) {
+    entry.whole('gives.encore.every', encore.every, 3, 12);
+    entry.range('gives.encore.wait', encore.wait, 0.1, 0.9);
+    if (helper || seventh || leaves || chill || chord)
+      entry.fail('counts for an encore and for something else.');
+  }
+  if (returns !== undefined) entry.range('gives.returns', returns, 0.1, 0.5);
+  if ([refrain, returns, sprouts].filter((one) => one !== undefined).length > 1)
+    entry.fail('remembers fish for two things at once.');
+  if (inCold) checkGives(entry, inCold, content);
+  if (hearth) {
+    entry.range('gives.hearth.wait', hearth.wait, 0.85, 0.99);
+    entry.range('gives.hearth.radius', hearth.radius, 2, 12);
   }
   if (lends && !lends.time && !lends.weather) entry.fail('gives.lends lends nothing.');
   if (sprouts) {

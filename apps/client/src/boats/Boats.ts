@@ -1,5 +1,6 @@
 import { BOAT_WAKES, BOATS, type Boat, RIDER_NECKS, TOWNSFOLK, WAKES } from '@fishly/content';
 import {
+  actOf,
   deckHeight,
   oneTurn,
   type Pose,
@@ -19,6 +20,8 @@ import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
 import { modelOfPerson } from '../scene/folkModels';
 import { SternNet } from '../traps/SternNet';
+import { ACT_SECONDS, leanOf } from './acts';
+import { coatPennant, wearCoat } from './coats';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
 import { GhostShips } from './ghost';
@@ -50,6 +53,8 @@ export interface BoatsWorld {
   splash(x: number, z: number, droplets: number, power: number): void;
   /** Where what goes about the grander boats is drawn. */
   gearAuras?: GearAuras;
+  /** A boat has begun what it alone does. */
+  acted?: (boat: Boat, at: Pose) => void;
   /** The look of the water behind a player's boat, if they have chosen one (`WAKES`). */
   wakeOf?: (ownerId: string) => string | undefined;
 }
@@ -107,6 +112,12 @@ class Afloat {
   /** Somebody taken along for a quest. */
   private rider: { id: string; figure: THREE.Object3D } | undefined;
   private flown = '';
+  /** The coat its sails wear, or the pennant of one without a sail. */
+  private coat = '';
+  private pennant: THREE.Object3D | undefined;
+  /** How often it has done its act, as last heard, and for how long it has been at it. */
+  acts: number | undefined;
+  acting = Number.POSITIVE_INFINITY;
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
   /** What goes about it, for the grander ones. */
@@ -191,6 +202,27 @@ class Afloat {
       deckHeight(this.boat, 0, stern + 0.3, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
     this.flag.object.position.set(0, deck ?? 0.4, stern);
     this.root.add(this.flag.object);
+  }
+
+  /** Dyes the sails in the colours of a fish's coat. A boat that has none flies a pennant. */
+  dye(coat: string, models: ModelLibrary): void {
+    if (coat === this.coat) return;
+    this.coat = coat;
+    if (this.set && this.furled) {
+      wearCoat(this.set, coat);
+      wearCoat(this.furled, coat);
+      return;
+    }
+    this.pennant?.removeFromParent();
+    this.pennant = undefined;
+    if (!coat) return;
+    this.pennant = coatPennant(models, coat);
+    const { helm, length, beam } = this.boat;
+    const [aside, stern] = [-beam * 0.26, -length / 2 + 0.35];
+    const deck =
+      deckHeight(this.boat, aside, stern + 0.3, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
+    this.pennant.position.set(aside, deck ?? 0.4, stern);
+    this.root.add(this.pennant);
   }
 
   /** Moves what the wind moves. */
@@ -290,6 +322,12 @@ export class Boats {
     afloat.lamp = view.lamp ?? '';
     afloat.light(view.homeLamp === true, this.world.models);
     afloat.take(view.rider ?? '', this.world.models);
+    afloat.dye(view.sail ?? '', this.world.models);
+    if (afloat.acts !== undefined && afloat.acts !== (view.acts ?? 0)) {
+      afloat.acting = 0;
+      if (afloat.placed) this.world.acted?.(afloat.boat, afloat.at);
+    }
+    afloat.acts = view.acts ?? 0;
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -565,10 +603,16 @@ export class Boats {
     const swell = rideSwell(boat, at, seconds);
     afloat.risen += delta;
     const under = Math.max(0, 1 - afloat.risen / RISE_SECONDS);
-    root.position.set(at.x, swell.lift - under * under * RISE_FROM - afloat.sunk, at.z);
+    if (afloat.acting < ACT_SECONDS) afloat.acting += delta;
+    const act = leanOf(actOf(boat.id)?.moves ?? 'none', afloat.acting);
+    root.position.set(at.x, swell.lift - under * under * RISE_FROM - afloat.sunk + act.y, at.z);
     const lean = boat.sails ? afloat.turning * HEEL : 0;
     afloat.heel += (lean - afloat.heel) * Math.min(1, delta * 3);
-    root.rotation.set(swell.pitch, at.facing, swell.roll + afloat.heel);
+    root.rotation.set(
+      swell.pitch + act.pitch,
+      at.facing + act.turn,
+      swell.roll + afloat.heel + act.roll,
+    );
     root.updateMatrix();
   }
 
