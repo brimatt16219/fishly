@@ -2844,6 +2844,8 @@ async function start(): Promise<void> {
         comforts,
         glides,
         together,
+        toys,
+        draughts,
         festival,
         late,
         unlanded,
@@ -3901,7 +3903,9 @@ async function start(): Promise<void> {
           hallPanel.say('It is yours, and waits under Yours to be set out.');
           break;
         }
-        hallPanel.say(`Bought ${name}.`);
+        hallPanel.say(
+          kind === 'decor' ? `${name} is yours. Go to a tank to set it out.` : `Bought ${name}.`,
+        );
         const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
         const wing = AQUARIUM.rooms.find((entry) => entry.id === tank?.room);
         if (kind === 'tank' && wing?.from && first?.id === id) {

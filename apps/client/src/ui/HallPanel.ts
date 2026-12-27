@@ -363,7 +363,12 @@ export class HallPanel extends ListPanel {
         `${earning} of ${earners} fish earning. The best ${earners} in the hall count, and a second of one kind earns less`,
         `Each wing you open keeps ${keeps.wing} more hours`,
       ],
-      buttons: [this.goButton('Best in', () => this.askBest())],
+    };
+    const best: Row = {
+      key: 'best',
+      name: 'Best earners',
+      details: ['From your bag into the tanks'],
+      buttons: [this.goButton('Put in', () => this.askBest())],
     };
     const foods = rules.income.foods.map(
       ({ id, name, description, price, multiplier, hours: lasts }): Row => {
@@ -385,7 +390,7 @@ export class HallPanel extends ListPanel {
         return { name, count, details, buttons: [feed] };
       },
     );
-    return [waiting, pace, this.group('Fish food'), ...foods];
+    return [waiting, pace, best, this.group('Fish food'), ...foods];
   }
 
   private buy(name: string, price: number, request: HallRequest): HTMLButtonElement {

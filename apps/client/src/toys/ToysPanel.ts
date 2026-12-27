@@ -96,13 +96,14 @@ export class ToysPanel extends ListPanel {
         if (count > space) button.disabled = true;
         return button;
       };
-      const held = toy.kind === 'toy' ? 'Yours' : `You have ${own} of ${rules.most} at most`;
+      const held = toy.kind === 'toy' ? 'Yours' : `You have ${own} of ${rules.most}`;
       return {
         key: toy.id,
         picture: this.pictureOf(toy),
         name: toy.name,
         count: coinCount(toy.price),
-        details: [...(own > 0 ? [{ words: held, as: 'taken' as const }] : []), toy.words],
+        // One of the two: there is no room for both beside a picture.
+        details: own > 0 ? [{ words: held, as: 'taken' as const }] : [toy.words],
         packs: toy.kind === 'toy' ? [buy(1)] : rules.packs.map(buy),
       };
     };

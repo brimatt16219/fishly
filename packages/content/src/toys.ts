@@ -49,7 +49,7 @@ export const TOYS: ToyRules = {
     {
       id: 'harbour-rocket',
       name: 'Harbour Rocket',
-      words: 'Up it goes, and round it opens. The one everybody means.',
+      words: 'Up it goes, and round it opens.',
       price: 40,
       kind: 'firework',
       seconds: 3.4,
@@ -57,7 +57,7 @@ export const TOYS: ToyRules = {
     {
       id: 'dandelion-clock',
       name: 'Dandelion Clock',
-      words: 'Opens white, and then takes its time coming down. Do not blow.',
+      words: 'Opens white, and is slow to come down.',
       price: 70,
       kind: 'firework',
       seconds: 5,
@@ -65,7 +65,7 @@ export const TOYS: ToyRules = {
     {
       id: 'lost-eel',
       name: 'Lost Eel',
-      words: 'It has no idea where it is going, and it is very loud about it.',
+      words: 'It is loud, and has no idea where it goes.',
       price: 60,
       kind: 'firework',
       seconds: 4,
@@ -73,7 +73,7 @@ export const TOYS: ToyRules = {
     {
       id: 'fish-supper',
       name: 'Fish Supper',
-      words: 'It opens as a fish. Do look up in time, for there is only the one.',
+      words: 'It opens as a fish. Look up in time.',
       price: 150,
       kind: 'firework',
       seconds: 4.4,
@@ -81,7 +81,7 @@ export const TOYS: ToyRules = {
     {
       id: 'quay-fountain',
       name: 'Quay Fountain',
-      words: 'Stays on the ground, which is more than I can say for the others.',
+      words: 'Stays on the ground, unlike the others.',
       price: 50,
       kind: 'firework',
       seconds: 8,
@@ -89,7 +89,7 @@ export const TOYS: ToyRules = {
     {
       id: 'patient-sparkler',
       name: 'Patient Sparkler',
-      words: 'It goes out, and you may light it again. I have stopped asking how.',
+      words: 'It goes out. Light it again: it works.',
       price: 600,
       kind: 'toy',
       seconds: 16,
@@ -97,7 +97,7 @@ export const TOYS: ToyRules = {
     {
       id: 'bubble-pipe',
       name: 'Bubble Pipe',
-      words: 'No smoke, only soap. My uncle gave up the other sort with one of these.',
+      words: 'No smoke in it. Only soap.',
       price: 900,
       kind: 'toy',
       seconds: 14,
@@ -105,7 +105,7 @@ export const TOYS: ToyRules = {
     {
       id: 'pocket-weather',
       name: 'Pocket Weather',
-      words: 'A handful of paper, thrown up. You need not sweep: it goes by itself.',
+      words: 'Paper, thrown up. It sweeps itself.',
       price: 1_200,
       kind: 'toy',
       seconds: 5,
@@ -113,7 +113,7 @@ export const TOYS: ToyRules = {
     {
       id: 'firefly-jar',
       name: 'Jar of Fireflies',
-      words: 'Take the lid off and they come out to look at you. They go home by themselves.',
+      words: 'Lid off: they look about, and go home.',
       price: 2_500,
       kind: 'toy',
       seconds: 30,

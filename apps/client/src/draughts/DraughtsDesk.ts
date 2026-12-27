@@ -77,7 +77,7 @@ export class DraughtsDesk {
     if (over) {
       world.play(over.won ? 'questDone' : 'pieceDown');
       if (panel.isOpen) {
-        if (game.against === undefined && over.how === 'board') panel.say(this.quip(over.won));
+        if (game.against === undefined && over.how === 'board') panel.quote(this.quip(over.won));
       } else world.say(`Your game of draughts against ${against} is over.`, 5);
       return;
     }

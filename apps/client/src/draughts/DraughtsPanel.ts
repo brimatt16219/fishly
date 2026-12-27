@@ -43,6 +43,7 @@ export class DraughtsPanel extends ListPanel {
   private waits: string | undefined;
   private isWaiting = false;
   /** The squares pressed of the move that is being made. */
+  private quoted = '';
   private pressed: number[] = [];
   /** A move sent, until the room has answered. */
   private sent: number[] | undefined;
@@ -90,11 +91,18 @@ export class DraughtsPanel extends ListPanel {
 
   setGame(game: DraughtsView): void {
     this.game = game;
+    this.quoted = '';
     this.isWaiting = false;
     this.until = performance.now() + game.left * 1000;
     this.pressed = [];
     this.sent = undefined;
     this.note = '';
+    this.refresh();
+  }
+
+  /** What the townsperson says when it is over. */
+  quote(words: string): void {
+    this.quoted = words;
     this.refresh();
   }
 
@@ -122,9 +130,15 @@ export class DraughtsPanel extends ListPanel {
     if (!game || game.over) return;
     const left = Math.max(0, Math.ceil((this.until - performance.now()) / 1000));
     const time = left >= 60 ? `${Math.floor(left / 60)} min ${left % 60} s` : `${left} s`;
-    const words = game.turn === game.side ? `Your move: ${time}` : `Their move: ${time}`;
+    const isMine = game.turn === game.side;
+    // The townsperson plays when he likes: no time runs for him.
+    const words = isMine
+      ? `Your move: ${time}`
+      : game.against
+        ? `Their move: ${time}`
+        : 'Their move';
     if (this.clock.textContent !== words) this.clock.textContent = words;
-    this.clock.classList.toggle('short', left <= 10);
+    this.clock.classList.toggle('short', left <= 10 && (isMine || game.against !== undefined));
   }
 
   protected override draw(): ListPage {
@@ -176,7 +190,11 @@ export class DraughtsPanel extends ListPanel {
       title: over ? 'The game is over' : `Against ${against}`,
       line: `You are the ${side === 0 ? 'round white' : 'red cornered'} ones. ${mine} to ${theirs}.`,
       sides: 0,
-      body: [this.clock, this.squares(game)],
+      body: [
+        this.clock,
+        this.squares(game),
+        ...(over && this.quoted ? [this.text(this.quoted)] : []),
+      ],
       hint: over
         ? ''
         : !isMine

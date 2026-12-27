@@ -6,6 +6,7 @@ import {
   CHARMS,
   CREW_RULES,
   DAILY,
+  DRAUGHTS,
   DREAMS,
   DRINKS,
   FESTIVALS,
@@ -1012,7 +1013,10 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'draughts game', open: () => draughtsAt(GAME) },
     {
       name: 'draughts over',
-      open: () => draughtsAt({ ...GAME, over: { won: false, how: 'clock' } }),
+      open: () => {
+        draughtsAt({ ...GAME, over: { won: false, how: 'clock' } });
+        draughtsPanel.quote(`Old Bascombe: “${DRAUGHTS.says.lost.at(-1)}”`);
+      },
     },
     {
       name: 'castle',
@@ -1043,6 +1047,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
+    { name: 'keeper-decor', open: () => hallPanel.openKeeper('decor') },
     { name: 'keeper-furniture', open: () => hallPanel.openKeeper('furniture') },
     {
       name: 'furnish',
