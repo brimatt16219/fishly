@@ -92,8 +92,8 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
   'sleeper-eel': {
     habitats: ['under-trestle', 'blue-sump', 'yellow-sump', 'red-sump'],
     share: 1,
-    prefers: { weather: ['rain', 'storm'], bait: ['eel-strip'] },
-    even: ['weather'],
+    prefers: { time: ['night', 'dawn'], bait: ['eel-strip'] },
+    even: ['time'],
     fight: { behaviours: ['circler'], tempo: 0.44, stamina: 0.45 },
   },
   rustgill: {
@@ -146,8 +146,8 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
   'drip-catcher': {
     habitats: ['lift-drip'],
     share: 1,
-    prefers: { weather: ['rain', 'storm'], bait: ['lugworm'] },
-    even: ['weather'],
+    prefers: { time: ['night', 'dawn'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.48, stamina: 0.5 },
   },
   'weir-watcher': {

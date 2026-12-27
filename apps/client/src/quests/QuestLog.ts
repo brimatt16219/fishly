@@ -8,6 +8,7 @@ import {
   INSIDE_ROOMS,
   LAMP_ROUND,
   MOTHS,
+  NINEPENNY_LINE,
   ONCE_GIFTS,
   type OnceGift,
   POUR,
@@ -669,6 +670,8 @@ export class QuestLog {
       }
       case 'walk':
         return this.options.oldest?.();
+      case 'snatch':
+        return NINEPENNY_LINE.board;
       case 'cloud':
         return DANGLES.loose;
       case 'storm':

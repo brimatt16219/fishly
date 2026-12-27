@@ -25,7 +25,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
     name: 'The Long Way Down',
     note: 'A river begins here, and is longer than the isle.',
     ...LONG_WAY_AT,
-    radius: 43,
+    radius: 34,
   },
   area: 'near-isles',
   shore: [['isle-long-way-down', 0, 0, 0]],
@@ -86,7 +86,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
     ferry: true,
     moorings: [
       { x: -8.8, z: 18.6, turn: 0, length: 6.3, beam: 2.4 },
-      { x: -4, z: 24.6, turn: -90, length: 15, beam: 4.7 },
+      { x: -4, z: 24.3, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };

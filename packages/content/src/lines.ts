@@ -111,10 +111,10 @@ export const NINEPENNY_LINE: LineRules = {
   ],
   brake: 60,
   hooks: [
-    pot('blue', 'mine-blue', 25, inRoom('mine-blue', 5, 8), 1.9),
-    pot('yellow', 'mine-yellow', 20, inRoom('mine-yellow', 0, -10.8), 1.9),
-    pot('red', 'mine-red', 31, inRoom('mine-red', 9.4, 4.2), 1.9),
-    pot('white', 'trestle-back', 18, mine(13.4, 1.6), 2.3),
+    pot('blue', 'mine-blue', 25, inRoom('mine-blue', 5, 8), 2.78),
+    pot('yellow', 'mine-yellow', 20, inRoom('mine-yellow', 0, -10.8), 2.78),
+    pot('red', 'mine-red', 31, inRoom('mine-red', 9.4, 4.2), 2.78),
+    pot('white', 'trestle-back', 13.9, mine(13.4, 1.6), 2.28),
   ],
   snatch: 1.9,
   words: {

@@ -82,7 +82,7 @@ export const OVERLOCK_INSIDE: Inside = {
         z: STAIR.z + 1.7,
         reach: 1.5,
         label: 'Up the stair',
-        stand: { x: STAIR.x, z: STAIR.z + 4, facing: 0 },
+        stand: { x: STAIR.x, z: STAIR.z + 3, facing: 0 },
       },
       b: {
         room: 'overlock-lake',

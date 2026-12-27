@@ -96,7 +96,10 @@ import {
   type LateRequest,
   type LedgeMessage,
   type LedgeRequest,
+  type LineMessage,
+  type LineRequest,
   type LineSight,
+  type LockMessage,
   type LookAnswer,
   type MarketMessage,
   type MarketRequest,
@@ -487,6 +490,9 @@ export interface RoomEvents {
   midway(message: MidwayMessage): void;
   /** The lamps, the stubs, the seals and the gates of Candlemouth. */
   candle(message: CandleMessage): void;
+  /** The cars and rafts that carry players, and the lift of the Overlock. */
+  line(message: LineMessage): void;
+  lock(message: LockMessage): void;
   shore(message: ShoreMessage): void;
   ember(message: EmberMessage): void;
   /** What rods do besides catching fish. */
@@ -677,6 +683,11 @@ export class Connection implements FishingLink {
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
+  }
+
+  /** Gets on or off a car or raft, or does something on it. */
+  askLine(request: LineRequest): void {
+    if (this.available) this.room?.send(ROOM.line, request);
   }
 
   /** Hangs or buys a lamp in Candlemouth, lights a stub, or leaves a seal. */
@@ -1144,6 +1155,8 @@ export class Connection implements FishingLink {
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
     on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
+    on(ROOM.line, (message: LineMessage) => this.events.line(message));
+    on(ROOM.lock, (message: LockMessage) => this.events.lock(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.shore, (message: ShoreMessage) => this.events.shore(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
