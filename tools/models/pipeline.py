@@ -225,6 +225,7 @@ MODULES = (
     "place_overlock",
     "place_ninepenny_line",
     "place_long_way_down",
+    "place_long_way_chase",
     "place_long_way_insides",
     "place_half_made",
     "place_drift",

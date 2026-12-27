@@ -207,7 +207,10 @@ export class Lines {
         run.lean = request.to;
         return undefined;
       case 'steer':
-        run.chase?.lean(seat.id, request.way, request.time);
+        if (!run.chase) return undefined;
+        run.chase.lean(seat.id, request.way, request.time);
+        // The others aboard see at once which way she leans.
+        this.show(line, this.riders(line, run.car));
         return undefined;
       case 'snatch':
         return this.snatch(seat, line, run);

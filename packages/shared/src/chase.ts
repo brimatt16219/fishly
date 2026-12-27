@@ -87,9 +87,10 @@ export interface ChaseNow {
   seed: number;
   /** Seconds since it began: what a page says of its leaning is said in these. */
   time: number;
-  /** Metres that he is behind. The stones of the last second are not in it yet: so many wait. */
+  /** Metres that he is behind. What was passed in the last `LEAN_LATE` seconds is not in it yet. */
   lead: number;
-  waits: number;
+  /** How many lean. */
+  riders: number;
   way: Way;
   /** How many small things have come aboard. */
   aboard: number;
@@ -133,7 +134,11 @@ export class Chase {
   /** Where the raft leaned at a time, with these on it. */
   wayAt(time: number, riders: readonly string[]): Way {
     return together(
-      riders.map((id) => this.leans.get(id)?.findLast((said) => said.time <= time)?.way ?? 0),
+      riders.map((id) => {
+        let way: Way = 0;
+        for (const said of this.leans.get(id) ?? []) if (said.time <= time) way = said.way;
+        return way;
+      }),
     );
   }
 
@@ -186,7 +191,7 @@ export class Chase {
       seed: this.seed,
       time: plain(this.time),
       lead: plain(this.lead),
-      waits: this.passed.length,
+      riders: riders.length,
       way: this.wayAt(this.time, riders),
       aboard: this.aboard,
     };

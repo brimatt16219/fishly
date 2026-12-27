@@ -2552,6 +2552,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pod.arrived(seat, saved?.quests);
     this.glides.arrived(seat, saved?.quests);
     this.pike.arrived(seat, saved?.quests);
+    this.lines.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
