@@ -268,6 +268,7 @@ export function makeWindows(player: MadeUp): Opening[] {
         isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
       bobber: () => oval(24, 24),
+      kit: { words: () => 'Clothes that help: 2 of 2. A second rod, and sails', open: nothing },
       traps,
       askTrap: nothing,
       askNet: nothing,
