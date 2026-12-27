@@ -93,14 +93,14 @@ def isle_the_unmoved(m, v):
 
 def _hedge(m, high, long=5.0, dark=False):
     """Five metres of box: a dark foot, a clipped body in blocks, and a paler top that has caught the sun."""
-    base, top = ("boxWoodDark", "boxWood") if dark else ("boxWood", "boxWoodLight")
-    m.box(long, 0.24, 0.8).paint("boxWoodDark")
+    base, top = ("pineDark", "pine") if dark else ("pine", "leaves")
+    m.box(long, 0.24, 0.8).paint("pineDark")
     m.box(long - 0.04, high - 0.4, 0.92).at(0, 0.2, 0).paint(base)
     m.box(long, 0.22, 1.0).at(0, high - 0.24, 0).paint(top)
     for i in range(9):
         x = -long / 2 + 0.35 + i * (long - 0.7) / 8
         for side in (-1, 1):
-            m.box(0.3, 0.16, 0.05).at(x + m.between(-0.1, 0.1), m.between(0.35, high - 0.55), side * 0.47).paint(m.pick((top, "boxWoodDark")))
+            m.box(0.3, 0.16, 0.05).at(x + m.between(-0.1, 0.1), m.between(0.35, high - 0.55), side * 0.47).paint(m.pick((top, "pineDark")))
 
 
 @here("unmoved-hedge", variants=2)
@@ -109,7 +109,7 @@ def unmoved_hedge(m, v):
     _hedge(m, (1.45, 1.7)[v], dark=v == 1)
     if v == 1:
         for x in (-1.9, -0.65, 0.65, 1.9):
-            m.box(0.62, 0.3, 0.92).at(x, 1.66, 0).paint("boxWoodLight")
+            m.box(0.62, 0.3, 0.92).at(x, 1.66, 0).paint("leaves")
 
 
 @here("unmoved-gate")
@@ -150,25 +150,25 @@ def unmoved_ball(m, v):
     m.cylinder(0.44, 0.5, 8, top=0.5).paint("roof")
     m.cylinder(0.56, 0.1, 8).at(0, 0.46, 0).paint("roofDark")
     if v == 0:
-        m.ball(0.66, 2).at(0, 1.1, 0).paint("boxWood")
-        m.ball(0.3, 1).at(0, 1.84, 0).paint("boxWoodLight")
+        m.ball(0.66, 2).at(0, 1.1, 0).paint("pine")
+        m.ball(0.3, 1).at(0, 1.84, 0).paint("leaves")
     elif v == 1:
         for y, r in ((0.6, 0.7), (1.05, 0.54), (1.45, 0.36)):
-            m.cylinder(r, 0.3, 9, top=r * 0.82).at(0, y, 0).paint("boxWood")
-            m.cylinder(r * 0.82, 0.07, 9).at(0, y + 0.29, 0).paint("boxWoodLight")
+            m.cylinder(r, 0.3, 9, top=r * 0.82).at(0, y, 0).paint("pine")
+            m.cylinder(r * 0.82, 0.07, 9).at(0, y + 0.29, 0).paint("leaves")
     else:
         m.box(0.14, 0.4, 0.14).at(0, 0.5, 0).paint("plankDark")
-        m.ball(0.5, 2).scale(1.35, 0.8, 0.7).at(-0.1, 1.2, 0).paint("boxWood")
-        m.box(0.3, 0.76, 0.2).tilt(z=-14).at(0.72, 0.86, 0).paint("boxWoodLight")
+        m.ball(0.5, 2).scale(1.35, 0.8, 0.7).at(-0.1, 1.2, 0).paint("pine")
+        m.box(0.3, 0.76, 0.2).tilt(z=-14).at(0.72, 0.86, 0).paint("leaves")
         m.box(0.09, 0.09, 0.05).at(-0.5, 1.32, 0.3).paint("eye")
 
 
 @here("unmoved-shed")
 def unmoved_shed(m, v):
     """The gardener's shed, very neat: spades by size, a rake, and a chart behind them."""
-    m.box(2.6, 1.8, 1.6).paint("boxWoodDark")
+    m.box(2.6, 1.8, 1.6).paint("pineDark")
     for i in range(6):
-        m.box(0.06, 1.8, 0.04).at(-1.1 + i * 0.44, 0, 0.81).paint("boxWood")
+        m.box(0.06, 1.8, 0.04).at(-1.1 + i * 0.44, 0, 0.81).paint("pine")
     m.prism(2.1, 0.7, 3.0).turn(90).at(0, 1.8, 0).paint("roofBlue")
     m.box(0.8, 1.5, 0.06).at(-0.7, 0, 0.82).paint("paintWhite")
     m.box(0.64, 1.36, 0.08).at(-0.7, 0.04, 0.82).paint("clothTeal")
@@ -208,7 +208,7 @@ def unmoved_shears(m, v):
         m.box(0.07, 0.05, 0.6).turn(side * 14).at(side * 0.06, 0.41, 0.05).paint("iron")
         m.box(0.09, 0.06, 0.2).turn(-side * 18).at(side * 0.13, 0.41, -0.28).paint("paintRed")
     for x, z in ((0.45, 0.2), (0.52, -0.1), (-0.44, 0.24)):
-        m.ball(0.13).at(x, 0.03, z).paint("boxWoodLight")
+        m.ball(0.13).at(x, 0.03, z).paint("leaves")
 
 
 # --- The twelve ------------------------------------------------------------------------
@@ -343,11 +343,11 @@ def rosamund_box(m, v):
     """Rosamund Box: tall and straight, a green apron with six pockets, gloves to the elbow, and shears held like a sceptre."""
     legs(m, "clothGrey", "clothGreen", leg=0.18)
     body(m, "wall", width=0.48, depth=0.3, belt="bootLeather")
-    m.box(0.42, 0.72, 0.03).at(0, 0.34, 0.19).paint("boxWood")
-    m.box(0.52, 0.34, 0.36).at(0, 0.42, 0).paint("boxWood")
+    m.box(0.42, 0.72, 0.03).at(0, 0.34, 0.19).paint("pine")
+    m.box(0.52, 0.34, 0.36).at(0, 0.42, 0).paint("pine")
     for x in (-0.12, 0.12):
-        m.box(0.14, 0.14, 0.03).at(x, 0.62, 0.21).paint("boxWoodDark")
-        m.box(0.06, 0.4, 0.02).at(x, 0.98, 0.16).paint("boxWood")
+        m.box(0.14, 0.14, 0.03).at(x, 0.62, 0.21).paint("pineDark")
+        m.box(0.06, 0.4, 0.02).at(x, 0.98, 0.16).paint("pine")
     arm(m, -1, "wall", "bootLeatherLight", width=0.48, forward=10, bend=24)
     hand = arm(m, 1, "wall", "bootLeatherLight", width=0.48, forward=30, bend=70)
     with hand:
@@ -363,7 +363,7 @@ def rosamund_box_head(m, v):
     hair_cap(m, "hairDark", height=0.13, back=0.3)
     m.cylinder(0.44, 0.05, 11).at(0, 0.42, 0).paint("wheat")
     m.cylinder(0.24, 0.2, 10, top=0.2).at(0, 0.45, 0).paint("wheat")
-    m.cylinder(0.25, 0.06, 10).at(0, 0.46, 0).paint("boxWood")
+    m.cylinder(0.25, 0.06, 10).at(0, 0.46, 0).paint("pine")
     m.box(0.14, 0.03, 0.03).at(0, 0.1, FRONT).paint("skinMid")
     m.box(0.3, 0.03, 0.03).at(0, 0.38, FRONT).paint("hairDark")
 

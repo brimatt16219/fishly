@@ -46,12 +46,12 @@ def slack_shelf(m, v):
         m.box(4.4, 0.08, 0.4).at(0, y, 0).paint("woodPale")
     tones = ("glassGreen", "coralRed", "oddGold", "paneBlue", "glassDeep", "coralOrange")
     for row, y in enumerate((0.88, 1.48, 2.08)):
-        for i in range(10):
-            x = -1.98 + i * 0.44
+        for i in range(7):
+            x = -1.86 + i * 0.62
             if row == 1:
-                m.cylinder(0.09, 0.2, 6).at(x, y, 0.02).paint("glassPale")
+                m.cylinder(0.1, 0.2, 5).at(x, y, 0.02).paint("glassPale")
             else:
-                m.cylinder(0.1, 0.26, 6).at(x, y, 0.02).paint(tones[(i * 5 + row) % 6])
+                m.cylinder(0.12, 0.26, 5).at(x, y, 0.02).paint(tones[(i * 5 + row) % 6])
                 m.box(0.07, 0.14, 0.07).at(x, y + 0.26, 0.02).paint(tones[(i * 5 + row) % 6])
 
 

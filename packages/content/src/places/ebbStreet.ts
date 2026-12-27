@@ -124,7 +124,7 @@ export const EBB_STREET: PlaceData = {
   sea: {
     id: 'ebb-street',
     name: 'Ebb Street',
-    note: 'Roofs in the water, and five lamps lit under it. Twice a day the sea goes out, and there is a street.',
+    note: 'Roofs in the sea, and five lamps lit. Twice a day the sea goes out, and there is a street.',
     ...EBB_AT,
     radius: 36,
   },

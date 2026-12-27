@@ -27,11 +27,11 @@ export const EBB_FOLK: readonly Townsperson[] = [
     reach: 2.3,
     greeting: 'Mind the hours!',
     lines: [
-      'The street is there from seven until eleven, mornings and evenings. The hours are on the dial, and the dial is on time.',
+      'The street is there from seven until eleven, mornings and evenings. It says so on the dial.',
       'The bell rings an hour before the sea comes back, and again when you should have listened to it.',
-      'Nobody drowns here. It lifts you up like a parcel, and puts you down at the head of the stairs. I have been delivered twice.',
+      'Nobody drowns here. It puts you down at the head of the stairs, like a parcel. I have been delivered twice.',
       'They built the wall to keep the sea out. It is an excellent wall. The sea has been kept in by it ever since.',
-      'Cast from the wall while it goes or comes. There is something about being on the way that makes a fish hungry.',
+      'Cast from the wall while it goes or comes. Being on the way makes a fish hungry.',
     ],
     after: {
       quest: POST,
@@ -40,7 +40,7 @@ export const EBB_FOLK: readonly Townsperson[] = [
     says: [
       {
         when: { done: LAMPS },
-        line: 'I saw the five lamps go up from here, one after another, the way he used to do it. I had to sit down on the cart.',
+        line: 'I saw the five lamps go up, one after another, the way he used to do it. I had to sit down on the cart.',
       },
       {
         when: { friend: true },
@@ -64,13 +64,13 @@ export const EBB_FOLK: readonly Townsperson[] = [
     greeting: 'We are open. For now.',
     lines: [
       'Open twice a day, from seven to eleven. Between times I polish. The glasses have never been so clean.',
-      'If the bell rings and you have not finished, sit. It is quite dry in here. The door will let you out whenever you like.',
+      'If the bell rings and you have not finished, sit. It is dry in here, and the door lets you out at any time.',
       'That is the cellar, there in the corner. It was a cellar. Now it is more of a neighbour.',
-      'Everybody moved up the hill. Then the hill was let to somebody else. I said that I would mind the street until they had sorted it out.',
+      'Everybody moved up the hill. Then the hill was let to somebody else. I said that I would mind the street.',
     ],
     after: {
       quest: LAMPS,
-      line: 'I look out in the evening now, and there he goes, lamp by lamp. It is only the lamps. But they do go in the right order.',
+      line: 'I look out now, and there he goes, lamp by lamp. It is only the lamps. But they go in the right order.',
     },
     says: [
       {
@@ -93,8 +93,8 @@ export const EBB_QUESTS: readonly Quest[] = [
     kind: 'errand',
     giver: 'flora-frank',
     ask: [
-      'I have three letters for this street, and have had them for forty years. The sea was in when I came. Then I was given another round.',
-      'I am not allowed to throw them away, and I am no longer allowed on the stairs. It is my knees. Would you?',
+      'I have had three letters for this street for forty years. The sea was in when I came.',
+      'I may not throw them away, and I may no longer use the stairs. It is my knees. Would you?',
       'Numbers one, three and nine. Through the door, and do not read them. Well. One of them is a postcard.',
     ],
     replies: [
@@ -111,9 +111,9 @@ export const EBB_QUESTS: readonly Quest[] = [
     no: 'Quite right, it is wet. They have waited for forty years, and they will wait until tea.',
     steps: [
       {
-        goal: 'Put the letters through the doors of numbers 1, 3 and 9',
+        goal: 'Post the letters at numbers 1, 3 and 9',
         waiting:
-          'Down either stair, while the sea is out. The numbers are over the doors. It need not all be on one tide.',
+          'Down either stair, while the sea is out. The numbers are over the doors. Any tide will do.',
         task: {
           by: 'find',
           label: 'Post the letter',
@@ -125,7 +125,7 @@ export const EBB_QUESTS: readonly Quest[] = [
           ],
           reads: [
             'Each of them falls on a mat, on the other side, with the sound that letters make.',
-            'On the last door hangs a card: "Gone up the hill. Ask at the Slack Tide." The Slack Tide is number seven, and there is a light in it.',
+            'On the last door hangs a card: "Gone up the hill. Ask at the Slack Tide." That is number seven, and lit.',
           ],
         },
       },
@@ -137,15 +137,18 @@ export const EBB_QUESTS: readonly Quest[] = [
           by: 'talk',
           person: 'maggie-sounder',
           lines: [
-            'The post? The POST? (She puts down a glass, for the first time in some years.) Give me that card.',
-            '"Dear all, we have found a house. There is room. Come up when you have finished your drinks. I have put the kettle on."',
+            'The post? The POST? (She puts down a glass, for once.) Give me that card.',
+            '"Dear all, we have found a house. Come up when you have finished your drinks. The kettle is on."',
             'Well. I have not finished. Somebody has to be here if they come back down for their tubs.',
           ],
           replies: [
             {
               say: 'What is in the tubs?',
-              answer:
-                'They had flowers in them. When the sea came, each tub kept the best of what swam by, and it does that to this day.',
+              answer: 'Flowers, once. Now each keeps the best of what swam by, on every tide.',
+            },
+            {
+              say: 'Forty years for a drink?',
+              answer: 'It is a large glass, and I do not like to be hurried.',
             },
           ],
         },
@@ -162,8 +165,8 @@ export const EBB_QUESTS: readonly Quest[] = [
           person: 'flora-frank',
           lines: [
             'All three? And she was in? She was IN. I always said that there was somebody in.',
-            'So they went up the hill, and she kept the street. And I kept the letters. We might have saved each other the trouble.',
-            'Here. It is what a second round is paid, with forty years on it. And give me your hand. Delivered.',
+            'They went up the hill, she kept the street, and I kept the letters. So much trouble.',
+            'Here. It is the pay for a second round, with forty years on it. And give me your hand. Delivered.',
           ],
         },
       },
@@ -176,34 +179,34 @@ export const EBB_QUESTS: readonly Quest[] = [
     kind: 'errand',
     giver: 'maggie-sounder',
     needs: { quests: [POST] },
-    soon: 'Ask me about the lamps when you have seen to the post. One thing after another, or we shall all be up all night.',
+    soon: 'Ask me about the lamps when you have seen to the post. One thing after another.',
     ask: [
-      'The five lamps burn, but they burn low. My brother was the lamplighter. He turned them up each evening, on his way home.',
-      'Always in the same order. If one is out of its turn they all go down again. He was particular, and so are they.',
-      'I never went with him. But he made a rhyme of it, and I wrote it on the slate by the window end, there on the left.',
+      'The five lamps burn low. My brother was the lamplighter, and turned them up each evening on his way home.',
+      'Always in the same order. One out of its turn, and they all go down again. He was particular.',
+      'I never went with him. But he made a rhyme of it, and I wrote it on the slate, there on the left.',
     ],
     no: 'Another evening, then. They have burnt low for so long that they no longer mind.',
     steps: [
       {
         goal: 'Read the slate in the Slack Tide',
-        waiting: 'On the wall to your left as you come in, no, to my right. The slate.',
+        waiting: 'On the wall to your left as you come in. No, to my right. The slate.',
         task: {
           by: 'visit',
           ...inRoom('slack-tide', -4.8, 0.7),
           reach: 1.6,
           reads: [
-            '"First by the gate, where the moon comes in. Then all down the street, for the baker is up at number one."',
-            '"Then the middle, as one does. Then back a lamp, for my hat. And the last by my sister\'s door, and good night."',
+            '"First by the gate, where the moon comes in. Then all down the street, to the baker at number one."',
+            '"Then the middle, as one does. Then back a lamp, for my hat. Last by my sister, and good night."',
           ],
         },
       },
       {
-        goal: 'Turn up the five lamps in the order of the rhyme',
+        goal: 'Turn up the five lamps as the rhyme says',
         waiting:
-          'The gate is at the end where the sea goes out. Number one is at the other. A hat is always one lamp back, towards number one.',
+          'The gate is at one end, and number one at the other. A hat is always one lamp back, towards number one.',
         hidden: true,
         hints: [
-          'The gate is where the sea goes out, and number one is at the other end. So he crossed the whole street to begin with.',
+          'The gate is at one end, and number one at the other. So he crossed the whole street to begin with.',
           'The middle one is before number five. A hat is one lamp back, towards number one.',
           'Gate, then number one, then the middle, then one back, and last the one by my door. He was particular.',
         ],
@@ -220,7 +223,7 @@ export const EBB_QUESTS: readonly Quest[] = [
             turn: 0,
           })),
           reads: [
-            'The fifth lamp goes up, and all of them with it. For a moment there is somebody on the street with a long pole.',
+            'The fifth goes up, and all of them with it. For a moment there is somebody with a long pole.',
             'It is only the shadow of a lamp. It lifts its hat, all the same.',
           ],
         },
@@ -231,9 +234,9 @@ export const EBB_QUESTS: readonly Quest[] = [
           by: 'talk',
           person: 'maggie-sounder',
           lines: [
-            'I saw. (She has turned all the glasses on the shelf to the window, so that each has a lamp in it.)',
+            'I saw. (She has turned all her glasses to the window, so that each has a lamp in it.)',
             'That is him all over. Eleven steps too many, and all for a hat.',
-            'He would have stood you something. As he is not here, I shall, and I shall write it on his slate.',
+            'He would have stood you something. As he is not here, I shall, and it goes on his slate.',
           ],
         },
       },
@@ -247,14 +250,14 @@ export const EBB_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-timetable',
     island: 'ebb-street',
     name: 'The 9:14',
-    hint: 'There is still a stop in the street. One might look up what stops there.',
+    hint: 'There is a stop in the street. One might look up what stops.',
     label: 'Read the timetable',
     ...at(11.2, 4.3),
     y: FLOOR,
     reach: 1.5,
     lines: [
       '"To the Hill, 9:14." There is only the one. Under it somebody has scratched: "Late."',
-      'And under that, in another hand, each a little greener than the one before: "Still late." "Still late." "Still late."',
+      'And under that, each a little greener than the one before: "Still late." "Still late."',
       'Behind the board is a purse with the fare in it, for whoever loses patience first.',
     ],
     prize: { coins: 800, xp: 900, bait: { id: 'glow-grub', count: 10 } },
@@ -270,7 +273,7 @@ export const EBB_HIDDEN: readonly HiddenPlace[] = [
     reach: 1.4,
     lines: [
       'There is a key under it, and under the key a note: "Not today, thank you."',
-      'It fits. Behind the door is a wall, and on the wall a very good painting of a hall with somebody just leaving it.',
+      'It fits. Behind the door is a wall, with a very good painting of a hall, and somebody just leaving it.',
       'On the painted table lies something that is not painted.',
     ],
     prize: { coins: 900, xp: 1000, bait: { id: 'silver-minnow', count: 10 } },

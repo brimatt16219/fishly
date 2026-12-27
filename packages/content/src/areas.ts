@@ -297,7 +297,7 @@ export const AREAS: readonly Area[] = [
       { id: 'turning-tide', name: 'The Turn of the Tide', baseXp: 28 },
       { id: 'gate-pool', name: 'By the Gate', baseXp: 26 },
       { id: 'kept-tub', name: 'A Tub on Ebb Street', baseXp: 28 },
-      { id: 'cellar-tide', name: 'The Cellar of the Slack Tide', baseXp: 26 },
+      { id: 'cellar-tide', name: "The Slack Tide's Cellar", baseXp: 26 },
     ],
   },
   {

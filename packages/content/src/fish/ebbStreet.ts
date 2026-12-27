@@ -38,7 +38,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
     name: 'Gutter Wrasse',
     area: 'midway-isles',
     rarity: 'common',
-    hint: 'Goes along the kerb in one direction, and back along the other.',
+    hint: 'Goes up the street along one kerb, and down it by the other.',
     weight: { min: 0.2, max: 1.6 },
     pricePerKg: 10.3,
     look: {
@@ -116,7 +116,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
     name: 'Lamplight Bream',
     area: 'midway-isles',
     rarity: 'rare',
-    hint: 'Swims round the lamps as a moth would, if a moth weighed that much.',
+    hint: 'Round the lamps like a moth, if moths weighed that much.',
     weight: { min: 1, max: 5.5 },
     pricePerKg: 26.5,
     look: {
@@ -142,7 +142,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
     name: 'Sunday Best',
     area: 'midway-isles',
     rarity: 'rare',
-    hint: 'Has been kept for later in a tub, brushed, with its collar on.',
+    hint: 'Kept in a tub for later, brushed, with its collar on.',
     weight: { min: 0.6, max: 3.8 },
     pricePerKg: 39.1,
     look: {
@@ -160,7 +160,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
       pelvic: 0.14,
       eye: 0.18,
       colors: { back: 0x283c64, side: 0x44648c, belly: 0xf4f0e4, fin: 0x34507c, eye: EYE },
-      pattern: { kind: 'bars', color: 0xf4f0e4, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0xf4f0e4, amount: 3 },
     },
   },
   {
@@ -194,7 +194,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
     name: 'Last Order',
     area: 'midway-isles',
     rarity: 'epic',
-    hint: 'Comes when the bell has rung, and is quicker than everybody at the bar.',
+    hint: 'Comes when the bell has rung. Quicker than the whole bar.',
     weight: { min: 2, max: 11 },
     pricePerKg: 40.5,
     look: {
@@ -246,7 +246,7 @@ export const EBB_STREET_FISH: readonly FishSpecies[] = [
     name: 'The Sitting Tenant',
     area: 'midway-isles',
     rarity: 'legendary',
-    hint: 'Has lived in the same tub since before the sea, and knows its rights.',
+    hint: 'In the same tub since before the sea. It knows its rights.',
     weight: { min: 6, max: 30 },
     pricePerKg: 51.2,
     look: {

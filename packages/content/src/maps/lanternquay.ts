@@ -24,6 +24,18 @@ export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
+export {
+  EBB_AT,
+  EBB_BELL,
+  EBB_DIAL,
+  EBB_HEIGHTS,
+  EBB_HOUSES,
+  EBB_LAMPS,
+  EBB_PIT,
+  EBB_STREET,
+  EBB_TUB_Y,
+  EBB_TUBS,
+} from '../places/ebbStreet.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
@@ -47,6 +59,13 @@ export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
 export { KEEPSTONE, LOWERING_AT, SNAP_HUT, THE_LOWERING } from '../places/theLowering.ts';
 export { TOE } from '../places/theToe.ts';
+export {
+  THE_UNMOVED,
+  UNMOVED_AT,
+  UNMOVED_CANAL,
+  UNMOVED_LAST,
+  UNMOVED_POOL,
+} from '../places/theUnmoved.ts';
 export {
   CAP_REST,
   STEM_DOOR,

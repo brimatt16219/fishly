@@ -26,7 +26,7 @@ export const SLACK_TIDE: Inside = {
       look: {
         rules: 0x7a4a2c,
         breaks: 0x5cc8c0,
-        wears: 'a row of glasses, every one polished, and the sea at the window',
+        wears: 'polished glasses in rows, and the sea at the window',
         light: { color: 0xffe2b0, strength: 0.86 },
         soft: { above: 0xc89058, below: 0x4a3024, strength: 1.3 },
         lamps: 0xffc860,
@@ -83,7 +83,7 @@ export const SLACK_TIDE: Inside = {
         z: 3.8,
         reach: 1,
         label: 'Out to the street',
-        stand: { x: 1, z: 2.6, facing: 180 },
+        stand: { x: 1, z: 2.4, facing: 180 },
       },
     },
   ],

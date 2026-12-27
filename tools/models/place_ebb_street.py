@@ -37,7 +37,7 @@ def _square(box):
 
 def _wall(m, a, b, fixed, along, face, gaps):
     """One face of the pit: courses of old stone, weed on the lower half, a dark line where the water stands."""
-    rows = 4
+    rows = 3
     tall = (RIM - FLOOR) / rows
     tones = (("fenStoneWet", "weedDark", "fenStoneWet"), ("fenStoneWet", "fenStone", "weedDark"), ("fenStone", "ruinStone", "fenStone"), ("ruinStone", "ruinTop", "ruinStone"))
     for row in range(rows):
@@ -90,7 +90,7 @@ def isle_ebb_street(m, v):
     for x, z, w, d in ((-19.2, 0, 2.6, 24), (19.4, 0, 2.6, 24), (-1, -14.6, 34, 1.8), (-13, 16.6, 8, 2.4), (15, 16.6, 6, 2.2)):
         ring = [(x - w / 2, z - d / 2), (x + w / 2, z - d / 2), (x + w / 2, z + d / 2), (x - w / 2, z + d / 2)]
         m.land(m.uneven(ring, 4, 0.4), RIM + 0.05, RIM - 0.1, 0.05).paint("weedGrey")
-    for i in range(20):
+    for i in range(12):
         m.box(1.2, 0.03, 0.9).turn(m.between(-5, 5)).at(m.between(-13, 13), RIM, m.between(10.6, 15)).paint(m.pick(("ruinStone", "dustShade")))
     # The quay, and the ramp up from it.
     m.land(m.uneven(grow(quay, 0.9), 4, 0.25), 0.2, -2.4, 1.2).paint("rockDark")
@@ -121,18 +121,18 @@ def isle_ebb_street(m, v):
     slab(m, _square(pool), pool["y"] - 0.55, 0.2).paint("poolDeep")
     for z, d, colours in ((-6.1, 4.6, ("stormSlateLight", "ruinStone", "fenStoneTop")), (6.2, 5.0, ("stormSlateLight", "ruinStone", "fenStoneTop"))):
         for i in range(17):
-            for k in range(3):
+            for k in range(2):
                 x = x0 + 1 + i * 1.88
-                zz = z + (k - 1) * d / 3
+                zz = z + (k - 0.5) * d / 2
                 if 10.2 < x < 15.2 and -7.9 < zz < -3.1:
                     continue
-                m.box(1.8, 0.09, d / 3 - 0.08).at(x, FLOOR - 0.06, zz).paint(colours[m.rng.randrange(3)])
+                m.box(1.8, 0.09, d / 2 - 0.08).at(x, FLOOR - 0.06, zz).paint(colours[m.rng.randrange(3)])
     for i in range(26):
-        for k in range(5):
-            x, z = x0 + 0.62 + i * 1.23, -3.0 + k * 1.32
+        for k in range(4):
+            x, z = x0 + 0.62 + i * 1.23, -2.83 + k * 1.65
             if (x < -10.9 or x > 10.9) and abs(z - 1) < 1.5:
                 continue
-            m.box(1.14, 0.06, 1.2).at(x + (0.3 if k % 2 else 0), FLOOR - 0.06, z).paint(m.pick(("stormSlate", "stormSlateLight", "fenStone", "stormSlate")))
+            m.box(1.14, 0.06, 1.52).at(x + (0.3 if k % 2 else 0), FLOOR - 0.06, z).paint(m.pick(("stormSlate", "stormSlateLight", "fenStone", "stormSlate")))
     # Two rails of a tram, green, with sand in them.
     for z in (-1.5, -0.4):
         m.box(21, 0.04, 0.09).at(0, FLOOR - 0.01, z).paint("verdigris")
@@ -176,7 +176,7 @@ DIGITS = {"1": "010110010010111", "3": "111001011001111", "5": "111100111001111"
 def number(m, digit, x, y, z, size=0.085):
     for i, bit in enumerate(DIGITS[digit]):
         if bit == "1":
-            m.box(size, size, 0.03).at(x + (i % 3 - 1) * size, y + (4 - i // 5 * 0 - i // 3) * size, z).paint("paintWhite")
+            m.box(size, size, 0.03).at(x + (i % 3 - 1) * size, y + (4 - i // 3) * size, z).paint("paintWhite")
 
 
 def shell(m, wide, wall, roof, high=2.5, deep=3.6):
@@ -194,7 +194,7 @@ def shell(m, wide, wall, roof, high=2.5, deep=3.6):
     for i in range(1, 4):
         t = i / 4
         with m.group() as row:
-            m.box(wide + 0.3, 0.07, 0.12).paint("woodPale" if i == 9 else "iron")
+            m.box(wide + 0.3, 0.07, 0.12).paint("iron")
         row.tilt(x=slope).at(0, high + 1.75 * t, half * (1 - t))
     m.box(wide + 0.36, 0.14, 0.3).at(0, high + 1.66, 0).paint("iron")
 
@@ -225,8 +225,8 @@ def ebb_house(m, v):
     for x in (-1.45, 1.45):
         pane(m, x, 0.9, front)
         m.box(1.05, 0.14, 0.24).at(x, 0.7, front + 0.12).paint("weedGrey")
-        for k in range(3):
-            m.box(0.12, 0.34 - 0.08 * (k % 2), 0.06).at(x - 0.32 + k * 0.32, 0.42, front + 0.2).paint("weedDark")
+        for k in range(2):
+            m.box(0.16, 0.34 - 0.08 * (k % 2), 0.06).at(x - 0.32 + k * 0.32, 0.42, front + 0.2).paint("weedDark")
     # In the roof, one window over the water.
     if v in (0, 2):
         m.box(1.0, 0.9, 1.1).at(0.9 - v * 0.9, 2.75, 0.95).paint(wall)
@@ -235,7 +235,7 @@ def ebb_house(m, v):
     side = -1 if v % 2 else 1
     m.box(0.6, 1.4, 0.6).at(side * 1.6, 3.5, -0.5).paint("kilnBrick")
     m.box(0.74, 0.14, 0.74).at(side * 1.6, 4.85, -0.5).paint("ruinTop")
-    m.cylinder(0.14, 0.36, 7).at(side * 1.6, 4.95, -0.5).paint("roof")
+    m.cylinder(0.14, 0.36, 5).at(side * 1.6, 4.95, -0.5).paint("roof")
 
 
 @here("ebb-pub")
@@ -244,8 +244,8 @@ def ebb_pub(m, v):
     wide, front = 5.1, 1.8
     shell(m, wide, "clothGreen", "roofDark", high=2.6)
     m.box(wide - 0.3, 0.42, 0.14).at(0, 2.12, front).paint("clothNavy")
-    for i in range(9):
-        m.box(0.16, 0.18, 0.05).at(-1.76 + i * 0.44, 2.24, front + 0.07).paint("brass")
+    for i in range(7):
+        m.box(0.18, 0.18, 0.05).at(-1.68 + i * 0.56, 2.24, front + 0.07).paint("brass")
     m.box(1.1, 1.9, 0.08).at(0, 0, front).paint("brass")
     m.box(0.9, 1.75, 0.12).at(0, 0, front).paint("paintRed")
     m.box(0.5, 0.5, 0.14).at(0, 1.05, front).paint("windowLit").use("window")
@@ -401,7 +401,7 @@ def ebb_weed(m, v):
         a = i * 51 + v * 20
         with m.group() as leaf:
             m.box(0.16, 0.05, 1.0 - 0.1 * (i % 3)).at(0, 0, 0.4).paint(("weedDark", "weedGrey", "fenMoss")[(i + v) % 3])
-        leaf.turn(a).at(0, 0.02 + i * 0.02, 0)
+        leaf.turn(a).at(0, i * 0.02, 0)
     m.ball(0.12).at(0.2, 0.08, 0.1).paint("rustStone")
     m.stands()
 
@@ -465,7 +465,7 @@ def ebb_cart(m, v):
     m.box(1.0, 0.6, 1.3).at(0, 0.42, 0).paint("paintRed")
     m.box(1.08, 0.08, 1.38).at(0, 0.98, 0).paint("woodPale")
     for x in (-0.58, 0.58):
-        m.cylinder(0.36, 0.08, 10).tilt(z=90).at(x + 0.04, 0.36, 0).paint("plankDark")
+        m.cylinder(0.36, 0.08, 10).tilt(z=90).at(x + 0.04, 0.342, 0).paint("plankDark")
         m.cylinder(0.12, 0.12, 8).tilt(z=90).at(x + 0.06, 0.36, 0).paint("brass")
         m.box(0.07, 0.07, 1.0).at(x * 0.7, 0.62, 1.1).paint("plank")
     m.ball(0.34).at(0.1, 1.06, -0.2).paint("canvas")

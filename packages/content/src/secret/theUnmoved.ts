@@ -27,7 +27,7 @@ export const UNMOVED_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { weather: ['clear', 'wind'], bait: ['peeler-crab'] },
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.44, stamina: 0.45 },
   },
-  wicklight: {
+  tealight: {
     habitats: POOL,
     share: 1,
     prefers: { season: ['autumn', 'winter'], bait: ['glow-grub'] },
