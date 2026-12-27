@@ -76,7 +76,7 @@ export const NINEPENNY_LINE_PLACE: PlaceData = {
     ferry: true,
     moorings: [
       { x: -4.8, z: 24.6, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 0, z: 27.6, turn: -90, length: 15, beam: 4.7 },
+      { x: 0, z: 27.3, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };
