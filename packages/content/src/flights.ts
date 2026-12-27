@@ -395,6 +395,15 @@ export const FLIGHTS: readonly Flight[] = [
   ...HALF_PINT_LOWER_FLIGHTS,
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
+  {
+    place: 'overnight-wood',
+    line: 'Taller than it was yesterday',
+    seconds: 3.8,
+    stops: [
+      [2, 1, 2],
+      [-6.8, 1, -4.2],
+    ],
+  },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
   { place: 'ice-larder', line: 'Something was left over', seconds: 3.4, stops: [[-4.4, 1, -0.6]] },

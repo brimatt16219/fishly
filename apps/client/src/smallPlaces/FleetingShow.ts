@@ -325,7 +325,8 @@ export class FleetingShow {
     if (plate > doubtful.plate.reach) return undefined;
     if (this.plate === 'answered') return does('Read the answer', plate, 'plate');
     const fish = spare.plate();
-    if (this.plate === 'empty' && fish) return does(`Leave ${fish}`, plate, 'plate');
+    if (this.plate === 'empty' && fish)
+      return does(`Leave ${fish.startsWith('The ') ? '' : 'the '}${fish}`, plate, 'plate');
     const words = this.plate === 'left' ? doubtful.words.waits : doubtful.words.none;
     return { label: 'Look at the plate', away: plate, use: () => say(words, 6) };
   }
