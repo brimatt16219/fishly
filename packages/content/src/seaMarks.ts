@@ -105,8 +105,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       name: 'A hole in the ice',
       words:
         'A round of ice, a hole in it, a stool, a line. It smells of snow from straight ahead.',
-      x: -46,
-      z: -686,
+      x: -40,
+      z: -680,
       turn: 10,
     },
     {
@@ -138,8 +138,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       id: 'tuning-fork',
       name: 'A tuning fork',
       words: 'A tuning fork, humming. Far off, somebody finds the note, and holds it.',
-      x: -326,
-      z: 498,
+      x: -344,
+      z: 480,
       turn: 20,
     },
   ],
