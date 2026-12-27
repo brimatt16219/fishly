@@ -1073,23 +1073,20 @@ export class PlayerStore {
     });
   }
 
-  /** Saves a haul out of a net: the fish, the book and the XP. */
-  async haul(who: Who, landed: readonly Landed[]): Promise<void> {
+  /** Saves a haul out of a net: the fish, the book and the XP. A net thrown by hand keeps when that was. */
+  async haul(who: Who, landed: readonly Landed[], record?: QuestRecord): Promise<void> {
     if (landed.length === 0) return;
     await this.change(who, async (tx, playerId) => {
       for (const one of landed) await landFish(tx, playerId, one, 'net');
+      if (record) await keepRecord(tx, playerId, record);
     });
   }
 
   /** A fish that a player's diving bird brought up, with what is kept of the bird. */
-  async dived(who: Who, landed: Landed, { quest: questId, step, count, found }: QuestRecord) {
+  async dived(who: Who, landed: Landed, record: QuestRecord) {
     await this.change(who, async (tx, playerId) => {
       await landFish(tx, playerId, landed, 'bird');
-      const set = { step, count, found };
-      await tx
-        .insert(quests)
-        .values({ playerId, questId, ...set })
-        .onConflictDoUpdate({ target: [quests.playerId, quests.questId], set });
+      await keepRecord(tx, playerId, record);
     });
   }
 
@@ -1414,6 +1411,7 @@ export class PlayerStore {
       }
       await landDrops(tx, playerId, drops);
       if (gold > 0) await coinsChange(tx, playerId, gold, 'gold out of the lava');
+      if (fish.letGo) await coinsChange(tx, playerId, fish.letGo, 'left by an animal');
       return more?.(tx, playerId);
     });
   }
@@ -1977,19 +1975,21 @@ async function landFish(
 ): Promise<void> {
   const onLine = by === 'rod';
   const { counts = 1 } = fish;
-  await tx.insert(items).values({
-    id: itemId,
-    playerId,
-    kind: 'fish',
-    contentId: fish.fishId,
-    grams: fish.grams,
-    size: fish.size,
-    clean: fish.clean,
-    shiny: fish.shiny ?? false,
-    blessed: fish.blessed ?? false,
-    coat: fish.coat ?? null,
-    by,
-  });
+  // An animal of the sea is in the book and in no bag.
+  if (fish.letGo === undefined)
+    await tx.insert(items).values({
+      id: itemId,
+      playerId,
+      kind: 'fish',
+      contentId: fish.fishId,
+      grams: fish.grams,
+      size: fish.size,
+      clean: fish.clean,
+      shiny: fish.shiny ?? false,
+      blessed: fish.blessed ?? false,
+      coat: fish.coat ?? null,
+      by,
+    });
   const [record] = await tx
     .insert(speciesProgress)
     .values({

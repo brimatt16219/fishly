@@ -53,6 +53,8 @@ export interface CaughtFish extends FishVariant {
   gold?: number;
   /** Parts and relics that came up beside it, by id. */
   found?: string[];
+  /** An animal of the sea, let go again (`seaAnimals.ts`): the coins that it left beside the float. It is in no bag. */
+  letGo?: number;
   /** A second fish that the gear brought up with it. */
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
@@ -330,6 +332,8 @@ export const ROOM = {
   rope: 'rope',
   /** Browser to room: a LedgeRequest, below the Godsdeep. Room to browser: a LedgeMessage (`ledges.ts`). */
   ledges: 'ledges',
+  /** Browser to room: a ShoreRequest, to a clam or a school of fish. Room to browser: a ShoreMessage (`shore.ts`). */
+  shore: 'shore',
   /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
   late: 'late',
   /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
@@ -342,6 +346,10 @@ export const ROOM = {
   glide: 'glide',
   /** Browser to room: a TogetherRequest, on the south beach. Room to browser: a TogetherMessage (`together.ts`). */
   together: 'together',
+  /** Browser to room: a ToyRequest. Room to browser: a ToyMessage, fireworks and toys (`toys.ts`). */
+  toys: 'toys',
+  /** Browser to room: a DraughtsRequest, at the board. Room to browser: a DraughtsMessage (`draughts.ts`). */
+  draughts: 'draughts',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -417,6 +425,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   /** Has this player have been down so many of the ways by glider, or done these things with somebody (`together.ts`). */
   glides?: number;
   together?: string[];
+  /** So many of every firework, and each toy. A board of draughts in the player's own game, theirs to move. */
+  toys?: number;
+  draughts?: string;
   /**
    * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
    * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out
@@ -480,8 +491,12 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   geode?: 'violet' | 'amber' | 'green';
   /** Every lamp of Candlemouth is the player's, and this one hangs; or all the stubs are lit. */
   candle?: string;
+  /** So many points of 40 are in the player's pool on the Kiln Isle. */
+  charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */
   cloaks?: number;
+  /** `full`: every clam has a pearl for the player again. `sure`: the next is the best. `dry`: so is their net. `school`: one swims up. */
+  shore?: 'full' | 'sure' | 'dry' | 'school';
   /** Every seam of gems has one for the player again. */
   seams?: true;
   /** The giant's button lies at this spot now, by its id (`lostButton.ts`), and helps nobody yet. */
@@ -570,6 +585,8 @@ export interface Shown extends FishVariant {
   seconds?: number;
   /** The way they hold it up then (`SOCIAL.fishPoses`), if not as fish are held. */
   pose?: string;
+  /** It is a whole school in the net, of so many. */
+  net?: number;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
   /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */

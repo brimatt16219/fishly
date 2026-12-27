@@ -15,6 +15,8 @@ import {
   PASSERS,
   pageOf,
   RARITIES,
+  SEA_ANIMALS,
+  seaAnimalOf,
   type TellsOf,
   TITLES,
   TRAVELS,
@@ -188,6 +190,12 @@ export const handLines = (fishId: string): string[] => {
   return act ? [`In the hand: ${act.book}`] : [];
 };
 
+/** Of an animal of the sea: where it comes by, and that it is always let go. */
+export function animalLines(fishId: string): string[] {
+  const animal = seaAnimalOf(fishId);
+  return animal ? [`${animal.where}.`, `${SEA_ANIMALS.letGo}. It is in no bag.`] : [];
+}
+
 /** Of one that comes once in a life: where that is, and by when it is certain, or that it has been. */
 export function onceLines(
   fishId: string,
@@ -253,12 +261,15 @@ export function entryLines(entry: BookEntry): string[] {
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
     ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
-    ...variantLines(entry),
+    // An animal is never Shiny, and wears no coat.
+    ...(seaAnimalOf(entry.fishId) ? [] : variantLines(entry)),
     ...famousLines(entry),
     entry.nextTier === undefined
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,
   ];
+  // It bites at nothing in particular and is never sold.
+  if (seaAnimalOf(entry.fishId)) return lines;
   const prefers = entry.prefers ?? {};
   if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
   if (prefers.under)
@@ -632,6 +643,7 @@ export class BookPanel extends ListPanel {
               ...entryLines(entry),
               ...handLines(species.id),
               ...roundLines(species.id, entry.catches),
+              ...animalLines(species.id),
             ];
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
@@ -639,7 +651,7 @@ export class BookPanel extends ListPanel {
       if (species.fact) body.push(this.text(species.fact, 'label'));
     } else {
       const once = onceLines(species.id, this.book ?? new Map());
-      const more = [...great, ...roundLines(species.id, 0), ...once];
+      const more = [...great, ...roundLines(species.id, 0), ...animalLines(species.id), ...once];
       body.push(this.text(species.hint), ...more.map((words) => this.text(words, 'label')));
     }
     return {

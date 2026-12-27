@@ -275,6 +275,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   // Once round the rock, which is the same on every side, and in at the crack.
+  // Over the blue in the neck, and along the half that shows best that it is sand.
+  {
+    place: 'upturned-glass',
+    line: 'Mind the time',
+    seconds: 4.6,
+    stops: [
+      [16, 7, 11],
+      [2, 3, 2],
+      [-13, 4.5, 6],
+    ],
+  },
   {
     place: 'dullstone',
     line: 'A grey rock',

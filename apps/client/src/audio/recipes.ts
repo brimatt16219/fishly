@@ -28,6 +28,7 @@ import { type StormEffect, stormRecipes } from './stormRecipes';
 import type { Surface } from './surface';
 import { type SwallowEffect, swallowRecipes } from './swallowRecipes';
 import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
+import { type ToyEffect, toyRecipes } from './toyRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 import { type WorksEffect, worksRecipes } from './worksRecipes';
 
@@ -215,6 +216,7 @@ export type Effect =
   | SlagwaterEffect
   | MidwayEffect
   | SmallEffect
+  | ToyEffect
   | RestEffect
   | BirdEffect
   | PetEffect
@@ -779,6 +781,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...caveRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...smallRecipes(tone, hiss),
+  ...toyRecipes(tone, hiss),
   ...restRecipes(tone, hiss),
   ...birdRecipes(tone, hiss),
   ...petRecipes(tone, hiss),

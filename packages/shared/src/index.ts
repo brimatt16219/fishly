@@ -86,6 +86,7 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
+export * from './bestEarners.ts';
 export * from './bill.ts';
 export * from './bird.ts';
 export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
@@ -310,6 +311,7 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export * from './drinks.ts';
@@ -534,6 +536,7 @@ export {
   type TrophyView,
   tankDistance,
 } from './hall.ts';
+export * from './hallGuests.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   ailing,
@@ -765,6 +768,7 @@ export {
 } from './people.ts';
 export * from './persuade.ts';
 export * from './pets.ts';
+export * from './placeTricks.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './pod.ts';
@@ -971,6 +975,7 @@ export {
 export {
   hangsLevel,
   heaviestForStone,
+  isGreat,
   leanOf,
   levelBetween,
   mayLay,
@@ -995,6 +1000,7 @@ export {
   temptedBy,
 } from './shadows.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export * from './shore.ts';
 export {
   lightAt,
   MOST_OFFERED,
@@ -1078,6 +1084,7 @@ export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
 export * from './together.ts';
 export * from './town.ts';
+export * from './toys.ts';
 export {
   mayTradeFish,
   newTrade,

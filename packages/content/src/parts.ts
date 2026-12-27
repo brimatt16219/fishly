@@ -1,5 +1,6 @@
 import { BONE_PARTS } from './boneGear.ts';
 import { CLAMORNE_PARTS } from './clamorneGear.ts';
+import { PEARL_PARTS } from './clams.ts';
 import { FEN_OPEN, FEN_PARTS } from './fenGear.ts';
 import { FROST_PARTS } from './frostGear.ts';
 import type { Part, StockRules } from './gearTypes.ts';
@@ -179,5 +180,6 @@ export const PARTS: readonly Part[] = [
   ...CLAMORNE_PARTS,
   ...STILL_PARTS,
   ...GEM_PARTS,
+  ...PEARL_PARTS,
   ...BONE_PARTS,
 ];

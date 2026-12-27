@@ -41,6 +41,7 @@ import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
+import { GLASS_HIDDEN } from './places/glassFolk.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
@@ -203,6 +204,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
   ...GEODE_HIDDEN,
+  ...GLASS_HIDDEN,
   ...CLOAKROOM_HIDDEN,
   ...CANDLE_HIDDEN,
   ...CRAB_HIDDEN,

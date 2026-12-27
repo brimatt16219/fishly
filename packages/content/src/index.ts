@@ -27,6 +27,7 @@ import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
+import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
@@ -47,6 +48,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
+import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
@@ -67,6 +69,7 @@ import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { UNLANDED_FISH } from './fish/unlanded.ts';
 import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
+import { UPTURNED_GLASS_FISH, WILD_STREAM_FISH } from './fish/upturnedGlass.ts';
 import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
@@ -169,6 +172,7 @@ export type * from './danglesTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DAYLIGHT } from './daylight.ts';
 export type * from './daylightTypes.ts';
+export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
@@ -251,6 +255,13 @@ export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HALF_PINT } from './halfPint.ts';
 export type * from './halfPintTypes.ts';
 export { PINT_PIECES } from './halfPintTypes.ts';
+export {
+  HALL_GUESTS,
+  type HallGuest,
+  type HallGuestTopic,
+  PRIZE_CHOICES,
+  type PrizeChoice,
+} from './hallGuests.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
@@ -347,6 +358,14 @@ export {
   type TrayThing,
   type TrayWay,
 } from './placeTests.ts';
+export {
+  type ChargeRules,
+  PLACE_TRICKS,
+  type PlaceTrickRules,
+  type SandRules,
+  type SlabRules,
+  type WildRules,
+} from './placeTricks.ts';
 export { CASES } from './plates.ts';
 export {
   type BeastMood,
@@ -436,6 +455,7 @@ export { TOWNSFOLK } from './townsfolk.ts';
 export { LONG_BEAM_QUEST } from './townTales.ts';
 export type * from './townTypes.ts';
 export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
+export { TOYS, type Toy, type ToyRules } from './toys.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export {
@@ -648,6 +668,8 @@ export const FISH: readonly FishSpecies[] = [
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
   ...CANDLEMOUTH_FISH,
+  ...UPTURNED_GLASS_FISH,
+  ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
@@ -675,8 +697,11 @@ export const FISH: readonly FishSpecies[] = [
   ...STRAY_FISH,
   ...POD_FISH,
   ...ONCE_FISH,
+  ...SEA_ANIMAL_FISH,
+  ...LATE_GIANTS,
   ...FESTIVAL_FISH,
 ];
+export { CLAMS, type Clam, type ClamRules } from './clams.ts';
 export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
 export {
   HAND_HELPS,
@@ -692,6 +717,13 @@ export {
 export { ONCE, type OnceRules } from './onceFish.ts';
 export { RIDER_NECKS } from './passengers.ts';
 export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
+export { SCHOOL_NET, type SchoolNetRules } from './schoolNet.ts';
+export {
+  SEA_ANIMALS,
+  type SeaAnimal,
+  type SeaAnimalRules,
+  seaAnimalOf,
+} from './seaAnimals.ts';
 export {
   DREAMT,
   dreamOf,

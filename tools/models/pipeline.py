@@ -190,6 +190,8 @@ MODULES = (
     "inside_rest_of_winter",
     "place_dullstone",
     "inside_geode",
+    "place_upturned_glass",
+    "inside_glass_works",
     "inside_cloakroom",
     "berth_guests",
     "place_turnturtle",
@@ -219,6 +221,7 @@ MODULES = (
     "wear_more",
     "gliders",
     "together",
+    "shore",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -81,3 +81,24 @@ def sand_tower(m, v):
     if v == 3:
         m.box(0.04, 0.5, 0.04).at(0, top, 0).paint("post")
         m.box(0.3, 0.16, 0.03).at(0.16, top + 0.32, 0).paint("paintRed")
+
+
+@model("draughts-table", "props")
+def draughts_table(m, v):
+    """The draughts board on the green (task 5.49): a keg with a board on it, a stool to each side, and a game that somebody left."""
+    m.lathe([(0.24, 0), (0.32, 0.2), (0.32, 0.44), (0.25, 0.64)], 8).paint("barrel")
+    m.lathe([(0.325, 0.3), (0.325, 0.36)], 8).paint("iron")
+    m.box(0.94, 0.07, 0.94).at(0, 0.64, 0).paint("post")
+    m.box(0.8, 0.02, 0.8).at(0, 0.71, 0).paint("ivoryLight")
+    for row in range(4):
+        for col in range(2):
+            x = -0.3 + 0.2 * (col * 2 + row % 2)
+            m.box(0.2, 0.012, 0.2).at(x, 0.725, -0.3 + 0.2 * row).paint("clothNavy")
+    for x, z, color in (
+        (-0.3, -0.3, "paintRed"), (0.1, -0.3, "paintRed"), (0.3, -0.1, "paintRed"),
+        (-0.3, 0.1, "paintWhite"), (-0.1, 0.3, "paintWhite"), (0.3, 0.3, "paintWhite"),
+    ):
+        m.cylinder(0.075, 0.05, 6).at(x, 0.735, z).paint(color)
+    for x in (-0.95, 0.95):
+        m.cylinder(0.21, 0.4, 8, top=0.18).at(x, 0, 0).paint("woodPale")
+        m.cylinder(0.23, 0.06, 8).at(x, 0.4, 0).paint("roofBlue")

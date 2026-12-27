@@ -303,6 +303,7 @@ export const AREAS: readonly Area[] = [
     baseXp: 24,
     habitats: [
       { id: 'windfall-stream', name: 'Windfall Stream' },
+      { id: 'wild-stream', name: 'The Stream Gone Wild', baseXp: 32 },
       { id: 'under-the-legs', name: 'Under the Legs' },
       { id: 'lamplit-pools', name: 'Lamplit Pools' },
       { id: 'arch-water', name: 'Under the Arches' },
@@ -347,6 +348,9 @@ export const AREAS: readonly Area[] = [
       { id: 'pool-by-violet', name: 'By Violet Light', baseXp: 30 },
       { id: 'pool-by-amber', name: 'By Amber Light', baseXp: 30 },
       { id: 'pool-by-green', name: 'By Green Light', baseXp: 30 },
+      { id: 'running-sand', name: 'Running Sand' },
+      { id: 'neck-pool', name: 'The Blue in the Neck' },
+      { id: 'last-minute', name: 'The Last Minute', baseXp: 30 },
     ],
   },
   {

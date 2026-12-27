@@ -10,6 +10,7 @@ import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { GEODE_INSIDE } from './geode.ts';
+import { GLASS_WORKS } from './glassWorks.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
@@ -63,6 +64,7 @@ export const INSIDES: readonly Inside[] = [
   REST_OF_WINTER,
   SNAP_HOUSE,
   GEODE_INSIDE,
+  GLASS_WORKS,
   CLOAKROOM_INSIDE,
   CANDLE_INSIDE,
 ];

@@ -35,6 +35,7 @@ import { DAILY } from './daily.ts';
 import { DANGLES } from './dangles.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
+import { DRAUGHTS } from './draughts.ts';
 import { DREAMS } from './dreams.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
@@ -50,6 +51,7 @@ import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HALF_PINT } from './halfPint.ts';
+import { HALL_GUESTS, PRIZE_CHOICES } from './hallGuests.ts';
 import { HANDS } from './handActs.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -116,6 +118,7 @@ import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { LASHINGS_SECRETS } from './secret/lashings.ts';
+import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
 import { LATE_SECRETS, PAINTBOX_SECRETS } from './secret/lateIsles.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
@@ -143,6 +146,7 @@ import { RIDDLES } from './secret/riddles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
+import { SEA_ANIMAL_CHANCE, SEA_ANIMAL_SECRETS } from './secret/seaAnimals.ts';
 import { SEVEN_ALONE_SECRETS } from './secret/sevenAlone.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -164,6 +168,7 @@ import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
 import { UNLANDED_SECRETS } from './secret/unlanded.ts';
 import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
+import { UPTURNED_GLASS_SECRETS, WILD_STREAM_SECRETS } from './secret/upturnedGlass.ts';
 import { TRAVELLER_ODDS, WAYFARER_SECRETS } from './secret/wayfarers.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
@@ -184,6 +189,7 @@ import { ONCE_GIFTS, TOPICS } from './topics.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
+import { TOYS } from './toys.ts';
 import { NETS, TRAPS } from './traps.ts';
 import { TRAVELS } from './travellers.ts';
 import type { Content, FishSecret } from './types.ts';
@@ -272,6 +278,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...STRAY_SECRETS,
   ...POD_SECRETS,
   ...ONCE_SECRETS,
+  ...SEA_ANIMAL_SECRETS,
+  ...LATE_GIANT_SECRETS,
   ...FESTIVAL_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
@@ -283,6 +291,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
   ...CANDLEMOUTH_SECRETS,
+  ...UPTURNED_GLASS_SECRETS,
+  ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
   ...LATE_SECRETS,
@@ -358,6 +368,7 @@ export const CONTENT: Content = {
   hands: HANDS,
   once: ONCE,
   onceChance: ONCE_CHANCE,
+  seaAnimalChance: SEA_ANIMAL_CHANCE,
   strayOdds: STRAY_ODDS,
   travellerOdds: TRAVELLER_ODDS,
   hold: HOLD_RULES,
@@ -412,6 +423,10 @@ export const CONTENT: Content = {
   onceGifts: ONCE_GIFTS,
   drinks: DRINKS,
   pourers: POURERS,
+  toys: TOYS,
+  draughts: DRAUGHTS,
+  hallGuests: HALL_GUESTS,
+  prizeChoices: PRIZE_CHOICES,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

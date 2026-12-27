@@ -37,6 +37,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   toadstools: 'odd',
   'the-lowering': 'dark',
   dullstone: 'dark',
+  'upturned-glass': 'bright',
   'cinderbloom-beds': 'odd',
   quarterholm: 'odd',
   stopclock: 'odd',

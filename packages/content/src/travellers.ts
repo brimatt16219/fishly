@@ -15,6 +15,7 @@ export const TRAVEL_WATERS: readonly Habitat[] = [
   { id: 'under-a-stray', name: 'Under a stray weather' },
   { id: 'in-the-wake', name: 'Behind the whales' },
   { id: 'once-in-a-life', name: 'Once in a life' },
+  { id: 'only-looking-in', name: 'Only looking in' },
 ];
 
 export interface Stop {

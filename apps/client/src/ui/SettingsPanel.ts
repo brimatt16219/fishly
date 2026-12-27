@@ -3,6 +3,7 @@ import { GameWindow, type Kept } from './GameWindow';
 import {
   type ArrowKeys,
   type FirstLandingChoice,
+  type OthersFireworks,
   type OthersSparks,
   type Reeling,
   type Settings,
@@ -57,6 +58,11 @@ const REEL_CHOICES: Choice<Reeling>[] = [
 const SPARK_CHOICES: Choice<OthersSparks>[] = [
   { value: 'all', label: 'All' },
   { value: 'few', label: 'Few' },
+  { value: 'none', label: 'None' },
+];
+const FIREWORK_CHOICES: Choice<OthersFireworks>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'dim', label: 'Dim' },
   { value: 'none', label: 'None' },
 ];
 const BAR_CHOICES: Choice<boolean>[] = [
@@ -276,6 +282,9 @@ export class SettingsPanel extends GameWindow {
       calm,
       row("Other players' sparks", SPARK_CHOICES, this.settings.sparks, (sparks) =>
         change({ sparks }),
+      ),
+      row("Others' fireworks", FIREWORK_CHOICES, this.settings.fireworks, (fireworks) =>
+        change({ fireworks }),
       ),
       row('View at the helm', HELM_CHOICES, this.settings.wideHelm, (wideHelm) =>
         change({ wideHelm }),

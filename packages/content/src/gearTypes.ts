@@ -247,6 +247,8 @@ export interface Part {
     | { by: 'boss'; boss: string; count: number }
     /** Chipped out of a cave's wall, once a day at each seam of it (`gems.ts`). */
     | { by: 'seam' }
+    /** Off the tongue of a clam of Coral Steps, one a day from each (`clams.ts`). */
+    | { by: 'clam' }
     /** Dug out of a pit on Old Daylight, one a day (`bones.ts`). */
     | { by: 'pit' };
 }

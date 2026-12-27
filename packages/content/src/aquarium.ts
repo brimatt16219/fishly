@@ -1,12 +1,14 @@
 import { BONE_DECOR } from './boneGear.ts';
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
+import { PEARL_DECOR } from './clams.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FESTIVAL_DECOR } from './festivalGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
 import { FURNITURE } from './furniture.ts';
 import { GEM_DECOR } from './gemGear.ts';
 import { GUILDS } from './guilds.ts';
+import { CHOICE_DECOR } from './hallGuests.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
@@ -429,6 +431,7 @@ export const AQUARIUM: AquariumRules = {
     ...CLAMORNE_DECOR,
     ...STILL_DECOR,
     ...GEM_DECOR,
+    ...PEARL_DECOR,
     ...BONE_DECOR,
     { id: 'crab-in-a-hat', name: 'Crab in a Hat', kind: 'ornament', price: 0, earn: CRAB_EARN },
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
@@ -473,6 +476,8 @@ export const AQUARIUM: AquariumRules = {
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,
     ...FESTIVAL_DECOR,
+    // One of two after a quest, and the other for coins (`hallGuests.ts`).
+    ...CHOICE_DECOR,
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',

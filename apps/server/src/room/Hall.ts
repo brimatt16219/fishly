@@ -3,7 +3,11 @@ import type { DecorKind, Earn, Tank } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BookRecord,
+  bestEarners,
+  type ChoiceState,
+  choiceState,
   type Deeds,
+  type EarnersPlan,
   emptyOut,
   emptyStore,
   fishLength,
@@ -130,10 +134,36 @@ export class Hall {
     return { ok: true, id: habitat.id, price: habitat.price };
   }
 
-  offerDecor(decorId: string): Offer {
+  /** One of two prizes after a quest is given to whoever has done it, and then both are for sale. */
+  offerDecor(decorId: string, isDone: (quest: string) => boolean = () => false): Offer {
     const decor = this.rules.decor.find((entry) => entry.id === decorId);
     if (!decor || decor.earn) return no('unknown');
+    if (decor.choice) {
+      const state = this.choice(decor.choice, isDone);
+      if (state === 'waits') return no('unearned');
+      if (state === 'choose') return { ok: true, id: decor.id, price: 0 };
+    }
     return { ok: true, id: decor.id, price: decor.price };
+  }
+
+  private choice(quest: string, isDone: (quest: string) => boolean): ChoiceState {
+    return choiceState(this.rules, quest, isDone(quest), (id) => this.owned(id));
+  }
+
+  /** The quests after which one of two prizes is still to be chosen. */
+  choices(isDone: (quest: string) => boolean): string[] {
+    return this.content.prizeChoices
+      .map(({ quest }) => quest)
+      .filter((quest) => this.choice(quest, isDone) === 'choose');
+  }
+
+  /** Which fish would earn the most, of those here and those in the bag. */
+  best(bag: readonly SavedFish[], bagRoom: number): EarnersPlan {
+    const tanks = this.rules.tanks.flatMap(({ id, holds, fits }) => {
+      const tank = this.tanks.get(id);
+      return tank ? [{ id, holds, fits, habitat: tank.habitat }] : [];
+    });
+    return bestEarners(tanks, [...this.fish.values()], bag, bagRoom, this.content, this.catchesOf);
   }
 
   addTank(tankId: string): void {

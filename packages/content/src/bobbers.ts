@@ -370,6 +370,15 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'glint', colors: [0xe0b8ff, 0xffe08c, 0xa8f0c8], rate: 0.8, burst: 9 },
   },
   {
+    id: 'tide-lantern',
+    name: 'Tide Lantern',
+    description: 'A moon pearl in a shell. It goes a little higher at high tide.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+    effect: { kind: 'glint', colors: [0xfffbe8, 0xc8f0e4, 0xf4c0d0], rate: 0.7, burst: 9 },
+  },
+  {
     id: 'globe-of-snow',
     name: 'Globe of Snow',
     description: 'It is evening in there, and it snows whenever a fish has a look.',

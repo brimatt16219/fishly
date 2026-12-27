@@ -14,7 +14,15 @@
 // `pnpm places bird` says what the diving bird brings beside a rod. What it leaves out: sailing there, walking about but for
 // what `walk` says, traps, moths and quests (`docs/design-bible.md`).
 
-import { AREAS, CHOIR, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
+import {
+  AREAS,
+  CHOIR,
+  ISLES,
+  ITHMERE,
+  PLACE_TRICKS,
+  RODS,
+  STORM,
+} from '../../packages/content/src/index.ts';
 import { CONTENT, ODD_DAY_WAIT } from '../../packages/content/src/secret.ts';
 import { averageGrams, birdTable, outlineShares } from '../../packages/shared/src/index.ts';
 import { leastSure, playAll } from './play.mjs';
@@ -116,6 +124,13 @@ export const PLACES = [
       comb: { wait: sooner(CONTENT.candle.cells.wait, 0.4) },
     },
   },
+  // The same stream from nine in the evening until four.
+  {
+    name: 'Windfall Orchard, gone wild',
+    area: 'midway-isles',
+    levels: [10, 28],
+    waters: { 'wild-stream': { walk: 3, open: { dawn: 0, day: 0, dusk: 0 } } },
+  },
   { name: 'Long Legs', area: 'midway-isles', levels: [12, 35], waters: { 'under-the-legs': {} } },
   {
     name: 'The Dawdler',
@@ -165,6 +180,12 @@ export const PLACES = [
     area: 'far-isles',
     levels: [92, 115],
     waters: { 'first-thaw': {}, 'black-pool': { often: 2 }, 'under-lights': { often: 4 } },
+  },
+  {
+    name: 'The Upturned Glass',
+    area: 'far-isles',
+    levels: [70, 100],
+    waters: { 'running-sand': { often: 3 }, 'neck-pool': {}, 'last-minute': { often: 2 } },
   },
   {
     name: 'Dullstone',
@@ -475,6 +496,14 @@ export const PLACES = [
       'woken-pool': { often: 0.15, walk: 1 },
     },
   },
+  // Whoever stays at the pool on top, whose beads fill until a fish surely wears its coat (5.103).
+  {
+    name: 'Stormcrown, the charged pool',
+    area: 'stormcrown-isles',
+    levels: [140, 180],
+    charge: true,
+    waters: { 'glass-pool': { often: 0.5 }, 'woken-pool': { often: 0.5 } },
+  },
   // One side of the Nave is always full. Whoever counts strokes stands by the loud voice for about
   // half of their casts, and walks over as it changes.
   {
@@ -598,9 +627,22 @@ const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165, 200, 230, 260, 285
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 
+/** How much more the pool's sure coat brings, as a share: its fish wears nothing that chance gave it besides. */
+function chargedShare(fishPerHour) {
+  const { full, fish, strike, coat } = PLACE_TRICKS.charge;
+  const strikes = 3600 / ((CONTENT.world.dayLengthSeconds * STORM.clock.every) / 24);
+  const coats = (fishPerHour * fish + strikes * strike) / (full + fish);
+  const price = CONTENT.variants.coats.find(({ id }) => id === coat).price;
+  // What chance dresses fish in adds about a quarter to all of them (`pnpm pacing`).
+  return (coats / fishPerHour) * (price / 1.24 - 1);
+}
+
 /** What an hour at a place comes to in all, from what fishing there brings (`playAll`). */
-export function hourOf({ fee = 0, boss }, { castsPerHour: casts, coinsPerHour, xpPerHour: xp }) {
-  const coins = coinsPerHour - fee;
+export function hourOf(
+  { fee = 0, boss, charge },
+  { castsPerHour: casts, coinsPerHour, xpPerHour: xp },
+) {
+  const coins = (coinsPerHour - fee) * (charge ? 1 + chargedShare(casts) : 1);
   if (!boss) return { casts, coins, xp };
   const hours = boss.catches / casts;
   const whole = hours + boss.hours;

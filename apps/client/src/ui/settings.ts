@@ -31,6 +31,10 @@ export type SightingChoice = (typeof SIGHTINGS)[number];
 export const OTHERS_SPARKS = ['all', 'few', 'none'] as const;
 export type OthersSparks = (typeof OTHERS_SPARKS)[number];
 
+/** How other players' fireworks and toys are drawn: as they are, few and dark, or not at all. */
+export const OTHERS_FIREWORKS = ['all', 'dim', 'none'] as const;
+export type OthersFireworks = (typeof OTHERS_FIREWORKS)[number];
+
 /** The volume channels, each from 0 (silent) to `VOLUME_TOP`. */
 export const VOLUMES = ['master', 'effects', 'ambience', 'others'] as const;
 export type VolumeName = (typeof VOLUMES)[number];
@@ -62,6 +66,7 @@ export interface Settings {
   others: number;
   /** The lights and sparks about other players. */
   sparks: OthersSparks;
+  fireworks: OthersFireworks;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -80,6 +85,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   ambience: 8,
   others: 10,
   sparks: 'all',
+  fireworks: 'all',
 };
 
 function volumeOf(found: unknown, fallback: number): number {
@@ -130,6 +136,8 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     ambience: volumeOf(found.ambience, DEFAULT_SETTINGS.ambience),
     others: volumeOf(found.others, DEFAULT_SETTINGS.others),
     sparks: OTHERS_SPARKS.find((much) => much === found.sparks) ?? DEFAULT_SETTINGS.sparks,
+    fireworks:
+      OTHERS_FIREWORKS.find((much) => much === found.fireworks) ?? DEFAULT_SETTINGS.fireworks,
   };
 }
 
