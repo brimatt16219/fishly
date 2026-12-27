@@ -135,9 +135,9 @@ def tub(m, v):
     # The gate at the other end stands just out of the water: a boat pushes it down as it comes in.
     m.box(w * 2, 1.8, 0.16).at(0, -1.9, l).paint("coralOrange")
     # Water in it. It drips all the way up.
-    m.box(w * 2 - 0.1, 0.1, l * 2 - 0.2).at(0, -0.12, 0).paint("poolTurquoise")
+    m.box(w * 2 - 0.1, 0.1, l * 2 - 0.2).at(0, -0.02, 0).paint("poolTurquoise")
     for i in range(5):
-        m.box(0.9, 0.03, 0.12).at((-1.4, 0.8, -0.4, 1.4, -1.2)[i], -0.01, -5.6 + i * 2.8).paint("choirFoam")
+        m.box(0.9, 0.03, 0.12).at((-1.4, 0.8, -0.4, 1.4, -1.2)[i], 0.07, -5.6 + i * 2.8).paint("choirFoam")
 
 
 @here("ol-rope", sits="free")

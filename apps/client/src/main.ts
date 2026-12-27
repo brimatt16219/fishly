@@ -8742,7 +8742,10 @@ async function start(): Promise<void> {
     }
     lockShow?.update(performance.now() / 1000, player.position);
     lineShow?.update(seconds, player.position);
-    boats.update(delta, seconds, frameNow, crew.own);
+    // In the lift it lies where the tub has it.
+    const ownId = crew.aboard?.ownerId === link.id ? link.id : undefined;
+    const lifted = ownId && lockShow?.heldAt(ownId, performance.now() / 1000);
+    boats.update(delta, seconds, frameNow, lifted ? { id: ownId, at: lifted } : crew.own);
     if (crew.aboard) {
       const { ownerId, x, z } = crew.aboard;
       const way = boats.deckAt(ownerId, x, z, crew.aboard.facing, player.position);

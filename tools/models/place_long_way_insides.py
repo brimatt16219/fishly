@@ -14,7 +14,7 @@ from kit import grow, model
 
 GROUP = "inside-long-way"
 FILE = "longWayInsides.json"
-FAR_X, FAR_Z = 42, 33
+FAR_X, FAR_Z = 64, 48
 
 
 def river(name, variants=1, sits="ground"):
@@ -27,7 +27,7 @@ def near_stream(room, x, z):
     return min(math.hypot(px - x, pz - z) for way in ways.values() for px, pz in way)
 
 
-def ground(name, turf, patches, rim, bed, tufts, tuft_high=0.3, stones=None, most=150):
+def ground(name, turf, patches, rim, bed, tufts, tuft_high=0.3, stones=None, most=280):
     """The two banks: turf with lighter and darker patches in it, a rim of `rim` at the water, and small growth."""
     room = Room(FILE, name, GROUP)
 
@@ -38,26 +38,26 @@ def ground(name, turf, patches, rim, bed, tufts, tuft_high=0.3, stones=None, mos
         slab(m, whole, room.y, 0.5, [pool]).paint(turf)
         # The bank goes down under the water in two steps, of earth and of what lies there.
         count = len(pool)
-        for outer, inner, top, low, colour in ((0.9, 0.0, room.y + 0.04, 0.1, rim), (0.05, -0.7, 0.12, -0.3, bed)):
+        for outer, inner, top, low, colour in ((0.7, 0.1, room.y + 0.05, room.y + 0.05, rim), (0.15, -0.05, room.y + 0.05, 0.1, rim), (0.05, -0.7, 0.12, -0.3, bed)):
             a_line, b_line = grow(pool, outer), grow(pool, inner)
             for i in range(count):
                 j = (i + 1) % count
-                if min(abs(pool[i][0]), abs(pool[j][0])) > 39:
+                if min(abs(pool[i][0]), abs(pool[j][0])) > 61:
                     continue
                 m.loft([
                     [
                         (a_line[k][0], top - 0.12, a_line[k][1]),
                         (a_line[k][0], top, a_line[k][1]),
-                        (b_line[k][0], low + 0.1, b_line[k][1]),
+                        (b_line[k][0], low, b_line[k][1]),
                         (b_line[k][0], low - 0.12, b_line[k][1]),
                     ]
                     for k in (i, j)
                 ]).paint(colour)
         placed = 0
-        for i in range(500):
+        for i in range(900):
             if placed >= most:
                 break
-            x, z = m.between(-38, 38), m.between(-30, 30)
+            x, z = m.between(-58, 58), m.between(-44, 44)
             away = near_stream(room, x, z) if abs(x) < 25 else 99
             if within(grow(pool, 1.2), x, z):
                 continue
@@ -79,7 +79,7 @@ ground("river-trickle", "grass", ("grassDark", "leaves", "fenMossSun"), "bootLea
 ground("river-reeds", "meadowDark", ("springTurfDark", "reedStem", "meadow"), "peat", "bogWood", ("reedStem", "reedGlow", "meadowGold"), 0.7)
 ground("river-chatter", "bluffGrass", ("rockLight", "rock", "bluffGrassSun"), "rockDark", "rock", ("bluffGrassSun", "bluffGrass"), 0.25, ("rock", "rockLight", "rockDark"))
 ground("river-broad", "grassDark", ("leaves", "grass", "fenMoss"), "peat", "rockDark", ("leavesLight", "grass", "pine"))
-ground("river-meadow", "springTurf", ("meadow", "springPale", "springTurfDark"), "bootLeather", "seabed", ("coralYellow", "sunGold", "springPale"), 0.32, most=190)
+ground("river-meadow", "springTurf", ("meadow", "springPale", "springTurfDark"), "bootLeather", "seabed", ("coralYellow", "sunGold", "springPale"), 0.32, most=330)
 ground("river-mouth", "sand", ("lagoonSand", "ivoryLight", "seabed"), "seabed", "seabedDeep", ("shoreDry", "shoreLeaf"), 0.45, ("rock", "rockLight", "ivoryLight"))
 
 
