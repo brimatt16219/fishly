@@ -2295,6 +2295,19 @@ Proposed (task 5.15). That there is a street which is there only while the tide 
 - **Saved** are only the errands and what was found. The tubs and the night are the room's, and begin anew with it.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: Ebb Street -8% and +4% with the Reefheart Rod, -6% and 0% with the Ferrypole Rod; the Unmoved +11% and +14% with the Hundredheat Rod, +3% and +11% with the Slowfrost Rod.
 
+### What is not always there
+
+Proposed (tasks 5.14 and 5.55). That there is an isle that comes and goes, a wood that everybody grows and places that weather opens was decided by the owner; every name and number here is a placeholder. All of them say when they come: by the hour, the weather, a board or an arrow. **Nobody loses anything because one went,** and a fish on the line may be landed first.
+
+- **The Overnight Wood** (an isle at -459, -58, on the page of the Midway Isles). Seven trees round one pond. It is seed, spring, summer, windfall, winter, and seed again, and its pond has other fish in each age. **Its own fish, let go at the root, make it grow:** 9 XP a stroke, one stroke for a Common and more for rarer ones. It is one wood for every server. An age lasts an hour at least and thirty at most, for it also grows by itself, and the next one needs more after a quick one, so that many players do not run through a year in an evening. The board says how many strokes or hours are left and how many were one's own. Thanks at 10, 40 and 120 strokes.
+- **Doubtful Isle.** On nights of fog, and on nights without a moon, from 18 to 6, at a spot that changes by the day. Fog hides the house but not its window, an arrow points to it within 320 m, and the chart shows it. Who sails within 10 m is in; who sails out of its water is back in the sea. Nobody is ever at home. **A fish left on the plate one night is answered on another,** with a line and a small gift. An hour before it goes the kettle is heard; then boats are carried out with everybody aboard, and whoever has no boat walks out by the gate to Drizzle End.
+- **Rain bowls,** three old stone bowls, at Tidelight Knoll, Windfall Orchard and Mothwick Wood. Half an hour of rain fills one, and it is dry three hours after. **Whoever puts the stopper in keeps it full eight hours for everybody.**
+- **Brightfoot.** While there is a rainbow it stands on the beach behind the houses of Lanternquay, said to everybody, and one goes up it. The pool there is warm, green or cold light by turns, two hours each, with fish for each. When the rainbow fades everybody is set down on the beach.
+- **Something odd before each late area:** five more sea marks, each with its one likely fish: a hole in the ice (Frostspire Reach), a weathercock (Stormcrown), a tuning fork (the Sunken Choir), an egg and a flowerpot.
+- **Its people:** Hollis Tally, Fenella Gage, Nan Loomey and Orrin Skein, with one errand each.
+- **Saved** are what one gave to the wood, the state of one's plate, errands and finds; the age of the wood is a table with nothing of a player in it. The bowls are the room's.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: with the Reefheart Rod the Overnight Wood -3% and +1%, Doubtful Isle +25% and +26%, Brightfoot +12% and +30%; the rain bowls +8% and 0% with the Lamplighter Rod. The two that are seldom there are richer on purpose.
+
 ### Dullstone, and gems
 
 Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.

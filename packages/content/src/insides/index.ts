@@ -8,6 +8,7 @@ import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
+import { BRIGHTFOOT_INSIDE, DOUBTFUL_INSIDE } from './fleetingInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { GEODE_INSIDE } from './geode.ts';
 import { GLASS_WORKS } from './glassWorks.ts';
@@ -75,6 +76,8 @@ export const INSIDES: readonly Inside[] = [
   LONG_WAY_INSIDE,
   NINEPENNY_INSIDE,
   OVERLOCK_INSIDE,
+  DOUBTFUL_INSIDE,
+  BRIGHTFOOT_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

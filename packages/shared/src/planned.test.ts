@@ -172,8 +172,8 @@ describe('the places still to be built', () => {
     });
   });
 
-  it('leave room round the eight marks in the open sea', () => {
-    expect(SEA_MARKS).toHaveLength(8);
+  it('leave room round the marks in the open sea', () => {
+    expect(SEA_MARKS).toHaveLength(13);
     SEA_MARKS.forEach(([x, z], i) => {
       const mark = { id: 'mark', x, z, radius: SEA_MARK_RADIUS };
       for (const place of every) {

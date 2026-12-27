@@ -362,6 +362,7 @@ export {
   restOf,
   STRUCK,
 } from './fishPath.ts';
+export * from './fleeting.ts';
 export {
   burialAt,
   countFind,

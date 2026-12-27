@@ -28,6 +28,7 @@ import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { Festival, YearDay } from './festivalTypes.ts';
+import type { ActId, FleetingRules } from './fleetingTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -1521,6 +1522,8 @@ export interface Content {
   /** The lift of the Overlock, and what carries one along a way of its own. */
   lock: LockRules;
   lines: readonly LineRules[];
+  /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
+  fleeting: FleetingRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -2595,6 +2598,8 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). */
+  | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or

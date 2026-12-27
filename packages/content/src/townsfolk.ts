@@ -39,6 +39,7 @@ import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { EBB_FOLK } from './places/ebbFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
+import { FLEETING_FOLK } from './places/fleetingFolk.ts';
 import { GLASS_FOLK } from './places/glassFolk.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
 import { LOOKOUT_FOLK } from './places/lookout.ts';
@@ -1259,6 +1260,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...LOWERING_FOLK,
   ...EBB_FOLK,
   ...UNMOVED_FOLK,
+  ...FLEETING_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,
   ...GEODE_FOLK,

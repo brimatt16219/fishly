@@ -301,6 +301,7 @@ export const AREAS: readonly Area[] = [
       { id: 'short-dark', name: 'The Short Dark', baseXp: 22 },
       { id: 'long-meadow', name: 'The Long Meadow', baseXp: 22 },
       { id: 'the-brackish', name: 'The Brackish', baseXp: 22 },
+      { id: 'rain-bowl', name: 'A Rain Bowl', baseXp: 21 },
     ],
   },
   {
@@ -335,6 +336,15 @@ export const AREAS: readonly Area[] = [
       { id: 'blue-sump', name: 'The Blue Level', baseXp: 28 },
       { id: 'yellow-sump', name: 'The Yellow Level', baseXp: 28 },
       { id: 'red-sump', name: 'The Red Level', baseXp: 28 },
+      { id: 'pond-seed', name: 'The Pond in Seed' },
+      { id: 'pond-spring', name: 'The Pond in Spring' },
+      { id: 'pond-summer', name: 'The Pond in Summer' },
+      { id: 'pond-orchard', name: 'The Windfall Pond' },
+      { id: 'pond-winter', name: 'The Pond in Winter' },
+      { id: 'doubtful-water', name: 'Off Doubtful Isle', baseXp: 28 },
+      { id: 'warm-light', name: 'The Warm Light', baseXp: 30 },
+      { id: 'green-light', name: 'The Green Light', baseXp: 30 },
+      { id: 'cold-light', name: 'The Cold Light', baseXp: 30 },
     ],
   },
   {

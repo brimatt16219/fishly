@@ -460,6 +460,7 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
@@ -1971,6 +1972,7 @@ async function start(): Promise<void> {
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
           slab: small?.glass.isUp === true,
+          weather: weatherSeen(),
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -2287,6 +2289,14 @@ async function start(): Promise<void> {
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
         talkTo: (person) => talkToKeeper(person),
+        fleeting: {
+          weather: () => weatherSeen(),
+          night: () => ({ day: late.day, moonless: late.isMoonless }),
+          spare: {
+            wood: () => forTheWood(bagPanel.view?.fish ?? []),
+            plate: () => forThePlate(bagPanel.view?.fish ?? []),
+          },
+        },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
         yaw: () => rig.yawAngle,
@@ -2448,7 +2458,14 @@ async function start(): Promise<void> {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
     visitors: () => hunts?.spots ?? [],
-    strays: () => [...strays.spots, ...(pod?.spots ?? [])],
+    strays: () => {
+      const isle = small?.fleeting.spot;
+      return [
+        ...strays.spots,
+        ...(pod?.spots ?? []),
+        ...(isle ? [{ ...isle, name: 'A window, lit', sign: 'doubtful' as const }] : []),
+      ];
+    },
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -7501,7 +7518,8 @@ async function start(): Promise<void> {
   /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
   const refusedThere = (charge: number): string | undefined => {
     const spot = landingFor(charge);
-    const near = small?.ebb.tooNear(player.position, spot);
+    const near =
+      small?.ebb.tooNear(player.position, spot) ?? small?.fleeting.tooNear(player.position, spot);
     if (near && !isOpenWater(spot.x, spot.z)) return near;
     const found = walk?.waterAt(spot.x, spot.z);
     const { rodId } = loop;
@@ -10347,6 +10365,7 @@ async function start(): Promise<void> {
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
+                ...(small?.fleeting.marks(atX, atZ) ?? []),
                 ...whirls.marks(atX, atZ),
                 ...(pint?.marks(atX, atZ) ?? []),
                 ...placesAhead(

@@ -64,6 +64,7 @@ import {
   toHandOver,
   waitLeft,
 } from '@fishly/shared';
+import { actSpot } from '../smallPlaces/fleeting';
 
 /** Something a quest has a player see to at one spot, or what is left there afterwards. */
 export interface QuestThing {
@@ -668,6 +669,8 @@ export class QuestLog {
         const { x, z, halfX, halfZ } = DAYLIGHT.hollow;
         return { x, z, reach: Math.min(halfX, halfZ) };
       }
+      case 'act':
+        return actSpot(task.act, from);
       case 'walk':
         return this.options.oldest?.();
       case 'snatch':

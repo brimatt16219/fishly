@@ -18,6 +18,7 @@ import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
+import { FLEETING_FISH } from './fish/fleeting.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
@@ -45,6 +46,7 @@ import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { OVERLOCK_FISH } from './fish/overlock.ts';
+import { WOOD_FISH } from './fish/overnightWood.ts';
 import { PAINTBOX_FISH } from './fish/paintbox.ts';
 import { POD_FISH } from './fish/pod.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -201,6 +203,10 @@ export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
 export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
 export { FIRST_BOTTLE } from './firstBottle.ts';
 export * from './firsts.ts';
+export { FLEETING } from './fleeting.ts';
+/** The fish of the Overnight Wood, by their ids: what its root takes back. */
+export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
+export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';
@@ -700,6 +706,8 @@ export const FISH: readonly FishSpecies[] = [
   ...UPTURNED_GLASS_FISH,
   ...EBB_STREET_FISH,
   ...UNMOVED_FISH,
+  ...WOOD_FISH,
+  ...FLEETING_FISH,
   ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,

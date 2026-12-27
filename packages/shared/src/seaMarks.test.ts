@@ -22,8 +22,13 @@ describe('the sea marks', () => {
   });
 
   it('have each a fish of their own, which lives in the water they stand in, all round them', () => {
-    const fish = marks.map(({ id }) => SEA_MARK_ODDS.fish[id]);
-    expect(new Set(fish).size).toBe(marks.length);
+    // Two may share one, if they lie at two ends of the sea.
+    marks.forEach((mark, i) => {
+      for (const other of marks.slice(i + 1)) {
+        if (SEA_MARK_ODDS.fish[mark.id] !== SEA_MARK_ODDS.fish[other.id]) continue;
+        expect(Math.hypot(mark.x - other.x, mark.z - other.z), mark.id).toBeGreaterThan(400);
+      }
+    });
     for (const { id, x, z } of marks) {
       const own = CONTENT.secrets[SEA_MARK_ODDS.fish[id] ?? ''];
       for (let k = 0; k < 8; k++) {

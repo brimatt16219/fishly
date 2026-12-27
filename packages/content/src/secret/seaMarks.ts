@@ -30,5 +30,10 @@ export const SEA_MARK_ODDS: {
     stair: 'hullhead-cod',
     signpost: 'ropeback-mackerel',
     tap: 'sailmaker-marlin',
+    'ice-hole': 'moonbell-opah',
+    weathercock: 'hullhead-cod',
+    flowerpot: 'longhaul-tuna',
+    egg: 'fathom-eel',
+    'tuning-fork': 'sailmaker-marlin',
   },
 };

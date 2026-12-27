@@ -1,8 +1,9 @@
-import { type AreaId, EBB, INSIDE_ROOMS, type TrapKind, UNMOVED } from '@fishly/content';
+import { type AreaId, EBB, FLEETING, INSIDE_ROOMS, type TrapKind, UNMOVED } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type HauledFish,
   insideAt,
+  isFleetingWater,
   isKeptWater,
   seasonAt,
   type TrapProblem,
@@ -14,10 +15,11 @@ import {
   type WalkMap,
 } from '@fishly/shared';
 
-/** Water that is there at some hours only: over Ebb Street and in its tubs, and in the court of the Unmoved. */
+/** Water that is there at some hours only: over Ebb Street and in its tubs, in the court of the Unmoved, and what the rain and the fog bring. */
 const isPassing = ({ area, habitat }: { area: AreaId; habitat: string }): boolean =>
   (area === EBB.area && [EBB.high, EBB.turning, EBB.gate, EBB.tub].includes(habitat)) ||
-  (area === UNMOVED.area && habitat === UNMOVED.habitat);
+  (area === UNMOVED.area && habitat === UNMOVED.habitat) ||
+  isFleetingWater(FLEETING, habitat);
 
 /** A trap in the water, as it is saved. */
 export interface SavedTrap extends TrapSet {

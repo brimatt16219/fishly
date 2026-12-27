@@ -200,6 +200,32 @@ export const PLACES = [
       'cellar-tide': {},
     },
   },
+  // Each age of the wood is there a fifth of the time, whoever pushes it on.
+  {
+    name: 'The Overnight Wood',
+    area: 'midway-isles',
+    levels: [22, 50],
+    waters: {
+      'pond-seed': {},
+      'pond-spring': {},
+      'pond-summer': {},
+      'pond-orchard': {},
+      'pond-winter': {},
+    },
+  },
+  { name: 'The rain bowls', area: 'near-isles', levels: [8, 30], waters: { 'rain-bowl': {} } },
+  {
+    name: 'Doubtful Isle',
+    area: 'midway-isles',
+    levels: [30, 60],
+    waters: { 'doubtful-water': {} },
+  },
+  {
+    name: 'Brightfoot',
+    area: 'midway-isles',
+    levels: [30, 60],
+    waters: { 'warm-light': {}, 'green-light': {}, 'cold-light': {} },
+  },
   // The pool from when the lantern has come to it: at about the middle of the night.
   {
     name: 'The Unmoved',

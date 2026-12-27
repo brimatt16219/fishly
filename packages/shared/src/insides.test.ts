@@ -1,5 +1,6 @@
 import {
   CUPS,
+  FLEETING,
   HALF_PINT,
   HIDDEN_PLACES,
   INSIDE_ROOMS,
@@ -129,7 +130,10 @@ describe('the rooms of every inside', () => {
         : // One comes to the banker's hall in the Half-Pint, and climbs out of its pool.
           hall
           ? [{ room: room.id, x: hall.x, z: hall.z }]
-          : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
+          : // One sails to Doubtful Isle, and steps ashore on its jetty.
+            room.id === FLEETING.doubtful.room
+            ? [{ room: room.id, x: place.x, z: place.z + 7 }]
+            : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
       // Whoever is on a line is carried through its rooms, and gets off out of doors.
       it.skipIf(inside.noWayOut === 'line')(
@@ -165,7 +169,9 @@ describe('the rooms of every inside', () => {
           const [from] = stands;
           if (!from) continue;
           // What the bell drains is walked on while it rings, and not before.
-          const goal = { x: place.x + mx, z: place.z + mz };
+          // In the middle of the water of Doubtful Isle is the isle.
+          const aside = room.id === FLEETING.doubtful.room ? 20 : 0;
+          const goal = { x: place.x + mx, z: place.z + mz + aside };
           expect(shut.route(from, goal, 0.25, FAR)).toBeUndefined();
           if (!drains && !song) expect(sea.route(from, goal, 0.25, FAR)).toBeUndefined();
         }

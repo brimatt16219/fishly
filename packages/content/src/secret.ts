@@ -40,6 +40,7 @@ import { DREAMS } from './dreams.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FESTIVALS } from './festivals.ts';
+import { FLEETING } from './fleeting.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
@@ -108,6 +109,7 @@ import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
+import { FLEETING_SECRETS } from './secret/fleeting.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
@@ -138,6 +140,7 @@ import { ONCE_CHANCE, ONCE_SECRETS } from './secret/once.ts';
 import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { WOOD_SECRETS } from './secret/overnightWood.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
 import { PERSUASIONS } from './secret/persuasions.ts';
 import { POD_SECRETS } from './secret/pod.ts';
@@ -300,6 +303,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...UPTURNED_GLASS_SECRETS,
   ...EBB_STREET_SECRETS,
   ...UNMOVED_SECRETS,
+  ...WOOD_SECRETS,
+  ...FLEETING_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -394,6 +399,7 @@ export const CONTENT: Content = {
   candle: CANDLEMOUTH_RULES,
   lock: OVERLOCK_RULES,
   lines: LINES,
+  fleeting: FLEETING,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,

@@ -24,7 +24,7 @@ export interface MarkOptions {
 }
 
 /**
- * The eight sea marks, one at a time, as a boat comes by. On a night of fog
+ * The sea marks, one at a time, as a boat comes by. On a night of fog
  * somebody sits on the chair with a light. Come close, and the chair is empty
  * and still rocking.
  */

@@ -1,4 +1,5 @@
 import type {
+  ActId,
   AreaId,
   FishSpecies,
   GatherPart,
@@ -221,6 +222,7 @@ export function stepCount(
     case 'storm':
     case 'song':
     case 'ring':
+    case 'act':
     case 'dive':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
@@ -301,6 +303,8 @@ export type QuestEvent =
   | { type: 'letDown' }
   /** Snatched something that hangs beside a line while the car went by (`line.ts`). */
   | { type: 'snatched'; hook: string }
+  /** Did something at one of the places that come and go, so many times at once (`fleeting.ts`). */
+  | { type: 'acted'; act: ActId; count: number }
   /** The song of the Sunken Choir changed while the player stood in this room. */
   | { type: 'songChanged'; room: string }
   /** Something done about the storm of the Stormcrown Isles, once. */
@@ -494,6 +498,10 @@ function taskAfter(
     }
     case 'walk':
       return event.type === 'walkedOut' ? 'done' : undefined;
+    case 'act':
+      return event.type === 'acted' && event.act === task.act
+        ? counted(event.count, task.count)
+        : undefined;
     case 'cloud':
       return event.type === 'letDown' ? 'done' : undefined;
     case 'snatch': {
