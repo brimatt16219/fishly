@@ -307,6 +307,8 @@ export const ROOM = {
   hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
+  /** Browser to room: a CandleRequest, in Candlemouth. Room to browser: a CandleMessage (`candle.ts`). */
+  candle: 'candle',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
@@ -489,6 +491,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
   geode?: 'violet' | 'amber' | 'green';
+  /** Every lamp of Candlemouth is the player's, and this one hangs; or all the stubs are lit. */
+  candle?: string;
   /** So many points of 40 are in the player's pool on the Kiln Isle. */
   charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */

@@ -13,6 +13,7 @@ import type { BreathRules } from './bellowsTypes.ts';
 import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CandleRules } from './candlemouth.ts';
 import type { CaveRules } from './caveTypes.ts';
 import type { ChoirRules, Song } from './choirTypes.ts';
 import type { ComfortRules } from './comfortTypes.ts';
@@ -138,6 +139,7 @@ export const AREA_IDS = [
   'low-harbour',
   'undersold',
   'the-swallow',
+  'candlemouth',
   'half-pint',
   'hearsay',
   'pot-luck',
@@ -1508,6 +1510,7 @@ export interface Content {
   late: LateRules;
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
+  candle: CandleRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -1761,6 +1764,8 @@ export interface IslandMap {
   wade: number;
   /** The habitat of water no outline in `waters` covers. */
   openWater: string;
+  /** Halls that boats sail about in, far past `reach`: their walls, which hold a boat in, and how far they go round their middle. */
+  basins?: readonly { x: number; z: number; radius: number; outline: readonly Corner[] }[];
   /** Outlines of the land, by name. Together they are the ground; Blender builds it from them. */
   land: Readonly<Record<string, readonly Corner[]>>;
   /** Lines no one may cross, such as the edge of a raised terrace. */
@@ -2228,6 +2233,8 @@ export interface BoatDock extends Place {
   ferry?: boolean;
   /** Whether boats are sold here too. */
   sells: boolean;
+  /** The longest and the broadest boat that gets here, where that is not every boat. */
+  most?: { length: number; beam: number };
   moorings: readonly Mooring[];
 }
 

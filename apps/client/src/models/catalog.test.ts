@@ -198,9 +198,10 @@ describe('the model files', () => {
           if (isShell(model.name)) {
             // Built at the height it lies at, round the middle of its room.
             // The isles of the Dangles hang in the air, with all their rock under them. The pool the Half-Pint lies in is the
-            // deepest of the others.
+            // deepest of the others, but for the halls of Candlemouth, which hold whole boats.
             const hangs = model.name.startsWith('inside-dangles-isles-');
-            expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : -1.1);
+            const floats = model.name.startsWith('inside-candle-');
+            expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : floats ? -1.7 : -1.1);
             expect(highY).toBeLessThanOrEqual(12);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,

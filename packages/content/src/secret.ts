@@ -21,6 +21,7 @@ import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { SLEEPER } from './caldera.ts';
+import { CANDLEMOUTH_RULES } from './candlemouth.ts';
 import { CAST_RULES } from './cast.ts';
 import { CAVES } from './caves.ts';
 import { CHARMS } from './charms.ts';
@@ -91,6 +92,7 @@ import { SEA } from './sea.ts';
 import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
+import { CANDLEMOUTH_SECRETS } from './secret/candlemouth.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
@@ -290,6 +292,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...TOADSTOOLS_SECRETS,
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
+  ...CANDLEMOUTH_SECRETS,
   ...UPTURNED_GLASS_SECRETS,
   ...EBB_STREET_SECRETS,
   ...UNMOVED_SECRETS,
@@ -384,6 +387,7 @@ export const CONTENT: Content = {
   ledges: LEDGE_RULES,
   late: LATE,
   swallow: SWALLOW,
+  candle: CANDLEMOUTH_RULES,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,

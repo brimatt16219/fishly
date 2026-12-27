@@ -179,6 +179,11 @@ export interface RoomShape {
          * spirit bell of Mistmere Fen rings: then what is under it is walked on.
          */
         drains?: true;
+        /**
+         * Boats sail in it (`candlemouth.ts`): it goes from wall to wall at the height of the
+         * sea, and the only floor is the raised ones, whose edges boats lie against.
+         */
+        sails?: true;
         /** It stands over the floor for this song of the Sunken Choir, and is a floor to walk on for the other. */
         song?: Song;
         outline: readonly Corner[];

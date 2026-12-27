@@ -1,3 +1,4 @@
+import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
@@ -69,4 +70,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   THE_DANGLES,
   EBB_STREET,
   THE_UNMOVED,
+  CANDLEMOUTH,
 ];

@@ -263,6 +263,17 @@ export const FLIGHTS: readonly Flight[] = [
       [1, 1, -2],
     ],
   },
+  // Along the dripping cliff, down to the slit, and in as far as one can see.
+  {
+    place: 'candlemouth',
+    line: 'Just wide enough',
+    seconds: 4.8,
+    stops: [
+      [14, 8, 10],
+      [0, 6, 6],
+      [-12, 2, 5],
+    ],
+  },
   // Once round the rock, which is the same on every side, and in at the crack.
   // Over the blue in the neck, and along the half that shows best that it is sand.
   {

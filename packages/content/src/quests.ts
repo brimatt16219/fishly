@@ -13,6 +13,7 @@ import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
+import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
 import { CLOAKROOM_QUESTS } from './insides/cloakroomFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
@@ -1208,6 +1209,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...GEODE_QUESTS,
   ...GLASS_QUESTS,
   ...CLOAKROOM_QUESTS,
+  ...CANDLE_QUESTS,
   ...HALF_PINT_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,
   ...EAR_QUESTS,
@@ -1239,6 +1241,7 @@ export const PUZZLES: readonly Puzzle[] = [
   ...TALE_PUZZLES,
   ...FROST_PUZZLES,
   ...SWELTER_PUZZLES,
+  ...CANDLE_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',

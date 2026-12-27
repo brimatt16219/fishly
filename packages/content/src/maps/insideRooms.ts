@@ -55,6 +55,8 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
   const waters = Object.values(shape.pools ?? {});
   // A room that drains has no floor but its raised ones, until the bell has emptied it.
   const drained = waters.filter(({ drains }) => drains);
+  // A hall for boats has none either, and nothing round its water: one steps over its edge into a boat.
+  const sails = waters.some((water) => water.sails);
   const isles = Object.entries(shape.isles ?? {});
   const isIsles = isles.length > 0;
   // What a song fills is floor like the rest, and barred at its edge for as long as it is full.
@@ -105,7 +107,7 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
     },
   );
   const land: Record<string, readonly Corner[]> =
-    drained.length > 0 || isIsles ? {} : { floor: line(shape.shell) };
+    drained.length > 0 || isIsles || sails ? {} : { floor: line(shape.shell) };
   for (const [name, { outline }] of isles) land[name] = line(outline);
   for (const [name, { outline }] of raised) land[name] = line(outline);
   const reach = sea.radius + 20;
@@ -149,14 +151,26 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
     land,
     walls: [
       ...(isIsles ? [] : [line([...shape.shell, shape.shell[0] ?? [0, 0]])]),
-      ...raised.flatMap(([, { outline, gaps = [] }]) => edgeWalls(outline, gaps).map(line)),
+      ...(sails
+        ? []
+        : raised.flatMap(([, { outline, gaps = [] }]) => edgeWalls(outline, gaps).map(line))),
       ...waters.flatMap(({ outline, gaps = [], drains, song }) =>
-        drains || song ? [] : edgeWalls(outline, gaps).map(line),
+        drains || song || sails ? [] : edgeWalls(outline, gaps).map(line),
       ),
       ...(room.walls ?? []).map(line),
     ],
     waters: [] as IslandMap['waters'],
     pools,
+    ...(sails && {
+      // Whoever sails there sees themselves behind every pillar.
+      givesWay: true as const,
+      basin: {
+        x,
+        z,
+        radius: sea.radius,
+        outline: line([...shape.shell, shape.shell[0] ?? [0, 0]]),
+      },
+    }),
     terraces: [
       ...raised.map(([, { y, outline }]) => ({ y, outline: line(outline) })),
       ...isles.map(([, { y, outline }]) => ({ y, outline: line(outline) })),

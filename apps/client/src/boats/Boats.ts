@@ -9,6 +9,7 @@ import {
   toSea,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import type { LampBoat } from '../candle/CandleShow';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 import { boatAura } from '../effects/auras/wearing';
 import { CrestFlag } from '../guild/crestThings';
@@ -101,6 +102,8 @@ class Afloat {
   private flag: CrestFlag | undefined;
   /** The lamp from under the eighth bench of Turnturtle, over the stern. */
   private homeLamp: THREE.Object3D | undefined;
+  /** The lamp of Candlemouth that hangs from it, by its id. `candle/CandleShow.ts` draws it. */
+  lamp = '';
   /** Somebody taken along for a quest. */
   private rider: { id: string; figure: THREE.Object3D } | undefined;
   private flown = '';
@@ -284,9 +287,20 @@ export class Boats {
     afloat.letIn = view.letIn || view.lantern;
     afloat.lit = view.lantern;
     afloat.fly(view.flag, this.world.models);
+    afloat.lamp = view.lamp ?? '';
     afloat.light(view.homeLamp === true, this.world.models);
     afloat.take(view.rider ?? '', this.world.models);
     afloat.glide.push(now, { x, z, facing });
+  }
+
+  /** Every boat on the water with the lamp that hangs from it. */
+  *hung(): Generator<LampBoat> {
+    for (const [ownerId, { boat, at, root, lamp, placed }] of this.boats) {
+      if (!placed) continue;
+      const bow = deckHeight(boat, 0, boat.length / 2 - 0.8, 0.6);
+      const deck = bow ?? deckHeight(boat, boat.helm.x, boat.helm.z) ?? 0.4;
+      yield { ownerId, boat, at, root, deck, lamp };
+    }
   }
 
   depart(ownerId: string): void {
