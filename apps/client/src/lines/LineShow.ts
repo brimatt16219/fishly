@@ -145,13 +145,14 @@ export class LineShow {
   private own: CarBack | undefined;
   private saidLeg = 0;
   private saidStop = '';
-  private saidChase = false;
   /** The line they last asked to get on. */
   private asked: LineId = 'ninepenny-line';
   /** What comes after the rafts, where something does, and how often the player was before it. */
   readonly chase: ChaseShow | undefined;
   wins = 0;
   private isHigh = false;
+  /** They asked for a raft that something will come after: nothing else is said on the way there. */
+  private isRace = false;
   private toldHigh = false;
 
   constructor(private readonly options: LineShowOptions) {
@@ -218,6 +219,7 @@ export class LineShow {
         this.wins = message.wins;
         break;
       case 'raced': {
+        this.isRace = false;
         const words = this.own?.track.rules.chase?.words;
         if (this.own) this.chase?.end(message.first, this.own.along, this.seconds);
         if (!message.first) say(words?.passed ?? '', 6);
@@ -253,6 +255,7 @@ export class LineShow {
     back.told = car && { car, at: now };
     back.off = 0;
     if (!car) {
+      if (back === this.own) this.isRace = false;
       back.along = { leg: 0, s: 0 };
       return;
     }
@@ -282,6 +285,7 @@ export class LineShow {
       if (away > rules.board.reach) continue;
       const board = (quiet: boolean) => () => {
         this.asked = rules.id;
+        this.isRace = this.isHigh && !quiet;
         this.options.stopFishing();
         this.options.ask({ type: 'board', line: rules.id, ...(quiet && { quiet }) });
       };
@@ -464,14 +468,11 @@ export class LineShow {
     if (leg?.room !== track.leg(before.leg)?.room) darken();
     if (along.leg !== this.saidLeg) {
       this.saidLeg = along.leg;
-      if (leg?.says && !told?.car.chase) say(`${leg.name ?? ''}. ${leg.says}`, 7);
+      if (leg?.says && !told?.car.chase && !this.isRace) say(`${leg.name ?? ''}. ${leg.says}`, 7);
     }
-    const comes = told?.car.chase ? track.rules.chase?.words.comes : undefined;
-    if (comes && !this.saidChase) say(comes, 5);
-    this.saidChase = comes !== undefined;
     const stop = told?.car.stop ?? '';
     if (stop === this.saidStop) return;
-    if (this.saidStop === 'waits' && stop === '') say(words.goes, 6);
+    if (this.saidStop === 'waits' && stop === '' && !this.isRace) say(words.goes, 6);
     if (stop === 'fish') say(words.fish, 4);
     if (stop === 'behind') say(words.behind, 4);
     this.saidStop = stop;

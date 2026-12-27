@@ -50,11 +50,16 @@ export interface ChaseSight {
   lead: number;
   /** How much of the river is behind them, from 0 to 1. */
   along: number;
+  /** What it is, as it begins, and what there is to do. */
+  name: string;
   words: string;
 }
 
 /** The gap between him and the raft, and under it how far it is to the sea. */
-export function drawGap(width: number, { lead, along }: Omit<ChaseSight, 'words'>): Sprite {
+export function drawGap(
+  width: number,
+  { lead, along }: Pick<ChaseSight, 'lead' | 'along'>,
+): Sprite {
   const sprite = blank(width, TALL);
   fill(sprite, 0, 0, width, TALL, DARK);
   fill(sprite, 1, 1, width - 2, 11, NAVY);
@@ -94,6 +99,7 @@ export class ChaseHud {
   readonly top = document.createElement('div');
   readonly buttons = document.createElement('div');
   private readonly gap = document.createElement('canvas');
+  private readonly name = document.createElement('b');
   private readonly words = document.createElement('span');
   private readonly ways = new Map<-1 | 1, HTMLCanvasElement>();
   private readonly drawn = new Map<HTMLCanvasElement, string>();
@@ -107,7 +113,7 @@ export class ChaseHud {
     this.top.hidden = true;
     this.top.setAttribute('role', 'status');
     this.words.className = 'says';
-    this.top.append(this.gap, this.words);
+    this.top.append(this.gap, this.name, this.words);
     this.buttons.id = 'chase-lean';
     this.buttons.hidden = true;
     this.buttons.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -151,7 +157,13 @@ export class ChaseHud {
     const width = Math.max(80, Math.min(WIDEST, all - MARGIN * 2));
     const [lead, along] = [Math.round(sight.lead * width), Math.round(sight.along * width)];
     this.show(this.gap, `${width} ${lead} ${along}`, () => drawGap(width, sight));
-    if (this.words.textContent !== sight.words) this.words.textContent = sight.words;
+    for (const [element, said] of [
+      [this.name, sight.name],
+      [this.words, sight.words],
+    ] as const) {
+      if (element.textContent !== said) element.textContent = said;
+      element.hidden = said === '';
+    }
     for (const [side, canvas] of this.ways) {
       const isOn = side === way;
       this.show(canvas, String(isOn), () => drawLean(side, isOn));

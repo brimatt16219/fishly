@@ -31,7 +31,8 @@ const STREAKS = 16;
 const ON_DECK = 6;
 /** Seconds that he is still seen once it is over. */
 const FAREWELL = 6;
-/** Seconds in which the words say how it is done. */
+/** Seconds in which the words say what it is, and how it is done. */
+const COMES = 6;
 const TEACHES = 9;
 /** No leg has more of them. */
 const MOST_GATES = 6;
@@ -289,7 +290,7 @@ export class ChaseShow {
       // Two arms and two rooms of a fork are as long as each other, or nearly.
       leg = track.after(leg, 0);
     }
-    const { how, howTouch } = rules.words;
+    const { how, howTouch, comes } = rules.words;
     const words =
       this.time < TEACHES
         ? options.isTouch()
@@ -299,7 +300,12 @@ export class ChaseShow {
           ? 'He has the pot plant in his eye!'
           : '';
     this.hud.update(
-      { lead: this.shownLead / rules.most, along: done / all, words },
+      {
+        lead: this.shownLead / rules.most,
+        along: done / all,
+        name: this.time < COMES ? comes : '',
+        words,
+      },
       this.leaning(own),
       top,
     );
@@ -345,12 +351,19 @@ export class ChaseShow {
     });
   }
 
+  /** What the raft comes to next. */
+  get next(): Gate | undefined {
+    const { own } = this;
+    if (!own) return undefined;
+    const { track, rules } = this.options;
+    const gates = gatesOf(track, rules, own.chase.seed, own.along.leg);
+    return gates.find(({ s }) => s > own.along.s - 1);
+  }
+
   private drawFry(seconds: number): void {
     const { own, options } = this;
-    const { track, rules } = options;
-    const next = own
-      ? gatesOf(track, rules, own.chase.seed, own.along.leg).find(({ s }) => s > own.along.s - 1)
-      : undefined;
+    const { track } = options;
+    const { next } = this;
     this.fry.forEach((one, k) => {
       one.visible = own !== undefined;
       if (!own) return;
@@ -410,7 +423,7 @@ export class ChaseShow {
     const down = Math.max(0, t - FAREWELL + 1.4) * 1.1;
     // First: he slows down, and looks at something else. Passed: he goes by on the left, and tips his fin.
     const ahead = isFirst ? -BEHIND - 1 + Math.min(t, 2) * 1.2 : -BEHIND + t * 3.4;
-    const side = isFirst ? 0.4 : -2.7;
+    const side = isFirst ? 0.4 : -3.3;
     const { x, z, facing } = aside(track, { leg: at.leg, s: at.s + ahead }, side);
     root.position.set(x, 0.02 - down + Math.sin(seconds * 3) * 0.05, z);
     const looksAway = isFirst ? Math.min(1, t / 1.5) * 1.2 : 0;

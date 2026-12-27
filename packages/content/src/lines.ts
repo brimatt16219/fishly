@@ -236,7 +236,7 @@ export const LONG_WAY_DOWN: LineRules = {
     words: {
       quiet: 'Take a quiet one',
       high: 'The river is high. Something old is awake in it.',
-      comes: 'Something comes round the bend behind, and everything else is leaving.',
+      comes: 'Something comes round the bend behind!',
       how: 'Lean with A and D: go where the small fish go!',
       howTouch: 'Lean left or right: go where the small fish go!',
       first: 'First at the sea! He pretends that he was only out for a swim.',

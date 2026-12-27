@@ -3081,6 +3081,7 @@ async function start(): Promise<void> {
         player,
         comforts,
         glides,
+        lines: lineShow,
         together,
         toys,
         draughts,
@@ -10139,7 +10140,7 @@ async function start(): Promise<void> {
     }
     rig.focus.copy(player.position);
     // A fast boat is shown more of what lies ahead, and the picture does not bob with the waves.
-    const { x: wayX, z: wayZ } = crew.way;
+    const { x: wayX, z: wayZ } = lineShow?.chase?.isOn ? { x: 5, z: 0 } : crew.way;
     const wayOn = Math.hypot(wayX, wayZ);
     const ahead = wayOn > 0 ? Math.min(LOOK_AHEAD_MOST / wayOn, LOOK_AHEAD_SECONDS) : 0;
     const settle = Math.min(1, delta * 1.6);
