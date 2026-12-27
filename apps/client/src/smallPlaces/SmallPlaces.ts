@@ -27,6 +27,7 @@ import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
+import { UndertowShow } from './UndertowShow';
 import { UnmovedShow } from './UnmovedShow';
 import { WildShow } from './WildShow';
 
@@ -78,6 +79,7 @@ export class SmallPlaces {
   readonly ebb: EbbShow;
   readonly unmoved: UnmovedShow;
   readonly fleeting: FleetingShow;
+  readonly undertow: UndertowShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -104,6 +106,8 @@ export class SmallPlaces {
     this.unmoved = new UnmovedShow(options);
     this.fleeting = new FleetingShow({ ...options, ...options.fleeting });
     this.group.add(this.ebb.group, this.unmoved.group, this.fleeting.group);
+    this.undertow = new UndertowShow(options);
+    this.group.add(this.undertow.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -122,7 +126,7 @@ export class SmallPlaces {
     else if (message.type === 'charge') this.charge.hear(message);
     else if (message.type === 'tubs') this.ebb.hear(message.taken);
     else if (message.type === 'unmoved') this.unmoved.hear(message);
-    else return this.fleeting.hear(message);
+    else return this.fleeting.hear(message) || this.undertow.hear(message);
     return true;
   }
 
@@ -140,6 +144,7 @@ export class SmallPlaces {
     this.ebb.clear();
     this.unmoved.clear();
     this.fleeting.clear();
+    this.undertow.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -192,7 +197,8 @@ export class SmallPlaces {
       this.digs.use(x, z) ??
       this.glass.use(x, z) ??
       this.ebb.use(x, z) ??
-      this.fleeting.use(x, z)
+      this.fleeting.use(x, z) ??
+      this.undertow.use(x, z)
     );
   }
 
@@ -249,5 +255,6 @@ export class SmallPlaces {
     this.ebb.update(seconds, delta, hour, player);
     this.unmoved.update(seconds, delta, player);
     this.fleeting.update(seconds, hour, player);
+    this.undertow.update(seconds, delta, player);
   }
 }

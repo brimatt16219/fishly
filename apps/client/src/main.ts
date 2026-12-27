@@ -1972,6 +1972,7 @@ async function start(): Promise<void> {
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
           slab: small?.glass.isUp === true,
+          plug: small?.undertow.isPlugOut === true,
           weather: weatherSeen(),
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),

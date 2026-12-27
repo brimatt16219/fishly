@@ -79,6 +79,7 @@ export const fleetRoom = (look: RoomLook): InsideRoom => ({
   walkways: [rope(-9), rope(9)],
   walls: [...beside(-9), ...beside(9)],
   things: [
+    ['fleet-sea', 0, 0, 0, 0],
     ...FLEET_SHIPS.map(({ x }): Row => ['fleet-capstan', x, Y, FLEET_LINES.capstans, 0]),
     ['fleet-chain-foot', -23, Y, 6.4, 90],
     ['fleet-chest', 23.4, Y, 5.6, -70],
