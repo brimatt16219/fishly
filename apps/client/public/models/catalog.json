@@ -155213,6 +155213,34 @@
    ]
   },
   {
+   "name": "draughts-table",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "draughts-table__0",
+     "triangles": 440,
+     "min": [
+      -1.162,
+      0.0,
+      -0.47
+     ],
+     "max": [
+      1.162,
+      0.785,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -1.162,
+      -0.47,
+      1.162,
+      0.47
+     ]
+    }
+   ]
+  },
+  {
    "name": "clam-bed",
    "group": "shore",
    "sits": "free",
