@@ -105,6 +105,7 @@ import {
   HELM_REACH,
   HOMES_RECORD,
   halfDay,
+  hallGuest,
   hasOil,
   hasReached,
   holdsNow,
@@ -287,6 +288,7 @@ import { DANGLES_TICK_MS, Dangles } from './Dangles.ts';
 import { Daylight } from './Daylight.ts';
 import { Deep } from './Deep.ts';
 import { Digs } from './Digs.ts';
+import { Draughts } from './Draughts.ts';
 import { Dreams } from './Dreams.ts';
 import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
@@ -364,6 +366,7 @@ import { Swallow } from './Swallow.ts';
 import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
 import { Together } from './Together.ts';
+import { Toys } from './Toys.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
@@ -392,6 +395,8 @@ const CARRIERS_TICK_MS = 200;
 /** Those in the air are shown on their way so often, and what is done together is looked at once a second. */
 const GLIDES_TICK_MS = 100;
 const TOGETHER_MS = 1000;
+/** How often the draughts board looks at its clocks. */
+const DRAUGHTS_MS = 500;
 /** All that somebody in the air may still say to the room. */
 const FROM_THE_AIR: ReadonlySet<string | number> = new Set([
   ROOM.chat,
@@ -862,6 +867,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     addDecor: (seat, id) => seat.hall.addDecor(id),
   });
   private readonly drinks = new Drinks(this.around);
+  private readonly toys = new Toys(this.around, {
+    now: seconds,
+    isOut: (seat) => this.outOfDoors(seat) === undefined,
+  });
+  private readonly draughts = new Draughts(this.around, {
+    now: seconds,
+    draw: Math.random,
+    played: (seat) => this.firsts.did(seat, 'draughts'),
+  });
   private readonly rodWorks = new RodWorks(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
     saveGear: (seat) => this.saveGear(seat),
@@ -1605,6 +1619,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.daily.receive(seat, message);
     });
+    this.onMessage(ROOM.toys, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.toys.receive(seat, message);
+    });
+    this.onMessage(ROOM.draughts, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.draughts.receive(seat, message);
+    });
+    this.clock.setInterval(() => this.draughts.tick(), DRAUGHTS_MS);
     this.onMessage(ROOM.drinks, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.drinks.receive(seat, message);
@@ -2207,6 +2230,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pod.arrived(seat, saved?.quests);
     this.glides.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
+    this.toys.arrived(seat, saved?.quests);
+    this.draughts.greet(seat);
     this.halfPint.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
     this.pets.arrived(seat, saved?.pets);
@@ -2816,6 +2841,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pod.greet(seat);
     this.glides.greet(seat);
     this.together.greet(seat);
+    this.toys.greet(seat);
+    this.draughts.greet(seat);
     this.halfPint.greet(seat);
     this.jar.greet(seat);
     this.caves.greet(seat);
@@ -2910,6 +2937,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.pod.left(seat);
       this.glides.left(seat);
       this.together.left(seat);
+      this.toys.left(seat);
+      this.draughts.left(seat);
       this.halfPint.left(seat);
     }
     const page = this.pages.get(client.sessionId);
@@ -4843,10 +4872,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (mine) inside.hall.settle(Date.now());
     const { playerId } = seat;
     const blocked = (id: string): boolean => seat.blocks.some((block) => block.playerId === id);
+    const view = inside.hall.view(inside.owner, mine, (fish) => seat.bag.valueOf(fish));
+    const { content } = islandSettings;
+    const whose = inside.playerId ?? inside.hall.key;
+    const guest = hallGuest(content.hallGuests, content.fish, view.tanks, whose, today());
     this.tellHall(seat, {
       type: 'hall',
       hall: {
-        ...inside.hall.view(inside.owner, mine, (fish) => seat.bag.valueOf(fish)),
+        ...view,
+        ...(guest && { guest }),
+        ...(mine && {
+          choices: inside.hall.choices((quest) => seat.quests.done.includes(quest)),
+        }),
         about: mine ? this.aboutOf(seat) : inside.about,
         guests: inside.hall.guests(blocked).map(({ name, sticker, day }) => ({
           name: name ?? 'Unnamed player',
@@ -5118,7 +5155,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const offer =
           request.type === 'buyHabitat'
             ? hall.offerHabitat(request.habitatId)
-            : hall.offerDecor(request.decorId);
+            : hall.offerDecor(request.decorId, (quest) => seat.quests.done.includes(quest));
         if (!offer.ok) return offer.problem;
         if (!bag.spend(offer.price)) return 'coins';
         if (kind === 'habitat') hall.addHabitat(offer.id);
@@ -5175,6 +5212,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const fish = hall.take(itemId);
         if (fish) bag.moveIn(fish);
         this.write(seat, (store, who) => store.moveFish(who, itemId, null));
+        break;
+      }
+      case 'best': {
+        const plan = hall.best(bag.list, bag.room);
+        // Those that come out first, so that there is always a place for those that go in.
+        const moving = plan.moves.flatMap(({ id, to }) => {
+          const fish = hall.take(id) ?? bag.fishOf(id);
+          if (fish) bag.moveOut(id);
+          return fish ? [{ fish, to }] : [];
+        });
+        for (const { fish, to } of moving) {
+          if (to === null) bag.moveIn(fish);
+          else hall.put(to, fish);
+          this.write(seat, (store, who) => store.moveFish(who, fish.id, to));
+        }
+        const { put, taken, favourites } = plan;
+        const [before, after] = [Math.round(plan.before), Math.round(plan.after)];
+        this.tellHall(seat, { type: 'best', put, taken, before, after, favourites });
         break;
       }
       case 'habitat':
@@ -7517,6 +7572,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       pod,
       glides,
       together,
+      toys,
+      draughts,
       halfPint,
       pour,
       daylight,
@@ -7634,6 +7691,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof swallow === 'object' && swallow !== null) this.swallow.choose(seat, swallow);
     if (seat && typeof glides === 'number') this.glides.choose(seat, glides);
     if (seat && Array.isArray(together)) this.together.choose(seat, together);
+    if (seat && typeof toys === 'number' && toys > 0) this.toys.choose(seat, Math.floor(toys));
+    if (seat && typeof draughts === 'string') this.draughts.choose(seat, draughts);
     if (typeof pod === 'object' && pod !== null) {
       this.pod.choose(seat, pod);
       // Their aunt goes by the same time.
@@ -7743,6 +7802,7 @@ const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([
   'buyTank',
   'put',
   'take',
+  'best',
   'habitat',
 ]);
 

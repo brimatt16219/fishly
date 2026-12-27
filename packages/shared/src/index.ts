@@ -86,8 +86,8 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
-export * from './bill.ts';
 export * from './bestEarners.ts';
+export * from './bill.ts';
 export * from './bird.ts';
 export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
 export {
@@ -310,9 +310,9 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
-export * from './draughts.ts';
 export * from './drinks.ts';
 export {
   type BedView,

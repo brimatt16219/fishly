@@ -204,6 +204,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   pod: false,
   glide: false,
   together: false,
+  toys: true,
+  draughts: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of the game. */

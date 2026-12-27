@@ -8,7 +8,7 @@ const FISH = '{fish}';
 
 /** The checks of fireworks and toys, of the draughts board, and of who and what comes to an aquarium. */
 export function checkQuay(content: Content, problems: string[]): void {
-  const { toys: rules, draughts, townsfolk, aquarium, quests, sea } = content;
+  const { toys: rules, draughts, townsfolk, aquarium, quests, areas } = content;
   const isPerson = (id: string): boolean => townsfolk.people.some((one) => one.id === id);
 
   const all = new Entry('Toys', problems);
@@ -47,7 +47,7 @@ export function checkQuay(content: Content, problems: string[]): void {
   for (const { person, from, greeting, lines } of content.hallGuests) {
     const entry = new Entry(`Aquarium guest ${show(person)}`, problems);
     if (!isPerson(person)) entry.fail('is nobody.');
-    if (from && !sea.places.some(({ id }) => id === from)) entry.fail(`${show(from)} is nowhere.`);
+    if (from && !areas.some(({ id }) => id === from)) entry.fail(`${show(from)} is no waters.`);
     entry.text('greeting', greeting, 40);
     if (lines.any.length === 0) entry.fail('has no line for just any fish.');
     for (const line of Object.values(lines).flat()) {

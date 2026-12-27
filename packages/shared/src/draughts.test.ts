@@ -82,7 +82,12 @@ describe('draughts', () => {
     expect(playMove(game({ 5: 'o', 9: 'x' }, 0), [5, 14], QUIET)?.won).toBe(0);
     // Two kings in far corners, back and forth.
     let now: DraughtsGame | undefined = game({ 0: 'O', 31: 'X' }, 0);
-    const back = [[0, 4], [31, 27], [4, 0], [27, 31]] as const;
+    const back = [
+      [0, 4],
+      [31, 27],
+      [4, 0],
+      [27, 31],
+    ] as const;
     let moves = 0;
     while (now && now.won === undefined && moves < 40) {
       now = playMove(now, back[moves % 4] as readonly number[], QUIET);

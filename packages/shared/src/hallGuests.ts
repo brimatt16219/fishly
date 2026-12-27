@@ -46,19 +46,22 @@ export function hallGuest(
   guests: readonly HallGuest[],
   species: readonly FishSpecies[],
   tanks: readonly TankView[],
-  visited: readonly string[],
   owner: string,
   day: string,
 ): HallGuestView | undefined {
   const random = stream(streamSeed(hash(owner), day), 'aquarium guest');
-  const may = guests.filter(({ from }) => from === undefined || visited.includes(from));
+  const kindOf = (fishId: string) => species.find((entry) => entry.id === fishId);
+  const waters = new Set(
+    tanks.flatMap(({ fish }) => fish.map(({ fishId }) => kindOf(fishId)?.area as string)),
+  );
+  const may = guests.filter(({ from }) => from === undefined || waters.has(from));
   const guest = may[Math.floor(random() * may.length)];
   // Drawn whether they are used or not, so that a fish more or less changes as little as may be.
   const [byFish, byLine] = [random(), random()];
   if (!guest) return undefined;
   const seen = tanks.flatMap(({ id, fish }) =>
     fish.flatMap((one) => {
-      const kind = species.find((entry) => entry.id === one.fishId);
+      const kind = kindOf(one.fishId);
       if (!kind) return [];
       const topic = topicsOf(one, kind).find((entry) => guest.lines[entry]) ?? 'any';
       return [{ tank: id, fish: one.id, topic }];
@@ -102,4 +105,3 @@ export function choiceState(
   if (!isDone) return 'waits';
   return decor.some((one) => one.choice === quest && has(one.id) > 0) ? 'taken' : 'choose';
 }
-

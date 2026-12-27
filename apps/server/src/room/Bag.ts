@@ -178,6 +178,10 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
+  get list(): SavedFish[] {
+    return [...this.fish.values()];
+  }
+
   /** How many more fish there is room for. */
   get room(): number {
     return Math.max(0, this.capacity - this.fish.size);

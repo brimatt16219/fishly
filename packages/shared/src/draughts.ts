@@ -186,7 +186,9 @@ function worthTo(board: string, side: Side): number {
     const col = colOf(i);
     const middle = col >= 2 && col <= 5 ? 3 : 0;
     // The back row keeps kings from being made.
-    const worth = isKing(piece) ? KING_WORTH + middle : MAN_WORTH + gone * 2 + middle + (gone === 0 ? 8 : 0);
+    const worth = isKing(piece)
+      ? KING_WORTH + middle
+      : MAN_WORTH + gone * 2 + middle + (gone === 0 ? 8 : 0);
     sum += own === side ? worth : -worth;
   }
   return sum;

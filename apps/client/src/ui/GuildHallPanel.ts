@@ -283,7 +283,7 @@ export class GuildHallPanel extends ListPanel {
       return rules.habitats.map((habitat) => this.habitatRow(hall, guild.name, habitat));
     }
     return rules.decor
-      .filter(({ earn }) => !earn)
+      .filter(({ earn, choice }) => !earn && !choice)
       .map(({ id, name, price }): Row => {
         const has = hall.decor[id] ?? 0;
         return {

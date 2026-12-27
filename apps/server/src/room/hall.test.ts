@@ -72,6 +72,22 @@ describe('a hall', () => {
     });
   });
 
+  it('gives one of two prizes after a quest, and sells the other', () => {
+    const hall = withFirst();
+    const [choice] = CONTENT.prizeChoices;
+    if (!choice) throw new Error('No choice');
+    const [one, other] = choice.of;
+    const done = (quest: string): boolean => quest === choice.quest;
+    expect(hall.offerDecor(one)).toEqual({ ok: false, problem: 'unearned' });
+    expect(hall.choices(done)).toEqual([choice.quest]);
+    expect(hall.offerDecor(one, done)).toEqual({ ok: true, id: one, price: 0 });
+    hall.addDecor(one);
+    expect(hall.choices(done)).toEqual([]);
+    for (const id of [one, other]) {
+      expect(hall.offerDecor(id, done)).toEqual({ ok: true, id, price: choice.price });
+    }
+  });
+
   it('sets out no more of a decoration than the player has, in places of its kind', () => {
     const hall = withFirst();
     const none = { ok: false, problem: 'none' };
@@ -309,6 +325,18 @@ describe('a hall in the room', () => {
 
     await page.ask({ type: 'take', itemId });
     expect(page.fishInBag()).toBe(1);
+    // By one press: back in, and what the room pays is what it said.
+    expect(page.view().guest).toBeUndefined();
+    const [best] = await page.ask({ type: 'best' });
+    if (best?.type !== 'best') throw new Error('Not put in');
+    expect(best).toMatchObject({ put: 1, taken: 0, before: 0, favourites: 0 });
+    await until(() => page.view().tanks.some(({ fish }) => fish.length > 0));
+    expect(page.view().income?.hourly.coins).toBe(best.after);
+    expect(page.view().guest).toMatchObject({ fish: itemId });
+    expect((await page.ask({ type: 'best' }))[0]).toMatchObject({ put: 0, taken: 0 });
+    await page.saved();
+    expect((await store.load(player.id)).hall.fish).toMatchObject([{ fish: { id: itemId } }]);
+    await until(() => page.fishInBag() === 0);
     expect(await page.ask({ type: 'leave' })).toEqual([{ type: 'left' }]);
     expect(await page.ask({ type: 'buyDecor', decorId: 'eelgrass' })).toEqual([
       { type: 'refused', problem: 'away' },

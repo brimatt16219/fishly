@@ -89,7 +89,13 @@ describe('best earners into the tanks', () => {
     const isIn = ({ id }: Earner): boolean => first.moves.some((move) => move.id === id);
     const held = some.filter(isIn).map((one) => ({ tankId: 'a', fish: one }));
     expect(held).toHaveLength(3);
-    expect(plan([tank('a', 3)], held, some.filter((one) => !isIn(one))).moves).toEqual([]);
+    expect(
+      plan(
+        [tank('a', 3)],
+        held,
+        some.filter((one) => !isIn(one)),
+      ).moves,
+    ).toEqual([]);
     expect(plan([], [], some).moves).toEqual([]);
     // One for one needs no room in the bag.
     const swap = plan([tank('a', 1)], [{ tankId: 'a', fish: cheapest }], [dear], 0);
@@ -141,8 +147,8 @@ describe('who comes to look', () => {
   it('is one a day, who speaks of a fish that is in a tank', () => {
     const people = new Set<string>();
     for (let day = 1; day <= 90; day++) {
-      const guest = hallGuest(HALL_GUESTS, FISH, tanks, [], 'p1', `day ${day}`);
-      expect(guest).toEqual(hallGuest(HALL_GUESTS, FISH, tanks, [], 'p1', `day ${day}`));
+      const guest = hallGuest(HALL_GUESTS, FISH, tanks, 'p1', `day ${day}`);
+      expect(guest).toEqual(hallGuest(HALL_GUESTS, FISH, tanks, 'p1', `day ${day}`));
       if (!guest) throw new Error('Nobody came');
       people.add(guest.person);
       expect([dear.id, good.id]).toContain(guest.fish);
@@ -150,13 +156,13 @@ describe('who comes to look', () => {
       expect(words).toContain('Humble Dab');
       expect(words).not.toContain('{');
     }
-    // Those from the far steps come only to whoever has been there.
+    // Those from the far steps come only to look at a fish of their own waters.
     const near = HALL_GUESTS.filter(({ from }) => !from).map(({ person }) => person);
     expect([...people].sort()).toEqual([...near].sort());
   });
 
   it('is nobody while the tanks are empty', () => {
-    expect(hallGuest(HALL_GUESTS, FISH, [], [], 'p1', '2026-12-26')).toBeUndefined();
+    expect(hallGuest(HALL_GUESTS, FISH, [], 'p1', '2026-12-26')).toBeUndefined();
   });
 
   it('gives a prize to choose once, and only after the quest', () => {

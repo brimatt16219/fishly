@@ -12,7 +12,7 @@ export type HallGuestTopic =
 export interface HallGuest {
   /** The townsperson, by id. */
   person: string;
-  /** They come only to whoever has set foot in this place. Without it, to anybody. */
+  /** They come only where a fish of these waters swims. Without it, to anybody. */
   from?: string;
   /** What they call out as somebody comes near. */
   greeting: string;
