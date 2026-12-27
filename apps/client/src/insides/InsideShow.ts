@@ -268,6 +268,8 @@ export class InsideShow {
 
   /** Whether a door shows its button now. */
   hasButton(threshold: Threshold): boolean {
+    // Where a rainbow stands there is nothing at all without one.
+    if (threshold.door.opens?.weather && !isOpen(threshold, this.options.done())) return false;
     return !isWalkedInto(threshold) || !isOpen(threshold, this.options.done());
   }
 

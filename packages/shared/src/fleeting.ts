@@ -176,7 +176,7 @@ export const plateState = (last: number | undefined, day: number): PlateState =>
 // ------------------------------------------------------------------ Brightfoot
 
 /** Which of its lights the pool of Brightfoot has, by its number. */
-export const lightAt = ({ turns, lights }: BrightRules, hour: number): number =>
+export const brightLightAt = ({ turns, lights }: BrightRules, hour: number): number =>
   Math.floor(hour / turns) % lights.length;
 
 // ------------------------------------------------------------------ all of them
@@ -204,7 +204,7 @@ export function fleetingWater<W extends { area: AreaId; habitat: string }>(
     water.area === bright.area &&
     bright.lights.some(({ habitat }) => habitat === water.habitat)
   ) {
-    return { ...water, habitat: bright.lights[lightAt(bright, now.hour)]?.habitat ?? '' };
+    return { ...water, habitat: bright.lights[brightLightAt(bright, now.hour)]?.habitat ?? '' };
   }
   if (water.area !== bowls.area || water.habitat !== bowls.habitat) return water;
   const at = bowlAt(bowls, x, z, bowls.rim);

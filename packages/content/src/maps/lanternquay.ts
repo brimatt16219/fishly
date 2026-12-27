@@ -20,6 +20,7 @@ import { QUAY_BLOCKING } from './quayThings.ts';
 import { placements } from './rows.ts';
 
 export { PEGS } from '../insides/cloakroom.ts';
+export { BRIGHT_POOL } from '../insides/fleetingInsides.ts';
 export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
@@ -44,6 +45,7 @@ export { HOLD } from '../places/lowHold.ts';
 export { MOON_PAN } from '../places/moonBasin.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
+export { WOOD_AT, WOOD_MOUNDS } from '../places/overnightWood.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
 export {
   onRock,

@@ -201,6 +201,8 @@ export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalT
 export { FIRST_BOTTLE } from './firstBottle.ts';
 export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';
+/** The fish of the Overnight Wood, by their ids: what its root takes back. */
+export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';

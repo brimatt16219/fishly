@@ -11,13 +11,13 @@ export const WOOD_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ALL,
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter'], tempo: 0.3, stamina: 0.28 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   barkfin: {
     habitats: ALL,
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.34, stamina: 0.3 },
+    fight: { behaviours: ['sulker'], tempo: 0.28, stamina: 0.18 },
   },
   'compost-carp': {
     habitats: ALL,

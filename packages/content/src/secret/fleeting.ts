@@ -9,13 +9,13 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['rain-bowl'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter'], tempo: 0.3, stamina: 0.26 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   'thimble-carp': {
     habitats: ['rain-bowl'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.3, stamina: 0.3 },
+    fight: { behaviours: ['sulker'], tempo: 0.28, stamina: 0.18 },
   },
   gutterstar: {
     habitats: ['rain-bowl'],
@@ -42,13 +42,13 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['doubtful-water'],
     share: 1,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['darter'], tempo: 0.34, stamina: 0.28 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   smudge: {
     habitats: ['doubtful-water'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.34, stamina: 0.32 },
+    fight: { behaviours: ['sulker'], tempo: 0.28, stamina: 0.18 },
   },
   'half-a-memory': {
     habitats: ['doubtful-water'],
@@ -82,7 +82,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['warm-light'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter'], tempo: 0.38, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   'first-red': {
     habitats: ['warm-light'],
@@ -95,7 +95,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['green-light'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter', 'sulker'], tempo: 0.34, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   'plumb-middle': {
     habitats: ['green-light'],
@@ -108,7 +108,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['cold-light'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter'], tempo: 0.36, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.18 },
   },
   'indigo-idler': {
     habitats: ['cold-light'],

@@ -114,8 +114,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       name: 'A weathercock',
       words:
         'A weathercock, up to its knees in the sea. Whatever the wind does, it points the same way.',
-      x: 730,
-      z: 298,
+      x: 930,
+      z: -126,
       turn: 0,
     },
     {

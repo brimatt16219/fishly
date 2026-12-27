@@ -162,7 +162,7 @@ export const BRIGHTFOOT_INSIDE: Inside = {
         ...bright.foot,
         reach: 2,
         label: 'Up the rainbow',
-        stand: { x: bright.foot.x, z: bright.foot.z + 2.4, facing: 0 },
+        stand: { x: bright.foot.x, z: bright.foot.z + 1.9, facing: 0 },
       },
       b: {
         room: 'brightfoot',
@@ -170,7 +170,7 @@ export const BRIGHTFOOT_INSIDE: Inside = {
         z: 8.2,
         reach: 1.4,
         label: 'Down the rainbow',
-        stand: { x: 0, z: 5.6, facing: 180 },
+        stand: { x: 0, z: 6.4, facing: 180 },
       },
       opens: { weather: [bright.weather] },
       shut: 'Grass, and a warm round patch in it, as if something had stood here.',

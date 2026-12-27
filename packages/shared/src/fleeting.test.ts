@@ -4,6 +4,7 @@ import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import {
   bowlAfter,
+  brightLightAt,
   doubtfulNow,
   doubtfulOut,
   doubtfulSpot,
@@ -11,7 +12,6 @@ import {
   isAtBowl,
   isDoubtfulGoing,
   isFleetingWater,
-  lightAt,
   plateState,
   woodAge,
   woodGrown,
@@ -46,11 +46,11 @@ describe('the Overnight Wood', () => {
   });
 
   it('asks more of many than of few, within its bounds', () => {
-    const after = (given: number, hours: number) =>
+    const needsAfter = (given: number, hours: number) =>
       woodNeeds(wood, { ...stage, given }, HOUR * hours);
-    expect(after(0, 30)).toBe(wood.needs.least);
-    expect(after(100, 5)).toBe(20 * wood.needs.hours);
-    expect(after(1_000_000, 1)).toBe(wood.needs.most);
+    expect(needsAfter(0, 30)).toBe(wood.needs.least);
+    expect(needsAfter(100, 5)).toBe(20 * wood.needs.hours);
+    expect(needsAfter(1_000_000, 1)).toBe(wood.needs.most);
   });
 
   it('counts its own fish by their rarity, and no other', () => {
@@ -144,7 +144,7 @@ describe('Doubtful Isle', () => {
 
 describe('Brightfoot', () => {
   it('turns through its three lights again and again', () => {
-    const seen = Array.from({ length: 24 }, (_, hour) => lightAt(bright, hour));
+    const seen = Array.from({ length: 24 }, (_, hour) => brightLightAt(bright, hour));
     // Each comes twice in the hours that a rainbow stands.
     for (const light of [0, 1, 2]) {
       expect(seen.slice(6, 18).filter((one) => one === light)).toHaveLength(4);
