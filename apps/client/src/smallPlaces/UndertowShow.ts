@@ -232,7 +232,7 @@ export class UndertowShow {
     if (pipe && from(pipe) <= pipe.reach) {
       const { note } = pipe;
       return {
-        label: `Strike the ${note} pipe`,
+        label: `${note[0]?.toUpperCase()}${note.slice(1)} pipe`,
         away: from(pipe),
         use: () => {
           stopFishing();
@@ -244,7 +244,7 @@ export class UndertowShow {
     }
     const ship = fleet.ships.find(({ capstan }) => from(capstan) <= capstan.reach);
     if (!ship) return undefined;
-    const label = `Haul ${ship.name}`;
+    const label = `Haul ${ship.name.replace(/^the /, '')}`;
     if (!this.isDressed) return this.does(label, from(ship.capstan), { type: 'haul' });
     return {
       label,
