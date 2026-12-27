@@ -129,6 +129,7 @@ describe('giving a quest up', () => {
       // Its first letter has a plank laid, and one may be standing beyond it.
       'to-whom-it-may-concern': 1,
       'something-to-hold': 6,
+      'a-warm-wall': 4,
       // A lamp that may be lit on any evening, and a lantern that the mist knows.
       'a-can-of-oil': 2,
       'a-light-that-answers': 2,
