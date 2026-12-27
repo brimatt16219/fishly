@@ -234,6 +234,10 @@ export function earnWords(earn: Earn): string {
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'evenings':
       return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
+    case 'chase':
+      return earn.wins === 1
+        ? 'Be first at the sea on the Long Way Down, when the river is high'
+        : `Be first at the sea ${earn.wins} times on the Long Way Down`;
     case 'glides':
       return earn.courses === GLIDES.courses.length
         ? `Glide down all ${earn.courses} ways there are`

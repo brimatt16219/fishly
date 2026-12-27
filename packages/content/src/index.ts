@@ -353,6 +353,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE } from './lines.ts';
 export {
+  type ChaseRules,
   LINE_IDS,
   type LineHook,
   type LineId,

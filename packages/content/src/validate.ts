@@ -635,6 +635,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'glides':
       entry.whole('earn.courses', earn.courses, 1, content.glides.courses.length);
       break;
+    case 'chase':
+      entry.whole('earn.wins', earn.wins, 1, 50);
+      break;
     case 'together':
       break;
     case 'pod':

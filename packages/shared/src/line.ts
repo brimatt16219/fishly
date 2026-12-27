@@ -1,4 +1,5 @@
 import type { LineHook, LineId, LineLeg, LineRules } from '@fishly/content';
+import type { Chase, ChaseNow, Way } from './chase.ts';
 import type { Pose } from './sail.ts';
 
 /**
@@ -30,10 +31,15 @@ export interface LineCar extends Along {
   left?: number;
   /** Where it goes at the next fork: 0 is left. */
   lean: 0 | 1;
+  /** Something is behind it. */
+  chase?: ChaseNow;
 }
 
 export type LineRequest =
-  | { type: 'board'; line: LineId }
+  /** `quiet`: on one that nothing comes after, even when the river is high. */
+  | { type: 'board'; line: LineId; quiet?: true }
+  /** Leaning while something is behind, at a time of the chase as the page has it. */
+  | { type: 'steer'; way: Way; time: number }
   | { type: 'off' }
   | { type: 'brake'; on: boolean }
   | { type: 'lean'; to: 0 | 1 }
@@ -50,6 +56,13 @@ export type LineMessage =
   | { type: 'off'; line: LineId; arrived: boolean }
   /** They have it: the hook hangs empty for them until the next round. */
   | { type: 'snatched'; hook: string }
+  /** The river has risen, or gone down again. */
+  | { type: 'river'; high: boolean }
+  /** How often this player has been first at the sea. */
+  | { type: 'wins'; wins: number }
+  /** It has passed them, or they were first, which pays and is counted. */
+  | { type: 'raced'; first: false }
+  | { type: 'raced'; first: true; coins: number; xp: number; wins: number }
   | { type: 'refused'; problem: LineProblem };
 
 const LINES: readonly LineId[] = ['ninepenny-line', 'long-way-down'];
@@ -57,12 +70,17 @@ const LINES: readonly LineId[] = ['ninepenny-line', 'long-way-down'];
 /** A request from a browser, or nothing if it is not one. */
 export function readLineRequest(value: unknown): LineRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, line, on, to } = value as Record<string, unknown>;
+  const { type, line, on, to, quiet, way, time } = value as Record<string, unknown>;
   if (type === 'off' || type === 'snatch') return { type };
   if (type === 'brake' && typeof on === 'boolean') return { type, on };
   if (type === 'lean' && (to === 0 || to === 1)) return { type, to };
+  if (type === 'steer' && (way === -1 || way === 0 || way === 1)) {
+    return typeof time === 'number' && Number.isFinite(time) ? { type, way, time } : undefined;
+  }
   const known = LINES.find((id) => id === line);
-  if (type === 'board' && known) return { type, line: known };
+  if (type === 'board' && known) {
+    return { type, line: known, ...(quiet === true && { quiet }) };
+  }
   return undefined;
 }
 
@@ -205,6 +223,9 @@ export interface LineRun extends Along {
   braked?: number;
   rests?: number;
   stop?: LineStop;
+  /** Something comes after it further on, or is behind it now. */
+  isRace?: true;
+  chase?: Chase;
 }
 
 export const startRun = (rules: Pick<LineRules, 'waits'>, car: number, now: number): LineRun => ({
@@ -241,13 +262,15 @@ export function stepRun(
     delete run.leaves;
   }
   if (run.braked !== undefined && now - run.braked >= (rules.brake ?? 0)) letGo(run, now);
-  if (fishing) run.stop = 'fish';
+  // With something behind them nobody stops, and whatever lies ahead has gone into the reeds.
+  if (run.chase) delete run.braked;
+  else if (fishing) run.stop = 'fish';
   else if (run.braked !== undefined) run.stop = 'brake';
   else if (others.some((one) => one !== run && tooNear(track, run, one, wasStopped))) {
     run.stop = 'behind';
   }
   if (run.stop) return {};
-  run.s += rules.speed * seconds;
+  run.s += speedOf(rules, run.chase) * seconds;
   const long = track.long(run.leg);
   if (run.s < long) return {};
   const next = track.after(run.leg, run.lean);
@@ -259,6 +282,10 @@ export function stepRun(
   run.leg = next;
   return { turned: true };
 }
+
+/** Metres a second, with something behind it or not. */
+export const speedOf = ({ speed, chase }: LineRules, behind: unknown): number =>
+  behind && chase ? chase.speed : speed;
 
 /** Once it stands behind another it waits for a little more room, so that it does not shuffle. */
 function tooNear(track: LineTrack, run: LineRun, ahead: LineRun, was?: LineStop): boolean {
@@ -283,14 +310,15 @@ export function letGo(run: LineRun, now: number): void {
 }
 
 /** A car as pages are told of it. */
-export function carOf(run: LineRun, now: number): LineCar {
-  const { car, leg, s, lean, stop, leaves } = run;
+export function carOf(run: LineRun, now: number, riders: readonly string[] = []): LineCar {
+  const { car, leg, s, lean, stop, leaves, chase } = run;
   return {
     car,
     leg,
     s: Math.round(s * 100) / 100,
     lean,
     ...(stop && { stop }),
+    ...(chase && { chase: chase.now(riders) }),
     ...(leaves !== undefined && { left: Math.max(0, Math.round((leaves - now) * 10) / 10) }),
   };
 }
@@ -299,7 +327,7 @@ export function carOf(run: LineRun, now: number): LineCar {
 export function carThen(track: LineTrack, car: LineCar, seconds: number): Along {
   if (car.stop) return { leg: car.leg, s: car.s };
   let { leg, s } = car;
-  s += track.rules.speed * seconds;
+  s += speedOf(track.rules, car.chase) * seconds;
   for (let long = track.long(leg); s >= long; long = track.long(leg)) {
     const next = track.after(leg, car.lean);
     if (next === undefined) return { leg, s: long };

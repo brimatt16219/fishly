@@ -1,4 +1,5 @@
 import { Entry, repeated, show } from './entry.ts';
+import type { LineRules } from './lineTypes.ts';
 import type { Content } from './types.ts';
 
 const LONGEST_LINE = 110;
@@ -21,6 +22,7 @@ export function checkLines(content: Content, problems: string[]): void {
     entry.range('gap', line.gap, line.body.length, 12);
     if (line.brake !== undefined) entry.range('brake', line.brake, 5, 120);
     if (line.arrives.length < line.body.places) entry.fail('somebody has nowhere to arrive.');
+    checkChase(line, entry);
     for (const words of Object.values(line.words)) entry.text('its words', words, LONGEST_LINE);
     const twice = repeated(line.legs.map(({ id }) => id));
     if (twice !== undefined) entry.fail(`two of its legs are called ${show(twice)}.`);
@@ -53,4 +55,23 @@ export function checkLines(content: Content, problems: string[]): void {
   }
   entry.range('lifts', lock.lifts, 5, 30);
   entry.range('comes', lock.comes, 2, 15);
+}
+
+/** What may come after a raft: it has to be slow enough to be beaten, and quick enough to win. */
+function checkChase({ chase, legs, speed }: LineRules, entry: Entry): void {
+  if (!chase) return;
+  const at = (id: string): number => legs.findIndex((leg) => leg.id === id);
+  if (at(chase.from.leg) < 0) entry.fail('what comes after it begins nowhere.');
+  if (at(chase.pushes.leg) < 0) entry.fail('what comes after it never pushes.');
+  if (at(chase.to) <= at(chase.from.leg)) entry.fail('what comes after it never ends.');
+  if (chase.weathers.length === 0) entry.fail('its river is never high.');
+  entry.range('the hours after rain', chase.after, 0, 12);
+  entry.range('the speed of a chase', chase.speed, speed, 6);
+  // Two seconds and more to see where the small ones go, on a phone too.
+  entry.range('the time between stones', chase.every / chase.speed, 2, 5);
+  entry.range('how far behind it begins', chase.lead, 8, chase.most);
+  entry.range('what quick water wins', chase.gains, (chase.closes * chase.every) / chase.speed, 6);
+  entry.range('what a stone costs', chase.loses, 0.5, 5);
+  entry.range('the pay of a first', chase.pays.first, chase.pays.again, 15);
+  for (const words of Object.values(chase.words)) entry.text('its words', words, LONGEST_LINE);
 }

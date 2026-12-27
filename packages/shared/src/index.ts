@@ -257,6 +257,7 @@ export {
   placeSky,
   toPlace,
 } from './chart.ts';
+export * from './chase.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,

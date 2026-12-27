@@ -80,6 +80,7 @@ import {
   CUPS_RECORD,
   castRulesWith,
   chartOf,
+  chaseWins,
   chestStock,
   chestWithKey,
   coatPlace,
@@ -368,6 +369,7 @@ import { Nets } from './Nets.ts';
 import { Night } from './Night.ts';
 import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
+import { OldPike } from './OldPike.ts';
 import { Orchard } from './Orchard.ts';
 import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
@@ -932,6 +934,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     carried: (seat) => this.placeAboard(seat),
     snatched: (seat, hook) => this.quest(seat, { type: 'snatched', hook }),
+    hour: () => this.state.hour,
+    weather: () => this.state.weather,
+    seed: newSeed,
+    raced: (seat, isFirst, line) => this.pike.raced(seat, isFirst, line),
+  });
+  /** How often each was first at the sea, before the old pike of the Long Way Down. */
+  private readonly pike = new OldPike(this.around, {
+    clock: () => Date.now() + this.dateShift,
+    hour: (seat) => {
+      const { week } = islandSettings.content;
+      return anHour(week, bandOf(this.weekPlayer(seat), week));
+    },
+    pay: (seat, wage, record) => this.payFor(seat, record, wage),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
   private readonly dullstone = new Dullstone(this.around, {
     now: seconds,
@@ -1747,6 +1763,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     statues();
     this.onMessage(ROOM.fishing, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
+      const isCast = (message as { type?: unknown } | undefined)?.type === 'cast';
+      if (seat && isCast && this.lines.isChased(seat)) return;
       seat?.host.receive(message);
       if (seat?.host.busy) this.acts.casts(seat);
     });
@@ -2166,6 +2184,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       evenings: eveningsOf(saved?.quests),
       pod: podMinutes(saved?.quests),
       glides: glidesOf(content.glides, saved?.quests).length,
+      chases: chaseWins(saved?.quests),
       together: togetherOf(saved?.quests).done,
       lost: quests.gotAwayCount,
       firsts: readFirsts(saved?.quests.find(({ quest }) => quest === FIRSTS_RECORD)).size,
@@ -2532,6 +2551,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.daylight.arrived(seat, saved?.quests);
     this.pod.arrived(seat, saved?.quests);
     this.glides.arrived(seat, saved?.quests);
+    this.pike.arrived(seat, saved?.quests);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -3160,6 +3180,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.daylight.greet(seat);
     this.pod.greet(seat);
     this.glides.greet(seat);
+    this.pike.greet(seat);
     this.kit.greet(seat);
     this.boatPlay.greet(seat);
     this.together.greet(seat);
@@ -3273,6 +3294,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.daylight.left(seat);
       this.pod.left(seat);
       this.glides.left(seat);
+      this.pike.left(seat);
       this.kit.left(seat);
       this.boatPlay.left(seat);
       this.together.left(seat);
@@ -5891,6 +5913,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       evenings: this.daylight.count(seat),
       pod: this.pod.minutes(seat),
       glides: this.glides.count(seat),
+      chases: this.pike.wins(seat),
       together: this.together.done(seat),
       unlanded: this.unlanded.deeds(seat),
       firsts: this.firsts.count(seat),

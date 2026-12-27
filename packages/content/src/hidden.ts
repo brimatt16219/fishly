@@ -21,7 +21,7 @@ import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CANDLE_HIDDEN } from './insides/candleFolk.ts';
-import { CARRIED_HIDDEN } from './insides/carriedFolk.ts';
+import { CARRIED_HIDDEN, CARRIED_TITLES } from './insides/carriedFolk.ts';
 import { CLOAKROOM_HIDDEN } from './insides/cloakroomFolk.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -294,6 +294,7 @@ export const TITLES: readonly Title[] = [
     earn: { by: 'evenings', count: DAYLIGHT.evenings.title },
   },
   ...LASHINGS_TITLES,
+  ...CARRIED_TITLES,
   ...LASH_TITLES,
   ...EAR_TITLES,
   ...TURTLE_TITLES,

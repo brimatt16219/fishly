@@ -714,6 +714,8 @@ export type Earn =
   | { by: 'pod'; minutes: number }
   /** So many of the ways down by glider flown (`gliders.ts`). */
   | { by: 'glides'; courses: number }
+  /** So many times first at the sea, before the old pike of the Long Way Down (`lines.ts`). */
+  | { by: 'chase'; wins: number }
   /** Something done with somebody else (`together.ts`): the late bench, sitting in company, or both errands. */
   | { by: 'together'; did: 'bench' | 'raft' | 'errands' }
   /** So many on the page of Firsts (`firsts.ts`). */

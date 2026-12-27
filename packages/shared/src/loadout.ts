@@ -123,6 +123,8 @@ export interface Deeds {
   pod?: number;
   /** How many of the ways down by glider they have been. */
   glides?: number;
+  /** How often they were first at the sea (`chase.ts`). */
+  chases?: number;
   /** What they have done with somebody else (`together.ts`). */
   together?: readonly string[];
   /** How many Firsts they have (`firsts.ts`). */
@@ -251,6 +253,8 @@ export function earnProgress(
       return out(deeds.evenings ?? 0, earn.count);
     case 'glides':
       return out(deeds.glides ?? 0, earn.courses);
+    case 'chase':
+      return out(deeds.chases ?? 0, earn.wins);
     case 'together':
       return didTogether(deeds.together ?? [], earn.did);
     case 'pod':
