@@ -136,6 +136,27 @@ function fromShore({ outline, edges, side }: Shore, x: number, z: number): numbe
   return inside(outline, x, z) ? -away : away;
 }
 
+/** How thick the wall of a hall is taken to be, in metres: more than a boat sails between two looks. */
+const WALL = 4;
+
+/** The walls round a hall that boats sail in, each a block on its outer side. */
+function wallsOf(outline: readonly Corner[]): (Block & { radius: number })[] {
+  return outline.slice(1).flatMap(([toX, toZ], i) => {
+    const [fromX, fromZ] = outline[i] ?? [toX, toZ];
+    const long = Math.hypot(toX - fromX, toZ - fromZ);
+    if (long < 0.001) return [];
+    // A block's own x runs along (cos, -sin), and its z along (sin, cos).
+    const cos = (toX - fromX) / long;
+    const sin = -(toZ - fromZ) / long;
+    const x = (fromX + toX) / 2;
+    const z = (fromZ + toZ) / 2;
+    const inward = inside(outline, x + sin * 0.05, z + cos * 0.05);
+    const [minZ, maxZ] = inward ? [-WALL, 0] : [0, WALL];
+    const radius = Math.hypot(long / 2, WALL);
+    return [{ x, z, cos, sin, minX: -long / 2, maxX: long / 2, minZ, maxZ, radius }];
+  });
+}
+
 /** The spots along a hull, and how wide it is there, that keep it off the land. */
 function hull(boat: Boat): { z: number; r: number }[] {
   const r = boat.beam / 2;
@@ -177,11 +198,13 @@ export class SeaMap {
   private readonly squares = new Map<number, Square>();
   /** How far the middle of each wide square is from anything. */
   private readonly wide = new Map<number, number>();
-  /** Nobody sails farther than this from the middle of the sea. */
+  /** Nobody sails farther than this from the middle of the sea, but in the halls that boats go into. */
   readonly reach: number;
+  private readonly basins: NonNullable<IslandMap['basins']>;
 
   constructor(map: IslandMap, walk: WalkMap) {
     this.reach = map.reach;
+    this.basins = map.basins ?? [];
     this.shores = Object.values(map.land).map((outline) => ({
       outline,
       edges: segmentsOf(outline, true),
@@ -210,6 +233,7 @@ export class SeaMap {
         .filter((spot) => stands(spot) && inWater(spot))
         .map((spot) => block(spot, map.blocking[spot.model] ?? 1)),
       ...map.afloat.filter(stands).map((spot) => block(spot, 1)),
+      ...this.basins.flatMap(({ outline }) => wallsOf(outline)),
     ];
   }
 
@@ -320,13 +344,19 @@ export class SeaMap {
     return square;
   }
 
+  /** Whether a spot is out past where boats go: past the edge of the sea, and in no hall of theirs. */
+  isPast(x: number, z: number, slack = 0): boolean {
+    if (Math.hypot(x, z) <= this.reach + slack) return false;
+    return !this.basins.some((hall) => Math.hypot(x - hall.x, z - hall.z) <= hall.radius);
+  }
+
   /**
    * Whether a boat may go from one place to another: it is clear there, or at
    * least no worse off. `there` is its clearance there, where already known.
    */
   allows(boat: Boat, from: Pose, to: Pose, there = this.clearance(boat, to)): boolean {
-    const out = Math.hypot(to.x, to.z);
-    if (out > this.reach && out > Math.hypot(from.x, from.z)) return false;
+    const farther = Math.hypot(to.x, to.z) > Math.hypot(from.x, from.z);
+    if (farther && this.isPast(to.x, to.z)) return false;
     return there >= 0 || there >= this.clearance(boat, from);
   }
 }

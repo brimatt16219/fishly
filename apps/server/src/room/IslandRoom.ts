@@ -203,6 +203,7 @@ import {
   titleEarned,
   toBoat,
   togetherOf,
+  tooLarge,
   turnWeather,
   unearnedParts,
   variantOf,
@@ -273,6 +274,7 @@ import { Birds } from './Birds.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossHost, type BossOutcome } from './Boss.ts';
 import { Bosses } from './Bosses.ts';
+import { Candle } from './Candle.ts';
 import { Caps } from './Caps.ts';
 import type { Carrier } from './Carrier.ts';
 import { Caves } from './Caves.ts';
@@ -853,6 +855,31 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     addDecor: (seat, id) => seat.hall.addDecor(id),
     shoalsChanged: () => this.showShoals(),
   });
+  /** Candlemouth, whose halls boats sail through, and the lamps that call its fish. */
+  private readonly candle = new Candle(this.around, islandSettings.content.candle, {
+    now: seconds,
+    hour: () => this.state.hour,
+    roomAt: (x, z) => this.insides.at(x, z),
+    aboardOf: (ownerId) => this.aboardOf(ownerId),
+    moved: (seat) => {
+      // No round goes on from one hall to another.
+      this.arches.stop(seat);
+      this.ring.stop(seat);
+      this.bells.stop(seat);
+      this.rope.stop(seat);
+      this.showBoat(seat.id);
+      this.tellSail(seat);
+      for (const one of this.aboardOf(seat.id)) {
+        this.placeAboard(one);
+        this.showPlace(one);
+        this.sight(one, islandSettings.content.candle.place);
+      }
+    },
+    showLamp: (ownerId, lamp) => {
+      const shown = this.state.boats.get(ownerId);
+      if (shown) shown.lamp = lamp;
+    },
+  });
   private readonly dullstone = new Dullstone(this.around, {
     now: seconds,
     clock: () => Date.now() + this.dateShift,
@@ -1430,6 +1457,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.comforts.tick();
       this.dullstone.tick();
+      this.candle.tick();
       this.tricks.tick();
       this.shore.tick();
       this.lostButton.tick();
@@ -1551,6 +1579,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.town, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.inns.receive(seat, message);
+    });
+    this.onMessage(ROOM.candle, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.candle.receive(seat, message);
     });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
@@ -1986,7 +2018,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
         const capped = this.caps.water(breathed, from, seconds());
-        const lowered = this.restWater(this.cloakroom.water(id, capped), x, z);
+        const byLamp = this.candle.water(this.seats.get(id), capped);
+        const lowered = this.restWater(this.cloakroom.water(id, byLamp), x, z);
         if (!lowered) return undefined;
         const crusted = this.slagwater.water(lowered, { x, z }, this.state.hour);
         const iced = this.reach.water(
@@ -2215,6 +2248,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
     this.dullstone.arrived(seat, saved?.quests);
+    this.candle.arrived(seat, saved?.quests);
     this.tricks.arrived(seat, saved?.quests);
     this.shore.arrived(seat, saved?.quests);
     this.lostButton.arrived(seat, saved?.quests);
@@ -2826,6 +2860,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
     this.dullstone.greet(seat);
+    this.candle.greet(seat);
     this.tricks.greet(seat);
     this.shore.greet(seat);
     this.lostButton.greet(seat);
@@ -2916,6 +2951,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.comforts.left(seat);
       this.dullstone.left(seat);
+      this.candle.left(seat);
       this.tricks.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
@@ -3652,6 +3688,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const drifting = this.lights.covers(x, z, now);
     const beam = this.lamp.covers(x, z, this.state.hour);
     const dripped = this.slagwater.wait(x, z, this.state.hour);
+    const waxed = this.candle.wait(area as AreaId, habitat, x, z);
     const light = drifting || beam;
     const town = this.lampRound.wait(area);
     const quiet = this.bill.wait(area);
@@ -3671,6 +3708,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(area === sleeper.area && this.sleeper.sighs(now) ? [sleeper.wait] : []),
       ...(this.humsAt(x, z) ? [islandSettings.content.arches.wait] : []),
       ...(dripped === undefined ? [] : [dripped]),
+      ...(waxed === undefined ? [] : [waxed]),
       ...(sung === undefined ? [] : [sung]),
       ...(answered === undefined ? [] : [answered]),
       ...(lantern === undefined ? [] : [lantern]),
@@ -4593,6 +4631,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!dock && !this.atItsBell(seat)) return 'away';
         const guests = this.aboardOf(seat.id);
         if (guests.some((guest) => guest.host.busy)) return 'fishing';
+        if (dock?.most && tooLarge({ fits: dock.most }, boat)) return 'large';
         // Called again, a boat brings those aboard along. Changed for another, it leaves them at the dock.
         const same = this.fleet.of(seat.id)?.boat === boat;
         const afloat = dock
@@ -4711,6 +4750,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.tellSail(seat);
           return 'fishing';
         }
+        // It has gone through to another hall since its page wrote this.
+        if (this.candle.isOld(seat.id, request)) return undefined;
         const before = this.fleet.of(seat.id);
         const was = before && { at: before.at, heardAt: before.heardAt };
         const { corrected } = this.fleet.sail(
@@ -4733,6 +4774,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.bells.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
           this.rope.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
         }
+        if (!isCarried && this.candle.sailed(seat)) return undefined;
         const moving = this.fleet.underWay(seat.id, now);
         this.towOn(seat);
         for (const one of aboard) {
@@ -4754,6 +4796,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     shown.facing = afloat.at.facing;
     shown.letIn = afloat.letIn;
     shown.hitch = this.fleet.hitchCode(afloat);
+    shown.lamp = this.candle.hung(seat.id);
     this.state.boats.set(seat.id, shown);
     this.showFlag(seat.id);
   }
@@ -7371,6 +7414,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.aboard = { ownerId, on: { x: on.x, z: on.z, facing: 0, at: performance.now() } };
     this.showPlace(seat);
     this.tellPlace(seat);
+    // Whoever was aboard already is told where she lies now.
+    if (ownerId === seat.id) this.tellSail(seat);
   }
 
   private makePlaytest(): Playtest {
@@ -7582,6 +7627,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quarry,
       hearth,
       geode,
+      candle,
       charge,
       seams,
       shore,
@@ -7701,6 +7747,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellHearth();
     }
     if (typeof geode === 'string') this.dullstone.force(geode);
+    if (candle === 'lit') this.candle.lightAll();
+    else if (typeof candle === 'string' && seat) this.candle.give(seat, candle);
     if (typeof charge === 'number' && seat) this.tricks.force(seat, charge);
     if (seams === true && seat) this.dullstone.refill(seat);
     if (typeof shore === 'string' && seat) this.shore.force(seat, shore);

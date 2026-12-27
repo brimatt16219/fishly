@@ -16,6 +16,8 @@ export const PUZZLE_ANSWERS: Readonly<Record<string, PuzzleAnswer>> = {
   'marrow-cells': { pieces: [0, 1, 2, 3, 4, 5], drawn: true },
   // As the old houses put out their windows: the eels, the tiles, the boat, the oar, the flowers.
   'lights-out': { pieces: [3, 2, 0, 4, 1] },
+  // As the drips fall, another way for each player.
+  'runs-of-wax': { pieces: [0, 1, 2, 3], drawn: true },
   // Excuse me; and how are you; if it is no trouble; some rain; and then nothing.
   'asking-properly': { pieces: [0, 3, 2, 1, 4] },
 };

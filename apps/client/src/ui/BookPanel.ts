@@ -101,6 +101,7 @@ const UNTOLD: readonly string[] = [
   'undersold',
   'one-root',
   'the-swallow',
+  'candlemouth',
   'half-pint',
   'hearsay',
 ];

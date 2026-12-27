@@ -3,6 +3,7 @@ import {
   BAITS,
   BIRD,
   BOBBERS,
+  CANDLEMOUTH_RULES,
   CHARMS,
   CREW_RULES,
   DAILY,
@@ -40,6 +41,7 @@ import {
 } from '@fishly/content';
 import { type DraughtsView, type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { keyWords } from '../access/keyWords';
+import { LampPanel } from '../candle/LampPanel';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
@@ -789,6 +791,14 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   kiln.update(bag);
+  const lamps = add(
+    new LampPanel({
+      rules: CANDLEMOUTH_RULES,
+      ask: nothing,
+      lamps: () => ({ owned: isFull ? ['tallow', 'brine', 'madder'] : ['tallow'], hung: 'tallow' }),
+      coins: () => bag.coins,
+    }),
+  );
   const swaps = add(
     new SwapPanel({
       request: nothing,
@@ -1129,6 +1139,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'barrow', open: barrow('fine'), presses: ['Haggle'] },
     { name: 'barrow-worn', open: barrow('worn'), presses: ['Haggle'] },
     { name: 'barrow-covered', open: barrow('covered') },
+    { name: 'lamps-on-the-shelf', open: () => lamps.open(true) },
+    { name: 'lamps-on-the-boat', open: () => lamps.open(false) },
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
     {
       name: 'own-stalls',

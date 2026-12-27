@@ -96,6 +96,8 @@ async function join(
   });
   room.onMessage(ROOM.week, (message: WeekMessage) => heard.push(message));
   await until(() => views.length > 0);
+  // The table comes after the bag.
+  if (tasks) await until(() => heard.some(({ type }) => type === 'week'));
   const inside = matchMaker.getLocalRoomById(room.roomId) as unknown as Inside;
   const seat = inside.seats.get(room.sessionId);
   if (!seat) throw new Error('No seat');

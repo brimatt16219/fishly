@@ -15,6 +15,7 @@ import { GUEST_FOLK } from './guestBerth.ts';
 import { HALF_PINT_FOLK } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_FOLK } from './halfPintLowerFolk.ts';
 import { INN_FOLK } from './innFolk.ts';
+import { CANDLE_FOLK } from './insides/candleFolk.ts';
 import { CLOAKROOM_FOLK } from './insides/cloakroomFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
@@ -1258,6 +1259,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...GEODE_FOLK,
   ...GLASS_FOLK,
   ...CLOAKROOM_FOLK,
+  ...CANDLE_FOLK,
   ...TURTLE_FOLK,
   ...BELLOWS_FOLK,
   ...EMBER_FOLK,

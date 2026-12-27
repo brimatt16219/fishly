@@ -214,6 +214,32 @@ export const AREAS: readonly Area[] = [
       { id: 'berth-water', name: 'Behind the Baleen' },
     ],
   },
+  // A cave that one sails into (`candlemouth.ts`): each hall is another water by every lamp.
+  {
+    id: 'candlemouth',
+    name: 'Candlemouth',
+    levels: null,
+    baseXp: 28,
+    habitats: [
+      { id: 'drip', name: 'The Drip' },
+      { id: 'drip-brine', name: 'The Drip, by Brine' },
+      { id: 'drip-moss', name: 'The Drip, by Moss' },
+      { id: 'drip-madder', name: 'The Drip, by Madder' },
+      { id: 'stubs', name: 'The Stubs' },
+      { id: 'stubs-brine', name: 'The Stubs, by Brine' },
+      { id: 'stubs-moss', name: 'The Stubs, by Moss' },
+      { id: 'stubs-madder', name: 'The Stubs, by Madder' },
+      { id: 'runs', name: 'The Runs' },
+      { id: 'runs-brine', name: 'The Runs, by Brine' },
+      { id: 'runs-moss', name: 'The Runs, by Moss' },
+      { id: 'runs-madder', name: 'The Runs, by Madder' },
+      { id: 'burn', name: 'The Long Burn' },
+      { id: 'burn-brine', name: 'The Long Burn, by Brine' },
+      { id: 'burn-moss', name: 'The Long Burn, by Moss' },
+      { id: 'burn-madder', name: 'The Long Burn, by Madder' },
+      { id: 'comb', name: 'The Comb' },
+    ],
+  },
   // Under the sea, from the Half-Pint (`halfPint.ts`): six fish and a water to every layer.
   {
     id: 'half-pint',

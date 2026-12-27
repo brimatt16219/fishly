@@ -201,6 +201,8 @@ MODULES = (
     "undersold",
     "undersold_folk",
     "unlanded",
+    "place_candle_insides",
+    "place_candlemouth",
     "place_swallow",
     "place_swallow_insides",
     "place_swallow_folk",
