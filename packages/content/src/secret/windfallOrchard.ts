@@ -5,7 +5,7 @@ import type { FishSecret } from '../types.ts';
  * most come up only among fallen fruit (`under`), so what a player shakes down
  * decides what bites. A trap brings up the two that are always about.
  */
-const habitats = ['windfall-stream'] as const;
+const habitats = ['windfall-stream', 'wild-stream'] as const;
 
 export const WINDFALL_ORCHARD_SECRETS: Readonly<Record<string, FishSecret>> = {
   stalkling: {

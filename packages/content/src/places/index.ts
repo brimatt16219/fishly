@@ -23,6 +23,7 @@ import { TOADSTOOLS } from './toadstools.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
+import { UPTURNED_GLASS } from './upturnedGlass.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
 import { WHISTLING_ARCHES } from './whistlingArches.ts';
 import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
@@ -56,6 +57,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   TOADSTOOLS,
   THE_LOWERING,
   DULLSTONE,
+  UPTURNED_GLASS,
   TURNTURTLE,
   HUSH,
   MOON_BASIN,

@@ -274,8 +274,8 @@ export interface HostOptions {
   holding?: () => boolean;
   /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
   held?: () => string | undefined;
-  /** A coat the next fish is owed, and by which boss, whatever else it would have worn. */
-  owedCoat?: () => { coat: string; boss: string } | undefined;
+  /** A coat the next fish out of this water is owed, and by which boss if by one, whatever else it would have worn. */
+  owedCoat?: (water: Water) => { coat: string; boss?: string } | undefined;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -1035,7 +1035,7 @@ export class FishingHost {
       : undefined;
     if (helped && second) turn();
     // One fish is owed for a win, so a second on the line wears its own.
-    const owed = water.told || isAnimal ? undefined : this.options.owedCoat?.();
+    const owed = water.told || isAnimal ? undefined : this.options.owedCoat?.(water);
     // Without a fight there is nothing to hold it by: frost takes it now and then by itself.
     const freezes =
       !water.told &&
@@ -1082,7 +1082,7 @@ export class FishingHost {
       how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
       ...(water.told && { told: water.told.id }),
-      ...(owed && { owedBy: owed.boss }),
+      ...(owed?.boss !== undefined && { owedBy: owed.boss }),
       ...(hunt && {
         hunt: { id: hunt.id, visit: hunt.visit, ...(hunt.cooled && { cooled: true as const }) },
       }),

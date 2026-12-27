@@ -254,6 +254,7 @@ export const STORM_FOLK: readonly Townsperson[] = [
     lines: [
       'Lightning comes down in the sand, and that is a tree. One for each time. I did not plant any of them.',
       'After a strike the pool on top is awake for a minute. Things come up in it that were not there. I have looked.',
+      'The pool on top has eight beads. Light them all with fish, and the next one comes up Thunderlit.',
       'I sleep in my clogs. One learns to. I cannot dance in anything else any more, and I have tried.',
     ],
     says: [

@@ -2248,6 +2248,17 @@ Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.
 - **Clams and pearls (built, task 5.121; numbers proposed).** Seven clams lie in the pools of Coral Steps and yawn in turn, 18 seconds out of 40. Whoever stands by an open one may take a pearl, one a day from each. The seven pearls come 30, 24, 18, 12, 9, 4.5 and 2.5 times in 100, and the best, the Moon Pearl, is certain by the 35th; the odds are told in the bag. Pearls are parts, sold by nobody and never a coin: they make the bobber Tide Lantern and three pieces for the aquarium, and go into glass at the kiln.
 - **Gems.** Plum Quartz, Honey Agate and Pond Beryl, chipped from seams in cave walls: three in Dullstone and one in each of four caves under the old islands. Each seam gives each player one a day, always of the same kind, without dice. It needs the hammer that the errand of Dullstone ends with. They make three ornaments and a bobber, sell for nothing better than other parts, and nothing that anybody needs is made of them.
 
+### What a place can do
+
+Proposed (task 5.103, and the sand of 5.123.4). Every name and number is a placeholder. Seven things that a place can do; three of them stood before this task.
+
+- **The charged catch,** at the pool on the Kiln Isle (Stormcrown). Eight beads of glass lie round it, and each player sees their own. A fish landed there gives a point and lightning gives five to whoever stands by; at 40 all beads are lit, and that player's next fish out of the pool surely wears the coat Thunderlit. The database keeps the points. A coat that a boss owes comes first, and then the pool stays full. Orla Cullet says so too.
+- **A night gone wild,** at Windfall Orchard from nine in the evening until four. The stream is another water: the same fish and three that come only then, a third more XP (32 where it is 24), and the reel begins with 8% of the bar gone. Eyes in the trees show it, words say it, and Damaris and Tib each have a line about it. By day nothing changes. The Overnight Wood (5.14) may have a night of its own later.
+- **Sand to fish in: the Upturned Glass** (levels 70 to 100, an isle of its own at 640, 420). A god's hourglass on its side, with a desert in it. The sand runs in the west half from six to six by day and in the east half by night, and one casts where it runs; where it lies still the cast is refused with words, and old things lie bare. Between the two is a pool of real water. Any rod and any bait will do.
+- **A door for two that opens for one:** the slab under the neck of the glass. A wheel stands on either side, too far apart for one pair of hands. One alone holds a wheel for 24 seconds; somebody at both has it up in six. It stays up for two minutes for everybody and always opens from inside. Behind it is a room with a pool, the errand _The Other Wheel_ and a drawer of tea.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: the orchard gone wild +12% and +39% with the Lamplighter Rod, the Upturned Glass -11% and -1% with the Moonrake Rod, the charged pool -10% and about 0% with the Slowfrost Rod. Level 300 comes after 287 hours of `pnpm economy` (286 before).
+- **Before this:** old rods that open a way and are kept (the four caves), waters that take turns (the two pools of the Springs, the Nave of the Sunken Choir), and doors that ask to see a thing (the Strongroom of Lashings).
+
 ### Things to find on known land, and bones
 
 Proposed (tasks 5.102 and 5.80). Every name is a placeholder.

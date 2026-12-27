@@ -27,7 +27,9 @@ export type MidwayRequest =
   /** Digs where the player stands, in a pit of Old Daylight. */
   | { type: 'dig' }
   /** Lays the next piece of the old beast on the slab there. */
-  | { type: 'lay' };
+  | { type: 'lay' }
+  /** Takes hold of the wheel by the slab that the player stands by, or lets go of it. */
+  | { type: 'wheel'; on: boolean };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -116,6 +118,16 @@ export type MidwayMessage =
   | { type: 'swung'; by: string }
   /** The player's own catch: the kinds, one for each moth, and how many pieces went into their box. */
   | { type: 'caught'; kinds: MothId[]; kept: number }
+  /**
+   * The slab of the Upturned Glass: how far up it is, from 0 to 1, by how many hands on how many
+   * wheels, and for how many seconds it stays, once it is up. `mine`: the player's hand is on one.
+   */
+  | { type: 'slab'; up: number; wheels: number; stays?: number; mine?: true }
+  /**
+   * How full the player's own pool on the Kiln Isle is. `by`: what has just come of it, or
+   * nothing on joining. `worn`: their fish has taken all of it.
+   */
+  | { type: 'charge'; charge: number; by?: 'fish' | 'strike' | 'worn' }
   | { type: 'refused'; problem: MidwayProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -123,7 +135,8 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing } = value as Record<string, unknown>;
+  const { type, tree, facing, on } = value as Record<string, unknown>;
+  if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
   if (type === 'shake' && typeof tree === 'string' && ID.test(tree)) return { type, tree };
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
     return { type, facing };

@@ -153,6 +153,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     song,
     fought,
     moonless,
+    slab,
   } = opens;
   if (
     shows &&
@@ -176,6 +177,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !wave &&
     !song &&
     !moonless &&
+    !slab &&
     fought === undefined &&
     !ranks &&
     !rains?.length

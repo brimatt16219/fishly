@@ -312,7 +312,7 @@ function layOut({
           const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
           const spots = besides(
-            water.id === 'windfall-stream' ? FRUIT : ANYWHERE,
+            water.id === 'windfall-stream' || water.id === 'wild-stream' ? FRUIT : ANYWHERE,
             { ...now, borrowed },
             water.id,
             // Nobody walks to a fish where they all bite sooner as it is.
