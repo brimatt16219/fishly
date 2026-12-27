@@ -248,6 +248,39 @@ export const PLACES = [
       'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
     },
   },
+  // For somebody who lays what they like: wrong as often as right, once every bone is found.
+  {
+    name: 'Brushwork Cove',
+    area: 'far-isles',
+    levels: [55, 90],
+    waters: {
+      'chalk-cove': { open: { dawn: 1, day: 1, dusk: 0.5, night: 0 } },
+      'wrong-beast': { often: 2, open: { dawn: 0, day: 0, dusk: 0.5, night: 0.6 } },
+      'right-beast': { often: 2, open: { dawn: 0, day: 0, dusk: 0, night: 0.4 } },
+    },
+  },
+  // For somebody who comes at dusk and stays on a stone; by day alone there is one part.
+  {
+    name: "Everybody's Evening",
+    area: 'midway-isles',
+    levels: [1, 300],
+    waters: {
+      'some-listen': {},
+      'many-listen': { often: 2, open: { dawn: 0, day: 0, dusk: 0.3, night: 0.2 } },
+      'all-listen': { often: 3, open: { dawn: 0, day: 0, dusk: 0.5, night: 0.4 } },
+    },
+  },
+  // For somebody who hits a ring about every other minute, and has tea once in five.
+  {
+    name: 'Fort Pretend',
+    area: 'near-isles',
+    levels: [8, 30],
+    waters: {
+      'fort-strait': {},
+      'dazed-water': { often: 2, open: { dawn: 0.3, day: 0.3, dusk: 0.3, night: 0.3 } },
+      'truce-water': { often: 3, open: { dawn: 0.2, day: 0.2, dusk: 0.2, night: 0.2 } },
+    },
+  },
   // For somebody who says every other strike rightly and otherwise fishes in the pool that woke.
   {
     name: 'Copperwood',

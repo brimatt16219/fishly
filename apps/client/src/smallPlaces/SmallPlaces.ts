@@ -13,13 +13,16 @@ import type { WorksEffect } from '../audio/worksRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { BerthShow } from './BerthShow';
+import { BrushShow } from './BrushShow';
 import { ChargeShow } from './ChargeShow';
 import { CloakShow } from './CloakShow';
 import { CopperShow } from './CopperShow';
 import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
+import { EveningShow } from './EveningShow';
 import { FindShow } from './FindShow';
 import { type FleetingOptions, FleetingShow } from './FleetingShow';
+import { FortShow } from './FortShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
@@ -92,6 +95,9 @@ export class SmallPlaces {
   readonly copper: CopperShow;
   readonly lode: LodeShow;
   readonly halfMade: HalfMadeShow;
+  readonly forts: FortShow;
+  readonly evening: EveningShow;
+  readonly brushwork: BrushShow;
   private readonly afloat: SmallPlacesOptions['afloat'];
 
   constructor(options: SmallPlacesOptions) {
@@ -124,9 +130,13 @@ export class SmallPlaces {
     this.copper = new CopperShow(options);
     this.lode = new LodeShow(options);
     this.afloat = options.afloat;
-    this.group.add(this.copper.group, this.lode.group);
     this.halfMade = new HalfMadeShow({ ...options, ...options.halfMade });
     this.group.add(this.halfMade.group);
+    this.forts = new FortShow(options);
+    this.evening = new EveningShow(options);
+    this.brushwork = new BrushShow(options);
+    this.group.add(this.brushwork.group);
+    this.group.add(this.copper.group, this.lode.group, this.forts.group, this.evening.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -147,6 +157,10 @@ export class SmallPlaces {
     else if (message.type === 'unmoved') this.unmoved.hear(message);
     else if (message.type === 'copper' || message.type === 'copper-heard')
       this.copper.hear(message);
+    else if (message.type === 'cove' || message.type === 'cove-bone') this.brushwork.hear(message);
+    else if (message.type === 'evening') this.evening.hear(message);
+    else if (message.type === 'forts' || message.type === 'shot' || message.type === 'shot-missed')
+      this.forts.hear(message);
     else
       return (
         this.fleeting.hear(message) || this.undertow.hear(message) || this.halfMade.hear(message)
@@ -171,6 +185,9 @@ export class SmallPlaces {
     this.undertow.clear();
     this.copper.clear();
     this.halfMade.clear();
+    this.forts.clear();
+    this.evening.clear();
+    this.brushwork.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -224,6 +241,8 @@ export class SmallPlaces {
       this.glass.use(x, z) ??
       this.ebb.use(x, z) ??
       this.copper.use(x, z) ??
+      this.forts.use(x, z) ??
+      this.brushwork.use(x, z) ??
       this.fleeting.use(x, z) ??
       this.undertow.use(x, z) ??
       this.halfMade.use(x, z)
@@ -289,5 +308,8 @@ export class SmallPlaces {
     this.copper.update(seconds, hour, player);
     this.halfMade.update(seconds, hour, player);
     this.lode.update(seconds, player, this.afloat());
+    this.forts.update(seconds, player);
+    this.evening.update(seconds, hour, player);
+    this.brushwork.update(seconds, player);
   }
 }

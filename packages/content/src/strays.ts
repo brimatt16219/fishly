@@ -49,7 +49,9 @@ export const STRAYS: StrayRules = {
         [317, 255],
         [356, 28],
         [145, -140],
-        [-90, -152],
+        // North about, clear of Fort Pretend.
+        [40, -120],
+        [-100, -256],
         [-216, -36],
         [-186, 107],
         [-121, 249],

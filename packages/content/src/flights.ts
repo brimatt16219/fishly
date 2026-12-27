@@ -384,6 +384,39 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 2, 2],
     ],
   },
+  // Along one arm of the chalk, over the squares, and in to the long table.
+  {
+    place: 'brushwork-cove',
+    line: 'Three strokes, and no more',
+    seconds: 4.8,
+    stops: [
+      [-16, 5, -10],
+      [-12, 4, 2],
+      [0, 3, 6],
+    ],
+  },
+  // Low over the water where they listen, once round, and in to the stage.
+  {
+    place: 'everybodys-evening',
+    line: 'Take a stone, any stone',
+    seconds: 4.8,
+    stops: [
+      [14, 4, 8],
+      [-12, 6, 4],
+      [0, 2.4, -3],
+    ],
+  },
+  // Over one fort and the strait, and in from the other to the kettle.
+  {
+    place: 'fort-pretend',
+    line: 'Mind the balls',
+    seconds: 4.8,
+    stops: [
+      [15, 7, -6],
+      [-14, 5, -8],
+      [0, 2, 1],
+    ],
+  },
   // Round the ring once, and in to the stone.
   {
     place: 'lodestone-rock',

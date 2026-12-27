@@ -4,6 +4,7 @@ import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
 import type { DriftLights } from './drift.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
+import type { FortHit } from './forts.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HalfState } from './halfMade.ts';
 import type { HearthState } from './hearth.ts';
@@ -55,7 +56,12 @@ export type MidwayRequest =
   | { type: 'haul' }
   /** Puts an ear to the great tree of Copperwood that the player stands by, or says that it is struck next. */
   | { type: 'listen' }
-  | { type: 'guess' };
+  | { type: 'guess' }
+  /** Fires the cannon of Fort Pretend that the player stands by, where its mark was at this time of the room's clock. */
+  | { type: 'fire'; at: number }
+  /** One stroke in the square of Brushwork Cove that the player stands by, or the next bone in the place of its table. */
+  | { type: 'brush' }
+  | { type: 'lay-bone' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -72,6 +78,9 @@ export type MidwayRequest =
  * `enough`: they have done a day's share of the building.
  * `lit`: they have set their light down for tonight.
  * `hums`: the lightning is on its way already.
+ * `tea`: the kettle of Fort Pretend has boiled, and nobody shoots.
+ * `settles`: a square of Brushwork Cove has just been emptied. `lone`: no other bone is found for that place.
+ * `fished`: what lies there has only just come up, and somebody fishes by it.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -102,7 +111,11 @@ export type MidwayProblem =
   | 'dressed'
   | 'enough'
   | 'lit'
-  | 'hums';
+  | 'hums'
+  | 'tea'
+  | 'settles'
+  | 'lone'
+  | 'fished';
 
 /** From the room. */
 export type MidwayMessage =
@@ -134,6 +147,44 @@ export type MidwayMessage =
     }
   /** How the tree sounds that the player has an ear to. */
   | { type: 'copper-heard'; tree: number; how: CopperHeard }
+  /**
+   * How it lies at Brushwork Cove, for whoever is there. `now`: by the room's clock, in seconds.
+   * `found`: how many bones there are for each place of the table, `laid`: whose bone lies in
+   * each. `squares`: strokes so far, or -1 while it is empty. `beast`: what swims, as it was laid.
+   */
+  | {
+      type: 'cove';
+      now: number;
+      found: number[];
+      laid: number[];
+      squares: number[];
+      beast?: number[];
+    }
+  /** The player has helped to free a bone there; without `bone` there was one like it already. */
+  | { type: 'cove-bone'; square: number; bone?: { slot: number; kind: number } }
+  /**
+   * Which stones of Everybody's Evening play, by their numbers, for whoever is there: those with
+   * a player on them, and those that townsfolk have taken. `now`: by the room's clock, in seconds.
+   */
+  | { type: 'evening'; now: number; mine: number[]; folk: number[] }
+  /**
+   * How it stands at Fort Pretend, for whoever is there: as they come, and whenever it changes.
+   * `now`: by the room's clock, in seconds. `dazed`: for each ring, where fish are dazed and
+   * for how long yet. `tea`: for so many seconds yet. `hit`: a ball has just come down on a
+   * ring, from a player or from one of the children. `over`: tea has just ended.
+   */
+  | {
+      type: 'forts';
+      now: number;
+      heat: number;
+      dazed: ({ x: number; z: number; left: number } | null)[];
+      tea?: number;
+      hit?: FortHit & { mine?: true };
+      over?: true;
+    }
+  /** A cannon there has just been fired at this spot. `shot-missed`: the player's own ball hit nothing. */
+  | { type: 'shot'; side: number; x: number; z: number }
+  | { type: 'shot-missed' }
   /** The fire in the Rest of Winter: whenever somebody feeds it, and on joining. */
   | ({ type: 'hearth'; by?: string } & HearthState)
   /** The player has an armful of wood now, or has not. */
@@ -262,7 +313,9 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing, on, note, station, item } = value as Record<string, unknown>;
+  const { type, tree, facing, on, at, note, station, item } = value as Record<string, unknown>;
+  if (type === 'fire')
+    return typeof at === 'number' && Number.isFinite(at) ? { type, at } : undefined;
   if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
   if (type === 'shake' && typeof tree === 'string' && ID.test(tree)) return { type, tree };
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
@@ -283,6 +336,7 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   }
   if (type === 'set-light') return { type };
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
-  if (type === 'listen' || type === 'guess') return { type };
+  if (type === 'listen' || type === 'guess' || type === 'brush' || type === 'lay-bone')
+    return { type };
   return undefined;
 }

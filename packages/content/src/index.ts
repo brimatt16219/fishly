@@ -6,6 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
+import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
 import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
@@ -18,8 +19,10 @@ import { DULLSTONE_FISH } from './fish/dullstone.ts';
 import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
+import { EVENING_FISH } from './fish/everybodysEvening.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
 import { FLEETING_FISH } from './fish/fleeting.ts';
+import { FORT_FISH } from './fish/fortPretend.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
@@ -213,12 +216,15 @@ export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
+export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
 export type * from './driftTypes.ts';
+export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
+export { FORTS, type FortCannon, type FortRules } from './forts.ts';
 export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
@@ -724,6 +730,9 @@ export const FISH: readonly FishSpecies[] = [
   ...UNMOVED_FISH,
   ...COPPERWOOD_FISH,
   ...LODESTONE_FISH,
+  ...FORT_FISH,
+  ...EVENING_FISH,
+  ...BRUSHWORK_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,
   ...WILD_STREAM_FISH,

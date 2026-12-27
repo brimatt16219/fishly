@@ -25,6 +25,7 @@ export { BRIGHT_POOL } from '../insides/fleetingInsides.ts';
 export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
+export { BRUSHWORK_AT, BRUSHWORK_COVE } from '../places/brushworkCove.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export {
@@ -39,6 +40,8 @@ export {
   EBB_TUB_Y,
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
+export { EVENING_AT, EVERYBODYS_EVENING } from '../places/everybodysEvening.ts';
+export { FORT_PRETEND, FORTS_AT } from '../places/fortPretend.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
 export { KETTLE } from '../places/kettleRock.ts';
