@@ -269,6 +269,7 @@ export {
 export * from './choir.ts';
 export * from './cloakroom.ts';
 export * from './comforts.ts';
+export * from './copper.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
 export * from './crates.ts';
 export {
@@ -664,6 +665,7 @@ export {
   loadoutStats,
 } from './loadout.ts';
 export * from './lock.ts';
+export * from './lodestone.ts';
 export {
   type CharacterLook,
   changedParts,

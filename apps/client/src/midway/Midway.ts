@@ -32,6 +32,7 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   dry: FLEETING.bowls.words.dry,
   stopped: 'Somebody has put the stopper in already.',
   spare: 'You have no fish with you that would do for it.',
+  hums: 'It is on its way already. Say the next one after this.',
   chipped: GEMS.words.bare,
   emptied: BONES.words.empty,
   hole: BONES.words.hole,

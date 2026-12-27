@@ -9,6 +9,7 @@ import { BELLOWS_FISH } from './fish/bellows.ts';
 import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
+import { COPPERWOOD_FISH } from './fish/copperwood.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
@@ -31,6 +32,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
+import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
@@ -209,6 +211,7 @@ export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
+export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
@@ -338,6 +341,7 @@ export {
   type LineLeg,
   type LineRules,
 } from './lineTypes.ts';
+export { LODESTONE, type LodeIron, type LodeRules } from './lodestone.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
 export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton.ts';
@@ -711,6 +715,8 @@ export const FISH: readonly FishSpecies[] = [
   ...UPTURNED_GLASS_FISH,
   ...EBB_STREET_FISH,
   ...UNMOVED_FISH,
+  ...COPPERWOOD_FISH,
+  ...LODESTONE_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,
   ...WILD_STREAM_FISH,

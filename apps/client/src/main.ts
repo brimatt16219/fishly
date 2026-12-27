@@ -2289,6 +2289,9 @@ async function start(): Promise<void> {
         rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
+        calm: () => settings.lessFlashing,
+        thunder: (near) => sound.thunder(near),
+        afloat: () => afloat(),
         talkTo: (person) => talkToKeeper(person),
         fleeting: {
           weather: () => weatherSeen(),
@@ -8678,6 +8681,7 @@ async function start(): Promise<void> {
       if (carriedBy?.id === one.id) line.carry(one.takes);
       others.carryLines((ownerId) => ownerId === one.id, one.takes);
     }
+    small?.lode.slide(delta, line, loop.stage === 'waiting', (move) => others.slideLines(move));
 
     // --- Walking ---
     /** A line on something great keeps their feet where they are. */

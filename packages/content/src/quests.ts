@@ -34,6 +34,7 @@ import { NOTICING_QUESTS } from './noticingQuests.ts';
 import { RIDE_QUESTS } from './passengers.ts';
 import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
+import { COPPERWOOD_QUESTS } from './places/copperwoodFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
 import { EBB_QUESTS } from './places/ebbFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
@@ -41,6 +42,7 @@ import { FAR_QUESTS } from './places/farQuests.ts';
 import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
 import { GLASS_QUESTS } from './places/glassFolk.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
+import { LODESTONE_QUESTS } from './places/lodestoneFolk.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { LOWERING_QUESTS } from './places/loweringFolk.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
@@ -1207,6 +1209,8 @@ const ALL_QUESTS: readonly Quest[] = [
   ...LOWERING_QUESTS,
   ...EBB_QUESTS,
   ...UNMOVED_QUESTS,
+  ...COPPERWOOD_QUESTS,
+  ...LODESTONE_QUESTS,
   ...FLEETING_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,

@@ -39,6 +39,7 @@ import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
+import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
@@ -46,6 +47,7 @@ import { FAR_HIDDEN } from './places/farQuests.ts';
 import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
 import { GLASS_HIDDEN } from './places/glassFolk.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
+import { LODESTONE_HIDDEN } from './places/lodestoneFolk.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
@@ -208,6 +210,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...LOWERING_HIDDEN,
   ...EBB_HIDDEN,
   ...UNMOVED_HIDDEN,
+  ...COPPERWOOD_HIDDEN,
+  ...LODESTONE_HIDDEN,
   ...FLEETING_HIDDEN,
   ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
@@ -251,7 +255,7 @@ export const TITLES: readonly Title[] = [
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
-  ...FLEETING_TITLES,
+  ...CRAB_TITLES,
   ...HALF_PINT_LOWER_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,

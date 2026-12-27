@@ -60,6 +60,7 @@ export const RIDDLES: RiddleWords = {
     'summer+autumn': 'while there is something to pick',
     'autumn+winter': 'in the half of the year that wants a coat',
     'spring+winter': 'when the ice cannot make up its mind',
+    'spring+autumn': 'while the weather is still making plans',
     'summer+winter': 'when it is too hot or too cold to say so',
   },
   none: 'It minds no hour, no weather and no season. It just likes to be asked.',

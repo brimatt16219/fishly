@@ -1,6 +1,7 @@
 import { type FruitId, type MothId, NOTES, type Note } from '@fishly/content';
 import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
+import type { CopperHeard } from './copper.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
@@ -45,7 +46,10 @@ export type MidwayRequest =
   /** Strikes the pipe of the Rehearsal that the player stands by. */
   | { type: 'strike'; note: Note }
   /** Hauls the ship at whose capstan the player stands on to its next window. */
-  | { type: 'haul' };
+  | { type: 'haul' }
+  /** Puts an ear to the great tree of Copperwood that the player stands by, or says that it is struck next. */
+  | { type: 'listen' }
+  | { type: 'guess' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -59,6 +63,7 @@ export type MidwayRequest =
  * `short`: the chain is not up yet. `pulled`: the plug is out already. `suit`: they could not breathe
  * there. `busy`: they have a fish on. `landing`: somebody has one on at that ship. `dressed`: the ships
  * are level, and stay so for now.
+ * `hums`: the lightning is on its way already.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -86,7 +91,8 @@ export type MidwayProblem =
   | 'suit'
   | 'busy'
   | 'landing'
-  | 'dressed';
+  | 'dressed'
+  | 'hums';
 
 /** From the room. */
 export type MidwayMessage =
@@ -100,6 +106,24 @@ export type MidwayMessage =
   | { type: 'tubs'; taken: number[] }
   /** How the garden of the Unmoved stands, for whoever is there: twice a second, and what has just come of it. */
   | { type: 'unmoved'; garden: GardenState; events?: (GardenEvent | 'late')[] }
+  /**
+   * The lightning of Copperwood, for whoever is there: as they come, before each strike and
+   * at it. `struck`: the tree of the last strike, by its number. `next`: the one that hums
+   * already. `guess`: the one the player has said. `called`: they said the last one rightly.
+   * `right`: whether what they said has just come true. `midnight`: the order is a new one.
+   */
+  | {
+      type: 'copper';
+      struck: number;
+      next?: number;
+      guess?: number;
+      called?: true;
+      did?: 'hums' | 'strikes' | 'guess';
+      right?: boolean;
+      midnight?: true;
+    }
+  /** How the tree sounds that the player has an ear to. */
+  | { type: 'copper-heard'; tree: number; how: CopperHeard }
   /** The fire in the Rest of Winter: whenever somebody feeds it, and on joining. */
   | ({ type: 'hearth'; by?: string } & HearthState)
   /** The player has an armful of wood now, or has not. */
@@ -216,5 +240,6 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     return struck && { type, note: struck };
   }
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
+  if (type === 'listen' || type === 'guess') return { type };
   return undefined;
 }

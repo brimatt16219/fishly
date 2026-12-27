@@ -1782,8 +1782,15 @@ function checkSea(content: Content, problems: string[]): void {
       entry.fail('it is too near the edge of the sea to sail round.');
     }
     for (const other of sea.places.slice(index + 1)) {
-      const apart = Math.hypot(place.x - other.x, place.z - other.z);
-      if (apart < place.radius + other.radius + 60) entry.fail(`it is too near ${other.name}.`);
+      // A long place is a box, and not the circle about it: `half` says how far it goes each way.
+      const [px, pz] = place.half ?? [0, 0];
+      const [ox, oz] = other.half ?? [0, 0];
+      const apart = Math.hypot(
+        Math.max(0, Math.abs(place.x - other.x) - px - ox),
+        Math.max(0, Math.abs(place.z - other.z) - pz - oz),
+      );
+      const round = (place.half ? 0 : place.radius) + (other.half ? 0 : other.radius);
+      if (apart < round + 60) entry.fail(`it is too near ${other.name}.`);
     }
     const docks = boatDocks.filter((dock) => holdsSpot(place, dock));
     if (docks.length === 0) entry.fail('no boat can be called there.');

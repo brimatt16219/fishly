@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
 import {
   type AreaId,
+  COPPERWOOD,
   type Corner,
   CREW_IDS,
   EBB,
@@ -10,6 +11,7 @@ import {
   HEARTH,
   type HiddenPlace,
   type HuntPay,
+  LODESTONE,
   type MarketWare,
   MOTHS,
   NIGHT,
@@ -119,6 +121,7 @@ import {
   isCold,
   isEarned,
   isFleetingWater,
+  isLodeWater,
   isNews,
   isQuick,
   isUndertowFleeting,
@@ -128,6 +131,8 @@ import {
   levelAt,
   lightAt,
   liquidOf,
+  lodeSlide,
+  lodeWater,
   type Maker,
   type MarketProblem,
   type MidwayMessage,
@@ -289,6 +294,7 @@ import { Caves } from './Caves.ts';
 import { CHOIR_TICK_MS, Choir } from './Choir.ts';
 import { Cloakroom } from './Cloakroom.ts';
 import { Comforts } from './Comforts.ts';
+import { Copper } from './Copper.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
@@ -928,6 +934,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     hour: () => this.state.hour,
     roll: Math.random,
     setDown: (seat, to, words) => this.setDown(seat, to, words),
+  });
+  /** Where the lightning goes in Copperwood, and who said so before it did. */
+  private readonly copper = new Copper(this.around, {
+    hour: () => this.state.hour,
+    roll: Math.random,
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
   /** The wood that everybody grows, and what the rain, the fog and a rainbow bring. */
   private readonly grove = new Grove(this.around, islandSettings.content.fleeting.wood, {
@@ -1598,6 +1610,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.breatheOut();
       this.fillQuarry();
       this.ebb.tick();
+      this.copper.tick();
       this.grove.tick();
       this.fleeting.tick();
       this.undertow.tick();
@@ -2240,6 +2253,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.comingTo(id, blown),
         };
         return { ...all, ...this.unlanded.water(this.seats.get(id), all) };
+      },
+      slides: (water, from, waits) => {
+        if (!isLodeWater(LODESTONE, water)) return undefined;
+        const spot = lodeSlide(LODESTONE, from, waits);
+        return { spot, habitat: lodeWater(LODESTONE, water, spot).habitat };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);
@@ -3102,6 +3120,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.left(seat);
       this.tricks.left(seat);
       this.ebb.left(seat);
+      this.copper.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -4202,7 +4221,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   ): W | undefined {
     const ebbed = this.ebb.water(seat, water, { x, z });
     const found = ebbed && this.unmoved.water(ebbed);
-    const lowered = found && this.quarry.water(found, { x, z }, this.state.hour);
+    const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
+    const lowered = named && this.quarry.water(named, { x, z }, this.state.hour);
     const fled = lowered && this.fleeting.water(lowered, { x, z });
     const there = fled && this.undertow.water(fled, { x, z }, seat);
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
@@ -4338,6 +4358,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'listen' || request.type === 'guess') {
+      const problem = this.copper[request.type](seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'chip') {
       this.dullstone.chip(seat);
       return;
@@ -4422,6 +4447,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellMidway(seat, { type: 'caps', caps: this.caps.all(seconds()) });
     this.tellMidway(seat, { type: 'quarry', landed: this.quarry.landed });
     this.ebb.greet(seat);
+    this.copper.greet(seat);
     this.grove.greet(seat);
     this.fleeting.greet(seat);
     this.undertow.greet(seat);
@@ -6685,6 +6711,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.late.isFleeting(habitat) ||
       isFleetingWater(islandSettings.content.fleeting, habitat) ||
       isUndertowFleeting(islandSettings.content.undertow, habitat) ||
+      habitat === COPPERWOOD.woken ||
+      habitat === COPPERWOOD.called ||
       this.daylight.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
@@ -7907,6 +7935,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       undertow,
       doubtful,
       garden,
+      copper,
       hearth,
       geode,
       candle,
@@ -8141,6 +8170,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
+    if (typeof copper === 'number') this.copper.force(copper);
     // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
     if (daylight !== undefined) {
       const one = this.seats.get(client.sessionId);

@@ -248,6 +248,15 @@ export interface HostOptions {
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
   /**
+   * Where a bobber has got to after so many seconds that does not stay where it came down, and
+   * which water it is in there. What takes it is a fish of that water.
+   */
+  slides?: (
+    water: Water,
+    from: { x: number; z: number },
+    seconds: number,
+  ) => { spot: { x: number; z: number }; habitat: string } | undefined;
+  /**
    * Something that is waited for where a line comes down, such as a letter, in
    * place of any fish. It is seen to as the line lands, and says so in words.
    */
@@ -640,9 +649,24 @@ export class FishingHost {
     const waits = Math.round(
       rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1) * gear.encore,
     );
-    const usual = { ...rolled, waitMs: hunt ? soon : waits + this.wary };
+    const waitMs = hunt ? soon : waits + this.wary;
+    const slid = hunt || told ? undefined : this.options.slides?.(asCast, spot, waitMs / 1000);
+    // It has gone on to other water by the time that something takes it.
+    const passed =
+      slid && slid.habitat !== asCast.habitat
+        ? rollCatch(content, { ...conditions, habitat: slid.habitat }, seed)
+        : undefined;
+    const usual = { ...(passed ?? rolled), waitMs };
     const fish = this.called(usual, water) ?? usual;
-    this.hooked = { seed, fish, water, worn, gear, spot: { x: spot.x, z: spot.z } };
+    const { x: hookX, z: hookZ } = slid?.spot ?? spot;
+    this.hooked = {
+      seed,
+      fish,
+      water: passed && slid ? { ...water, habitat: slid.habitat } : water,
+      worn,
+      gear,
+      spot: { x: hookX, z: hookZ },
+    };
     this.stage = 'waiting';
     const { stowedAt } = this;
     const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;

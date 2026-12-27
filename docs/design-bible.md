@@ -2295,6 +2295,18 @@ Proposed (task 5.15). That there is a street which is there only while the tide 
 - **Saved** are only the errands and what was found. The tubs and the night are the room's, and begin anew with it.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: Ebb Street -8% and +4% with the Reefheart Rod, -6% and 0% with the Ferrypole Rod; the Unmoved +11% and +14% with the Hundredheat Rod, +3% and +11% with the Slowfrost Rod.
 
+### Copperwood and Lodestone Rock
+
+Proposed (task 5.23). That there is a wood of copper trees which lightning goes round in, and a rock that draws iron, was decided by the owner; every name and number here is a placeholder.
+
+- **Copperwood** (levels 130 to 180, an isle of its own at 820, -150, on the page of the Far Isles). Trees of green copper with glass fruit, and six great ones among them, each with a pool before it. **Lightning strikes one of the six every 80 seconds, in a round that stays the same until midnight.** Which round it is, nobody is told. With an ear at a trunk one hears a note, and fruit lights up for whoever does not: three for one of the next two, two for the two after, one for later. Then one may say "this one is next", and change it until the tree hums, about ten seconds before.
+- **What it brings.** The pool under the struck tree is awake for a minute for everybody. For whoever said it rightly it stays awake until the next strike, and holds better fish. A wrong guess costs nothing. Lightning hurts nobody, and with "less flashing" there is no bolt.
+- **Its people:** Ottoline Pitch, who came nine years ago to tune one tree, and Humphrey Stook, who moved in because lightning never strikes twice. Two errands: to hear the round, and to stand by a tree as it is struck. Two things to find.
+- **Lodestone Rock** (levels 105 to 175, an isle of its own at 820, -560, on the same page). A ring of rock about a round pool with a black stone in it that all iron leans to. **No bobber stays put: it slides to the stone at 0.4 m a second,** and where it is when a fish comes decides which fish: open water, two shoals of nails, two anchors, or the foot of the stone. So one picks a line and a distance, and walks round until both are right. Everybody sees every bobber slide.
+- **Its people:** Sir Tancred Tinn, who is resting and by no means stuck, and Dorrit Hasp, who makes shoes without a nail. Two errands: the cutlery on his back and shoes for him, and the buttons of her best coat. Two things to find.
+- **Saved** are only the errands and what was found.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: Copperwood +11% and +16 to +24% with the Slowfrost Rod, for somebody who says every other strike rightly, and without the walking about; Lodestone Rock 0% and +5% with the Hundredheat Rod and the Slowfrost Rod.
+
 ### What is not always there
 
 Proposed (tasks 5.14 and 5.55). That there is an isle that comes and goes, a wood that everybody grows and places that weather opens was decided by the owner; every name and number here is a placeholder. All of them say when they come: by the hour, the weather, a board or an arrow. **Nobody loses anything because one went,** and a fish on the line may be landed first.

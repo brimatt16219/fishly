@@ -496,6 +496,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   quarry?: number;
   /** The night of the Unmoved by this plan (0 to 6), at once, with the lantern so many metres on her way. Set the hour to a night, too. */
   garden?: { plan: number; lantern?: number };
+  /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
+  copper?: number;
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
