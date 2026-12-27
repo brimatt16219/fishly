@@ -1555,23 +1555,23 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 - **What they earn** (`pnpm places rods`, 2026-12-25: an hour in Mistmere Fen with nothing mastered, coins and XP): Same Old Stick without a ring 6,270 and 7,660, Pinhook 12,080 and 14,550, Magpie Shelf 11,530 and 14,000, Errand Pole 12,590 and 15,420, Good Company alone 13,220 and 16,270, Two Waters 13,370 and 16,280, Whole Chord 13,080 and 16,030, Any Old Rod with nothing borrowed 13,810 and 16,710, Bare Hook 7,660 and 7,690 with 14% clean. Say Again, the best of its age before them, has 13,460 and 16,460, so none of them makes an old rod worse. By `pnpm economy` the climb is as long as before: 309 hours for the collector and 361 for the fisher.
 - **Instruments and warm rods (task 5.64, built, proposed; `packages/content/src/bandGear.ts`).** Six more, in two families. None multiplies luck.
 
-| Rod               | Level | From                              | What it is for                                                                                |
-| ----------------- | ----- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| Biscuit Tin Banjo | 98    | Swelter, 780,000                  | The kind landed last is 3 times as likely, beside the others of its rarity                    |
-| Soup Drum         | 143   | Stormcrown Isles, 1,700,000       | After every fourth clean catch the next bite takes a fifth of the time                        |
-| Long Squeezebox   | 196   | The workbench, Sunken Choir       | Half of the fish that get away take the very next hook there                                  |
-| Bed Warmer        | 90    | Frostspire Reach, 540,000         | In the cold: Lure +14, and bites come 8% sooner for everybody within 7 m                      |
-| Toasting Fork     | 106   | The workbench, Frostspire Reach   | In the cold: bait works 30% better, and 35% of it comes back                                  |
-| Stovepipe         | 134   | 35 fish brought to Signe Askeland | In the cold: the reel empties 28% slower, and a clean catch forgives half as much again       |
+| Rod               | Level | From                              | What it is for                                                                          |
+| ----------------- | ----- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| Biscuit Tin Banjo | 98    | Swelter, 780,000                  | The kind landed last is 3 times as likely, beside the others of its rarity              |
+| Soup Drum         | 143   | Stormcrown Isles, 1,700,000       | After every fourth clean catch the next bite takes a fifth of the time                  |
+| Long Squeezebox   | 196   | The workbench, Sunken Choir       | Half of the fish that get away take the very next hook there                            |
+| Bed Warmer        | 90    | Frostspire Reach, 540,000         | In the cold: Lure +14, and bites come 8% sooner for everybody within 7 m                |
+| Toasting Fork     | 106   | The workbench, Frostspire Reach   | In the cold: bait works 30% better, and 35% of it comes back                            |
+| Stovepipe         | 134   | 35 fish brought to Signe Askeland | In the cold: the reel empties 28% slower, and a clean catch forgives half as much again |
 
-  - **A band:** whoever fishes with an instrument has 3% more XP for each other player of one within 10 m, up to three. Older rods that make music play along, so nobody needs a new one to join in.
-  - **The cold** is Frostspire Reach at any time, and the whole sea in winter. Elsewhere a warm rod is a plain one of its level.
+- **A band:** whoever fishes with an instrument has 3% more XP for each other player of one within 10 m, up to three. Older rods that make music play along, so nobody needs a new one to join in.
+- **The cold** is Frostspire Reach at any time, and the whole sea in winter. Elsewhere a warm rod is a plain one of its level.
 
-- **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
-- **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
-- **Marks of one's own on the sea chart** at levels 12, 65, 175 and 292, chosen from eight pictures. There is no text on them, so none to mind, and nobody else sees them.
-- **The pocket almanac** at level 28: the forecast of the notice board anywhere, and one bell for an hour, a weather, any rare weather or a new season. The bell is kept by the browser and not by the game.
-- **Something opens at least every 10 levels up to 300,** and a test holds it to that (`openings.test.ts`).
+* **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
+* **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
+* **Marks of one's own on the sea chart** at levels 12, 65, 175 and 292, chosen from eight pictures. There is no text on them, so none to mind, and nobody else sees them.
+* **The pocket almanac** at level 28: the forecast of the notice board anywhere, and one bell for an hour, a weather, any rare weather or a new season. The bell is kept by the browser and not by the game.
+* **Something opens at least every 10 levels up to 300,** and a test holds it to that (`openings.test.ts`).
 
 **A deed for every main rod (decided 2026-12-23, built in task 5.83).** From the Lamplighter on, each main rod asks for its coins and for a small adventure of its own, five to twenty-five minutes long, that suits the rod and is another thing to do each time. None is a list of fish, asks for a coat or hangs on luck. The rod stands beside whoever gives its deed until the player has their own, the shop says in lines of gold what is still to do and leads there by "Show me", and the quest book has the rest. The first is short, so that nobody new is held up. The halves of a page that three rods asked for already stay. Whoever owns a rod keeps it and uses it, whatever their level, and is not asked for its deed. The tales are proposals:
 
@@ -2257,6 +2257,17 @@ Proposed (tasks 5.73.3 to 5.73.5). Every name is a placeholder. Each has six fis
 - **The Rest of Winter** (92 to 115, behind Quarterholm's snowbank). A hollow where it has been the same evening since November: firs, a cabin, a frozen pool and lights over it. **The fire in the cabin thaws the pool, for everybody.** An armful of wood burns four minutes and the stove holds two and a half; three and a half minutes of fire take the pool from all ice to none, and eight without fire bring all of it back. Black water opens at about a third, and the water under the lights near the end. The secret is a small door with summer behind it.
 
 The database keeps nothing of the water or the fire: both begin anew when a room does.
+
+### Candlemouth, and the Comb
+
+Proposed (tasks 5.13 and 5.73.8). Every name is a placeholder.
+
+- **Candlemouth** (levels 35 to 60, at -598, -74). A cliff that the wax of ages of candles has run down, with a slit just wide enough for a boat. One sails indoors with one's own boat and fishes from the deck. Boats up to 11.5 metres long and 4 broad fit, 31 of the 40; the others are told so kindly 20 metres off, and at the landing beside the slit another can be called.
+- **The lamp decides the fish.** On the bow hangs a lamp: Tallow, which every boat has, Brine, Moss or Madder, for 150 coins each, once, from the blue shelf in the first hall. Each has a mark as well as a colour: a ring, a drop, a leaf, a star. The same water has other fish under each, and nobody says which. Everybody aboard fishes by the owner's lamp; on a ledge it is always Tallow. An hour is worth about the same under any of them, from 7,500 to 9,700 coins by hall and lamp (`pnpm places waters`, Ferrypole Rod); the best are Brine in the Runs and Madder in the Long Burn.
+- **Four halls in a ring, each with one thing to do.** In the Drip lamps are sold. In the Stubs six stubs are lit from the deck, by anybody: each burns 150 seconds, and once all six burn at the same time fish bite 25% sooner there for 5 minutes. In the Runs the wax rings, in an order that one listens for. In the Long Burn a great candle stands in the water, and sailors press their seal into the wall; the newest eight are seen.
+- **The Comb.** Behind a wall of warm wax in the last hall, all gold and six-sided, still at work. The errand A Warm Wall opens it for good. Four fish live only there, under any lamp. Of its six cells another is warm every hour of the day, and by that one fish bite 30% sooner.
+- **Ways in and out.** Without a boat one goes in by a small blue door and from ledge to ledge by crawls. Whoever leaves the game aboard in a hall comes back there at the helm; whoever stood on a ledge comes back before the door. A landing in the Drip calls a boat that fits.
+- **The errand** pays 1,200 coins, 1,500 XP, 15 Glow Grubs and a bobber, the Warm Cell.
 
 ### Dullstone, and gems
 
@@ -3069,6 +3080,9 @@ The minutes of coins are against the target for the area; Lashings is measured b
 - **The prize for the whole book (built, task 5.122; proposed):** whoever has every fish of every page, but for the great fish and the wayfarers, may take The Last Page (a gold frame with room for one more fish) for nothing, wear the gold laurel and be called Who Read It All. No rod, no luck and no coins. A new page asks for more before it can be earned; what was taken stays.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.
 - A fish in a tank cannot be traded or sold until it is taken out.
+- **Callers (built, task 5.57):** one of ten townsfolk a day comes to look, chosen by the day and the player, walks up and down before a tank and has a word for a fish that is really in it. Two of them come only for a fish of their own waters. They bring nothing.
+- **Best earners (built, task 5.57):** one press puts the fish that earn the most into the tanks, by the same sum that the room pays by, and says what an hour brought before and brings after. A favourite is never moved, in or out: the window says how many in the bag would have earned more.
+- **A prize to choose (built, task 5.57; prices proposed):** The Curator's Eye, What the Tide Took and Nine Lamps each let the player choose one of two ornaments for nothing. The other costs 1,500, 1,000 or 3,000 coins after that. Whoever did the quest before may still choose.
 - **Photo mode** works here and in the world: pause, frame, and save a picture (section on photo mode under Interface; built with task 5.36).
 
 Why this fits: every fish has a reason to be kept, variants have somewhere to be seen, coins have somewhere to go, and the player's hundreds of hours become a place others can walk through.
@@ -3150,6 +3164,8 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 - **Clothes with small powers (task 5.110), numbers proposed:** nineteen pieces, fifteen that players knew and four new (Fly hat, Hot bottle, Tin whistle, Umbrella). **Two help at a time, underneath as well as on show,** so nobody has to look like their numbers; what is seen is chosen at a wardrobe. Putting on a piece that helps takes a free place by itself. The data checker holds the most that a piece may do: Lure +6, Calm +2, XP +3%, a second fish 1%, a bite that waits 15% longer, the reel emptying 5% slower, and never Luck, Control or prices. Every one is had from the start or earned by play: nothing from a crate or for money may ever have a power. `packages/content/src/clothesPowers.ts`.
 - **What comes by itself (task 5.110), numbers proposed:** from level 12 a second rod can be propped up at the water. It brings a Common or Uncommon fish every 75 to 135 seconds, at half the XP, never Shiny or in a coat, nothing heavier than the rod holds, and is brought after a player who goes 30 m from it. The animal at one's heel finds a Common fish or a piece of cheap bait every 7 to 12 minutes. Both only within five minutes of a fish the player landed with their own hands, and never for somebody whom the watch for scripts has limited. `packages/content/src/aside.ts`. One window has all of this, opened from the traps in the bag.
 - **Gliders (task 5.111), numbers proposed:** seven boards on high ground, each with one fixed way down of 12 to 24 seconds to a mat on the same island. It is a short cut down, not travel: board and mat can both be walked to with every way shut, and nobody sets off in a fight or a trade. Eight gliders, looks only: a bed sheet for everybody, the others by ways flown, fish landed, pages, chests and the errands for two. None is for sale. Fisch has gliders as gear one owns and flies freely; ours keep to a course, so that no wall, price or ticket is flown over.
+- **Fireworks and toys (built, task 5.49), numbers proposed:** five fireworks for 40 to 150 coins, each gone when lit, at most 20 of one kind; four toys for 600 to 2,500 that last. Petra and Nell sell them, and they wait in the toy box beside the emotes. Everybody within 70 metres sees them. One every 3 seconds and 6 in 30 seconds for a player, 12 in 30 seconds within 30 metres for all. They bring nothing and no fish minds them. Settings shows other people's whole, dim or not at all.
+- **Draughts (built, task 5.49), numbers proposed:** a table on the green by the quay. Whoever waits there plays whoever comes next; Old Bascombe plays if nobody does. Jumps are forced, chains are played out, a player has 45 seconds for a move (300 against Bascombe), and 80 moves in which nothing happens are a draw. Walking away does not end a game; the clock does. Nothing is staked or won, but for one First.
 - A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.
 - Titles are earned from mastery (built, task 2.3), bosses and collection milestones and appear under the player's name.
 

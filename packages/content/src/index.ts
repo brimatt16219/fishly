@@ -6,6 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
+import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
@@ -140,6 +141,15 @@ export {
   type CallKind,
   type CallTier,
 } from './calls.ts';
+export {
+  type BoatGate,
+  CANDLE_LAMPS,
+  CANDLEMOUTH_RULES,
+  type CandleLamp,
+  type CandleLampId,
+  type CandleRules,
+  type GateSide,
+} from './candlemouth.ts';
 export { CAST_RULES } from './cast.ts';
 export { CAVES, FOXFIRE } from './caves.ts';
 export type * from './caveTypes.ts';
@@ -172,6 +182,7 @@ export type * from './danglesTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DAYLIGHT } from './daylight.ts';
 export type * from './daylightTypes.ts';
+export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
@@ -254,6 +265,13 @@ export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HALF_PINT } from './halfPint.ts';
 export type * from './halfPintTypes.ts';
 export { PINT_PIECES } from './halfPintTypes.ts';
+export {
+  HALL_GUESTS,
+  type HallGuest,
+  type HallGuestTopic,
+  PRIZE_CHOICES,
+  type PrizeChoice,
+} from './hallGuests.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
@@ -264,6 +282,7 @@ export { HOMES } from './homes.ts';
 export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
+export { CANDLE_LEDGE } from './insides/candleInsides.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
@@ -446,6 +465,7 @@ export { TOWNSFOLK } from './townsfolk.ts';
 export { LONG_BEAM_QUEST } from './townTales.ts';
 export type * from './townTypes.ts';
 export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
+export { TOYS, type Toy, type ToyRules } from './toys.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export {
@@ -657,6 +677,7 @@ export const FISH: readonly FishSpecies[] = [
   ...TOADSTOOLS_FISH,
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
+  ...CANDLEMOUTH_FISH,
   ...UPTURNED_GLASS_FISH,
   ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,

@@ -22,6 +22,8 @@ import {
   type BookMessage,
   type BossMessage,
   type BossRequest,
+  type CandleMessage,
+  type CandleRequest,
   type CaveMessage,
   type CaveRequest,
   type CharacterLook,
@@ -50,6 +52,8 @@ import {
   type Device,
   type DoorMessage,
   type DoorRequest,
+  type DraughtsMessage,
+  type DraughtsRequest,
   type DreamMessage,
   type DreamRequest,
   type DrinkMessage,
@@ -157,6 +161,8 @@ import {
   type TogetherRequest,
   type TownMessage,
   type TownRequest,
+  type ToyMessage,
+  type ToyRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -267,6 +273,8 @@ export interface BoatView {
   /** The coat of a fish that its sails wear, or empty; and a count that grows with each act of its own. */
   sail?: string;
   acts?: number;
+  /** The lamp of Candlemouth that hangs from it in there, by its id. */
+  lamp?: string;
   /** Whom its owner takes along for a quest, by a townsperson's id, or nobody. */
   rider?: string;
   /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
@@ -427,6 +435,9 @@ export interface RoomEvents {
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
   drinks(message: DrinkMessage): void;
+  /** Fireworks and toys: what is in the box, and those that go off. The draughts board. */
+  toys(message: ToyMessage): void;
+  draughts(message: DraughtsMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -474,6 +485,8 @@ export interface RoomEvents {
   passers(message: PassersMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
+  /** The lamps, the stubs, the seals and the gates of Candlemouth. */
+  candle(message: CandleMessage): void;
   shore(message: ShoreMessage): void;
   ember(message: EmberMessage): void;
   /** What rods do besides catching fish. */
@@ -664,6 +677,11 @@ export class Connection implements FishingLink {
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
+  }
+
+  /** Hangs or buys a lamp in Candlemouth, lights a stub, or leaves a seal. */
+  askCandle(request: CandleRequest): void {
+    if (this.available) this.room?.send(ROOM.candle, request);
   }
 
   /** Reaches into a clam, or throws the net over a school. */
@@ -877,6 +895,14 @@ export class Connection implements FishingLink {
   /** Asks for a star's piece, a find on the shore, a shoal, or how the goal of every sea stands. */
   askDrink(request: DrinkRequest): void {
     if (this.available) this.room?.send(ROOM.drinks, request);
+  }
+
+  askToy(request: ToyRequest): void {
+    if (this.available) this.room?.send(ROOM.toys, request);
+  }
+
+  askDraughts(request: DraughtsRequest): void {
+    if (this.available) this.room?.send(ROOM.draughts, request);
   }
 
   askGlide(request: GlideRequest): void {
@@ -1117,6 +1143,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
+    on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.shore, (message: ShoreMessage) => this.events.shore(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
@@ -1171,6 +1198,8 @@ export class Connection implements FishingLink {
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
+    on(ROOM.toys, (message: ToyMessage) => this.events.toys(message));
+    on(ROOM.draughts, (message: DraughtsMessage) => this.events.draughts(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.glide, (message: GlideMessage) => this.events.glide(message));
     on(ROOM.kit, (message: KitMessage) => this.events.kit(message));

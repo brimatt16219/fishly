@@ -127,6 +127,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   lamps: true,
   bill: true,
   bell: false,
+  // A lamp costs coins, and is refused while one trades.
+  candle: true,
   shore: true,
   midway: false,
   year: false,
@@ -207,6 +209,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Clothes and sails take nothing from the bag, and nothing comes in by itself meanwhile.
   kit: false,
   play: false,
+  toys: true,
+  draughts: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of the game. */

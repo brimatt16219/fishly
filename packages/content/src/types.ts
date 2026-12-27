@@ -13,6 +13,7 @@ import type { BreathRules } from './bellowsTypes.ts';
 import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CandleRules } from './candlemouth.ts';
 import type { CaveRules } from './caveTypes.ts';
 import type { ChoirRules, Song } from './choirTypes.ts';
 import type { ComfortRules } from './comfortTypes.ts';
@@ -21,6 +22,7 @@ import type { CupRules } from './cupTypes.ts';
 import type { DailyRules } from './dailyTypes.ts';
 import type { DanglesRules } from './danglesTypes.ts';
 import type { DaylightRules } from './daylightTypes.ts';
+import type { DraughtsRules } from './draughts.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
@@ -47,6 +49,7 @@ import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HalfPintRules } from './halfPintTypes.ts';
+import type { HallGuest, PrizeChoice } from './hallGuests.ts';
 import type { HandRules } from './handActs.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
@@ -75,6 +78,7 @@ import type { Hints, OnceGift, Pose, Reply, Say, SomeFish, Topics } from './talk
 import type { TempleRules } from './templeTypes.ts';
 import type { CompanyRules } from './together.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
+import type { ToyRules } from './toys.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
@@ -135,6 +139,7 @@ export const AREA_IDS = [
   'low-harbour',
   'undersold',
   'the-swallow',
+  'candlemouth',
   'half-pint',
   'hearsay',
   'pot-luck',
@@ -1510,6 +1515,7 @@ export interface Content {
   late: LateRules;
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
+  candle: CandleRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -1561,6 +1567,12 @@ export interface Content {
   /** Potions and daft drinks, and who pours them. */
   drinks: readonly Drink[];
   pourers: readonly string[];
+  /** Fireworks and toys, the draughts board, and who comes to look at an aquarium. */
+  toys: ToyRules;
+  draughts: DraughtsRules;
+  hallGuests: readonly HallGuest[];
+  /** Quests after which one of two things for a tank is chosen. */
+  prizeChoices: readonly PrizeChoice[];
   /** The caves under the old islands, and the pieces of a boat in them. */
   caves: CaveRules;
   homes: HomeRules;
@@ -1757,6 +1769,8 @@ export interface IslandMap {
   wade: number;
   /** The habitat of water no outline in `waters` covers. */
   openWater: string;
+  /** Halls that boats sail about in, far past `reach`: their walls, which hold a boat in, and how far they go round their middle. */
+  basins?: readonly { x: number; z: number; radius: number; outline: readonly Corner[] }[];
   /** Outlines of the land, by name. Together they are the ground; Blender builds it from them. */
   land: Readonly<Record<string, readonly Corner[]>>;
   /** Lines no one may cross, such as the edge of a raised terrace. */
@@ -2221,6 +2235,8 @@ export interface BoatDock extends Place {
   ferry?: boolean;
   /** Whether boats are sold here too. */
   sells: boolean;
+  /** The longest and the broadest boat that gets here, where that is not every boat. */
+  most?: { length: number; beam: number };
   moorings: readonly Mooring[];
 }
 
@@ -2856,6 +2872,8 @@ export interface Decor {
   /** In coins. Nothing for one that is earned. */
   price: number;
   earn?: Earn;
+  /** One of two to choose from after this quest, and for its price from then on (`hallGuests.ts`). */
+  choice?: string;
   /** For a light: the colour it gives the water. */
   tint?: number;
 }

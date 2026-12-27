@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { CANDLE_DOCK } from './insides/candleFolk.ts';
 import { JOKE_BOATS } from './jokeBoats.ts';
 import { MORE_BOATS } from './moreBoats.ts';
 import { CREW_BOATS } from './places/crews/ships.ts';
@@ -464,6 +465,7 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { ...emberjaw(-6, 54.4), turn: -45, length: 15, beam: 4.7 },
     ],
   },
+  CANDLE_DOCK,
   ...[...SMALL_PLACES, ...LARGE_PLACES].map(
     ({ sea, dock }): BoatDock => ({
       ...dock,

@@ -311,6 +311,8 @@ export const ROOM = {
   hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
+  /** Browser to room: a CandleRequest, in Candlemouth. Room to browser: a CandleMessage (`candle.ts`). */
+  candle: 'candle',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
@@ -348,6 +350,10 @@ export const ROOM = {
   glide: 'glide',
   /** Browser to room: a TogetherRequest, on the south beach. Room to browser: a TogetherMessage (`together.ts`). */
   together: 'together',
+  /** Browser to room: a ToyRequest. Room to browser: a ToyMessage, fireworks and toys (`toys.ts`). */
+  toys: 'toys',
+  /** Browser to room: a DraughtsRequest, at the board. Room to browser: a DraughtsMessage (`draughts.ts`). */
+  draughts: 'draughts',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -423,6 +429,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   /** Has this player have been down so many of the ways by glider, or done these things with somebody (`together.ts`). */
   glides?: number;
   together?: string[];
+  /** So many of every firework, and each toy. A board of draughts in the player's own game, theirs to move. */
+  toys?: number;
+  draughts?: string;
   /**
    * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
    * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out
@@ -484,6 +493,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
   geode?: 'violet' | 'amber' | 'green';
+  /** Every lamp of Candlemouth is the player's, and this one hangs; or all the stubs are lit. */
+  candle?: string;
   /** So many points of 40 are in the player's pool on the Kiln Isle. */
   charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */

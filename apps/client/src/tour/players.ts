@@ -14,6 +14,7 @@ import {
   HIDDEN_PLACES,
   NETS,
   PARTS,
+  PRIZE_CHOICES,
   QUESTS,
   RELICS,
   REQUESTS,
@@ -206,6 +207,7 @@ const hallOf = (full: boolean): HallView => {
       .slice(0, full ? 14 : 0)
       .map(({ id }, i) => ({ id: `stored-${id}`, kind: id, paint: i % 10 })),
     decor: full ? Object.fromEntries(half(AQUARIUM.decor).map((id) => [id, 12])) : {},
+    choices: full ? PRIZE_CHOICES.slice(0, 2).map(({ quest }) => quest) : [],
     income: {
       coins: full ? 1_234_567 : 0,
       xp: full ? 234_567 : 0,

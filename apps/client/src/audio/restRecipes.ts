@@ -19,6 +19,12 @@ export const REST_EFFECTS = [
   'spade',
   'boneUp',
   'buttonUp',
+  'waxDrip',
+  'waxNote',
+  'waxGutter',
+  'combHum',
+  'waxPress',
+  'wickLit',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -184,6 +190,43 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
       tone(kit, out, when, { from: from * 2.76, peak: 0.035, decay: 0.35 });
       tone(kit, out, when, { from: from * 2, peak: 0.05, decay: 0.8 });
       return tone(kit, out, when, { from, peak: 0.12, decay: 1.5 });
+    },
+    // One drop into deep water, a long way under a roof.
+    waxDrip: (kit, out, when) => {
+      tone(kit, out, when, { from: 900, to: 1500, peak: 0.03, decay: 0.07 });
+      return tone(kit, out, when + 0.16, { from: 760, to: 1200, peak: 0.01, decay: 0.12 });
+    },
+    // Wax that runs, and rings as it goes.
+    waxNote: (kit, out, when) => {
+      const from = [392, 466.2, 523.3, 622.3][Math.floor(Math.random() * 4)] ?? 392;
+      tone(kit, out, when, { from: from * 2, peak: 0.014, decay: 0.5 });
+      return tone(kit, out, when, { from, peak: 0.028, attack: 0.02, decay: 1.4 });
+    },
+    // A great flame that ducks, and stands up again.
+    waxGutter: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 320, to: 180, peak: 0.05, decay: 0.3 });
+      return hiss(kit, out, when + 0.34, {
+        filter: 'bandpass',
+        from: 240,
+        to: 420,
+        peak: 0.04,
+        decay: 0.7,
+      });
+    },
+    // Something at work, a wall or two away.
+    combHum: (kit, out, when) => {
+      tone(kit, out, when, { from: 110, peak: 0.03, attack: 0.8, decay: 2.2 });
+      return tone(kit, out, when, { from: 165.4, peak: 0.018, attack: 1, decay: 2 });
+    },
+    // A seal goes into soft wax, and comes off again.
+    waxPress: (kit, out, when) => {
+      tone(kit, out, when, { from: 150, to: 90, peak: 0.1, decay: 0.12 });
+      return tone(kit, out, when + 0.2, { from: 300, to: 520, peak: 0.05, decay: 0.08 });
+    },
+    // A wick takes the light, each a step over the last.
+    wickLit: (kit, out, when, { note = 0 }) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 900, to: 2400, peak: 0.05, decay: 0.16 });
+      return tone(kit, out, when + 0.08, { from: 392 * 2 ** (note / 12), peak: 0.07, decay: 0.8 });
     },
     // A small hammer, three times, and something comes loose.
     chip: (kit, out, when) => {

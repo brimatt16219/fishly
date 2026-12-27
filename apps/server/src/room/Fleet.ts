@@ -212,7 +212,7 @@ export class Fleet {
 
   /** Whether a player's boat could lie at a spot on the open sea, clear of everything, other boats too. */
   isClear(ownerId: string, boat: Boat, at: Pose): boolean {
-    if (Math.hypot(at.x, at.z) > this.sea.reach || mistAt(this.mists, at)) return false;
+    if (this.sea.isPast(at.x, at.z) || mistAt(this.mists, at)) return false;
     if (this.keptOff(boat, at) || this.sea.clearance(boat, at) < 0) return false;
     return ![...this.boats].some(
       ([id, other]) =>
@@ -257,7 +257,7 @@ export class Fleet {
     const misted = mistAt(this.mists, at) !== undefined;
     if (misted && !lit) return undefined;
     const there = this.keptOff(boat, at) ?? at;
-    if (Math.hypot(there.x, there.z) > this.sea.reach) return undefined;
+    if (this.sea.isPast(there.x, there.z)) return undefined;
     if (this.sea.clearance(boat, there) < -HULL_SLACK) return undefined;
     const away = (spot: { x: number; z: number }): number =>
       Math.hypot(spot.x - there.x, spot.z - there.z);
@@ -407,8 +407,8 @@ export class Fleet {
 
   /** Whether the whole way is water, looked at often enough that no dock is jumped. */
   private clear(boat: Boat, from: Pose, to: Pose): boolean {
-    const out = Math.hypot(to.x, to.z);
-    if (out > this.sea.reach + HULL_SLACK && out > Math.hypot(from.x, from.z)) return false;
+    const farther = Math.hypot(to.x, to.z) > Math.hypot(from.x, from.z);
+    if (farther && this.sea.isPast(to.x, to.z, HULL_SLACK)) return false;
     const start = this.sea.clearance(boat, from);
     const turn = oneTurn(to.facing - from.facing);
     const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.5));

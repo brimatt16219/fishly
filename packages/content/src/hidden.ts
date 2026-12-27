@@ -18,6 +18,7 @@ import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
+import { CANDLE_HIDDEN } from './insides/candleFolk.ts';
 import { CLOAKROOM_HIDDEN } from './insides/cloakroomFolk.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -205,6 +206,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...GEODE_HIDDEN,
   ...GLASS_HIDDEN,
   ...CLOAKROOM_HIDDEN,
+  ...CANDLE_HIDDEN,
   ...CRAB_HIDDEN,
   ...EAR_HIDDEN,
   ...CAVE_HIDDEN,

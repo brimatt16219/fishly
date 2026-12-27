@@ -157,6 +157,7 @@ describe('a trade in the room', () => {
     const before = JSON.stringify(a.seat.bag.view());
     // A channel added later has to say whether it waits, or this does not compile.
     const asked: Partial<Record<keyof typeof ROOM, object[]>> = {
+      candle: [{ type: 'buy', lamp: 'brine' }],
       bag: [
         { type: 'sell', itemId: mine },
         { type: 'sellAll' },
@@ -206,6 +207,10 @@ describe('a trade in the room', () => {
         { type: 'bucket', fish: [mine], x: 0, z: 0 },
       ],
       drinks: [{ drink: 'clover-fizz' }, { drink: 'jig-juice' }],
+      toys: [
+        { type: 'buy', toy: 'harbour-rocket', count: 1 },
+        { type: 'use', toy: 'harbour-rocket' },
+      ],
       late: [{ type: 'toll', door: 'red', fish: mine }],
       unlanded: [{ type: 'tell', fish: mine, said: ['looked'] }],
       swap: [{ swap: 'minnows', stay: 0 }],
@@ -276,8 +281,12 @@ describe('a trade in the room', () => {
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
         // A page that asks more often than the room allows is cut off, and there are many to ask.
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        const answer = await a.ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused');
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        const answer = await a
+          .ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused')
+          .catch((error: Error) => {
+            throw new Error(`${channel} ${JSON.stringify(request)}: ${error.message}`);
+          });
         expect(answer.problem, JSON.stringify(request)).toBe('trading');
       }
     }

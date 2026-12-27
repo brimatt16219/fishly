@@ -108,7 +108,8 @@ export class Insides {
 
   /** Where they are out of doors: before the way in to where they are. Nothing for somebody who is out. */
   outside(seat: Seat): { x: number; z: number } | undefined {
-    const room = this.roomOf(seat);
+    // From a boat as well: there are halls that one sails into (`Candle.ts`).
+    const room = seat.inside ? undefined : this.at(seat.placed.x, seat.placed.z);
     return room === undefined ? undefined : outOf(this.doors, room);
   }
 

@@ -24,7 +24,16 @@ export type BoatRequest =
  * first. `fishing`: someone aboard has a fish on. `apart`: one of the two has
  * blocked the other. `gone`: no such boat out. `unknown`: not the player's.
  */
-export type BoatProblem = 'away' | 'full' | 'aboard' | 'fishing' | 'apart' | 'gone' | 'unknown';
+export type BoatProblem =
+  | 'away'
+  | 'full'
+  | 'aboard'
+  | 'fishing'
+  | 'apart'
+  | 'gone'
+  | 'unknown'
+  /** It would not go through the slit of Candlemouth, where the dock is. */
+  | 'large';
 
 /** From the room. Boarding and stepping ashore are answered with a `Move`. */
 export type BoatMessage =

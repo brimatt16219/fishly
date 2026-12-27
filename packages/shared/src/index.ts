@@ -86,6 +86,7 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
+export * from './bestEarners.ts';
 export * from './bill.ts';
 export * from './bird.ts';
 export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
@@ -230,6 +231,7 @@ export {
 } from './boss/seaWay.ts';
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
+export * from './candle.ts';
 export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter, isPerfectCast } from './cast.ts';
 export {
@@ -310,6 +312,7 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export * from './drinks.ts';
@@ -535,6 +538,7 @@ export {
   type TrophyView,
   tankDistance,
 } from './hall.ts';
+export * from './hallGuests.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   ailing,
@@ -1083,6 +1087,7 @@ export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
 export * from './together.ts';
 export * from './town.ts';
+export * from './toys.ts';
 export {
   mayTradeFish,
   newTrade,

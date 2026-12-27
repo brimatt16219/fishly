@@ -31,8 +31,9 @@ import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { paintTint } from '../models/tinted';
 import { Townsfolk } from '../scene/Townsfolk';
 import { setPlacedSeats } from '../social/Actor';
-import { decorModel } from './decorModel';
+import { type DecorModel, decorModel } from './decorModel';
 import type { HeldPiece } from './Furnish';
+import type { HallCaller } from './HallCaller';
 import type { IndoorFrame, Indoors } from './Indoors';
 import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
 import { gaitOf, Swimmer } from './swim';
@@ -134,9 +135,12 @@ export class HallScene implements Indoors {
     private readonly person: Townsperson,
     private readonly greetReach: number,
     private readonly names: HTMLElement,
+    /** Who has come to look today. */
+    readonly caller: HallCaller,
   ) {
     this.group.position.set(HALL_AT.x, 0, HALL_AT.z);
     this.group.name = 'hall';
+    this.group.add(caller.group);
     this.walk = hallWalkMap(rules, []);
   }
 
@@ -175,6 +179,7 @@ export class HallScene implements Indoors {
     this.stale = true;
     setPlacedSeats(pieceSeats(this.rules, view?.pieces ?? [], HALL_AT));
     if (!view) {
+      this.caller.set(undefined, this.walk);
       this.clear();
       return;
     }
@@ -184,6 +189,7 @@ export class HallScene implements Indoors {
     if (!was || was.tanks.length !== ids.length || stands(was) !== stands(view)) {
       this.walk = hallWalkMap(this.rules, ids, view.pieces);
     }
+    this.caller.set(view, this.walk);
   }
 
   /** Shows a piece as the player moves it, in place of where it stands, or nothing any more. */
@@ -249,6 +255,7 @@ export class HallScene implements Indoors {
     for (const { side, group } of this.built?.walls ?? []) group.visible = wallShows(side, at.yaw);
     this.stock(room);
     this.swim(at.delta, at.seconds);
+    this.caller.update(at, room.id);
     this.keeper ??= this.makeKeeper();
     const home = room.id === this.rules.rooms[0]?.id;
     this.keeper.group.visible = home;
@@ -351,10 +358,15 @@ export class HallScene implements Indoors {
           const y = kind === 'light' ? tank.stand + tank.size[2] + RIM : bed;
           const at = { x: tank.x + spot.x, y, z: tank.z + spot.z, turn: spot.turn };
           const statue = statueFish(id);
-          const { model, variant } =
-            statue === undefined ? decorModel(id) : { model: 'decor-statue-plinth', variant: 0 };
+          const {
+            model,
+            variant,
+            scale = 1,
+          }: DecorModel = statue === undefined
+            ? decorModel(id)
+            : { model: 'decor-statue-plinth', variant: 0 };
           if (!this.models.has(model)) return;
-          things.push({ model, variant, ...at, scale: tank.decorSize });
+          things.push({ model, variant, ...at, scale: tank.decorSize * scale });
           const cast = statue && this.castStatue(statue, tank, at);
           if (cast) {
             statues.push(cast);

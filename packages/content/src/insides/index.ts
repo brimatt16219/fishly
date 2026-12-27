@@ -1,4 +1,5 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
+import { CANDLE_INSIDE } from './candleInsides.ts';
 import { CAVE_INSIDES } from './caveInsides.ts';
 import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
 import { CLOAKROOM_INSIDE } from './cloakroom.ts';
@@ -65,6 +66,7 @@ export const INSIDES: readonly Inside[] = [
   GEODE_INSIDE,
   GLASS_WORKS,
   CLOAKROOM_INSIDE,
+  CANDLE_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

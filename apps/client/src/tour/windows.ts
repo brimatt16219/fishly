@@ -4,9 +4,11 @@ import {
   BIRD,
   BOATS,
   BOBBERS,
+  CANDLEMOUTH_RULES,
   CHARMS,
   CREW_RULES,
   DAILY,
+  DRAUGHTS,
   DREAMS,
   DRINKS,
   FESTIVALS,
@@ -34,16 +36,19 @@ import {
   TOGETHER,
   TOPICS,
   TOWNSFOLK,
+  TOYS,
   VARIANTS,
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
-import { type Mood, type PetView, WalkMap } from '@fishly/shared';
+import { type DraughtsView, type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { keyWords } from '../access/keyWords';
+import { LampPanel } from '../candle/LampPanel';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
+import { DraughtsPanel } from '../draughts/DraughtsPanel';
 import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
@@ -65,6 +70,7 @@ import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
 import { TogetherPanel } from '../together/TogetherPanel';
+import { ToysPanel } from '../toys/ToysPanel';
 import { TrapBook } from '../traps/TrapBook';
 import { AltarPanel } from '../ui/AltarPanel';
 import { BagPanel } from '../ui/BagPanel';
@@ -364,6 +370,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       decor: () => oval(28, 28),
       piece: () => oval(28, 28),
       room: () => AQUARIUM.rooms[0]?.id,
+      isDone: () => isFull,
       furnish: nothing,
     }),
   );
@@ -568,6 +575,34 @@ export function makeWindows(player: MadeUp): Opening[] {
       ask: nothing,
     }),
   );
+
+  const toys = add(
+    new ToysPanel({
+      rules: TOYS,
+      box: () =>
+        new Map(isFull ? TOYS.toys.map(({ id, kind }) => [id, kind === 'toy' ? 1 : 20]) : []),
+      coins: () => bag.coins,
+      ask: nothing,
+    }),
+  );
+  const draughtsPanel = add(
+    new DraughtsPanel({ ask: nothing, house: 'Old Bascombe', isNear: () => true }),
+  );
+  /** Kings of both sides, a piece that must take two, and the longest name there is. */
+  const GAME: DraughtsView = {
+    side: 1,
+    against: LONG_NAME,
+    board: '.X......o.o....o.o.x..O..x.x..xx',
+    turn: 1,
+    last: [14, 10],
+    left: 45,
+  };
+  const draughtsAt = (game: DraughtsView | undefined): void => {
+    draughtsPanel.forget();
+    draughtsPanel.setTable(isFull ? LONG_NAME : undefined, false);
+    draughtsPanel.open();
+    if (game) draughtsPanel.setGame(game);
+  };
 
   const now = add(
     new NowPanel({
@@ -787,6 +822,14 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   kiln.update(bag);
+  const lamps = add(
+    new LampPanel({
+      rules: CANDLEMOUTH_RULES,
+      ask: nothing,
+      lamps: () => ({ owned: isFull ? ['tallow', 'brine', 'madder'] : ['tallow'], hung: 'tallow' }),
+      coins: () => bag.coins,
+    }),
+  );
   const swaps = add(
     new SwapPanel({
       request: nothing,
@@ -1006,6 +1049,17 @@ export function makeWindows(player: MadeUp): Opening[] {
     },
     { name: 'kit', open: () => kit.open('clothes') },
     { name: 'together', open: () => company.open('board') },
+    { name: 'toys', open: () => toys.open('box') },
+    { name: 'toy shop', open: () => toys.open('shop') },
+    { name: 'draughts', open: () => draughtsAt(undefined) },
+    { name: 'draughts game', open: () => draughtsAt(GAME) },
+    {
+      name: 'draughts over',
+      open: () => {
+        draughtsAt({ ...GAME, over: { won: false, how: 'clock' } });
+        draughtsPanel.quote(`Old Bascombe: “${DRAUGHTS.says.lost.at(-1)}”`);
+      },
+    },
     {
       name: 'castle',
       open: () => {
@@ -1035,6 +1089,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
+    { name: 'keeper-decor', open: () => hallPanel.openKeeper('decor') },
     { name: 'keeper-furniture', open: () => hallPanel.openKeeper('furniture') },
     {
       name: 'furnish',
@@ -1116,6 +1171,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'barrow', open: barrow('fine'), presses: ['Haggle'] },
     { name: 'barrow-worn', open: barrow('worn'), presses: ['Haggle'] },
     { name: 'barrow-covered', open: barrow('covered') },
+    { name: 'lamps-on-the-shelf', open: () => lamps.open(true) },
+    { name: 'lamps-on-the-boat', open: () => lamps.open(false) },
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
     {
       name: 'own-stalls',

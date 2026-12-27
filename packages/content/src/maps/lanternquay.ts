@@ -205,6 +205,7 @@ export const SEA_MAP: IslandMap = {
       }),
     ),
   ),
+  basins: ISLETS.flatMap(({ basin }) => (basin ? [basin] : [])),
   // The highest first, whichever place it is on.
   terraces: ISLETS.flatMap(({ terraces = [] }) => terraces).sort((a, b) => b.y - a.y),
   beyond: {
