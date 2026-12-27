@@ -85,6 +85,7 @@ import type { ToyRules } from './toys.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
+import type { UndertowRules } from './undertowTypes.ts';
 import type { UnlandedRules } from './unlandedTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 import type { WornShape, WornThing } from './wornTypes.ts';
@@ -152,6 +153,7 @@ export const AREA_IDS = [
   'far-isles',
   'ember-isles',
   'late-isles',
+  'undertow',
   'swelter',
   'old-daylight',
   'the-dangles',
@@ -1524,6 +1526,8 @@ export interface Content {
   lines: readonly LineRules[];
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
+  /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
+  undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -2598,7 +2602,7 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
-  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). */
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). */
   | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh

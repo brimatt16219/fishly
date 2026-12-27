@@ -17,6 +17,7 @@ import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { OVERNIGHT_WOOD } from './overnightWood.ts';
+import { PLUGHOLE } from './plughole.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
@@ -79,4 +80,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   NINEPENNY_LINE_PLACE,
   OVERLOCK,
   OVERNIGHT_WOOD,
+  PLUGHOLE,
 ];

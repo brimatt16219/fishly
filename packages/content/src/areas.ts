@@ -430,6 +430,30 @@ export const AREAS: readonly Area[] = [
       { id: 'toe-stirred', name: 'After a Tickle' },
     ],
   },
+  // Round the Sunken Choir (`undertow.ts`): the hole that the city left, a small room under its Nave,
+  // and three ships that stand on their sterns.
+  {
+    id: 'undertow',
+    name: 'The Undertow',
+    levels: null,
+    baseXp: 56,
+    habitats: [
+      { id: 'falls-top', name: 'The Top of the Falls' },
+      { id: 'falls-middle', name: 'Halfway Down the Falls' },
+      { id: 'falls-low', name: 'The Foot of the Falls' },
+      { id: 'plug-bed', name: 'Where the Plug Was', baseXp: 62 },
+      { id: 'rehearsal', name: 'The Humming Pool', baseXp: 50 },
+      { id: 'rehearsal-low', name: 'The Low Voice' },
+      { id: 'rehearsal-middle', name: 'The Middle Voice' },
+      { id: 'rehearsal-high', name: 'The High Voice' },
+      { id: 'rehearsal-chord', name: 'All Three at Once', baseXp: 62 },
+      { id: 'fleet-dark', name: 'Between the Ships', baseXp: 50 },
+      { id: 'galley-window', name: 'The Galley Windows' },
+      { id: 'cabin-window', name: 'The Cabin Windows' },
+      { id: 'hold-window', name: 'The Hold Windows' },
+      { id: 'dressed-fleet', name: 'The Dressed Fleet', baseXp: 62 },
+    ],
+  },
   // The jungle island. No band of levels: the river takes any rod from the first day on.
   {
     id: 'swelter',

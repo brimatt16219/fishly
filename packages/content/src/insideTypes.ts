@@ -63,6 +63,8 @@ export interface Opens {
   weather?: readonly Weather[];
   /** The slab of the Upturned Glass, while somebody has it lifted (`placeTricks.ts`). */
   slab?: true;
+  /** The bed of the Plughole, while somebody has the plug out (`undertow.ts`). */
+  plug?: true;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */
   fought?: string;
 }
@@ -188,6 +190,8 @@ export interface RoomShape {
         sails?: true;
         /** It stands over the floor for this song of the Sunken Choir, and is a floor to walk on for the other. */
         song?: Song;
+        /** It stands higher than the lowest floor, behind the brink of this raised one. */
+        behind?: string;
         outline: readonly Corner[];
         gaps?: readonly { x: number; z: number; width: number; depth: number }[];
       }

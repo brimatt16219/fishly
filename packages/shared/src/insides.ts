@@ -56,6 +56,8 @@ export interface Done {
   weather?: Weather;
   /** Whether the slab of the Upturned Glass is up (`placeTricks.ts`). */
   slab?: boolean;
+  /** Whether the plug of the Plughole is out (`undertow.ts`). */
+  plug?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -85,6 +87,7 @@ export function hasDone(
     fought,
     moonless,
     slab,
+    plug,
     weather,
   }: Opens,
   done: Done,
@@ -99,6 +102,7 @@ export function hasDone(
   if (wave && !done.wave) return false;
   if (moonless && !done.moonless) return false;
   if (slab && !done.slab) return false;
+  if (plug && !done.plug) return false;
   if (weather && !(done.weather && weather.includes(done.weather))) return false;
   if (song && !done.songs?.includes(song)) return false;
   if (fought && !done.fought?.includes(fought)) return false;

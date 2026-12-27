@@ -218,7 +218,7 @@ describe('what is on no chart', () => {
       }
     });
     const kept = PLANNED_BELOW.filter(({ id }) =>
-      ['choir-below', 'godsdeep-below', 'dangles-above'].includes(id),
+      ['choir-below', 'godsdeep-below', 'dangles-above', 'upright-fleet'].includes(id),
     );
     for (const { sea } of INSIDE_ROOMS) {
       // The drowned city and the ledges lie in the ground kept for them, and leave none of it.

@@ -63,6 +63,7 @@ import { SWELTER_FOLK } from './swelterFolk.ts';
 import { SWELTER_MORE_FOLK } from './swelterTale.ts';
 import { TURTLE_FOLK } from './turtle.ts';
 import type { TownsfolkRules, Townsperson } from './types.ts';
+import { UNDERTOW_FOLK } from './undertowFolk.ts';
 
 const ARCHES_AT = WHISTLING_ARCHES.sea;
 
@@ -1261,6 +1262,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...EBB_FOLK,
   ...UNMOVED_FOLK,
   ...FLEETING_FOLK,
+  ...UNDERTOW_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,
   ...GEODE_FOLK,

@@ -114,5 +114,5 @@ export interface FleetingRules {
 }
 
 /** What a player does at one of these places, for a step that asks for it. */
-export const ACTS = ['let-go', 'stopper', 'plate'] as const;
+export const ACTS = ['let-go', 'stopper', 'plate', 'plug', 'tune', 'dress'] as const;
 export type ActId = (typeof ACTS)[number];
