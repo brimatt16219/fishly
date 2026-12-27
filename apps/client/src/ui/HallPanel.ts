@@ -550,7 +550,7 @@ export class HallPanel extends ListPanel {
           buttons: stands ? [away, ...mounts, move] : [...mounts, move],
           cell: {
             ...this.pieceArt(kind.id, piece.paint),
-            foot: stands ? 'Set out' : 'Put away',
+            foot: stands ? 'Set out' : 'Away',
             own: true,
           },
         },

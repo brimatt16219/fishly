@@ -253,6 +253,7 @@ describe('talking to somebody', () => {
     expect(panel.lines).toEqual([
       ...questOf('what-the-tide-took').ask,
       'Pays 120 coins, 150 XP, 15 Shore Shrimp.',
+      'One of two things for a tank: choose at the aquarium, from Ambrose.',
     ]);
     const answers = questOf('what-the-tide-took').replies?.map(({ say }) => say) ?? [];
     const buttons = ['I will help*', ...answers, 'Not now', 'Walk off'];
