@@ -2961,24 +2961,29 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 - **1. The Bell That Walks.** Loose, it walks over the dry floor with four ropes trailing. Take one and carry it to a pier: once enough are tied (two for one player, three or four for more) it lies longer on the line. As it draws in its legs, get **behind a pier:** a ring of sound runs over the floor. Then the water comes, everybody is lifted on to the bank without harm, and it is **on the line.**
 - **2. Muffled.** It sits under the bell, and a voice sounds in it, one to four strokes, also drawn as gold strokes over the bell. Answer at the stand with as many, two of them over on the other bank. One voice for one player, several for more. A wrong answer or none gives it strength back.
 - **3. Nothing On.** It has run out of the bell and hides from whoever comes near. One holds the founder's new bell low by its rope, the others keep away, and it goes under.
-- **On the bar** an **echo:** what the hand did two seconds ago pushes again. Bows along the track run the way they push.
+- **Its line is sung, not reeled** (task 5.78; that there is a song is decided by the owner, how it goes is proposed). Under the grip lies a stave, and notes come along it to a gate:
+  - **Full: press. With a tail: hold to its end. Hollow: an echo, let it pass.** Each is told by its shape, and how high it sounds by its place, so that it is played as well with the sound off. A press at the right time rings a bell; what was missed is a dull knock.
+  - In tune, the grip fills and its strength goes down, as with the mark in the bar; out of tune it drains. A wrong press costs a little grip, one at an echo more. In a rest nothing is lost.
+  - **Control makes the gate wider** (0.12 to 0.15 seconds to either side), **and Calm lets small notes fall away.**
+  - Twelve lines of a tune of our own, four for each part: it walks, it hums under its bell, it runs. One line after another is drawn, never the same twice running.
+  - One button, so one thumb. Whoever reels by taps only taps: the long notes hold themselves. Nothing flashes.
+  - The room plays it again from the presses with their steps, as it does the reel. **A connection may take 0.85 seconds there and back** and every note still counts as it was pressed.
 - **The end:** the new bell rings, and it walks home in it.
-- **With stand-ins (`pnpm boss clamorne 40`, the others 16)** it is the first that careless play can lose:
+- **With stand-ins (`pnpm boss clamorne 60`, the others 16)** it is the first that careless play can lose. With the bar in place of the song they won 100, 95, 90 and 38% alone, in 6.3, 6.5, 7.0 and 8.4 minutes. How a stand-in sings is a guess: people have to try it.
 
 | Stand-ins    | Clamorne         | Ithmere       | Orrowen       | The Weatherback |
 | ------------ | ---------------- | ------------- | ------------- | --------------- |
-| One sharp    | 100%, 6.3 min    | 100%, 6.4 min | 100%, 5.6 min | 100%, 5.3 min   |
-| One steady   | 95%, 6.5 min     | 100%, 6.7 min | 100%, 5.9 min | 100%, 5.6 min   |
-| One slow     | 90%, 7.0 min     | 100%, 8.0 min | 100%, 6.9 min | 100%, 6.3 min   |
-| One careless | **38%**, 8.4 min | 100%, 6.5 min | 100%, 6.1 min | 100%, 5.8 min   |
-| Two slow     | 100%, 6.2 min    | 94%, 8.4 min  | 100%, 7.7 min | 100%, 6.8 min   |
-| Five mixed   | 100%, 4.7 min    | 100%, 6.3 min | 100%, 5.8 min | 100%, 5.5 min   |
+| One sharp    | 100%, 6.0 min    | 100%, 6.4 min | 100%, 5.6 min | 100%, 5.3 min   |
+| One steady   | 100%, 6.2 min    | 100%, 6.7 min | 100%, 5.9 min | 100%, 5.6 min   |
+| One slow     | 98%, 6.5 min     | 100%, 8.0 min | 100%, 6.9 min | 100%, 6.3 min   |
+| One careless | **28%**, 8.6 min | 100%, 6.5 min | 100%, 6.1 min | 100%, 5.8 min   |
+| Two slow     | 100%, 6.1 min    | 94%, 8.4 min  | 100%, 7.7 min | 100%, 6.8 min   |
+| Five mixed   | 100%, 4.9 min    | 100%, 6.3 min | 100%, 5.8 min | 100%, 5.5 min   |
 
 - **Won:** 3,000 coins and 14,000 XP; **two Bell Shards;** the next fish landed wears its coat, Bellcast. The first win gives the statue Small Clamorne, its page in the book and the title Found It a House; the second the bell as a hat; one with a single hit at most the title Heard Nothing. Nothing is by chance.
 - **Got away:** 600 coins and 2,800 XP, and the meter starts a third full.
 - **Of shards the bench makes** its rod (12, six wins, with 24 Tarred Twine, 5 Star Iron and 90,000 coins), the decoration Bell with Legs (3) and a Star Relic (4).
 - **Its rod, Said Twice:** 12% of catches come up twice. Level 188, 260,000 kg. In coins and luck it stays behind the Rose Window.
-- **The song in place of the reel** (task 5.78) is not part of this version.
 
 **The One Still on the Line (first version; that it is landed together, quietly, and let go is decided by the owner; name and numbers proposed):** the great boss of the Godsdeep, the fish that he had on when he dozed off. It is the greatest fight, but not an end: it is still down there afterwards, and nobody in it is a villain. **The fight is about quiet and depth.** Nothing in it shakes, flashes or roars, and whoever is loud makes it harder.
 

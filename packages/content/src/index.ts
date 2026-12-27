@@ -144,6 +144,8 @@ export {
   type RingMark,
   SEA_MARKS,
   type SeaBoss,
+  type SongPhrase,
+  type SongRules,
   STILL_ON_LINE,
   WEATHERBACK,
 } from './bosses.ts';

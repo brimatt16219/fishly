@@ -120,8 +120,32 @@ export interface BossLineRules {
   echo?: { after: number; push: number };
   /** In a hush the bar has this share of its speed and of its push, and each new press costs grip. */
   hush?: { slow: number; cost: number };
+  /** With a boss that sings, notes to press and hold come in place of the bar and its mark. */
+  song?: SongRules;
   /** Seconds after a line has snapped before the next can be thrown. */
   recastSeconds: number;
+}
+
+/** What a song in place of the bar forgives, and what a mistake costs. */
+export interface SongRules {
+  /** Steps before and after a note in which a press counts as it: more with Control, up to a most. */
+  window: { steps: number; perControl: number; widest: number };
+  /** Grip lost by a press at no note, by a press at an echo, and by a note that went by. */
+  costs: { stray: number; echo: number; missed: number };
+}
+
+/** A line of a boss's song, in whole eighths. */
+export interface SongPhrase {
+  id: string;
+  /** All of it, with the rest at its end. */
+  eighths: number;
+  /**
+   * `[when, how long to hold, how high]`, and the Calm of a rod from which the note falls
+   * away. With nothing to hold it is only struck. How high is from 0 to 6.
+   */
+  notes: readonly (readonly [number, number, number, number?])[];
+  /** Every note before this eighth comes back as an echo that many eighths later, to be let pass. */
+  echo?: number;
 }
 
 /** One of its faces: a mask, or what is under them. */
@@ -470,6 +494,8 @@ export interface BossPhaseSecret {
   /** What it does on the bar, and the seconds between one and the next. */
   attacks: readonly LineAttackKind[];
   gap: { least: number; most: number };
+  /** With a boss that sings: its lines, drawn one after another with `gap` between, and the steps an eighth takes. */
+  song?: { eighth: number; phrases: readonly SongPhrase[] };
   /** What it does on foot, and how many waves of it before the lunge. */
   waves: readonly WaveKind[];
   count: number;

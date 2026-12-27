@@ -12,6 +12,8 @@ import {
   quietAt,
   RoomClock,
   ropeEnd,
+  type SongFate,
+  type SongNote,
   staveAt,
   walkedTo,
 } from '@fishly/shared';
@@ -39,6 +41,8 @@ const LEANS = { line: 8, loose: 4.5 };
 /** Seconds after which the stand of a voice begins to glow. */
 const HELPS = VOICES.seconds / 2;
 const PIECES = 6;
+/** Steps before an echo at which one is told of it, and notes after which nobody needs to be told how to sing. */
+const [TELLS, KNOWS] = [110, 6];
 /** Seconds at the end until it has gone home. */
 const GOES = 9;
 const STROKES = 10;
@@ -108,7 +112,7 @@ export class BellShow extends BossShow {
     super(
       {
         ...nave,
-        play: (effect) => nave.play(own(effect)),
+        play: (effect, options) => nave.play(own(effect), options),
         playAt: (effect, x, z) => nave.playAt(own(effect), x, z),
       },
       CLAMORNE,
@@ -220,8 +224,15 @@ export class BellShow extends BossShow {
     const { floor, player, phase, mood, now } = this;
     if (!floor || !this.inside) return '';
     if (mood === 'line') {
-      const echoes = this.line.picture()?.attacks.some(({ kind }) => kind === 'echo');
-      return echoes ? 'An echo: what you pressed before pushes again.' : '';
+      const song = this.line.picture()?.song;
+      if (!song) return '';
+      if (song.notes.some(({ echo, at }) => echo && at > song.step && at < song.step + TELLS)) {
+        return 'Hollow notes are echoes. Let them pass!';
+      }
+      if (this.sungNotes >= KNOWS) return '';
+      return this.tapsOnly
+        ? 'Tap as a note is in the gate. The long ones hold themselves.'
+        : 'Press as a note is in the gate. Hold the long ones to their end.';
     }
     if (mood !== 'loose') return '';
     if (onNaveFloor(CLAMORNE, floor.side, player)) {
@@ -248,6 +259,18 @@ export class BellShow extends BossShow {
     if (floor.bare?.by === this.nave.ownId()) return 'Hold it low! It has to dare.';
     if (!floor.bare?.by) return 'Hold the new bell low for it!';
     return this.isShy(player) ? 'You are too near! It is shy.' : 'Keep well away from it.';
+  }
+
+  /** Notes struck in this fight: after a few nobody needs to be told how. */
+  private sungNotes = 0;
+  private tapsOnly = false;
+
+  protected override sounded(note: SongNote | undefined, how: SongFate): void {
+    if (how === 'hit' && note) {
+      this.sungNotes++;
+      this.hooks.play('crabNote', { note: note.high, size: (note.until - note.at) / 60 });
+    } else if (how === 'passed' && note) this.hooks.play('crabEcho', { note: note.high });
+    else this.hooks.play('crabOff');
   }
 
   private isShy(spot: { x: number; z: number }): boolean {
@@ -365,6 +388,7 @@ export class BellShow extends BossShow {
 
   override clear(): void {
     super.clear();
+    this.sungNotes = 0;
     this.floor = undefined;
     for (const { mesh } of this.stones) this.group.remove(mesh);
     this.stones = [];
@@ -461,6 +485,7 @@ export class BellShow extends BossShow {
   protected draw(frame: BossFrame, since: number): void {
     const { now, delta, player, calm } = frame;
     this.player.copy(player);
+    this.tapsOnly = frame.strikes.tapsOnly;
     this.others = (id) => (id === frame.ownId ? player : frame.whereIs(id));
     const isNear = Math.hypot(player.x - arena.x, player.z - arena.z) < NEAR;
     const { floor, mood } = this;

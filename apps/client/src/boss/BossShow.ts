@@ -5,16 +5,19 @@ import {
   type BossRequest,
   isOnGround,
   type Mark,
+  type SongFate,
+  type SongNote,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { BossEffect } from '../audio/bossRecipes';
+import type { EffectOptions } from '../audio/recipes';
 import type { Spark } from '../effects/Sparks';
 import type { Feel } from '../feel/Feel';
 import { countWords } from '../fen/BellCount';
 import type { PlaceLook } from '../fen/look';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { type BossArt, BossHud, type FlameOver } from './BossHud';
-import { BossLine } from './BossLine';
+import { BossLine, type Strikes } from './BossLine';
 import type { MarkList } from './Marks';
 import type { BossView, SerpentMood } from './view';
 
@@ -24,7 +27,7 @@ export interface BossHooks {
   ripple: (x: number, z: number) => void;
   spark: (spark: Spark) => void;
   playAt: (effect: BossEffect, x: number, z: number) => void;
-  play: (effect: BossEffect) => void;
+  play: (effect: BossEffect, options?: EffectOptions) => void;
   feel: () => Feel;
   ask: (request: BossRequest) => void;
   /** The player's rod: throws a line at a spot, brings it in. */
@@ -53,6 +56,8 @@ export interface BossFrame {
   boat?: { id: string; atHelm: boolean } | undefined;
   /** Reel input is down. */
   holding: boolean;
+  /** And what it did besides, for a boss that sings. */
+  strikes: Strikes;
   /** The gate lets the player by. */
   gateOpen: boolean;
   camera: THREE.Camera;
@@ -153,6 +158,7 @@ export abstract class BossShow {
         hooks.bringIn();
       },
       refused: () => hooks.bringIn(),
+      sounds: (note, how) => this.sounded(note, how),
     });
   }
 
@@ -176,6 +182,8 @@ export abstract class BossShow {
   protected struckGround(_mark: Mark): void {}
   /** It has gone from one stage to the next, and this page saw it. */
   protected turned(_was: SerpentMood, _mood: SerpentMood): void {}
+  /** With a boss that sings, a note was struck or missed, or an echo goes by. */
+  protected sounded(_note: SongNote | undefined, _how: SongFate): void {}
   /** Half of a phase is gone. */
   protected halfWay(): void {}
   /** Whether a mark's landing is felt under every foot, in game pixels. */
@@ -236,6 +244,10 @@ export abstract class BossShow {
   /** Whether the reel input counts here. */
   get isReeling(): boolean {
     return this.line.isOut;
+  }
+
+  get sings(): boolean {
+    return this.boss.line.song !== undefined;
   }
 
   /** The button went down. */
@@ -390,7 +402,7 @@ export abstract class BossShow {
     this.draw(frame, since);
 
     this.holding = frame.holding && !this.down;
-    this.line.update(now, this.holding);
+    this.line.update(now, this.holding, frame.strikes);
     const drawn = Math.min(1, delta * 1.4);
     this.lean += ((this.isFighting && this.mood !== 'called' ? 1 : 0) - this.lean) * drawn;
     const lift = this.line.isOn ? 0.07 : this.isFighting && this.mood !== 'line' ? -0.075 : 0;

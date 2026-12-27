@@ -58,6 +58,10 @@ export class BossShows {
   get isReeling(): boolean {
     return this.all.some((one) => one.isReeling);
   }
+  /** A line is out on one that is answered with a song, and not with a bar. */
+  get isSinging(): boolean {
+    return this.all.some((one) => one.isReeling && one.sings);
+  }
   /** How far the picture is raised on a phone. */
   get raise(): number {
     return (

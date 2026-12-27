@@ -2255,7 +2255,7 @@ async function start(): Promise<void> {
     ripple: (x, z) => ripple(x, z),
     spark: (spark) => sparks.add(spark),
     playAt: (effect, x, z) => sound.playAt(effect, x, z),
-    play: (effect) => sound.play(effect),
+    play: (effect, options) => sound.play(effect, options),
     feel: () => feel,
     throwLine: (x, z) => {
       greatHook = bossHook;
@@ -8118,13 +8118,18 @@ async function start(): Promise<void> {
   // The cast and reel input: the space bar, the on-screen button, or the mouse
   // on the picture. With a fish on, a thumb anywhere on the screen counts.
   const actionPointers = new Set<number>();
+  /** Whether one of them went down since the last frame, for a song: a quick tap may be over by then. */
+  let actionStruck = false;
   window.addEventListener('pointerdown', (event) => {
     const mouse =
       event.pointerType === 'mouse' && event.button === 0 && event.target === pipeline.canvas;
     const thumb =
       event.pointerType !== 'mouse' &&
       (loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true);
-    if (mouse || thumb) actionPointers.add(event.pointerId);
+    if (mouse || thumb) {
+      actionPointers.add(event.pointerId);
+      actionStruck = true;
+    }
   });
   for (const type of ['pointerup', 'pointercancel'] as const) {
     window.addEventListener(type, (event) => actionPointers.delete(event.pointerId));
@@ -8414,7 +8419,11 @@ async function start(): Promise<void> {
       loop.stage === 'fighting' ||
       bossShow?.isReeling === true ||
       hunts?.isReeling === true;
-    const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
+    // In a song each press counts by itself, so whoever reels by taps has it told apart in there.
+    const sings = bossShow?.isSinging === true;
+    const strikes = { tapped: tapped || actionStruck, tapsOnly: settings.reeling === 'toggle' };
+    actionStruck = false;
+    const actionHeld = reelInput.update(down, tapped, reeling, sings ? 'hold' : settings.reeling);
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
       crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
@@ -8493,7 +8502,8 @@ async function start(): Promise<void> {
     }
     lastProgress = progress ?? 0;
     const onBoss = bossShow?.picture() ?? hunts?.line.picture();
-    if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
+    // A song is heard by its notes.
+    if (onBoss) reelSound = onBoss.song ? 'off' : onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
     if (import.meta.env.DEV && keys.wasPressed('Backquote')) {
@@ -10141,6 +10151,7 @@ async function start(): Promise<void> {
             ? { id: crew.aboard.ownerId, atHelm: crew.atHelm }
             : undefined,
         holding: actionHeld,
+        strikes,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,
           awake: bossShow.ithmere.opensGate,

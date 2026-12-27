@@ -3,6 +3,7 @@ import {
   BED_WAVES,
   type BedBoss,
   type Boss,
+  type BossPhaseSecret,
   ICE_MARKS,
   ICE_WAVES,
   type IceBoss,
@@ -14,6 +15,7 @@ import {
   SEA_MARKS,
   SEA_WAVES,
   type SeaBoss,
+  type SongRules,
   WAVES,
 } from './bossTypes.ts';
 import { GREAT_PAGE } from './hunts.ts';
@@ -234,7 +236,14 @@ export function checkBosses(content: Content, problems: string[]): void {
       ) {
         fail(`${name} moves in a way that is not built for a boss.`);
       }
-      if (face.waves.length === 0 || face.attacks.length === 0) fail(`${name} never attacks.`);
+      if (face.waves.length === 0) fail(`${name} never attacks.`);
+      if ((face.attacks.length === 0) !== (face.song !== undefined)) {
+        fail(`${name} needs either attacks on the bar or a song.`);
+      }
+      if ((face.song !== undefined) !== (boss.line.song !== undefined)) {
+        fail(`${name} and its line do not agree on whether it sings.`);
+      }
+      if (face.song && boss.line.song) checkSong(face.song, boss.line.song, `${name}`, fail);
       const waves: readonly string[] = {
         ring: WAVES,
         ice: ICE_WAVES,
@@ -257,5 +266,30 @@ export function checkBosses(content: Content, problems: string[]): void {
   }
   for (const id of Object.keys(bossSecrets)) {
     if (!bosses.some((boss) => boss.id === id)) problems.push(`Boss secret "${id}": no such boss.`);
+  }
+}
+
+/** A song has to be playable with one thumb: never two things at once, and time between them. */
+function checkSong(
+  { eighth, phrases }: NonNullable<BossPhaseSecret['song']>,
+  { window }: SongRules,
+  name: string,
+  fail: (problem: string) => void,
+): void {
+  if (phrases.length < 2) fail(`${name} has only one line to sing.`);
+  if (window.widest * 2 > eighth)
+    fail(`${name} sings so fast that two notes are in reach at once.`);
+  for (const { id, eighths, notes, echo = 0 } of phrases) {
+    const own = notes.map(([at, long, high]) => ({ at, long, high }));
+    const back = own.filter(({ at }) => at < echo).map((one) => ({ ...one, at: one.at + echo }));
+    const all = [...own, ...back.map((one) => ({ ...one, long: 0 }))].sort((a, b) => a.at - b.at);
+    all.forEach(({ at, long, high }, i) => {
+      if (at + long + 1 > (all[i + 1]?.at ?? eighths)) {
+        fail(`${name}, line "${id}": the note at ${at} runs into the next.`);
+      }
+      if (high < 0 || high > 6 || !Number.isInteger(high)) {
+        fail(`${name}, line "${id}": no note is ${high} high.`);
+      }
+    });
   }
 }

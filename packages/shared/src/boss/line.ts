@@ -1,4 +1,13 @@
 import type { BossLineRules, LineAttackKind, RodStats } from '@fishly/content';
+import {
+  copySong,
+  type SongNote,
+  type SongSetup,
+  type SongState,
+  songSetup,
+  startSong,
+  stepSong,
+} from './song.ts';
 
 /**
  * A line on a great boss: the reel bar every player knows, with attacks on
@@ -62,6 +71,8 @@ export interface LineSetup {
   /** The share of its push and speed a bar has in a hush, and what each press costs there. */
   hush?: number;
   heard?: number;
+  /** With a boss that sings: what a song goes by. Of all the above only the grip counts then. */
+  song?: SongSetup;
 }
 
 export interface LineState {
@@ -88,12 +99,15 @@ export interface LineState {
   turned?: number[];
   /** With a boss that hushes: whether the hand was down at the step before. */
   was?: boolean;
+  /** With a boss that sings: how far it is through the song. `inside` is then whether it is in tune. */
+  song?: SongState;
 }
 
 /** One of its own, which goes its own way from here. */
 export const copyLine = (line: LineState): LineState => ({
   ...line,
   ...(line.turned && { turned: [...line.turned] }),
+  ...(line.song && { song: copySong(line.song) }),
 });
 
 /** Whether the hand was down at a step that is no longer ago than it echoes. */
@@ -114,11 +128,11 @@ function remember(line: LineState, holding: boolean, after: number): void {
 
 export function lineSetup(
   rules: BossLineRules,
-  { control }: Pick<RodStats, 'control'>,
+  { control, calm = 0 }: Pick<RodStats, 'control'> & Partial<Pick<RodStats, 'calm'>>,
   movement: number,
 ): LineSetup {
   const { stepsPerSecond: rate, bar, grip, whirl, beam, hands, rime, tine, beat } = rules;
-  const { gust, charge, echo, hush } = rules;
+  const { gust, charge, echo, hush, song } = rules;
   return {
     width: Math.min(bar.widest, Math.max(0.1, bar.width + control * bar.perControl)),
     movement,
@@ -143,6 +157,7 @@ export function lineSetup(
     ...(charge && { charge: charge.cost }),
     ...(echo && { echo: echo.push / (rate * rate), after: Math.round(echo.after * rate) }),
     ...(hush && { hush: hush.slow, heard: hush.cost }),
+    ...(song && { song: songSetup(song, { control, calm }) }),
   };
 }
 
@@ -159,9 +174,28 @@ export function startLine(setup: LineSetup, step: number): LineState {
     leant: 0,
     broken: -1,
     grace: setup.grace,
-    inside: true,
+    inside: !setup.song,
     snapped: false,
+    ...(setup.song && { song: startSong(step) }),
   };
+}
+
+/** What a line is played by: the mark and what attacks it, or the notes of a song. */
+export interface LineScore {
+  path: readonly number[];
+  attacks: readonly LineAttack[];
+  notes: readonly SongNote[];
+}
+
+/** Plays one step of a line, whichever way its boss is held. Page and room both call this. */
+export function playLine(
+  line: LineState,
+  setup: LineSetup,
+  { path, attacks, notes }: LineScore,
+  holding: boolean,
+): void {
+  if (setup.song) stepSong(line, setup, notes, holding);
+  else stepLine(line, setup, path[line.step] ?? 500, attacks, holding);
 }
 
 /** Where the mark is for one player: a rod with Calm takes some of the movement out of it. */
