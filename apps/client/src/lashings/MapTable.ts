@@ -187,7 +187,7 @@ export class MapTable extends ListPanel {
     board.append(...PLACES.map((_, place) => this.placeOf(table[place], place)));
     const hours = Math.ceil((rest ?? 0) / 60);
     const line = map
-      ? `It leads to ${map.name}`
+      ? `To ${map.name}`
       : lacking === count
         ? 'Not one corner of a map yet'
         : lacking > 0
@@ -195,8 +195,8 @@ export class MapTable extends ListPanel {
           : 'All four corners';
     const hint = map
       ? map.atSea
-        ? 'The red cross is on your chart. Take your boat over it, and let the grab down.'
-        : 'The red cross is on your chart. Go there, and dig.'
+        ? 'The cross is on your chart. Sail there, and let the grab down.'
+        : 'The cross is on your chart. Go there, and dig.'
       : rest !== undefined
         ? `No corner comes up for ${hours === 1 ? 'another hour' : `another ${hours} hours`}. Even the Dregs run out of maps.`
         : lacking > 0
