@@ -296,6 +296,28 @@ export const FLIGHTS: readonly Flight[] = [
       [-6, 2, -6],
     ],
   },
+  // Along the five lamps, wet or dry, to the one with a door behind it.
+  {
+    place: 'ebb-street',
+    line: 'Mind the hours',
+    seconds: 4.6,
+    stops: [
+      [10, 7, 10],
+      [-6, 4, 0],
+      [2.1, 3, -7],
+    ],
+  },
+  // Over the long water, and past the twelve to the one with the lantern.
+  {
+    place: 'the-unmoved',
+    line: 'Kindly look away',
+    seconds: 4.6,
+    stops: [
+      [9, 7, -12],
+      [-6, 3.4, 0],
+      [0, 2, 7.6],
+    ],
+  },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 

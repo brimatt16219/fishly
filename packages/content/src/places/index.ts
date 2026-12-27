@@ -2,6 +2,7 @@ import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { DULLSTONE } from './dullstone.ts';
+import { EBB_STREET } from './ebbStreet.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
@@ -19,6 +20,7 @@ import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
+import { THE_UNMOVED } from './theUnmoved.ts';
 import { TOADSTOOLS } from './toadstools.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
@@ -65,4 +67,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   THE_TOE,
   HALF_PINT_YARD,
   THE_DANGLES,
+  EBB_STREET,
+  THE_UNMOVED,
 ];

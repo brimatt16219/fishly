@@ -13,6 +13,7 @@ import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { DULLSTONE_FISH } from './fish/dullstone.ts';
+import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
@@ -63,6 +64,7 @@ import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
+import { UNMOVED_FISH } from './fish/theUnmoved.ts';
 import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
@@ -166,6 +168,7 @@ export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
+export { EBB, type EbbRules, type EbbTide } from './ebb.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export { FAMOUS } from './famous.ts';
@@ -606,6 +609,7 @@ export {
 export { MARKET } from './undersold.ts';
 export { UNLANDED } from './unlanded.ts';
 export type * from './unlandedTypes.ts';
+export { type GardenHedge, type GardenPlan, UNMOVED, type UnmovedRules } from './unmoved.ts';
 export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
@@ -657,6 +661,8 @@ export const FISH: readonly FishSpecies[] = [
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
   ...UPTURNED_GLASS_FISH,
+  ...EBB_STREET_FISH,
+  ...UNMOVED_FISH,
   ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,

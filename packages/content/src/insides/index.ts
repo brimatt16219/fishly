@@ -19,6 +19,7 @@ import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { REST_OF_WINTER } from './restOfWinter.ts';
+import { SLACK_TIDE } from './slackTide.ts';
 import { SNAP_HOUSE } from './snapHouse.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
@@ -64,6 +65,7 @@ export const INSIDES: readonly Inside[] = [
   SNAP_HOUSE,
   GEODE_INSIDE,
   GLASS_WORKS,
+  SLACK_TIDE,
   CLOAKROOM_INSIDE,
 ];
 

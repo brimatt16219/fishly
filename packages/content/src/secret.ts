@@ -98,6 +98,7 @@ import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
+import { EBB_STREET_SECRETS } from './secret/ebbStreet.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
@@ -161,6 +162,7 @@ import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
+import { UNMOVED_SECRETS } from './secret/theUnmoved.ts';
 import { TIDY_FLAT_SECRETS } from './secret/tidyFlat.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
@@ -289,6 +291,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
   ...UPTURNED_GLASS_SECRETS,
+  ...EBB_STREET_SECRETS,
+  ...UNMOVED_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,

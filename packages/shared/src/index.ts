@@ -314,6 +314,7 @@ export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export * from './drinks.ts';
+export * from './ebb.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -1125,6 +1126,7 @@ export * from './trial.ts';
 export * from './trialRule.ts';
 export * from './turtle.ts';
 export * from './unlanded.ts';
+export * from './unmoved.ts';
 export * from './unstuck.ts';
 export {
   type CoatConditions,

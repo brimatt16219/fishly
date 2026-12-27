@@ -34,6 +34,7 @@ import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { PASSENGERS } from './passengers.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
+import { EBB_FOLK } from './places/ebbFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { GLASS_FOLK } from './places/glassFolk.ts';
@@ -48,6 +49,7 @@ import { SEVEN_FOLK } from './places/sevenFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
+import { UNMOVED_FOLK } from './places/unmovedFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { withQuietWord } from './quietStory.ts';
@@ -1253,6 +1255,8 @@ const PEOPLE: readonly Townsperson[] = [
   ...SEVEN_FOLK,
   ...TOAD_FOLK,
   ...LOWERING_FOLK,
+  ...EBB_FOLK,
+  ...UNMOVED_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,
   ...GEODE_FOLK,

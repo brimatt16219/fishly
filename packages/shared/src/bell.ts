@@ -51,7 +51,7 @@ export interface WaysOpenBy {
   awake?: string | undefined;
   /** The bridges of the Dangles that hold now, by their ids (`dangles.ts`). */
   level?: readonly string[];
-  /** The ledges of the Lowering that are out of the water, by their ids (`lowering.ts`). */
+  /** The ledges of the Lowering and the stairs of Ebb Street that are dry, and the open hedges of the Unmoved, by their ids. */
   drained?: readonly string[];
   /** The festival that is on, if one is: its dress stands in the way. */
   festival?: string | undefined;

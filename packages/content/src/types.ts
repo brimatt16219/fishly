@@ -1814,7 +1814,10 @@ export interface WatersBeyond {
 export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
-  /** The water of the Lowering has gone under this ledge of it (`lowering.ts`). */
+  /**
+   * The water of the Lowering has gone under this ledge of it (`lowering.ts`), the sea has left
+   * this stair of Ebb Street (`ebb.ts`), or this hedge of the Unmoved is open (`unmoved.ts`).
+   */
   | { by: 'drained'; ledge: string }
   /** The song of the Sunken Choir that fills it is not being sung. */
   | { by: 'song'; fills: Song }

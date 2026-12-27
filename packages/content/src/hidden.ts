@@ -38,6 +38,7 @@ import { NOTICING_TITLES } from './noticingQuests.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
+import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { GLASS_HIDDEN } from './places/glassFolk.ts';
@@ -50,6 +51,7 @@ import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
+import { UNMOVED_HIDDEN } from './places/unmovedFolk.ts';
 import { QUIET_HIDDEN, QUIET_TITLES } from './quietStory.ts';
 import { CRAB_HIDDEN, CRAB_TITLES } from './roofCrabs.ts';
 import { SEA } from './sea.ts';
@@ -200,6 +202,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...LOWERING_HIDDEN,
+  ...EBB_HIDDEN,
+  ...UNMOVED_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
   ...GEODE_HIDDEN,
