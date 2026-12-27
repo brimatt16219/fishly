@@ -35,6 +35,9 @@ type Hull = { length: number };
 
 const heading = ({ way }: GateSide) => (way / 180) * Math.PI;
 
+/** Metres that a bow may go on past the mouth on the lake. */
+const NOTCH = 4;
+
 /** Which mouth a boat has put its bow into: 0 is that on the sea. */
 export function lockMouthAt(
   rules: Pick<LockRules, 'foot' | 'top' | 'reach'>,
@@ -43,7 +46,12 @@ export function lockMouthAt(
 ): 0 | 1 | undefined {
   const bow = toSea(at, 0, length / 2);
   for (const [level, mouth] of [rules.foot, rules.top].entries()) {
-    if (Math.hypot(bow.x - mouth.x, bow.z - mouth.z) > rules.reach) continue;
+    const [x, z] = [bow.x - mouth.x, bow.z - mouth.z];
+    const [sin, cos] = [Math.sin(heading(mouth)), Math.cos(heading(mouth))];
+    const into = x * sin + z * cos;
+    // The notch in the brink is deeper than the reach, and whoever waits in it waits at the mouth.
+    if (into < -rules.reach || into > rules.reach + (level === 1 ? NOTCH : 0)) continue;
+    if (Math.abs(x * cos - z * sin) > rules.reach) continue;
     if (Math.cos(at.facing - heading(mouth)) > HEADS) return level === 0 ? 0 : 1;
   }
   return undefined;

@@ -23,6 +23,16 @@ describe('the lift of the Overlock', () => {
     }
   });
 
+  it('knows a boat on the lake that has gone on to the end of the notch', () => {
+    const { top } = RULES;
+    for (const one of BOATS) {
+      for (const past of [-2, 0, 2.5, 5]) {
+        const at = { x: top.x + 1, z: top.z + past - one.length / 2, facing: 0 };
+        expect(lockMouthAt(RULES, one, at), `${one.name} ${past}`).toBe(1);
+      }
+    }
+  });
+
   it('draws a boat in, lifts it, and lets it down again', () => {
     const up = { kind: 'up' as const, from: turned };
     expect(lockPose(RULES, boat, up, 0)).toMatchObject({ high: 0, done: false });

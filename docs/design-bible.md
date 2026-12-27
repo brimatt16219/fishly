@@ -2270,6 +2270,17 @@ Proposed (tasks 5.13 and 5.73.8). Every name is a placeholder.
 - **Ways in and out.** Without a boat one goes in by a small blue door and from ledge to ledge by crawls. Whoever leaves the game aboard in a hall comes back there at the helm; whoever stood on a ledge comes back before the door. A landing in the Drip calls a boat that fits.
 - **The errand** pays 1,200 coins, 1,500 XP, 15 Glow Grubs and a bobber, the Warm Cell.
 
+### Three places that carry one about
+
+Proposed (task 5.17). Every name and number is a placeholder.
+
+- **The Overlock** (levels 75 to 110, an isle of its own at 672, -120, on the page of the Far Isles). A green shelf in the sea with a lake on it. **A wooden tub on four ropes lifts a player's own boat to the lake, with whoever is aboard:** one puts the bow into it, and it takes 17 seconds up or down. It has one boat at a time and comes for whoever waits at the other end; nobody pays, and any of the boats fits. One fishes on the lake from the deck, and looks over the brink at the sea twelve metres below. While somebody aboard has a fish on, the tub waits. A stair inside the rock is for those without a boat. Whose boat goes away from under them up there stands on the ledge by the lake.
+- **Its people** are Patience and Constance Sill, twins, one at each end of the ropes. Each says that it is the other who does the work. The errand Halfway takes one up, to the fish of the lake, and to the post on which both have marked where halfway is.
+- **The Ninepenny Line** (40 to 75, a rock at 60, 584, on the page of the Midway Isles). Paint was dug here, a colour to a level. **A small railway goes round and through it:** out on a trestle over the sea, through the Blue, the Yellow and the Red Level, and back. A car takes four, leaves nine seconds after the first has got in, and is back in about two minutes. It stands still by itself while somebody aboard has a fish on, and anybody may pull the brake for a minute, so one can fish in each level. **In passing one may snatch a pot of paint from a hook,** one in each level and one outside; it counts only from a moving car. The errand Four Pots is about them: Bernard Points paints one wheel of each car in each colour.
+- **The Long Way Down** (15 to 45, an isle at 60, -376, on the page of the Near Isles). A river begins in a wood on a small isle and is much longer than the isle. One steps onto a raft and is carried down it in about three minutes, through six pieces of country. **At two places it parts, and the raft goes where its riders lean:** reeds or stones, then a hill with a dark in it or a meadow. It comes out of a gap in the rock on the same isle, twenty steps from where it began, so the way back is a short walk. The errand Who Brings Them Up asks how the rafts get back to the top.
+- **Nobody is stuck on a ride.** Whoever is carried can get off at any moment, and stands at the landing they set out from. A lost connection does the same. A car or raft goes on for whoever is still on it. A rider who is halfway up in somebody's boat when its owner leaves is set down on land.
+- **Saved** are only the errands, the fish and what was found.
+
 ### Ebb Street and the Unmoved
 
 Proposed (task 5.15). That there is a street which is there only while the tide is out, and a garden whose statues move only while nobody looks, was decided by the owner; every name and number here is a placeholder.

@@ -247,12 +247,12 @@ export class LineShow {
     if (stop === 'waits') return off;
     const hook = track.hookBy(along);
     if (hook && !stop && !this.had.has(hook.id)) {
-      return { label: `Snatch ${hook.name}`, use: () => ask({ type: 'snatch' }), also: off };
+      return { label: 'Snatch the pot', use: () => ask({ type: 'snatch' }), also: off };
     }
     const sides = track.forkBy(along);
     if (sides) {
       const to = told?.car.lean === 1 ? 0 : 1;
-      return { label: `Lean to ${sides[to]}`, use: () => ask({ type: 'lean', to }), also: off };
+      return { label: `To ${sides[to]}`, use: () => ask({ type: 'lean', to }), also: off };
     }
     if (rules.brake === undefined) return off;
     const on = stop !== 'brake';
