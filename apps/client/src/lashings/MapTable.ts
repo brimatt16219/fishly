@@ -213,7 +213,7 @@ export class MapTable extends ListPanel {
         ? `No corner comes up for ${hours === 1 ? 'another hour' : `another ${hours} hours`}. Even the Dregs run out of maps.`
         : lacking > 0
           ? 'The grabs of Lashings bring them up, among other things.'
-          : 'Touch a corner to take it up, and again to turn it. Touch another place to lay it there.';
+          : 'Touch a corner to take it up, again to turn it, and another place to lay it.';
     return { line, hint };
   }
 
@@ -227,8 +227,7 @@ export class MapTable extends ListPanel {
     if (laid)
       return { body, line: 'To Enough', hint: 'The haze is on your chart. Show it the map.' };
     if (!next) {
-      const hint =
-        'Touch a corner to take it up, and again to turn it. Touch another place to lay it there.';
+      const hint = 'Touch a corner to take it up, again to turn it, and another place to lay it.';
       return { body, line: 'All five corners', hint };
     }
     return {
