@@ -617,6 +617,23 @@
       body.touch #helm {
         bottom: 312px;
       }
+      /* What this boat does and no other, over the button for the helm. */
+      #act {
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 200px;
+        transform: translateX(-50%);
+        min-height: 44px;
+        padding: 0 16px;
+        font: var(--text) / 1.3 Fishly, monospace;
+      }
+      #act[hidden] {
+        display: none;
+      }
+      body.touch #act {
+        bottom: 364px;
+      }
       /* The view stands at an angle of its own: a press sets it straight. */
       #straighten {
         position: fixed;
@@ -631,7 +648,7 @@
         display: none;
       }
       /* The key that does the same, for whoever has a keyboard. */
-      body:not(.touch) :is(#place, #helm, #straighten)::before {
+      body:not(.touch) :is(#place, #helm, #act, #straighten)::before {
         content: attr(data-key);
         display: inline-block;
         margin-right: 10px;
@@ -1163,6 +1180,12 @@
       }
       body.touch:has(#helm:not([hidden])) #note {
         bottom: calc(368px + env(safe-area-inset-bottom));
+      }
+      body:has(#act:not([hidden])) #note {
+        bottom: 256px;
+      }
+      body.touch:has(#act:not([hidden])) #note {
+        bottom: calc(420px + env(safe-area-inset-bottom));
       }
       /* Over the card of a catch, whatever else is there, and never on it. */
       body:has(#catch:not([hidden])) #note {

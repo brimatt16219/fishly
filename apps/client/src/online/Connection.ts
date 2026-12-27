@@ -84,6 +84,8 @@ import {
   type JarRequest,
   type JobMessage,
   type JobRequest,
+  type KitMessage,
+  type KitRequest,
   type LampMessage,
   type LampRequest,
   type LateMessage,
@@ -112,6 +114,8 @@ import {
   type PintRequest,
   type PlaceMessage,
   type PlaceRequest,
+  type PlayMessage,
+  type PlayRequest,
   type PlaytestMessage,
   type PlaytestRequest,
   type PodMessage,
@@ -235,6 +239,8 @@ export interface PlayerView {
   lent: string;
   /** Who sits on their other shoulder: the Purser of Lashings, by his id, or empty. */
   rider: string;
+  /** The second rod they have propped up at the water (`readProp`), or empty. */
+  propped?: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
   flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
@@ -258,6 +264,9 @@ export interface BoatView {
   letIn: boolean;
   /** Its owner's lamp from Turnturtle hangs over the stern. */
   homeLamp?: boolean;
+  /** The coat of a fish that its sails wear, or empty; and a count that grows with each act of its own. */
+  sail?: string;
+  acts?: number;
   /** Whom its owner takes along for a quest, by a townsperson's id, or nobody. */
   rider?: string;
   /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
@@ -412,6 +421,8 @@ export interface RoomEvents {
   comforts(message: ComfortMessage): void;
   glide(message: GlideMessage): void;
   together(message: TogetherMessage): void;
+  kit(message: KitMessage): void;
+  play(message: PlayMessage): void;
   stuck(message: StuckMessage): void;
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
@@ -872,6 +883,14 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.glide, request);
   }
 
+  askKit(request: KitRequest): void {
+    if (this.available) this.room?.send(ROOM.kit, request);
+  }
+
+  askPlay(request: PlayRequest): void {
+    if (this.available) this.room?.send(ROOM.play, request);
+  }
+
   askTogether(request: TogetherRequest): void {
     if (this.available) this.room?.send(ROOM.together, request);
   }
@@ -1154,6 +1173,8 @@ export class Connection implements FishingLink {
     on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.glide, (message: GlideMessage) => this.events.glide(message));
+    on(ROOM.kit, (message: KitMessage) => this.events.kit(message));
+    on(ROOM.play, (message: PlayMessage) => this.events.play(message));
     on(ROOM.together, (message: TogetherMessage) => this.events.together(message));
     on(ROOM.stuck, (message: StuckMessage) => this.events.stuck(message));
     on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
