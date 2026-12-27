@@ -508,6 +508,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   geode?: 'violet' | 'amber' | 'green';
   /** The Overnight Wood is in this age, counted from 0, and so much of the way to the next (0 to 1). It stays in this server from then on. */
   grove?: number | [number, number];
+  /** Stands the player on the raft of the Lantern Drift, if it is night. */
+  drift?: 'on';
+  /** So many works of the Half-Made Island are finished, and with a second number so much of the next. */
+  half?: number | [number, number];
   /** Every rain bowl is this full, from 0 to 1. */
   bowls?: number;
   /**

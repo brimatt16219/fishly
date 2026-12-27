@@ -12,6 +12,7 @@ import { FROST_TOWNSFOLK } from './frostTown.ts';
 import { GODSDEEP_FOLK } from './godsdeepFolk.ts';
 import { GODSDEEP_TOWNSFOLK } from './godsdeepTown.ts';
 import { GUEST_FOLK } from './guestBerth.ts';
+import { HALF_MADE_FOLK } from './halfMadeFolk.ts';
 import { HALF_PINT_FOLK } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_FOLK } from './halfPintLowerFolk.ts';
 import { INN_FOLK } from './innFolk.ts';
@@ -1272,6 +1273,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...EVENING_FOLK,
   ...BRUSHWORK_FOLK,
   ...FLEETING_FOLK,
+  ...HALF_MADE_FOLK,
   ...UNDERTOW_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,

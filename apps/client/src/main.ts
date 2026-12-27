@@ -62,6 +62,7 @@ import {
   JAR,
   KITE,
   LAMP_ROUND,
+  LANTERN_DRIFT,
   LATE,
   LEDGE_RULES,
   LEVELS,
@@ -303,6 +304,7 @@ import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
 import { DraughtsDesk } from './draughts/DraughtsDesk';
+import { DriftShow } from './drift/DriftShow';
 import { GearAuras } from './effects/auras/GearAuras';
 import { effectPicture, isEffect } from './effects/auras/lookPictures';
 import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
@@ -461,6 +463,7 @@ import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
+import { forThePot } from './smallPlaces/halfMade';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
@@ -528,6 +531,7 @@ import { beatMark, pipsOf } from './ui/rodAbility';
 import { ROD_SHELF_STORE, readRodShelf, rodShelfText } from './ui/rodShelf';
 import { SampleMenu } from './ui/SampleMenu';
 import {
+  driftAhead,
   placesAhead,
   raftsAhead,
   SeaMarks,
@@ -968,6 +972,31 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (raft) scene.add(raft.group);
+  /** The raft that goes over the sea by night, and the lights about it. */
+  const drift = world
+    ? new DriftShow({
+        models,
+        names: nameLayer,
+        ripple: (x, z) => ripple(x, z),
+        playAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        darken: () => {
+          fade.classList.add('dark');
+          wakesAt = seconds + STEP_SECONDS;
+        },
+        setLight: () => {
+          loop.walk();
+          link.askMidway({ type: 'set-light' });
+        },
+        find: (place) => {
+          if (loop.busy || seconds < pressAgainAt) return;
+          pressAgainAt = seconds + ANSWER_WITHIN;
+          loop.walk();
+          askQuest({ type: 'place', place });
+        },
+      })
+    : undefined;
+  if (drift) scene.add(drift.group);
   /** What the whales do to the sea about them. */
   const whaleSea: SwallowSeaWorld = {
     models,
@@ -994,9 +1023,10 @@ async function start(): Promise<void> {
     : undefined;
   if (pod) scene.add(pod.group);
   /** All of them, in the order the room counts them by (`hitchCode`). */
-  const carriers = dawdler && raft && swallow ? ([dawdler, raft, swallow] as const) : [];
+  const carriers =
+    dawdler && raft && swallow && drift ? ([dawdler, raft, swallow, drift] as const) : [];
   /** Those with people on them. */
-  const peopled = dawdler && raft ? ([dawdler, raft] as const) : [];
+  const peopled = dawdler && raft && drift ? ([dawdler, raft, drift] as const) : [];
   /** What players sell there. */
   const stallShow =
     raft &&
@@ -2301,6 +2331,11 @@ async function start(): Promise<void> {
             plate: () => forThePlate(bagPanel.view?.fish ?? []),
           },
         },
+        halfMade: {
+          pot: () => forThePot(bagPanel.view?.fish ?? []),
+          sit: () => link.act({ type: 'emote', id: 'sit' }),
+          isSitting: () => character.isSitting,
+        },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
         yaw: () => rig.yawAngle,
@@ -2468,6 +2503,16 @@ async function start(): Promise<void> {
         ...strays.spots,
         ...(pod?.spots ?? []),
         ...(isle ? [{ ...isle, name: 'A window, lit', sign: 'doubtful' as const }] : []),
+        ...(drift?.isKnown
+          ? [
+              {
+                x: drift.at.x,
+                z: drift.at.z,
+                name: placesSeen.includes(drift.id) ? LANTERN_DRIFT.name : LANTERN_DRIFT.rumour,
+                sign: 'drift' as const,
+              },
+            ]
+          : []),
       ];
     },
     ...(raft && {
@@ -3293,7 +3338,7 @@ async function start(): Promise<void> {
       if (pond !== undefined) return pond - 0.02;
       if (dawdler.covers(x, z) || dawdler.pondAt(x, z) !== undefined) return DECK_IN_THE_WAY;
     }
-    if (raft?.covers(x, z) || swallow?.covers(x, z)) return DECK_IN_THE_WAY;
+    if (raft?.covers(x, z) || swallow?.covers(x, z) || drift?.covers(x, z)) return DECK_IN_THE_WAY;
     raycaster.set(castTarget.set(x, 40, z), down);
     const solid = scene.children.filter(
       (child) =>
@@ -3305,6 +3350,7 @@ async function start(): Promise<void> {
         child !== dawdler?.group &&
         child !== daylight?.group &&
         child !== raft?.group &&
+        child !== drift?.group &&
         child !== swallow?.group &&
         child !== pod?.group &&
         child !== glides.group &&
@@ -4355,6 +4401,12 @@ async function start(): Promise<void> {
   };
   /** Where the Swallow breathes, and where she will next. */
   const whaleNews = (): string[] => newsLines(swallow?.news(pageSeconds()));
+  /** Where the lights go tonight, which the number of the day says. */
+  const driftNews = (): string[] => {
+    const night = ((late.day % LANTERN_DRIFT.nights) + LANTERN_DRIFT.nights) % LANTERN_DRIFT.nights;
+    const where = LANTERN_DRIFT.where[night];
+    return where ? [`From half past eight tonight a row of lights goes by, ${where}.`] : [];
+  };
   /** What the room has said about the sky. */
   const skyNews = (): SkyNews | undefined =>
     island && {
@@ -4401,7 +4453,12 @@ async function start(): Promise<void> {
     }
   };
   /** Everybody who may ask for something, wherever they stand. */
-  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
+  const questPeople = [
+    ...TOWNSFOLK.people,
+    ...DAWDLER.people,
+    ...RAFTMARKET.people,
+    ...LANTERN_DRIFT.people,
+  ];
   /** Whether the guide still has something to show, besides saving up for the rod. Quests wait for that. */
   const guided = (): boolean => {
     const step = guideStep(GUIDE, guideAt);
@@ -4929,6 +4986,10 @@ async function start(): Promise<void> {
       const ground = footing?.landAt(x, z) ?? player.position.y;
       const place = placeAt(SEA, x, z)?.id;
       return { x, z, reach: reach * 0.8, top: ground + OVER_PLACE, place };
+    }
+    // By day the lamplighter is nowhere to be led to.
+    if (!drift?.isKnown && LANTERN_DRIFT.people.some(({ id }) => id === target.person)) {
+      return undefined;
     }
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
@@ -6116,6 +6177,7 @@ async function start(): Promise<void> {
             ...sightingNews(),
             ...raftNews(),
             ...whaleNews(),
+            ...driftNews(),
             ...(market ? [market.news] : []),
             ...NOTICES.tips,
           ],
@@ -6374,8 +6436,9 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low, righted }) =>
-      label === undefined
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low, righted, on }) =>
+      // One on a raft that goes is offered by the raft.
+      label === undefined || on
         ? []
         : [
             {
@@ -6596,6 +6659,7 @@ async function start(): Promise<void> {
     [DAWDLER.id]: 'Climb the Dawdler',
     [RAFTMARKET.id]: 'Board Raftmarket',
     [SWALLOW.id]: 'Climb onto her back',
+    [LANTERN_DRIFT.id]: 'Board the raft',
   };
   /** What there is to do where the player stands on the Dawdler or the rafts: the nearest of it. */
   const carrierUse = (
@@ -6628,6 +6692,9 @@ async function start(): Promise<void> {
     }
     const hatch = rules.id === SWALLOW.id ? inn?.onBack(on) : undefined;
     if (hatch) uses.push({ ...hatch, places: [] });
+    if (rules === drift?.rules) {
+      uses.push(...drift.uses(on).map((one) => ({ ...one, places: [] })));
+    }
     const stall = rules === raft?.rules ? stallShow?.near(on) : undefined;
     if (stall) {
       const isTheirs = stall.name !== '' && !stall.isOwn;
@@ -7038,7 +7105,7 @@ async function start(): Promise<void> {
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
     midway: (message) => {
-      if (!small?.hear(message)) midway.hear(message, player.position);
+      if (!drift?.told(message) && !small?.hear(message)) midway.hear(message, player.position);
     },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
@@ -7997,6 +8064,7 @@ async function start(): Promise<void> {
       isles,
       works,
       raft,
+      drift,
       skyglass,
       frost,
       swelter,
@@ -8662,6 +8730,10 @@ async function start(): Promise<void> {
     if (swallow) {
       if (island) swallow.hear(island.swallow, frameNow);
       swallow.walk(frameNow);
+    }
+    if (drift) {
+      if (island) drift.hear(island.drift, frameNow, island.paused);
+      drift.walk(frameNow, player.position);
     }
     daylight?.walk(
       delta,
@@ -9562,6 +9634,15 @@ async function start(): Promise<void> {
       pipeline.canvas,
     );
     swallow?.update(seconds, player.position, sky.dark > 0.5);
+    drift?.update(
+      drawnDelta,
+      seconds,
+      frameNow,
+      player.position,
+      carriedBy?.id === drift.id,
+      rig.camera,
+      pipeline.canvas,
+    );
     if (island) pod?.hear(island.pod, frameNow);
     pod?.update(seconds, frameNow, player.position, crew.aboard !== undefined);
     inn?.update(seconds, player.position, inRoom);
@@ -10393,6 +10474,14 @@ async function start(): Promise<void> {
                 ...(swallow
                   ? whaleAhead(swallow.away(atX, atZ), swallow.at, placesSeen.includes(SWALLOW.id))
                   : []),
+                ...(drift?.isKnown
+                  ? driftAhead(
+                      drift.away(atX, atZ),
+                      drift.at,
+                      placesSeen.includes(drift.id),
+                      LANTERN_DRIFT.people.some(({ id }) => id === questAt?.person),
+                    )
+                  : []),
                 ...(pod?.ahead(atX, atZ) ?? []),
                 ...(raft
                   ? raftsAhead(
@@ -10452,6 +10541,7 @@ async function start(): Promise<void> {
           ...(dawdler ? [dawdler.lamp] : []),
           ...(swallow ? [swallow.lamp] : []),
           ...(raft?.lamps ?? []),
+          ...(drift?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
           ...(daylight?.lamps ?? []),

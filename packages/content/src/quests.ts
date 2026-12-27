@@ -4,6 +4,7 @@ import { CHOIR_QUESTS } from './choirTale.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
+import { DRIFT_QUESTS } from './drift.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FIRST_BOTTLE } from './firstBottle.ts';
@@ -11,6 +12,7 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
+import { HALF_MADE_QUESTS } from './halfMadeFolk.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
 import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
@@ -1218,6 +1220,8 @@ const ALL_QUESTS: readonly Quest[] = [
   ...EVENING_QUESTS,
   ...BRUSHWORK_QUESTS,
   ...FLEETING_QUESTS,
+  ...HALF_MADE_QUESTS,
+  ...DRIFT_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

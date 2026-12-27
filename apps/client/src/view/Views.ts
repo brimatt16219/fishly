@@ -5,6 +5,7 @@ import {
   type Flight,
   flightOver,
   INSIDE_ROOMS,
+  LANTERN_DRIFT,
   OFF_CHART,
   RAFTMARKET,
   SEA,
@@ -27,9 +28,10 @@ const ROUND = 12;
 const PLACES = [...SEA.places, ...OFF_CHART, ...INSIDE_ROOMS.map(({ sea }) => sea)];
 const placeOf = (id: string) => PLACES.find((place) => place.id === id);
 const nameOf = (id: string): string =>
-  [...PLACES, DAWDLER, RAFTMARKET, SWALLOW].find((place) => place.id === id)?.name ?? '';
+  [...PLACES, DAWDLER, RAFTMARKET, SWALLOW, LANTERN_DRIFT].find((place) => place.id === id)?.name ??
+  '';
 
-const MOVING = [DAWDLER, RAFTMARKET, SWALLOW];
+const MOVING = [DAWDLER, RAFTMARKET, SWALLOW, LANTERN_DRIFT];
 
 /** A place that moves, with where it is now. */
 interface Mover {

@@ -1,4 +1,4 @@
-import type { Earn } from '@fishly/content';
+import { type Earn, LONG_BENCH_SEAT } from '@fishly/content';
 import {
   HALL_AT,
   hallSeats,
@@ -28,6 +28,7 @@ export class Acts {
   private readonly room: Around;
   private readonly seats: readonly SeatSpot[];
   private readonly inHalls: readonly SeatSpot[];
+  private readonly isThere: (seat: string) => boolean;
   private readonly emotes: Often;
   private readonly shows: Often;
   /** Told of every emote on its way out, for a quest that asks for one. */
@@ -40,10 +41,13 @@ export class Acts {
     did: (seat: Seat, emote: string) => void = () => undefined,
     has: (seat: Seat, earn: Earn) => boolean = () => false,
     warm: (seat: Seat) => void = () => undefined,
+    /** Whether this seat is there yet: the bench that everybody builds is not until it is done. */
+    isThere: (seat: string) => boolean = () => true,
   ) {
     this.hands = new Hands(room, warm);
     this.room = room;
     this.did = did;
+    this.isThere = isThere;
     this.has = has;
     const { seats, friends } = room.content.social;
     this.seats = seatsOf(room.walk.map.obstacles, seats);
@@ -118,7 +122,10 @@ export class Acts {
       { x, z },
       taken,
       this.room.content.social.seats,
-      (spot) => !walk.crossesWall(x, z, spot.x, spot.z, 0),
+      (spot) =>
+        this.isThere(spot.id) &&
+        // It stands past the last step that anybody takes on that shore.
+        (spot.id.startsWith(LONG_BENCH_SEAT) || !walk.crossesWall(x, z, spot.x, spot.z, 0)),
     );
   }
 

@@ -9,6 +9,7 @@ import { EBB_STREET } from './ebbStreet.ts';
 import { EVERYBODYS_EVENING } from './everybodysEvening.ts';
 import { FORT_PRETEND } from './fortPretend.ts';
 import { GLASSWRACK } from './glasswrack.ts';
+import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
@@ -86,6 +87,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   OVERLOCK,
   OVERNIGHT_WOOD,
   PLUGHOLE,
+  HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
   FORT_PRETEND,

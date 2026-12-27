@@ -8,6 +8,7 @@ import { CLAMORNE_TITLES } from './clamorneGear.ts';
 import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
+import { DRIFT_HIDDEN, DRIFT_TITLES } from './drift.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FIRST_TITLES } from './firsts.ts';
 import { FROST_TITLES } from './frostGear.ts';
@@ -15,6 +16,7 @@ import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
+import { HALF_MADE_HIDDEN, HALF_MADE_TITLES } from './halfMadeFolk.ts';
 import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -219,6 +221,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...EVENING_HIDDEN,
   ...BRUSHWORK_HIDDEN,
   ...FLEETING_HIDDEN,
+  ...HALF_MADE_HIDDEN,
+  ...DRIFT_HIDDEN,
   ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
@@ -257,6 +261,8 @@ export const TITLES: readonly Title[] = [
   ...UNDERSOLD_TITLES,
   ...UNLANDED_TITLES,
   ...FLEETING_TITLES,
+  ...HALF_MADE_TITLES,
+  ...DRIFT_TITLES,
   ...FIRST_TITLES,
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,

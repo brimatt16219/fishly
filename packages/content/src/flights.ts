@@ -296,6 +296,17 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 13, -8],
     ],
   },
+  // From the pencil, over whatever stands on the slip, to the paint.
+  {
+    place: 'half-made-island',
+    line: 'Nearly there',
+    seconds: 4.8,
+    stops: [
+      [-16, 4, 8],
+      [-1, 5, 5],
+      [13, 3.5, 6],
+    ],
+  },
   // Over the brink, and round after the water.
   {
     place: 'plughole',
@@ -488,6 +499,7 @@ export const FLIGHTS: readonly Flight[] = [
   // Those that move. Once round the shell; along the stalls to the cat.
   { place: 'dawdler', line: 'It did not notice you', seconds: 3.4, stops: [[0, 3, 5.5]] },
   { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
+  { place: 'lantern-drift', line: 'Mind the step. It is a door', seconds: 3.4, stops: [[0, 1, 2]] },
 
   ...LATE_FLIGHTS,
   ...HALF_PINT_FLIGHTS,

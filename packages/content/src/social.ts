@@ -1,5 +1,7 @@
+import { LONG_BENCH, LONG_BENCH_SEAT } from './halfMade.ts';
 import { inRoom } from './insides/index.ts';
 import { BILL } from './insides/lashInsides.ts';
+import { FLATS } from './places/skyglassFlats.ts';
 import type {
   Emote,
   FishPose,
@@ -181,6 +183,17 @@ const SEATS: SeatRules = {
     ],
   },
   edges: [
+    // The bench of eighty metres on Skyglass Flats, once everybody has built it.
+    ...LONG_BENCH.flatMap(({ x, z, turn }, i) =>
+      [-0.55, 0.55].map((along, k) => ({
+        id: `${LONG_BENCH_SEAT}${i * 2 + k + 1}`,
+        area: 'lanternquay' as const,
+        x: x + along * Math.cos((turn * Math.PI) / 180),
+        y: FLATS.rim + 0.5,
+        z: z - along * Math.sin((turn * Math.PI) / 180),
+        turn,
+      })),
+    ),
     // In the Unpaid Bill: two stools at the one free table, and the sill of the window, to fish from.
     ...[
       { id: 'bill-stool-1', x: 4.8, z: 2.6, up: 0.52, turn: 90 },
