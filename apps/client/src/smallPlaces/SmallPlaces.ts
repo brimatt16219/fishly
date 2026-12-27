@@ -19,6 +19,7 @@ import { CloakShow } from './CloakShow';
 import { CopperShow } from './CopperShow';
 import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
+import { type EnoughOptions, EnoughShow } from './EnoughShow';
 import { EveningShow } from './EveningShow';
 import { FindShow } from './FindShow';
 import { type FleetingOptions, FleetingShow } from './FleetingShow';
@@ -66,6 +67,7 @@ export interface SmallPlacesOptions {
   /** What the places that come and go ask of the page. */
   fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night'>;
   halfMade: Pick<HalfMadeOptions, 'pot' | 'sit' | 'isSitting'>;
+  enough: Pick<EnoughOptions, 'pan' | 'mapped' | 'unlaid'>;
 }
 
 /**
@@ -95,6 +97,7 @@ export class SmallPlaces {
   readonly copper: CopperShow;
   readonly lode: LodeShow;
   readonly halfMade: HalfMadeShow;
+  readonly enough: EnoughShow;
   readonly forts: FortShow;
   readonly evening: EveningShow;
   readonly brushwork: BrushShow;
@@ -132,6 +135,8 @@ export class SmallPlaces {
     this.afloat = options.afloat;
     this.halfMade = new HalfMadeShow({ ...options, ...options.halfMade });
     this.group.add(this.halfMade.group);
+    this.enough = new EnoughShow({ ...options, ...options.enough });
+    this.group.add(this.enough.group);
     this.forts = new FortShow(options);
     this.evening = new EveningShow(options);
     this.brushwork = new BrushShow(options);
@@ -163,7 +168,10 @@ export class SmallPlaces {
       this.forts.hear(message);
     else
       return (
-        this.fleeting.hear(message) || this.undertow.hear(message) || this.halfMade.hear(message)
+        this.fleeting.hear(message) ||
+        this.undertow.hear(message) ||
+        this.halfMade.hear(message) ||
+        this.enough.hear(message)
       );
     return true;
   }
@@ -185,6 +193,7 @@ export class SmallPlaces {
     this.undertow.clear();
     this.copper.clear();
     this.halfMade.clear();
+    this.enough.clear();
     this.forts.clear();
     this.evening.clear();
     this.brushwork.clear();
@@ -245,7 +254,8 @@ export class SmallPlaces {
       this.brushwork.use(x, z) ??
       this.fleeting.use(x, z) ??
       this.undertow.use(x, z) ??
-      this.halfMade.use(x, z)
+      this.halfMade.use(x, z) ??
+      this.enough.use(x, z)
     );
   }
 
@@ -307,6 +317,7 @@ export class SmallPlaces {
     this.undertow.update(seconds, delta, player);
     this.copper.update(seconds, hour, player);
     this.halfMade.update(seconds, hour, player);
+    this.enough.update(seconds, player);
     this.lode.update(seconds, player, this.afloat());
     this.forts.update(seconds, player);
     this.evening.update(seconds, hour, player);

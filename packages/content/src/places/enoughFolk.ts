@@ -20,7 +20,7 @@ export const ENOUGH_FOLK: readonly Townsperson[] = [
     y: ENOUGH_GROUND,
     turn: 10,
     reach: 2.3,
-    greeting: 'Is that MUD on your boots? May I look at it?',
+    greeting: 'Is that MUD on your boots?',
     lines: [
       'Forty years rich. The first afternoon was very nice.',
       'Take what you want. It is all gold. The haze has it off you again on the way out, so nobody minds.',
@@ -62,7 +62,7 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
     ],
     replies: [
       {
-        say: 'Why did you never sail out for one?',
+        say: 'Why not sail out for one?',
         answer:
           'My boat is gold. It is a very good likeness of a boat. I can show you where it went down.',
       },
@@ -76,7 +76,7 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
       {
         goal: 'Weigh 3 plain fish on the gold scales',
         waiting:
-          'So that I see you know plain from fancy. The scales by the jetty. Common ones, please, the commoner the better.',
+          'So that I see you know plain from fancy. The scales by the jetty. The commoner the better.',
         task: { by: 'act', act: 'weigh', count: 3 },
       },
       {
@@ -93,9 +93,9 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Put half the potato into the only earth on Enough',
+        goal: 'Plant half of it in the only earth on Enough',
         waiting:
-          'Have you got it with you? Do not show me yet. There is some earth under glass behind my house. Half in there. I could not watch.',
+          'You have it? Do not show me yet. There is earth under glass behind my house. Half goes in there.',
         task: {
           by: 'visit',
           ...at(patch, 0, 1.2),
@@ -107,8 +107,8 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Land a plain fish behind the island, to go with the other half',
-        waiting: 'Behind the house, where the water is only water. Anything that is not gold.',
+        goal: 'Land a plain fish behind the island',
+        waiting: 'To go with the other half. Behind the house the water is only water. Anything that is not gold.',
         task: { by: 'catch', count: 1, area: ENOUGH.area, habitat: 'plain-water' },
       },
       {
@@ -133,7 +133,7 @@ export const ENOUGH_HIDDEN: readonly HiddenPlace[] = [
     id: 'behind-the-gold-ear',
     island: 'moon-basin',
     name: 'She is not gold',
-    hint: 'On an island of gold stands a cow. Has anybody asked the cow?',
+    hint: 'A cow stands on an island of gold. Has anybody asked her?',
     label: 'Look behind her ear',
     ...at(cow),
     y: ENOUGH_GROUND,
@@ -148,7 +148,7 @@ export const ENOUGH_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-well-of-enough',
     island: 'moon-basin',
     name: 'The well gives it back',
-    hint: 'There is a well on Enough. People throw gold in. It has opinions about that.',
+    hint: 'People throw gold into the well on Enough. It minds.',
     label: 'Throw nothing in',
     ...at(well),
     y: ENOUGH_GROUND,
@@ -163,7 +163,7 @@ export const ENOUGH_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-heap-behind-the-house',
     island: 'moon-basin',
     name: 'What he keeps',
-    hint: 'A rich man on Enough has a treasure, and he keeps it behind the house, where nobody would take it for one.',
+    hint: 'The rich man on Enough keeps his treasure behind the house.',
     label: 'Look at the heap',
     ...at(heap),
     y: ENOUGH_GROUND,

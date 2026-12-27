@@ -372,6 +372,9 @@
   justify-content: center;
   gap: 4px;
 }
+#map-table .map-board.five {
+  grid-template-columns: max-content max-content max-content;
+}
 #map-table .map-place {
   display: block;
   min-width: 0;

@@ -267,15 +267,15 @@ def enough_crab(m, v):
 @model("enough-haze", "islet-sea-marks", sits="water")
 def enough_haze(m, v):
     """The bank of haze in the open sea: a heap of soft rolls, gold where the edge of it catches a light that is not there."""
-    for i in range(16):
-        a = i / 16 * math.tau
-        r = 2.7 + 0.7 * ((i * 5) % 3)
-        x, z = math.cos(a) * (9.5 - (i % 2) * 2.4), math.sin(a) * (7.4 - (i % 2) * 1.8)
-        m.lathe([(r * 0.9, -0.6), (r, 0.4), (r * 0.86, 1.4 + (i % 3) * 0.4), (r * 0.5, 2.2 + (i % 3) * 0.6), (0, 2.6 + (i % 3) * 0.7)], 7).at(x, 0, z).paint(("lampPaper", "oddGold", "lampPaper", PALE)[i % 4])
-    for i in range(6):
-        a = i / 6 * math.tau + 0.4
-        r = 3.0 + (i % 2) * 0.6
-        m.lathe([(r, 0.4), (r * 0.9, 2.6), (r * 0.5, 4.0 + (i % 3) * 0.5), (0, 4.5 + (i % 3) * 0.6)], 7).at(math.cos(a) * 4.0, 0, math.sin(a) * 3.0).paint(("oddGold", "lampPaper", PALE)[i % 3])
+    for i in range(9):
+        a = i / 9 * math.tau
+        r, up = 3.5 + 0.6 * ((i * 5) % 3), (i % 3) * 0.5
+        x, z = math.cos(a) * (8.8 - (i % 2) * 1.8), math.sin(a) * (6.8 - (i % 2) * 1.4)
+        m.lathe([(r, -0.6), (r * 0.92, 1.3 + up), (r * 0.52, 2.4 + up), (0, 2.8 + up)], 6).at(x, 0, z).paint(("lampPaper", "oddGold", PALE)[i % 3])
+    for i in range(4):
+        a = i / 4 * math.tau + 0.4
+        r = 3.4 + (i % 2) * 0.6
+        m.lathe([(r, 0.4), (r * 0.9, 2.8), (r * 0.5, 4.4 + (i % 2) * 0.6), (0, 4.9 + (i % 2) * 0.7)], 6).at(math.cos(a) * 3.4, 0, math.sin(a) * 2.6).paint(("oddGold", "lampPaper")[i % 2])
 
 
 # --- Lionel Plenty -----------------------------------------------------------------------
