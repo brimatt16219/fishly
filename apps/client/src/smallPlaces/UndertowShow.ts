@@ -310,7 +310,7 @@ export class UndertowShow {
     if (!isNear || !models.ready('plug-link')) return;
     if (!this.hatch) {
       this.hatch = models.spawn('plug-stair-water');
-      this.hatch.position.set(BED_HATCH.x, BED_HATCH.y, BED_HATCH.z);
+      this.hatch.position.set(BED_HATCH.x, BED_HATCH.y + 0.24, BED_HATCH.z);
       this.hatch.rotation.y = BED_HATCH.turn;
       this.group.add(this.hatch);
     }

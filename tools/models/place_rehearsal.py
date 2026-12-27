@@ -146,7 +146,7 @@ def scratches(m, v):
 @thing("reh-glow", variants=3, sits="water")
 def glow(m, v):
     """What stands over a pipe while its note is played: a flat ring of light. The page fades it by steps."""
-    m.lathe([(0.62, 0), (0.62, 0.05), (0.44, 0.05), (0.44, 0)], 12).at(0, 0, 0).paint(VOICES[v])
+    m.lathe([(0.62, -0.02), (0.62, 0.04), (0.44, 0.04), (0.44, -0.02)], 12).at(0, 0, 0).paint(VOICES[v])
     for k in range(4):
         a = k / 4 * math.tau + 0.4
         m.box(0.1, 0.1, 0.1).at(0.52 * math.sin(a), 0.3 + 0.12 * (k % 2), 0.52 * math.cos(a)).paint("choirGoldPale")

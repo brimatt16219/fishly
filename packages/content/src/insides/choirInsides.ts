@@ -610,7 +610,7 @@ export const CITY: Readonly<Record<string, { x: number; z: number }>> = {
   'choir-crypt': below(-96, 92),
   'choir-breath': below(96, 92),
   'choir-cabins': below(-52, 147),
-  'choir-rehearsal': below(52, 147),
+  'choir-rehearsal': below(60, 152),
   'upright-fleet': FLEET_AT,
 };
 

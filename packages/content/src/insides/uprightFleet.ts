@@ -49,8 +49,8 @@ const pool = (id: keyof typeof SHAPE.pools, x: number, habitat: string): RoomPoo
   shines: [{ x, y: 1.2, z: habitat === 'fleet-dark' ? 3 : -6 }],
 });
 /** A walk of planks on two ropes, over the gap between two landings. */
-const rope = (x: number): Row => ['fleet-rope-walk', x, Y, 2.5, 0];
-const beside = (x: number): Corner[][] => sideWalls({ x, z: 2.5, width: 4.2, depth: 2.2 }, 'x');
+const rope = (x: number): Row => ['fleet-rope-walk', x, Y, 5.4, 0];
+const beside = (x: number): Corner[][] => sideWalls({ x, z: 5.4, width: 4.2, depth: 2.2 }, 'x');
 
 export const fleetRoom = (look: RoomLook): InsideRoom => ({
   id: 'upright-fleet',

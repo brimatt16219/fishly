@@ -52,7 +52,7 @@ def isle(m, v):
     hx, hz, hr = SHAPE["hole"]["x"], SHAPE["hole"]["z"], SHAPE["hole"]["radius"]
     hole = ring(hr, hx, hz)
     m.land(m.uneven(grow(land, 5), 7, 0.8), -3.4, -7, 4).paint("seabedDeep")
-    slab(m, grow(land, 0.9), 0.32, 3.8, [hole]).paint("deepInk")
+    slab(m, grow(land, 0.9), 0.32, 3.8, [hole]).paint("rockDark")
     slab(m, grow(land, 0.05), LAWN, 0.9, [hole]).paint("dropRock")
     # Round the brink somebody has laid white tiles, as round a bath.
     n = 0
@@ -91,7 +91,7 @@ def whirl(m, v):
         for k in range(12):
             a = arm_ * math.tau / 3 + k * 0.3
             r = 7.9 - k * 0.5
-            m.box(1.9 - k * 0.09, 0.05, 0.46 - k * 0.025).turn(math.degrees(a) + 8).at(r * math.sin(a), 0.01 + 0.006 * (k % 2), r * math.cos(a)).paint(("choirWhite", "choirFoam")[k % 2])
+            m.box(1.9 - k * 0.09, 0.05, 0.46 - k * 0.025).turn(math.degrees(a) + 8).at(r * math.sin(a), -0.03 + 0.006 * (k % 2), r * math.cos(a)).paint(("choirWhite", "choirFoam")[k % 2])
 
 
 @here("plug-stairhead")
@@ -165,7 +165,7 @@ def bath(main, shade, foot, cap):
 
 
 bowl = Room(FILE, "plughole-bowl", INSIDE)
-bowl.floor(tiles(("porcelain", "porcelainShade", "ivoryWarm", "porcelain", "choirPale"), 1.3), stub="porcelainShade", under="dropRock", rim="porcelain", deep=1.4)
+bowl.floor(tiles(("porcelain", "porcelainShade", "ivoryWarm", "porcelain", "choirPale"), 1.3), stub="porcelainShade", under="dropRock", rim="porcelain", deep=1.3)
 bowl.walls(bath("porcelain", "porcelainShade", "fishBlue", "rockDark"))
 
 
@@ -223,9 +223,9 @@ def stair_down(m, v):
 @below("plug-stair-water", sits="water")
 def stair_water(m, v):
     """What stands over it while the plug is in."""
-    m.box(1.8, 0.06, 2.6).at(0, 0.2, 0).paint("poolTurquoise")
+    m.box(1.8, 0.06, 2.6).at(0, -0.04, 0).paint("poolTurquoise")
     for i in range(3):
-        m.box(0.6, 0.02, 0.12).at((-0.4, 0.3, -0.1)[i], 0.27, -0.8 + i * 0.8).paint("choirFoam")
+        m.box(0.6, 0.02, 0.12).at((-0.4, 0.3, -0.1)[i], 0.03, -0.8 + i * 0.8).paint("choirFoam")
 
 
 @below("plug-post")
@@ -324,9 +324,9 @@ def itself(m, v):
         for k in range(8):
             a = k / 8 * math.tau
             m.box(0.26, 0.1, 0.1).tilt(z=-math.degrees(a)).at(0.3 * math.sin(a), 1.74 + 0.3 * math.cos(a), 0).paint("brass")
-    lies.tilt(z=-74).at(-0.6, 1.0, 0)
+    lies.tilt(z=-74).at(-0.6, 0.96, 0)
     for i in range(6):
-        m.box(0.34, 0.1, 0.16).turn((i % 2) * 40 + i * 14).at(1.3 + 0.24 * i, 0.02, 0.2 + 0.1 * i * i / 3).paint(("bronze", "brass")[i % 2])
+        m.box(0.34, 0.1, 0.16).turn((i % 2) * 40 + i * 14).at(1.3 + 0.24 * i, 0.0, 0.2 + 0.1 * i * i / 3).paint(("bronze", "brass")[i % 2])
     m.stands(2.0, 1.8)
 
 
@@ -346,12 +346,12 @@ def stair_foot(m, v):
 def lost(m, v):
     """What went down it: a duck, a boot full of spoons, and a heap of rings, soap and one small soldier."""
     if v == 0:
-        m.ball(0.62, 1).scale(1.2, 0.8, 1).at(0, 0.44, 0).paint("sunGold")
-        m.ball(0.4, 1).at(0.52, 1.1, 0).paint("sunGold")
-        m.box(0.34, 0.12, 0.3).at(0.94, 1.02, 0).paint("coralOrange")
+        m.ball(0.62, 1).scale(1.2, 0.8, 1).at(0, 0.0, 0).paint("sunGold")
+        m.ball(0.4, 1).at(0.52, 0.72, 0).paint("sunGold")
+        m.box(0.34, 0.12, 0.3).at(0.94, 1.0, 0).paint("coralOrange")
         for z in (-0.3, 0.3):
             m.box(0.1, 0.12, 0.06).at(0.76, 1.2, z * 0.85).paint("eye")
-        m.cone(0.3, 0.5, 5).tilt(z=50).at(-0.7, 0.7, 0).paint("sunGold")
+        m.cone(0.3, 0.5, 5).tilt(z=50).at(-0.7, 0.46, 0).paint("sunGold")
         m.stands(1.3, 1.0)
     elif v == 1:
         m.box(0.6, 0.4, 1.3).at(0, 0, 0.2).paint("bootLeather")

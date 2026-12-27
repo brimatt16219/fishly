@@ -42,8 +42,8 @@ room.walls(low_rail)
 def sea(m, v):
     """The dark water that goes on past what one can cast into, in three bands, each darker than the last."""
     for (x, z, w, d), y, colour in (
-        ((0, -60.9, 170, 98), 0.02, "deepInk"),
-        ((0, -22, 84, 21), 0.08, "deepEdge"),
+        ((0, -60.9, 170, 98), 0.02, "inkIndigo"),
+        ((0, -22, 84, 21), 0.08, "deepInk"),
         ((0, -15.7, 62, 8.4), 0.14, "weedDark"),
     ):
         m.box(w, 0.3, d).at(x, y - 0.3, z).paint(colour)

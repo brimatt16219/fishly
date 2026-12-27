@@ -56,6 +56,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'ebb-street': { x: 330, z: 510 + 25.2 },
   'upturned-glass': { x: 640, z: 420 + 17.3 },
   overlock: { x: 672 + 8, z: -120 + 13 },
+  plughole: { x: -640 + 4, z: 600 + 13 },
   'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
 };
 const nothing: Done = { records: [], places: [] };
@@ -73,7 +74,10 @@ const everything: Done = {
 };
 /** The drowned city lies, and the ledges below Soundings, in a place of its own between the sea and all other rooms. */
 const isCity = (id: string) =>
-  id.startsWith('choir-') || id.startsWith('deep-') || id === 'dangles-isles';
+  id.startsWith('choir-') ||
+  id.startsWith('deep-') ||
+  id === 'dangles-isles' ||
+  id === 'upright-fleet';
 const isNight = (id: string) => NIGHT.rooms.includes(id);
 /** The nearest that two outlines come to each other. */
 const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {
