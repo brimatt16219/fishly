@@ -234,7 +234,7 @@ def bright_bow(m, v):
             rings.append([(x - nx, y - ny, -0.22), (x + nx, y + ny, -0.22), (x + nx, y + ny, 0.22), (x - nx, y - ny, 0.22)])
         m.loft(rings).at(-1.5, -0.08, -0.6).paint(colour).use("flame")
     for i in range(6):
-        m.ball(0.55 + 0.12 * (i % 2)).at(-2.2 + i * 0.75, -0.25, 0.1 - 0.9 * (i % 2)).paint(("cloudWhite", "cloudBlue")[i % 2])
+        m.ball(0.55 + 0.12 * (i % 2)).at(-2.2 + i * 0.75, -0.18, 0.1 - 0.9 * (i % 2)).paint(("cloudWhite", "cloudBlue")[i % 2])
     m.stands(4.2, 1.4)
 
 
