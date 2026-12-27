@@ -2,7 +2,7 @@ import type { FishSpecies } from '../types.ts';
 
 /**
  * The fish of what is not always there (tasks 5.14 and 5.55): five of the rain bowls, six of
- * Doubtful Isle, and seven of Brightfoot, two for each light of its pool and one for all of them.
+ * Doubtful Isle, and eight of Brightfoot, two or three for each light of its pool and one for all of them.
  */
 const EYE = 0x241c18;
 
@@ -398,6 +398,32 @@ export const FLEETING_FISH: readonly FishSpecies[] = [
       eye: 0.13,
       colors: { back: 0x208858, side: 0x48c884, belly: 0xe0ffe0, fin: 0x30a068, eye: EYE },
       pattern: { kind: 'bars', color: 0xf8f088, amount: 0.4 },
+    },
+  },
+  {
+    id: 'blue-moment',
+    name: 'Blue Moment',
+    area: 'midway-isles',
+    rarity: 'common',
+    hint: 'Lasts about as long as it takes to say so.',
+    weight: { min: 0.06, max: 0.4 },
+    pricePerKg: 41.7,
+    look: {
+      length: 0.18,
+      depth: 0.4,
+      girth: 0.8,
+      peak: 0.34,
+      snout: 0.7,
+      stalk: 0.24,
+      belly: 0.5,
+      tail: { shape: 'fork', length: 0.2, spread: 0.18 },
+      dorsal: { shape: 'low', from: 0.3, to: 0.72, height: 0.12 },
+      anal: { shape: 'low', from: 0.56, to: 0.84, height: 0.07 },
+      pectoral: 0.18,
+      pelvic: 0.1,
+      eye: 0.24,
+      colors: { back: 0x2c60b0, side: 0x5c98e8, belly: 0xe0f0ff, fin: 0x3c78c8, eye: EYE },
+      pattern: { kind: 'stripe', color: 0xc0e0ff, amount: 0.4 },
     },
   },
   {

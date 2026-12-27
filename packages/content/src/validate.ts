@@ -2453,6 +2453,9 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'ring':
         entry.whole('the count of evenings', task.count, 1, content.daylight.evenings.title);
         break;
+      case 'act':
+        entry.whole('how often', task.count, 1, 20);
+        break;
       case 'walk':
       case 'cloud':
         break;

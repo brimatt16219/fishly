@@ -37,6 +37,7 @@ import { CREW_QUESTS } from './places/crews/people.ts';
 import { EBB_QUESTS } from './places/ebbFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
+import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
 import { GLASS_QUESTS } from './places/glassFolk.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
@@ -1204,6 +1205,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...LOWERING_QUESTS,
   ...EBB_QUESTS,
   ...UNMOVED_QUESTS,
+  ...FLEETING_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,
   ...GEODE_QUESTS,

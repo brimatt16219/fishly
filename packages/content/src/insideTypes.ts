@@ -5,7 +5,7 @@ import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
 import type { RainId } from './templeTypes.ts';
-import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way } from './types.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way, Weather } from './types.ts';
 
 /**
  * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
@@ -59,6 +59,8 @@ export interface Opens {
   song?: Song | 'between';
   /** The nights on which no moon lies in the Moon Basin (`latePlaces.ts`). */
   moonless?: true;
+  /** Only in one of these weathers, as at the foot of the rainbow (`fleeting.ts`). */
+  weather?: readonly Weather[];
   /** The slab of the Upturned Glass, while somebody has it lifted (`placeTricks.ts`). */
   slab?: true;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */

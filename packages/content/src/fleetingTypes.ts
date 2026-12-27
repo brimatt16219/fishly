@@ -1,0 +1,118 @@
+import type { AreaId, Corner, Weather } from './types.ts';
+
+/** One age of the Overnight Wood. */
+export interface WoodAge {
+  id: 'seed' | 'spring' | 'summer' | 'orchard' | 'winter';
+  name: string;
+  /** Which water its pond is then. */
+  habitat: string;
+  /** Said to everybody there as it begins. */
+  begins: string;
+}
+
+/** What is given once: coins, XP and bait. */
+export interface FleetingGift {
+  coins: number;
+  xp: number;
+  bait: { id: string; count: number };
+}
+
+export interface WoodRules {
+  place: string;
+  x: number;
+  z: number;
+  area: AreaId;
+  ages: readonly WoodAge[];
+  /** What a fish of the wood is worth to it, by its rarity. */
+  worth: Readonly<Partial<Record<string, number>>>;
+  /** The root takes these rarities all at once. Any rarer one is let go by itself, out of the bag. */
+  takes: readonly string[];
+  /** What an age needs, at least and at most, and how many hours of giving like that of the age before it is to take. */
+  needs: { least: number; most: number; hours: number };
+  /** An age lasts at least and at most so many hours, by the clock on the wall. */
+  lasts: { least: number; most: number };
+  root: { x: number; z: number; reach: number };
+  tally: { x: number; z: number; reach: number };
+  /** XP for each point given. */
+  xp: number;
+  /** What a player gets, once each, as so much of theirs in all has gone into the wood. */
+  thanks: readonly (FleetingGift & { at: number; says: string })[];
+  words: { given: string; none: string; tended: string };
+}
+
+export interface BowlRules {
+  area: AreaId;
+  habitat: string;
+  /** The stone bowls, each on its island. */
+  bowls: readonly { id: string; place: string; x: number; z: number; base: number }[];
+  /** Out to its rim, and to the edge of its water, and how high that stands over its foot when full. */
+  rim: number;
+  inner: number;
+  tall: number;
+  reach: number;
+  weathers: readonly Weather[];
+  /** Hours of the clock: for a dry bowl to fill, for a full one to run dry, and with the stopper in. */
+  fills: number;
+  drains: number;
+  kept: number;
+  /** The least there must be in it for a fish, of 1. */
+  least: number;
+  words: { fills: string; plugged: string; dries: string; dry: string; near: string };
+}
+
+export interface DoubtfulRules {
+  room: string;
+  area: AreaId;
+  habitat: string;
+  /** Where it may stand, one spot for each night. */
+  spots: readonly Corner[];
+  hours: { from: number; to: number };
+  weathers: readonly Weather[];
+  /** Hours before the morning at which it is said that it will go. */
+  warns: number;
+  /** A boat goes into the fog this near to it. */
+  enters: number;
+  /** Where the boat comes out in its room, and how far from the middle of that it goes out again. */
+  arrives: { x: number; z: number; facing: number };
+  leaves: number;
+  /** How far from its spot a boat lies that has sailed out of it. */
+  outside: number;
+  plate: { x: number; z: number; reach: number };
+  /** Rarities of a fish that is laid on the plate. */
+  takes: readonly string[];
+  /** What lies there the next time, for each time that somebody was thought of. The last goes on for ever. */
+  answers: readonly (FleetingGift & { note: string })[];
+  words: {
+    far: string;
+    in: string;
+    out: string;
+    warns: string;
+    gone: string;
+    laid: string;
+    none: string;
+    waits: string;
+  };
+}
+
+export interface BrightRules {
+  room: string;
+  area: AreaId;
+  weather: Weather;
+  /** Where it stands on the ground of Lanternquay. */
+  foot: { x: number; z: number };
+  /** Hours of the clock that each light lasts. */
+  turns: number;
+  lights: readonly { habitat: string; name: string; colours: readonly number[]; says: string }[];
+  words: { shows: string; fades: string };
+}
+
+export interface FleetingRules {
+  wood: WoodRules;
+  bowls: BowlRules;
+  doubtful: DoubtfulRules;
+  bright: BrightRules;
+}
+
+/** What a player does at one of these places, for a step that asks for it. */
+export const ACTS = ['let-go', 'stopper', 'plate'] as const;
+export type ActId = (typeof ACTS)[number];

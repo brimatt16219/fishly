@@ -13,6 +13,7 @@ import { LONG_LEGS } from './longLegs.ts';
 import { MOON_BASIN } from './moonBasin.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { OPEN_PALM } from './openPalm.ts';
+import { OVERNIGHT_WOOD } from './overnightWood.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
@@ -71,4 +72,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   EBB_STREET,
   THE_UNMOVED,
   CANDLEMOUTH,
+  OVERNIGHT_WOOD,
 ];

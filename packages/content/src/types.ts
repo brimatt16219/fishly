@@ -28,6 +28,7 @@ import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { Festival, YearDay } from './festivalTypes.ts';
+import type { ActId } from './fleetingTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -2588,6 +2589,8 @@ export type QuestTask =
   | { by: 'walk' }
   /** Hang something on the loose line of the Dangles, leave the nibbles be and pull at the bite (`dangles.ts`). */
   | { by: 'cloud' }
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). */
+  | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or

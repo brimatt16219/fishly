@@ -294,6 +294,7 @@ export const AREAS: readonly Area[] = [
       { id: 'cloak-pool', name: 'The Cloakroom', baseXp: 20 },
       { id: 'old-whispers', name: 'Among Old Whispers', baseXp: 21 },
       { id: 'drip-tray', name: 'The Drip Tray', baseXp: 14 },
+      { id: 'rain-bowl', name: 'A Rain Bowl', baseXp: 21 },
     ],
   },
   {
@@ -324,6 +325,15 @@ export const AREAS: readonly Area[] = [
       { id: 'gate-pool', name: 'By the Gate', baseXp: 26 },
       { id: 'kept-tub', name: 'A Tub on Ebb Street', baseXp: 28 },
       { id: 'cellar-tide', name: "The Slack Tide's Cellar", baseXp: 26 },
+      { id: 'pond-seed', name: 'The Pond in Seed' },
+      { id: 'pond-spring', name: 'The Pond in Spring' },
+      { id: 'pond-summer', name: 'The Pond in Summer' },
+      { id: 'pond-orchard', name: 'The Windfall Pond' },
+      { id: 'pond-winter', name: 'The Pond in Winter' },
+      { id: 'doubtful-water', name: 'Off Doubtful Isle', baseXp: 28 },
+      { id: 'warm-light', name: 'The Warm Light', baseXp: 30 },
+      { id: 'green-light', name: 'The Green Light', baseXp: 30 },
+      { id: 'cold-light', name: 'The Cold Light', baseXp: 30 },
     ],
   },
   {

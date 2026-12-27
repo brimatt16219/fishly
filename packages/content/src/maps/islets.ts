@@ -10,6 +10,7 @@
  */
 
 import { AREAS } from '../areas.ts';
+import { FLEETING } from '../fleeting.ts';
 import { INSIDE_ROOMS } from '../insides/index.ts';
 import { BAR_DOOR } from '../insides/tidyFlat.ts';
 import { BELLOWS } from '../places/bellows.ts';
@@ -151,7 +152,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['bush', 9.0, LAWN, 1.8, 0, 2],
       ['bush', 3.0, LAWN, -8.4, 0, 0],
       ['flowers', -4.4, LAWN, 3.2, 0, 0],
-      ['flowers', 4.6, LAWN, 3.0, 0, 1],
+      ['flowers', -7.4, LAWN, 3.6, 0, 1],
       ['flowers', -3.6, TERRACE, -0.6, 0, 2],
       ['flowers', 3.7, TERRACE, -0.6, 0, 0],
       ['rock', -13.0, SAND, 2.0, 0, 1],
@@ -427,7 +428,43 @@ function groundOf(ground: GroundData, id: string, area: AreaId): BigIsland {
   };
 }
 
-export const ISLETS: readonly Islet[] = [
+/** The stone bowls that rain fills (`fleeting.ts`), each on an island that has been there for longer. */
+function withBowls(islet: Islet): Islet {
+  const { bowls, habitat, area, inner, tall } = FLEETING.bowls;
+  const own = bowls.filter(({ place }) => place === islet.id);
+  if (own.length === 0) return islet;
+  return {
+    ...islet,
+    things: [
+      ...islet.things,
+      ...own.map(({ x, z, base }) => ({
+        model: 'rain-bowl',
+        x,
+        y: base,
+        z,
+        turn: 0,
+        variant: 0,
+        scale: 1,
+      })),
+    ],
+    pools: [
+      ...(islet.pools ?? []),
+      ...own.map(({ x, z, base }) => ({
+        outline: Array.from({ length: 8 }, (_, i): Corner => {
+          const a = ((i + 0.5) / 8) * Math.PI * 2;
+          return [x + inner * Math.sin(a), z + inner * Math.cos(a)];
+        }),
+        y: base + tall,
+        warm: false,
+        area,
+        habitat,
+        comesAndGoes: true as const,
+      })),
+    ],
+  };
+}
+
+const EVERY: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
@@ -440,6 +477,7 @@ export const ISLETS: readonly Islet[] = [
   ...INSIDE_ROOMS.map(roomPlace),
   smallPlace(BELLOWS),
 ];
+export const ISLETS: readonly Islet[] = EVERY.map(withBowls);
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
 export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
@@ -454,6 +492,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-hatch': 0.8,
   driftwood: 0.6,
   'bar-door': 1,
+  'rain-bowl': 1,
   ...KIT_BLOCKING,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
