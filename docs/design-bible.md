@@ -2541,7 +2541,7 @@ Proposed (task 5.25, first version). Every name is a placeholder.
 
 **The Second Row** (Cyril, at the row book in the Nave) is the fifth crew with five ranks, from Hum to Solo: it asks one to be there as the song changes, to dust the mouths of the stone singers, to stand beside the Third Voice. It gives a hat with a candle, a flag and a tuning fork to hum by, and has no boat. An hour of its work is worth 104 to 105% of one of fishing, and the last rank takes 59 jobs, 5.4 hours (`pnpm crews`).
 
-**Not built from the design:** the islets of the Upbeat, the Plughole and the Rehearsal. Its boss and its hunts are tasks of their own.
+**Not built from the design:** the islets of the Upbeat. The Plughole and the Rehearsal stand since task 5.26: see the Undertow below. Its boss and its hunts are tasks of their own.
 
 ### The Godsdeep
 
@@ -2586,6 +2586,16 @@ Each mark further down takes a second to let out, has fish wait 12% longer and t
 **The Paintbox (task 5.123.3, proposed, built)** lies between the Ink and the Dormitory: after the dark, and before the quiet, a rest. The smallest of the eight washed the brushes here. Six colours lie round a basin like slices of a cake, with the water they were rinsed in at the middle, and the colour under the bobber decides who bites. It has seven fish.
 
 **Left:** Wakeling's flat and his passage on Long Legs (5.116.2).
+
+### The Undertow: the Plughole, the Rehearsal and the Upright Fleet
+
+Proposed, and built as a first version (task 5.26). What the sinking of the city left behind: three places for levels 170 to 260, one area in the book with 31 fish. They hold no rod and no bait. The room decides all of it.
+
+- **The Plughole.** The sea runs down a tiled hole and never fills it. A stair goes down behind the water to three landings, and one casts into the falling wall itself; each landing has other fish. Every fish out of the wall, whoever lands it, brings up one link of a chain. At six links anybody on the middle landing may pull the plug. Then the last stair is dry for four minutes, with the best fish of the place at the bottom. When the water comes back, whoever is down there is set on the landing, damp and unharmed. The drain in the floor leads to the Upright Fleet, for whoever wears a suit. Odile Bung minds the plug and looks for the culprit.
+- **The Rehearsal.** A practice room of the drowned city with three pipes over a humming pool. Strike one, and the pool plays a short tune that begins with it; strike it back, and that voice is loud for 200 seconds, for this player alone. Each voice has its own fish. A tune grows by a note each time it is played back, up to three more than at first. A longer tune, painted on the wall in small pictures, brings all three voices at once. A wrong note costs nothing: the pool plays the tune again. The pipes light as they sound and each is named on the button, so it plays the same without sound. Crispin Breve has rehearsed four bars for a long time.
+- **The Upright Fleet.** Three ships hang on their anchor chains, bows up, with their lamps lit. A capstan each hauls them up by a deck: the galley, the cabins or the hold is at the water, and the windows that are there say who bites. With all three at the same deck the flags go up between them for three minutes, for everybody there, with fish of their own. There are no ghosts, as decided: they belong to Lashings. One comes by the lift of the drowned city or by the drain of the Plughole, and always gets out by the lift.
+
+What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 the Upright Fleet 28,170 and 30,990, the Rehearsal 25,410 and 26,830, the Plughole 23,690 and 28,760, beside Hush's 19,640 and 26,910 and the Choir's 14,310 and 23,250; with the Rose Window the Choir's 44,550 and 27,710 beside the Fleet's 33,260 and 36,560.
 
 ### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe
 

@@ -634,6 +634,43 @@ export const PLACES = [
     levels: [200, 260],
     waters: { 'hush-water': { often: 0.4 }, 'dead-quiet': { often: 0.6 } },
   },
+  // Six fish for a pull at the plug, and then four minutes at the bottom.
+  {
+    name: 'The Plughole',
+    area: 'undertow',
+    levels: [180, 260],
+    waters: {
+      'falls-top': { often: 0.25 },
+      'falls-middle': { often: 0.25 },
+      'falls-low': { often: 0.25 },
+      'plug-bed': { often: 0.25, walk: 6 },
+    },
+  },
+  // Six right notes and more for three minutes of a voice.
+  {
+    name: 'The Rehearsal',
+    area: 'undertow',
+    levels: [170, 220],
+    waters: {
+      rehearsal: { often: 0.1 },
+      'rehearsal-low': { often: 0.22, walk: 5 },
+      'rehearsal-middle': { often: 0.22, walk: 5 },
+      'rehearsal-high': { often: 0.22, walk: 5 },
+      'rehearsal-chord': { often: 0.24, walk: 5 },
+    },
+  },
+  {
+    name: 'The Upright Fleet',
+    area: 'undertow',
+    levels: [190, 250],
+    waters: {
+      'fleet-dark': { often: 0.1 },
+      'galley-window': { often: 0.22 },
+      'cabin-window': { often: 0.22 },
+      'hold-window': { often: 0.22 },
+      'dressed-fleet': { often: 0.24, walk: 3 },
+    },
+  },
   // One night of eight for each moon, and an evening's way there: they are fished alike here.
   { name: 'The Moon Basin', area: 'late-isles', levels: [225, 290], waters: moons },
   // It curls for two minutes out of four.

@@ -107,9 +107,9 @@ export const UNDERTOW_QUESTS: readonly Quest[] = [
     no: 'Then you are still a suspect. It is nothing personal. I am one too.',
     steps: [
       {
-        goal: 'Land 2 fish out of the wall of water',
+        goal: 'Land 2 fish out of the wall, off the middle landing',
         waiting:
-          'Stand at the edge of any landing and cast at the wall. All three of them will do.',
+          'Stand at the edge of the middle landing, where Odile Bung is, and cast at the wall.',
         task: { by: 'catch', count: 2, area: 'undertow', habitat: 'falls-middle' },
       },
       {
