@@ -75,7 +75,7 @@ export const BRUSHWORK_QUESTS: readonly Quest[] = [
     giver: 'sedgewick-thrimble',
     ask: [
       'You have steady hands. No, do not look at them. They were steady before you looked.',
-      'I laid one out on the table, with a bone from each of four animals. I was tired. It has been swimming like that.',
+      'I laid one out on the table, with a bone from each of four animals. I was tired. It swims like that.',
       'Would you try? Brush some more free, and lay it as you think it went. You cannot do worse.',
     ],
     replies: [
