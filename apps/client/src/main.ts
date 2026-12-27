@@ -16,6 +16,8 @@ import {
   BOOK,
   BOSSES,
   BREATH,
+  CANDLE_LEDGE,
+  CANDLEMOUTH_RULES,
   CAST_RULES,
   CAVES,
   type CarrierRules,
@@ -204,6 +206,7 @@ import {
   songWays,
   statueFish,
   staysNow,
+  THROUGH_SECONDS,
   type Thing,
   type TrapView,
   tankDistance,
@@ -248,6 +251,7 @@ import { StillShow } from './boss/StillShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
+import { CandleShow } from './candle/CandleShow';
 import { CaveShow } from './caves/CaveShow';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
@@ -733,6 +737,7 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   apart: 'You cannot board that boat.',
   gone: 'That boat has gone.',
   unknown: 'That is not your boat.',
+  large: 'She would never get through the slit. Call a smaller one.',
 };
 
 /** Seconds from one note to the next as a puzzle plays its tune. */
@@ -2123,6 +2128,32 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (small) isles?.group.add(small.group);
+  /** The halls of Candlemouth: lamps, stubs, seals and the ways for boats. */
+  const candle = world
+    ? new CandleShow({
+        rules: CANDLEMOUTH_RULES,
+        ledge: CANDLE_LEDGE,
+        models,
+        rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
+        say: (words, lasts) => say(words, lasts),
+        ask: (request) => link.askCandle(request),
+        stopFishing: () => loop.walk(),
+        shutPanels: () => shutPanels(),
+        darken: () => {
+          fade.classList.add('dark');
+          wakesAt = seconds + THROUGH_SECONDS;
+        },
+        coins: () => bagPanel.view?.coins ?? 0,
+        isAt: (quest, from) => {
+          const record = questLog.records.find((one) => one.quest === quest);
+          return record !== undefined && (record.done || record.step >= from);
+        },
+      })
+    : undefined;
+  if (candle) {
+    scene.add(candle.group);
+    document.body.append(candle.panel.element);
+  }
   /** Whoever goes elsewhere for this player, by themselves or in their boat. */
   const rideShow = new RideShow({
     stand: (person, turn) => townsfolk?.stand(person, turn),
@@ -4627,6 +4658,12 @@ async function start(): Promise<void> {
       const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
       return { ...target, x, z, reach: 1, top, person: undefined, place: 'emberjaw-caldera' };
     }
+    // Aboard, one goes from hall to hall of Candlemouth by the ways for boats.
+    const gate = crew.aboard && candle?.wayTo(player.position, target);
+    if (gate) {
+      const { x, z } = gate;
+      return { x, z, reach: 3, top: OVER_PLACE, place: placeAt(SEA, x, z)?.id };
+    }
     // On another floor, it leads to the door that goes there.
     const door = insides?.wayTo(player.position, target);
     if (door) {
@@ -5142,6 +5179,7 @@ async function start(): Promise<void> {
       together.panel,
       todayPanel,
       swapPanel,
+      ...(candle ? [candle.panel] : []),
       ownStallPanel,
       ...crewSide.panels,
       noticePanel,
@@ -5190,6 +5228,7 @@ async function start(): Promise<void> {
       together.panel,
       todayPanel,
       swapPanel,
+      ...(candle ? [candle.panel] : []),
       ownStallPanel,
       ...crewSide.panels,
       bookPanel,
@@ -6392,12 +6431,18 @@ async function start(): Promise<void> {
           },
         };
       }
-      if (!found || !walk || boats.underWay(aboard.ownerId)) return undefined;
-      if (!ashoreFrom(found.at, aboard, walk)) return undefined;
+      if (!found || !walk) return undefined;
+      const lamp = aboard.ownerId === link.id ? candle?.lampUse() : undefined;
+      const stub = candle?.use(player.position.x, player.position.z, true);
+      if (stub) return { ...stub, places: [], also: lamp };
+      if (boats.underWay(aboard.ownerId) || !ashoreFrom(found.at, aboard, walk)) {
+        return lamp && { ...lamp, places: [], away: 0 };
+      }
       return {
         label: 'Step ashore',
         places: [],
         away: 0,
+        also: lamp,
         use: () => {
           loop.walk();
           link.askBoat({ type: 'ashore' });
@@ -6498,6 +6543,7 @@ async function start(): Promise<void> {
     crewSide.forget();
     midway.left();
     small?.clear();
+    candle?.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -6689,6 +6735,7 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
+    candle: (message) => candle?.hear(message),
     midway: (message) => {
       if (!small?.hear(message)) midway.hear(message, player.position);
     },
@@ -8962,6 +9009,12 @@ async function start(): Promise<void> {
     });
     jar?.update(seconds, player.position, island !== undefined && !inHall && !below);
     rideShow.update(delta, seconds, player.position, boats.sailing(link.id));
+    candle?.update(
+      sky.hour,
+      player.position,
+      boats.hung(),
+      crew.aboard && crew.aboard.ownerId === link.id ? boats.of(crew.aboard.ownerId) : undefined,
+    );
     small?.update(
       seconds,
       delta,
@@ -9295,6 +9348,7 @@ async function start(): Promise<void> {
       midwayHere = crew.aboard
         ? undefined
         : (midway.use(player.position.x, player.position.z) ??
+          candle?.use(player.position.x, player.position.z, false) ??
           small?.use(player.position.x, player.position.z));
       emberHere = crew.aboard
         ? undefined
@@ -9479,9 +9533,11 @@ async function start(): Promise<void> {
     const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
     const beyond = insides?.wanted(player.position);
     const innWants = inn?.wanted;
+    const candleWants = candle?.wanted(player.position.x, player.position.z);
     for (const pack of [
       ...(beyond?.packs ?? []),
       ...(innWants?.packs ?? []),
+      ...(candleWants?.packs ?? []),
       ...(pint?.packs ?? []),
     ])
       models.fetch(pack);
@@ -9489,7 +9545,12 @@ async function start(): Promise<void> {
       ...(beyond && {
         rooms: {
           ...beyond.rooms,
-          near: [...beyond.rooms.near, ...(innWants?.near ?? []), ...(pint?.near ?? [])],
+          near: [
+            ...beyond.rooms.near,
+            ...(innWants?.near ?? []),
+            ...(candleWants?.near ?? []),
+            ...(pint?.near ?? []),
+          ],
         },
       }),
       // A flight over a place looks at what is far from the player.
@@ -10023,6 +10084,7 @@ async function start(): Promise<void> {
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
+          ...(candle?.lamps ?? []),
           ...(pint?.lamps ?? []),
           ...festival.lamps,
         ];

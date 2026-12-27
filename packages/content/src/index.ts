@@ -261,6 +261,7 @@ export { HOMES } from './homes.ts';
 export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
+export { CANDLE_LEDGE } from './insides/candleInsides.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';

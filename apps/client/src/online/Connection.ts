@@ -22,6 +22,8 @@ import {
   type BookMessage,
   type BossMessage,
   type BossRequest,
+  type CandleMessage,
+  type CandleRequest,
   type CaveMessage,
   type CaveRequest,
   type CharacterLook,
@@ -256,6 +258,8 @@ export interface BoatView {
   letIn: boolean;
   /** Its owner's lamp from Turnturtle hangs over the stern. */
   homeLamp?: boolean;
+  /** The lamp of Candlemouth that hangs from it in there, by its id. */
+  lamp?: string;
   /** Whom its owner takes along for a quest, by a townsperson's id, or nobody. */
   rider?: string;
   /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
@@ -461,6 +465,8 @@ export interface RoomEvents {
   passers(message: PassersMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
+  /** The lamps, the stubs, the seals and the gates of Candlemouth. */
+  candle(message: CandleMessage): void;
   ember(message: EmberMessage): void;
   /** What rods do besides catching fish. */
   rods(message: RodMessage): void;
@@ -650,6 +656,11 @@ export class Connection implements FishingLink {
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
+  }
+
+  /** Hangs or buys a lamp in Candlemouth, lights a stub, or leaves a seal. */
+  askCandle(request: CandleRequest): void {
+    if (this.available) this.room?.send(ROOM.candle, request);
   }
 
   /** Asks for what only one of the small places has, such as shaking a tree. */
@@ -1090,6 +1101,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
+    on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
