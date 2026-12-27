@@ -59,7 +59,10 @@ export class WoodStages {
   set(n: number, share = 0): void {
     const { least } = this.rules.needs;
     const began = this.now() - this.rules.lasts.least * 3_600_000;
-    const given = Math.max(0, Math.round((share - this.rules.lasts.least / this.rules.lasts.most) * least));
+    const given = Math.max(
+      0,
+      Math.round((share - this.rules.lasts.least / this.rules.lasts.most) * least),
+    );
     this.kept = { n, given, needs: least, began };
     this.pending = 0;
     this.held = true;

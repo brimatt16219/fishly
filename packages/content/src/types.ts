@@ -28,7 +28,7 @@ import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { Festival, YearDay } from './festivalTypes.ts';
-import type { ActId } from './fleetingTypes.ts';
+import type { ActId, FleetingRules } from './fleetingTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -1517,6 +1517,8 @@ export interface Content {
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
   candle: CandleRules;
+  /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
+  fleeting: FleetingRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */

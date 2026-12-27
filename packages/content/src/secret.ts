@@ -40,6 +40,7 @@ import { DREAMS } from './dreams.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FESTIVALS } from './festivals.ts';
+import { FLEETING } from './fleeting.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
@@ -392,6 +393,7 @@ export const CONTENT: Content = {
   late: LATE,
   swallow: SWALLOW,
   candle: CANDLEMOUTH_RULES,
+  fleeting: FLEETING,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,

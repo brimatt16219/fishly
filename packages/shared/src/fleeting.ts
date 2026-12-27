@@ -171,7 +171,7 @@ export const doubtfulOut = (
 
 /** How the plate stands for somebody on this night. */
 export const plateState = (last: number | undefined, day: number): PlateState =>
-  last === undefined ? 'empty' : last === day ? 'left' : 'answered';
+  last === undefined ? 'empty' : day > last ? 'answered' : 'left';
 
 // ------------------------------------------------------------------ Brightfoot
 

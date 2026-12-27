@@ -152,6 +152,8 @@ export type MidwayMessage =
   | { type: 'bowls'; bowls: Bowl[] }
   /** The boat that the player is on has gone into the fog, or out of it; the isle will go, or has gone. */
   | { type: 'doubtful'; did: 'in' | 'out' | 'warns' | 'gone' }
+  /** The rainbow is over, and has set the player down where it stood. */
+  | { type: 'faded' }
   /**
    * How the plate of Doubtful Isle stands for the player. `took`: the answer, by its number, that
    * they have just read. `laid`: the fish they have just left there.
