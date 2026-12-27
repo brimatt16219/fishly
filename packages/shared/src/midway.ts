@@ -3,6 +3,7 @@ import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
+import type { FortHit } from './forts.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
@@ -41,7 +42,9 @@ export type MidwayRequest =
   | { type: 'plate' }
   /** Puts an ear to the great tree of Copperwood that the player stands by, or says that it is struck next. */
   | { type: 'listen' }
-  | { type: 'guess' };
+  | { type: 'guess' }
+  /** Fires the cannon of Fort Pretend that the player stands by, where its mark was at this time of the room's clock. */
+  | { type: 'fire'; at: number };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -53,6 +56,7 @@ export type MidwayRequest =
  * have not the bones for the next piece. `whole`: the beast is all there.
  * `dry`: there is no water in the bowl. `stopped`: its stopper is in. `spare`: they have no fish for it.
  * `hums`: the lightning is on its way already.
+ * `tea`: the kettle of Fort Pretend has boiled, and nobody shoots.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -75,7 +79,8 @@ export type MidwayProblem =
   | 'dry'
   | 'stopped'
   | 'spare'
-  | 'hums';
+  | 'hums'
+  | 'tea';
 
 /** From the room. */
 export type MidwayMessage =
@@ -107,6 +112,24 @@ export type MidwayMessage =
     }
   /** How the tree sounds that the player has an ear to. */
   | { type: 'copper-heard'; tree: number; how: CopperHeard }
+  /**
+   * How it stands at Fort Pretend, for whoever is there: as they come, and whenever it changes.
+   * `now`: by the room's clock, in seconds. `dazed`: for each ring, where fish are dazed and
+   * for how long yet. `tea`: for so many seconds yet. `hit`: a ball has just come down on a
+   * ring, from a player or from one of the children. `over`: tea has just ended.
+   */
+  | {
+      type: 'forts';
+      now: number;
+      heat: number;
+      dazed: ({ x: number; z: number; left: number } | null)[];
+      tea?: number;
+      hit?: FortHit & { mine?: true };
+      over?: true;
+    }
+  /** A cannon there has just been fired at this spot. `shot-missed`: the player's own ball hit nothing. */
+  | { type: 'shot'; side: number; x: number; z: number }
+  | { type: 'shot-missed' }
   /** The fire in the Rest of Winter: whenever somebody feeds it, and on joining. */
   | ({ type: 'hearth'; by?: string } & HearthState)
   /** The player has an armful of wood now, or has not. */
@@ -190,7 +213,9 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing, on } = value as Record<string, unknown>;
+  const { type, tree, facing, on, at } = value as Record<string, unknown>;
+  if (type === 'fire')
+    return typeof at === 'number' && Number.isFinite(at) ? { type, at } : undefined;
   if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
   if (type === 'shake' && typeof tree === 'string' && ID.test(tree)) return { type, tree };
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {

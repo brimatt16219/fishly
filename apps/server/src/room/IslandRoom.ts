@@ -7,6 +7,7 @@ import {
   CREW_IDS,
   EBB,
   FESTIVAL_PAGE,
+  FORTS,
   GREAT_PAGE,
   HEARTH,
   type HiddenPlace,
@@ -315,6 +316,7 @@ import { Finds, hourNow, type Taken } from './Finds.ts';
 import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
 import { Fleeting } from './Fleeting.ts';
+import { Forts } from './Forts.ts';
 import { Glides } from './Glides.ts';
 import { Grove } from './Grove.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
@@ -937,6 +939,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly copper = new Copper(this.around, {
     hour: () => this.state.hour,
     roll: Math.random,
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
+  /** The war over the kettle at Fort Pretend. */
+  private readonly forts = new Forts(this.around, {
+    now: seconds,
+    roll: Math.random,
+    after: (wait, then) => this.clock.setTimeout(then, wait * 1000),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
   /** The wood that everybody grows, and what the rain, the fog and a rainbow bring. */
@@ -1603,6 +1612,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fillQuarry();
       this.ebb.tick();
       this.copper.tick();
+      this.forts.tick();
       this.grove.tick();
       this.fleeting.tick();
       this.reach.second(seconds());
@@ -3112,6 +3122,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tricks.left(seat);
       this.ebb.left(seat);
       this.copper.left(seat);
+      this.forts.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -4202,7 +4213,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ebbed = this.ebb.water(seat, water, { x, z });
     const found = ebbed && this.unmoved.water(ebbed);
     const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
-    const lowered = named && this.quarry.water(named, { x, z }, this.state.hour);
+    const fought = named && this.forts.water(named, { x, z });
+    const lowered = fought && this.quarry.water(fought, { x, z }, this.state.hour);
     const there = lowered && this.fleeting.water(lowered, { x, z });
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
     return lit && this.hearth.water(lit, { z }, seconds());
@@ -4326,6 +4338,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'fire') {
+      const problem = this.forts.fire(seat, request.at);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'chip') {
       this.dullstone.chip(seat);
       return;
@@ -4411,6 +4428,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellMidway(seat, { type: 'quarry', landed: this.quarry.landed });
     this.ebb.greet(seat);
     this.copper.greet(seat);
+    this.forts.greet(seat);
     this.grove.greet(seat);
     this.fleeting.greet(seat);
     this.unmoved.greet(seat);
@@ -6674,6 +6692,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       isFleetingWater(islandSettings.content.fleeting, habitat) ||
       habitat === COPPERWOOD.woken ||
       habitat === COPPERWOOD.called ||
+      habitat === FORTS.dazed ||
+      habitat === FORTS.truce ||
       this.daylight.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
@@ -7891,6 +7911,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       doubtful,
       garden,
       copper,
+      forts,
       hearth,
       geode,
       candle,
@@ -8125,6 +8146,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof copper === 'number') this.copper.force(copper);
+    if (typeof forts === 'number') this.forts.force(forts);
     // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
     if (daylight !== undefined) {
       const one = this.seats.get(client.sessionId);

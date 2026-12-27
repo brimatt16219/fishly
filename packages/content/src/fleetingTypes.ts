@@ -115,7 +115,17 @@ export interface FleetingRules {
 
 /**
  * What a player does at one of these places, for a step that asks for it. In Copperwood
- * (`copper.ts`): put an ear to a tree, say rightly which is struck next, or stand by it as it is.
+ * (`copper.ts`): put an ear to a tree, say rightly which is struck next, or stand by it as it is. At
+ * Fort Pretend (`forts.ts`): hit a ring, or be there as the kettle boils.
  */
-export const ACTS = ['let-go', 'stopper', 'plate', 'listen', 'guess', 'struck'] as const;
+export const ACTS = [
+  'let-go',
+  'stopper',
+  'plate',
+  'listen',
+  'guess',
+  'struck',
+  'ring-hit',
+  'tea',
+] as const;
 export type ActId = (typeof ACTS)[number];

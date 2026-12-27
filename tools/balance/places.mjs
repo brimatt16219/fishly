@@ -236,6 +236,17 @@ export const PLACES = [
       'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
     },
   },
+  // For somebody who hits a ring about every other minute, and has tea once in five.
+  {
+    name: 'Fort Pretend',
+    area: 'near-isles',
+    levels: [8, 30],
+    waters: {
+      'fort-strait': {},
+      'dazed-water': { often: 2, open: { dawn: 0.3, day: 0.3, dusk: 0.3, night: 0.3 } },
+      'truce-water': { often: 3, open: { dawn: 0.2, day: 0.2, dusk: 0.2, night: 0.2 } },
+    },
+  },
   // For somebody who says every other strike rightly and otherwise fishes in the pool that woke.
   {
     name: 'Copperwood',

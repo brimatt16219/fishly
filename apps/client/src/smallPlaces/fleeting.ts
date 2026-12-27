@@ -4,6 +4,7 @@ import {
   FISH,
   FLEETING,
   type FleetingRules,
+  FORTS,
   INSIDE_ROOMS,
   OVERNIGHT_FISH,
 } from '@fishly/content';
@@ -109,6 +110,12 @@ export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
   if (act === 'guess' || act === 'struck') {
     return { x: COPPERWOOD.x, z: COPPERWOOD.z, reach: 24 };
   }
+  if (act === 'ring-hit') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const [cannon = FORTS] = [...FORTS.cannons].sort((a, b) => away(a) - away(b));
+    return { x: cannon.x, z: cannon.z, reach: FORTS.reach };
+  }
+  if (act === 'tea') return { x: FORTS.x, z: FORTS.z, reach: 18 };
   if (act === 'plate') {
     const room = INSIDE_ROOMS.find((one) => one.room.id === doubtful.room)?.sea ?? { x: 0, z: 0 };
     const { x, z, reach } = doubtful.plate;

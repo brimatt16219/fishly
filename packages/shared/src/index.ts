@@ -381,6 +381,7 @@ export {
   rollFindWait,
   rollPrize,
 } from './flotsam.ts';
+export * from './forts.ts';
 export {
   broughtBy,
   type FrostMessage,

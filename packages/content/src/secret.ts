@@ -112,6 +112,7 @@ import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLEETING_SECRETS } from './secret/fleeting.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { FORT_SECRETS } from './secret/fortPretend.ts';
 import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
@@ -307,6 +308,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...UNMOVED_SECRETS,
   ...COPPERWOOD_SECRETS,
   ...LODESTONE_SECRETS,
+  ...FORT_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
   ...WILD_STREAM_SECRETS,

@@ -25,6 +25,9 @@ export const REST_EFFECTS = [
   'combHum',
   'waxPress',
   'wickLit',
+  'cannonPop',
+  'ringHit',
+  'kettleSings',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -77,6 +80,35 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
       decay: 1.1,
     });
   return {
+    // A cork out of a barrel of water.
+    cannonPop: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, to: 200, peak: 0.2, decay: 0.14 });
+      return tone(kit, out, when, { from: 210, to: 70, glide: 0.12, peak: 0.22, decay: 0.16 });
+    },
+    // A hoop that is hit rings a little higher, the warmer the kettle is: `note` is how warm.
+    ringHit: (kit, out, when, { note = 0 }) => {
+      const from = 520 * 2 ** (note / 12);
+      tone(kit, out, when, { wave: 'triangle', from, peak: 0.12, decay: 0.3 });
+      return tone(kit, out, when + 0.09, { from: from * 1.5, peak: 0.09, decay: 0.4 });
+    },
+    kettleSings: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2400,
+        q: 2,
+        peak: 0.06,
+        attack: 0.5,
+        decay: 1.4,
+      });
+      return tone(kit, out, when, {
+        from: 980,
+        to: 1560,
+        glide: 1.2,
+        peak: 0.08,
+        attack: 0.5,
+        decay: 0.9,
+      });
+    },
     // A crust, cooling: it cracks here and there, very small.
     crustCreak: (kit, out, when) =>
       snaps(kit, out, when, 3100, 0.09, [0, 0.05, 0.16, 0.2, 0.34, 0.52]),

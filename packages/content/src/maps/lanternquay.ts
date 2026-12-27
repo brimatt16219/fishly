@@ -38,6 +38,7 @@ export {
   EBB_TUB_Y,
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
+export { FORT_PRETEND, FORTS_AT } from '../places/fortPretend.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';

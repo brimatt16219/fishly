@@ -20,6 +20,7 @@ import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
 import { FindShow } from './FindShow';
 import { type FleetingOptions, FleetingShow } from './FleetingShow';
+import { FortShow } from './FortShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
@@ -87,6 +88,7 @@ export class SmallPlaces {
   readonly fleeting: FleetingShow;
   readonly copper: CopperShow;
   readonly lode: LodeShow;
+  readonly forts: FortShow;
   private readonly afloat: SmallPlacesOptions['afloat'];
 
   constructor(options: SmallPlacesOptions) {
@@ -117,7 +119,8 @@ export class SmallPlaces {
     this.copper = new CopperShow(options);
     this.lode = new LodeShow(options);
     this.afloat = options.afloat;
-    this.group.add(this.copper.group, this.lode.group);
+    this.forts = new FortShow(options);
+    this.group.add(this.copper.group, this.lode.group, this.forts.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -138,6 +141,8 @@ export class SmallPlaces {
     else if (message.type === 'unmoved') this.unmoved.hear(message);
     else if (message.type === 'copper' || message.type === 'copper-heard')
       this.copper.hear(message);
+    else if (message.type === 'forts' || message.type === 'shot' || message.type === 'shot-missed')
+      this.forts.hear(message);
     else return this.fleeting.hear(message);
     return true;
   }
@@ -157,6 +162,7 @@ export class SmallPlaces {
     this.unmoved.clear();
     this.fleeting.clear();
     this.copper.clear();
+    this.forts.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -210,6 +216,7 @@ export class SmallPlaces {
       this.glass.use(x, z) ??
       this.ebb.use(x, z) ??
       this.copper.use(x, z) ??
+      this.forts.use(x, z) ??
       this.fleeting.use(x, z)
     );
   }
@@ -270,5 +277,6 @@ export class SmallPlaces {
     this.fleeting.update(seconds, hour, player);
     this.copper.update(seconds, hour, player);
     this.lode.update(seconds, player, this.afloat());
+    this.forts.update(seconds, player);
   }
 }

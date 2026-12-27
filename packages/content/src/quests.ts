@@ -40,6 +40,7 @@ import { EBB_QUESTS } from './places/ebbFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
+import { FORT_QUESTS } from './places/fortFolk.ts';
 import { GLASS_QUESTS } from './places/glassFolk.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LODESTONE_QUESTS } from './places/lodestoneFolk.ts';
@@ -1210,6 +1211,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...UNMOVED_QUESTS,
   ...COPPERWOOD_QUESTS,
   ...LODESTONE_QUESTS,
+  ...FORT_QUESTS,
   ...FLEETING_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

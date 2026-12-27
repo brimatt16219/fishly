@@ -302,6 +302,9 @@ export const AREAS: readonly Area[] = [
       { id: 'long-meadow', name: 'The Long Meadow', baseXp: 22 },
       { id: 'the-brackish', name: 'The Brackish', baseXp: 22 },
       { id: 'rain-bowl', name: 'A Rain Bowl', baseXp: 21 },
+      { id: 'fort-strait', name: 'Between the Forts', baseXp: 20 },
+      { id: 'dazed-water', name: 'Where Fish See Stars', baseXp: 23 },
+      { id: 'truce-water', name: 'Tea Time', baseXp: 24 },
     ],
   },
   {

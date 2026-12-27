@@ -20,6 +20,7 @@ import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
 import { FLEETING_FISH } from './fish/fleeting.ts';
+import { FORT_FISH } from './fish/fortPretend.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
@@ -212,6 +213,7 @@ export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
+export { FORTS, type FortCannon, type FortRules } from './forts.ts';
 export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
@@ -712,6 +714,7 @@ export const FISH: readonly FishSpecies[] = [
   ...UNMOVED_FISH,
   ...COPPERWOOD_FISH,
   ...LODESTONE_FISH,
+  ...FORT_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,
   ...WILD_STREAM_FISH,

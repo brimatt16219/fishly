@@ -497,6 +497,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   garden?: { plan: number; lantern?: number };
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
+  /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */
+  forts?: number;
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
