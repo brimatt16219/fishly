@@ -4,6 +4,7 @@ import {
   FLEETING,
   GEMS,
   GEODE,
+  HALF_MADE,
   HEARTH,
   MOTHS,
   ORCHARD,
@@ -47,6 +48,7 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   busy: 'Land your fish first.',
   landing: UNDERTOW.fleet.words.others,
   dressed: 'They hang level. Leave them so.',
+  enough: HALF_MADE.words.enough,
 };
 
 export interface MidwayOptions {

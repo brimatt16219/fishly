@@ -24,6 +24,7 @@ import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
+import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
@@ -280,6 +281,9 @@ export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
+export { FAR_LIGHT_AT, HALF_MADE, LONG_BENCH, LONG_BENCH_SEAT } from './halfMade.ts';
+export { BUILD_AT } from './halfMadeFolk.ts';
+export type * from './halfMadeTypes.ts';
 export { HALF_PINT } from './halfPint.ts';
 export type * from './halfPintTypes.ts';
 export { PINT_PIECES } from './halfPintTypes.ts';
@@ -723,6 +727,7 @@ export const FISH: readonly FishSpecies[] = [
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
+  ...HALF_MADE_FISH,
   ...PLUGHOLE_FISH,
   ...REHEARSAL_FISH,
   ...FLEET_FISH,

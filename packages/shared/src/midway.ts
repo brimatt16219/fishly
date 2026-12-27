@@ -4,6 +4,7 @@ import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { GeodeRun } from './geode.ts';
+import type { HalfState } from './halfMade.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
 import type { Voice } from './undertow.ts';
@@ -40,6 +41,8 @@ export type MidwayRequest =
   | { type: 'stopper' }
   /** Reads the answer on the plate of Doubtful Isle, or leaves a fish on it. */
   | { type: 'plate' }
+  /** Lays something down for what everybody builds: `station` is where, and `item` the fish for the pot. */
+  | { type: 'build'; station: string; item?: string }
   /** Pulls the plug by its chain, or goes on down the drain where it was. */
   | { type: 'plug' }
   | { type: 'down' }
@@ -63,6 +66,7 @@ export type MidwayRequest =
  * `short`: the chain is not up yet. `pulled`: the plug is out already. `suit`: they could not breathe
  * there. `busy`: they have a fish on. `landing`: somebody fishes at that ship. `dressed`: the ships
  * are level, and stay so for now.
+ * `enough`: they have done a day's share of the building.
  * `hums`: the lightning is on its way already.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
@@ -92,6 +96,7 @@ export type MidwayProblem =
   | 'busy'
   | 'landing'
   | 'dressed'
+  | 'enough'
   | 'hums';
 
 /** From the room. */
@@ -218,6 +223,29 @@ export type MidwayMessage =
    * stay dressed, if they are. `hauled`: the ship that `by` has just moved.
    */
   | { type: 'fleet'; decks: number[]; stays?: number; hauled?: number; by?: string; over?: true }
+  /**
+   * How the building on the Half-Made Island stands, by the room's clock. With `mine`, `today` and
+   * `ribbons`, on coming in: what the player has ever done there, and today, and the ribbons they cut.
+   */
+  | ({
+      type: 'half';
+      now: number;
+      mine?: number;
+      today?: number;
+      ribbons?: string[];
+    } & HalfState)
+  /** The player's strokes went in. `bowl`: a day's share is done. `thanks`: which one they had for all of it. */
+  | {
+      type: 'built';
+      station: string;
+      strokes: number;
+      mine: number;
+      today: number;
+      bowl?: true;
+      thanks?: number;
+    }
+  /** The player has cut the ribbon of a finished work. */
+  | { type: 'ribbon'; work: string }
   | { type: 'refused'; problem: MidwayProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -225,7 +253,7 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing, on, note } = value as Record<string, unknown>;
+  const { type, tree, facing, on, note, station, item } = value as Record<string, unknown>;
   if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
   if (type === 'shake' && typeof tree === 'string' && ID.test(tree)) return { type, tree };
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
@@ -234,6 +262,11 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (type === 'wood' || type === 'feed' || type === 'tap' || type === 'chip' || type === 'ring')
     return { type };
   if (type === 'button' || type === 'dig' || type === 'lay') return { type };
+  if (type === 'build') {
+    if (typeof station !== 'string' || !ID.test(station)) return undefined;
+    if (item === undefined) return { type, station };
+    return typeof item === 'string' && ID.test(item) ? { type, station, item } : undefined;
+  }
   if (type === 'plug' || type === 'down' || type === 'haul') return { type };
   if (type === 'strike') {
     const struck = NOTES.find((one) => one === note);

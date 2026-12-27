@@ -461,6 +461,7 @@ import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
+import { forThePot } from './smallPlaces/halfMade';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
@@ -2300,6 +2301,10 @@ async function start(): Promise<void> {
             wood: () => forTheWood(bagPanel.view?.fish ?? []),
             plate: () => forThePlate(bagPanel.view?.fish ?? []),
           },
+        },
+        halfMade: {
+          pot: () => forThePot(bagPanel.view?.fish ?? []),
+          sit: () => link.act({ type: 'emote', id: 'sit' }),
         },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,

@@ -49,6 +49,7 @@ import type { GlideRules } from './gliders.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HalfMadeRules } from './halfMadeTypes.ts';
 import type { HalfPintRules } from './halfPintTypes.ts';
 import type { HallGuest, PrizeChoice } from './hallGuests.ts';
 import type { HandRules } from './handActs.ts';
@@ -1526,6 +1527,8 @@ export interface Content {
   lines: readonly LineRules[];
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
+  /** What all seas build together. */
+  halfMade: HalfMadeRules;
   /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
   undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
@@ -2602,7 +2605,7 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
-  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). */
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). */
   | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh

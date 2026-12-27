@@ -505,6 +505,7 @@ export {
   visitAt,
   writeBarrow,
 } from './haggle.ts';
+export * from './halfMade.ts';
 export * from './halfPint.ts';
 export {
   BELLOWS_AT,

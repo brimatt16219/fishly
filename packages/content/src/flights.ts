@@ -296,6 +296,17 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 13, -8],
     ],
   },
+  // From the pencil, over whatever stands on the slip, to the paint.
+  {
+    place: 'half-made-island',
+    line: 'Nearly there',
+    seconds: 4.8,
+    stops: [
+      [-16, 4, 8],
+      [-1, 5, 5],
+      [13, 3.5, 6],
+    ],
+  },
   // Over the brink, and round after the water.
   {
     place: 'plughole',

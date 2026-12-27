@@ -15,6 +15,7 @@ import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
+import { HALF_MADE_HIDDEN, HALF_MADE_TITLES } from './halfMadeFolk.ts';
 import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -213,6 +214,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...COPPERWOOD_HIDDEN,
   ...LODESTONE_HIDDEN,
   ...FLEETING_HIDDEN,
+  ...HALF_MADE_HIDDEN,
   ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
@@ -251,6 +253,7 @@ export const TITLES: readonly Title[] = [
   ...UNDERSOLD_TITLES,
   ...UNLANDED_TITLES,
   ...FLEETING_TITLES,
+  ...HALF_MADE_TITLES,
   ...FIRST_TITLES,
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,

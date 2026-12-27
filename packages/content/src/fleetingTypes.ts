@@ -127,5 +127,6 @@ export const ACTS = [
   'plug',
   'tune',
   'dress',
+  'build',
 ] as const;
 export type ActId = (typeof ACTS)[number];

@@ -51,6 +51,7 @@ import { ROPE_ROUND } from './godsdeepRound.ts';
 import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HALF_MADE } from './halfMade.ts';
 import { HALF_PINT } from './halfPint.ts';
 import { HALL_GUESTS, PRIZE_CHOICES } from './hallGuests.ts';
 import { HANDS } from './handActs.ts';
@@ -117,6 +118,7 @@ import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
+import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
 import { HUNTERS } from './secret/hunters.ts';
@@ -316,6 +318,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LODESTONE_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
+  ...HALF_MADE_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -414,6 +417,7 @@ export const CONTENT: Content = {
   lock: OVERLOCK_RULES,
   lines: LINES,
   fleeting: FLEETING,
+  halfMade: HALF_MADE,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

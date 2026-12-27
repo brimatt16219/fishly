@@ -23,6 +23,7 @@ import { type FleetingOptions, FleetingShow } from './FleetingShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
+import { type HalfMadeOptions, HalfMadeShow } from './HalfMadeShow';
 import { HearthShow } from './HearthShow';
 import { LodeShow } from './LodeShow';
 import { MarkShow } from './MarkShow';
@@ -61,6 +62,7 @@ export interface SmallPlacesOptions {
   talkTo: (person: string) => TrapUse['also'];
   /** What the places that come and go ask of the page. */
   fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night'>;
+  halfMade: Pick<HalfMadeOptions, 'pot' | 'sit'>;
 }
 
 /**
@@ -89,6 +91,7 @@ export class SmallPlaces {
   readonly undertow: UndertowShow;
   readonly copper: CopperShow;
   readonly lode: LodeShow;
+  readonly halfMade: HalfMadeShow;
   private readonly afloat: SmallPlacesOptions['afloat'];
 
   constructor(options: SmallPlacesOptions) {
@@ -122,6 +125,8 @@ export class SmallPlaces {
     this.lode = new LodeShow(options);
     this.afloat = options.afloat;
     this.group.add(this.copper.group, this.lode.group);
+    this.halfMade = new HalfMadeShow({ ...options, ...options.halfMade });
+    this.group.add(this.halfMade.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -142,7 +147,10 @@ export class SmallPlaces {
     else if (message.type === 'unmoved') this.unmoved.hear(message);
     else if (message.type === 'copper' || message.type === 'copper-heard')
       this.copper.hear(message);
-    else return this.fleeting.hear(message) || this.undertow.hear(message);
+    else
+      return (
+        this.fleeting.hear(message) || this.undertow.hear(message) || this.halfMade.hear(message)
+      );
     return true;
   }
 
@@ -162,6 +170,7 @@ export class SmallPlaces {
     this.fleeting.clear();
     this.undertow.clear();
     this.copper.clear();
+    this.halfMade.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -216,7 +225,8 @@ export class SmallPlaces {
       this.ebb.use(x, z) ??
       this.copper.use(x, z) ??
       this.fleeting.use(x, z) ??
-      this.undertow.use(x, z)
+      this.undertow.use(x, z) ??
+      this.halfMade.use(x, z)
     );
   }
 
@@ -230,6 +240,7 @@ export class SmallPlaces {
       ...this.unmoved.lamps,
       ...this.fleeting.lamps,
       ...this.copper.lamps,
+      ...this.halfMade.lamps,
     ];
   }
 
@@ -276,6 +287,7 @@ export class SmallPlaces {
     this.fleeting.update(seconds, hour, player);
     this.undertow.update(seconds, delta, player);
     this.copper.update(seconds, hour, player);
+    this.halfMade.update(seconds, hour, player);
     this.lode.update(seconds, player, this.afloat());
   }
 }

@@ -12,6 +12,7 @@ import {
   type HiddenPlace,
   type HuntPay,
   LODESTONE,
+  LONG_BENCH_SEAT,
   type MarketWare,
   MOTHS,
   NIGHT,
@@ -319,6 +320,7 @@ import { Fleeting } from './Fleeting.ts';
 import { Glides } from './Glides.ts';
 import { Grove } from './Grove.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
+import { HalfMade } from './HalfMade.ts';
 import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
@@ -966,6 +968,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putOut: (seat, room) => this.insides.putOut(seat, room),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** What all seas build together, and who has cut the ribbon of what is finished. */
+  private readonly halfMade = new HalfMade(this.around, islandSettings.content.halfMade, {
+    now: () => Date.now() + this.dateShift,
+    hour: () => this.state.hour,
+    radius:
+      islandSettings.content.sea.places.find(
+        ({ id }) => id === islandSettings.content.halfMade.place,
+      )?.radius ?? 0,
+    isOut: (seat) => !seat.inside && this.insides.roomOf(seat) === undefined,
+    built: (seat, count) => this.quest(seat, { type: 'acted', act: 'build', count }),
+  });
   /** The chain of the Plughole, the pipes of the Rehearsal and the ships of the Upright Fleet. */
   private readonly undertow = new Undertow(this.around, islandSettings.content.undertow, {
     now: seconds,
@@ -1612,6 +1625,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.ebb.tick();
       this.copper.tick();
       this.grove.tick();
+      this.halfMade.tick();
       this.fleeting.tick();
       this.undertow.tick();
       this.reach.second(seconds());
@@ -2406,6 +2420,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lostButton.arrived(seat, saved?.quests);
     this.digs.arrived(seat, saved?.quests);
     this.grove.arrived(seat, saved?.quests);
+    this.halfMade.arrived(seat, saved?.quests);
     this.fleeting.arrived(seat, saved?.quests);
     this.cloakroom.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
@@ -2499,6 +2514,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       (seat, emote) => this.didEmote(seat, emote),
       (seat, earn) => isEarned(earn, islandSettings.content, seat.book.values(), this.deeds(seat)),
       (seat) => this.hazards.warm(seat),
+      (spot) => !spot.startsWith(LONG_BENCH_SEAT) || this.halfMade.isFinished('long-bench'),
     );
   }
 
@@ -3125,6 +3141,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lostButton.left(seat);
       this.digs.left(seat);
       this.grove.left(seat);
+      this.halfMade.left(seat);
       this.fleeting.left(seat);
       this.undertow.left(seat);
       this.cloakroom.left(seat);
@@ -3883,6 +3900,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const jar = this.jar.wait(area, habitat);
     const button = this.lostButton.wait();
     const drawn = this.undertow.wait(habitat);
+    const built = this.halfMade.wait({ x, z });
     const sung = this.choir.wait(x, z);
     const answered = this.deep.wait(habitat, x, z, this.state.hour);
     const acted = this.boatPlay.waitAt(x, z);
@@ -3906,6 +3924,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(jar === undefined ? [] : [jar]),
       ...(button === undefined ? [] : [button]),
       ...(drawn === undefined ? [] : [drawn]),
+      ...(built === undefined ? [] : [built]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
@@ -4342,6 +4361,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'build') {
+      const problem = this.halfMade.build(seat, request.station, request.item);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'plug' || request.type === 'down' || request.type === 'haul') {
       const { undertow } = this;
       const problem =
@@ -4449,6 +4473,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.ebb.greet(seat);
     this.copper.greet(seat);
     this.grove.greet(seat);
+    this.halfMade.greet(seat);
     this.fleeting.greet(seat);
     this.undertow.greet(seat);
     this.unmoved.greet(seat);
@@ -7933,6 +7958,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       grove,
       bowls,
       undertow,
+      half,
       doubtful,
       garden,
       copper,
@@ -8064,6 +8090,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof line === 'string' && seat) this.lines.put(seat, line);
     if (typeof grove === 'number') this.grove.force(grove);
     else if (Array.isArray(grove)) this.grove.force(Number(grove[0]), Number(grove[1]));
+    if (typeof half === 'number') this.halfMade.force(half);
+    else if (Array.isArray(half)) this.halfMade.force(Number(half[0]), Number(half[1]));
     if (typeof bowls === 'number') this.fleeting.fill(bowls);
     if (typeof undertow === 'object' && undertow !== null) this.undertow.force(undertow, seat);
     if (doubtful === 'answer' && seat) this.fleeting.answer(seat);

@@ -11,6 +11,7 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
+import { HALF_MADE_QUESTS } from './halfMadeFolk.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
 import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
@@ -1212,6 +1213,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...COPPERWOOD_QUESTS,
   ...LODESTONE_QUESTS,
   ...FLEETING_QUESTS,
+  ...HALF_MADE_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,
