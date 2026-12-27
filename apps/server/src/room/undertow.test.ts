@@ -226,4 +226,21 @@ describe('the fleet', () => {
     undertow.haul(a.seat);
     expect(b.pulled).toBe(1);
   });
+
+  it('rests after a haul while somebody else has a line there, and not for whoever is alone', () => {
+    const [a, b] = [join('a', fleet.room), join('b', fleet.room)];
+    const capstan = fleet.ships[1]?.capstan ?? { x: 0, z: 0 };
+    stand(a, capstan);
+    expect(undertow.haul(a.seat)).toBeUndefined();
+    // Their own line holds nothing up, and nor does an empty water.
+    undertow.thrown('a', capstan.x, capstan.z - 5);
+    expect(undertow.haul(a.seat)).toBeUndefined();
+    undertow.thrown('b', capstan.x, capstan.z - 5);
+    pass(fleet.rests - 1);
+    expect(undertow.haul(a.seat)).toBe('landing');
+    expect(b.pulled).toBe(0);
+    pass(1);
+    expect(undertow.haul(a.seat)).toBeUndefined();
+    expect(b.pulled).toBe(1);
+  });
 });

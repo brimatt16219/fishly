@@ -63,6 +63,8 @@ export class Undertow {
   private dressedUntil: number | undefined;
   /** Lines that lie at a ship, by whose they are. */
   private readonly lines = new Map<string, number>();
+  /** When each ship was hauled last. */
+  private readonly hauledAt = new Map<number, number>();
 
   constructor(room: Around, rules: UndertowRules, host: UndertowHost) {
     this.room = room;
@@ -269,6 +271,10 @@ export class Undertow {
     if (this.dressedUntil !== undefined) return 'dressed';
     const at = [...this.lines].filter(([, one]) => one === ship).map(([id]) => this.room.seat(id));
     if (at.some((one) => one?.host.busy)) return 'landing';
+    // Or whoever fishes there would have their line pulled in again and again.
+    const since = this.host.now() - (this.hauledAt.get(ship) ?? Number.NEGATIVE_INFINITY);
+    if (since < fleet.rests && at.some((one) => one && one !== seat)) return 'landing';
+    this.hauledAt.set(ship, this.host.now());
     for (const one of at) one?.host.pullIn('The ship is on the move.');
     this.decks = shipHauled(fleet, this.decks, ship);
     const isDressed = isLevel(this.decks);

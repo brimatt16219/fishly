@@ -77,6 +77,8 @@ export interface FleetRules {
   /** What each water of theirs is while all three show the same deck, for so many seconds. */
   dressed: string;
   lasts: number;
+  /** For so many seconds after a haul a ship stays where it is if somebody else has a line there. */
+  rests: number;
   wait: number;
   words: Readonly<Record<'dressed' | 'over' | 'others' | 'hauled', string>>;
 }

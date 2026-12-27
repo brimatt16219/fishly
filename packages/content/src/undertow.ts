@@ -81,11 +81,12 @@ export const UNDERTOW: UndertowRules = {
     })),
     dressed: 'dressed-fleet',
     lasts: 180,
+    rests: 20,
     wait: 0.75,
     words: {
       dressed: 'One line of windows, from ship to ship. All of their flags go up by themselves.',
       over: 'The ships swing on their anchors, and their windows are every which way again.',
-      others: 'Somebody has a fish on at that ship. Let them land it first.',
+      others: 'Somebody is fishing at that ship. Give them a moment.',
       hauled: 'The ship slides past you, and stops at {deck}.',
     },
   },

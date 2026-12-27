@@ -61,7 +61,7 @@ export type MidwayRequest =
  * have not the bones for the next piece. `whole`: the beast is all there.
  * `dry`: there is no water in the bowl. `stopped`: its stopper is in. `spare`: they have no fish for it.
  * `short`: the chain is not up yet. `pulled`: the plug is out already. `suit`: they could not breathe
- * there. `busy`: they have a fish on. `landing`: somebody has one on at that ship. `dressed`: the ships
+ * there. `busy`: they have a fish on. `landing`: somebody fishes at that ship. `dressed`: the ships
  * are level, and stay so for now.
  * `hums`: the lightning is on its way already.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
