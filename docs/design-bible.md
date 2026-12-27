@@ -830,19 +830,19 @@ Proposed (tasks 5.67.1 and 5.67.5). Nineteen, with the four of the Unpaid Bill b
 | Roundshot Puffer  | Rare     |
 | Blinker Shark     | Epic     |
 
-| Fish                 | Rarity    | Water     |
-| -------------------- | --------- | --------- |
-| Lowlight Cod         | Common    | The Drop  |
-| Four of Soles        | Common    | The Drop  |
-| Two-Lump Crab        | Uncommon  | The Drop  |
-| Last Post Eel        | Uncommon  | The Drop  |
-| Gilt-Tooth Wrasse    | Rare      | The Drop  |
-| Figurehead Grouper   | Epic      | The Drop  |
-| Good Holding         | Legendary | The Drop  |
-| Reward Offered       | Mythic    | The Drop  |
-| Grumbling Loach      | Common    | The bilge |
-| Tally Shrimp         | Uncommon  | The bilge |
-| After-You Leech      | Rare      | The bilge |
+| Fish               | Rarity    | Water     |
+| ------------------ | --------- | --------- |
+| Lowlight Cod       | Common    | The Drop  |
+| Four of Soles      | Common    | The Drop  |
+| Two-Lump Crab      | Uncommon  | The Drop  |
+| Last Post Eel      | Uncommon  | The Drop  |
+| Gilt-Tooth Wrasse  | Rare      | The Drop  |
+| Figurehead Grouper | Epic      | The Drop  |
+| Good Holding       | Legendary | The Drop  |
+| Reward Offered     | Mythic    | The Drop  |
+| Grumbling Loach    | Common    | The bilge |
+| Tally Shrimp       | Uncommon  | The bilge |
+| After-You Leech    | Rare      | The bilge |
 
 ### The fish of the Midway Isles
 
@@ -2689,10 +2689,10 @@ The owner has not played the three trays of 5.65.3 yet. This one is the second o
 
 **Its gear (task 5.67.5, Proposed).** Tully Splice sells it from a chalk mat, on the ship with no nails.
 
-| Rod         | How it is had                                                  | What only it does                                                                                                                                                       |
-| ----------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Long Splice | The end of the tale Owing                                      | Once for each fish, one that got away may be taken up again within 8 seconds, with the reel 15% fuller                                                                  |
-| Grabble     | 440,000 coins, level 84                                        | Holds 160 tonnes, and at the grabs all but corners and chests counts twice                                                                                              |
+| Rod         | How it is had                                                      | What only it does                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Long Splice | The end of the tale Owing                                          | Once for each fish, one that got away may be taken up again within 8 seconds, with the reel 15% fuller                                                                    |
+| Grabble     | 440,000 coins, level 84                                            | Holds 160 tonnes, and at the grabs all but corners and chests counts twice                                                                                                |
 | Jury Rig    | 800,000 coins, level 98, half the page, the deed Seven of Anything | Seven things tied together, each with a gift of its own; every fish hands on to the next. Barnacled for 20% of plain fish. The twin of the Hundredheat: nobody needs both |
 
 The Ship's Biscuit (8 coins, level 20) brings some luck, and half the bites leave it on the hook.
