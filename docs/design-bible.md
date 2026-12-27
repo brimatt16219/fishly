@@ -1566,6 +1566,7 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 
 - **A band:** whoever fishes with an instrument has 3% more XP for each other player of one within 10 m, up to three. Older rods that make music play along, so nobody needs a new one to join in.
 - **The cold** is Frostspire Reach at any time, and the whole sea in winter. Elsewhere a warm rod is a plain one of its level.
+- **What they earn** (`pnpm places rods`, 2026-12-27: an hour in Mistmere Fen, not in the cold, alone, with nothing mastered; coins and XP): Bed Warmer 10,000 and 12,180, Biscuit Tin Banjo 10,770 and 13,000, Toasting Fork 10,650 and 12,980, Stovepipe 11,680 and 14,290, Soup Drum 11,480 and 14,020, Long Squeezebox 12,940 and 15,770. As with the other side rods, the main rod of the same level brings more (Hundredheat 18,560 and 15,270).
 
 * **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
 * **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
