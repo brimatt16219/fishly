@@ -73,9 +73,7 @@ export const THE_UPBEAT: PlaceData = {
     ['upbeat-stand', -3.6, LAWN, 14.6, 170, 0],
     ['upbeat-stand', -4.4, LAWN, 17.4, 150, 1],
     ['upbeat-stand', 18, LAWN, -5.6, -80, 0],
-    ['stuck-brolly', 4.4, LAWN, 17.6, 20, 1],
-    ['duckboard', 0, LAWN, 19.6, 4],
-    ['duckboard', 0.2, LAWN, 12.4, -6],
+    ['upbeat-seat', 3.8, LAWN, 18, 200, 1],
     ['rock', -6.6, SAND, 19, 0, 1],
     ['rock', 19.6, SAND, -11.6, 60, 3],
     ['bush', -17.8, LAWN, -5, 0, 1],
@@ -99,7 +97,6 @@ export const THE_UPBEAT: PlaceData = {
     'upbeat-seat': 0.8,
     'upbeat-stand': 0.6,
     'upbeat-lamp': 0.5,
-    'stuck-brolly': 0.5,
   },
   dock: {
     x: 0,

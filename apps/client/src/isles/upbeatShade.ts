@@ -14,8 +14,8 @@ type Vec2Node = THREE.Node<'vec2'>;
 /** How fast it goes round, in radians a second: once in about fifty seconds. */
 export const UPBEAT_TURN = 0.126;
 /** How much of the sunlight is left under it, and under one of its arms. */
-const UNDER = 0.34;
-const ARMS = 0.16;
+const UNDER = 0.22;
+const ARMS = 0.04;
 
 /** What the sunlight at a spot of the world is multiplied by. `seconds` is the running game time. */
 export function upbeatShade(xz: Vec2Node, seconds: FloatNode): FloatNode {
