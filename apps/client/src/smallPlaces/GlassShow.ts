@@ -100,6 +100,8 @@ function sandMaterial(
   // Something goes by under it.
   const under = step(abs(mx_noise_float(vec3(xz.mul(0.5), seconds.mul(0.16)))), 0.03);
   look = mix(look, colour('paintWhite'), under.mul(awake).mul(0.5));
+  // A little light of its own, so that one sees after dark in which half it runs.
+  material.emissiveNode = look.mul(awake).mul(0.24);
   material.colorNode = mix(look, colour('plank'), rippleRings().mul(0.6));
   return material;
 }
