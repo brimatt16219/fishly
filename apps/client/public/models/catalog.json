@@ -185,6 +185,8 @@
   "inside-ninepenny": "inside-ninepenny.glb",
   "islet-long-way-down": "islet-long-way-down.glb",
   "inside-long-way": "inside-long-way.glb",
+  "islet-plughole": "islet-plughole.glb",
+  "inside-plughole": "inside-plughole.glb",
   "finds": "finds.glb",
   "bones": "bones.glb",
   "islet-pod": "islet-pod.glb",
@@ -160836,6 +160838,2135 @@
       -2.8,
       2.2,
       0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-plughole",
+   "group": "islet-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-plughole__0",
+     "triangles": 3292,
+     "min": [
+      -32.496,
+      -7.0,
+      -27.202
+     ],
+     "max": [
+      31.218,
+      5.52,
+      24.598
+     ],
+     "lights": [],
+     "feet": [
+      -32.496,
+      -27.202,
+      31.218,
+      24.598
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-whirl",
+   "group": "islet-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-whirl__0",
+     "triangles": 432,
+     "min": [
+      -7.508,
+      -0.03,
+      -6.677
+     ],
+     "max": [
+      7.608,
+      0.026,
+      8.26
+     ],
+     "lights": [],
+     "feet": [
+      -7.508,
+      -6.677,
+      7.608,
+      8.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-stairhead",
+   "group": "islet-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-stairhead__0",
+     "triangles": 240,
+     "min": [
+      -1.4,
+      0.0,
+      -1.8
+     ],
+     "max": [
+      1.4,
+      3.42,
+      0.88
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -1.8,
+      1.3,
+      0.77
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-notice",
+   "group": "islet-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-notice__0",
+     "triangles": 120,
+     "min": [
+      -0.85,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.85,
+      1.86,
+      0.145
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.06,
+      0.8,
+      0.145
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-rail",
+   "group": "islet-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-rail__0",
+     "triangles": 120,
+     "min": [
+      -1.589,
+      0.0,
+      -0.085
+     ],
+     "max": [
+      1.589,
+      1.22,
+      0.085
+     ],
+     "lights": [],
+     "feet": [
+      -1.589,
+      -0.085,
+      1.589,
+      0.085
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl__0",
+     "triangles": 5682,
+     "min": [
+      -20.42,
+      -1.06,
+      -13.42
+     ],
+     "max": [
+      20.42,
+      2.6,
+      9.383
+     ],
+     "lights": [],
+     "feet": [
+      -20.42,
+      -13.42,
+      20.42,
+      9.383
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-0",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-0__0",
+     "triangles": 920,
+     "min": [
+      -15.15,
+      0.5,
+      -13.43
+     ],
+     "max": [
+      15.15,
+      9.66,
+      -12.656
+     ],
+     "lights": [],
+     "feet": [
+      -15.15,
+      -13.36,
+      15.15,
+      -12.93
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-1",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-1__0",
+     "triangles": 236,
+     "min": [
+      -20.41,
+      0.5,
+      -13.41
+     ],
+     "max": [
+      -14.844,
+      9.66,
+      -7.844
+     ],
+     "lights": [],
+     "feet": [
+      -20.361,
+      -13.361,
+      -14.894,
+      -7.894
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-2",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-2__0",
+     "triangles": 436,
+     "min": [
+      -20.43,
+      0.5,
+      -8.15
+     ],
+     "max": [
+      -19.659,
+      9.66,
+      6.15
+     ],
+     "lights": [],
+     "feet": [
+      -20.36,
+      -8.15,
+      -19.93,
+      6.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-3",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-3__0",
+     "triangles": 172,
+     "min": [
+      -20.35,
+      0.5,
+      5.863
+     ],
+     "max": [
+      -14.835,
+      9.66,
+      9.446
+     ],
+     "lights": [],
+     "feet": [
+      -20.314,
+      5.923,
+      -14.871,
+      9.386
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-4",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-4__0",
+     "triangles": 956,
+     "min": [
+      -15.15,
+      0.5,
+      8.651
+     ],
+     "max": [
+      15.15,
+      9.66,
+      9.43
+     ],
+     "lights": [],
+     "feet": [
+      -15.15,
+      8.93,
+      15.15,
+      9.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-5",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-5__0",
+     "triangles": 172,
+     "min": [
+      14.835,
+      0.5,
+      5.863
+     ],
+     "max": [
+      20.35,
+      9.66,
+      9.446
+     ],
+     "lights": [],
+     "feet": [
+      14.871,
+      5.923,
+      20.314,
+      9.386
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-6",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-6__0",
+     "triangles": 440,
+     "min": [
+      19.643,
+      0.5,
+      -8.15
+     ],
+     "max": [
+      20.43,
+      9.66,
+      6.15
+     ],
+     "lights": [],
+     "feet": [
+      19.93,
+      -8.15,
+      20.36,
+      6.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bowl-wall-7",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bowl-wall-7__0",
+     "triangles": 236,
+     "min": [
+      14.844,
+      0.5,
+      -13.41
+     ],
+     "max": [
+      20.41,
+      9.66,
+      -7.844
+     ],
+     "lights": [],
+     "feet": [
+      14.894,
+      -13.361,
+      20.361,
+      -7.894
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-steps",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-steps__0",
+     "triangles": 84,
+     "min": [
+      -1.5,
+      -0.08,
+      -0.675
+     ],
+     "max": [
+      1.5,
+      1.05,
+      0.685
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.675,
+      1.5,
+      0.685
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-rib",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-rib__0",
+     "triangles": 140,
+     "min": [
+      -1.11,
+      -0.6,
+      -3.869
+     ],
+     "max": [
+      1.11,
+      7.9,
+      3.639
+     ],
+     "lights": [],
+     "feet": [
+      -1.006,
+      -3.869,
+      1.107,
+      3.639
+     ]
+    },
+    {
+     "node": "plug-rib__1",
+     "triangles": 140,
+     "min": [
+      -1.11,
+      -0.6,
+      -3.879
+     ],
+     "max": [
+      1.11,
+      7.0,
+      3.472
+     ],
+     "lights": [],
+     "feet": [
+      -1.104,
+      -3.879,
+      1.081,
+      3.472
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-stair-up",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-stair-up__0",
+     "triangles": 192,
+     "min": [
+      -1.25,
+      0.0,
+      -1.6
+     ],
+     "max": [
+      1.25,
+      2.84,
+      0.72
+     ],
+     "lights": [
+      [
+       0.0,
+       1.7,
+       0.2
+      ]
+     ],
+     "feet": [
+      -1.2,
+      -1.6,
+      1.2,
+      0.72
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-stair-down",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-stair-down__0",
+     "triangles": 168,
+     "min": [
+      -1.2,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.2,
+      1.11,
+      1.35
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -1.5,
+      1.2,
+      1.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-stair-water",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-stair-water__0",
+     "triangles": 48,
+     "min": [
+      -0.9,
+      -0.04,
+      -1.3
+     ],
+     "max": [
+      0.9,
+      0.05,
+      1.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -1.3,
+      0.9,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-post",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-post__0",
+     "triangles": 260,
+     "min": [
+      -0.35,
+      0.0,
+      -2.03
+     ],
+     "max": [
+      0.36,
+      3.72,
+      0.98
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-link",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-link__0",
+     "triangles": 48,
+     "min": [
+      -0.12,
+      -0.4,
+      -0.04
+     ],
+     "max": [
+      0.12,
+      0.03,
+      0.04
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.04,
+      0.12,
+      0.04
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-ring",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "plug-ring__0",
+     "triangles": 120,
+     "min": [
+      -0.392,
+      -0.72,
+      -0.05
+     ],
+     "max": [
+      0.392,
+      0.04,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.392,
+      -0.05,
+      0.392,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-desk",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-desk__0",
+     "triangles": 268,
+     "min": [
+      -1.0,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      1.0,
+      1.32,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.45,
+      1.0,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-sign",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-sign__0",
+     "triangles": 108,
+     "min": [
+      -0.829,
+      0.0,
+      -0.446
+     ],
+     "max": [
+      0.919,
+      2.0,
+      0.489
+     ],
+     "lights": [],
+     "feet": [
+      -0.07,
+      -0.07,
+      0.919,
+      0.489
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed__0",
+     "triangles": 2860,
+     "min": [
+      -11.36,
+      -0.16,
+      -11.36
+     ],
+     "max": [
+      11.36,
+      1.24,
+      11.36
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -11.36,
+      11.36,
+      11.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-0",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-0__0",
+     "triangles": 260,
+     "min": [
+      -4.75,
+      1.0,
+      -11.43
+     ],
+     "max": [
+      4.75,
+      9.16,
+      -10.667
+     ],
+     "lights": [],
+     "feet": [
+      -4.75,
+      -11.36,
+      4.75,
+      -10.93
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-1",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-1__0",
+     "triangles": 284,
+     "min": [
+      -11.41,
+      1.0,
+      -11.41
+     ],
+     "max": [
+      -4.444,
+      9.16,
+      -4.444
+     ],
+     "lights": [],
+     "feet": [
+      -11.361,
+      -11.361,
+      -4.494,
+      -4.494
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-2",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-2__0",
+     "triangles": 260,
+     "min": [
+      -11.43,
+      1.0,
+      -4.75
+     ],
+     "max": [
+      -10.679,
+      9.16,
+      4.75
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -4.75,
+      -10.93,
+      4.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-3",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-3__0",
+     "triangles": 260,
+     "min": [
+      -11.41,
+      1.0,
+      4.444
+     ],
+     "max": [
+      -4.444,
+      9.16,
+      11.41
+     ],
+     "lights": [],
+     "feet": [
+      -11.361,
+      4.494,
+      -4.494,
+      11.361
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-4",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-4__0",
+     "triangles": 284,
+     "min": [
+      -4.75,
+      1.0,
+      10.699
+     ],
+     "max": [
+      4.75,
+      9.16,
+      11.43
+     ],
+     "lights": [],
+     "feet": [
+      -4.75,
+      10.93,
+      4.75,
+      11.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-5",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-5__0",
+     "triangles": 260,
+     "min": [
+      4.444,
+      1.0,
+      4.444
+     ],
+     "max": [
+      11.41,
+      9.16,
+      11.41
+     ],
+     "lights": [],
+     "feet": [
+      4.494,
+      4.494,
+      11.361,
+      11.361
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-6",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-6__0",
+     "triangles": 260,
+     "min": [
+      10.685,
+      1.0,
+      -4.75
+     ],
+     "max": [
+      11.43,
+      9.16,
+      4.75
+     ],
+     "lights": [],
+     "feet": [
+      10.93,
+      -4.75,
+      11.36,
+      4.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-plughole-bed-wall-7",
+   "group": "inside-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-plughole-bed-wall-7__0",
+     "triangles": 284,
+     "min": [
+      4.444,
+      1.0,
+      -11.41
+     ],
+     "max": [
+      11.41,
+      9.16,
+      -4.444
+     ],
+     "lights": [],
+     "feet": [
+      4.494,
+      -11.361,
+      11.361,
+      -4.494
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-drain",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-drain__0",
+     "triangles": 480,
+     "min": [
+      -1.471,
+      0.0,
+      -1.471
+     ],
+     "max": [
+      1.471,
+      0.23,
+      1.471
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-itself",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-itself__0",
+     "triangles": 370,
+     "min": [
+      -0.815,
+      0.0,
+      -1.3
+     ],
+     "max": [
+      2.633,
+      2.52,
+      1.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.9,
+      1.0,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-stair-foot",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-stair-foot__0",
+     "triangles": 132,
+     "min": [
+      -1.1,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      1.1,
+      2.9,
+      0.92
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -1.45,
+      1.1,
+      0.92
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plug-lost",
+   "group": "inside-plughole",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plug-lost__0",
+     "triangles": 84,
+     "min": [
+      -1.083,
+      0.0,
+      -0.527
+     ],
+     "max": [
+      1.11,
+      1.52,
+      0.527
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.5,
+      0.65,
+      0.5
+     ]
+    },
+    {
+     "node": "plug-lost__1",
+     "triangles": 196,
+     "min": [
+      -0.507,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.507,
+      2.172,
+      0.88
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.7,
+      0.4,
+      0.7
+     ]
+    },
+    {
+     "node": "plug-lost__2",
+     "triangles": 182,
+     "min": [
+      -0.9,
+      0.0,
+      -0.886
+     ],
+     "max": [
+      0.846,
+      0.8,
+      0.886
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.6,
+      0.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-odile-bung",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-odile-bung__0",
+     "triangles": 196,
+     "min": [
+      -0.42,
+      0.0,
+      -0.494
+     ],
+     "max": [
+      0.53,
+      1.647,
+      0.624
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.494,
+      0.53,
+      0.624
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-odile-bung-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-odile-bung-head__0",
+     "triangles": 140,
+     "min": [
+      -0.315,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.301,
+      0.96,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.315,
+      -0.25,
+      0.301,
+      0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal__0",
+     "triangles": 1276,
+     "min": [
+      -11.36,
+      -0.16,
+      -10.36
+     ],
+     "max": [
+      11.36,
+      1.24,
+      9.36
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -10.36,
+      11.36,
+      9.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-0",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-0__0",
+     "triangles": 720,
+     "min": [
+      -8.144,
+      1.0,
+      -10.42
+     ],
+     "max": [
+      8.144,
+      7.16,
+      -9.77
+     ],
+     "lights": [],
+     "feet": [
+      -8.144,
+      -10.36,
+      8.144,
+      -9.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-1",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-1__0",
+     "triangles": 216,
+     "min": [
+      -11.399,
+      1.0,
+      -10.399
+     ],
+     "max": [
+      -7.856,
+      7.16,
+      -6.856
+     ],
+     "lights": [],
+     "feet": [
+      -11.356,
+      -10.356,
+      -7.898,
+      -6.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-2",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-2__0",
+     "triangles": 636,
+     "min": [
+      -11.42,
+      1.0,
+      -7.144
+     ],
+     "max": [
+      -10.77,
+      7.16,
+      6.144
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -7.144,
+      -10.9,
+      6.144
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-3",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-3__0",
+     "triangles": 216,
+     "min": [
+      -11.399,
+      1.0,
+      5.856
+     ],
+     "max": [
+      -7.856,
+      7.16,
+      9.399
+     ],
+     "lights": [],
+     "feet": [
+      -11.356,
+      5.898,
+      -7.898,
+      9.356
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-4",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-4__0",
+     "triangles": 720,
+     "min": [
+      -8.144,
+      1.0,
+      8.77
+     ],
+     "max": [
+      8.144,
+      7.16,
+      9.42
+     ],
+     "lights": [],
+     "feet": [
+      -8.144,
+      8.9,
+      8.144,
+      9.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-5",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-5__0",
+     "triangles": 216,
+     "min": [
+      7.856,
+      1.0,
+      5.856
+     ],
+     "max": [
+      11.399,
+      7.16,
+      9.399
+     ],
+     "lights": [],
+     "feet": [
+      7.898,
+      5.898,
+      11.356,
+      9.356
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-6",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-6__0",
+     "triangles": 636,
+     "min": [
+      10.77,
+      1.0,
+      -7.144
+     ],
+     "max": [
+      11.42,
+      7.16,
+      6.144
+     ],
+     "lights": [],
+     "feet": [
+      10.9,
+      -7.144,
+      11.36,
+      6.144
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-rehearsal-wall-7",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-rehearsal-wall-7__0",
+     "triangles": 216,
+     "min": [
+      7.856,
+      1.0,
+      -10.399
+     ],
+     "max": [
+      11.399,
+      7.16,
+      -6.856
+     ],
+     "lights": [],
+     "feet": [
+      7.898,
+      -10.356,
+      11.356,
+      -6.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-stair",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-stair__0",
+     "triangles": 352,
+     "min": [
+      -0.975,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      0.975,
+      1.01,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-stair-foot",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-stair-foot__0",
+     "triangles": 136,
+     "min": [
+      -0.954,
+      0.0,
+      -1.53
+     ],
+     "max": [
+      1.027,
+      3.0,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -1.0,
+      0.6,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-pipe",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-pipe__0",
+     "triangles": 272,
+     "min": [
+      -0.514,
+      0.0,
+      -0.54
+     ],
+     "max": [
+      0.514,
+      2.29,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "node": "reh-pipe__1",
+     "triangles": 260,
+     "min": [
+      -0.457,
+      0.0,
+      -0.48
+     ],
+     "max": [
+      0.457,
+      1.84,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "node": "reh-pipe__2",
+     "triangles": 248,
+     "min": [
+      -0.399,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.399,
+      1.39,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-stand",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-stand__0",
+     "triangles": 168,
+     "min": [
+      -0.405,
+      0.0,
+      -0.251
+     ],
+     "max": [
+      0.405,
+      1.579,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-chairs",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-chairs__0",
+     "triangles": 180,
+     "min": [
+      -0.901,
+      0.0,
+      -0.335
+     ],
+     "max": [
+      0.915,
+      1.22,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -0.4,
+      0.9,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-lamp",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reh-lamp__0",
+     "triangles": 76,
+     "min": [
+      -0.222,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.46,
+      1.94,
+      0.222
+     ],
+     "lights": [
+      [
+       0.3,
+       1.66,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-scratches",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "reh-scratches__0",
+     "triangles": 72,
+     "min": [
+      -0.85,
+      -0.56,
+      0.1
+     ],
+     "max": [
+      0.85,
+      0.68,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      0.1,
+      0.85,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reh-glow",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "reh-glow__0",
+     "triangles": 140,
+     "min": [
+      -0.599,
+      -0.02,
+      -0.599
+     ],
+     "max": [
+      0.599,
+      0.52,
+      0.599
+     ],
+     "lights": [],
+     "feet": [
+      -0.599,
+      -0.599,
+      0.599,
+      0.599
+     ]
+    },
+    {
+     "node": "reh-glow__1",
+     "triangles": 140,
+     "min": [
+      -0.599,
+      -0.02,
+      -0.599
+     ],
+     "max": [
+      0.599,
+      0.52,
+      0.599
+     ],
+     "lights": [],
+     "feet": [
+      -0.599,
+      -0.599,
+      0.599,
+      0.599
+     ]
+    },
+    {
+     "node": "reh-glow__2",
+     "triangles": 140,
+     "min": [
+      -0.599,
+      -0.02,
+      -0.599
+     ],
+     "max": [
+      0.599,
+      0.52,
+      0.599
+     ],
+     "lights": [],
+     "feet": [
+      -0.599,
+      -0.599,
+      0.599,
+      0.599
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-crispin-breve",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-crispin-breve__0",
+     "triangles": 204,
+     "min": [
+      -0.526,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.483,
+      1.277,
+      0.585
+     ],
+     "lights": [],
+     "feet": [
+      -0.526,
+      -0.185,
+      0.483,
+      0.585
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-crispin-breve-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-crispin-breve-head__0",
+     "triangles": 132,
+     "min": [
+      -0.27,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.323,
+      0.696,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.25,
+      0.323,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-upright-fleet",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-upright-fleet__0",
+     "triangles": 2120,
+     "min": [
+      -26.42,
+      -0.66,
+      -11.62
+     ],
+     "max": [
+      26.42,
+      0.55,
+      9.42
+     ],
+     "lights": [],
+     "feet": [
+      -26.42,
+      -11.62,
+      26.42,
+      9.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-sea",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fleet-sea__0",
+     "triangles": 324,
+     "min": [
+      -85.0,
+      -0.28,
+      -109.9
+     ],
+     "max": [
+      85.0,
+      0.2,
+      -11.5
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-ship",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fleet-ship__0",
+     "triangles": 1248,
+     "min": [
+      -4.152,
+      -8.015,
+      -4.0
+     ],
+     "max": [
+      4.152,
+      23.88,
+      3.1
+     ],
+     "lights": [
+      [
+       0.0,
+       1.0,
+       1.2
+      ]
+     ],
+     "feet": [
+      -4.059,
+      -3.8,
+      4.059,
+      0.45
+     ]
+    },
+    {
+     "node": "fleet-ship__1",
+     "triangles": 1248,
+     "min": [
+      -4.152,
+      -8.015,
+      -4.0
+     ],
+     "max": [
+      4.152,
+      23.88,
+      3.1
+     ],
+     "lights": [
+      [
+       0.0,
+       1.0,
+       1.2
+      ]
+     ],
+     "feet": [
+      -4.059,
+      -3.8,
+      4.059,
+      0.45
+     ]
+    },
+    {
+     "node": "fleet-ship__2",
+     "triangles": 1248,
+     "min": [
+      -4.152,
+      -8.015,
+      -4.0
+     ],
+     "max": [
+      4.152,
+      23.88,
+      3.1
+     ],
+     "lights": [
+      [
+       0.0,
+       1.0,
+       1.2
+      ]
+     ],
+     "feet": [
+      -4.059,
+      -3.8,
+      4.059,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-flags",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fleet-flags__0",
+     "triangles": 440,
+     "min": [
+      -8.719,
+      -3.367,
+      -0.035
+     ],
+     "max": [
+      8.719,
+      0.019,
+      0.035
+     ],
+     "lights": [],
+     "feet": [
+      -8.719,
+      -0.035,
+      8.719,
+      0.035
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-rope-walk",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fleet-rope-walk__0",
+     "triangles": 276,
+     "min": [
+      -2.2,
+      -0.12,
+      -1.14
+     ],
+     "max": [
+      2.2,
+      1.0,
+      1.14
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -1.14,
+      2.2,
+      1.14
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-capstan",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fleet-capstan__0",
+     "triangles": 268,
+     "min": [
+      -1.098,
+      0.0,
+      -1.56
+     ],
+     "max": [
+      1.098,
+      1.28,
+      1.098
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-chain-head",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fleet-chain-head__0",
+     "triangles": 228,
+     "min": [
+      -1.1,
+      0.0,
+      -1.1
+     ],
+     "max": [
+      1.18,
+      2.94,
+      1.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-chain-foot",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fleet-chain-foot__0",
+     "triangles": 288,
+     "min": [
+      -0.761,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      1.04,
+      7.04,
+      0.8
+     ],
+     "lights": [
+      [
+       0.9,
+       2.0,
+       -0.5
+      ]
+     ],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-chest",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fleet-chest__0",
+     "triangles": 108,
+     "min": [
+      -0.78,
+      0.0,
+      -0.51
+     ],
+     "max": [
+      0.78,
+      0.98,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.45,
+      0.75,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fleet-log",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fleet-log__0",
+     "triangles": 216,
+     "min": [
+      -0.62,
+      0.0,
+      -0.41
+     ],
+     "max": [
+      0.83,
+      1.274,
+      0.435
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.35,
+      0.55,
+      0.35
      ]
     }
    ]

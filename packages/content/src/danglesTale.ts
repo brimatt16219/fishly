@@ -553,6 +553,6 @@ export const DANGLES_HIDDEN: readonly HiddenPlace[] = [
 ];
 
 export const DANGLES_TITLES: readonly Title[] = [
-  { id: 'let-it-go', name: 'Let It Go', earn: { by: 'quest', quest: 'let-go' } },
+  { id: 'open-hands', name: 'Both Hands Open', earn: { by: 'quest', quest: 'let-go' } },
   { id: 'well-hung-up', name: 'Head in the Clouds', earn: { by: 'page', area: 'the-dangles' } },
 ];

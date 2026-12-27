@@ -296,6 +296,17 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 13, -8],
     ],
   },
+  // Over the brink, and round after the water.
+  {
+    place: 'plughole',
+    line: 'And down it goes',
+    seconds: 4.8,
+    stops: [
+      [18, 4, 14],
+      [4, 9, 8],
+      [-8, 7, 4],
+    ],
+  },
   // Along the dripping cliff, down to the slit, and in as far as one can see.
   {
     place: 'candlemouth',

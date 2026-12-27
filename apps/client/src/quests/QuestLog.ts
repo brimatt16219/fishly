@@ -65,6 +65,7 @@ import {
   waitLeft,
 } from '@fishly/shared';
 import { actSpot } from '../smallPlaces/fleeting';
+import { undertowSpot } from '../smallPlaces/undertow';
 
 /** Something a quest has a player see to at one spot, or what is left there afterwards. */
 export interface QuestThing {
@@ -670,7 +671,7 @@ export class QuestLog {
         return { x, z, reach: Math.min(halfX, halfZ) };
       }
       case 'act':
-        return actSpot(task.act, from);
+        return undertowSpot(task.act, from) ?? actSpot(task.act, from);
       case 'walk':
         return this.options.oldest?.();
       case 'snatch':

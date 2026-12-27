@@ -15,6 +15,8 @@ import { WINCH } from '../places/choir/index.ts';
 import { LULLABY_STONE } from '../quietThings.ts';
 import type { Corner } from '../types.ts';
 import shapes from './choirInsides.json' with { type: 'json' };
+import { REHEARSAL_DOOR, REHEARSAL_HEAD, rehearsalRoom } from './rehearsalInside.ts';
+import { FLEET_AT, FLEET_DOOR, FLEET_HEAD, fleetRoom } from './uprightFleet.ts';
 
 /**
  * The drowned city under the Sunken Choir (task 5.25). A whole white city went down in the
@@ -192,6 +194,7 @@ const DOCK: InsideRoom = {
     ['bit-net-heap', -11.6, LOW, 14.4, 20],
     ['bit-lifebelt', 12.4, LOW, 7, 60],
     ['bit-keg', 13.4, LOW, -14.6, 0, 1],
+    FLEET_HEAD,
   ],
   hung: [
     ['choir-window', -16, LOW + 1.8, -21, 0, 0],
@@ -276,6 +279,7 @@ const NAVE: InsideRoom = {
     ['choir-bell-mark', BELL_MARK.x, HIGH, BELL_MARK.z, 0],
     ['choir-hatch', HATCH.x, LOW, HATCH.z, 0],
     ['choir-broom-pile', 5.4, HIGH, 13, 20],
+    REHEARSAL_HEAD,
     ['choir-lamp', -4.4, HIGH, -14.4, 0],
     ['choir-lamp', 4.4, HIGH, -14.4, 0],
     ['choir-lamp', -4.4, HIGH, 16, 0],
@@ -606,6 +610,8 @@ export const CITY: Readonly<Record<string, { x: number; z: number }>> = {
   'choir-crypt': below(-96, 92),
   'choir-breath': below(96, 92),
   'choir-cabins': below(-52, 147),
+  'choir-rehearsal': below(60, 152),
+  'upright-fleet': FLEET_AT,
 };
 
 const DOORS: readonly InsideDoor[] = [
@@ -716,6 +722,8 @@ const DOORS: readonly InsideDoor[] = [
     opens: { song: 'between' },
     shut: 'It is a wall, and it hums. It might give, if it ever stopped to breathe in.',
   },
+  REHEARSAL_DOOR,
+  FLEET_DOOR,
 ];
 
 export const CHOIR_INSIDES: readonly Inside[] = [
@@ -724,7 +732,18 @@ export const CHOIR_INSIDES: readonly Inside[] = [
     name: 'The Sunken Choir',
     of: 'sunken-choir',
     pack: 'choir',
-    rooms: [DOCK, NAVE, STREETS, FOUNDRY, ROSE, CRYPT, BREATH, CABIN],
+    rooms: [
+      DOCK,
+      NAVE,
+      STREETS,
+      FOUNDRY,
+      ROSE,
+      CRYPT,
+      BREATH,
+      CABIN,
+      rehearsalRoom(LOOK),
+      fleetRoom(LOOK),
+    ],
     doors: DOORS,
   },
 ];

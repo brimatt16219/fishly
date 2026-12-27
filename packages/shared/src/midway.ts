@@ -1,4 +1,4 @@
-import type { FruitId, MothId } from '@fishly/content';
+import { type FruitId, type MothId, NOTES, type Note } from '@fishly/content';
 import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
@@ -6,6 +6,7 @@ import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
+import type { Voice } from './undertow.ts';
 import type { GardenEvent, GardenState } from './unmoved.ts';
 
 /** What the page and the room say to each other about the small places that have a rule of their own. */
@@ -39,6 +40,13 @@ export type MidwayRequest =
   | { type: 'stopper' }
   /** Reads the answer on the plate of Doubtful Isle, or leaves a fish on it. */
   | { type: 'plate' }
+  /** Pulls the plug by its chain, or goes on down the drain where it was. */
+  | { type: 'plug' }
+  | { type: 'down' }
+  /** Strikes the pipe of the Rehearsal that the player stands by. */
+  | { type: 'strike'; note: Note }
+  /** Hauls the ship at whose capstan the player stands on to its next window. */
+  | { type: 'haul' }
   /** Puts an ear to the great tree of Copperwood that the player stands by, or says that it is struck next. */
   | { type: 'listen' }
   | { type: 'guess' };
@@ -52,6 +60,9 @@ export type MidwayRequest =
  * `emptied`: the pit has given its bone today. `hole`: there is a hole here already. `few`: they
  * have not the bones for the next piece. `whole`: the beast is all there.
  * `dry`: there is no water in the bowl. `stopped`: its stopper is in. `spare`: they have no fish for it.
+ * `short`: the chain is not up yet. `pulled`: the plug is out already. `suit`: they could not breathe
+ * there. `busy`: they have a fish on. `landing`: somebody fishes at that ship. `dressed`: the ships
+ * are level, and stay so for now.
  * `hums`: the lightning is on its way already.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
@@ -75,6 +86,12 @@ export type MidwayProblem =
   | 'dry'
   | 'stopped'
   | 'spare'
+  | 'short'
+  | 'pulled'
+  | 'suit'
+  | 'busy'
+  | 'landing'
+  | 'dressed'
   | 'hums';
 
 /** From the room. */
@@ -183,6 +200,24 @@ export type MidwayMessage =
    * they have just read. `laid`: the fish they have just left there.
    */
   | { type: 'plate'; state: PlateState; took?: number; laid?: string }
+  /**
+   * How many links of the Plughole's chain are up, and for how many seconds its plug stays out, if
+   * it is. `by`: who has just pulled it. `warns`: it goes back soon. `over`: it has just gone back.
+   */
+  | { type: 'chain'; up: number; stays?: number; by?: string; warns?: true; over?: true }
+  /** The water has set the player down: on the landing, or in the Upright Fleet. */
+  | { type: 'washed'; to: 'landing' | 'fleet' }
+  /** The tune that the pool plays to the player, or what it makes of the note they struck. */
+  | { type: 'tune'; notes: Note[]; heard: 'asks' | 'right' | 'wrong' | 'forgotten' }
+  /** Somebody else in the Rehearsal struck a pipe. */
+  | { type: 'struck'; note: Note }
+  /** This voice is loud for the player, for so many seconds, or none is. */
+  | { type: 'voice'; voice?: Voice; lasts?: number }
+  /**
+   * The deck that each ship of the Upright Fleet has at the water, and for how many seconds they
+   * stay dressed, if they are. `hauled`: the ship that `by` has just moved.
+   */
+  | { type: 'fleet'; decks: number[]; stays?: number; hauled?: number; by?: string; over?: true }
   | { type: 'refused'; problem: MidwayProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -190,7 +225,7 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing, on } = value as Record<string, unknown>;
+  const { type, tree, facing, on, note } = value as Record<string, unknown>;
   if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
   if (type === 'shake' && typeof tree === 'string' && ID.test(tree)) return { type, tree };
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
@@ -199,6 +234,11 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (type === 'wood' || type === 'feed' || type === 'tap' || type === 'chip' || type === 'ring')
     return { type };
   if (type === 'button' || type === 'dig' || type === 'lay') return { type };
+  if (type === 'plug' || type === 'down' || type === 'haul') return { type };
+  if (type === 'strike') {
+    const struck = NOTES.find((one) => one === note);
+    return struck && { type, note: struck };
+  }
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
   if (type === 'listen' || type === 'guess') return { type };
   return undefined;

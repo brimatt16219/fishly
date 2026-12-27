@@ -71,6 +71,7 @@ import { TOWN_TITLES } from './townErrands.ts';
 import { TALE_TITLES } from './townTales.ts';
 import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
+import { UNDERTOW_HIDDEN, UNDERTOW_TITLES } from './undertowFolk.ts';
 import { WEATHERBACK_TITLES } from './weatherbackGear.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -212,6 +213,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...COPPERWOOD_HIDDEN,
   ...LODESTONE_HIDDEN,
   ...FLEETING_HIDDEN,
+  ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
   ...GEODE_HIDDEN,
@@ -250,9 +252,10 @@ export const TITLES: readonly Title[] = [
   ...UNLANDED_TITLES,
   ...FLEETING_TITLES,
   ...FIRST_TITLES,
+  ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
-  ...FLEETING_TITLES,
+  ...CRAB_TITLES,
   ...HALF_PINT_LOWER_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,

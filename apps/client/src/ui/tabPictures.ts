@@ -1303,6 +1303,22 @@ export const TAB_PICTURES = {
     '..rrrrrrrrrr..',
     '...rrr..rrr...',
   ],
+  // A plug on its chain, over the water.
+  undertow: [
+    '.......rrr....',
+    '......r...r...',
+    '......r...r...',
+    '.......rrr....',
+    '........r.....',
+    '.....nnnnnn...',
+    '...nnnnnnnnnn.',
+    '....nnnnnnnn..',
+    '....nnnnnnnn..',
+    '..............',
+    'aaaa......aaaa',
+    '.bbbbb..bbbbb.',
+    '...bbbbbbbb...',
+  ],
   // A moon in a bowl of water.
   'late-isles': [
     '..............',

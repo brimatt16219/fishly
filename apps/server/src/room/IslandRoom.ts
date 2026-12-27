@@ -33,7 +33,7 @@ import {
   WINCHES,
   type Winch,
 } from '@fishly/content';
-import { CONTENT, type Content } from '@fishly/content/secret';
+import { CONTENT, type Content, WALL_TUNE } from '@fishly/content/secret';
 import {
   type AltarMessage,
   type AltarProblem,
@@ -124,6 +124,7 @@ import {
   isLodeWater,
   isNews,
   isQuick,
+  isUndertowFleeting,
   LAMPS_RECORD,
   type LandedIn,
   type LookAnswer,
@@ -391,6 +392,7 @@ import { Toys } from './Toys.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
+import { Undertow } from './Undertow.ts';
 import { Unlanded } from './Unlanded.ts';
 import { GARDEN_STEP_MS, Unmoved } from './Unmoved.ts';
 import { stuckLanding, Unstuck } from './Unstuck.ts';
@@ -964,6 +966,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putOut: (seat, room) => this.insides.putOut(seat, room),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** The chain of the Plughole, the pipes of the Rehearsal and the ships of the Upright Fleet. */
+  private readonly undertow = new Undertow(this.around, islandSettings.content.undertow, {
+    now: seconds,
+    roll: Math.random,
+    wall: WALL_TUNE,
+    roomOf: (seat) => this.insides.roomOf(seat),
+    hasSuit: (seat, grade) => this.hasSuit(seat, grade),
+    setDown: (seat, to, words) => this.setDown(seat, to, words),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
   private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
   private readonly digs = new Digs(this.around, {
     clock: () => Date.now() + this.dateShift,
@@ -1038,11 +1050,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     hour: () => this.state.hour,
     now: seconds,
     seed: newSeed,
-    hasSuit: (seat, grade) => {
-      const { hazards } = islandSettings.content;
-      const owns = (id: string): boolean => seat.bag.ownsMade('key', id);
-      return !asksMore(hazards, owns, { kind: 'depth', grade });
-    },
+    hasSuit: (seat, grade) => this.hasSuit(seat, grade),
     putAshore: (seat, spot) => this.putAshore(seat, spot),
     putAway: (ownerId) => this.putAway(ownerId),
     held: () => this.crab.held(seconds()),
@@ -1605,6 +1613,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.copper.tick();
       this.grove.tick();
       this.fleeting.tick();
+      this.undertow.tick();
       this.reach.second(seconds());
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -3117,6 +3126,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.digs.left(seat);
       this.grove.left(seat);
       this.fleeting.left(seat);
+      this.undertow.left(seat);
       this.cloakroom.left(seat);
       this.festivals.left(seat);
       this.daily.left(seat);
@@ -3759,9 +3769,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         moonless: this.late.isMoonless(),
         weather: this.state.weather,
         slab: this.tricks.isUp,
+        plug: this.undertow.isOut,
       }),
       (door) => this.dangles.bars(door),
     );
+  }
+
+  /** Whether they have what it takes to breathe at this depth. */
+  private hasSuit(seat: Seat, grade: number): boolean {
+    const { hazards } = islandSettings.content;
+    const owns = (id: string): boolean => seat.bag.ownsMade('key', id);
+    return !asksMore(hazards, owns, { kind: 'depth', grade });
   }
 
   /** Puts a player's place into the shared state, and works out where a deck has taken them. */
@@ -3864,6 +3882,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const lamps = this.caves.wait(habitat);
     const jar = this.jar.wait(area, habitat);
     const button = this.lostButton.wait();
+    const drawn = this.undertow.wait(habitat);
     const sung = this.choir.wait(x, z);
     const answered = this.deep.wait(habitat, x, z, this.state.hour);
     const acted = this.boatPlay.waitAt(x, z);
@@ -3886,6 +3905,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(lamps === undefined ? [] : [lamps]),
       ...(jar === undefined ? [] : [jar]),
       ...(button === undefined ? [] : [button]),
+      ...(drawn === undefined ? [] : [drawn]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
@@ -4203,7 +4223,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const found = ebbed && this.unmoved.water(ebbed);
     const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
     const lowered = named && this.quarry.water(named, { x, z }, this.state.hour);
-    const there = lowered && this.fleeting.water(lowered, { x, z });
+    const fled = lowered && this.fleeting.water(lowered, { x, z });
+    const there = fled && this.undertow.water(fled, { x, z }, seat);
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
     return lit && this.hearth.water(lit, { z }, seconds());
   }
@@ -4321,6 +4342,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'plug' || request.type === 'down' || request.type === 'haul') {
+      const { undertow } = this;
+      const problem =
+        request.type === 'plug'
+          ? undertow.pull(seat)
+          : request.type === 'down'
+            ? undertow.down(seat)
+            : undertow.haul(seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
+    if (request.type === 'strike') {
+      const problem = this.undertow.strike(seat, request.note);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'listen' || request.type === 'guess') {
       const problem = this.copper[request.type](seat);
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
@@ -4413,6 +4450,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.copper.greet(seat);
     this.grove.greet(seat);
     this.fleeting.greet(seat);
+    this.undertow.greet(seat);
     this.unmoved.greet(seat);
     this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
@@ -6672,6 +6710,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       habitat === weighhouse.water ||
       this.late.isFleeting(habitat) ||
       isFleetingWater(islandSettings.content.fleeting, habitat) ||
+      isUndertowFleeting(islandSettings.content.undertow, habitat) ||
       habitat === COPPERWOOD.woken ||
       habitat === COPPERWOOD.called ||
       this.daylight.isFleeting(habitat);
@@ -7474,6 +7513,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.hunts.cameDown(id);
         this.caves.thrown(id, this.walk.waterAt(sight.x, sight.z));
         this.choir.thrown(id, sight.x, sight.z);
+        this.undertow.thrown(id, sight.x, sight.z);
         this.dangles.thrown(id, sight.x, sight.z);
         break;
       case 'bite':
@@ -7502,6 +7542,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.caves.done(id);
         this.choir.done(id);
         this.dangles.done(id);
+        this.undertow.done(id);
         player.line = 'stowed';
         break;
       }
@@ -7571,6 +7612,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           }
           const { cups } = islandSettings.content;
           if (water) this.caves.landed(seat, water);
+          if (water?.area === islandSettings.content.undertow.area) {
+            this.undertow.landed(water.habitat);
+          }
           if (water?.area === cups.area && water.habitat === cups.habitat) {
             this.cups.landed(seat);
             this.jobs.happened(seat, { type: 'town', deed: 'cup' });
@@ -7888,6 +7932,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quarry,
       grove,
       bowls,
+      undertow,
       doubtful,
       garden,
       copper,
@@ -8020,6 +8065,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof grove === 'number') this.grove.force(grove);
     else if (Array.isArray(grove)) this.grove.force(Number(grove[0]), Number(grove[1]));
     if (typeof bowls === 'number') this.fleeting.fill(bowls);
+    if (typeof undertow === 'object' && undertow !== null) this.undertow.force(undertow, seat);
     if (doubtful === 'answer' && seat) this.fleeting.answer(seat);
     if (doubtful === 'sail' && seat?.aboard?.ownerId === seat?.id && seat) {
       const { spot } = this.fleeting;
