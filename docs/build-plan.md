@@ -495,7 +495,7 @@ Where the studies leave a choice and the owner has said nothing, their recommend
 | Ribwater             | `ribwater`           | 195, -800                                                                                                 | 40              | 90 to 140         |
 | The Half-Made Island | `half-made-island`   | -330, -440                                                                                                | 34              | 1 to 300          |
 | The Loose Floes      | `loose-floes`        | -340, -830                                                                                                | 50              | 95 to 135         |
-| Lodestone Rock       | `lodestone-rock`     | 820, -560                                                                                                 | 22              | 105 to 175        |
+| Lodestone Rock       | `lodestone-rock`     | 820, -560                                                                                                 | 26              | 105 to 175        |
 | Copperwood           | `copperwood`         | 820, -150                                                                                                 | 40              | 130 to 180        |
 | The Toll Rock        | `toll-rock`          | -760, -330                                                                                                | 24              | 150 to 300        |
 | The Plughole         | `plughole`           | -640, 600                                                                                                 | 60              | 180 to 260        |

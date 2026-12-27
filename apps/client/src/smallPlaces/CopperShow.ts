@@ -195,7 +195,7 @@ export class CopperShow {
     const { ask, stopFishing } = this.options;
     const says = this.heard.has(tree) && this.guess !== tree && this.next === undefined;
     return {
-      label: says ? 'Say: this one is next' : 'Listen to the tree',
+      label: says ? 'Say it is next' : 'Listen to it',
       away: Math.hypot(at.x - x, at.z - z),
       use: () => {
         stopFishing();
@@ -225,8 +225,8 @@ export class CopperShow {
       const how = this.heard.get(i);
       const isHumming = this.next === i;
       all.forEach(({ mesh, halo }, k) => {
-        const isLit = isHumming ? blink : how !== undefined && k < 3 - how;
-        mesh.material = !isLit ? this.dark : isHumming ? this.bright : this.lit;
+        const isLit = isHumming || (how !== undefined && k < 3 - how);
+        mesh.material = !isLit ? this.dark : isHumming && blink ? this.bright : this.lit;
         halo.visible = isLit;
       });
     });

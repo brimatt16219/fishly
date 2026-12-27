@@ -49,7 +49,7 @@ export const LODESTONE_ROCK: PlaceData = {
     name: 'Lodestone Rock',
     note: 'A black stone draws all bobbers to it. Mind what yours goes past.',
     ...LODESTONE_AT,
-    radius: 22,
+    radius: 26,
   },
   area: 'far-isles',
   shore: [['isle-lodestone-rock', 0, 0, 0]],
