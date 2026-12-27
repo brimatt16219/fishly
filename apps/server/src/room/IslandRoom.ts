@@ -4,6 +4,7 @@ import {
   type AreaId,
   type Corner,
   CREW_IDS,
+  EBB,
   FESTIVAL_PAGE,
   GREAT_PAGE,
   HEARTH,
@@ -292,6 +293,7 @@ import { Draughts } from './Draughts.ts';
 import { Dreams } from './Dreams.ts';
 import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
+import { Ebb } from './Ebb.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
@@ -372,6 +374,7 @@ import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
 import { Unlanded } from './Unlanded.ts';
+import { GARDEN_STEP_MS, Unmoved } from './Unmoved.ts';
 import { stuckLanding, Unstuck } from './Unstuck.ts';
 import { Wardrobe } from './Wardrobe.ts';
 import { Week } from './Week.ts';
@@ -861,6 +864,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly tricks = new PlaceTricks(this.around, {
     now: seconds,
     hour: () => this.state.hour,
+  });
+  /** Which tubs of Ebb Street have given whom their fish, and who walks in the garden of the Unmoved. */
+  private readonly ebb = new Ebb(this.around, () => this.state.hour);
+  private readonly unmoved = new Unmoved(this.around, {
+    hour: () => this.state.hour,
+    roll: Math.random,
+    setDown: (seat, to, words) => this.setDown(seat, to, words),
   });
   private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
   private readonly digs = new Digs(this.around, {
@@ -1419,6 +1429,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.setWeather(startWeather(islandSettings.content, newSeed()));
     this.festivals.open();
     this.turnSeason();
+    this.clock.setInterval(() => this.unmoved.step(GARDEN_STEP_MS / 1000), GARDEN_STEP_MS);
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
@@ -1457,6 +1468,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.shutCracks();
       this.breatheOut();
       this.fillQuarry();
+      this.ebb.tick();
       this.reach.second(seconds());
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -1986,7 +1998,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
         const capped = this.caps.water(breathed, from, seconds());
-        const lowered = this.restWater(this.cloakroom.water(id, capped), x, z);
+        const lowered = this.restWater(this.cloakroom.water(id, capped), x, z, this.seats.get(id));
         if (!lowered) return undefined;
         const crusted = this.slagwater.water(lowered, { x, z }, this.state.hour);
         const iced = this.reach.water(
@@ -2525,6 +2537,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const all = second ? [fish, second] : [fish];
       if (change.water) {
         this.lowerQuarry(change.water, all.length);
+        this.ebb.landed(seat, change.water);
         const { owedBy: boss, told } = change;
         const due = boss || told ? undefined : this.tricks.owedCoat(id, change.water);
         this.tricks.landed(seat, change.water, due !== undefined && fish.coat === due);
@@ -2917,6 +2930,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.comforts.left(seat);
       this.dullstone.left(seat);
       this.tricks.left(seat);
+      this.ebb.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -3094,7 +3108,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       turtle: this.caves.turtle.ways,
       songs: this.choir.ways,
       level: this.dangles.level,
-      drained: this.quarry.dry(this.state.hour),
+      drained: [...this.quarry.dry(this.state.hour), ...this.ebb.ways(), ...this.unmoved.ways()],
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       festival: this.festivals.id,
@@ -3982,13 +3996,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   // ------------------------------------------------------------ small places with a rule of their own
 
-  /** What the quarry of the Lowering and the pools of Dullstone and the Rest of Winter are at a spot now: nothing over dry stone or ice. */
+  /**
+   * What the quarry of the Lowering, Ebb Street, the court of the Unmoved and the pools of Dullstone
+   * and the Rest of Winter are at a spot now: nothing over dry stone or ice. `seat`: who casts.
+   */
   private restWater<W extends { area: AreaId; habitat: string }>(
     water: W,
     x: number,
     z: number,
+    seat?: Seat,
   ): W | undefined {
-    const lowered = this.quarry.water(water, { x, z }, this.state.hour);
+    const ebbed = this.ebb.water(seat, water, { x, z });
+    const found = ebbed && this.unmoved.water(ebbed);
+    const lowered = found && this.quarry.water(found, { x, z }, this.state.hour);
     const lit = lowered && this.tricks.water(this.dullstone.water(lowered), { x, z });
     return lit && this.hearth.water(lit, { z }, seconds());
   }
@@ -4003,19 +4023,28 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     for (const seat of this.seats.values()) this.tellMidway(seat, { type: 'quarry', landed });
   }
 
-  /** Before dawn the water comes back, and sets down whoever is on a ledge at the head of its stair. */
+  /** Sets somebody down elsewhere, out of the way of a water or a hedge, and says why. */
+  private setDown(seat: Seat, to: { x: number; z: number }, words: string): void {
+    seat.host.pullIn(words);
+    seat.placed = { ...seat.placed, ...to, at: performance.now() };
+    seat.firm = to;
+    this.showPlace(seat);
+    this.tellPlace(seat);
+  }
+
+  /**
+   * Before dawn the water of the Lowering comes back, and that of Ebb Street twice a day. Each sets
+   * down whoever it reaches at the head of a stair.
+   */
   private fillQuarry(): void {
     if (this.quarry.tick(this.state.hour)) this.tellQuarry();
     for (const seat of this.seats.values()) {
       // Whoever has a fish on is left to land it: it is only up to their knees.
       if (seat.aboard || seat.inside || seat.host.busy) continue;
       const to = this.quarry.carries(seat.placed, this.state.hour);
-      if (!to) continue;
-      seat.host.pullIn(QUARRY.words.carried);
-      seat.placed = { ...seat.placed, ...to, at: performance.now() };
-      seat.firm = to;
-      this.showPlace(seat);
-      this.tellPlace(seat);
+      if (to) this.setDown(seat, to, QUARRY.words.carried);
+      const up = this.ebb.carries(seat.placed);
+      if (up) this.setDown(seat, up, EBB.words.carried);
     }
   }
 
@@ -4160,6 +4189,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellMidway(seat, { type: 'moths', moths: this.moths.all(seconds()) });
     this.tellMidway(seat, { type: 'caps', caps: this.caps.all(seconds()) });
     this.tellMidway(seat, { type: 'quarry', landed: this.quarry.landed });
+    this.ebb.greet(seat);
+    this.unmoved.greet(seat);
     this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
@@ -7580,6 +7611,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       date,
       castle,
       quarry,
+      garden,
       hearth,
       geode,
       charge,
@@ -7696,6 +7728,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.quarry.force(quarry);
       this.tellQuarry();
     }
+    if (typeof garden === 'object' && garden !== null) this.unmoved.choose(garden);
     if (typeof hearth === 'number') {
       this.hearth.force(hearth, seconds());
       this.tellHearth();

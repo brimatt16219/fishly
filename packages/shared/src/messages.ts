@@ -483,6 +483,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   castle?: number;
   /** So many fish landed at the Lowering since dawn. */
   quarry?: number;
+  /** The night of the Unmoved by this plan (0 to 6), at once, with the lantern so many metres on her way. Set the hour to a night, too. */
+  garden?: { plan: number; lantern?: number };
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */

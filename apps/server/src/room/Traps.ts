@@ -1,4 +1,4 @@
-import { type AreaId, INSIDE_ROOMS, type TrapKind } from '@fishly/content';
+import { type AreaId, EBB, INSIDE_ROOMS, type TrapKind, UNMOVED } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type HauledFish,
@@ -13,6 +13,11 @@ import {
   trapHolds,
   type WalkMap,
 } from '@fishly/shared';
+
+/** Water that is there at some hours only: over Ebb Street and in its tubs, and in the court of the Unmoved. */
+const isPassing = ({ area, habitat }: { area: AreaId; habitat: string }): boolean =>
+  (area === EBB.area && [EBB.high, EBB.turning, EBB.gate, EBB.tub].includes(habitat)) ||
+  (area === UNMOVED.area && habitat === UNMOVED.habitat);
 
 /** A trap in the water, as it is saved. */
 export interface SavedTrap extends TrapSet {
@@ -81,6 +86,8 @@ export class Traps {
   /** The water a trap would lie in at a spot. Lava is none, for it would burn, nor any indoors. */
   private waterFor({ x, z }: { x: number; z: number }): ReturnType<WalkMap['waterAt']> {
     const water = this.walk.waterAt(x, z);
+    // Nor in the street that falls dry, or the pool that is there on some nights only.
+    if (water && isPassing(water)) return undefined;
     // Nor one that is there for one player and not for the next.
     if (isKeptWater(this.content.late, { x, z })) return undefined;
     return water?.liquid === 'lava' || insideAt(INSIDE_ROOMS, x, z) ? undefined : water;
