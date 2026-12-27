@@ -2232,6 +2232,17 @@ Proposed (tasks 5.73.3 to 5.73.5). Every name is a placeholder. Each has six fis
 
 The database keeps nothing of the water or the fire: both begin anew when a room does.
 
+### Candlemouth, and the Comb
+
+Proposed (tasks 5.13 and 5.73.8). Every name is a placeholder.
+
+- **Candlemouth** (levels 35 to 60, at -598, -74). A cliff that the wax of ages of candles has run down, with a slit just wide enough for a boat. One sails indoors with one's own boat and fishes from the deck. Boats up to 11.5 metres long and 4 broad fit, 31 of the 40; the others are told so kindly 20 metres off, and at the landing beside the slit another can be called.
+- **The lamp decides the fish.** On the bow hangs a lamp: Tallow, which every boat has, Brine, Moss or Madder, for 150 coins each, once, from the blue shelf in the first hall. Each has a mark as well as a colour: a ring, a drop, a leaf, a star. The same water has other fish under each, and nobody says which. Everybody aboard fishes by the owner's lamp; on a ledge it is always Tallow. An hour is worth about the same under any of them, from 7,500 to 9,500 coins by hall and lamp (`pnpm places waters`, Ferrypole Rod); the best are Brine in the Runs and Madder in the Long Burn.
+- **Four halls in a ring, each with one thing to do.** In the Drip lamps are sold. In the Stubs six stubs are lit from the deck, by anybody: each burns 150 seconds, and once all six burn at the same time fish bite 25% sooner there for 5 minutes. In the Runs the wax rings, in an order that one listens for. In the Long Burn a great candle stands in the water, and sailors press their seal into the wall; the newest eight are seen.
+- **The Comb.** Behind a wall of warm wax in the last hall, all gold and six-sided, still at work. The errand A Warm Wall opens it for good. Four fish live only there, under any lamp. Of its six cells another is warm every hour of the day, and by that one fish bite 30% sooner.
+- **Ways in and out.** Without a boat one goes in by a small blue door and from ledge to ledge by crawls. Whoever leaves the game aboard in a hall comes back there at the helm; whoever stood on a ledge comes back before the door. A landing in the Drip calls a boat that fits.
+- **The errand** pays 1,200 coins, 1,500 XP, 15 Glow Grubs and a bobber, the Warm Cell.
+
 ### Dullstone, and gems
 
 Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.

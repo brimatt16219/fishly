@@ -100,6 +100,22 @@ export const PLACES = [
     levels: [10, 28],
     waters: { 'windfall-stream': { walk: 3 } },
   },
+  {
+    // Under every lamp alike, with the stubs lit half of the time and now and then a line by the warm cell.
+    name: 'Candlemouth',
+    area: 'candlemouth',
+    levels: [35, 60],
+    waters: {
+      ...all('candlemouth', {}),
+      ...Object.fromEntries(
+        ['stubs', 'stubs-brine', 'stubs-moss', 'stubs-madder'].map((id) => [
+          id,
+          { wait: sooner(CONTENT.candle.wicks.wait, 0.5) },
+        ]),
+      ),
+      comb: { wait: sooner(CONTENT.candle.cells.wait, 0.4) },
+    },
+  },
   { name: 'Long Legs', area: 'midway-isles', levels: [12, 35], waters: { 'under-the-legs': {} } },
   {
     name: 'The Dawdler',

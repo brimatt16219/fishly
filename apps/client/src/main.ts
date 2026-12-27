@@ -3115,6 +3115,8 @@ async function start(): Promise<void> {
         child !== inn?.rooms.group &&
         child !== seaShoals.group &&
         child !== passers.group &&
+        // A bobber falls through the light of a lamp, and lies on a warm cell.
+        child !== candle?.group &&
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
