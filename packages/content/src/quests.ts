@@ -58,6 +58,7 @@ import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { UNMOVED_QUESTS } from './places/unmovedFolk.ts';
+import { UPBEAT_QUESTS } from './places/upbeatFolk.ts';
 import { withHints } from './questHints.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { STORM_QUESTS } from './stormTale.ts';
@@ -1218,6 +1219,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...LODESTONE_QUESTS,
   ...FORT_QUESTS,
   ...EVENING_QUESTS,
+  ...UPBEAT_QUESTS,
   ...BRUSHWORK_QUESTS,
   ...FLEETING_QUESTS,
   ...HALF_MADE_QUESTS,

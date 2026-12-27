@@ -635,6 +635,7 @@ export {
   beamCovers,
   handAt,
   hasOil,
+  humAt,
   type IsleMessage,
   type IsleRequest,
   type KettleState,

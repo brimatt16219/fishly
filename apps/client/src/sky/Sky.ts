@@ -11,6 +11,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { PlaceLook } from '../fen/look';
+import { upbeatShade } from '../isles/upbeatShade';
 import { seasonLight } from '../quarterholm/seasons';
 import type { PixelPipeline } from '../render/PixelPipeline';
 import type { Sun } from '../render/Sun';
@@ -358,6 +359,7 @@ export class Sky {
     // On Quarterholm each season has a light of its own, up to the line.
     return seasonLight(positionWorld.xz)
       .mul(this.lightColor)
+      .mul(upbeatShade(positionWorld.xz, this.seconds))
       .mul(mix(1, 0.6, underCloud))
       .mul(mix(1, covered, this.eclipse));
   }

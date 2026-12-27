@@ -184,6 +184,7 @@ import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { UNMOVED_SECRETS } from './secret/theUnmoved.ts';
+import { UPBEAT_SECRETS } from './secret/theUpbeat.ts';
 import { TIDY_FLAT_SECRETS } from './secret/tidyFlat.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
@@ -325,6 +326,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LODESTONE_SECRETS,
   ...FORT_SECRETS,
   ...EVENING_SECRETS,
+  ...UPBEAT_SECRETS,
   ...BRUSHWORK_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,

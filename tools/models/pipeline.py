@@ -199,6 +199,7 @@ MODULES = (
     "inside_cloakroom",
     "berth_guests",
     "place_turnturtle",
+    "place_the_upbeat",
     "place_late_isles",
     "place_late_insides",
     "place_sea_marks",

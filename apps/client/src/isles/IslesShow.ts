@@ -17,6 +17,7 @@ import { Beam } from './Beam';
 import { Cloud } from './Cloud';
 import { Hand } from './Hand';
 import { Kettle } from './Kettle';
+import { Upbeat } from './Upbeat';
 
 /** A frame, as the shows of the small places need to know it. */
 export interface IslesFrame {
@@ -65,7 +66,7 @@ const SEEN_WITHIN = SEEN_FAR;
  * The places that do something by themselves, as far as they move: the cloud over Drizzle
  * End, the boil of Kettle Rock, the beam of the Snuffed Light, the fingers of
  * the Open Palm, the hands of Stopclock, the scales of the Weighhouse, the giant of
- * Emberjaw in his sleep, and the crust of Slagwater Cut.
+ * Emberjaw in his sleep, the hum of the Upbeat, and the crust of Slagwater Cut.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
@@ -100,6 +101,7 @@ export class IslesShow {
       ...at('stopclock', (place) => new ClockFace(models, place, events, works)),
       ...at('weighhouse', (place) => new Scales(models, place, events, works)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
+      ...at('the-upbeat', (place) => new Upbeat(place, events)),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

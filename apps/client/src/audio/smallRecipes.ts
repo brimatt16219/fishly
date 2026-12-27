@@ -12,6 +12,7 @@ export const SMALL_EFFECTS = [
   'toadHigh',
   'chairRocks',
   'markDoor',
+  'upbeatHum',
 ] as const;
 export type SmallEffect = (typeof SMALL_EFFECTS)[number];
 
@@ -74,6 +75,19 @@ export function smallRecipes(tone: Tone, hiss: Hiss): Record<SmallEffect, Recipe
     return at + 0.3;
   };
   return {
+    // Two voices so low that they beat against each other, and one over them for a small speaker.
+    upbeatHum: (kit, out, when, { size = 1 }) => {
+      const breath = { attack: 1.1, decay: 2.1 };
+      tone(kit, out, when, { ...breath, wave: 'triangle', from: 98, to: 99, peak: 0.05 * size });
+      tone(kit, out, when, { ...breath, wave: 'triangle', from: 101.5, peak: 0.045 * size });
+      return tone(kit, out, when + 0.2, {
+        ...breath,
+        from: 196,
+        to: 208,
+        glide: 2.4,
+        peak: 0.02 * size,
+      });
+    },
     aloneHum: (kit, out, when, { note = 0 }) => hums(kit, out, when, 392, note, 0.05),
     // The same a good octave lower, from the next rock.
     aloneAnswer: (kit, out, when, { note = 0 }) => hums(kit, out, when, 164.8, note, 0.075),

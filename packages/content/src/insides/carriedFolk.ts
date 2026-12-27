@@ -140,7 +140,7 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
       {
         when: { weather: ['rain'] },
         greet: 'It is high. Mind yourself.',
-        line: 'When it is high he wakes, and he wants to be first at the sea. Lean where the small ones flee. Or ask me for a quiet raft.',
+        line: 'It is high, so he is up. Lean where the small ones flee. Or ask me for a quiet raft.',
       },
       {
         when: { time: ['night'] },
@@ -245,7 +245,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
     giver: 'winnow-reed',
     needs: { level: 15 },
     ask: [
-      'There is an old pike in my river. When it is high, after rain, he races whatever goes down it. He has never once been first.',
+      'An old pike lives in my river. When it is high, after rain, he races us all. He has never once been first.',
       'It is not for want of trying. Would you go down when it is high, and see how he takes it?',
     ],
     replies: [

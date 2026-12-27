@@ -304,6 +304,13 @@ export const PLACES = [
       'called-pool': { often: 4, open: { dawn: 0.5, day: 0.5, dusk: 0.5, night: 0.5 } },
     },
   },
+  // It hums for one hour of every four, and somebody who waits for it fishes the dry middle meanwhile.
+  {
+    name: 'The Upbeat',
+    area: 'midway-isles',
+    levels: [15, 45],
+    waters: { 'dry-middle': { often: 2 }, 'under-the-cloud': {}, 'humming-middle': {} },
+  },
   {
     name: 'Lodestone Rock',
     area: 'far-isles',

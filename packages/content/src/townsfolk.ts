@@ -59,6 +59,7 @@ import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { UNMOVED_FOLK } from './places/unmovedFolk.ts';
+import { UPBEAT_FOLK } from './places/upbeatFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { withQuietWord } from './quietStory.ts';
@@ -1271,6 +1272,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...LODESTONE_FOLK,
   ...FORT_FOLK,
   ...EVENING_FOLK,
+  ...UPBEAT_FOLK,
   ...BRUSHWORK_FOLK,
   ...FLEETING_FOLK,
   ...HALF_MADE_FOLK,
