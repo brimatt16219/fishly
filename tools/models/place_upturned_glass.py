@@ -74,7 +74,7 @@ def isle(m, v):
 @here("hour-end", sits="free")
 def hour_end(m, v):
     """One end of the glass: a round of dark wood as high as a house, half in the sand, with a brass rim."""
-    deep = 1.5
+    deep = 0.95
     with m.group() as wheel:
         m.cylinder(5.3, 0.9, 16).paint("plankDark")
         m.cylinder(4.5, 0.28, 16).at(0, 0.86, 0).paint("plank")
@@ -128,8 +128,8 @@ def hour_post(m, v):
         m.lathe([(0.3, 0), (0.42, 0.3), (0.26, 0.7), (0.4, 1.9), (0.4, 2.5), (0.26, 3.7), (0.42, 4.1), (0.3, 4.4)], 8).paint("plank")
         for y in (0.62, 2.12, 3.66):
             m.cylinder(0.44, 0.16, 8).at(0, y, 0).paint("brass")
-    post.tilt(x=90).at(0, 0.18, -2.2)
-    m.land(oval(0, 0.4, 0.95, 1.7, 9), 0.14, -0.3, 0.4).paint("lagoonSand")
+    post.tilt(x=90).at(0, 0.25, -2.2)
+    m.land(oval(0, 0.4, 0.95, 1.7, 9), 0.14, -0.18, 0.3).paint("lagoonSand")
     m.stands(0.9, 4.2)
 
 
