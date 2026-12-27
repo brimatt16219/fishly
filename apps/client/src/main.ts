@@ -2152,7 +2152,7 @@ async function start(): Promise<void> {
     : undefined;
   if (candle) {
     scene.add(candle.group);
-    document.body.append(candle.panel.element);
+    document.body.append(candle.panel.element, candle.button);
   }
   /** Whoever goes elsewhere for this player, by themselves or in their boat. */
   const rideShow = new RideShow({
@@ -6434,17 +6434,13 @@ async function start(): Promise<void> {
         };
       }
       if (!found || !walk) return undefined;
-      const lamp = aboard.ownerId === link.id ? candle?.lampUse() : undefined;
       const stub = candle?.use(player.position.x, player.position.z, true);
-      if (stub) return { ...stub, places: [], also: lamp };
-      if (boats.underWay(aboard.ownerId) || !ashoreFrom(found.at, aboard, walk)) {
-        return lamp && { ...lamp, places: [], away: 0 };
-      }
+      if (stub) return { ...stub, places: [] };
+      if (boats.underWay(aboard.ownerId) || !ashoreFrom(found.at, aboard, walk)) return undefined;
       return {
         label: 'Step ashore',
         places: [],
         away: 0,
-        also: lamp,
         use: () => {
           loop.walk();
           link.askBoat({ type: 'ashore' });
@@ -9468,6 +9464,7 @@ async function start(): Promise<void> {
       if (also) also.use();
       else if (helmHere) changeHelm();
     }
+    candle?.offer(usable && crew.aboard?.ownerId === link.id && !card.visible);
     straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
     // E uses the place the player stands at, and Enter opens chat.
     if (keys.wasPressed('KeyE') && island && !panelOpen) {

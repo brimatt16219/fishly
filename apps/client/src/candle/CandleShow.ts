@@ -14,9 +14,10 @@ import { levelOf, ON_WATER, poolOfLight } from '../hunts/glow';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import type { TrapUse } from '../traps/TrapDesk';
+import { spriteCanvas } from '../ui/GameWindow';
 import { LampPanel } from './LampPanel';
 import { boatWay } from './ways';
-import { CANDLE_PROBLEMS } from './words';
+import { CANDLE_PROBLEMS, lampColors, lampPicture } from './words';
 
 const PACK = 'inside-candle';
 /** From this near a gate the halls' file is sent for, and from this near the next hall is built. */
@@ -81,6 +82,9 @@ const hallAt = ({ x, z }: Spot): string | undefined => insideAt(INSIDE_ROOMS, x,
 export class CandleShow {
   readonly group = new THREE.Group();
   readonly panel: LampPanel;
+  /** Changes the lamp, for whoever is aboard their own boat in one of the halls. */
+  readonly button = document.createElement('button');
+  private pictured = '';
   private own: { owned: readonly CandleLampId[]; hung: CandleLampId } = {
     owned: ['tallow'],
     hung: 'tallow',
@@ -106,6 +110,14 @@ export class CandleShow {
       ask: options.ask,
       lamps: () => this.own,
       coins: options.coins,
+    });
+    this.button.id = 'lamp';
+    this.button.type = 'button';
+    this.button.hidden = true;
+    this.button.addEventListener('click', () => {
+      // The next space is for casting, not for pressing it.
+      this.button.blur();
+      this.openPanel(false);
     });
   }
 
@@ -209,11 +221,14 @@ export class CandleShow {
     return toSeals <= seals.reach ? act('Leave your seal', toSeals, { type: 'seal' }) : undefined;
   }
 
-  /** Changing the lamp, for whoever is aboard their own boat in one of the halls. */
-  lampUse(): { label: string; use: () => void } | undefined {
-    if (this.room === undefined) return undefined;
+  /** Shows the button for the lamp, or not. `isFree`: aboard their own boat, with nothing else going on. */
+  offer(isFree: boolean): void {
+    this.button.hidden = !isFree || this.room === undefined;
     const lamp = this.options.rules.lamps.find(({ id }) => id === this.own.hung);
-    return { label: `Lamp: ${lamp?.name ?? 'none'}`, use: () => this.openPanel(false) };
+    if (this.button.hidden || !lamp || this.pictured === lamp.id) return;
+    this.pictured = lamp.id;
+    this.button.replaceChildren(spriteCanvas(lampPicture(lamp.mark), lampColors(lamp), 2));
+    this.button.setAttribute('aria-label', `Change the lamp. ${lamp.name} hangs now`);
   }
 
   private openPanel(isShop: boolean): void {
