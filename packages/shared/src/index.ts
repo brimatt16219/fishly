@@ -272,6 +272,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export * from './choir.ts';
+export * from './draught.ts';
 export * from './cloakroom.ts';
 export * from './comforts.ts';
 export * from './copper.ts';

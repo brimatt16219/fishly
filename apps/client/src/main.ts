@@ -2207,6 +2207,7 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        light: () => link.askChoir({ type: 'light' }),
         held: () => bossShow?.crab.held,
         hush: () => (bossShow?.crab.awake ? 1 : (island?.crab.stir ?? 0)),
         hasDone: (quest, steps) => hasReached(questLog.records, quest, steps),
@@ -6106,6 +6107,7 @@ async function start(): Promise<void> {
       },
     },
     ...works.uses,
+    ...(city ? [city.use] : []),
     ...post.uses,
     ...town.uses,
     ...night.uses,
@@ -7173,6 +7175,7 @@ async function start(): Promise<void> {
     choir: (message) => {
       if (message.type === 'cradles') city?.cradles(message.boats);
       else if (message.type === 'lifted') say(CHOIR.song.words.lifted, 6);
+      else if (message.type === 'draught' || message.type === 'relit') city?.hear(message);
       else whirls.hear(message);
     },
     jar: (message) => jar?.hear(message),

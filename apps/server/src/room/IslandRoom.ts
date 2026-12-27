@@ -314,6 +314,7 @@ import { DANGLES_TICK_MS, Dangles } from './Dangles.ts';
 import { Daylight } from './Daylight.ts';
 import { Deep } from './Deep.ts';
 import { Digs } from './Digs.ts';
+import { Draught } from './Draught.ts';
 import { Draughts } from './Draughts.ts';
 import { Dreams } from './Dreams.ts';
 import { Drift } from './Drift.ts';
@@ -942,10 +943,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** How often each was first at the sea, before the old pike of the Long Way Down. */
   private readonly pike = new OldPike(this.around, {
     clock: () => Date.now() + this.dateShift,
-    hour: (seat) => {
-      const { week } = islandSettings.content;
-      return anHour(week, bandOf(this.weekPlayer(seat), week));
-    },
+    hour: (seat) => this.wageOf(seat),
     pay: (seat, wage, record) => this.payFor(seat, record, wage),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
@@ -1119,6 +1117,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putAway: (ownerId) => this.putAway(ownerId),
     held: () => this.crab.held(seconds()),
     heardSong: (seat, room) => this.quest(seat, { type: 'songChanged', room }),
+  });
+  /** What puts out the lamps of its Streets again. */
+  private readonly draught = new Draught(this.around, {
+    hour: () => this.state.hour,
+    now: seconds,
+    clock: () => Date.now() + this.dateShift,
+    roll: Math.random,
+    held: () => this.crab.held(seconds()),
+    wage: (seat) => this.wageOf(seat),
+    pay: (seat, wage, record) => this.payFor(seat, record, wage),
   });
   /** The isles that hang from the clouds, and the ride up to them. */
   private readonly dangles = new Dangles(this.around, islandSettings.content.dangles, {
@@ -1946,6 +1954,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat) this.jar.receive(seat, message);
     });
     this.clock.setInterval(() => this.choir.tick(), CHOIR_TICK_MS);
+    this.clock.setInterval(() => this.draught.tick(), 1000);
     this.clock.setInterval(() => this.dangles.tick(), DANGLES_TICK_MS);
     this.onMessage(ROOM.dangles, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1953,7 +1962,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.choir, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat) this.choir.receive(seat, message, seconds());
+      if (!seat || this.draught.receive(seat, message)) return;
+      this.choir.receive(seat, message, seconds());
     });
     this.onMessage(ROOM.storm, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2552,6 +2562,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pod.arrived(seat, saved?.quests);
     this.glides.arrived(seat, saved?.quests);
     this.pike.arrived(seat, saved?.quests);
+    this.draught.arrived(seat, saved?.quests);
     this.lines.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
@@ -3191,6 +3202,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.jar.greet(seat);
     this.caves.greet(seat);
     this.choir.greet(seat);
+    this.draught.greet(seat);
     this.dangles.greet(seat);
     this.crews.greet(seat);
     this.round.greet(seat);
@@ -3287,6 +3299,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.grab.left(seat);
       this.caves.leave(seat);
       this.choir.left(seat.id);
+      this.draught.left(seat.id);
       this.dangles.left(seat.id);
       this.longCold.leave(seat);
       this.crews.left(seat);
@@ -4020,6 +4033,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const drawn = this.undertow.wait(habitat);
     const built = this.halfMade.wait({ x, z });
     const sung = this.choir.wait(x, z);
+    const relit = this.draught.wait(x, z);
     const answered = this.deep.wait(habitat, x, z, this.state.hour);
     const acted = this.boatPlay.waitAt(x, z);
     const waits = [
@@ -4033,6 +4047,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(dripped === undefined ? [] : [dripped]),
       ...(waxed === undefined ? [] : [waxed]),
       ...(sung === undefined ? [] : [sung]),
+      ...(relit === undefined ? [] : [relit]),
       ...(answered === undefined ? [] : [answered]),
       ...(acted < 1 ? [acted] : []),
       ...(lantern === undefined ? [] : [lantern]),
@@ -7587,6 +7602,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellEarned(seat, things);
     this.sendBag(seat);
     return paid.coins;
+  }
+
+  /** What a player of their level earns in an hour. */
+  private wageOf(seat: Seat): { coins: number; xp: number } {
+    const { week } = islandSettings.content;
+    return anHour(week, bandOf(this.weekPlayer(seat), week));
   }
 
   /** What came up at the cranes of Lashings: the coins and things with the record, and then each fish. */

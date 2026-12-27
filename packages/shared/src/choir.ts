@@ -141,11 +141,15 @@ export function liftOf({ lifts }: SongPool, x: number, z: number): { x: number; 
 }
 
 /** Page to room: somebody at a helm near a whirlpool touched something so many seconds ago. */
-export type ChoirRequest = { type: 'here'; idle: number };
+export type ChoirRequest =
+  | { type: 'here'; idle: number }
+  /** The lamp that the draught has put out (`draught.ts`), by whoever stands at it. */
+  | { type: 'light' };
 
 export function readChoirRequest(value: unknown): ChoirRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, idle } = value as Record<string, unknown>;
+  if (type === 'light') return { type };
   if (type !== 'here' || typeof idle !== 'number' || !(idle >= 0 && idle < 1e6)) return undefined;
   return { type, idle };
 }
@@ -164,6 +168,10 @@ export type ChoirMessage =
   | { type: 'taken'; now: number; id: string; boat: string; at: number; from: Pose }
   /** The player came down in a suit, or woke at the Spire without one. */
   | { type: 'landed'; suit: boolean }
+  /** Which lamp of the Streets the draught has put out, and which one was just lit again. */
+  | { type: 'draught'; out?: string; warm?: string }
+  /** The player has lit it, and was paid. */
+  | { type: 'relit'; coins: number; xp: number }
   /** The water has set the player down on firm ground. */
   | { type: 'lifted' }
   /** The boats in the cradles of the Dry Dock, by their kind, the latest first. */
