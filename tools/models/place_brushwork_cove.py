@@ -204,11 +204,11 @@ def cove_part(m, v):
             m.box(r * 0.26, r * 0.32, 0.08).at(x * r * 0.58, top + r * 0.3, front + r * 0.78).paint("eye")
     elif slot == 1:
         wide, high, long = ((0.78, 0.62, 1.4), (0.66, 0.5, 1.6), (1.1, 0.95, 1.25), (0.6, 0.7, 1.45))[kind]
-        m.ball(1.0, 2).scale(wide, high, long).at(0, 0.02, 0).paint(back)
-        m.ball(0.95).scale(wide * 0.98, high * 0.7, long).at(0, -0.18, 0.05).paint(belly)
+        m.ball(1.0, 2).scale(wide, high, long).at(0, -high * 0.75, 0).paint(back)
+        m.ball(0.95).scale(wide * 0.98, high * 0.7, long).at(0, -high * 0.95, 0.05).paint(belly)
         for i in range(5):
             z = -0.9 + i * 0.44
-            y = high * math.sqrt(max(0, 1 - (z / long) ** 2))
+            y = high * (0.25 + math.sqrt(max(0, 1 - (z / long) ** 2)))
             if kind == 1:
                 m.pyramid(0.24, 0.3, 0.26).at(0, y - 0.06, z).paint(belly)
             elif kind == 2:

@@ -126,9 +126,8 @@ def fort_east(m, v):
     """General Bram's: barrels and planks stacked in steps, a tent of sheets on oars, and a pair of trousers for a flag."""
     m.stands(3.2, 2.2, 0, -0.4)
     for x, z in ((-2.6, 0.1), (-1.7, 0.2), (1.7, 0.2), (2.6, 0.1)):
-        m.lathe([(0.34, 0), (0.43, 0.32), (0.43, 0.68), (0.34, 1.0)], 8).at(x, 0, z).paint("barrel")
-        for y in (0.24, 0.72):
-            m.cylinder(0.44, 0.07, 8).at(x, y, z).paint("iron")
+        m.lathe([(0.34, 0), (0.43, 0.32), (0.43, 0.68), (0.34, 1.0)], 7).at(x, 0, z).paint("barrel")
+        m.cylinder(0.45, 0.08, 7).at(x, 0.46, z).paint("iron")
     for x in (-2.15, 2.15):
         m.box(1.9, 0.12, 0.8).at(x, 1.0, 0.15).paint("plank")
         m.box(1.0, 0.5, 0.6).at(x, 1.12, 0.1).paint("crate")
