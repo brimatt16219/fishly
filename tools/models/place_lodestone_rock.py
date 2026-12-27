@@ -75,7 +75,7 @@ def _bristle(m, x, y, z, turn, lean, long, thick=0.1):
 def lodestone(m, v):
     """The black stone: a leaning block four metres high with facets, and nails, spoons, a horseshoe, a ladle and an anchor stuck all over it."""
     m.loft([
-        [(-1.9, -1.2, -1.5), (1.7, -1.2, -1.7), (2.0, -1.2, 1.3), (-1.4, -1.2, 1.8)],
+        [(-1.9, -1.0, -1.5), (1.7, -1.0, -1.7), (2.0, -1.0, 1.3), (-1.4, -1.0, 1.8)],
         [(-1.7, 0.6, -1.4), (1.6, 0.6, -1.5), (1.8, 0.6, 1.2), (-1.3, 0.6, 1.6)],
         [(-1.0, 3.0, -1.2), (1.4, 2.7, -1.2), (1.3, 2.6, 0.8), (-0.8, 3.0, 1.0)],
         [(-0.2, 4.2, -0.8), (0.7, 3.9, -0.8), (0.7, 3.8, 0.1), (-0.1, 4.1, 0.2)],
@@ -149,9 +149,9 @@ def lode_spur(m, v):
 @here("lode-scrap", variants=3)
 def lode_scrap(m, v):
     """What the stone has caught, on the ring: a heap with spoons, one with horseshoes and a key, and one with kettles. All of it leans to +z."""
-    m.rock(0.75, 0.24).scale(1.3, 0.55, 1).at(0, 0.05, 0).paint("rustStoneDark")
-    m.rock(0.5, 0.24).scale(1.2, 0.6, 1).at(0.6, 0.05, 0.2).paint("rustStone")
-    m.rock(0.45, 0.24).scale(1.2, 0.6, 1).at(-0.7, 0.03, 0.1).paint("stormSlateDark")
+    m.rock(0.75, 0.24).scale(1.3, 0.55, 1).at(0, 0, 0).paint("rustStoneDark")
+    m.rock(0.5, 0.24).scale(1.2, 0.6, 1).at(0.6, 0, 0.2).paint("rustStone")
+    m.rock(0.45, 0.24).scale(1.2, 0.6, 1).at(-0.7, 0, 0.1).paint("stormSlateDark")
     if v == 0:
         for i in range(6):
             with m.group().tilt(x=34).turn(-20 + i * 9).at(-0.75 + i * 0.3, 0.4, (i % 2) * 0.3):

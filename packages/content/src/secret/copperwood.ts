@@ -57,7 +57,7 @@ export const COPPERWOOD_SECRETS: Readonly<Record<string, FishSecret>> = {
   'foregone-conclusion': {
     habitats: CALLED,
     share: 1,
-    prefers: { weather: ['storm', 'clear'], bait: ['eel-strip'] },
+    prefers: { weather: ['storm', 'wind'], bait: ['eel-strip'] },
     fight: { behaviours: ['circler', 'feinter'], tempo: 0.6, stamina: 0.98 },
   },
 };
