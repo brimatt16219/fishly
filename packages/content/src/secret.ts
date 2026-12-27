@@ -68,9 +68,11 @@ import { LAMP_ROUND } from './lamps.ts';
 import { LATE } from './latePlaces.ts';
 import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
+import { LINES } from './lines.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { ONCE } from './onceFish.ts';
+import { OVERLOCK_RULES } from './overlock.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
@@ -93,6 +95,7 @@ import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CANDLEMOUTH_SECRETS } from './secret/candlemouth.ts';
+import { CARRIED_SECRETS } from './secret/carried.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
@@ -293,6 +296,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
   ...CANDLEMOUTH_SECRETS,
+  ...CARRIED_SECRETS,
   ...UPTURNED_GLASS_SECRETS,
   ...EBB_STREET_SECRETS,
   ...UNMOVED_SECRETS,
@@ -388,6 +392,8 @@ export const CONTENT: Content = {
   late: LATE,
   swallow: SWALLOW,
   candle: CANDLEMOUTH_RULES,
+  lock: OVERLOCK_RULES,
+  lines: LINES,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,

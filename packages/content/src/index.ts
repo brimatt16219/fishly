@@ -31,17 +31,20 @@ import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
+import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
+import { NINEPENNY_LINE_FISH } from './fish/ninepennyLine.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
 import { ONCE_FISH } from './fish/once.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
+import { OVERLOCK_FISH } from './fish/overlock.ts';
 import { PAINTBOX_FISH } from './fish/paintbox.ts';
 import { POD_FISH } from './fish/pod.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -318,6 +321,14 @@ export type * from './lateTypes.ts';
 export { POST } from './letters.ts';
 export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
+export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE } from './lines.ts';
+export {
+  LINE_IDS,
+  type LineHook,
+  type LineId,
+  type LineLeg,
+  type LineRules,
+} from './lineTypes.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
 export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton.ts';
@@ -336,6 +347,7 @@ export {
   type OrchardRules,
   type OrchardTree,
 } from './orchard.ts';
+export { type LockRules, OVERLOCK_RULES } from './overlock.ts';
 export { PARTS, STOCK } from './parts.ts';
 export { PASSERS } from './passers.ts';
 export { OUTLINE_IDS, type Outline, type OutlineId, type PasserRules } from './passerTypes.ts';
@@ -682,6 +694,9 @@ export const FISH: readonly FishSpecies[] = [
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
   ...CANDLEMOUTH_FISH,
+  ...LONG_WAY_DOWN_FISH,
+  ...NINEPENNY_LINE_FISH,
+  ...OVERLOCK_FISH,
   ...UPTURNED_GLASS_FISH,
   ...EBB_STREET_FISH,
   ...UNMOVED_FISH,

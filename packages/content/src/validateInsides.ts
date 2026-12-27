@@ -71,6 +71,8 @@ export function checkInsides(content: Content, problems: string[]): void {
     // Out of the hall under the Snow one goes by the boat in its pool, or by one of the yard's.
     if (inside.noWayOut === 'half-pint')
       for (const { room } of content.halfPint.halls) out.add(room);
+    // Whoever is carried along a line gets off wherever they are.
+    if (inside.noWayOut === 'line') for (const { id } of inside.rooms) out.add(id);
     for (let grew = true; grew; ) {
       grew = false;
       for (const { a, b, oneWay, opens } of inside.doors) {

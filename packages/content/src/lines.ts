@@ -1,0 +1,236 @@
+import { inRoom } from './insides/index.ts';
+import longWayRooms from './insides/longWayInsides.json' with { type: 'json' };
+import mineRooms from './insides/ninepennyInsides.json' with { type: 'json' };
+import type { LineHook, LineLeg, LineRules } from './lineTypes.ts';
+import { LONG_WAY_AT, LONG_WAY_SHAPE } from './places/longWayDown.ts';
+import { NINEPENNY_AT, NINEPENNY_SHAPE } from './places/ninepennyLine.ts';
+import type { Boat, Corner } from './types.ts';
+
+/**
+ * What carries players along a way of its own: the cars of the Ninepenny Line and the
+ * rafts of the Long Way Down (task 5.17). The outlines come from the same files that
+ * Blender reads.
+ */
+type Spot = { x: number; z: number };
+type To = (x: number, z: number) => Spot;
+const path = (corners: readonly (readonly number[])[], to: To) =>
+  corners.map(([cx = 0, cz = 0]): Corner => {
+    const { x, z } = to(cx, cz);
+    return [Math.round(x * 100) / 100, Math.round(z * 100) / 100];
+  });
+const beside =
+  (at: Spot): To =>
+  (x, z) => ({ x: at.x + x, z: at.z + z });
+const within =
+  (room: string): To =>
+  (x, z) =>
+    inRoom(room, x, z);
+
+const body = (
+  one: Pick<Boat, 'id' | 'name' | 'description' | 'length' | 'beam' | 'deck'>,
+): Boat => ({
+  ...one,
+  fleet: 'odd',
+  level: 1,
+  places: 4,
+  speed: 0,
+  turn: 0,
+  gather: 1,
+  helm: { x: 0, z: 0 },
+  posts: [],
+  soldIn: null,
+  price: 0,
+  earn: { by: 'made' },
+});
+
+// ------------------------------------------------------------------ the Ninepenny Line
+
+const mine = beside(NINEPENNY_AT);
+/** The rails in the mine lie on its floor. */
+const FLOOR_Y = 0.62;
+type Level = keyof typeof mineRooms.rooms;
+const level = (room: Level, name: string, says: string, next: string): LineLeg => ({
+  id: room,
+  name,
+  says,
+  room,
+  path: path(mineRooms.rooms[room].ways.path, within(room)),
+  y: FLOOR_Y,
+  next: [next],
+});
+const pot = (color: string, leg: string, at: number, spot: Spot, y: number): LineHook => ({
+  id: `${color}-pot`,
+  name: `the ${color} pot`,
+  leg,
+  at,
+  ...spot,
+  y,
+});
+
+export const NINEPENNY_LINE: LineRules = {
+  id: 'ninepenny-line',
+  name: 'The Ninepenny Line',
+  place: 'ninepenny-line',
+  area: 'midway-isles',
+  cars: 4,
+  body: body({
+    id: 'mine-car',
+    name: 'A Ninepenny car',
+    description: 'A bench, a brake and a lamp.',
+    length: 3.4,
+    beam: 1.8,
+    deck: [[-0.75, -1.5, 0.75, 1.5, 0.5]],
+  }),
+  speed: 1.6,
+  waits: 9,
+  gap: 5,
+  board: { ...mine(0, 14.4), reach: 2.6 },
+  off: mine(2.4, 15.2),
+  arrives: [mine(2.4, 15.2), mine(3.6, 15.6), mine(-2.4, 15.2), mine(-3.6, 15.6)],
+  legs: [
+    {
+      id: 'trestle-out',
+      path: path(NINEPENNY_SHAPE.out, mine),
+      y: NINEPENNY_SHAPE.y,
+      next: ['mine-blue'],
+    },
+    level('mine-blue', 'The Blue Level', 'Skies were dug here, and one admiral.', 'mine-yellow'),
+    level('mine-yellow', 'The Yellow Level', 'Mostly suns. Some custard.', 'mine-red'),
+    level(
+      'mine-red',
+      'The Red Level',
+      'Pillar boxes, noses, and the end of the seam.',
+      'trestle-back',
+    ),
+    {
+      id: 'trestle-back',
+      path: path(NINEPENNY_SHAPE.back, mine),
+      y: NINEPENNY_SHAPE.y,
+      next: [],
+    },
+  ],
+  brake: 60,
+  hooks: [
+    pot('blue', 'mine-blue', 25, inRoom('mine-blue', 5, 8), 1.9),
+    pot('yellow', 'mine-yellow', 20, inRoom('mine-yellow', 0, -10.8), 1.9),
+    pot('red', 'mine-red', 30, inRoom('mine-red', 9.4, 4.2), 1.9),
+    pot('white', 'trestle-back', 18, mine(13.4, 1.6), 2.3),
+  ],
+  snatch: 1.9,
+  words: {
+    board: 'Get into the car',
+    aboard: 'Nine pence, painted over: free. It leaves in a moment.',
+    goes: 'Cast whenever there is water. The brake is yours, for a minute at a time.',
+    off: 'Walk back',
+    left: 'You walk back along the sleepers. It is shorter than it felt.',
+    arrives: 'Round again, and back. The car would like another go.',
+    ends: 'The water ends here, and your line comes in.',
+    fish: 'A fish! The car holds still by itself.',
+    behind: 'There is a car ahead.',
+    none: 'All four cars are out. One is back in a minute or so.',
+  },
+};
+
+// ------------------------------------------------------------------ the Long Way Down
+
+const isle = beside(LONG_WAY_AT);
+type RiverRoom = keyof typeof longWayRooms.rooms;
+type RiverWay = 'path' | 'left' | 'right';
+const river = (
+  id: string,
+  room: RiverRoom,
+  next: readonly string[],
+  way: RiverWay = 'path',
+): LineLeg => {
+  const ways: Partial<Record<RiverWay, number[][]>> = longWayRooms.rooms[room].ways;
+  return { id, room, path: path(ways[way] ?? [], within(room)), y: 0, next };
+};
+
+export const LONG_WAY_DOWN: LineRules = {
+  id: 'long-way-down',
+  name: 'The Long Way Down',
+  place: 'long-way-down',
+  area: 'near-isles',
+  cars: 5,
+  body: body({
+    id: 'log-raft',
+    name: 'A Long Way raft',
+    description: 'Seven logs, two ropes and a pot plant.',
+    length: 4,
+    beam: 3.2,
+    deck: [[-1.45, -1.85, 1.45, 1.85, 0.36]],
+  }),
+  speed: 1.25,
+  waits: 9,
+  gap: 6,
+  board: { ...isle(-4, -6.6), reach: 2.8 },
+  off: isle(-2.6, -5.6),
+  arrives: [isle(15, 5), isle(14.6, 3.6), isle(14.6, 6.4), isle(14.8, 2.2)],
+  legs: [
+    {
+      id: 'spring',
+      path: path(LONG_WAY_SHAPE.start, isle),
+      y: LONG_WAY_SHAPE.springY,
+      next: ['trickle'],
+    },
+    {
+      ...river('trickle', 'river-trickle', ['to-reeds', 'to-chatter']),
+      name: 'The Trickle',
+      says: 'It is only a stream. One could step over it, in a hurry.',
+      sides: ['the Idle Reeds', 'the Chatter'],
+    },
+    river('to-reeds', 'river-trickle', ['reeds'], 'left'),
+    river('to-chatter', 'river-trickle', ['chatter'], 'right'),
+    {
+      ...river('reeds', 'river-reeds', ['broad']),
+      name: 'The Idle Reeds',
+      says: 'Nothing here is going anywhere, and it takes its time over it.',
+    },
+    {
+      ...river('chatter', 'river-chatter', ['broad']),
+      name: 'The Chatter',
+      says: 'The stones all talk at once. None of them lets another finish.',
+    },
+    {
+      ...river('broad', 'river-broad', ['to-dark', 'to-meadow']),
+      name: 'The Broad',
+      says: 'There was a mill once. Its wheel still turns, out of politeness.',
+      sides: ['the Short Dark', 'the Long Meadow'],
+    },
+    river('to-dark', 'river-broad', ['dark'], 'left'),
+    river('to-meadow', 'river-broad', ['meadow'], 'right'),
+    {
+      ...river('dark', 'river-dark', ['mouth']),
+      name: 'The Short Dark',
+      says: 'Under a hill. Something in here asks who goes.',
+    },
+    {
+      ...river('meadow', 'river-meadow', ['mouth']),
+      name: 'The Long Meadow',
+      says: 'Buttercups up to the elbow, on both sides, and nobody to mow them.',
+    },
+    {
+      ...river('mouth', 'river-mouth', ['out']),
+      name: 'The Brackish',
+      says: 'Gulls. Put a finger in: it tastes of what comes next.',
+    },
+    { id: 'out', path: path(LONG_WAY_SHAPE.end, isle), y: 0, next: [] },
+  ],
+  leans: 16,
+  hooks: [],
+  snatch: 0,
+  words: {
+    board: 'Step onto the raft',
+    aboard: 'It sits lower than it did. It leaves in a moment.',
+    goes: 'The river does the rest. Cast whenever you like.',
+    off: 'Wade ashore',
+    left: 'You wade ashore. It is uphill all the way back to the spring.',
+    arrives: 'And that is the sea. The river stops in the middle of a word.',
+    ends: 'The river goes round a bend, and your line comes in.',
+    fish: 'A fish! The raft turns in an eddy and waits.',
+    behind: 'There is a raft ahead, in no hurry.',
+    none: 'All five rafts are on the river. Somebody will bring one up.',
+  },
+};
+
+export const LINES: readonly LineRules[] = [NINEPENNY_LINE, LONG_WAY_DOWN];

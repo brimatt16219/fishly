@@ -90,6 +90,7 @@ import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkLate } from './validateLate.ts';
+import { checkLines, mostHooks } from './validateLines.ts';
 import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPets } from './validatePets.ts';
@@ -201,6 +202,7 @@ export function validate(content: Content): string[] {
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
   checkSwallow(content, problems);
+  checkLines(content, problems);
   checkHalfPint(content, problems);
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
@@ -2455,6 +2457,9 @@ function checkQuests(content: Content, problems: string[]): void {
         break;
       case 'walk':
       case 'cloud':
+        break;
+      case 'snatch':
+        entry.whole('what is snatched', task.count, 1, mostHooks(content));
         break;
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);

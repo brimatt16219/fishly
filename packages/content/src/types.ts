@@ -58,10 +58,12 @@ import type { Inside } from './insideTypes.ts';
 import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
+import type { LineRules } from './lineTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { OnceRules } from './onceFish.ts';
 import type { FruitId } from './orchard.ts';
+import type { LockRules } from './overlock.ts';
 import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
@@ -1516,6 +1518,9 @@ export interface Content {
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
   candle: CandleRules;
+  /** The lift of the Overlock, and what carries one along a way of its own. */
+  lock: LockRules;
+  lines: readonly LineRules[];
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -2588,6 +2593,8 @@ export type QuestTask =
   | { by: 'walk' }
   /** Hang something on the loose line of the Dangles, leave the nibbles be and pull at the bite (`dangles.ts`). */
   | { by: 'cloud' }
+  /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
+  | { by: 'snatch'; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or

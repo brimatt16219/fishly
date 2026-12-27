@@ -505,7 +505,7 @@ Where the studies leave a choice and the owner has said nothing, their recommend
 | The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 45              | 20 to 45          |
 | Ebb Street           | `ebb-street`         | 330, 510                                                                                                  | 36              | 30 to 55          |
 | Candlemouth          | `candlemouth`        | -598, -74                                                                                                 | 45              | 35 to 60          |
-| The Tallow Line      | `tallow-line`        | 60, 584                                                                                                   | 28              | 45 to 75          |
+| The Ninepenny Line   | `ninepenny-line`     | 60, 584                                                                                                   | 28              | 45 to 75          |
 | The Lending Rocks    | `lending-rocks`      | 560, 200                                                                                                  | 22              | 45 to 300         |
 | The Unmoved          | `the-unmoved`        | -230, -520                                                                                                | 32              | 100 to 140        |
 | Brushwork Cove       | `brushwork-cove`     | -500, 400                                                                                                 | 30              | 55 to 90          |

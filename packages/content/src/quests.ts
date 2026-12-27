@@ -14,6 +14,7 @@ import { GUEST_QUESTS } from './guestBerth.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
 import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
+import { CARRIED_QUESTS } from './insides/carriedFolk.ts';
 import { CLOAKROOM_QUESTS } from './insides/cloakroomFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
@@ -1210,6 +1211,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...GLASS_QUESTS,
   ...CLOAKROOM_QUESTS,
   ...CANDLE_QUESTS,
+  ...CARRIED_QUESTS,
   ...HALF_PINT_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,
   ...EAR_QUESTS,

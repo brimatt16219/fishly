@@ -54,6 +54,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   dullstone: { x: -360, z: -615 + 15.6 },
   'ebb-street': { x: 330, z: 510 + 25.2 },
   'upturned-glass': { x: 640, z: 420 + 17.3 },
+  overlock: { x: 672 + 8, z: -120 + 13 },
   'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
 };
 const nothing: Done = { records: [], places: [] };

@@ -263,6 +263,39 @@ export const FLIGHTS: readonly Flight[] = [
       [1, 1, -2],
     ],
   },
+  // Over the wood to the spring, and across to where the same river is already the sea.
+  {
+    place: 'long-way-down',
+    line: 'Longer than the isle it is on',
+    seconds: 4.8,
+    stops: [
+      [-4, 5, 6],
+      [-6, 2, -8],
+      [16, 2, -8],
+    ],
+  },
+  // Round the rock with the rails, and down to the platform.
+  {
+    place: 'ninepenny-line',
+    line: 'Ninepence, painted over',
+    seconds: 4.8,
+    stops: [
+      [13, 5, -2],
+      [-10, 5, 4],
+      [0, 2, 14],
+    ],
+  },
+  // Up the ropes, and over the edge of the shelf.
+  {
+    place: 'overlock',
+    line: 'Up and down',
+    seconds: 4.8,
+    stops: [
+      [-10, 2, 16],
+      [-10, 11, 2],
+      [2, 13, -8],
+    ],
+  },
   // Along the dripping cliff, down to the slit, and in as far as one can see.
   {
     place: 'candlemouth',

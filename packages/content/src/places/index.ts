@@ -10,9 +10,12 @@ import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LONG_LEGS } from './longLegs.ts';
+import { LONG_WAY_DOWN_PLACE } from './longWayDown.ts';
 import { MOON_BASIN } from './moonBasin.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
+import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
+import { OVERLOCK } from './overlock.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
@@ -71,4 +74,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   EBB_STREET,
   THE_UNMOVED,
   CANDLEMOUTH,
+  LONG_WAY_DOWN_PLACE,
+  NINEPENNY_LINE_PLACE,
+  OVERLOCK,
 ];

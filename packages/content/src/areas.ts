@@ -294,6 +294,13 @@ export const AREAS: readonly Area[] = [
       { id: 'cloak-pool', name: 'The Cloakroom', baseXp: 20 },
       { id: 'old-whispers', name: 'Among Old Whispers', baseXp: 21 },
       { id: 'drip-tray', name: 'The Drip Tray', baseXp: 14 },
+      { id: 'the-trickle', name: 'The Trickle', baseXp: 22 },
+      { id: 'idle-reeds', name: 'The Idle Reeds', baseXp: 22 },
+      { id: 'the-chatter', name: 'The Chatter', baseXp: 22 },
+      { id: 'the-broad', name: 'The Broad', baseXp: 22 },
+      { id: 'short-dark', name: 'The Short Dark', baseXp: 22 },
+      { id: 'long-meadow', name: 'The Long Meadow', baseXp: 22 },
+      { id: 'the-brackish', name: 'The Brackish', baseXp: 22 },
     ],
   },
   {
@@ -324,6 +331,10 @@ export const AREAS: readonly Area[] = [
       { id: 'gate-pool', name: 'By the Gate', baseXp: 26 },
       { id: 'kept-tub', name: 'A Tub on Ebb Street', baseXp: 28 },
       { id: 'cellar-tide', name: "The Slack Tide's Cellar", baseXp: 26 },
+      { id: 'under-trestle', name: 'Under the Trestle', baseXp: 28 },
+      { id: 'blue-sump', name: 'The Blue Level', baseXp: 28 },
+      { id: 'yellow-sump', name: 'The Yellow Level', baseXp: 28 },
+      { id: 'red-sump', name: 'The Red Level', baseXp: 28 },
     ],
   },
   {
@@ -358,6 +369,8 @@ export const AREAS: readonly Area[] = [
       { id: 'last-minute', name: 'The Last Minute', baseXp: 30 },
       { id: 'stone-canal', name: 'The Long Water', baseXp: 30 },
       { id: 'lantern-pool', name: 'The Pool of the Lantern', baseXp: 32 },
+      { id: 'lift-drip', name: 'Under the Lift', baseXp: 30 },
+      { id: 'upper-lake', name: 'The Upper Lake', baseXp: 32 },
     ],
   },
   {

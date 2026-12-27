@@ -16,8 +16,11 @@ import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
+import { LONG_WAY_INSIDE } from './longWayInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
+import { NINEPENNY_INSIDE } from './ninepennyInsides.ts';
+import { OVERLOCK_INSIDE } from './overlockInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { REST_OF_WINTER } from './restOfWinter.ts';
 import { SLACK_TIDE } from './slackTide.ts';
@@ -69,6 +72,9 @@ export const INSIDES: readonly Inside[] = [
   SLACK_TIDE,
   CLOAKROOM_INSIDE,
   CANDLE_INSIDE,
+  LONG_WAY_INSIDE,
+  NINEPENNY_INSIDE,
+  OVERLOCK_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
