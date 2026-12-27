@@ -94567,6 +94567,90 @@
    ]
   },
   {
+   "name": "grabble-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "grabble-rod__0",
+     "triangles": 480,
+     "min": [
+      -0.3,
+      -0.479,
+      -0.28
+     ],
+     "max": [
+      0.3,
+      0.446,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.28,
+      0.3,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "long-splice-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "long-splice-rod__0",
+     "triangles": 544,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.237,
+      1.904
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.904
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jury-rig-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "jury-rig-rod__0",
+     "triangles": 520,
+     "min": [
+      -0.115,
+      -0.351,
+      -0.405
+     ],
+     "max": [
+      0.115,
+      0.43,
+      1.901
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.405,
+      0.115,
+      1.901
+     ]
+    }
+   ]
+  },
+  {
    "name": "inside-unpaid-bill",
    "group": "inside-lash",
    "sits": "water",

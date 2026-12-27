@@ -807,10 +807,27 @@ export const LASH_HIDDEN: readonly HiddenPlace[] = [
     ],
     prize: { coins: 1_300, xp: 1_500 },
   },
+  {
+    id: 'what-it-plays',
+    island: 'lashings',
+    name: 'What the piano plays',
+    hint: 'The piano over the town always stops at the same note.',
+    label: 'Play the next one',
+    ...inRoom('unpaid-bill', 6.6, -0.4),
+    y: BILL,
+    reach: 1.3,
+    lines: [
+      'It plays by itself, and it always stops at the same place, one note before the end. You know the tune by now.',
+      'You press the key. It is the lowest but one, and sticks a little. The whole room breathes out.',
+      'It has been one note short for sixty-one years. Somebody at the back says: So THAT is how it goes.',
+    ],
+    prize: { coins: 1_200, xp: 1_400 },
+  },
 ];
 
 export const LASH_TITLES: readonly Title[] = [
   { id: 'good-listener', name: 'Good Listener', earn: { by: 'quest', quest: 'thirteen-plates' } },
   { id: 'paid-up', name: 'Paid Up', earn: { by: 'quest', quest: 'owing' } },
+  { id: 'steady-hand', name: 'Steady Hand', earn: { by: 'quest', quest: 'four-corners' } },
   { id: 'on-the-house', name: 'On the House', earn: { by: 'rounds', count: 15 } },
 ];

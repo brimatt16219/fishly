@@ -935,6 +935,7 @@ export {
   keptShown,
   type LeftView,
   nothingKept,
+  pieceNow,
   RODS_RECORD,
   type RodMessage,
   type RodProblem,

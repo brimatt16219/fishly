@@ -393,6 +393,7 @@ import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
 import { BillShow } from './lashings/BillShow';
 import { CrewSide } from './lashings/CrewSide';
+import { GrabSide, type GrabUse } from './lashings/GrabSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { LateDesk } from './late/LateDesk';
@@ -4490,6 +4491,7 @@ async function start(): Promise<void> {
     stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
     oldest: () => daylight?.besideOldest(),
+    grab: (act) => grabSide.spotFor(act),
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
   });
@@ -4522,6 +4524,25 @@ async function start(): Promise<void> {
   });
   scene.add(crewSide.group);
   for (const panel of crewSide.panels) document.body.append(panel.element);
+  /** The cranes of Lashings, the maps that come up there and the chests they lead to. */
+  const grabSide: GrabSide = new GrabSide({
+    request: (request) => link.askGrab(request),
+    play: (effect) => sound.play(effect),
+    playTable: (effect) => sound.play(effect),
+    say: (words) => say(words, HELM_NOTE_SECONDS),
+    announce: (heading, title, lines) =>
+      banner.announce(heading, title, lines, () => {
+        sound.play('chest');
+        if (!settings.lessFlashing) feel.flash('gold');
+      }),
+    ripple: (x, z) => ripple(x, z),
+    ready: () => {
+      loop.walk();
+      shutPanels();
+    },
+    mapped: (at) => chartPanel.setChest(at),
+  });
+  for (const panel of grabSide.panels) document.body.append(panel.element);
   /** What people can notice about the player, all of which this page has been told anyway. */
   const noticed = (): Noticed => {
     const bag = bagPanel.view;
@@ -5443,6 +5464,7 @@ async function start(): Promise<void> {
       ...(candle ? [candle.panel] : []),
       ownStallPanel,
       ...crewSide.panels,
+      ...grabSide.panels,
       noticePanel,
       hallPanel,
       furnish,
@@ -5495,6 +5517,7 @@ async function start(): Promise<void> {
       ...(candle ? [candle.panel] : []),
       ownStallPanel,
       ...crewSide.panels,
+      ...grabSide.panels,
       bookPanel,
       questPanel,
       post.post,
@@ -6739,6 +6762,7 @@ async function start(): Promise<void> {
   let shoreHere: ReturnType<ShoreShow['netUse']>;
   let midwayHere: ReturnType<Midway['use']>;
   let emberHere: ReturnType<EmberIsles['use']>;
+  let grabHere: GrabUse | undefined;
   const trapRing = new AimMark();
   scene.add(trapRing.mesh);
   let boatLookedAt = 0;
@@ -6833,6 +6857,7 @@ async function start(): Promise<void> {
     petShow.forget();
     birdChanged();
     crewSide.forget();
+    grabSide.forget();
     midway.left();
     small?.clear();
     candle?.clear();
@@ -7116,6 +7141,7 @@ async function start(): Promise<void> {
     },
     lamps: (message) => lampShow?.hear(message),
     bill: (message) => bill?.hear(message),
+    grab: (message) => grabSide.hear(message),
     caves: (message) => caves?.hear(message),
     crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
@@ -8035,6 +8061,7 @@ async function start(): Promise<void> {
       lampShow,
       caves,
       crewSide,
+      grabSide,
       glass,
       buoys,
       midway,
@@ -9379,6 +9406,7 @@ async function start(): Promise<void> {
       isPaid: questLog.isDone('owing'),
       isOut: island !== undefined && !inHall && !below,
     });
+    grabSide.update(seconds, player.position);
     crewSide.update({
       seconds,
       isOut: island !== undefined && !inHall && !below,
@@ -9704,6 +9732,12 @@ async function start(): Promise<void> {
         : (midway.use(player.position.x, player.position.z) ??
           candle?.use(player.position.x, player.position.z, false) ??
           small?.use(player.position.x, player.position.z));
+      const hull = crew.aboard && boats.of(crew.aboard.ownerId);
+      grabHere = isSailing
+        ? undefined
+        : crew.aboard
+          ? hull && grabSide.use(hull.at, true)
+          : grabSide.use(player.position, false);
       emberHere = crew.aboard
         ? crew.atHelm
           ? kit.use(player.position)
@@ -9772,7 +9806,16 @@ async function start(): Promise<void> {
     // The nearest of what the boat, the traps and the place have to offer.
     const elsewhere =
       usable && !inHall
-        ? [trapDesk.netUse(), boatHere, trapsHere, shoreHere, midwayHere, emberHere, huntHere]
+        ? [
+            trapDesk.netUse(),
+            boatHere,
+            trapsHere,
+            shoreHere,
+            midwayHere,
+            emberHere,
+            grabHere,
+            huntHere,
+          ]
         : // What wants only one hand of them is done with a line on it, too.
           [fightHere ?? (hunts?.isReeling && !panelOpen ? huntHere : undefined)];
     const petHere = usable
@@ -10235,7 +10278,7 @@ async function start(): Promise<void> {
           : `Your map: a chest on ${placeName(map.place)}`
         : questing
           ? questGoal
-          : makingGoal;
+          : (makingGoal ?? grabSide.lead);
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // A great fish tells of itself where the goal's line stands.
@@ -10257,6 +10300,7 @@ async function start(): Promise<void> {
       pint?.goal ??
       lampShow?.goal ??
       bill?.goal ??
+      grabSide.goal ??
       cups?.goal ??
       homes?.goal ??
       caves?.goal ??

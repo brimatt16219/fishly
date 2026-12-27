@@ -16,12 +16,14 @@ import {
   FISH,
   GLIDER_STYLES,
   GLIDES,
+  GRAB,
   HAGGLE,
   HALF_PINT,
   LATE,
   LOOKS,
   MARKET,
   ONCE_GIFTS,
+  PARTS,
   PETS,
   PUZZLES,
   QUESTS,
@@ -58,7 +60,9 @@ import { Furnish } from '../hall/Furnish';
 import { Bindings } from '../input/bindings';
 import { KitPanel } from '../kit/KitPanel';
 import { CrewPanel } from '../lashings/CrewPanel';
+import { type Ended, GrabPanel } from '../lashings/GrabPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
+import { MapTable } from '../lashings/MapTable';
 import { MoonPanel, TollPanel } from '../late/panels';
 import { newLate } from '../late/state';
 import { PasswordPanel } from '../market/PasswordPanel';
@@ -900,6 +904,37 @@ export function makeWindows(player: MadeUp): Opening[] {
       flies: isFull,
     })),
   );
+  const grab = add(new GrabPanel({ request: nothing, play: nothing }));
+  const mapTable = add(new MapTable({ request: nothing, play: nothing }));
+  const allThings = GRAB.things.map(({ id }) => id);
+  const haulNow = () =>
+    grab.begin({
+      ...{ type: 'haul', at: 'great', ready: isFull ? 0 : 60 },
+      ...{ load: ['chest', 'teapot', 'bell', 'corner', 'clock', 'boot'], seed: 5, hard: 1 },
+    });
+  const haulEnds = (): void => {
+    haulNow();
+    grab.finished({
+      ...{ type: 'end', up: isFull, kept: isFull ? allThings : [], coins: isFull ? 123_456 : 0 },
+      ...{
+        xp: 98_765,
+        bait: isFull ? { 'ships-biscuit': 15 } : {},
+        corner: isFull ? 2 : undefined,
+      },
+      stock: isFull ? Object.fromEntries(PARTS.slice(0, 3).map(({ id }) => [id, 2])) : {},
+      fish: isFull ? ['last-post-eel', 'four-of-soles'] : [],
+    } as Ended);
+  };
+  const tableOf = (corners: readonly number[]) => (): void => {
+    mapTable.set({ hauls: 9, corners, chests: 2, ...(!isFull && { rest: 1190 }) });
+    mapTable.open();
+  };
+  const mapWhole = (): void => {
+    const [first] = [...GRAB.marks].sort((a, b) => b.name.length - a.name.length);
+    const { name = '', x = 0, z = 0 } = first ?? {};
+    mapTable.set({ hauls: 9, corners: [], chests: 2, map: { name, x, z, atSea: true } });
+    mapTable.open();
+  };
   const haggle = add(new HagglePanel(nothing));
   haggle.setBag(bag);
   const barrow = (mood: Mood) => (): void => {
@@ -1171,6 +1206,10 @@ export function makeWindows(player: MadeUp): Opening[] {
     })),
     { name: 'barrow', open: barrow('fine'), presses: ['Haggle'] },
     { name: 'barrow-worn', open: barrow('worn'), presses: ['Haggle'] },
+    { name: 'grab', open: haulNow },
+    { name: 'grab-end', open: haulEnds },
+    { name: 'map-table', open: tableOf(isFull ? [0, 1, 2, 3] : []) },
+    { name: 'map-table-whole', open: mapWhole },
     { name: 'barrow-covered', open: barrow('covered') },
     { name: 'lamps-on-the-shelf', open: () => lamps.open(true) },
     { name: 'lamps-on-the-boat', open: () => lamps.open(false) },

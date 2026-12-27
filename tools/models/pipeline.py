@@ -143,6 +143,7 @@ MODULES = (
     "place_lashings",
     "place_lashings_folk",
     "place_lashings_crews",
+    "place_lashings_rods",
     "inside_lash",
     "weather_gear",
     "place_swelter",
