@@ -39,6 +39,7 @@ import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
+import { BRUSHWORK_HIDDEN } from './places/brushworkFolk.ts';
 import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
@@ -215,6 +216,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...LODESTONE_HIDDEN,
   ...FORT_HIDDEN,
   ...EVENING_HIDDEN,
+  ...BRUSHWORK_HIDDEN,
   ...FLEETING_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,

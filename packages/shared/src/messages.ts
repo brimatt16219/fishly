@@ -499,6 +499,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */
   forts?: number;
+  /** Every bone of Brushwork Cove is found, until morning. */
+  bones16?: true;
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */

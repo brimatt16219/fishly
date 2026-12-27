@@ -230,6 +230,7 @@ export {
   towOf,
 } from './boss/seaWay.ts';
 export { Stir } from './boss/stir.ts';
+export * from './brushwork.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './candle.ts';
 export * from './caps.ts';

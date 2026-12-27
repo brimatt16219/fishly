@@ -34,6 +34,7 @@ import { NOTICING_QUESTS } from './noticingQuests.ts';
 import { RIDE_QUESTS } from './passengers.ts';
 import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
+import { BRUSHWORK_QUESTS } from './places/brushworkFolk.ts';
 import { COPPERWOOD_QUESTS } from './places/copperwoodFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
 import { EBB_QUESTS } from './places/ebbFolk.ts';
@@ -1214,6 +1215,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...LODESTONE_QUESTS,
   ...FORT_QUESTS,
   ...EVENING_QUESTS,
+  ...BRUSHWORK_QUESTS,
   ...FLEETING_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

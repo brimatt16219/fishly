@@ -1,3 +1,4 @@
+import { BRUSHWORK_COVE } from './brushworkCove.ts';
 import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
@@ -87,4 +88,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   LODESTONE_ROCK,
   FORT_PRETEND,
   EVERYBODYS_EVENING,
+  BRUSHWORK_COVE,
 ];

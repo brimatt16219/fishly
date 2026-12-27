@@ -44,7 +44,10 @@ export type MidwayRequest =
   | { type: 'listen' }
   | { type: 'guess' }
   /** Fires the cannon of Fort Pretend that the player stands by, where its mark was at this time of the room's clock. */
-  | { type: 'fire'; at: number };
+  | { type: 'fire'; at: number }
+  /** One stroke in the square of Brushwork Cove that the player stands by, or the next bone in the place of its table. */
+  | { type: 'brush' }
+  | { type: 'lay-bone' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -57,6 +60,7 @@ export type MidwayRequest =
  * `dry`: there is no water in the bowl. `stopped`: its stopper is in. `spare`: they have no fish for it.
  * `hums`: the lightning is on its way already.
  * `tea`: the kettle of Fort Pretend has boiled, and nobody shoots.
+ * `settles`: a square of Brushwork Cove has just been emptied. `lone`: no other bone is found for that place.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -80,7 +84,9 @@ export type MidwayProblem =
   | 'stopped'
   | 'spare'
   | 'hums'
-  | 'tea';
+  | 'tea'
+  | 'settles'
+  | 'lone';
 
 /** From the room. */
 export type MidwayMessage =
@@ -112,6 +118,21 @@ export type MidwayMessage =
     }
   /** How the tree sounds that the player has an ear to. */
   | { type: 'copper-heard'; tree: number; how: CopperHeard }
+  /**
+   * How it lies at Brushwork Cove, for whoever is there. `now`: by the room's clock, in seconds.
+   * `found`: how many bones there are for each place of the table, `laid`: whose bone lies in
+   * each. `squares`: strokes so far, or -1 while it is empty. `beast`: what swims, as it was laid.
+   */
+  | {
+      type: 'cove';
+      now: number;
+      found: number[];
+      laid: number[];
+      squares: number[];
+      beast?: number[];
+    }
+  /** The player has helped to free a bone there; without `bone` there was one like it already. */
+  | { type: 'cove-bone'; square: number; bone?: { slot: number; kind: number } }
   /**
    * Which stones of Everybody's Evening play, by their numbers, for whoever is there: those with
    * a player on them, and those that townsfolk have taken. `now`: by the room's clock, in seconds.
@@ -230,6 +251,7 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     return { type };
   if (type === 'button' || type === 'dig' || type === 'lay') return { type };
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
-  if (type === 'listen' || type === 'guess') return { type };
+  if (type === 'listen' || type === 'guess' || type === 'brush' || type === 'lay-bone')
+    return { type };
   return undefined;
 }

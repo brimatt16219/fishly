@@ -36,6 +36,7 @@ import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { PASSENGERS } from './passengers.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
+import { BRUSHWORK_FOLK } from './places/brushworkFolk.ts';
 import { COPPERWOOD_FOLK } from './places/copperwoodFolk.ts';
 import { EBB_FOLK } from './places/ebbFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
@@ -1268,6 +1269,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...LODESTONE_FOLK,
   ...FORT_FOLK,
   ...EVENING_FOLK,
+  ...BRUSHWORK_FOLK,
   ...FLEETING_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,

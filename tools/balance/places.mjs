@@ -236,6 +236,17 @@ export const PLACES = [
       'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
     },
   },
+  // For somebody who lays what they like: wrong as often as right, once every bone is found.
+  {
+    name: 'Brushwork Cove',
+    area: 'far-isles',
+    levels: [55, 90],
+    waters: {
+      'chalk-cove': { open: { dawn: 1, day: 1, dusk: 0.5, night: 0 } },
+      'wrong-beast': { often: 2, open: { dawn: 0, day: 0, dusk: 0.5, night: 0.6 } },
+      'right-beast': { often: 2, open: { dawn: 0, day: 0, dusk: 0, night: 0.4 } },
+    },
+  },
   // For somebody who comes at dusk and stays on a stone; by day alone there is one part.
   {
     name: "Everybody's Evening",

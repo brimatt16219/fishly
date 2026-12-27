@@ -6,6 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
+import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
 import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
@@ -210,6 +211,7 @@ export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
+export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
 export * from './fleetingTypes.ts';
@@ -718,6 +720,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LODESTONE_FISH,
   ...FORT_FISH,
   ...EVENING_FISH,
+  ...BRUSHWORK_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,
   ...WILD_STREAM_FISH,

@@ -1,5 +1,6 @@
 import {
   type ActId,
+  BRUSHWORK,
   COPPERWOOD,
   EVENING,
   FISH,
@@ -115,6 +116,12 @@ export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
     const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
     const [cannon = FORTS] = [...FORTS.cannons].sort((a, b) => away(a) - away(b));
     return { x: cannon.x, z: cannon.z, reach: FORTS.reach };
+  }
+  if (act === 'bone' || act === 'beast') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const all = act === 'bone' ? BRUSHWORK.squares : BRUSHWORK.slots;
+    const [one = BRUSHWORK] = [...all].sort((a, b) => away(a) - away(b));
+    return { x: one.x, z: one.z, reach: BRUSHWORK.reach };
   }
   if (act === 'part' || act === 'all-parts') {
     const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);

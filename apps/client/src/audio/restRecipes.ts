@@ -36,6 +36,7 @@ export const REST_EFFECTS = [
   'eveShaker',
   'eveBell',
   'eveHum',
+  'brush',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -117,6 +118,19 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
         peak: 0.08,
         attack: 0.5,
         decay: 0.9,
+      });
+    },
+    // A soft brush over chalk, there and back.
+    brush: (kit, out, when) => {
+      const { peak, decay } = { peak: 0.13, decay: 0.12 };
+      hiss(kit, out, when, { filter: 'bandpass', from: 2600, to: 3800, peak, attack: 0.05, decay });
+      return hiss(kit, out, when + 0.22, {
+        filter: 'bandpass',
+        from: 3600,
+        to: 2200,
+        peak,
+        attack: 0.05,
+        decay,
       });
     },
     // The eight parts of Everybody's Evening. `note` is in half tones over the root, C.

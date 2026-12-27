@@ -118,6 +118,7 @@ export interface FleetingRules {
  * (`copper.ts`): put an ear to a tree, say rightly which is struck next, or stand by it as it is. At
  * Fort Pretend (`forts.ts`): hit a ring, or be there as the kettle boils.
  * At Everybody's Evening (`evening.ts`): begin a part, or play as all eight sound.
+ * At Brushwork Cove (`brushwork.ts`): help to free a bone, or be there as an animal comes up.
  */
 export const ACTS = [
   'let-go',
@@ -130,5 +131,7 @@ export const ACTS = [
   'tea',
   'part',
   'all-parts',
+  'bone',
+  'beast',
 ] as const;
 export type ActId = (typeof ACTS)[number];

@@ -206,6 +206,7 @@ MODULES = (
     "place_lodestone_rock",
     "place_fort_pretend",
     "place_everybodys_evening",
+    "place_brushwork_cove",
     "inside_fleeting",
     "undersold",
     "undersold_folk",

@@ -362,6 +362,17 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 2, 2],
     ],
   },
+  // Along one arm of the chalk, over the squares, and in to the long table.
+  {
+    place: 'brushwork-cove',
+    line: 'Three strokes, and no more',
+    seconds: 4.8,
+    stops: [
+      [-16, 5, -10],
+      [-12, 4, 2],
+      [0, 3, 6],
+    ],
+  },
   // Low over the water where they listen, once round, and in to the stage.
   {
     place: 'everybodys-evening',
