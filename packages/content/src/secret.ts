@@ -37,6 +37,7 @@ import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DRAUGHTS } from './draughts.ts';
 import { DREAMS } from './dreams.ts';
+import { LANTERN_DRIFT } from './drift.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FESTIVALS } from './festivals.ts';
@@ -125,6 +126,7 @@ import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
+import { DRIFT_SECRETS } from './secret/lanternDrift.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { LASHINGS_SECRETS } from './secret/lashings.ts';
 import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
@@ -319,6 +321,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
   ...HALF_MADE_SECRETS,
+  ...DRIFT_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -418,6 +421,7 @@ export const CONTENT: Content = {
   lines: LINES,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
+  drift: LANTERN_DRIFT,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

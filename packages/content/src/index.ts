@@ -29,6 +29,7 @@ import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
+import { DRIFT_FISH } from './fish/lanternDrift.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LATE_GIANTS } from './fish/lateGiants.ts';
@@ -213,6 +214,8 @@ export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
+export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
+export type * from './driftTypes.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
@@ -728,6 +731,7 @@ export const FISH: readonly FishSpecies[] = [
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
   ...HALF_MADE_FISH,
+  ...DRIFT_FISH,
   ...PLUGHOLE_FISH,
   ...REHEARSAL_FISH,
   ...FLEET_FISH,

@@ -1,4 +1,11 @@
-import { type CastRules, type OutlineId, type RarityId, RODS, type RodKept } from '@fishly/content';
+import {
+  type CastRules,
+  LANTERN_DRIFT,
+  type OutlineId,
+  type RarityId,
+  RODS,
+  type RodKept,
+} from '@fishly/content';
 import {
   type CaughtFish,
   type ClientMessage,
@@ -315,6 +322,9 @@ export class FishingLoop {
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');
         if (message.light) this.events.note('You cast into the light. Fish bite sooner here.');
+        if (message.habitat === LANTERN_DRIFT.lights || message.habitat === LANTERN_DRIFT.set) {
+          this.events.note('Right on a light.');
+        }
         if (message.left) {
           this.events.note('You cast into what somebody left here. Fish bite sooner.');
         }

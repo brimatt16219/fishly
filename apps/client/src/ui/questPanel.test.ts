@@ -1,6 +1,7 @@
 import {
   DAWDLER,
   GUIDE,
+  LANTERN_DRIFT,
   QUESTS,
   RAFTMARKET,
   REQUESTS,
@@ -21,9 +22,12 @@ import {
 
 const plain = (words: string): string => words.replaceAll('\u00a0', ' ');
 const person = (id: string): Townsperson => {
-  const found = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people].find(
-    (one) => one.id === id,
-  );
+  const found = [
+    ...TOWNSFOLK.people,
+    ...DAWDLER.people,
+    ...RAFTMARKET.people,
+    ...LANTERN_DRIFT.people,
+  ].find((one) => one.id === id);
   if (!found) throw new Error(`No ${id}`);
   return found;
 };

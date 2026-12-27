@@ -2333,7 +2333,7 @@ Proposed, and built as a first version (task 5.117.4). An isle at -330, -440, on
 - **When no plan is left** everybody builds "the other half of the island", again and again, so that a gift always has somewhere to go. A work that a later version adds begins on the day it comes.
 - **Its people:** Lavinia Almost, the surveyor, with the errand Many Hands and the title Anybody; Otis Dumpling, the cook. Hidden: a door that is only drawn, on which one can knock.
 - **Left:** the bandstand, first on the list of works, was not built, since a pier for music is being made for Everybody's Evening. A third work needs a line in `packages/content/src/halfMade.ts`, its pictures and what it does.
-- **Measured** with `pnpm places`: @MEASURED@
+- **Measured** with `pnpm places`: at its levels (22 to 50) it pays 7,800 coins and 9,100 to 10,300 XP an hour, 8% and 6% above the middle place of those levels at most.
 
 ### Dullstone, and gems
 
@@ -2622,7 +2622,17 @@ Proposed, and built as a first version (task 5.26). What the sinking of the city
 - **The Rehearsal.** A practice room of the drowned city with three pipes over a humming pool. Strike one, and the pool plays four notes that begin with it, others each time; strike them back, and that voice is loud for 200 seconds, for this player alone. Each voice has its own fish. A tune of five notes, painted on the wall in small pictures, brings all three voices at once. A wrong note costs nothing: the pool plays the tune again. The pipes light as they sound and each is named on the button, so it plays the same without sound. Crispin Breve has rehearsed four bars for a long time.
 - **The Upright Fleet.** Three ships hang on their anchor chains, bows up, with their lamps lit. A capstan each hauls them up by a deck: the galley, the cabins or the hold is at the water, and the windows that are there say who bites. With all three at the same deck the flags go up between them for three minutes, for everybody there, with fish of their own. A ship that was just hauled stays put for 20 seconds while somebody else fishes there, so that nobody's line is pulled in over and over. There are no ghosts, as decided: they belong to Lashings. One comes by the lift of the drowned city or by the drain of the Plughole, and always gets out by the lift.
 
-**Left: the Lantern Drift.** It was not built with the others, since lights with fish under them alone would be thin. What it needs to be a place: a raft that goes along with the lights at night, to be boarded and fished from, with somebody on it, and a rule for whoever is still aboard at dawn. It would be a carrier, as Raftmarket is.
+**The Lantern Drift** (built 2026-12-27; all of it proposed until the owner has played it). Young jellies take themselves for the street lamps of the drowned city and go east every night to meet the sun. With them goes a raft of eleven front doors, and Lucan Tapers, who lit the lamps of one street of that city.
+
+- **When and where.** It comes at 20:30 and goes at 5:30, and does a third of its way (`DRIFT_WAY`) in a night, so it crosses the sea in three nights: far in the west, south of home, far in the south-east. The notice board says which it is tonight, the chart has a sign for it while it is out, and arrows point to it at sea. Where it is follows from the hour and the night of the room, so two seas may have it in two places.
+- **One casts onto something.** A bobber that comes down on a light lies in other water than one between the lights, with better fish. A light that gave a fish is dim for 40 seconds (60 for one set down), so one goes from light to light. No other place asks where exactly a bobber falls.
+- **A light a night.** From the rack every player may set one light down on the water each night, for nothing. It burns until dawn, for everybody, and has the best water of the place. There is room for eight; when all are taken, the new one takes the place of the oldest.
+- **At dawn.** A bell and words a minute before. It waits up to a minute for whoever has a fish on the line. Then whoever has a boat tied up sits in it, where it lay, and everybody else stands on a dock they know. Nothing is lost, and an errand keeps its count for another night. Whoever reloads or loses the connection comes back as from Raftmarket.
+- **Fish:** seven, for levels 130 to 230: Gutter Gurnard and Lamplit Sprat (common), Unlit Eel, Night-shift Bream, Last Tram, Window Seat (epic) and the Early Sun (legendary).
+- **Errand:** One Street Long: set a light down, land three fish from under the lights and one by a light that was set down. 9,000 coins, 9,500 XP, 16 Silver Minnow and the title Lit Till Dawn. **Hidden:** one of the doors underfoot has a slot for letters.
+- **Measured** with `pnpm places`: at level 140 it pays 17,000 coins and 22,900 XP an hour, 30% above the middle place of that level, which is what being there for nine hours of the day may bring; at 200 as much as the middle place, and at 230 26% fewer coins and 2% less XP.
+
+With it 5.26 is whole.
 
 What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 the Upright Fleet 28,170 and 30,990, the Rehearsal 25,410 and 26,830, the Plughole 23,690 and 28,760, beside Hush's 19,640 and 26,910 and the Choir's 14,310 and 23,250; with the Rose Window the Choir's 44,550 and 27,710 beside the Fleet's 33,260 and 36,560.
 

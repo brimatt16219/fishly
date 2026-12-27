@@ -2,6 +2,7 @@ import { type FruitId, type MothId, NOTES, type Note } from '@fishly/content';
 import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
+import type { DriftLights } from './drift.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HalfState } from './halfMade.ts';
@@ -43,6 +44,8 @@ export type MidwayRequest =
   | { type: 'plate' }
   /** Lays something down for what everybody builds: `station` is where, and `item` the fish for the pot. */
   | { type: 'build'; station: string; item?: string }
+  /** Sets a light down beside the raft of the Lantern Drift. */
+  | { type: 'set-light' }
   /** Pulls the plug by its chain, or goes on down the drain where it was. */
   | { type: 'plug' }
   | { type: 'down' }
@@ -67,6 +70,7 @@ export type MidwayRequest =
  * there. `busy`: they have a fish on. `landing`: somebody fishes at that ship. `dressed`: the ships
  * are level, and stay so for now.
  * `enough`: they have done a day's share of the building.
+ * `lit`: they have set their light down for tonight.
  * `hums`: the lightning is on its way already.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
@@ -97,6 +101,7 @@ export type MidwayProblem =
   | 'landing'
   | 'dressed'
   | 'enough'
+  | 'lit'
   | 'hums';
 
 /** From the room. */
@@ -246,6 +251,10 @@ export type MidwayMessage =
     }
   /** The player has cut the ribbon of a finished work. */
   | { type: 'ribbon'; work: string }
+  /** The lights of the Lantern Drift, for whoever is near: on coming there, and when they change. */
+  | ({ type: 'drift' } & DriftLights)
+  /** It is day, and the player was put into their boat or on a dock. */
+  | { type: 'drift-dawn'; into: 'boat' | 'shore' }
   | { type: 'refused'; problem: MidwayProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -272,6 +281,7 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     const struck = NOTES.find((one) => one === note);
     return struck && { type, note: struck };
   }
+  if (type === 'set-light') return { type };
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
   if (type === 'listen' || type === 'guess') return { type };
   return undefined;

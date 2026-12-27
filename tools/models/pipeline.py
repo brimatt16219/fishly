@@ -223,6 +223,7 @@ MODULES = (
     "place_long_way_down",
     "place_long_way_insides",
     "place_half_made",
+    "place_drift",
     "place_plughole",
     "place_rehearsal",
     "place_upright_fleet",

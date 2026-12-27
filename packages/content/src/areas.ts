@@ -462,6 +462,9 @@ export const AREAS: readonly Area[] = [
       { id: 'cabin-window', name: 'The Cabin Windows' },
       { id: 'hold-window', name: 'The Hold Windows' },
       { id: 'dressed-fleet', name: 'The Dressed Fleet', baseXp: 62 },
+      { id: 'drift-dark', name: 'Between the Lights', baseXp: 42 },
+      { id: 'drift-lights', name: 'Under a Light', baseXp: 48 },
+      { id: 'set-light', name: 'By a Light Set Down', baseXp: 53 },
     ],
   },
   // The jungle island. No band of levels: the river takes any rod from the first day on.

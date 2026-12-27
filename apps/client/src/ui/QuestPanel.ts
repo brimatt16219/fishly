@@ -5,6 +5,7 @@ import {
   HIDDEN_PLACES,
   INSIDE_ROOMS,
   JOBS,
+  LANTERN_DRIFT,
   QUESTS,
   QUIET_STORY,
   type Quest,
@@ -450,7 +451,7 @@ export class QuestPanel extends ListPanel {
   /** The hidden places of every island landed on, by their hints until they are found, and the titles they earn. */
   private places(): (Row | HTMLElement)[] {
     const { log, landed, progress, title: worn, wear } = this.options;
-    const islands = SEA.places.filter(({ id }) => landed().includes(id));
+    const islands = [...SEA.places, LANTERN_DRIFT].filter(({ id }) => landed().includes(id));
     const rows = islands.flatMap(({ id, name }): (Row | HTMLElement)[] => {
       const here = HIDDEN_PLACES.filter((place) => place.island === id && !isCrab(place.id));
       if (here.length === 0) return [];

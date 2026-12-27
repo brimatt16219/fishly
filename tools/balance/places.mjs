@@ -219,6 +219,12 @@ export const PLACES = [
     levels: [22, 50],
     waters: { 'drawn-end': {}, 'nailed-middle': {}, 'painted-end': {} },
   },
+  {
+    name: 'The Lantern Drift',
+    area: 'undertow',
+    levels: [130, 230],
+    waters: { 'drift-dark': {}, 'drift-lights': {}, 'set-light': {} },
+  },
   { name: 'The rain bowls', area: 'near-isles', levels: [8, 30], waters: { 'rain-bowl': {} } },
   {
     name: 'Doubtful Isle',

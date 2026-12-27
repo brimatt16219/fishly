@@ -4,6 +4,7 @@ import {
   FLIGHTS,
   type Flight,
   INSIDE_ROOMS,
+  LANTERN_DRIFT,
   OFF_CHART,
   RAFTMARKET,
   SEA,
@@ -197,7 +198,7 @@ describe('the flights of the game', () => {
   const rooms = INSIDE_ROOMS.map(({ sea }) => sea).filter(({ id }) =>
     FLIGHT_ROOMS.some((one) => one === id),
   );
-  const places = [...SEA.places, ...OFF_CHART, ...rooms, DAWDLER, RAFTMARKET];
+  const places = [...SEA.places, ...OFF_CHART, ...rooms, DAWDLER, RAFTMARKET, LANTERN_DRIFT];
 
   it('are there for every place, one each', () => {
     const all = places.map(({ id }) => id).sort();

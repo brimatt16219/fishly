@@ -4,6 +4,7 @@ import { CHOIR_QUESTS } from './choirTale.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
+import { DRIFT_QUESTS } from './drift.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FIRST_BOTTLE } from './firstBottle.ts';
@@ -1214,6 +1215,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...LODESTONE_QUESTS,
   ...FLEETING_QUESTS,
   ...HALF_MADE_QUESTS,
+  ...DRIFT_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

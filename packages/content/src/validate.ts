@@ -74,6 +74,7 @@ import { checkCrews } from './validateCrews.ts';
 import { checkDangles } from './validateDangles.ts';
 import { checkDaylight } from './validateDaylight.ts';
 import { checkDeeds } from './validateDeeds.ts';
+import { checkDrift } from './validateDrift.ts';
 import { checkDrinks } from './validateDrinks.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
@@ -202,6 +203,7 @@ export function validate(content: Content): string[] {
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
   checkSwallow(content, problems);
+  checkDrift(content, problems);
   checkLines(content, problems);
   checkHalfPint(content, problems);
   checkTrade(content, problems);
@@ -2352,9 +2354,12 @@ function checkQuests(content: Content, problems: string[]): void {
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean =>
-    [...townsfolk.people, ...content.dawdler.people, ...content.raftmarket.people].some(
-      (person) => person.id === id,
-    );
+    [
+      ...townsfolk.people,
+      ...content.dawdler.people,
+      ...content.raftmarket.people,
+      ...content.drift.people,
+    ].some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));
@@ -2690,6 +2695,9 @@ function checkQuests(content: Content, problems: string[]): void {
     const { places, wanderers } = content.sea;
     if (!places.some(({ id }) => id === place.island) && !wanderers.includes(place.island)) {
       entry.fail(`${show(place.island)} is no place in the sea.`);
+    }
+    if (place.on !== undefined && place.on !== content.drift.id) {
+      entry.fail(`${show(place.on)} carries no hidden place.`);
     }
     if (place.prize) {
       entry.whole('prize.coins', place.prize.coins, 0, 1_000_000);

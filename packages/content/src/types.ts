@@ -24,6 +24,7 @@ import type { DanglesRules } from './danglesTypes.ts';
 import type { DaylightRules } from './daylightTypes.ts';
 import type { DraughtsRules } from './draughts.ts';
 import type { DreamRules } from './dreamTypes.ts';
+import type { DriftRules } from './driftTypes.ts';
 import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
@@ -782,6 +783,8 @@ export interface HiddenPlace {
   id: string;
   /** The place in the sea it is on. */
   island: string;
+  /** What carries it along, by its id, if it is on something that moves: its spot is on the deck of that. */
+  on?: string;
   name: string;
   /** What the quest book says of it before it is found. */
   hint: string;
@@ -1529,6 +1532,8 @@ export interface Content {
   fleeting: FleetingRules;
   /** What all seas build together. */
   halfMade: HalfMadeRules;
+  /** The lights that go over the sea by night, and the raft among them. */
+  drift: DriftRules;
   /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
   undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
@@ -2605,7 +2610,7 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
-  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). */
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). Set a light down on the Lantern Drift (`drift.ts`). */
   | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh

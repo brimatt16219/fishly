@@ -1,6 +1,7 @@
 import {
   DAWDLER,
   FISH,
+  LANTERN_DRIFT,
   PAST_FOLK,
   PUZZLES,
   type Puzzle,
@@ -31,7 +32,7 @@ const never = (what: string): never => {
 };
 const questOf = (id: string): Quest => QUESTS.find((quest) => quest.id === id) ?? never(id);
 const personOf = (id: string): Townsperson =>
-  [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people].find(
+  [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people, ...LANTERN_DRIFT.people].find(
     (person) => person.id === id,
   ) ?? never(id);
 const puzzleOf = (id: string): Puzzle => PUZZLES.find((puzzle) => puzzle.id === id) ?? never(id);
@@ -89,7 +90,13 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     quests: QUESTS,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people, ...PAST_FOLK],
+    people: [
+      ...TOWNSFOLK.people,
+      ...DAWDLER.people,
+      ...RAFTMARKET.people,
+      ...LANTERN_DRIFT.people,
+      ...PAST_FOLK,
+    ],
     carried: () => bag,
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },

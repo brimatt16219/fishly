@@ -184,6 +184,7 @@ describe('a curved body', () => {
       'twanger',
       'u-bend-eel',
       'uncurl',
+      'unlit-eel',
       'unrung',
       'upstanding-sturgeon',
       'volute-seahorse',
