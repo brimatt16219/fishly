@@ -19,6 +19,8 @@ export class CatchCard {
   private readonly title = document.createElement('div');
   private readonly tag = document.createElement('div');
   private readonly details = document.createElement('div');
+  /** What there is to say of its kind. */
+  private readonly line = document.createElement('div');
   /** What the fish brought the player's guild. */
   private readonly brought = document.createElement('div');
   private readonly stamp = document.createElement('div');
@@ -41,6 +43,7 @@ export class CatchCard {
     this.tag.className = 'catch-tag';
     this.special.className = 'catch-special';
     this.details.className = 'catch-details';
+    this.line.className = 'catch-line';
     this.brought.className = 'catch-brought';
     this.stamp.className = 'catch-stamp';
     this.also.className = 'catch-also';
@@ -51,6 +54,7 @@ export class CatchCard {
       this.special,
       this.title,
       this.tag,
+      this.line,
       this.details,
       this.brought,
       this.also,
@@ -126,6 +130,7 @@ export class CatchCard {
     this.special.textContent = words ? `✦ ${words} ✦` : '';
     this.title.textContent = name;
     this.details.textContent = details.join('\n');
+    this.line.textContent = '';
     this.brought.textContent = '';
     this.tag.textContent = rarity;
     rate(this.tag, rarityNamed(rarity));
@@ -147,6 +152,11 @@ export class CatchCard {
   /** It is clean: its name and all the rest may be read. */
   uncover(): void {
     this.element.classList.remove('in-tar');
+  }
+
+  /** The fish's own line, under its name. */
+  tell(words: string): void {
+    this.line.textContent = words;
   }
 
   /** One line more under the rest: what the fish brought the player's guild. */

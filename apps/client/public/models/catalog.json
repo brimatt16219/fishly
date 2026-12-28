@@ -60780,6 +60780,538 @@
    ]
   },
   {
+   "name": "townsfolk-satchel",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-satchel__0",
+     "triangles": 372,
+     "min": [
+      -0.45,
+      0.007,
+      -0.42
+     ],
+     "max": [
+      0.45,
+      0.939,
+      0.297
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.42,
+      0.45,
+      0.297
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-satchel-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-satchel-head__0",
+     "triangles": 250,
+     "min": [
+      -0.166,
+      -0.22,
+      -0.176
+     ],
+     "max": [
+      0.268,
+      0.33,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.166,
+      -0.176,
+      0.268,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-a-reed",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-a-reed__0",
+     "triangles": 346,
+     "min": [
+      -0.494,
+      0.0,
+      -0.414
+     ],
+     "max": [
+      0.441,
+      1.569,
+      0.414
+     ],
+     "lights": [],
+     "feet": [
+      -0.494,
+      -0.414,
+      0.441,
+      0.414
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-a-reed-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-a-reed-head__0",
+     "triangles": 252,
+     "min": [
+      -0.1,
+      -0.073,
+      -0.32
+     ],
+     "max": [
+      0.14,
+      0.72,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.32,
+      0.14,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-singe",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-singe__0",
+     "triangles": 554,
+     "min": [
+      -0.52,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.577,
+      0.88,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.31,
+      0.577,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-singe-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-singe-head__0",
+     "triangles": 192,
+     "min": [
+      -0.22,
+      -0.05,
+      -0.15
+     ],
+     "max": [
+      0.22,
+      0.34,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.15,
+      0.22,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-verso",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-verso__0",
+     "triangles": 280,
+     "min": [
+      -0.345,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.265,
+      1.77,
+      0.285
+     ],
+     "lights": [],
+     "feet": [
+      -0.345,
+      -0.325,
+      0.265,
+      0.285
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-verso-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-verso-head__0",
+     "triangles": 240,
+     "min": [
+      -0.23,
+      -0.54,
+      -0.13
+     ],
+     "max": [
+      0.23,
+      0.01,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -0.23,
+      -0.13,
+      0.23,
+      0.19
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-stickley",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-stickley__0",
+     "triangles": 260,
+     "min": [
+      -0.609,
+      -0.0,
+      -0.603
+     ],
+     "max": [
+      0.713,
+      0.522,
+      0.735
+     ],
+     "lights": [],
+     "feet": [
+      -0.609,
+      -0.603,
+      0.713,
+      0.735
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-stickley-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-stickley-head__0",
+     "triangles": 472,
+     "min": [
+      -0.42,
+      0.017,
+      -0.409
+     ],
+     "max": [
+      0.378,
+      0.5,
+      0.61
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.409,
+      0.378,
+      0.61
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tapper",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-tapper__0",
+     "triangles": 444,
+     "min": [
+      -0.33,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.31,
+      1.04,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.325,
+      0.31,
+      0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tapper-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-tapper-head__0",
+     "triangles": 252,
+     "min": [
+      -0.146,
+      -0.03,
+      -0.143
+     ],
+     "max": [
+      0.146,
+      0.37,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.146,
+      -0.143,
+      0.146,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-juniper",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-juniper__0",
+     "triangles": 498,
+     "min": [
+      -0.5,
+      -0.002,
+      -0.375
+     ],
+     "max": [
+      0.8,
+      0.72,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.375,
+      0.8,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-juniper-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-juniper-head__0",
+     "triangles": 284,
+     "min": [
+      -0.246,
+      -0.04,
+      -0.17
+     ],
+     "max": [
+      0.246,
+      0.323,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.246,
+      -0.17,
+      0.246,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-delve",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-delve__0",
+     "triangles": 558,
+     "min": [
+      -0.888,
+      -0.015,
+      -0.636
+     ],
+     "max": [
+      0.672,
+      0.64,
+      0.662
+     ],
+     "lights": [],
+     "feet": [
+      -0.888,
+      -0.636,
+      0.672,
+      0.662
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-delve-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-delve-head__0",
+     "triangles": 424,
+     "min": [
+      -0.186,
+      -0.05,
+      -0.197
+     ],
+     "max": [
+      0.186,
+      0.414,
+      0.383
+     ],
+     "lights": [],
+     "feet": [
+      -0.186,
+      -0.197,
+      0.186,
+      0.383
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-rest-stones",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-rest-stones__0",
+     "triangles": 196,
+     "min": [
+      -0.354,
+      -0.0,
+      -0.37
+     ],
+     "max": [
+      0.4,
+      0.299,
+      0.348
+     ],
+     "lights": [],
+     "feet": [
+      -0.354,
+      -0.37,
+      0.4,
+      0.348
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-rest-fork",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-rest-fork__0",
+     "triangles": 166,
+     "min": [
+      -0.205,
+      -0.003,
+      -0.25
+     ],
+     "max": [
+      0.199,
+      1.0,
+      0.147
+     ],
+     "lights": [],
+     "feet": [
+      -0.205,
+      -0.25,
+      0.199,
+      0.147
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-rest-stand",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-rest-stand__0",
+     "triangles": 84,
+     "min": [
+      -0.25,
+      0.0,
+      -0.22
+     ],
+     "max": [
+      0.25,
+      0.87,
+      0.109
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.22,
+      0.25,
+      0.109
+     ]
+    }
+   ]
+  },
+  {
    "name": "townsfolk-agnes",
    "group": "townsfolk",
    "sits": "ground",

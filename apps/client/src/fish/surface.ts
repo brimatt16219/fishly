@@ -44,7 +44,12 @@ export class Surface {
         third = b;
       }
     }
-    for (const point of [a, second, third]) {
+    this.lay(a, second, third, color, lit);
+  }
+
+  /** One triangle that faces the right way. */
+  protected lay(a: Point, b: Point, c: Point, color: THREE.Color, lit: number): void {
+    for (const point of [a, b, c]) {
       this.positions.push(...this.bend(point));
       this.colors.push(color.r, color.g, color.b);
       this.lit.push(lit);

@@ -3,6 +3,7 @@ import {
   type BagFish,
   chillStats,
   eats,
+  glintAt,
   heatOf,
   isHungry,
   leavesOn,
@@ -38,6 +39,7 @@ export type PipKind =
   | 'hammer'
   | 'drop'
   | 'gust'
+  | 'post'
   | 'bell';
 export interface Pips {
   kind: PipKind;
@@ -63,6 +65,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   hammer: { rows: ['#####', '#####', '..#..', '..#..', '..#..'], lit: ORANGE },
   gust: { rows: ['.##..', '...#.', '####.', '.....', '###..'], lit: CREAM },
   drop: { rows: ['..#..', '..#..', '.###.', '#####', '.###.'], lit: BLUE },
+  post: { rows: ['.###.', '#####', '.###.', '.###.', '.###.'], lit: CREAM },
   bell: { rows: ['..#..', '.###.', '.###.', '#####', '..#..'], lit: GOLD },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
@@ -80,6 +83,8 @@ export function pipsOf(
     return { kind: 'heart', lit: state.hearts, of: gives.hearts.most };
   }
   if (setup.spares) return { kind: 'leaf', lit: state.spared ? 0 : 1, of: 1 };
+  const { peg } = setup.gifts ?? {};
+  if (peg) return { kind: 'post', lit: peg.times - (state.gifts?.bumps ?? 0), of: peg.times };
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
@@ -117,6 +122,55 @@ export function withPips(bar: Sprite, { kind, lit, of }: Pips): Sprite {
     overlay(out, picture, left + 1 + i * step, top + 1);
   }
   return out;
+}
+
+/** What a rod puts on the track besides the bar, in shares of it. */
+export interface OnTrack {
+  /** Something bright, and whether it is about to go. */
+  glint?: { at: number; isGoing: boolean };
+  /** A post: with nothing left in it, it is only a stump. */
+  post?: { at: number; isDone: boolean; isHit: boolean };
+}
+
+export function onTrack({ gifts, step }: ReelState, setup: ReelSetup): OnTrack | undefined {
+  if (!setup.gifts || !gifts) return undefined;
+  const glint = glintAt(setup.gifts, gifts, step);
+  const { peg } = setup.gifts;
+  return {
+    ...(glint && { glint: { at: glint.at, isGoing: glint.left < 0.3 } }),
+    ...(peg && {
+      post: {
+        at: peg.at,
+        isDone: gifts.bumps >= peg.times,
+        isHit: step - gifts.bumpedAt < peg.stops,
+      },
+    }),
+  };
+}
+
+const GLINT = ['..#..', '.###.', '#####', '.###.', '..#..'];
+
+/** Under the fish and over the bar. `left` is where the track begins, and `room` how long it is. */
+export function drawOnTrack(
+  sprite: Sprite,
+  { glint, post }: OnTrack,
+  { left, top, room, tall }: { left: number; top: number; room: number; tall: number },
+): void {
+  if (post) {
+    const x = left + Math.round(post.at * room) - 1;
+    const from = post.isDone ? top + tall - 3 : top;
+    fill(sprite, x - 1, from, 5, top + tall - from, DARK);
+    fill(sprite, x, from, 3, top + tall - from, post.isHit ? GOLD : LIFT);
+    fill(sprite, x, from, 3, 1, CREAM);
+  }
+  if (glint) {
+    const x = Math.min(left + room - 5, Math.max(left, left + Math.round(glint.at * room) - 2));
+    const y = top + Math.floor((tall - 5) / 2);
+    fill(sprite, x + 1, y - 1, 3, 7, DARK);
+    fill(sprite, x - 1, y + 1, 7, 3, DARK);
+    overlay(sprite, stamp(blank(5, 5), GLINT, glint.isGoing ? ORANGE : GOLD), x, y);
+    fill(sprite, x + 2, y + 2, 1, 1, CREAM);
+  }
 }
 
 /** Seconds before a beat that its marks come up, and how far from the fish. */

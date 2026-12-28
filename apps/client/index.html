@@ -914,6 +914,13 @@
         white-space: nowrap;
         pointer-events: auto;
       }
+      #names .ware-tag.tells {
+        width: max-content;
+        max-width: min(260px, 62vw);
+        text-align: center;
+        white-space: normal;
+        text-wrap: balance;
+      }
       #names .ware-tag[hidden] {
         display: none;
       }
@@ -1003,6 +1010,15 @@
       }
       #catch .catch-tag {
         color: #ffd84a;
+      }
+      #catch .catch-line {
+        max-width: min(300px, 78vw);
+        margin: 2px auto;
+        color: #b8c8d8;
+        text-wrap: balance;
+      }
+      #catch .catch-line:empty {
+        display: none;
       }
       /*
        * How rare a fish is and how high a thing stands, wherever one is named: a

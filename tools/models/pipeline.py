@@ -104,6 +104,7 @@ MODULES = (
     "trial_rods",
     "town_tales",
     "coral_folk",
+    "other_folk",
     "within_folk",
     "inside_quay",
     "quay_folk",

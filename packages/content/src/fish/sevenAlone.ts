@@ -16,6 +16,16 @@ export const SEVEN_ALONE_FISH: readonly FishSpecies[] = [
     weight: { min: 0.08, max: 0.55 },
     pricePerKg: 30,
     look: {
+      company: [
+        {
+          size: 0.92,
+          at: -0.72,
+          up: 0.02,
+          back: true,
+          twin: true,
+          colors: { back: 0x7a4a3a, side: 0xd89a78, belly: 0xf4f0e2, fin: 0xecc0a0, eye: 0x1a2028 },
+        },
+      ],
       length: 0.26,
       depth: 0.36,
       girth: 0.62,

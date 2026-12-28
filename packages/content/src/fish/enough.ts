@@ -53,6 +53,14 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     weight: { min: 1.2, max: 7 },
     pricePerKg: 4.8,
     look: {
+      picture: {
+        rows: ['g.ggg', 'g.g.g', 'g.ggg', 'g.g.g', 'g.ggg'],
+        inks: { g: 0x5a3c10 },
+        from: 0.36,
+        to: 0.56,
+        top: 0.36,
+        bottom: 0.6,
+      },
       length: 0.62,
       depth: 0.44,
       girth: 0.7,

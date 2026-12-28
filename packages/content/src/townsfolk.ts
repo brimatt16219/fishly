@@ -37,6 +37,7 @@ import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { DOORMAN } from './nuisance.ts';
+import { OTHER_FOLK } from './otherFolk.ts';
 import { PASSENGERS } from './passengers.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { BRUSHWORK_FOLK } from './places/brushworkFolk.ts';
@@ -1267,6 +1268,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...NEAR_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
+  ...OTHER_FOLK,
   ...LASH_WITHIN_FOLK,
   ...FAR_FOLK,
   ...SLAGWATER_FOLK,

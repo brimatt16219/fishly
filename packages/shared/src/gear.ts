@@ -266,6 +266,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const swaps = Math.max(0, ...all.map((gives) => gives.swaps ?? 0));
   const spares = Math.max(0, ...all.map((gives) => gives.spares ?? 0));
   const ends = all.find((gives) => gives.ends)?.ends;
+  const breathes = all.find((gives) => gives.breathes)?.breathes;
+  const glints = all.find((gives) => gives.glints)?.glints;
+  const peg = all.find((gives) => gives.peg)?.peg;
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const last = kept?.kinds?.at(-1);
@@ -373,6 +376,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       ...(swaps > 0 && { swaps }),
       ...(spares > 0 && { spares }),
       ...(ends && { ends }),
+      ...(breathes && { breathes }),
+      ...(glints && { glints }),
+      ...(peg && { peg }),
     },
     path: {
       ...(strike && { strike: { chance: strike.chance } }),

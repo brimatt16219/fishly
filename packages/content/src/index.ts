@@ -498,6 +498,7 @@ export type * from './ring.ts';
 export { RING } from './ring.ts';
 export { ROD_JOBS, type RodJob, type RodJobs } from './rodJobs.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
+export { ROD_STANDS, type RodStand } from './rodStands.ts';
 export { RODS } from './rods.ts';
 export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROOT_WINDOW } from './rootWindow.ts';
@@ -835,6 +836,7 @@ export {
   type HandSparks,
   handActOf,
 } from './handActs.ts';
+export { MASTER_LINES } from './masterLines.ts';
 export { ONCE, type OnceRules } from './onceFish.ts';
 export { RIDER_NECKS } from './passengers.ts';
 export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
@@ -846,6 +848,8 @@ export {
   seaAnimalOf,
 } from './seaAnimals.ts';
 export { SHELTER } from './shelter.ts';
+export { SHINY_OWN } from './shinyOwn.ts';
+export type { Companion, HourLook, ShinyOwn, SkinPicture } from './skinTypes.ts';
 export {
   DREAMT,
   dreamOf,

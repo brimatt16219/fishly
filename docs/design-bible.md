@@ -1051,6 +1051,8 @@ Lessons kept from Fisch: natural variants stay modest and the strong ones belong
 ### What fish do in the hand
 
 - **Built, task 5.122; numbers proposed.** Seventeen acts (`packages/content/src/handActs.ts`): whoever holds up a fish that has one is offered it on the use button, once for each time it is held up, and everybody near sees it. A puffer blows itself up, a crab claps, a drum hums its one song.
+- **Proposed, built (task 5.47): a fish says something.** Its line is on the catch card and stays in its page of the book. A second line comes at mastery 2. About a tenth of the Shinies have a part of their own that answers the joke of the plain fish: the Lone Mitten has found the other one.
+- **Proposed, built (task 5.47): four new things in the drawing kit.** Company (small ones beside it), a picture on its side, a worn thing that only it has, and a look that changes with the hour. The book shows the other hour at a press. Eleven fish use them.
 - Five of them help for a moment: a quicker bite, a little luck (within the ceiling of 2 times), a likelier Giant, warmth in the cold, or a word to a greater fish. Then that help rests for half an hour, so that no fish is carried as gear.
 - **A fish that brings a greater one (5.120.2):** five Common or Uncommon fish may each ask one rare fish of the same water to the next cast, 1 time in 4. It only ever takes the place of a Common fish.
 - **Once in a life:** each of the five late areas has one fish that bites once for each player, 1 in 300 casts there and certain by the 250th fish landed there. The book counts towards it. Progress never needs one. It may be let go or sold like any other; the book remembers it.
@@ -1236,8 +1238,8 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | Hundredheat Rod, all mastered        | 94.0      | 113.8        | 100%   | 99%   | 245           | 22,990     | 27,828        |
 | Pothook Rod                          | 59.0      | 48.2         | 100%   | 47%   | 121           | 7,137      | 5,825         |
 | Pothook Rod, all mastered            | 67.5      | 50.3         | 100%   | 93%   | 159           | 10,743     | 8,005         |
-| Held Breath                          | 79.5      | 65.8         | 100%   | 74%   | 126           | 9,996      | 8,271         |
-| Held Breath, all mastered            | 84.0      | 68.6         | 100%   | 97%   | 160           | 13,438     | 10,980        |
+| Held Breath                          | 80.7      | 65.9         | 100%   | 78%   | 126           | 10,172     | 8,310         |
+| Held Breath, all mastered            | 84.4      | 68.7         | 100%   | 97%   | 160           | 13,517     | 11,004        |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
@@ -1821,6 +1823,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
   - **Requests (changed 2026-12-24, task 5.115.1).** Petra, Tamsin, Marisol and one person in most other areas each show three fish they would like, and have whichever one a player brings. Nothing counts down and there is no rest between two. Only a fish landed since they asked will do, so nobody can save them up. They pay three times what a stall would and three times the XP of the catch, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, what they ask for gets rarer; every fifth comes with bait. Whoever a town's angler is gives things that no money buys at 10, 25 and 50: Petra a bobber, a stall for an aquarium and her hat. `pnpm anglers` prints what it is worth beside plain fishing.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
+- **Proposed, built (task 5.76): eight townsfolk who are not people,** each in a place that had none: Ferdinand Satchel, a pelican on Coral Steps; a Reed, a heron, in Mistmere Fen; Auntie Singe, a salamander at the Caldera; Verso, a bat in Candlemouth; Mr Stickley, a limpet at the Snuffed Light; a woodpecker in Copperwood; Juniper Skerry, an otter at the Pedlar's Stack; and a mole on the Half-Made Island. They talk and notice as everybody does.
 - **Built (task 5.43): people who notice.** The owner chose it on 2026-12-23. All words and numbers are proposals; how to write more is in `packages/content/README.md`, "Writing for people".
   - **Everybody says other things at other times.** Their usual lines are for a first talk. After it they begin with what they notice: the hour, the weather, the season, the rod, a fish held up or in the bag, a page or a quest done, a number of one's own, a hunt going by, a friend beside one, a week's absence. The most particular thing is said, and nothing twice running. Nothing of value hangs on a line, and none gives away what the book is there to find out.
   - **They know each other.** Petra and Una are sisters with the same prices. Corin paints rods and Jory grows them. Ilo's god left and Amity's snores, and they write. Six children on six islands have a club for people who are not allowed.
@@ -1972,6 +1975,18 @@ Rules:
 - **The Ice Larder, under Frostspire Reach.** A hatch in the snow by the Shin Road, for whoever owns any gear against the cold. Night blue, and one ember in the grip of a rod that stands frozen in a block. Seven warm things thaw it: a kettle lid, wax, the cushion of the cat of Long Legs, a coal, a clinker, soup out of the giant's dream of supper, and an orange from beside the heart of the Reach. Each is taken at its own place once the larder has been seen, is held to the ice for 10 seconds (5 with somebody beside), and is never used up. With the ice gone the rod is theirs, the Long Thaw, and the bow of the boat floats out of the Shin Road, for them alone.
 
 **The Long Thaw (proposed, built).** A quest rod of level 96, worth 420,000. For each minute out in the cold, up to five, it gains 8 lure, 16 luck and 1 calm; out of the cold that goes as slowly as it came, and indoors at once. The larder counts as the cold. Five flakes under the reel bar say how far it is, and so does the bag. Fresh from indoors it brings about half of what a Hundredheat Rod does at the Reach; after five minutes as much XP, and seven tenths of the coins.
+
+**Rods that stand in the world (proposed, built, task 5.46).** Eight rods lean where they belong, for everybody to see long before they can have them: Same Old Stick and the Errand Pole on Lanternquay, Bare Hook, Mothwing, Contrary, Held Breath, Count of Seven and Elder further out. A tag tells the name and what the rod wants, never a secret of a fish. A rod is gone from its place for whoever owns it.
+
+**Three gifts on the track (proposed, built, task 5.46).** None makes its rod worse than it was.
+
+| Rod          | Gift                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Held Breath  | The bar starts 30% wider, narrows to its own width in 1.5 seconds on the fish, and swells again slowly off it       |
+| Magpie Shelf | Every 3 seconds something bright lies on the track for 2.2 seconds. Fetched with the bar, it is worth 0.6 s of reel |
+| Bollard      | A post stands in the middle. A fish that darts into it is stopped for 1.2 seconds, up to three times a fight        |
+
+Balance (2026-12-28), an hour in coins and XP, without the gift and with it: Bollard in the Fen 4,320 and 7,170, now 4,400 and 7,590. Magpie Shelf in the Fen 11,580 and 14,090, now 12,340 and 15,220, still behind the Errand Pole. Held Breath in lava 9,670 and 10,180, now 9,720 and 10,380, still a little behind the Toothpick (9,730 and 10,870), and behind it in clean catches too (76% beside 96%). A longer breath (4 seconds) put it ahead, so it was shortened.
 
 **The rods of the four old towns (proposed, built, task 5.119.1).** Each is given by a tale of its town, once its trial is passed (changed with task 5.117.1): One Notch, It Rolls to the Left, Lally's The One Who Is Not There, and The Tick. Whoever passed a trial before keeps the rod it gave. An offer that goes on from a finished quest is brought up before other offers. All are sidegrades: with `pnpm gear`'s stand-in none beats the main rod next above it.
 

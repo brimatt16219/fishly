@@ -78,6 +78,9 @@ describe('what gear gives, in words', () => {
   const everything: Required<GearGives> = {
     stats: { lure: 6, control: -14 },
     ends: { within: 0.25, drain: 0.4 },
+    breathes: { wide: 1.3, narrows: 4, swells: 0.8 },
+    glints: { every: 3, stays: 2.2, seconds: 0.6 },
+    peg: { at: 0.5, dart: 0.45, stops: 1.2, times: 3 },
     follows: 0.2,
     when: { time: ['dusk', 'night'], stats: { lure: 12 } },
     streak: { lure: 1.5, most: 10, back: 2 },

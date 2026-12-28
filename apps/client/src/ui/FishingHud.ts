@@ -27,7 +27,15 @@ import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
 import { markOf, RAINBOW, RARITY_COLORS } from './rarity';
 import { BarDress, dressed, inksOf, PLAIN_INKS, REEL_PALETTE, weaveOver } from './reelDress';
-import { type BeatMark, drawBeat, PIPS_TALL, type Pips, withPips } from './rodAbility';
+import {
+  type BeatMark,
+  drawBeat,
+  drawOnTrack,
+  type OnTrack,
+  PIPS_TALL,
+  type Pips,
+  withPips,
+} from './rodAbility';
 
 // Sizes in interface pixels.
 /** The reel bar is at most this wide, and never wider than the screen allows. */
@@ -106,6 +114,8 @@ export interface ReelPicture {
   frostIsLight?: boolean;
   /** With a rod that has a beat: the marks that close in on the fish. */
   beat?: BeatMark;
+  /** With a rod that puts something on the track. */
+  onTrack?: OnTrack;
   /** At a trial: the bar is not to be seen now, and where its right end may not go past. */
   hidden?: boolean;
   limit?: number;
@@ -189,6 +199,7 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, post + 1, top + 1, 1, TRACK_HEIGHT - 2, GOLD);
   }
 
+  if (picture.onTrack) drawOnTrack(sprite, picture.onTrack, lies);
   if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
   const plain = isOn ? DARK : mark;
   const isDrawn =
@@ -563,6 +574,7 @@ export class FishingHud {
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
       picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
       picture.next ?? '',
+      picture.onTrack ? JSON.stringify(picture.onTrack) : '',
       picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',
       pictureKey(picture.fight, room),
     ].join(' ');

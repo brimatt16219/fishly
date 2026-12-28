@@ -385,6 +385,18 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 20,
     look: {
+      byHour: {
+        time: ['day', 'dawn'],
+        book: 'By day its windows are dark. Everybody is out.',
+        look: {
+          marks: [
+            { color: 0x1c2444, from: 0.34, to: 0.44, rows: [1, 1] },
+            { color: 0x1c2444, from: 0.58, to: 0.68, rows: [1, 1] },
+            { color: 0x1c2444, from: 0.34, to: 0.44, rows: [3, 3] },
+            { color: 0x1c2444, from: 0.58, to: 0.68, rows: [3, 3] },
+          ],
+        },
+      },
       length: 0.42,
       depth: 0.5,
       girth: 0.44,

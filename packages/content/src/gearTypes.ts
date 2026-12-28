@@ -71,6 +71,15 @@ export interface GearGives {
   swaps?: number;
   /** Once in a fight, the first time the bar slips off costs nothing for so many seconds. */
   spares?: number;
+  /** The bar is so many times as wide, narrows to its own width in so many seconds on the fish, and swells again off it. */
+  breathes?: { wide: number; narrows: number; swells: number };
+  /** Something bright on the track, `every` so many seconds: the bar over it brings the catch on by so many `seconds`. */
+  glints?: { every: number; stays: number; seconds: number };
+  /**
+   * A post in the track at `at`. A fish that crosses it at `dart` track lengths a second or faster
+   * runs into it and stands still for so many seconds, up to `times` in a fight.
+   */
+  peg?: { at: number; dart: number; stops: number; times: number };
   /** With the fish so near to either end of the track, what a slip costs is multiplied by `drain`. */
   ends?: { within: number; drain: number };
   /**

@@ -6,7 +6,7 @@ import { designOf, type FishDesign } from './design';
  * Which fish bites is the server's decision once there is a server; until
  * then the demo simply takes the next one.
  */
-export const DEMO_FISH: readonly FishDesign[] = FISH.map(designOf);
+export const DEMO_FISH: readonly FishDesign[] = FISH.map((species) => designOf(species));
 
 /** The rarity of a species as the catch card words it. */
 export function rarityName(fishId: string): string {

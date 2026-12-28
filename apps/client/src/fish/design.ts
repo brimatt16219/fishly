@@ -1,4 +1,4 @@
-import type { FishLook, FishSpecies } from '@fishly/content';
+import type { FishLook, FishSpecies, TimeOfDay } from '@fishly/content';
 
 export type { FinLook as FinDesign, FishColors } from '@fishly/content';
 
@@ -11,6 +11,9 @@ export interface FishDesign extends FishLook {
   name: string;
 }
 
-export function designOf(species: FishSpecies): FishDesign {
-  return { id: species.id, name: species.name, ...species.look };
+/** A species as it looks at an hour. Without one, as it looks by day. */
+export function designOf(species: FishSpecies, time?: TimeOfDay): FishDesign {
+  const { byHour, ...plain } = species.look;
+  const other = time && byHour?.time.includes(time) ? byHour.look : undefined;
+  return { id: species.id, name: species.name, ...plain, ...other };
 }

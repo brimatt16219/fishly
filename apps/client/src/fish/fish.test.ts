@@ -237,7 +237,7 @@ describe('skinAt', () => {
 
 describe('every fish as it is built', () => {
   // Those in the game, and one of every other body the generator knows.
-  it.each([...DEMO_FISH, ...MENAGERIE.map(designOf)])(
+  it.each([...DEMO_FISH, ...MENAGERIE.map((species) => designOf(species))])(
     '$name has no broken corners, and is cheap enough to draw',
     (design) => {
       const geometry = buildFish(design, dress(design, {}), new Spine(design)).toGeometry();

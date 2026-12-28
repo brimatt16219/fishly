@@ -76,6 +76,14 @@ export const WEIGHHOUSE_FISH: readonly FishSpecies[] = [
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 350,
     look: {
+      picture: {
+        rows: ['..ddd..', '.ddddd.', '.dd.ddd', '.ddddd.', '..ddd..', '.ddddd.'],
+        inks: { d: 0x5f6f80 },
+        from: 0.34,
+        to: 0.72,
+        top: 0.26,
+        bottom: 0.72,
+      },
       length: 0.13,
       depth: 0.98,
       girth: 0.16,

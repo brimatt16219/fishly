@@ -103,6 +103,11 @@ export const DRIFT_FISH: readonly FishSpecies[] = [
     weight: { min: 0.9, max: 5 },
     pricePerKg: 9.05,
     look: {
+      byHour: {
+        time: ['day'],
+        book: 'It is on nights. By day its eyes are shut.',
+        look: { eyesAt: { along: 0.17, up: 0.16, shut: true } },
+      },
       length: 0.5,
       depth: 0.5,
       girth: 0.5,

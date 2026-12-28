@@ -115,6 +115,18 @@ const WORDS: Words = {
     'Each press takes it the other way than the last',
   ],
   spares: (seconds) => [`The first slip of a fight costs nothing for ${seconds} s`],
+  breathes: ({ wide, narrows }) => [
+    `The bar is ${percent(wide - 1)} wider, and narrows in ${narrows} s on a fish`,
+    'It swells again while the fish is off it',
+  ],
+  glints: ({ every, seconds }) => [
+    `Every ${every} s something bright lies on the track`,
+    `Fetch it with the bar, and it is worth ${seconds} s on the fish`,
+  ],
+  peg: ({ stops, times }) => [
+    'A post stands in the track',
+    `A fish that darts into it stands dazed for ${stops} s, ${times} times a fight`,
+  ],
   ends: ({ drain }) => [`Near either end of the track, a slip costs ${percent(1 - drain)} less`],
   tow: ({ weather, seconds }) => [
     `In ${listed(weather)} fish swim to you for ${seconds} s at first`,

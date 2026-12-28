@@ -10,15 +10,18 @@ import {
   GREAT_PAGE,
   handActOf,
   isWonder,
+  MASTER_LINES,
   ONCE,
   ORCHARD,
   PASSERS,
   pageOf,
   RARITIES,
   SEA_ANIMALS,
+  SHINY_OWN,
   seaAnimalOf,
   type TellsOf,
   TITLES,
+  type TimeOfDay,
   TRAVELS,
   VARIANTS,
   WEATHER,
@@ -61,7 +64,11 @@ export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
   refresh: () => void;
   /** A still portrait of a species. */
-  portrait: (species: FishSpecies, variant?: FishVariant) => Promise<ImageData | undefined>;
+  portrait: (
+    species: FishSpecies,
+    variant?: FishVariant,
+    time?: TimeOfDay,
+  ) => Promise<ImageData | undefined>;
   /** Asks the room to put a title under the player's name, or to take it off. */
   wear: (title: string | null) => void;
   /** Opens the board of the heaviest of a species. */
@@ -183,6 +190,23 @@ export function roundLines(fishId: string, catches: number): string[] {
     return [`In another water every day of the week. People hear where it is.${more}`];
   }
   return traveller.round.map(({ where }, day) => `${WEEKDAYS[day] ?? ''}: ${where}`);
+}
+
+/** What is said of its kind: the line on its card, and from the second tier of mastery one more. */
+export function ownLines(fishId: string, tier: number): string[] {
+  const hint = FISH.find(({ id }) => id === fishId)?.hint;
+  const second = MASTER_LINES[fishId];
+  return [...(hint ? [hint] : []), ...(second && tier >= BOOK.secondLine ? [second] : [])];
+}
+
+/** What it looks like at some hours, and what a Shiny one has of its own, for whoever has landed one. */
+export function sightLines({ fishId, shiny }: Pick<BookEntry, 'fishId' | 'shiny'>): string[] {
+  const byHour = FISH.find(({ id }) => id === fishId)?.look.byHour;
+  const own = SHINY_OWN[fishId];
+  return [
+    ...(byHour ? [byHour.book] : []),
+    ...(own && shiny ? [`Its Shiny one: ${own.book}`] : []),
+  ];
 }
 
 /** What it does in the hand, once it has been caught. */
@@ -344,6 +368,8 @@ export class BookPanel extends ListPanel {
   private left = 0;
   /** Which of the looks caught the chosen fish is shown in. */
   private look: FishVariant = {};
+  /** The hour that it is shown at, if not as it mostly looks. */
+  private hour: TimeOfDay | undefined;
   /** Draws the aura on the page shown, as it is at a moment. */
   private moving: ((seconds: number, calm: boolean) => void) | undefined;
 
@@ -401,6 +427,7 @@ export class BookPanel extends ListPanel {
   open(fishId?: string): void {
     this.chosen = fishId;
     this.look = {};
+    this.hour = undefined;
     const species = FISH.find((fish) => fish.id === fishId);
     if (species) this.area = species.area;
     this.options.refresh();
@@ -432,6 +459,7 @@ export class BookPanel extends ListPanel {
     if (!this.chosen) this.left = this.scroller.scrollTop;
     this.chosen = fishId;
     this.look = {};
+    this.hour = undefined;
     this.render();
     if (!fishId) this.scroller.scrollTop = this.left;
   }
@@ -469,6 +497,7 @@ export class BookPanel extends ListPanel {
         this.area = id;
         this.chosen = undefined;
         this.look = {};
+        this.hour = undefined;
       },
     );
     const species = FISH.find((fish) => fish.id === this.chosen);
@@ -622,6 +651,11 @@ export class BookPanel extends ListPanel {
     };
   }
 
+  /** How well its player knows a species, as far as the page has been told. */
+  tierOf(fishId: string): number {
+    return this.book?.get(fishId)?.tier ?? 0;
+  }
+
   private fishPage(species: FishSpecies): ListPage {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((one) => one.id === species.rarity)?.name ?? '';
@@ -641,14 +675,18 @@ export class BookPanel extends ListPanel {
     const great = this.great(species);
     if (golden) body.push(this.titleRow(species));
     if (entry) {
+      body.push(...ownLines(species.id, entry.tier).map((words) => this.text(words, 'own-line')));
       const looks = looksCaught(entry);
       if (looks.length > 1) body.push(this.lookRow(looks));
+      const other = species.look.byHour?.time[0];
+      if (other) body.push(this.hourRow(other));
       const once = onceLines(species.id, this.book ?? new Map());
       const own =
         once.length > 0
           ? once
           : [
               ...entryLines(entry),
+              ...sightLines(entry),
               ...handLines(species.id),
               ...roundLines(species.id, entry.catches),
               ...animalLines(species.id),
@@ -702,6 +740,19 @@ export class BookPanel extends ListPanel {
     return row;
   }
 
+  /** A button that shows it as it looks at its other hours. */
+  private hourRow(time: TimeOfDay): HTMLDivElement {
+    const row = document.createElement('div');
+    row.className = 'look-row';
+    const button = this.button(`At ${time === 'day' ? 'midday' : time}`, () => {
+      this.hour = this.hour ? undefined : time;
+      this.render();
+    });
+    button.setAttribute('aria-pressed', String(this.hour !== undefined));
+    row.append(button);
+    return row;
+  }
+
   /** The title a golden entry gives, and a button to wear it or take it off. */
   private titleRow(species: FishSpecies): HTMLDivElement {
     const title = masterTitle(species.id);
@@ -730,7 +781,7 @@ export class BookPanel extends ListPanel {
     canvas.style.height = `${picture.height * scale}px`;
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('2d');
-    void this.options.portrait(species, this.look).then((image) => {
+    void this.options.portrait(species, this.look, this.hour).then((image) => {
       // By the time it is drawn, another fish or look may have been chosen.
       if (!image || !context || !canvas.isConnected) return;
       this.moving = (seconds, calm) => {
@@ -754,7 +805,7 @@ export class BookPanel extends ListPanel {
     canvas.style.width = `${PORTRAIT_WIDTH * scale}px`;
     canvas.style.height = `${PORTRAIT_HEIGHT * scale}px`;
     canvas.setAttribute('aria-hidden', 'true');
-    void this.options.portrait(species, look).then((image) => {
+    void this.options.portrait(species, look, this.hour).then((image) => {
       const context = canvas.getContext('2d');
       if (!image || !context) return;
       const shown = caught

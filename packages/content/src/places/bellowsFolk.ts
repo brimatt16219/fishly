@@ -128,7 +128,7 @@ export const BELLOWS_RODS: readonly Rod[] = [
     level: 52,
     stats: { lure: 28, luck: 86, control: 20, calm: 22, strength: 6000 },
     heatproof: true,
-    gives: { reel: { drain: 0.6 } },
+    gives: { reel: { drain: 0.6 }, breathes: { wide: 1.3, narrows: 1.5, swells: 2.5 } },
     effect: { kind: 'embers', colors: [0xfff2b0, 0xf79a3e, 0xc24a3e], rate: 0.9, burst: 9 },
   },
 ];
