@@ -132,6 +132,8 @@ import {
   type PostRequest,
   type PourMessage,
   type PourRequest,
+  type PuntMessage,
+  type PuntRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -530,6 +532,8 @@ export interface RoomEvents {
   pod(message: PodMessage): void;
   swallow(message: SwallowMessage): void;
   halfPint(message: PintMessage): void;
+  /** The punts on the sea of clouds. */
+  punt(message: PuntMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -766,6 +770,10 @@ export class Connection implements FishingLink {
   /** Lifts the loose corner in the Draught, or lays it down. */
   askSwallow(request: SwallowRequest): void {
     if (this.available) this.room?.send(ROOM.swallow, request);
+  }
+
+  askPunt(request: PuntRequest): void {
+    if (this.available) this.room?.send(ROOM.punt, request);
   }
 
   askHalfPint(request: PintRequest): void {
@@ -1187,6 +1195,7 @@ export class Connection implements FishingLink {
     on(ROOM.pod, (message: PodMessage) => this.events.pod(message));
     on(ROOM.swallow, (message: SwallowMessage) => this.events.swallow(message));
     on(ROOM.halfPint, (message: PintMessage) => this.events.halfPint(message));
+    on(ROOM.punt, (message: PuntMessage) => this.events.punt(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.daylight, (message: DaylightMessage) => this.events.daylight(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));

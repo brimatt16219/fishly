@@ -24,7 +24,7 @@ export interface PuntDrift extends Spot {
 const TURNS_FROM = 0.3;
 const COMES_ROUND = 3.4;
 /** How far past where a punt goes a line may still come down. */
-const PAST = 8;
+const PAST = 3;
 
 export const puntId = ({ id }: Pick<PuntRules, 'id'>, index: number): string => `${id}-${index}`;
 /** Which of them somebody is aboard of, by its id. */

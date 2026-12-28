@@ -86,8 +86,12 @@ export const PUNTS: PuntRules = {
     gather: 1,
     length: 4.8,
     beam: 1.6,
-    helm: { x: 0, z: 0.1 },
-    deck: [[-0.5, -0.5, 0.5, 0.6, 0.48]],
+    helm: { x: 0, z: -1.6 },
+    // Whoever has the pole stands at the stern, and somebody else between the cushions.
+    deck: [
+      [-0.5, -1.8, 0.5, -1.4, 0.48],
+      [-0.5, -0.5, 0.5, 0.6, 0.48],
+    ],
     posts: [],
     soldIn: null,
     price: 0,

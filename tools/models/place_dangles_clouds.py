@@ -34,8 +34,8 @@ def punt(m, v):
     m.cylinder(0.04, 1.5, 5).at(0, 0.5, 2.1).paint("clothNavy")
     m.box(0.22, 0.26, 0.22).at(0, 1.9, 2.1).paint("lantern").use("lamp")
     m.box(0.3, 0.06, 0.3).at(0, 2.16, 2.1).paint("clothNavy")
-    m.cylinder(0.05, 3.1, 5).at(0, 0.5, -2.1).paint("paintWhite")
-    m.loft([[(0.02, 3.55, z), (0.02, 3.1, z), (0.95, 3.32, z)] for z in (-2.13, -2.07)]).paint(cushion)
+    m.cylinder(0.05, 2.0, 5).at(0, 0.5, -2.1).paint("paintWhite")
+    m.loft([[(0.02, 2.48, z), (0.02, 2.02, z), (0.95, 2.25, z)] for z in (-2.13, -2.07)]).paint(cushion)
     m.light(0, 2.0, 2.1)
     m.stands(1.6, 4.8)
 
@@ -66,7 +66,7 @@ def bed_sheet(m, v):
         return
     # Folded, with a ribbon.
     for k in range(4):
-        m.box(0.9, 0.1, 0.62).turn(k * 3 - 4).at(0, k * 0.1, 0).paint("paintWhite" if k % 2 else "fishBlue")
+        m.box(0.9, 0.1, 0.62).turn(k * 3 - 4).at(0, -0.02 + k * 0.1, 0).paint("paintWhite" if k % 2 else "fishBlue")
     m.box(0.16, 0.44, 0.66).paint("canvasRed")
 
 
@@ -84,5 +84,5 @@ def chimney(m, v):
     # A boot, hung up to dry.
     m.box(0.16, 0.4, 0.18).at(-0.95, 0.3, 0.64).paint("bootLeather")
     m.box(0.16, 0.14, 0.36).at(-0.95, 0.24, 0.74).paint("bootLeather")
-    m.light(0.45, 1.9, 0)
+    m.light(0.45, 1.74, 0)
     m.stands(1.9, 1.4)

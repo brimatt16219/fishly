@@ -234,7 +234,7 @@ export class Punts {
     const back = this.backs[this.punts.indexOf(punt)];
     if (!back) return;
     const { helm } = this.rules.body;
-    const on = punt.crew.length === 0 ? helm : { x: 0, z: -0.4 };
+    const on = punt.crew.length === 0 ? helm : { x: 0, z: 0.1 };
     punt.crew.push(seat.id);
     punt.usedAt = this.host.now();
     punt.heardAt = this.host.now();

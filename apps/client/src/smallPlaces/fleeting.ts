@@ -10,9 +10,19 @@ import {
   HALF_PINT,
   INSIDE_ROOMS,
   OVERNIGHT_FISH,
+  PUNTS,
 } from '@fishly/content';
 import { BRIGHT_POOL, WOOD_AT, WOOD_MOUNDS } from '@fishly/content/lanternquay';
-import { type BagFish, mayLay, type WoodStage, woodAge, woodGrown } from '@fishly/shared';
+import {
+  type BagFish,
+  mayLay,
+  puntFits,
+  type QuestRecord,
+  sheetFor,
+  type WoodStage,
+  woodAge,
+  woodGrown,
+} from '@fishly/shared';
 
 /** What the page works out about the places that come and go, apart from drawing it (`FleetingShow.ts`). */
 
@@ -108,6 +118,13 @@ function corksFrom(from: Spot): Spot & { reach: number } {
   if (layer && Math.hypot(layer.x - from.x, layer.z - from.z) <= layer.radius)
     return { x: layer.x + 20, z: layer.z, reach: 30 };
   return { x: yard?.x ?? 0, z: yard?.z ?? 0, reach: yard?.reach ?? 4 };
+}
+
+/** The sheet that lies out for whoever is on the sea of clouds, and the ladder down to it for everybody else. */
+export function sheetSpot(from: Spot, quests: Iterable<QuestRecord>): Spot & { reach: number } {
+  const { board, sheets } = PUNTS;
+  const next = puntFits(PUNTS, from, 0.1) ? sheetFor(PUNTS, quests) : undefined;
+  return next ? { x: next.x, z: next.z, reach: sheets.reach } : board;
 }
 
 /** Where a quest that asks for one of the three things to do there leads. */

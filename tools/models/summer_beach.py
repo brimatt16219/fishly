@@ -171,7 +171,7 @@ def parasol(m, v):
 def boats(m, v):
     """The pedal boat, shaped like a swan: under a sheet with its neck out, or in all its glory."""
     for s in (-1, 1):
-        m.loft([[(s * 0.55 - 0.26, 0.1, z), (s * 0.55 + 0.26, 0.1, z), (s * 0.55 + 0.3 * w, 0.5, z), (s * 0.55 - 0.3 * w, 0.5, z)] for z, w in ((-1.4, 0.7), (0.9, 1), (1.5, 0.3))]).paint("paintWhite")
+        m.loft([[(s * 0.55 - 0.26, 0, z), (s * 0.55 + 0.26, 0, z), (s * 0.55 + 0.3 * w, 0.5, z), (s * 0.55 - 0.3 * w, 0.5, z)] for z, w in ((-1.4, 0.7), (0.9, 1), (1.5, 0.3))]).paint("paintWhite")
     m.box(1.5, 0.12, 2.2).at(0, 0.48, -0.2).paint("clothTeal")
     neck = [(0, 0.5, 1.0), (0, 1.1, 1.36), (0, 1.7, 1.2), (0, 2.1, 1.3)]
     m.loft([[(x - r, y, z), (x, y, z + r), (x + r, y, z), (x, y, z - r)] for (x, y, z), r in zip(neck, (0.3, 0.22, 0.17, 0.2))]).paint("paintWhite")
