@@ -26,7 +26,10 @@ interface Afloat {
 interface Inside {
   fleet: { boats: Map<string, Afloat> };
   bells: { sailors: Map<string, { run?: { next: number; from: number } }> };
-  choir: { whirls: { water: { course: { at: (t: number) => { x: number; z: number } } } }[] };
+  choir: {
+    whirls: { water: { course: { at: (t: number) => { x: number; z: number } } } }[];
+    joined: Map<string, object>;
+  };
 }
 const inside = (page: Page): Inside => page.server as unknown as Inside;
 
@@ -80,6 +83,8 @@ describe('the round of the bells', () => {
     // A page that says how things stand by the whirlpools has its boat drawn by them.
     await through(page, 0);
     expect(run(page)).toBeDefined();
+    // They are made, and know of the boat, a moment after it has come near.
+    await until(() => inside(page).choir.joined.has(page.id), 'the whirlpools to know the boat');
     const [west] = inside(page).choir.whirls;
     const mid = west?.water.course.at(performance.now() / 1000);
     if (!mid) throw new Error('No whirlpool');
