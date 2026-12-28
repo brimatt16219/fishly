@@ -1238,8 +1238,8 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | Hundredheat Rod, all mastered        | 94.0      | 113.8        | 100%   | 99%   | 245           | 22,990     | 27,828        |
 | Pothook Rod                          | 59.0      | 48.2         | 100%   | 47%   | 121           | 7,137      | 5,825         |
 | Pothook Rod, all mastered            | 67.5      | 50.3         | 100%   | 93%   | 159           | 10,743     | 8,005         |
-| Held Breath                          | 79.5      | 65.8         | 100%   | 74%   | 126           | 9,996      | 8,271         |
-| Held Breath, all mastered            | 84.0      | 68.6         | 100%   | 97%   | 160           | 13,438     | 10,980        |
+| Held Breath                          | 80.7      | 65.9         | 100%   | 78%   | 126           | 10,172     | 8,310         |
+| Held Breath, all mastered            | 84.4      | 68.7         | 100%   | 97%   | 160           | 13,517     | 11,004        |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
