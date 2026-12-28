@@ -187,7 +187,7 @@ export const LAMPS: PintLayer = {
     },
     {
       id: 'the-back-streets',
-      x: 82,
+      x: 79.5,
       z: -62,
       reach: 5,
       label: 'Get out, into the Streets',

@@ -78,9 +78,9 @@ export interface PintWorld {
   carried(seat: Seat): void;
   /** What a player has found, to be kept with the XP that it brings. */
   kept(seat: Seat, record: QuestRecord, xp: number): void;
-  /** The XP from their level to the next: a find brings nobody more than that. */
   /** Whether they have a suit for so deep. */
   hasSuit(seat: Seat, grade: number): boolean;
+  /** The XP from their level to the next: a find brings nobody more than that. */
   nextLevel(seat: Seat): number;
   /** Something is done that an errand may ask for. */
   did(seat: Seat, act: 'corks'): void;
