@@ -157,6 +157,19 @@ describe('the night of small lights', () => {
     expect(a.coins).toBe(pays(night.pay));
   });
 
+  it('counts the fish of whoever loads the page again only once', () => {
+    const a = player('a');
+    const room = sea([a]);
+    evening(room);
+    room.land(a);
+    const before = room.view(a).night;
+    for (let i = 0; i < 5; i++) {
+      room.leave(a);
+      room.join(a);
+    }
+    expect(room.view(a).night).toEqual(before);
+  });
+
   it('pays at dawn for the steps that were done', () => {
     const a = player('a');
     const room = sea([a]);

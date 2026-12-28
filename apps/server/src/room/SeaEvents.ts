@@ -33,6 +33,9 @@ const SLACK = 0.6;
 /** How a part that was brought back stands among the fish of a player's record. */
 const PART = 'part';
 
+const countedAs = (seat: Seat, id: SeaEventId, { slot }: Did): string =>
+  `${seat.playerId ?? seat.id} ${id} ${slot}`;
+
 type Spot = { x: number; z: number };
 type Wage = { coins: number; xp: number };
 
@@ -115,6 +118,8 @@ export class SeaEvents {
   private joke: { id: string; until: number } | undefined;
   private forced: { cake?: EventTime; tiny?: { festival: TinyFestival; coming: EventTime } } = {};
   private isStale = false;
+  /** How much of what each did in which coming this sea has counted, so that no reload counts it again. */
+  private readonly counted = new Map<string, number>();
 
   constructor(room: Around, rules: SeaEventRules, host: SeaEventsHost) {
     this.room = room;
@@ -167,8 +172,11 @@ export class SeaEvents {
     const did = this.didIn(seat, id, { night, cake, tiny }[id]?.slot);
     if (!this.isYoung || !did) return;
     this.isStale = true;
+    const key = countedAs(seat, id, did);
+    const fresh = Math.max(0, did.fish.length - (this.counted.get(key) ?? 0));
+    this.counted.set(key, did.fish.length);
     if (night && id === 'night') {
-      night.got += did.fish.length;
+      night.got += fresh;
       if (did.paid) night.step = this.rules.night.steps;
       this.climb();
     }
@@ -177,7 +185,7 @@ export class SeaEvents {
       if (did.paid || cake.kinds.length >= this.rules.cake.needs) this.cakeDone(cake);
     }
     if (tiny && id === 'tiny') {
-      tiny.lit += did.fish.length;
+      tiny.lit += fresh;
       if (did.fish.some((one) => one !== PART)) delete tiny.parts;
     }
   }
@@ -523,6 +531,7 @@ export class SeaEvents {
     const kept = this.done.get(seat.id);
     if (!kept) return;
     kept.did = { ...kept.did, [id]: did };
+    this.counted.set(countedAs(seat, id, did), did.fish.length);
     kept.count += 1;
     const record = {
       ...newQuest(SEA_EVENTS_RECORD),
