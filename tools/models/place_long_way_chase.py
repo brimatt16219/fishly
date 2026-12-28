@@ -111,7 +111,7 @@ def midstream(m, v):
         m.box(0.18, 0.08, 1.1).turn(s * 20).at(s * 1.25, 0, 0.35).paint("choirWet")
 
 
-@model("lw-quick", GROUP, sits="water")
+@model("lw-quick", GROUP, sits="free")
 def quick(m, v):
     """Three arrows of white water, one behind another, the way the river is quickest."""
     for i in range(3):
@@ -129,7 +129,7 @@ def fry(m, v):
         m.box(0.03, 0.06, 0.06).at(s * 0.09, 0.01, 0.18).paint("eye")
 
 
-@model("lw-foam", GROUP, variants=2, sits="water")
+@model("lw-foam", GROUP, variants=2, sits="free")
 def foam(m, v):
     """A streak of foam that goes by."""
     m.box(0.12, 0.05, (1.5, 0.9)[v]).at(0, 0, 0).paint("choirFoam")

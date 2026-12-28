@@ -76,7 +76,7 @@ def upbeat_cymbal(m, v):
 @here("upbeat-horn", variants=2)
 def upbeat_horn(m, v):
     """A horn of old bronze that has grown up out of the rock, bent over to listen at the water."""
-    m.rock(0.8).scale(1.2, 0.6, 1).at(0, 0.1, 0).paint("rockDark")
+    m.rock(0.8).scale(1.2, 0.7, 1).at(0, 0, 0).paint("rockDark")
     high = 1.5 - v * 0.4
     m.cylinder(0.2, high, 8, top=0.26).at(0, 0.2, 0).paint("copperGreen")
     m.cylinder(0.32, 0.12, 8).at(0, 0.7, 0).paint("brass")
