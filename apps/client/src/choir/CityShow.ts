@@ -185,7 +185,7 @@ export class CityShow {
     const places = (): readonly Place[] => {
       const { gone } = this;
       return gone && this.room === this.rules.quarters.room
-        ? [{ area: this.rules.area, x: gone.x, z: gone.z, reach: reach - 0.6 }]
+        ? [{ area: 'lanternquay', x: gone.x, z: gone.z, reach }]
         : [];
     };
     return {
