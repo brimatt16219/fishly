@@ -23,6 +23,7 @@ export const INSIDE_EFFECTS = [
   'lampCatch',
   'lampOut',
   'lampLow',
+  'turnPage',
 ] as const;
 export type InsideEffect = (typeof INSIDE_EFFECTS)[number];
 
@@ -220,6 +221,25 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
         glide: 0.04,
         peak: 0.03,
         decay: 0.06,
+      });
+    },
+    // One large sheet of paper, taken by its corner and laid over.
+    turnPage: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2600,
+        to: 1100,
+        peak: 0.12,
+        attack: 0.09,
+        decay: 0.2,
+      });
+      return hiss(kit, out, when + 0.26, {
+        filter: 'lowpass',
+        from: 1500,
+        to: 400,
+        peak: 0.16,
+        attack: 0.02,
+        decay: 0.12,
       });
     },
     // One beat, in two halves, from something as large as a cart.

@@ -104,6 +104,7 @@ const UNTOLD: readonly string[] = [
   'candlemouth',
   'half-pint',
   'hearsay',
+  'lending-rocks',
 ];
 /** The last page, which has no fish on it. */
 const FIRSTS_PAGE = 'firsts';

@@ -188,5 +188,7 @@ export const ACTS = [
   'weigh',
   'corks',
   'sheet',
+  'answer',
+  'count',
 ] as const;
 export type ActId = (typeof ACTS)[number];

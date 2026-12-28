@@ -360,6 +360,7 @@ import { KIT_TICK_MS, Kit } from './Kit.ts';
 import { LampRound } from './LampRound.ts';
 import { Late } from './Late.ts';
 import { Ledges } from './Ledges.ts';
+import { Lending } from './Lending.ts';
 import { Lights } from './Lights.ts';
 import { Lines } from './Lines.ts';
 import { LongCold } from './LongCold.ts';
@@ -1054,6 +1055,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roomOf: (seat) => this.insides.roomOf(seat),
     hasSuit: (seat, grade) => this.hasSuit(seat, grade),
     setDown: (seat, to, words) => this.setDown(seat, to, words),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
+  /** Who has which book of the Lending Rocks out, and what it does for them. */
+  private readonly lending = new Lending(this.around, {
+    now: seconds,
+    wall: () => Date.now() + this.dateShift,
+    hour: () => this.state.hour,
+    roll: Math.random,
+    roomOf: (seat) => this.insides.roomOf(seat),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
   private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
@@ -1773,6 +1783,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.drift.tell();
       this.fleeting.tick();
       this.undertow.tick();
+      this.lending.tick();
       this.reach.second(seconds());
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -2387,6 +2398,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (told && water.habitat === quarters.habitat) {
           sooner.wait = Math.min(sooner.wait ?? 1, quarters.wait);
         }
+        const read = this.lending.wait(this.seats.get(id), water, { x, z });
+        if (read !== undefined) sooner.wait = Math.min(sooner.wait ?? 1, read);
         if (dream && dream.wait !== undefined) sooner.wait = dream.wait;
         const whole: Water = {
           ...water,
@@ -2499,7 +2512,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const owes = bosses.find(({ coated }) => coated > 0);
         const coat = content.bosses.find(({ id: one }) => one === owes?.boss)?.coat;
         if (owes && coat) return { coat, boss: owes.boss };
-        const charged = this.tricks.owedCoat(id, water);
+        const charged = this.tricks.owedCoat(id, water) ?? this.lending.owedCoat(id, water);
         return charged === undefined ? undefined : { coat: charged };
       },
       baitTaken: (baitId) => this.baitTaken(id, baitId),
@@ -2560,7 +2573,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendFinds(seat);
     this.sendQuests(seat);
     this.sendBell(seat);
-    this.sendMidway(seat);
     this.sendBosses(seat);
     this.sendTraps(seat);
     this.ember.tell(seat);
@@ -2590,6 +2602,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.halfMade.arrived(seat, saved?.quests);
     this.fleeting.arrived(seat, saved?.quests);
     this.enough.arrived(seat, saved?.quests);
+    this.lending.arrived(seat, saved?.quests);
+    // After what was saved of the small places is read, or a page that comes back hears of nothing kept.
+    this.sendMidway(seat);
     this.cloakroom.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
     this.daily.arrived(seat, saved?.quests);
@@ -2909,8 +2924,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.lowerQuarry(change.water, all.length);
         this.ebb.landed(seat, change.water);
         const { owedBy: boss, told } = change;
-        const due = boss || told ? undefined : this.tricks.owedCoat(id, change.water);
-        this.tricks.landed(seat, change.water, due !== undefined && fish.coat === due);
+        const { water } = change;
+        const due =
+          boss || told
+            ? undefined
+            : (this.tricks.owedCoat(id, water) ?? this.lending.owedCoat(id, water));
+        const worn = due !== undefined && fish.coat === due;
+        this.tricks.landed(seat, water, worn);
+        this.lending.landed(seat, water, worn);
       }
       if (rodId) seat.bag.landedOn(rodId, all);
       // A great fish out of a hunt is somebody's once a visit, which is written with it.
@@ -3326,6 +3347,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.drift.left(seat);
       this.fleeting.left(seat);
       this.enough.left(seat);
+      this.lending.left(seat);
       this.undertow.left(seat);
       this.cloakroom.left(seat);
       this.festivals.left(seat);
@@ -3974,6 +3996,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         weather: this.state.weather,
         slab: this.tricks.isUp,
         plug: this.undertow.isOut,
+        book: this.lending.out(seat),
       }),
       (door) => this.dangles.bars(door),
     );
@@ -4434,7 +4457,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       named && this.brushwork.water(this.evening.water(this.forts.water(named, { x, z })), seat);
     const lowered = fought && this.quarry.water(fought, { x, z }, this.state.hour);
     const fled = lowered && this.fleeting.water(lowered, { x, z });
-    const there = fled && this.undertow.water(fled, { x, z }, seat);
+    const there = fled && this.lending.water(this.undertow.water(fled, { x, z }, seat), { x, z });
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
     return lit && this.hearth.water(lit, { z }, seconds());
   }
@@ -4559,6 +4582,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (request.type === 'let-go' || request.type === 'stopper' || request.type === 'plate') {
       const problem =
         request.type === 'let-go' ? this.grove.letGo(seat) : this.fleeting[request.type](seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
+    if (request.type === 'borrow' || request.type === 'bring-back') {
+      const { lending } = this;
+      const problem =
+        request.type === 'borrow' ? lending.borrow(seat, request.book) : lending.bringBack(seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
+    if (request.type === 'step-on' || request.type === 'count') {
+      const { lending } = this;
+      const problem =
+        request.type === 'step-on'
+          ? lending.stepOn(seat, request.note)
+          : lending.count(seat, request.strike, request.said);
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
@@ -4703,6 +4742,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.drift.greet(seat);
     this.fleeting.greet(seat);
     this.enough.greet(seat);
+    this.lending.greet(seat);
     this.undertow.greet(seat);
     this.unmoved.greet(seat);
     this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
@@ -8269,6 +8309,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       half,
       doubtful,
       gold,
+      lending,
       garden,
       copper,
       forts,
@@ -8409,6 +8450,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     else if (Array.isArray(grove)) this.grove.force(Number(grove[0]), Number(grove[1]));
     if (typeof half === 'number') this.halfMade.force(half);
     else if (Array.isArray(half)) this.halfMade.force(Number(half[0]), Number(half[1]));
+    if (seat && typeof lending === 'object' && lending !== null) this.lending.force(seat, lending);
     if (seat && (gold === 'laid' || Array.isArray(gold))) this.enough.force(seat, gold);
     if (typeof bowls === 'number') this.fleeting.fill(bowls);
     if (typeof undertow === 'object' && undertow !== null) this.undertow.force(undertow, seat);

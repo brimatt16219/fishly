@@ -2678,6 +2678,20 @@ With it 5.26 is whole.
 - **Errand:** One Potato: three plain fish on the scales, a potato from the cook of the Half-Made Island, half of it planted in the only earth there is, a plain fish for the other half, and supper. 10,000 coins, 12,000 XP, 20 Silver Minnow and the title Who Had a Potato. **Hidden:** the cow, the well, and what he keeps behind the house.
 - **Measured** with `pnpm places`, coins and XP beside the middle place of the level: +47% and +28% at 165, +16% and +7% at 200, -5% and +2% at 230. It is the best place there is around level 165, as it takes the most to get to.
 
+**The Lending Rocks** (task 5.12, built 2026-12-27; all of it proposed until the owner has played it). A library in a sea stack that is itself a stack of books, at 560, 200, with a dock and a small house on top. Eugenia Vellum lends one book at a time. A book is taken from its shelf, laid on the lectern and stepped into, and brought back at the box by the door. A borrowed book stays out over a reload. Whoever is late is told by how many days, and pays nothing. The Swallow, whose road lay straight over the rocks, goes round them now.
+
+Each book is a room of one colour with one large thing to look at, and its water has a rule of its own:
+
+- **Forty Tunes for One Hand** (rose, one great stone hand over the water; levels 45 to 75): step on one of three stones, and the pool plays a tune of four notes. Played back, it halves the wait for a bite for 80 seconds.
+- **A Short History of Bang** (night blue, a cloud on a pulley; 75 to 110): a flash every 24 seconds, its bang one to five seconds later. A count that is right adds 2 to the lamps of one's own pool and a fish adds 1; at 48 the next fish is surely Thunderlit, as the Kiln Isle does it.
+- **Mind Your Fingers** (red, a book that is a mouth; 110 to 160): its fish bite pieces off the bar in the reel, three at the most, which heal.
+- **Read by a Window** (amber, a window up to the roof; 160 to 230): the light of the window goes round the pool in two hours of the game. Fish bite only where it lies.
+- **Errata** (grey and white with red, a table laid for tea on the ceiling; 230 to 300): the rings show where the fish are not. They are opposite, through the middle of the pool, and bite sooner for whoever casts there.
+
+Tunes, counts and lamps are each player's own: nobody can spoil or use another's. **Fish:** 23, four or five to a book, none of them Mythic, since a Mythic needs a move of its own in the reel. **Errand:** Somebody Writes in Them: do as the pencil in the margins says in all five books, and find in the old register who wrote it. 4,000 coins, 4,400 XP, 14 Silver Minnow and the title Who Brings Them Back. **Hidden:** the top of the ladder, the stair to nowhere in Errata, and the trolley outside.
+
+- **Measured** with `pnpm places`, coins and XP beside the middle place of the level: Forty Tunes +6 to +19% coins, Bang +4 to +15%, Mind Your Fingers +15% and +15 to +21% XP, the Window -7 to +6%, Errata -2 to +1% and up to +9% XP. Two stand higher at one level, beside the best that was there: Bang +45% at 110, where the Overlock has +38%, and the Window +39% at 165, where Enough has +43%.
+
 What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 the Upright Fleet 28,170 and 30,990, the Rehearsal 25,410 and 26,830, the Plughole 23,690 and 28,760, beside Hush's 19,640 and 26,910 and the Choir's 14,310 and 23,250; with the Rose Window the Choir's 44,550 and 27,710 beside the Fleet's 33,260 and 36,560.
 
 ### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe

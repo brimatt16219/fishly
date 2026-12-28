@@ -9,6 +9,7 @@ import {
   HALF_MADE,
   HEARTH,
   LANTERN_DRIFT,
+  LENDING,
   MOTHS,
   ORCHARD,
   UNDERTOW,
@@ -57,6 +58,10 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   dressed: 'They hang level. Leave them so.',
   enough: HALF_MADE.words.enough,
   lit: LANTERN_DRIFT.words.again,
+  out: 'One book at a time. Bring the other one back first.',
+  'none-out': LENDING.words.none,
+  early: LENDING.bang.words.early,
+  said: LENDING.bang.words.said,
 };
 
 export interface MidwayOptions {

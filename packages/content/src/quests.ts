@@ -50,6 +50,7 @@ import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
 import { FORT_QUESTS } from './places/fortFolk.ts';
 import { GLASS_QUESTS } from './places/glassFolk.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
+import { LENDING_QUESTS } from './places/lendingFolk.ts';
 import { LODESTONE_QUESTS } from './places/lodestoneFolk.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { LOWERING_QUESTS } from './places/loweringFolk.ts';
@@ -1229,6 +1230,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...HALF_MADE_QUESTS,
   ...DRIFT_QUESTS,
   ...ENOUGH_QUESTS,
+  ...LENDING_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

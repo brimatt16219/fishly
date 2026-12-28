@@ -2,11 +2,14 @@ import {
   INSIDE_ROOMS,
   INSIDES,
   type Inside,
+  inRoom,
+  LENDING,
   type Motes,
   type PlacedRoom,
   type RoomLook,
 } from '@fishly/content';
 import {
+  bookByRoom,
   DARK_SECONDS,
   type Done,
   type DoorMessage,
@@ -51,6 +54,7 @@ const SOUNDS = {
   lift: 'cupLift',
   crawl: 'crawl',
   slide: 'crawl',
+  page: 'turnPage',
 } as const satisfies Record<string, Effect>;
 
 export interface InsideShowOptions {
@@ -170,13 +174,22 @@ export class InsideShow {
   }
 
   /** The door to take towards a spot in another room or out of doors. Nothing if it is on the same floor. */
-  wayTo(from: { x: number; z: number }, to: { x: number; z: number }): Threshold | undefined {
+  wayTo(
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+  ): { x: number; z: number; reach: number } | undefined {
     const here = this.at(from)?.room.id;
     const there = this.at(to)?.room.id;
     if (here === there) return undefined;
     // A door that is dry for a few seconds is led to all the while: one waits before it.
-    const done = { ...this.options.done(), wave: true };
-    return wayThrough(this.doors, { room: here, ...from }, there, done);
+    const { book, ...rest } = this.options.done();
+    const read = bookByRoom(LENDING, there)?.id;
+    const done = { ...rest, wave: true, book: read };
+    const way = wayThrough(this.doors, { room: here, ...from }, there, done);
+    // To the picture of a book by way of its shelf, or of the box for the one that is out.
+    if (here !== LENDING.room || !read || read === book) return way;
+    const next = book ? LENDING.box : LENDING.shelves[read];
+    return { ...inRoom(LENDING.room, next.x, next.z), reach: LENDING.reach };
   }
 
   /** The files and the rooms to have ready for a player at a spot: the one they are in, and those behind doors near them. */
@@ -268,8 +281,9 @@ export class InsideShow {
 
   /** Whether a door shows its button now. */
   hasButton(threshold: Threshold): boolean {
-    // Where a rainbow stands there is nothing at all without one.
-    if (threshold.door.opens?.weather && !isOpen(threshold, this.options.done())) return false;
+    // Where a rainbow stands there is nothing at all without one, nor on a bare lectern.
+    const { weather, book } = threshold.door.opens ?? {};
+    if ((weather || book) && !isOpen(threshold, this.options.done())) return false;
     return !isWalkedInto(threshold) || !isOpen(threshold, this.options.done());
   }
 
