@@ -26777,7 +26777,7 @@
   {
    "name": "muffling-roof",
    "group": "festival-muffling",
-   "sits": "air",
+   "sits": "free",
    "variants": [
     {
      "node": "muffling-roof__0",
@@ -27026,12 +27026,12 @@
      "triangles": 40,
      "min": [
       -0.776,
-      -0.26,
+      -0.161,
       -0.501
      ],
      "max": [
       1.251,
-      0.67,
+      0.769,
       0.501
      ],
      "lights": [],
@@ -27047,12 +27047,12 @@
      "triangles": 60,
      "min": [
       -1.426,
-      -0.277,
+      -0.172,
       -0.633
      ],
      "max": [
       1.121,
-      0.713,
+      0.818,
       0.433
      ],
      "lights": [],
@@ -27068,7 +27068,7 @@
      "triangles": 44,
      "min": [
       -0.927,
-      -0.311,
+      -0.192,
       -0.598
      ],
      "max": [
@@ -27089,7 +27089,7 @@
   {
    "name": "muffling-cap",
    "group": "festival-muffling",
-   "sits": "air",
+   "sits": "free",
    "variants": [
     {
      "node": "muffling-cap__0",
@@ -27141,7 +27141,7 @@
   {
    "name": "muffling-scarf",
    "group": "festival-muffling",
-   "sits": "air",
+   "sits": "free",
    "variants": [
     {
      "node": "muffling-scarf__0",
@@ -27387,7 +27387,7 @@
       [
        0.0,
        1.9,
-       0.9
+       0.4
       ]
      ],
      "feet": [
@@ -27569,7 +27569,7 @@
   {
    "name": "muffling-rails",
    "group": "festival-muffling",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "muffling-rails__0",
@@ -27597,7 +27597,7 @@
   {
    "name": "muffling-train",
    "group": "festival-muffling",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "muffling-train__0",
@@ -27854,7 +27854,7 @@
       [
        0.0,
        0.5,
-       0.7
+       0.35
       ]
      ],
      "feet": [
@@ -27881,7 +27881,7 @@
       [
        0.0,
        0.5,
-       0.7
+       0.35
       ]
      ],
      "feet": [
@@ -27908,7 +27908,7 @@
       [
        0.0,
        0.5,
-       0.7
+       0.35
       ]
      ],
      "feet": [
@@ -27942,7 +27942,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -27969,7 +27969,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -27996,7 +27996,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -28023,7 +28023,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -28050,7 +28050,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -28077,7 +28077,7 @@
       [
        0.5,
        1.7,
-       0.7
+       0.5
       ]
      ],
      "feet": [
@@ -28258,7 +28258,7 @@
   {
    "name": "hollow-keeper",
    "group": "festival-whos-there",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "hollow-keeper__0",
@@ -29059,7 +29059,7 @@
       [
        0.6,
        1.3,
-       0.6
+       0.4
       ]
      ],
      "feet": [
@@ -29226,7 +29226,7 @@
       [
        0.0,
        1.2,
-       1.6
+       1.45
       ]
      ],
      "feet": [
@@ -29241,7 +29241,7 @@
   {
    "name": "seconds-salt",
    "group": "festival-seconds",
-   "sits": "air",
+   "sits": "free",
    "variants": [
     {
      "node": "seconds-salt__0",

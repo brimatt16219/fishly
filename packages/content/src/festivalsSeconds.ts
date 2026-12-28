@@ -26,7 +26,7 @@ const FAR = 1.3;
 const SALT: PassDeed = {
   kind: 'pass',
   name: 'Pass the Salt',
-  goal: 'Six guests are not speaking. Take the salt from one to the next',
+  goal: 'Take the salt round six silent guests',
   reach: 2.7,
   take: 'Take the salt',
   give: 'Pass the salt',

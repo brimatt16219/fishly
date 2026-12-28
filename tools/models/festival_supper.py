@@ -214,7 +214,7 @@ def stall(m, v):
     m.box(0.34, 0.03, 0.24).at(0.6, 1.16, 0.14).paint("paintWhite")
     m.box(0.06, 0.16, 0.06).at(0.6, 1.0, 0.14).paint("trunk")
     m.box(0.16, 0.2, 0.16).at(0.94, 1.0, 0.24).paint("lantern").use("lamp")
-    m.light(0.6, 1.3, 0.6)
+    m.light(0.6, 1.3, 0.4)
     m.stands(2.1, 0.9)
 
 
@@ -284,11 +284,11 @@ def deep_dish(m, v):
         m.box(0.06, 0.06, 0.06).at(0.32, 0.46, 1.32).paint("brass")
         for x in (-0.62, 0.86):
             m.box(0.26, 0.26, 0.05).tilt(x=-20).at(x, 1.02, 1.14).paint("lampYellow").use("lamp")
-        m.light(0, 1.2, 1.6)
+        m.light(0, 1.2, 1.45)
     m.stands(2.8)
 
 
-@dress("seconds-salt", 1, "air")
+@dress("seconds-salt", 1, "free")
 def salt(m, v):
     """The salt. It has been round this table before."""
     m.cylinder(0.12, 0.22, 7, top=0.09).paint("porcelain")

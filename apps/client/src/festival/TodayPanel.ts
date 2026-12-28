@@ -125,6 +125,7 @@ export class TodayPanel extends ListPanel {
 
   protected override draw(): ListPage {
     const facts = this.options.facts();
+    this.size = this.tab === 'doors' ? 'wide' : 'tall';
     return {
       title: TITLES[this.tab],
       tabs: this.turns(TABS, this.tab === 'doors' ? 'festival' : this.tab, (id) => {
@@ -377,7 +378,7 @@ export class TodayPanel extends ListPanel {
           ...(missing ? [missing.where] : []),
           ...(next ? [next.who] : []),
           ...(deed.kind !== 'doors' && !missing && !next ? ['Done for today'] : []),
-          ...(deed.kind === 'doors' && !isAtDoors ? ['In the cupboard on the south lawn'] : []),
+          ...(deed.kind === 'doors' && !isAtDoors ? ['On the south lawn'] : []),
         ],
         ...(deed.kind === 'doors' && { buttons: [look] }),
       },

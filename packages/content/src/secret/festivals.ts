@@ -54,7 +54,7 @@ export const FESTIVAL_SECRETS: Readonly<Record<string, FishSecret>> = {
   }),
   'creaking-hinge': knocks(['darter', 'feinter'], 0.48, 0.55, {
     time: ['night'],
-    weather: ['wind', 'rain'],
+    weather: ['wind'],
     bait: ['lugworm'],
   }),
   'nobody-there': knocks(['drifter', 'feinter'], 0.52, 0.65, {
@@ -70,7 +70,7 @@ export const FESTIVAL_SECRETS: Readonly<Record<string, FishSecret>> = {
   }),
   'reach-across-eel': supper(['darter', 'feinter'], 0.48, 0.55, {
     time: ['night'],
-    weather: ['rain', 'wind'],
+    weather: ['rain'],
     bait: ['lugworm'],
   }),
   'late-guest': supper(['darter', 'drifter'], 0.52, 0.66, {

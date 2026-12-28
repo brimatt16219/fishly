@@ -15,7 +15,7 @@ const POT = { x: -29.6, z: -13 } as const;
 const DOORS: KnocksDeed = {
   kind: 'knocks',
   name: 'Something Knocks Back',
-  goal: 'Knock at a door, and answer with as many knocks',
+  goal: 'Answer a knock with as many knocks',
   reach: 1.9,
   least: 2,
   most: 5,

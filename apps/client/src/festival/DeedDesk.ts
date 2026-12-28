@@ -16,6 +16,8 @@ export interface DeedDeskOptions {
   models: ModelLibrary;
   ask: (request: FestivalRequest) => void;
   say: (words: string, lasts?: number) => void;
+  /** The same for what is done in the page of the doors, if it is open. */
+  tell: (words: string) => void;
   play: (effect: 'doorKnock' | 'latch' | 'pickUp' | 'haul') => void;
   ground: (x: number, z: number) => number | undefined;
   /** Opens the page with the doors of a cupboard. */
@@ -79,7 +81,7 @@ export class DeedDesk {
 
   hear(message: FestivalMessage, festival: Festival | undefined): void {
     const { deed } = festival ?? {};
-    const { say, play } = this.options;
+    const { say, play, tell } = this.options;
     if (message.type === 'deed') this.done = message.done;
     else if (message.type === 'knocked') {
       this.knocking = {
@@ -94,7 +96,9 @@ export class DeedDesk {
       const says = spots.find(({ id }) => id === message.id)?.says ?? '';
       const brought = message.bait ? ` ${giftWords(0, message.bait).join('')} for you.` : '';
       play(deed.kind === 'pass' ? (message.bait ? 'haul' : 'pickUp') : 'latch');
-      say(`${deed.kind === 'pass' ? `"${says}"` : says}${brought}`, LONG);
+      // The page of the doors shows what was behind it.
+      if (deed.kind === 'doors') tell(brought.trim());
+      else say(`${deed.kind === 'pass' ? `"${says}"` : says}${brought}`, LONG);
     }
   }
 

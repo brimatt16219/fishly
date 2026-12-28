@@ -40,7 +40,7 @@ def hollow_gourd(m, v):
     gourd(m, (0.95, 1.1, 0.85)[v], face=v)
     if v == 1:
         gourd(m, 0.55, 0.72, 0, 0.2, face=0, turn=18)
-    m.light(0, 0.5, 0.7)
+    m.light(0, 0.5, 0.35)
     m.stands()
 
 
@@ -81,7 +81,7 @@ def hollow_door(m, v):
         m.prism(0.8, 0.4, 1.6).turn(90).at(0, 2.4, 0.05).paint("roofDark" if v else "roof")
     elif v == 2:
         m.ball(0.13, 1).at(0, 2.5, 0).paint("sunGold")
-    m.light(0.5, 1.7, 0.7)
+    m.light(0.5, 1.7, 0.5)
     m.stands(1.4, 0.6)
 
 
@@ -174,7 +174,7 @@ def hollow_stall(m, v):
     m.stands(2.0, 0.9)
 
 
-@dress("hollow-keeper")
+@dress("hollow-keeper", 1, "free")
 def hollow_keeper(m, v):
     """A ghost who has come as a ghost: a sheet with two holes, spectacles over it, and nothing at all below the hem."""
     m.lathe([(0.42, 0.24), (0.36, 0.5), (0.3, 1.1), (0.27, 1.5), (0.14, 1.74)], 9).paint("moonWhite")

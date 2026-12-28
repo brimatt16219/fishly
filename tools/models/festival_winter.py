@@ -43,7 +43,7 @@ def wrapped(m, wide, y, colours, x=0.0, z=0.0, tail=0.7):
         m.box(0.2, tail / 3, 0.07).at(x + wide * 0.2, y + 0.05 - (i + 1) * tail / 3, z + out).paint(colours[i % 2])
 
 
-@dress("muffling-roof", 11, "air")
+@dress("muffling-roof", 11, "free")
 def roof(m, v):
     """Snow for each roof of the town, laid where the house stands, and a scarf for every chimney."""
     if v == 0:  # tackle-shop
@@ -101,14 +101,14 @@ def drift(m, v):
         ((0, 0, 0.74),),
     )[v]
     for x, z, s in heaps:
-        m.ball(s, 1).scale(1.4, 0.75, 0.95).at(x, -s * 0.42, z).paint("snow")
+        m.ball(s, 1).scale(1.4, 0.75, 0.95).at(x, -s * 0.26, z).paint("snow")
     if v == 2:
         m.box(0.06, 1.0, 0.06).tilt(z=14).at(0.2, 0.25, 0.1).paint("woodPale")
         m.box(0.24, 0.06, 0.06).at(-0.05, 1.2, 0.1).paint("woodPale")
     m.stands()
 
 
-@dress("muffling-cap", 3, "air")
+@dress("muffling-cap", 3, "free")
 def cap(m, v):
     """Snow on the top of a pine of the same version, which moves with it in the wind."""
     size = (1.0, 1.25, 0.8)[v]
@@ -116,7 +116,7 @@ def cap(m, v):
         m.cone(wide * size, high * size, 7).at(0, y * size, 0).paint("snow").use("leaves")
 
 
-@dress("muffling-scarf", 3, "air")
+@dress("muffling-scarf", 3, "free")
 def scarf(m, v):
     """For a lantern post, knitted by somebody who thought that it looked cold."""
     pair = (("feltRed", "paintWhite"), ("sunGold", "poolTurquoise"), ("coralPink", "feltBlue"))[v]
@@ -266,7 +266,7 @@ def doors(m, v):
     for x in (-1.72, 1.72):
         m.box(0.18, 0.24, 0.18).at(x, 1.9, 0.16).paint("lantern").use("lamp")
         m.box(0.22, 0.05, 0.22).at(x, 2.14, 0.16).paint("iron")
-    m.light(0, 1.9, 0.9)
+    m.light(0, 1.9, 0.4)
     m.stands(3.3, 0.7)
 
 
@@ -318,7 +318,7 @@ def muffler(m, v):
 RING = (3.3, 1.95)
 
 
-@dress("muffling-rails")
+@dress("muffling-rails", 1, "free")
 def rails(m, v):
     """A ring of rails for a train no higher than a boot."""
     count = 20
@@ -339,7 +339,7 @@ def rails(m, v):
     m.stands()
 
 
-@dress("muffling-train", 3)
+@dress("muffling-train", 3, "free")
 def train(m, v):
     """The engine, a truck of parcels, and one with somebody's teapot. Each goes towards +z."""
     for z in (-0.17, 0.17):

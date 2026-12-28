@@ -107,6 +107,7 @@ export class FestivalDesk {
     const { models, askFestival: ask, say, play, ground, open } = options;
     this.deed = new DeedDesk({
       ...{ models, ask, say, play, ground },
+      tell: (words) => this.tell(words),
       openDoors: () => open('doors'),
     });
     this.group.add(this.deed.group);

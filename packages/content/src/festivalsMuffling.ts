@@ -11,7 +11,7 @@ import { LAWN, placements, type Row, TERRACE } from './maps/rows.ts';
 
 const STALL = { x: -6.9, z: -43.1 } as const;
 const MUFFLER = { x: -14.5, z: -43.8 } as const;
-const DOORS = { x: 3, z: -43.4 } as const;
+const DOORS = { x: 7.4, z: -43.4 } as const;
 
 /** The train of toys on the ring of rails round the muffler, which is half as wide and half as deep as this. */
 export const TOY_TRAIN = {
@@ -110,7 +110,7 @@ const LYING: readonly (readonly [x: number, z: number, turn: number, version: nu
 const FIRS: readonly (readonly [x: number, z: number, version: number])[] = [
   [-9.4, -42.6, 0],
   [-19.4, -43.4, 1],
-  [6.2, -45.6, 0],
+  [10.4, -45.8, 0],
   [12.2, -20.9, 1],
   [23.4, -10.6, 0],
 ];
@@ -195,7 +195,7 @@ const BAITS = [
 const TWENTY_FOUR: DoorsDeed = {
   kind: 'doors',
   name: 'The Twenty-Four Doors',
-  goal: 'A door for each day so far, in any order',
+  goal: 'A door a day, in any order',
   ...DOORS,
   y: LAWN,
   reach: 2.4,
