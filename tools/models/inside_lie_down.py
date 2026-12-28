@@ -73,7 +73,7 @@ def rest_bucket(m, v):
     m.box(0.04, 0.5, 0.04).tilt(z=24).at(0.12, 0.5, 0).paint("trunk")
 
 
-@here("lie-lamp")
+@here("lie-lamp", sits="free")
 def rest_lamp(m, v):
     """One lamp, turned low, on a chain from the beam, over the way in."""
     m.box(0.04, 0.7, 0.04).at(0, 2.46, 0).paint("iron")

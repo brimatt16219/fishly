@@ -112,7 +112,7 @@ def rest_stove(m, v):
     m.stands(1.0, 1.1, z=0.1)
 
 
-@model("full-lamps", "quests")
+@model("full-lamps", "quests", sits="free")
 def full_lamps(m, v):
     """A string of small lamps over the door of the shed, a different one for each kind of tired."""
     colours = ("lantern", "lampRose", "lampSky", "lampPaper", "sunGold")
@@ -123,7 +123,7 @@ def full_lamps(m, v):
         m.box(0.16, 0.18, 0.16).at(x, y, 0).paint(colours[i % 5]).use("lamp")
         m.box(0.1, 0.04, 0.1).at(x, y + 0.18, 0).paint("iron")
     for x in (-1.4, 1.4):
-        m.light(x, 2.3, 0.2)
+        m.light(x, 2.3, 0.08)
     m.stands(0.0)
 
 

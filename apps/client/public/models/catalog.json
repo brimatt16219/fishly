@@ -63236,7 +63236,7 @@
   {
    "name": "full-lamps",
    "group": "quests",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "full-lamps__0",
@@ -63255,12 +63255,12 @@
       [
        -1.4,
        2.3,
-       0.2
+       0.08
       ],
       [
        1.4,
        2.3,
-       0.2
+       0.08
       ]
      ],
      "feet": [
@@ -63674,7 +63674,7 @@
   {
    "name": "lie-lamp",
    "group": "inside-lie-down",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "lie-lamp__0",
