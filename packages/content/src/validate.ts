@@ -2456,6 +2456,28 @@ function checkQuests(content: Content, problems: string[]): void {
         if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
         break;
       }
+      case 'lead': {
+        entry.text('the name of what is led', task.name, LONGEST_NAME);
+        entry.text('the label of its button', task.label, 24);
+        entry.text('the goal line on the way', task.along, LONGEST_QUEST_GOAL);
+        entry.range('the reach of its end', task.to.reach, 1, 6);
+        const way = Math.hypot(task.to.x - task.from.x, task.to.z - task.from.z);
+        entry.range('the length of its way', way, 10, 120);
+        checkLines(
+          entry,
+          'what is said on the way',
+          task.says.map(({ line }) => line),
+        );
+        if (task.says.some(({ at }, i, all) => at < (all[i - 1]?.at ?? 0) || at >= 1)) {
+          entry.fail('what is said on the way must be in its order, before the end.');
+        }
+        entry.text('what is read once it is wet', task.wet, LONGEST_TALK_LINE);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      }
+      case 'shelter':
+        entry.whole('the count of tired animals', task.count, 1, content.hunts.hunts.length);
+        break;
       case 'post':
         entry.range('reach', task.reach, 0.8, 4);
         break;

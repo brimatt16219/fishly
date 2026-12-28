@@ -72,6 +72,7 @@ import { POSTHASTE_TITLES } from './posthaste.ts';
 import { QUIET_HIDDEN, QUIET_TITLES } from './quietStory.ts';
 import { CRAB_HIDDEN, CRAB_TITLES } from './roofCrabs.ts';
 import { SEA } from './sea.ts';
+import { SHELTER_TITLES } from './shelter.ts';
 import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
 import { STORM_HIDDEN } from './stormFolk.ts';
@@ -326,6 +327,7 @@ export const TITLES: readonly Title[] = [
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
   ...TOWN_TITLES,
+  ...SHELTER_TITLES,
   ...FAR_TOWN_TITLES,
   ...TALE_TITLES,
   ...LOOKOUT_TITLES,

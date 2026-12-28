@@ -24,6 +24,7 @@ export const INSIDE_EFFECTS = [
   'lampOut',
   'lampLow',
   'turnPage',
+  'doorKnock',
 ] as const;
 export type InsideEffect = (typeof INSIDE_EFFECTS)[number];
 
@@ -50,6 +51,11 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
         decay: 0.18,
       });
       return knock(kit, out, when + 0.4, 150, 0.2);
+    },
+    // Knuckles on a front door, once.
+    doorKnock: (kit, out, when) => {
+      knock(kit, out, when, 230, 0.2);
+      return knock(kit, out, when + 0.012, 150, 0.12);
     },
     // The same, and it does not give.
     rattle: (kit, out, when) => {

@@ -55,6 +55,9 @@ describe('the ranks of a crew', () => {
       true,
       true,
       true,
+      true,
+      true,
+      true,
     ]);
     expect(hasWork(overdue, { bailers: 5, searchers: 4 }, crews)).toBe(false);
     expect(hasWork(overdue, { bailers: 5, searchers: 5 }, crews)).toBe(true);

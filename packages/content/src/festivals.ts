@@ -1,4 +1,7 @@
 import { JUNE_DRESS, JUNE_SPOTS, JUNE_WALLS } from './festivalDress.ts';
+import { MUFFLING } from './festivalsMuffling.ts';
+import { SECONDS } from './festivalsSeconds.ts';
+import { WHOS_THERE } from './festivalsWhosThere.ts';
 import type { Festival } from './festivalTypes.ts';
 import type { AreaId, Habitat } from './types.ts';
 
@@ -10,8 +13,10 @@ import type { AreaId, Habitat } from './types.ts';
  * bought, caught or was given is theirs for good. There is no money of a festival's own.
  *
  * A new one is an entry here, a dress in `festivalDress.ts`, its fish in `fish/festivals.ts`
- * and `secret/festivals.ts`, and its models in `tools/models/festival.py`. Four a year are
- * planned; this is the first, and the other three each come before their date (5.124.2).
+ * and `secret/festivals.ts`, what it leaves behind in `festivalGear.ts`, and its models in
+ * `tools/models/festival.py`. June stands here; the other three of the year have a file each,
+ * a pack of models each (`festival_winter.py` and so on), and one thing to do that no other
+ * has (`deed`, 5.124.2).
  */
 
 /** The page of the book that the fish of all festivals are on. No other page and no rod asks for it. */
@@ -19,6 +24,9 @@ export const FESTIVAL_PAGE: AreaId = 'high-days';
 /** Its waters, which are nowhere: a fish of a festival bites in the waters of the town. */
 export const FESTIVAL_WATERS: readonly Habitat[] = [
   { id: 'shut-till-june', name: 'Shut Till June' },
+  { id: 'whos-there', name: "Who's There" },
+  { id: 'seconds', name: 'Seconds' },
+  { id: 'little-muffling', name: 'Little Muffling' },
 ];
 
 export const FESTIVALS: readonly Festival[] = [
@@ -30,6 +38,10 @@ export const FESTIVALS: readonly Festival[] = [
     from: { month: 6, day: 12 },
     to: { month: 6, day: 27 },
     soon: { days: 7, line: 'Somebody is dusting the south beach.' },
+    over: 'The beach is shut again. Somebody is counting the sand.',
+    where: 'on the south beach',
+    go: 'Go down to the south beach',
+    pack: 'festival',
     dress: JUNE_DRESS,
     walls: JUNE_WALLS,
     area: 'lanternquay',
@@ -42,6 +54,7 @@ export const FESTIVALS: readonly Festival[] = [
     ],
     stall: {
       name: 'The Beach, Open',
+      at: 'The cart on the south beach of Lanternquay',
       keeper: 'The attendant',
       says: [
         'Welcome to the beach. It is that way. You are on it.',
@@ -70,6 +83,10 @@ export const FESTIVALS: readonly Festival[] = [
     together: {
       name: 'The Long Castle',
       goal: 'Land fish here for sand',
+      load: 'Sand to build with',
+      give: 'Build with your sand',
+      empty: 'You have no sand to build with. Land a fish here first.',
+      done: 'The Long Castle stands. Nobody knows what it is for.',
       ...JUNE_SPOTS.castle,
       reach: 3.6,
       model: 'long-castle',
@@ -85,4 +102,7 @@ export const FESTIVALS: readonly Festival[] = [
       ],
     },
   },
+  WHOS_THERE,
+  SECONDS,
+  MUFFLING,
 ];

@@ -45,6 +45,7 @@ import {
   holdsNow,
   isSuchFish,
   isTicked,
+  LEAD_REACH,
   mattersWith,
   mayGiveUp,
   mayHaveGift,
@@ -708,6 +709,14 @@ export class QuestLog {
         if (todo.record.found.includes(ABOARD)) return to;
         return { x: from.x, z: from.z, reach: RIDE_REACH, person };
       }
+      case 'lead': {
+        const { from, to } = task;
+        if (todo.record.found.includes(ABOARD)) return to;
+        return { x: from.x, z: from.z, reach: LEAD_REACH };
+      }
+      case 'shelter':
+        // Whoever comes next may come from anywhere.
+        return undefined;
       case 'visit':
       case 'emote':
       case 'still':

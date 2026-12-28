@@ -26,6 +26,7 @@ export const RIDER_NECKS: Readonly<Record<string, number>> = {
   osbert: 1.02,
   win: 1.02,
   gentleman: 1.02,
+  jasper: 1.02,
   wren: 0.52,
   pim: 0.82,
   posthaste: 0.42,

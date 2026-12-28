@@ -17,7 +17,12 @@
 }
 #emotes .things {
   grid-template-columns: repeat(3, 1fr);
+  max-height: calc(100vh - 120px);
   margin-top: 4px;
+  overflow-y: auto;
+}
+body.touch #emotes .things {
+  max-height: calc(100vh - 360px);
 }
 #emotes .pages [aria-selected="true"] {
   --light: #ffe69a;
