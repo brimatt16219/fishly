@@ -1,4 +1,5 @@
 import { levelLine } from '@fishly/content';
+import { bannerTop } from './lowStack';
 import { rate } from './rarity';
 
 /** Seconds the banner stays, from dropping in to leaving. Its styles step through the same time. */
@@ -81,8 +82,10 @@ export class LevelBanner {
     rate(this.level, tier);
     this.opened.textContent = lines.join('\n');
     shown?.();
-    this.element.style.top = `${Math.round(this.below()) + 8}px`;
     this.element.hidden = false;
+    // As it is measured: high enough up for its foot to be seen, however large the letters are.
+    const top = bannerTop(Math.round(this.below()) + 8, this.element.offsetHeight, innerHeight);
+    this.element.style.top = `${top}px`;
     // Start the stepped entrance again, even if a banner is still showing.
     this.element.classList.remove('showing');
     void this.element.offsetWidth;

@@ -56,6 +56,9 @@ const HIGH = 3.1;
 /** Two marks nearer than this on the screen, in CSS pixels, are one too many: the nearer stays. */
 const APART = 44;
 
+/** Milliseconds that a height is taken as known: ground that rises does so slowly. */
+const STAYS = 1500;
+
 /**
  * Marks of the trades (task 5.101): over the nearest buyer of fish, tackle
  * shop, bait stall, bench, mailbox and bed there hangs the picture of what is
@@ -66,6 +69,8 @@ export class TradeMarks {
   private readonly nearest: { mark: number; at: Spot; away: number }[] = [];
   private readonly point = new THREE.Vector3();
   private ratio = 0;
+  /** How high the ground is at a spot, and when that was last felt for. */
+  private readonly heights = new Map<Spot, { y: number | undefined; at: number }>();
 
   constructor(
     names: HTMLElement,
@@ -99,9 +104,10 @@ export class TradeMarks {
     const box = this.nearest.length > 0 ? picture.getBoundingClientRect() : undefined;
     const taken: { x: number; y: number }[] = [];
     const shown = new Set<number>();
+    this.hasFelt = false;
     for (const { mark, at } of this.nearest) {
       const one = this.marks[mark];
-      const y = this.ground(at.x, at.z);
+      const y = this.heightAt(at);
       if (!one || !box || y === undefined) continue;
       this.point.set(at.x, y + HIGH, at.z).project(camera);
       if (Math.abs(this.point.x) > 0.96 || Math.abs(this.point.y) > 0.9 || this.point.z > 1)
@@ -119,6 +125,19 @@ export class TradeMarks {
     this.marks.forEach(({ canvas }, mark) => {
       if (canvas.hidden === shown.has(mark)) canvas.hidden = !shown.has(mark);
     });
+  }
+
+  private hasFelt = false;
+
+  /** Feeling for the ground from high up costs a millisecond and more: one spot a frame, and seldom. */
+  private heightAt(spot: Spot): number | undefined {
+    const known = this.heights.get(spot);
+    const now = performance.now();
+    if (this.hasFelt || (known && now - known.at < STAYS)) return known?.y;
+    this.hasFelt = true;
+    const y = this.ground(spot.x, spot.z);
+    this.heights.set(spot, { y, at: now });
+    return y;
   }
 
   /** Painted for the screen they are on, and again once that is another. */

@@ -117,6 +117,7 @@ export const CHOIR: ChoirRules = {
       where,
     })),
     wait: 0.85,
+    calms: { every: 2.5, piece: 0.07, most: 3 },
     draught: {
       first: 20,
       every: 240,

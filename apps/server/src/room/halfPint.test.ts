@@ -561,6 +561,19 @@ describe('the Lamps', () => {
     expect(spot(page)).toEqual([ROAD.x, ROAD.z]);
   });
 
+  it('lead by small lights to an arch, and through it into the Streets in a suit for it', async () => {
+    const way = LAMPS.ways.find(({ id }) => id === 'the-back-streets');
+    const page = await under(['lamp', 'third-pane'], 'lamps', [way?.x ?? 0, way?.z ?? 0]);
+    expect(await refusal(page, { type: 'way', id: 'the-back-streets' })).toBe('suit');
+    (page.seat.bag as unknown as { ownsMade: (kind: string, id: string) => boolean }).ownsMade = (
+      _kind,
+      id,
+    ) => id === 'brass-suit';
+    ask(page, { type: 'way', id: 'the-back-streets' });
+    expect(roomOf(page)).toBe('choir-streets');
+    expect(page.seat.aboard).toBeUndefined();
+  });
+
   it('have a jelly that is gone through, not only seen', async () => {
     const page = await under(['lamp', 'third-pane'], 'lamps', [0, 26]);
     pint(page).choose(page.seat, { whales: 0 });

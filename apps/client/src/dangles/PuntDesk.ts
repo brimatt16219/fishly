@@ -36,6 +36,8 @@ interface Spot {
 export interface PuntStage {
   rules: PuntRules;
   models: ModelLibrary;
+  /** Makes what draws a thing, before it is shown (`PixelPipeline.prepare`). */
+  prepare: (thing: THREE.Object3D) => Promise<void>;
   ask: (request: PuntRequest) => void;
   say: (words: string, lasts?: number) => void;
   play: (effect: 'plankDown' | 'pickUp' | 'cloudStirs') => void;
@@ -120,7 +122,7 @@ export class PuntDesk {
   private hauledAt = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly stage: PuntStage) {
-    this.sea = new PuntSea(stage.rules, stage.models);
+    this.sea = new PuntSea(stage.rules, stage.models, stage.prepare);
     this.hulls = this.sea.hulls.map((root, i) => new Hull(stage.rules, i, root));
   }
 

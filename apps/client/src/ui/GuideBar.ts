@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { Arrow, largeArrow, stepOf, wayOf } from './arrows';
-import { toEdge, within } from './edge';
+import { type Frame, toEdge, within } from './edge';
 
 /**
  * The guided first catch on screen: a goal line at the top, with a button to
@@ -14,10 +14,13 @@ const EDGE = 28;
 /** The marker hops back from where it points and down again, by whole pixels of its own. */
 const HOP = [0, 0, 1, 2, 2, 1];
 const HOP_SECONDS = 1.2;
+const HOP_ROOM = Math.max(...HOP);
 
 export class GuideBar {
   readonly element = document.createElement('div');
   readonly marker: HTMLCanvasElement;
+  /** Where the marker lies with room for its hops, for signs to keep clear of. */
+  lies: Frame | undefined;
   private readonly arrow = new Arrow(largeArrow);
   private readonly text = document.createElement('span');
   private readonly skip = document.createElement('button');
@@ -95,7 +98,7 @@ export class GuideBar {
    * Places the marker over `target`, a point in the world, or hides it when
    * there is nowhere to go. `now` is in seconds, for the bob, and `under` is
    * how far down the screen the panel and the buttons at its top reach: the
-   * marker keeps below them.
+   * marker keeps below them, and above `over`, where what is told low begins.
    */
   update(
     target: THREE.Vector3 | undefined,
@@ -103,7 +106,9 @@ export class GuideBar {
     camera: THREE.Camera,
     canvas: HTMLCanvasElement,
     under: number,
+    over: number,
   ): void {
+    this.lies = undefined;
     if (this.doneUntil > 0 && performance.now() >= this.doneUntil && this.shown === undefined) {
       this.doneUntil = 0;
       this.element.hidden = true;
@@ -116,9 +121,8 @@ export class GuideBar {
     this.point.copy(target).project(camera);
     const x = box.left + (this.point.x * 0.5 + 0.5) * box.width;
     const y = box.top + (0.5 - this.point.y * 0.5) * box.height;
-    // On a phone the goal's own line lies low, and the marker is not to cover its words.
-    const line = this.element.hidden ? undefined : this.element.getBoundingClientRect();
-    const low = line && line.top > box.top + box.height / 2 ? line.top : box.bottom;
+    // Told so much that it reaches high up, it may lie over the marker.
+    const low = Math.max(over, box.top + box.height / 2);
     const frame = {
       left: box.left + EDGE,
       right: box.right - EDGE,
@@ -139,5 +143,13 @@ export class GuideBar {
     // Over the place its tip touches it; at the edge its middle sits on the edge.
     const top = spot.y - (inside ? height : height / 2) - down * hop;
     this.marker.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    const room = HOP_ROOM * pixel;
+    const rests = spot.y - (inside ? height : height / 2);
+    this.lies = {
+      left: spot.x - width / 2 - room,
+      right: spot.x + width / 2 + room,
+      top: rests - room,
+      bottom: rests + height + room,
+    };
   }
 }

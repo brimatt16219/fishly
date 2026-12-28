@@ -145,6 +145,7 @@ import {
   bossDeeds,
   byTheWater,
   type CaughtFish,
+  calmOf,
   carriedOn,
   castLanding,
   castRulesWith,
@@ -539,7 +540,9 @@ import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont
 import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
+import { showLoading } from './ui/Loading';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
+import { LowStack } from './ui/lowStack';
 import { NoticePanel } from './ui/NoticePanel';
 import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -596,6 +599,8 @@ const GUIDE_SAYS_SECONDS = 6;
 const HELM_NOTE_SECONDS = 7;
 /** Under the bar while a fish that bites back has a piece of it. One line on a phone, or it covers the bar. */
 const BITTEN = 'Bitten! Keep it inside to heal the bar.';
+/** Under the bar once a fish in a lit quarter of the Streets has begun to settle. */
+const SETTLED = 'It settles in the light. Wider bar!';
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
@@ -838,7 +843,11 @@ function forgetStored(key: string): void {
   }
 }
 
+/** How much of what falls and blows is drawn for each choice in the settings. */
+const AIR_SHARES = { all: 1, few: 0.3, none: 0 } as const;
+
 async function start(): Promise<void> {
+  const loading = showLoading();
   // What the player chose on the Settings screen.
   let settings: Settings = readSettings(
     readStored(SETTINGS_STORE),
@@ -866,6 +875,7 @@ async function start(): Promise<void> {
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
     console.error('The interface font could not be built', error);
   });
+  void fontReady.then(() => loading.speak());
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
@@ -1114,6 +1124,7 @@ async function start(): Promise<void> {
     ? new PuntDesk({
         rules: PUNTS,
         models,
+        prepare: (thing) => pipeline.prepare(thing),
         ask: (request) => link.askPunt(request),
         say: (words, lasts) => say(words, lasts),
         play: (effect) => sound.play(effect),
@@ -2591,6 +2602,7 @@ async function start(): Promise<void> {
   gearAuras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
+  weatherShow.wanted = AIR_SHARES[settings.air];
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   const arrivals = new Arrivals();
@@ -2962,6 +2974,7 @@ async function start(): Promise<void> {
       gearAuras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
+      weatherShow.wanted = AIR_SHARES[settings.air];
       applyAccess();
       if (resized) resize();
     },
@@ -3145,12 +3158,15 @@ async function start(): Promise<void> {
     ],
   );
   topBar.addUnder('buttons', demoMenu.element);
+  /** Made further down, once all that stands in it is. */
+  let lowStack: LowStack | undefined;
   const showTouchControls = (): void => {
     if (touch.visible) return;
     touch.visible = true;
     // The Demo menu stands in for the keyboard while developing; players never see it.
     demoMenu.element.hidden = !import.meta.env.DEV;
     document.body.classList.add('touch');
+    lowStack?.settle();
     showInfo();
   };
   if (params.has('touch') || window.matchMedia('(pointer: coarse)').matches) showTouchControls();
@@ -4565,7 +4581,6 @@ async function start(): Promise<void> {
     link.askGuide({ type: 'skip' });
   });
   // Between the player panel and the buttons on a computer; a phone moves it above the thumbs.
-  topBar.addBetween(guideBar.element);
   document.body.append(guideBar.marker);
   const guideRod = RODS.find((rod) => rod.id === GUIDE.rod);
   const guidePerson = TOWNSFOLK.people.find((person) => person.id === GUIDE.guide);
@@ -7051,7 +7066,6 @@ async function start(): Promise<void> {
     if (placeHere?.also) placeHere.also.use();
     else changeHelm();
   });
-  document.body.append(helmPrompt);
   /** At the helm: what this boat does and no other. */
   const actPrompt = document.createElement('button');
   actPrompt.id = 'act';
@@ -7061,7 +7075,6 @@ async function start(): Promise<void> {
     actPrompt.dataset.key = keyName('KeyC');
   });
   actPrompt.addEventListener('click', () => kit.act());
-  document.body.append(actPrompt);
   let placeHere: Pick<Use, 'label' | 'use' | 'also'> | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
@@ -7075,7 +7088,15 @@ async function start(): Promise<void> {
     placePrompt.blur();
     placeHere?.use();
   });
-  document.body.append(placePrompt);
+  const low = new LowStack({
+    goal: guideBar.element,
+    up: () => topBar.addBetween(guideBar.element),
+    sounds: captions.element,
+    buttons: [placePrompt, helmPrompt, actPrompt],
+    note: noteElement,
+  });
+  lowStack = low;
+  document.body.append(low.element);
   /** Back to the start: sign-in, without the address's stand-in. */
   const restart = (): void => {
     window.sessionStorage.removeItem(STAND_IN);
@@ -8159,6 +8180,7 @@ async function start(): Promise<void> {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
       },
+      settled: () => sound.play('stoneRight'),
       saved: (left) => {
         sound.play('bite', { size: 2 });
         const more = left > 0 ? `${left} left` : 'the last one';
@@ -8961,7 +8983,8 @@ async function start(): Promise<void> {
         seconds,
       );
       const told = reel.sign && fightWords(reel.sign, reel.state, reel.setup);
-      hud.say(reel.state.bitten > 0 ? BITTEN : told, seconds);
+      const isCalm = calmOf(reel.state, reel.setup) > 0;
+      hud.say(reel.state.bitten > 0 ? BITTEN : (told ?? (isCalm ? SETTLED : undefined)), seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {
@@ -10708,6 +10731,8 @@ async function start(): Promise<void> {
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     if (glass.on || homes?.seeks || pint?.isIn) pointed = false;
+    /** Neither the marker nor the signs at the edge lie over what is told low on the screen. */
+    const lowTop = low.top(window.innerHeight);
     guideBar.update(
       kit.next ??
         arches?.next ??
@@ -10730,6 +10755,7 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
       topBar.bottom,
+      lowTop,
     );
     // Aboard, arrows at the edge of the screen point to the places near, and always to the
     // one where the quest or the map leads.
@@ -10823,9 +10849,12 @@ async function start(): Promise<void> {
         right: window.innerWidth - 8,
         top: topBar.bottom + 8,
         // On a phone, above the button for the helm.
-        bottom: window.innerHeight - (touch.visible ? HELM_CLEARANCE : 8),
+        bottom: touch.visible
+          ? Math.min(window.innerHeight - HELM_CLEARANCE, lowTop - 8)
+          : window.innerHeight - 8,
       },
       touch.visible ? SMALL_SCREEN_MARKS : undefined,
+      guideBar.lies,
     );
     sun.update(rig.focus);
     // In the hold they are carried about, and go with whoever carries them.
@@ -10911,6 +10940,7 @@ async function start(): Promise<void> {
       if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;
     }
 
+    loading.done();
     overlay.frame(frameSeconds);
     keys.endFrame();
   });
@@ -10920,6 +10950,7 @@ async function start(): Promise<void> {
 const reportError = import.meta.env.DEV ? undefined : reportPageErrors(__FISHLY_VERSION__);
 
 start().catch((error: unknown) => {
+  document.getElementById('loading')?.remove();
   console.error(error);
   reportError?.(error);
   const overlay = document.getElementById('overlay');

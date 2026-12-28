@@ -215,6 +215,7 @@ function fits(
   if (count.lava && !lava) return false;
   // One great fish would weigh as much as a week's: those have jobs of their own.
   if (count.sum === 'kilos' && (water.area === GREAT_PAGE || isGreat(fish.fishId))) return false;
+  if (count.bare && baited) return false;
   return !(count.shoal && !shoal) && !(count.baited && !baited);
 }
 
@@ -246,6 +247,7 @@ export function weekAfter(
       const { fish, water } = event;
       if (count.sum === 'species') return once(fish.fishId);
       if (count.sum === 'waters') return once(`${water.area}/${water.habitat}`);
+      if (count.sum === 'rods') return water.rod === undefined ? undefined : once(water.rod);
       if (count.sum === 'xp') return upTo(progress.count + fish.xp);
       if (count.sum === 'kilos') return kilos(progress, fish.grams, upTo);
       return upTo(progress.count + 1);

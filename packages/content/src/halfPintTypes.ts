@@ -70,6 +70,10 @@ export interface PintWay {
   to: { layer: string } | { room: string; x: number; z: number; facing: number; leaves?: true };
   needs?: PintPieceId;
   without?: string;
+  /** Nobody gets out here but in a suit for so deep, everybody aboard, and what is said to them otherwise. */
+  suit?: { grade: number; without: string };
+  /** What is said once one is through, if it is no pipe. */
+  says?: string;
 }
 
 /** One of those that travel together: how long, how far behind the first and how far aside, in metres. */

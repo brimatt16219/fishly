@@ -4,7 +4,7 @@ import type { Boat, Corner, HiddenPlace, Quest, Title } from './types.ts';
 
 /**
  * The sea of clouds (task 5.123.4). The floor of cloud between the isles of the Dangles can be
- * sailed, in three punts that lie at the jetty of the Loose End and that anybody may take. The
+ * sailed, in six punts that lie at the jetty of the Loose End and that anybody may take. The
  * wake closes behind one without a sound. Nobody owns one: with nobody in it, it is back at the
  * jetty, and whoever has had enough is taken there by the cloud, from wherever they are.
  *
@@ -108,7 +108,8 @@ export const PUNTS: PuntRules = {
     ...Object.values(isles).map(({ outline }) => ({ outline: lineAbove(outline), gap: 1.2 })),
     ...[loose, first].map(({ rail }) => ({ outline: lineAbove(rail), gap: 0.85 })),
   ],
-  moors: [2.35, 4.5, 6.65].map((off) => ({ ...byJetty(0.4, off), facing: way })),
+  // Three on either side of the jetty, for a sea full of people.
+  moors: [2.35, 4.5, 6.65, -2.35, -4.5, -6.6].map((off) => ({ ...byJetty(0.4, off), facing: way })),
   board: { ...byJetty(-0.4, 1.22), turn: loose.turn + 90, reach: 1.7 },
   off: byJetty(-0.4, 0.2),
   near: 8,
@@ -140,7 +141,7 @@ export const PUNT_QUESTS: readonly Quest[] = [
     ask: [
       'I hung out four sheets on Monday. White ones. There was a wind. You see what is under us, do you?',
       'White. All of it. I have looked since Tuesday, with a rope round me. I think I see one. It is a cloud.',
-      'There are three punts at the Loose End. Anybody may take one. Would you? I would go myself. I would not.',
+      'There are punts at the Loose End. Anybody may take one. Would you? I would go myself. I would not.',
     ],
     replies: [
       {

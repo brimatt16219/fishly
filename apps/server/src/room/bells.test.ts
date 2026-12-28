@@ -127,7 +127,11 @@ describe('the lamps of the Streets', () => {
     const page = await pages.join('lamp-lighter');
     const other = await pages.join('has-lit-none');
     const { draught: wind } = page.server as unknown as {
-      draught: { due?: number; wait: (x: number, z: number) => number | undefined };
+      draught: {
+        due?: number;
+        wait: (x: number, z: number) => number | undefined;
+        calms: (seat: Page['seat'], x: number, z: number) => object | undefined;
+      };
     };
     const { records } = page.seat.quests as unknown as { records: Map<string, object> };
     records.set(quest, { ...newQuest(quest), done: true });
@@ -143,6 +147,12 @@ describe('the lamps of the Streets', () => {
       const lamp = lamps.find(({ id }) => id === told());
       if (!lamp) throw new Error('No such lamp');
       expect(lamp.id).not.toBe(before);
+      // Whoever comes later is told as well, or their page would show it burning.
+      const late = await pages.join(`comes-later-${round}`);
+      await until(() => late.last<Told>(ROOM.choir, 'draught')?.out === lamp.id, 'a word of it');
+      // The fish of its quarter are calm again only once it burns.
+      const calms = (one: Page) => wind.calms(one.seat, lamp.x + 1, lamp.z);
+      expect(calms(page)).toBeUndefined();
       before = lamp.id;
 
       // From afar it stays dark, and so it does for whoever never lit it in the tale.
@@ -159,6 +169,8 @@ describe('the lamps of the Streets', () => {
       await until(() => page.count(ROOM.choir, 'relit') === round, 'it to burn');
       const relit = page.last<Relit>(ROOM.choir, 'relit');
       if (relit) paid.push(relit);
+      expect(calms(page)).toEqual(CHOIR.quarters.calms);
+      expect(calms(other)).toBeUndefined();
       expect(wind.wait(lamp.x + 5, lamp.z)).toBe(draught.warm.wait);
       expect(wind.wait(lamp.x + draught.warm.within + 1, lamp.z)).toBeUndefined();
     }

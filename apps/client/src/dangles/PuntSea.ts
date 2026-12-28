@@ -62,6 +62,8 @@ export class PuntSea {
   private readonly smoke: THREE.Mesh[] = [];
   private ladder: THREE.Object3D | undefined;
   private isBuilt = false;
+  /** Whether what draws it has been made: until then it is not shown, and nothing stands still for it. */
+  private isReady = false;
   /** How far the cloud has come up, 0 to 1. */
   private share = 0;
   private readonly put = new THREE.Object3D();
@@ -69,6 +71,7 @@ export class PuntSea {
   constructor(
     private readonly rules: PuntRules,
     private readonly models: ModelLibrary,
+    private readonly prepare: (thing: THREE.Object3D) => Promise<void>,
   ) {
     this.group.name = 'sea of clouds';
     this.group.visible = false;
@@ -126,8 +129,8 @@ export class PuntSea {
   }): void {
     const { seconds, delta, dark, isAboard, punts, sheet } = frame;
     this.build();
-    this.group.visible = this.isBuilt;
-    if (!this.isBuilt) return;
+    this.group.visible = this.isReady;
+    if (!this.isReady) return;
     const { y, sheets, chimney } = this.rules;
     const way = delta / RISES;
     this.share = Math.max(0, Math.min(1, this.share + (isAboard ? way : -way)));
@@ -256,6 +259,9 @@ export class PuntSea {
       this.chimney.add(puff);
     }
     this.group.add(this.ladder, this.sheet);
+    void this.prepare(this.group).then(() => {
+      this.isReady = true;
+    });
   }
 
   /** The bit of cloud that one lies on as seen from the jetty. */

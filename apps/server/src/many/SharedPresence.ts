@@ -26,6 +26,8 @@ export class SharedPresence implements Presence, Notes {
   private readonly ears = new EventEmitter();
   /** Notes with an end that wait to be written, by key. */
   private gathered = new Map<string, { value: string; seconds: number }>();
+  /** Those on their way to the database, which cannot be read there yet. */
+  private sending = new Map<string, { value: string; seconds: number }>();
   private isGathering = false;
   /** What is being written, so that a later word about a note comes after it. */
   private writing: Promise<void> = Promise.resolve();
@@ -90,8 +92,10 @@ export class SharedPresence implements Presence, Notes {
     this.isGathering = false;
     // In one order always, so that two servers never wait for each other.
     const all = [...this.gathered].sort(([a], [b]) => (a < b ? -1 : 1));
-    this.gathered = new Map();
     if (all.length === 0) return this.writing;
+    const sending = this.gathered;
+    this.sending = sending;
+    this.gathered = new Map();
     return this.inTurn(async () => {
       await this.db
         .insert(serverNotes)
@@ -100,7 +104,11 @@ export class SharedPresence implements Presence, Notes {
           target: [serverNotes.key, serverNotes.field],
           set: { value: sql`excluded.value`, until: sql`excluded.until` },
         });
-    }).catch((error: unknown) => sayFault('Writing notes for the other servers failed:', error));
+    })
+      .catch((error: unknown) => sayFault('Writing notes for the other servers failed:', error))
+      .finally(() => {
+        if (this.sending === sending) this.sending = new Map();
+      });
   }
 
   private inTurn<T>(run: () => Promise<T>): Promise<T> {
@@ -123,16 +131,22 @@ export class SharedPresence implements Presence, Notes {
       .where(eq(serverNotes.key, key));
   }
 
+  /** A note of this server's own that the database may not have yet. */
+  private own(key: string): { value: string } | undefined {
+    return this.gathered.get(key) ?? this.sending.get(key);
+  }
+
   async get(key: string): Promise<string | null> {
-    return this.gathered.get(key)?.value ?? this.hget(key, '');
+    return this.own(key)?.value ?? this.hget(key, '');
   }
 
   async exists(key: string): Promise<boolean> {
-    return this.gathered.has(key) || (await this.hlen(key)) > 0;
+    return this.own(key) !== undefined || (await this.hlen(key)) > 0;
   }
 
   async del(key: string): Promise<void> {
     this.gathered.delete(key);
+    this.sending.delete(key);
     await this.inTurn(async () => {
       await this.db.delete(serverNotes).where(eq(serverNotes.key, key));
     });
@@ -140,7 +154,9 @@ export class SharedPresence implements Presence, Notes {
 
   /** In one statement: another server may write its own note between a look and a deletion. */
   async delIf(key: string, value: string): Promise<void> {
-    if (this.gathered.get(key)?.value === value) this.gathered.delete(key);
+    for (const notes of [this.gathered, this.sending]) {
+      if (notes.get(key)?.value === value) notes.delete(key);
+    }
     await this.inTurn(async () => {
       await this.db
         .delete(serverNotes)

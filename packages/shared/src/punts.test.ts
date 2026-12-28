@@ -94,7 +94,7 @@ describe('the punts of the sea of clouds', () => {
 
   it('are known by their ids', () => {
     expect(puntIndex(PUNTS, puntId(PUNTS, 2))).toBe(2);
-    expect(puntIndex(PUNTS, puntId(PUNTS, 3))).toBeUndefined();
+    expect(puntIndex(PUNTS, puntId(PUNTS, PUNTS.moors.length))).toBeUndefined();
     expect(puntIndex(PUNTS, undefined)).toBeUndefined();
   });
 });

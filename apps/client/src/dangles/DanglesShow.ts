@@ -572,6 +572,7 @@ export class DanglesShow {
     for (const bridge of this.rules.bridges) if (!bridge.stair) this.span(bridge);
     for (const fall of this.rules.falls) this.fall(fall);
     this.held = new Set(this.level);
+    this.below.build();
     this.group.updateMatrixWorld(true);
     void this.events.prepare(this.group).then(() => {
       this.isReady = true;

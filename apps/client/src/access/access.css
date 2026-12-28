@@ -30,13 +30,15 @@
   flex: none;
   image-rendering: pixelated;
 }
-/* On a phone they stand right above the reel, two at the most, and never over it or the thumbs. */
-body.touch #sounds {
-  right: 8px;
-  bottom: calc(282px + env(safe-area-inset-bottom));
-  left: 8px;
+/* On a phone they stand low in the middle with all else that is told there (`ui/lowStack.ts`), two at the most. */
+#low > #sounds {
+  position: static;
   align-items: center;
-  max-width: none;
+  max-width: 100%;
+}
+#sounds span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 body.touch #sounds p:nth-last-child(n + 3) {
   display: none;
