@@ -210,6 +210,8 @@ MODULES = (
     "place_brushwork_cove",
     "inside_fleeting",
     "inside_enough",
+    "place_lending_rocks",
+    "inside_lending",
     "undersold",
     "undersold_folk",
     "unlanded",

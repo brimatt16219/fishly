@@ -20,7 +20,7 @@ export const LENDING: LendingRules = {
     {
       id: 'bang',
       title: 'A Short History of Bang',
-      short: 'History of Bang',
+      short: 'Bang',
       room: 'book-bang',
       habitat: 'bang-pool',
       lent: 'A Short History of Bang. It is not a quiet book. Read it quietly.',
@@ -28,7 +28,7 @@ export const LENDING: LendingRules = {
     {
       id: 'fingers',
       title: 'Mind Your Fingers',
-      short: 'Mind Your Fingers',
+      short: 'Fingers',
       room: 'book-fingers',
       habitat: 'finger-pool',
       lent: 'Mind Your Fingers. The last reader brought it back in gloves.',
@@ -36,7 +36,7 @@ export const LENDING: LendingRules = {
     {
       id: 'window',
       title: 'Read by a Window',
-      short: 'Read by a Window',
+      short: 'Window',
       room: 'book-window',
       habitat: 'window-pool',
       lent: 'Read by a Window. No lamps, please. It brings its own light.',

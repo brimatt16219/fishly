@@ -36,6 +36,7 @@ export const LENDING_ROCKS: PlaceData = {
   ],
   things: [
     ['lending-stack', 0, LAWN, -1.8, 0],
+    ['lending-house', 0, LAWN, -1.8, 0],
     ['rocks-sign', 3.2, LAWN, 6.4, -20],
     ['rocks-trolley', ROCKS_TROLLEY.x, LAWN, ROCKS_TROLLEY.z, 35],
     ['rocks-slab', 6.7, LAWN, 0.6, 20, 0],

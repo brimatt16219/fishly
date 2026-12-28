@@ -1,6 +1,6 @@
 import { BOOK_IDS, INSIDE_ROOMS, LENDING } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
-import { insideOutline } from './geometry.ts';
+
 import {
   daysLate,
   errataAt,
@@ -15,6 +15,7 @@ import {
   sunAt,
   writeLent,
 } from './lending.ts';
+import { inside } from './walk.ts';
 
 const { light, errata, bang } = LENDING;
 const water = (habitat: string) => ({ area: 'lending-rocks' as const, habitat });
@@ -110,8 +111,8 @@ describe('Errata', () => {
       expect(rises.x + fish.x).toBeCloseTo(errata.middle.x * 2);
       expect(rises.z + fish.z).toBeCloseTo(errata.middle.z * 2);
       expect(rises).not.toEqual(before);
-      expect(insideOutline(pool, rises.x, rises.z)).toBe(true);
-      expect(insideOutline(pool, fish.x, fish.z)).toBe(true);
+      expect(inside(pool, rises.x, rises.z)).toBe(true);
+      expect(inside(pool, fish.x, fish.z)).toBe(true);
       // So far apart that one throw is never both.
       expect(Math.hypot(rises.x - fish.x, rises.z - fish.z)).toBeGreaterThan(errata.reach * 2);
       before = rises;

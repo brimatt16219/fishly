@@ -202,7 +202,7 @@ export const LENDING_INSIDE: Inside = {
         z: ROCKS_AT.z + LENDING_DOOR.z,
         reach: 1.5,
         label: 'Up to the library',
-        stand: { x: ROCKS_AT.x + LENDING_DOOR.x, z: ROCKS_AT.z + LENDING_DOOR.z + 1.8, facing: 0 },
+        stand: { x: ROCKS_AT.x + LENDING_DOOR.x, z: ROCKS_AT.z + LENDING_DOOR.z + 1.4, facing: 0 },
       },
       b: {
         room: LENDING.room,

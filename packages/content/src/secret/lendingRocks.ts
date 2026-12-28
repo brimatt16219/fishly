@@ -120,9 +120,9 @@ export const LENDING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'the-long-afternoon': {
     habitats: ['window-pool'],
     share: 1,
-    prefers: { time: ['day', 'dusk'], bait: ['silver-minnow'] },
+    prefers: { time: ['day', 'dusk'], bait: ['glow-grub'] },
     even: ['time'],
-    fight: { behaviours: ['sulker', 'circler', 'diver'], tempo: 0.68, stamina: 1.0 },
+    fight: { behaviours: ['sulker', 'circler', 'diver'], tempo: 0.64, stamina: 0.98 },
   },
   'not-a-carp': {
     habitats: ['errata-pool'],
@@ -147,15 +147,15 @@ export const LENDING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'see-other-side': {
     habitats: ['errata-pool'],
     share: 1,
-    prefers: { time: ['dawn', 'dusk'], bait: ['glow-grub'] },
+    prefers: { time: ['dawn', 'dusk'], bait: ['eel-strip'] },
     even: ['time'],
-    fight: { behaviours: ['sulker', 'circler', 'diver'], tempo: 0.66, stamina: 0.97 },
+    fight: { behaviours: ['sulker', 'circler'], tempo: 0.6, stamina: 0.92 },
   },
   'the-missing-page': {
     habitats: ['errata-pool'],
     share: 1,
-    prefers: { time: ['dusk', 'night'], bait: ['silver-minnow'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     even: ['time'],
-    fight: { behaviours: ['feinter', 'circler', 'diver'], tempo: 0.7, stamina: 1.02 },
+    fight: { behaviours: ['feinter', 'circler', 'diver'], tempo: 0.66, stamina: 1.0 },
   },
 };
