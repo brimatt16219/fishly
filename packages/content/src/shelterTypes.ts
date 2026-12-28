@@ -43,7 +43,7 @@ export interface Lodger {
   hunt: string;
   /** What it is, for the list on the wall. */
   name: string;
-  /** Its model, `tired-<hunt>`, lies in the pack of the room. */
+  /** What it says to whoever listens. Its model is `tired-<hunt>`, in the pack of the room. */
   line: string;
   /** What the label on its bed says until it is there. It never says which hunt. */
   label: string;
