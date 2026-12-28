@@ -264,6 +264,12 @@ A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everyth
 
 A coat may put a thing on the fish or change its shape: `wears` and `shape`, of the kinds in `src/wornTypes.ts`. The coat of a small place goes into `src/smallCoats.ts` under the place's id, and its odds get `place`.
 
+## Giving a fish a second line, a Shiny part, or company
+
+The second line, shown at mastery 2, is a row in `src/masterLines.ts`. What only the Shiny has is a row in `src/shinyOwn.ts`. Company, a picture, a worn thing and a look by the hour are parts of a fish's look, with their kinds in `src/skinTypes.ts`. Look at them with `fishly.menagerie('shiny')` and `('kit')`.
+
+A rod that stands in the world is a row in `src/rodStands.ts`: the rod, the place, and what it leans in.
+
 ## Adding something a fish does in the hand
 
 A row in `src/handActs.ts`: the words on the button, the fish, one of the moves of `apps/client/src/fish/handMoves.ts`, sparks, a sound and what is said. `help` is one of five and rests for half an hour.

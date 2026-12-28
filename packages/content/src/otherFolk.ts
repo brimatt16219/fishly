@@ -69,7 +69,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     name: 'A Reed',
     role: 'A reed',
     // At the edge of the village in the fen, on one leg.
-    ...at(-275.4, -218.3, 0.6, -40),
+    ...at(-275.4, -215, 0.6, -20),
     neck: 1.12,
     greeting: '(It sways a little.)',
     lines: [
@@ -103,7 +103,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     name: 'Auntie Singe',
     role: 'Feels a draught',
     // By the landing of the Caldera, in a shawl.
-    ...at(543.2, -438.8, 0.5, 20),
+    ...at(541.8, -438.6, 0.5, 20),
     neck: 0.62,
     greeting: 'Is there a door open?',
     lines: [
@@ -137,9 +137,9 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     role: 'The right way up',
     // On the ledge of the first hall of Candlemouth, from a hook of its own.
     area: 'lanternquay',
-    ...inRoom('candle-drip', -4.6, -9.6),
+    ...inRoom('candle-drip', 6.4, -10),
     y: CANDLE_LEDGE,
-    turn: 20,
+    turn: -20,
     reach: 2.3,
     neck: 0.98,
     greeting: 'Mind your head. It is down.',
@@ -230,7 +230,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     name: 'Juniper Skerry',
     role: 'One stone, not for sale',
     // Beside the pedlar on her stack, with a mat of his own.
-    ...at(90.4, 188.4, 0.6, 30),
+    ...at(88.6, 189, 0.6, 30),
     neck: 0.72,
     greeting: 'That one is not for sale.',
     lines: [
