@@ -1,5 +1,14 @@
 import type { FishSpecies } from '../types.ts';
 
+/** The other two of three. */
+const IN_THREES = {
+  back: 0xd8a030,
+  side: 0xffd870,
+  belly: 0xfff8dc,
+  fin: 0xf0b840,
+  eye: 0x14181c,
+};
+
 /**
  * The fish of the Sunken Choir (task 5.25), by the water they are in: the sea that goes round,
  * the pool of the Dry Dock, the four voices of the Nave, the Streets, the water that bells are
@@ -265,6 +274,10 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 27.5,
     look: {
+      company: [
+        { size: 0.8, at: 0.3, up: 0.4, out: -0.1, colors: IN_THREES },
+        { size: 0.8, at: 0.62, up: -0.4, out: 0.1, colors: IN_THREES },
+      ],
       length: 0.3,
       depth: 0.36,
       girth: 0.42,
@@ -296,6 +309,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 27.5,
     look: {
+      carries: [{ thing: 'candle', color: 0xf8f0d8, second: 0xffc848 }],
       length: 0.34,
       depth: 0.26,
       girth: 0.7,
@@ -841,6 +855,15 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     weight: { min: 0.8, max: 5 },
     pricePerKg: 9.56,
     look: {
+      picture: {
+        rows: ['..ooo..', '..osso.', '...ss..', '..rrr..', '.srrrs.', '..rrrbb', '..rrrbb'],
+        inks: { o: 0xffe070, s: 0xf4d8b8, r: 0xb02c4c, b: 0x30284c },
+        from: 0.32,
+        to: 0.72,
+        top: 0.28,
+        bottom: 0.74,
+        glows: true,
+      },
       length: 0.4,
       depth: 0.96,
       girth: 0.2,

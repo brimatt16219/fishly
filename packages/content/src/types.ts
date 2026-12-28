@@ -80,6 +80,7 @@ import type { PourRules } from './pourTypes.ts';
 import type { RideTask, Standing } from './rideTypes.ts';
 import type { RingRules, SailCourse } from './ring.ts';
 import type { LeadTask } from './shelterTypes.ts';
+import type { Companion, HourLook, SkinPicture } from './skinTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { StormDeed, StormRules } from './stormTypes.ts';
@@ -430,6 +431,13 @@ export interface FishLook {
   swim?: (typeof SWIMS)[number];
   /** What animals that are not fish are made with: any number of these, in any mix. */
   parts?: readonly ExtraPart[];
+  /** Something it always has with it, drawn as what a coat puts on a fish is. */
+  carries?: readonly WornThing[];
+  /** Smaller animals that go along with it. */
+  company?: readonly Companion[];
+  picture?: SkinPicture;
+  /** It looks otherwise at some hours. */
+  byHour?: HourLook;
 }
 
 /**
@@ -1315,6 +1323,8 @@ export interface BookRules {
   mastery: readonly number[];
   /** After how many catches of a species the book says plainly what it likes. From the first there is a riddle. */
   tells: Readonly<Record<TellsOf, number>>;
+  /** The tier at which a fish has a second line of its own. */
+  secondLine: number;
   /** The tier at which the book shows its exact odds. */
   reveal: { odds: number };
   /** From this tier a hooked fish of these rarities is landed at once, as a clean catch. */

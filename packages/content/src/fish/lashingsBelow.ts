@@ -23,6 +23,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     weight: { min: 0.8, max: 5 },
     pricePerKg: 3.8,
     look: {
+      carries: [{ thing: 'lantern', color: 0x8a6a3a, second: 0xffd870 }],
       length: 0.52,
       depth: 0.28,
       girth: 0.78,

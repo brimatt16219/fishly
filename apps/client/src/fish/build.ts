@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { createRandom } from '../util/random';
 import { addExtras, addEyeStalks } from './creatures';
 import type { FinDesign, FishDesign } from './design';
+import { addCompany, addPicture } from './extras';
 import { addArms, addDots, addHorn, addQuills, addSideFins, addWings } from './parts';
 import {
   bodySection,
@@ -82,6 +83,15 @@ export function buildFish(design: FishDesign, dressed: Dressed, spine: Spine): S
       return { along: back, sway: held ? 0 : swing, flap: out * out };
     },
   );
+  fillFish(surface, design, dressed, spine);
+  if (design.picture) addPicture(surface, design, design.picture, zAt);
+  for (const one of design.company ?? []) addCompany(surface, design, dressed, one, fillFish);
+  return surface;
+}
+
+/** All of a fish itself, laid onto a surface that bends it. */
+function fillFish(surface: Surface, design: FishDesign, dressed: Dressed, spine: Spine): void {
+  const zAt = (t: number): number => design.length * (0.5 - t);
   const palette = dressed.colors;
   const colors = {
     back: new THREE.Color(palette.back),
@@ -114,8 +124,8 @@ export function buildFish(design: FishDesign, dressed: Dressed, spine: Spine): S
     colors.side,
   );
   addWorn(making, dressed.wears, -spine.tilt(0));
-  return surface;
 }
+export type FillFish = typeof fillFish;
 
 function addBody({ design, surface, zAt, colors, paint }: Making, dressed: Dressed, finer: number) {
   const { back, side, belly, fin } = colors;

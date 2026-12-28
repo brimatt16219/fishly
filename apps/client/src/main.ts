@@ -38,6 +38,7 @@ import {
   DREAMS,
   FESTIVALS,
   FISH,
+  type FishSpecies,
   FLIGHT_ROOMS,
   FLOTSAM,
   FROST,
@@ -71,6 +72,7 @@ import {
   LONG_WAY_DOWN,
   LOOKS,
   MARKET,
+  MASTER_LINES,
   type MarketWare,
   type MistRules,
   NAMELESS_CARDS,
@@ -516,7 +518,7 @@ import { type BagMode, BagPanel, type BagThing } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
 import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
-import { BookPanel } from './ui/BookPanel';
+import { BookPanel, ownLines } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
 import { areaNear } from './ui/baitDraws';
 import { recipeGoal } from './ui/benchWords';
@@ -1397,6 +1399,7 @@ async function start(): Promise<void> {
       sparks: theirSparks,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      time: () => timeOfDay(sky.hour),
       letGo: (model, at, person) => letGo.show(model, at, person),
       levelUp: (x, y, z) => levelUpBurst(theirSparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(theirSparks, x, y, z, colors, big),
@@ -2563,7 +2566,7 @@ async function start(): Promise<void> {
   const bookPanel = new BookPanel({
     refresh: () => link.askBook(),
     wear: (title) => link.wearTitle(title),
-    portrait: (species, variant) => shelf.get(species, variant),
+    portrait: (species, variant, time) => shelf.get(species, variant, time),
     records: (fishId) => openBoard({ type: 'fish', fishId }),
     fullest: () => openBoard({ type: 'books' }),
     biting: () => openNow('biting'),
@@ -3207,11 +3210,13 @@ async function start(): Promise<void> {
         shelf,
         /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
         newToBook: () => stampCard(),
-        menagerie: async () => (await import('./debug/menagerieSheet')).showMenagerie(shelf),
+        menagerie: async (which?: 'bodies' | 'shiny' | 'kit', from?: number) =>
+          (await import('./debug/menagerieSheet')).showMenagerie(shelf, which, from),
         /** Shows a fish as a variant with its reveal, such as `special('kelp-wrasse', { shiny: true })`. */
         special: (fishId: string, variant: FishVariant) => {
-          const design = DEMO_FISH.find((fish) => fish.id === fishId);
-          if (!design) return;
+          const species = FISH.find(({ id }) => id === fishId);
+          if (!species) return;
+          const design = designNow(species);
           holdUp(new FishModel(design, variant, true));
           winding.begin(fishId, settings.lessFlashing);
           showCard(design, variant);
@@ -3357,6 +3362,9 @@ async function start(): Promise<void> {
     if (!design) throw new Error('The demo fish list is empty');
     return design;
   };
+  /** A species as it looks at this hour. */
+  const designNow = (species: FishSpecies): FishModel['design'] =>
+    designOf(species, timeOfDay(sky.hour));
   const showCard = (
     design: FishModel['design'],
     variant: FishVariant,
@@ -3369,6 +3377,10 @@ async function start(): Promise<void> {
     portraits.setFish(shown);
     const aura = auraOf(variant, wonderOf(design.id)?.wonder);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
+    const own = ownLines(design.id, bookPanel.tierOf(design.id));
+    card.tell(
+      (stamp === `Mastery ${BOOK.secondLine}` && MASTER_LINES[design.id]) || (own.at(-1) ?? ''),
+    );
     // Out of the tar comes a black lump, which one rubs clean with a thumb.
     if (lastWater === DAYLIGHT.tar)
       card.cover(
@@ -3430,7 +3442,7 @@ async function start(): Promise<void> {
     const species = FISH.find((entry) => entry.id === shown.fishId);
     if (!species) return;
     hideCard();
-    holdUp(new FishModel(designOf(species), variantOf(shown), true), shown.seconds, shown.pose);
+    holdUp(new FishModel(designNow(species), variantOf(shown), true), shown.seconds, shown.pose);
   };
   void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
@@ -4493,7 +4505,7 @@ async function start(): Promise<void> {
       if (!first) return;
       const heaviest = rest.reduce((a, b) => (b.grams > a.grams ? b : a), first);
       const species = FISH.find(({ id }) => id === heaviest.fishId);
-      if (species) holdUp(new FishModel(designOf(species), variantOf(heaviest), true));
+      if (species) holdUp(new FishModel(designNow(species), variantOf(heaviest), true));
       shutPanels();
       trapDesk.panel.open(fish);
       markLevel();
@@ -7998,7 +8010,7 @@ async function start(): Promise<void> {
   const showBrought = (fish: CaughtFish): void => {
     const species = FISH.find(({ id }) => id === fish.fishId);
     if (!species) return;
-    const design = designOf(species);
+    const design = designNow(species);
     const variant = variantOf(fish);
     sound.play('reveal');
     holdUp(new FishModel(design, variant, true));
@@ -8176,7 +8188,7 @@ async function start(): Promise<void> {
         landedAt = seconds;
         const opinion = small?.events.opinion();
         if (opinion) cameUp(`It says: “${opinion}”`);
-        const design = designOf(species);
+        const design = designNow(species);
         hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
         if (fish.letGo !== undefined) {

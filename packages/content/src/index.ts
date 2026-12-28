@@ -835,6 +835,7 @@ export {
   type HandSparks,
   handActOf,
 } from './handActs.ts';
+export { MASTER_LINES } from './masterLines.ts';
 export { ONCE, type OnceRules } from './onceFish.ts';
 export { RIDER_NECKS } from './passengers.ts';
 export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
@@ -846,6 +847,8 @@ export {
   seaAnimalOf,
 } from './seaAnimals.ts';
 export { SHELTER } from './shelter.ts';
+export { SHINY_OWN } from './shinyOwn.ts';
+export type { Companion, HourLook, ShinyOwn, SkinPicture } from './skinTypes.ts';
 export {
   DREAMT,
   dreamOf,

@@ -1,5 +1,7 @@
 import {
   type AuraKind,
+  SHINY_OWN,
+  type ShinyOwn,
   VARIANTS,
   type VariantLook,
   type Wonder,
@@ -110,8 +112,62 @@ export function looksOf(variant: FishVariant): VariantLook[] {
   return [coat, blessed].filter((look) => look !== undefined);
 }
 
-/** The design as its coat has it: pressed flat, for one. */
-export function shaped(design: FishDesign, variant: FishVariant): FishDesign {
+/** The colour that a Shiny fish turns into this one, so that a part of its own can be written as it is seen. */
+export function beforeShiny(hex: number): number {
+  const { h, s, l } = toHsl(hex);
+  const whole = (share: number): number => Math.min(1, Math.max(0, share));
+  return fromHsl({
+    h: (h + SHINY_TURN) % 1,
+    s: whole((s - 0.2) / 0.9),
+    l: whole((l - 0.72 * 0.15) / 0.85),
+  });
+}
+
+const beforeAll = <Of extends object>(thing: Of): Of =>
+  Object.fromEntries(
+    Object.entries(thing).map(([name, value]) => [
+      name,
+      (name === 'color' || name === 'mark') && typeof value === 'number'
+        ? beforeShiny(value)
+        : value,
+    ]),
+  ) as Of;
+
+/** What a Shiny one of this species has of its own, with its colours as they are to be seen in the end. */
+const ownParts = new Map<string, ShinyOwn['look']>();
+function shinyParts(id: string): ShinyOwn['look'] | undefined {
+  const own = SHINY_OWN[id]?.look;
+  if (!own) return undefined;
+  let parts = ownParts.get(id);
+  if (!parts) {
+    parts = {
+      ...own,
+      ...(own.parts && { parts: own.parts.map(beforeAll) }),
+      ...(own.marks && { marks: own.marks.map(beforeAll) }),
+    };
+    ownParts.set(id, parts);
+  }
+  return parts;
+}
+
+/** The design with what a Shiny one has besides. */
+function shinyDesign(design: FishDesign): FishDesign {
+  const own = shinyParts(design.id);
+  if (!own) return design;
+  const { parts = [], marks = [], carries = [], company = [], ...rest } = own;
+  return {
+    ...design,
+    ...rest,
+    parts: [...(design.parts ?? []), ...parts],
+    marks: [...(design.marks ?? []), ...marks],
+    carries: [...(design.carries ?? []), ...carries],
+    company: [...(design.company ?? []), ...company],
+  };
+}
+
+/** The design as its variant has it: pressed flat by a coat, or with what only a Shiny one has. */
+export function shaped(plain: FishDesign, variant: FishVariant): FishDesign {
+  const design = variant.shiny ? shinyDesign(plain) : plain;
   const shape = looksOf(variant).find((look) => look.shape)?.shape;
   if (!shape) return design;
   const { deep = 1, wide = 1 } = shape;
@@ -164,6 +220,11 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
     if (look.eye !== undefined) dressed.eye = look.eye;
     dressed.seeThrough = Math.max(dressed.seeThrough, look.seeThrough ?? 0);
   }
+  // Two hats are one too many: what a coat brings goes before what the fish has already.
+  const own = (design.carries ?? []).filter(
+    ({ thing }) => !dressed.wears.some((worn) => worn.thing === thing),
+  );
+  dressed.wears.push(...own);
   return { ...dressed, colors, mark };
 }
 

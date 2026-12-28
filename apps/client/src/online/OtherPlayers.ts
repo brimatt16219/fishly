@@ -12,6 +12,7 @@ import {
   ROD_GLOWS,
   seaAnimalOf,
   TITLES,
+  type TimeOfDay,
   VARIANTS,
 } from '@fishly/content';
 import {
@@ -136,6 +137,8 @@ const BEND_FIGHT = 0.3;
 export interface OthersWorld {
   ripple(x: number, z: number): void;
   splash(x: number, z: number, droplets: number, power: number): void;
+  /** The time of day: some fish look otherwise at some hours. */
+  time?(): TimeOfDay;
   /** An animal of the sea that had hold of their float comes up beside it. Takes the model over. */
   letGo?(model: FishModel, at: THREE.Vector3, person: THREE.Vector3): void;
   /** Light bursting from a player who reached a new level; `x, y, z` is their feet. */
@@ -442,7 +445,7 @@ class Other {
     const species = FISH.find((entry) => entry.id === shown.fishId);
     if (!species) return;
     this.dropHeld();
-    const design = designOf(species);
+    const design = designOf(species, this.world.time?.());
     const model = new FishModel(design, variantOf(shown), true);
     model.root.scale.setScalar(shownScale(model, 1, SMALLEST_SHOWN));
     model.root.rotation.order = 'YXZ';

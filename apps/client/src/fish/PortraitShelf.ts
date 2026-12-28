@@ -1,4 +1,4 @@
-import type { FishSpecies } from '@fishly/content';
+import type { FishSpecies, TimeOfDay } from '@fishly/content';
 import type { FishVariant } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
 import { designOf } from './design';
@@ -19,20 +19,29 @@ export class PortraitShelf {
     this.portraits = new FishPortraits(renderer, size);
   }
 
-  /** The portrait of a species, still, plain or as a variant. Nothing if it could not be drawn. */
-  get(species: FishSpecies, variant: FishVariant = {}): Promise<ImageData | undefined> {
-    const key = JSON.stringify([species.id, variant.shiny, variant.blessed, variant.coat]);
+  /** The portrait of a species, still, plain or as a variant, and at an hour if one is given. Nothing if it could not be drawn. */
+  get(
+    species: FishSpecies,
+    variant: FishVariant = {},
+    time?: TimeOfDay,
+  ): Promise<ImageData | undefined> {
+    const { shiny, blessed, coat } = variant;
+    const key = JSON.stringify([species.id, shiny, blessed, coat, species.look.byHour && time]);
     let found = this.kept.get(key);
     if (!found) {
-      found = this.queue.then(() => this.draw(species, variant));
+      found = this.queue.then(() => this.draw(species, variant, time));
       this.queue = found.catch(() => undefined);
       this.kept.set(key, found);
     }
     return found;
   }
 
-  private async draw(species: FishSpecies, variant: FishVariant): Promise<ImageData | undefined> {
-    const model = new FishModel(designOf(species), variant);
+  private async draw(
+    species: FishSpecies,
+    variant: FishVariant,
+    time?: TimeOfDay,
+  ): Promise<ImageData | undefined> {
+    const model = new FishModel(designOf(species, time), variant);
     try {
       this.portraits.setFish(model);
       return await this.portraits.capture();

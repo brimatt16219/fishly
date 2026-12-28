@@ -81,6 +81,11 @@ export const TOADSTOOLS_FISH: readonly FishSpecies[] = [
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 27,
     look: {
+      byHour: {
+        time: ['day'],
+        book: 'By day it is switched off, to save it.',
+        look: { marks: [{ color: 0x5f8a8a, from: 0.26, to: 0.72, rows: [3, 4] }] },
+      },
       length: 0.26,
       depth: 0.44,
       girth: 0.8,

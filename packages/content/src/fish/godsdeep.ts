@@ -1,5 +1,9 @@
 import type { FishSpecies } from '../types.ts';
 
+/** Some of the other thirty-nine. */
+const NAPPING = { back: 0x8c84d8, side: 0xc8b4f0, belly: 0xffe4e4, fin: 0xf0b4d0, eye: 0x30284c };
+const DOZES = { depth: 0.4, snout: 0.8, eyesAt: { along: 0.18, up: 0.3, shut: true } } as const;
+
 /**
  * The fish of the Godsdeep (task 5.27), by the depth they are at: the first forty metres of
  * rope, the last of the daylight, the Long Table, the Ink, and the water by his bed. How and
@@ -764,6 +768,12 @@ export const GODSDEEP_FISH: readonly FishSpecies[] = [
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 11.7,
     look: {
+      company: [
+        { size: 0.36, at: -0.12, up: 0.24, out: 0.1, colors: NAPPING, look: DOZES },
+        { size: 0.32, at: 0.2, up: -0.36, out: -0.08, colors: NAPPING, look: DOZES },
+        { size: 0.3, at: 1.1, up: 0.32, out: 0.06, colors: NAPPING, look: DOZES },
+        { size: 0.34, at: 0.95, up: -0.32, out: 0.1, colors: NAPPING, look: DOZES },
+      ],
       length: 0.4,
       depth: 0.4,
       girth: 0.6,
