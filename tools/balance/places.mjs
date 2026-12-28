@@ -638,6 +638,13 @@ export const PLACES = [
     levels: [185, 260],
     waters: { ...all('the-dangles'), 'met-waters': { often: 0.5 } },
   },
+  // Out in a punt there is nothing but the one water.
+  {
+    name: 'The Dangles, on the cloud',
+    area: 'the-dangles',
+    levels: [185, 260],
+    waters: { 'cloud-sea': {} },
+  },
   // Seven waves take 103 seconds. The basins hold for 50 of them, in which fish bite sooner, and four are
   // bright: whoever has come for them goes from one to the next, and casts into what is left between waves.
   {

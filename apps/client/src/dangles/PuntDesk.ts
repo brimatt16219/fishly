@@ -321,7 +321,13 @@ export class PuntDesk {
       if (hull.crew.length === 0 && hull !== own) hull.goes = false;
       else if (hull === own && this.steers)
         this.pole(own, frame.isBusy ? { x: 0, z: 0 } : frame.push, delta);
-      else this.follow(hull, delta);
+      else {
+        this.follow(hull, delta);
+        if (hull !== own) continue;
+        // Whoever takes the pole over goes on from where it is, not from where they got in.
+        this.drift = undefined;
+        this.before = undefined;
+      }
     }
     if (!isThere && !own) {
       if (this.group.visible) this.sea.hide();
