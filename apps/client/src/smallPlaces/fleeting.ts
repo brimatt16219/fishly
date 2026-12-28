@@ -7,6 +7,7 @@ import {
   FLEETING,
   type FleetingRules,
   FORTS,
+  HALF_PINT,
   INSIDE_ROOMS,
   OVERNIGHT_FISH,
 } from '@fishly/content';
@@ -100,9 +101,19 @@ export function forThePlate(fish: readonly BagFish[]): string | undefined {
   return FISH.find(({ id }) => id === last?.fishId)?.name;
 }
 
+/** The middle of the Corks for whoever is among them, and the yard of the Half-Pint for everybody else. */
+function corksFrom(from: Spot): Spot & { reach: number } {
+  const [yard] = HALF_PINT.entries;
+  const layer = HALF_PINT.layers.find(({ corks }) => corks);
+  if (layer && Math.hypot(layer.x - from.x, layer.z - from.z) <= layer.radius)
+    return { x: layer.x + 20, z: layer.z, reach: 30 };
+  return { x: yard?.x ?? 0, z: yard?.z ?? 0, reach: yard?.reach ?? 4 };
+}
+
 /** Where a quest that asks for one of the three things to do there leads. */
 export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
   if (act === 'let-go') return wood.root;
+  if (act === 'corks') return corksFrom(from);
   // Behind which tree he is, is for the player to find out.
   if (act === 'hat') return { x: wood.x, z: wood.z, reach: 14 };
   if (act === 'listen') {

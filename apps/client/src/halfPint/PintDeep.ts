@@ -1,9 +1,10 @@
 import type { HalfPintRules, PintLayer } from '@fishly/content';
-import { type PintCharm, type PintWhaleNow, pintFishAt } from '@fishly/shared';
+import { type PintBump, type PintCharm, type PintWhaleNow, pintFishAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { ToonMaterial } from '../render/toon';
+import { PintCorks } from './PintCorks';
 import { type Spot, seeded, standing } from './state';
 
 /** What stands is put together by squares of so many metres, so that only those in sight are drawn. */
@@ -52,6 +53,8 @@ export interface DeepFrame {
   /** The light-buoys that burn, by their ids, and how many milestones are behind her. */
   burning: ReadonlySet<string>;
   passed: number;
+  /** The bump that goes through the Corks, or last went. */
+  bump: PintBump | undefined;
   others: readonly DeepHull[];
   /** The lines that hang down out of her: how far down each is, and how far a fish pulls it. */
   lines: readonly { down: number; sink: number; aside: number }[];
@@ -144,6 +147,7 @@ class Layer {
   private readonly lights = new Map<string, { out: THREE.Group; burns: THREE.Group }>();
   /** What stands at the end of a road for whoever has passed its milestones. */
   private readonly end: THREE.Group | undefined;
+  private readonly corks: PintCorks | undefined;
 
   constructor(
     readonly layer: PintLayer,
@@ -174,6 +178,10 @@ class Layer {
       this.end = models.spawn(miles.ends.model);
       this.end.position.set(miles.ends.x, 0, miles.ends.z);
       this.group.add(this.end);
+    }
+    if (layer.corks) {
+      this.corks = new PintCorks(layer.corks, models);
+      this.group.add(this.corks.group);
     }
     this.building = this.build();
   }
@@ -210,6 +218,7 @@ class Layer {
     }
     if (this.end) this.end.visible = frame.passed >= (this.layer.miles?.stones.length ?? 0);
     this.drawWhales(frame);
+    this.corks?.update(frame.at, frame.sees, frame.bump, frame.now, frame.seconds);
   }
 
   private drawFish({ at, light, hasLamp, sees, charms, now, seconds }: DeepFrame): void {

@@ -82,6 +82,7 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   pintLap: 'Heavy water laps',
   pintTick: 'A clock ticks',
   pintFlame: 'A light comes on',
+  pintCorks: 'Cork after cork bumps the next',
   pintMile: 'A milestone goes by',
   jellyHum: 'Something vast hums',
   billCall: 'A number is called',

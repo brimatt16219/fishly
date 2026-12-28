@@ -13,6 +13,7 @@ export const HALF_PINT_EFFECTS = [
   'pintTick',
   'pintFlame',
   'pintMile',
+  'pintCorks',
   'jellyHum',
 ] as const;
 export type HalfPintEffect = (typeof HALF_PINT_EFFECTS)[number];
@@ -100,6 +101,17 @@ export function halfPintRecipes(tone: Tone, hiss: Hiss): Record<HalfPintEffect, 
       return tone(kit, out, when + 0.36, { from: 1047, peak: 0.07, attack: 0.02, decay: 1.1 });
     },
     // A stone goes by, and it is one fewer.
+    // One cork bumps the next, and so on, away into the dark.
+    pintCorks: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 9; i++) {
+        end = tone(kit, out, when + i * 0.13 + i * i * 0.006, {
+          ...{ wave: 'triangle', from: 260 - (i % 3) * 34, to: 120, glide: 0.05 },
+          ...{ peak: 0.2 * 0.8 ** i, attack: 0.002, decay: 0.1 },
+        });
+      }
+      return end;
+    },
     pintMile: (kit, out, when) => {
       tone(kit, out, when, { from: 440, peak: 0.08, attack: 0.004, decay: 0.3 });
       return tone(kit, out, when + 0.14, { from: 392, peak: 0.08, attack: 0.004, decay: 0.5 });
