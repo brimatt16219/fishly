@@ -45,6 +45,8 @@ export interface PetWorld {
   isMoving: (ownerId: string) => boolean;
   /** Whether somebody has earned what a hat asks for. */
   hasEarned: (seat: Seat, earn: Earn) => boolean;
+  /** Whether somebody has finished a quest. */
+  hasDone: (seat: Seat, quest: string) => boolean;
   /** Takes a piece of bait out of the box, and off the hook with the last. */
   takeBait: (seat: Seat, baitId: string) => void;
   /** Shows a player their bag, after something in it was eaten. */
@@ -95,6 +97,7 @@ export class Pets {
       hats: this.hatsOf(seat),
       since: performance.now(),
     });
+    this.told(seat, false);
     this.tell(seat);
   }
 
@@ -111,6 +114,24 @@ export class Pets {
     if (!own) return;
     for (const kind of own.unsaved.keys()) this.save(seat, own, kind);
     this.owned.delete(seat.id);
+  }
+
+  /**
+   * One whose tale is told moves aboard, for good, and goes along if nobody else does. Also on
+   * coming back, should the server have gone down between the end of the tale and this.
+   */
+  told(seat: Seat, isNow: boolean): void {
+    const own = this.owned.get(seat.id);
+    if (!own) return;
+    for (const { id, visits, meets } of this.rules.kinds) {
+      const { asks } = meets;
+      if (asks.by !== 'tale' || own.pets.has(id) || !this.world.hasDone(seat, asks.quest)) continue;
+      own.pets.set(id, { ...newPet(id), visits });
+      this.save(seat, own, id);
+      if (this.of(seat).along.length === 0) this.setAlong(seat, own, id);
+      else this.tell(seat);
+      if (isNow) this.send(seat, { type: 'fed', kind: id, won: true });
+    }
   }
 
   /** The kinds that go along, and how many are won in all. */

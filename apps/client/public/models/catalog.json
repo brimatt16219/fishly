@@ -67261,6 +67261,559 @@
    ]
   },
   {
+   "name": "nuisance",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nuisance__0",
+     "triangles": 540,
+     "min": [
+      -0.685,
+      0.0,
+      -0.394
+     ],
+     "max": [
+      0.685,
+      1.084,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.685,
+      -0.394,
+      0.685,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-barnaby-latch",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-barnaby-latch__0",
+     "triangles": 288,
+     "min": [
+      -0.439,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.462,
+      1.26,
+      0.641
+     ],
+     "lights": [],
+     "feet": [
+      -0.439,
+      -0.19,
+      0.462,
+      0.641
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-barnaby-latch-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-barnaby-latch-head__0",
+     "triangles": 204,
+     "min": [
+      -0.314,
+      0.02,
+      -0.33
+     ],
+     "max": [
+      0.314,
+      0.8,
+      0.33
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.33,
+      0.314,
+      0.33
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-posthaste",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-posthaste__0",
+     "triangles": 272,
+     "min": [
+      -0.22,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.23,
+      0.87,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.42,
+      0.23,
+      0.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-posthaste-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-posthaste-head__0",
+     "triangles": 144,
+     "min": [
+      -0.15,
+      -0.08,
+      0.075
+     ],
+     "max": [
+      0.15,
+      0.38,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      0.075,
+      0.15,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rider-posthaste",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rider-posthaste__0",
+     "triangles": 284,
+     "min": [
+      -0.26,
+      0.0,
+      -0.43
+     ],
+     "max": [
+      0.26,
+      0.99,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -0.26,
+      -0.43,
+      0.26,
+      0.31
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pet-snail",
+   "group": "pets",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "pet-snail__0",
+     "triangles": 236,
+     "min": [
+      -0.198,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.198,
+      0.493,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      -0.198,
+      -0.42,
+      0.198,
+      0.22
+     ]
+    },
+    {
+     "node": "pet-snail__1",
+     "triangles": 236,
+     "min": [
+      -0.198,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.198,
+      0.493,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      -0.198,
+      -0.42,
+      0.198,
+      0.22
+     ]
+    },
+    {
+     "node": "pet-snail__2",
+     "triangles": 236,
+     "min": [
+      -0.198,
+      0.0,
+      -0.52
+     ],
+     "max": [
+      0.198,
+      0.493,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.198,
+      -0.52,
+      0.198,
+      0.26
+     ]
+    },
+    {
+     "node": "pet-snail__3",
+     "triangles": 236,
+     "min": [
+      -0.198,
+      0.0,
+      -0.38
+     ],
+     "max": [
+      0.198,
+      0.493,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      -0.198,
+      -0.38,
+      0.198,
+      0.22
+     ]
+    },
+    {
+     "node": "pet-snail__4",
+     "triangles": 224,
+     "min": [
+      -0.198,
+      -0.018,
+      -0.42
+     ],
+     "max": [
+      0.198,
+      0.423,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      -0.198,
+      -0.42,
+      0.198,
+      0.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pet-snail-head",
+   "group": "pets",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pet-snail-head__0",
+     "triangles": 108,
+     "min": [
+      -0.115,
+      -0.09,
+      -0.025
+     ],
+     "max": [
+      0.115,
+      0.3,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.025,
+      0.115,
+      0.16
+     ]
+    },
+    {
+     "node": "pet-snail-head__1",
+     "triangles": 108,
+     "min": [
+      -0.115,
+      -0.09,
+      -0.025
+     ],
+     "max": [
+      0.115,
+      0.21,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.025,
+      0.115,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-date-stamp",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-date-stamp__0",
+     "triangles": 196,
+     "min": [
+      -0.18,
+      -0.06,
+      -0.12
+     ],
+     "max": [
+      0.18,
+      0.44,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.18,
+      -0.12,
+      0.18,
+      0.125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-window",
+   "group": "inside-quay",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "root-window__0",
+     "triangles": 600,
+     "min": [
+      -1.209,
+      -0.139,
+      -0.26
+     ],
+     "max": [
+      1.21,
+      2.78,
+      0.319
+     ],
+     "lights": [],
+     "feet": [
+      -1.209,
+      -0.26,
+      1.21,
+      0.319
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-candle",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-candle__0",
+     "triangles": 36,
+     "min": [
+      -0.12,
+      -0.18,
+      -0.04
+     ],
+     "max": [
+      0.12,
+      0.22,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.04,
+      0.12,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-coral",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-coral__0",
+     "triangles": 44,
+     "min": [
+      -0.2,
+      -0.2,
+      -0.04
+     ],
+     "max": [
+      0.2,
+      0.2,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.04,
+      0.2,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-foxfire",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-foxfire__0",
+     "triangles": 44,
+     "min": [
+      -0.2,
+      -0.2,
+      -0.04
+     ],
+     "max": [
+      0.2,
+      0.2,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.04,
+      0.2,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-rust",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-rust__0",
+     "triangles": 24,
+     "min": [
+      -0.17,
+      -0.17,
+      -0.04
+     ],
+     "max": [
+      0.17,
+      0.17,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.04,
+      0.17,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-ice",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-ice__0",
+     "triangles": 24,
+     "min": [
+      -0.18,
+      -0.22,
+      -0.04
+     ],
+     "max": [
+      0.18,
+      0.22,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.18,
+      -0.04,
+      0.18,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-drop-dusk",
+   "group": "inside-quay",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-drop-dusk__0",
+     "triangles": 40,
+     "min": [
+      -0.19,
+      -0.19,
+      -0.04
+     ],
+     "max": [
+      0.2,
+      0.2,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.19,
+      -0.04,
+      0.2,
+      0.055
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-slagwater-cut",
    "group": "islet-slagwater-cut",
    "sits": "water",

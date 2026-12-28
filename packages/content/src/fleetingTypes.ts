@@ -190,5 +190,7 @@ export const ACTS = [
   'sheet',
   'answer',
   'count',
+  'card',
+  'daft',
 ] as const;
 export type ActId = (typeof ACTS)[number];

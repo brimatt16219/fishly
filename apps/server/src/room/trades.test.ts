@@ -157,6 +157,7 @@ describe('a trade in the room', () => {
     const before = JSON.stringify(a.seat.bag.view());
     // A channel added later has to say whether it waits, or this does not compile.
     const asked: Partial<Record<keyof typeof ROOM, object[]>> = {
+      asks: [{ type: 'cards' }, { type: 'daft', size: 'small' }, { type: 'window' }],
       candle: [{ type: 'buy', lamp: 'brine' }],
       bag: [
         { type: 'sell', itemId: mine },
@@ -282,7 +283,7 @@ describe('a trade in the room', () => {
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
         // A page that asks more often than the room allows is cut off, and there are many to ask.
-        await new Promise((resolve) => setTimeout(resolve, 25));
+        await new Promise((resolve) => setTimeout(resolve, 60));
         const answer = await a
           .ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused')
           .catch((error: Error) => {
@@ -292,6 +293,8 @@ describe('a trade in the room', () => {
       }
     }
     for (const page of [a, b]) page.stand(2, 12);
+    // All of that has used up what a page may ask in one go.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     const { x, z } = a.seat.placed;
     a.room.send(ROOM.fishing, { type: 'equip', rodId: 'driftwood-rod' });
     const cast = await a.ask<{ reason: string }>(

@@ -36,6 +36,7 @@ import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
+import { DOORMAN } from './nuisance.ts';
 import { PASSENGERS } from './passengers.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { BRUSHWORK_FOLK } from './places/brushworkFolk.ts';
@@ -64,6 +65,7 @@ import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { UNMOVED_FOLK } from './places/unmovedFolk.ts';
 import { UPBEAT_FOLK } from './places/upbeatFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
+import { POSTHASTE } from './posthaste.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { withQuietWord } from './quietStory.ts';
 import { STORM_FOLK } from './stormFolk.ts';
@@ -1282,6 +1284,8 @@ const PEOPLE: readonly Townsperson[] = [
   ...HALF_MADE_FOLK,
   ...ENOUGH_FOLK,
   ...LENDING_FOLK,
+  ...DOORMAN,
+  ...POSTHASTE,
   ...UNDERTOW_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,

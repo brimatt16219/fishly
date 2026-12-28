@@ -64,6 +64,7 @@ import {
 import { NIGHT } from './unquietNight.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkAsking } from './validateAsking.ts';
+import { checkAsks } from './validateAsks.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
@@ -168,6 +169,7 @@ export function validate(content: Content): string[] {
   checkAsking(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
+  checkAsks(content, problems);
   for (const { id, earn } of content.pets.hats) {
     if (earn) checkEarn(new Entry(`Animal's hat ${show(id)}`, problems), earn, content);
   }
@@ -2272,6 +2274,9 @@ function checkTownsfolk({ townsfolk, areas, quests }: Content, problems: string[
     }
     if (!person.role || person.role.length > LONGEST_NAME) {
       problems.push(`${who}: the role must have 1 to ${LONGEST_NAME} letters.`);
+    }
+    if (person.gone && !quests.some(({ id }) => id === person.gone)) {
+      problems.push(`${who}: is gone after ${person.gone}, which is not a quest.`);
     }
     if (person.later && !quests.some(({ id }) => id === person.later?.quest)) {
       problems.push(`${who}: goes elsewhere after ${person.later.quest}, which is not a quest.`);

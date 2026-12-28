@@ -34,6 +34,7 @@ export {
   readBests,
   writeBests,
 } from './arches.ts';
+export * from './asks.ts';
 export {
   BAIT_PACKS,
   type BagFish,
@@ -301,6 +302,7 @@ export {
   writeCrewRecord,
 } from './crews.ts';
 export * from './cups.ts';
+export * from './daft.ts';
 export * from './daily.ts';
 export * from './dangles.ts';
 export {
@@ -757,6 +759,7 @@ export {
   readNoteRequest,
 } from './note.ts';
 export * from './orchard.ts';
+export * from './own.ts';
 export {
   isBeside,
   kindsOf,
@@ -927,6 +930,7 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export * from './riddles.ts';
 export {
   RIDE_BOAT,
   RIDE_REACH,
@@ -962,6 +966,7 @@ export {
   turnsNeeded,
   writeKept,
 } from './rodKept.ts';
+export * from './rootWindow.ts';
 export * from './round.ts';
 export {
   ASHORE_REACH,

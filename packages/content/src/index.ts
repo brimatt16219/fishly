@@ -234,6 +234,7 @@ export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
+export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
@@ -393,7 +394,9 @@ export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lantern
 export type * from './marketTypes.ts';
 export { MORE_BOATS } from './moreBoats.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
+export { NAMELESS_CARDS } from './namelessCards.ts';
 export { NOTICES } from './notices.ts';
+export { NUISANCE } from './nuisance.ts';
 export {
   FRUIT_IDS,
   type FruitId,
@@ -457,6 +460,7 @@ export {
   type WhirlRules,
 } from './playtest.ts';
 export { POD, type PodRules } from './pod.ts';
+export { POSTHASTE_QUEST } from './posthaste.ts';
 export type {
   Favour,
   JobAsk,
@@ -495,6 +499,7 @@ export { ROD_JOBS, type RodJob, type RodJobs } from './rodJobs.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
 export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
+export { ROOT_WINDOW } from './rootWindow.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';

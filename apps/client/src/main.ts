@@ -73,7 +73,9 @@ import {
   MARKET,
   type MarketWare,
   type MistRules,
+  NAMELESS_CARDS,
   NOTICES,
+  NUISANCE,
   ORROWEN,
   OVERLOCK_RULES,
   PARROT,
@@ -97,6 +99,7 @@ import {
   ROD_GLOWS,
   RODS,
   ROOM_BELOW,
+  ROOT_WINDOW,
   type RodShop,
   SEA,
   SEA_ANIMALS,
@@ -244,6 +247,7 @@ import { ARROWS_WALK, keyWords } from './access/keyWords';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
+import { AskShow } from './asks/AskShow';
 import { Arrivals } from './audio/arrivalRecipes';
 import { fightSound } from './audio/fightRecipes';
 import { toldNote } from './audio/rarityRecipes';
@@ -1322,9 +1326,14 @@ async function start(): Promise<void> {
       bagPanel.refresh();
     },
     won: (kind) => {
+      sound.play('questDone');
+      // One out of a tale has a name, and is still talking when he comes along.
+      if (kind.meets.asks.by === 'tale') {
+        say(kind.won, HELM_NOTE_SECONDS);
+        return;
+      }
       petPanel.askName(kind.id);
       petPanel.say(kind.won);
-      sound.play('questDone');
     },
   });
   scene.add(petShow.group);
@@ -5644,6 +5653,7 @@ async function start(): Promise<void> {
       social,
       photo,
       ...(market ? [market.stall, market.password] : []),
+      ...(asks?.panels ?? []),
     ]) {
       panel.close();
     }
@@ -5698,6 +5708,7 @@ async function start(): Promise<void> {
       social,
       photo,
       ...(market ? [market.stall, market.password] : []),
+      ...(asks?.panels ?? []),
     ].some((panel) => panel.isOpen);
   // --- Pictures ---
   const photo: PhotoMode = new PhotoMode({
@@ -5829,6 +5840,34 @@ async function start(): Promise<void> {
   if (market) {
     scene.add(market.group);
     document.body.append(market.stall.element, market.password.element);
+  }
+  /** The cards without a heading, Nuisance, and the window that One Root gives. */
+  const asks = world
+    ? new AskShow({
+        models,
+        ask: (request) => link.askAsks(request),
+        say: (words, lasts) => say(words, lasts ?? HELM_NOTE_SECONDS),
+        play: (effect) => sound.play(effect),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        read: (title, lines) => {
+          shutPanels();
+          noticePanel.open(title, lines);
+        },
+        ground: (x, z) => footing?.topAt(x, z),
+        book: () => bookPanel.records,
+        freshBook: () => link.askBook(),
+        picture: (fishId) => smallFishPicture(fishId),
+        beforePanel: () => {
+          if (loop.busy) return false;
+          loop.walk();
+          shutPanels();
+          return true;
+        },
+      })
+    : undefined;
+  if (asks) {
+    scene.add(asks.group);
+    for (const panel of asks.panels) document.body.append(panel.element);
   }
   /** What stands at the stalls, with a name and a price over the nearest. */
   const wares = world
@@ -6066,6 +6105,9 @@ async function start(): Promise<void> {
         label: comes ? 'Come along?' : 'Set him down',
         use: () => crewSide.askAlong(comes),
       };
+    }
+    if (person === NAMELESS_CARDS.person && questLog.hasTaken(NAMELESS_CARDS.quest)) {
+      return { label: 'Card index', use: () => asks?.openCards() };
     }
     const more = crewSide.beside(person);
     return (
@@ -6310,6 +6352,7 @@ async function start(): Promise<void> {
             ...whaleNews(),
             ...driftNews(),
             ...(market ? [market.news] : []),
+            ...(asks?.news ? [asks.news] : []),
             ...NOTICES.tips,
           ],
           forecast(),
@@ -6413,6 +6456,29 @@ async function start(): Promise<void> {
         insides?.go(threshold, seconds);
       },
     })),
+    {
+      label: NUISANCE.asks.small.label,
+      get places(): readonly Place[] {
+        return (asks?.beastPlaces ?? []).map((at) => ({ area: 'lanternquay' as const, ...at }));
+      },
+      use: () => link.askAsks({ type: 'daft', size: 'small' }),
+      also: {
+        label: NUISANCE.asks.daft.label,
+        use: () => link.askAsks({ type: 'daft', size: 'daft' }),
+      },
+    },
+    {
+      label: 'Look at the window',
+      places: [
+        {
+          area: 'lanternquay' as const,
+          x: ROOT_WINDOW.x,
+          z: ROOT_WINDOW.z,
+          reach: ROOT_WINDOW.reach,
+        },
+      ],
+      use: () => asks?.openWindow(),
+    },
     {
       // Whatever there is to do in a cave, the nearest first.
       get label() {
@@ -7084,6 +7150,7 @@ async function start(): Promise<void> {
     lampShow?.left();
     bill?.left();
     caves?.left();
+    asks?.left();
     glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
@@ -7307,6 +7374,7 @@ async function start(): Promise<void> {
       sound.play('coin');
     },
     market: (message) => market?.hear(message),
+    asks: (message) => asks?.hear(message),
     door: (message) => insides?.hear(message),
     cups: (message) => cups?.hear(message),
     within: (message) => {
@@ -8249,6 +8317,7 @@ async function start(): Promise<void> {
       bill,
       lampShow,
       caves,
+      asks,
       crewSide,
       grabSide,
       glass,
@@ -9369,6 +9438,7 @@ async function start(): Promise<void> {
       delta,
     });
     market?.update(glass.focus ?? player.position);
+    asks?.update(seconds, player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
       seconds,
@@ -10545,6 +10615,7 @@ async function start(): Promise<void> {
     // And before that, a run through the arches: it is over in half a minute.
     const running =
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
+      asks?.goal ??
       kit.goal ??
       arches?.goal ??
       ring?.goal ??

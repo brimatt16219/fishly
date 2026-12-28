@@ -111,6 +111,7 @@ MODULES = (
     "inside_flat",
     "passengers",
     "inside_night",
+    "asks",
     "place_slagwater_cut",
     "place_slagwater_folk",
     "place_bellows",

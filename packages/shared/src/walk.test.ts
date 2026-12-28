@@ -8,6 +8,7 @@ import {
   INSIDES,
   LOOKS,
   NOTICES,
+  NUISANCE,
   SEA,
   SEA_MAP,
   SHOPS,
@@ -108,6 +109,23 @@ describe('the walk map of Lanternquay', () => {
     }
     for (const wardrobe of LOOKS.wardrobes) {
       expect(canReach(wardrobe.x, wardrobe.z, LOOKS.wardrobeReach)).toBe(true);
+    }
+  });
+
+  it('can walk to Nuisance wherever it turns up, and all the way round it', {
+    timeout: 60_000,
+  }, () => {
+    for (const { place, x, z } of NUISANCE.spots) {
+      expect(canReach(x, z, NUISANCE.reach), `${place} ${x}, ${z}`).toBe(true);
+      const round = Array.from({ length: 25 }, (_, i) => {
+        const turn = (i / 24) * Math.PI * 2;
+        return { x: x + Math.sin(turn) * 2, z: z + Math.cos(turn) * 2 };
+      });
+      for (const [i, to] of round.slice(1).entries()) {
+        const from = round[i] ?? to;
+        expect(walk.fits(to.x, to.z), `${place} ${to.x}, ${to.z}`).toBe(true);
+        expect(walk.crossesWall(from.x, from.z, to.x, to.z)).toBe(false);
+      }
     }
   });
 

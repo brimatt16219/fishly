@@ -41,6 +41,7 @@ import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
+import { DOORMAN_TITLES } from './nuisance.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { BRUSHWORK_HIDDEN } from './places/brushworkFolk.ts';
@@ -67,6 +68,7 @@ import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { UNMOVED_HIDDEN } from './places/unmovedFolk.ts';
 import { UPBEAT_HIDDEN } from './places/upbeatFolk.ts';
+import { POSTHASTE_TITLES } from './posthaste.ts';
 import { QUIET_HIDDEN, QUIET_TITLES } from './quietStory.ts';
 import { CRAB_HIDDEN, CRAB_TITLES } from './roofCrabs.ts';
 import { SEA } from './sea.ts';
@@ -275,6 +277,8 @@ export const TITLES: readonly Title[] = [
   ...DRIFT_TITLES,
   ...ENOUGH_TITLES,
   ...LENDING_TITLES,
+  ...DOORMAN_TITLES,
+  ...POSTHASTE_TITLES,
   ...FIRST_TITLES,
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,

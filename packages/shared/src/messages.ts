@@ -217,6 +217,8 @@ export const ROOM = {
   still: 'still',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
+  /** Browser to room: an AskRequest. Room to browser: an AskMessage. */
+  asks: 'asks',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
   bag: 'bag',
   /** Browser to room: a ChatRequest. Room to browser: a ChatMessage. */
@@ -528,6 +530,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   seaEvents?: { night?: number; cake?: number; tiny?: string; joke?: string };
   /** A book of the Lending Rocks: what is out in the player's name, how full their pool of strikes is, and for how many days it has been out. */
   lending?: { out?: string; charge?: number; days?: number };
+  /** Nuisance turns up at this of its spots, by its number; more cards can be drawn today; every drop of the root's window is where it belongs. */
+  asks?: { beast?: number; cards?: true; window?: true };
   /** These corners of the gold map are the player's (`fish`, `chest`, `trap`, `job`, `chair`), or all of it is laid. */
   gold?: string[] | 'laid';
   /** Every rain bowl is this full, from 0 to 1. */
