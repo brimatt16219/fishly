@@ -69,7 +69,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     name: 'A Reed',
     role: 'A reed',
     // At the edge of the village in the fen, on one leg.
-    ...at(-275.4, -215, 0.6, -20),
+    ...at(-274.6, -216.6, 0.6, -20),
     neck: 1.12,
     greeting: '(It sways a little.)',
     lines: [
