@@ -1,7 +1,7 @@
 import { BERTH_VISITORS } from './berthVisitors.ts';
 import { Entry, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
-import type { YearDay } from './festivalTypes.ts';
+import type { FestivalDeed, YearDay } from './festivalTypes.ts';
 import type { Content } from './types.ts';
 
 const LONGEST_WORDS = 90;
@@ -11,6 +11,30 @@ const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 /** Which day of a year without a leap day it is, from 0. */
 const inYear = ({ month, day }: YearDay): number =>
   MONTHS.slice(0, month - 1).reduce((sum, days) => sum + days, 0) + day - 1;
+
+/** What is done at one festival alone: its words fit, and what it brings is bait that exists. */
+function checkDeed(deed: FestivalDeed, entry: Entry, baits: Content['baits'], lasts: number): void {
+  entry.text('deed.name', deed.name, 30);
+  entry.text('deed.goal', deed.goal, 70);
+  const spots = deed.kind === 'pass' ? deed.seats : deed.doors;
+  if (spots.length < 2) entry.fail('its deed has fewer than two spots.');
+  if (repeated(spots.map(({ id }) => id))) entry.fail('two spots of its deed have one id.');
+  for (const { says } of spots) entry.text('says', says, LONGEST_WORDS);
+  if (deed.kind === 'doors') {
+    if (deed.doors.length < lasts) entry.fail('it has more days than doors.');
+  } else if (deed.kind === 'knocks') {
+    for (const { where } of deed.doors) entry.text('where', where, 60);
+    entry.whole('deed.least', deed.least, 1, 9);
+    entry.whole('deed.most', deed.most, deed.least + 1, 9);
+  } else {
+    for (const { who } of deed.seats) entry.text('who', who, 70);
+    entry.text('deed.give', deed.give, 24);
+  }
+  for (const bait of deed.kind === 'doors' ? deed.doors.map((one) => one.bait) : [deed.bait]) {
+    if (!baits.some(({ id }) => id === bait.id)) entry.fail(`no bait is ${show(bait.id)}.`);
+    entry.whole('the bait of its deed', bait.count, 1, 20);
+  }
+}
 
 /** The festivals: days that are on the calendar, one at a time, and only things that exist. */
 export function checkFestivals(content: Content, problems: string[]): void {
@@ -46,6 +70,9 @@ export function checkFestivals(content: Content, problems: string[]): void {
     entry.text('line', line, LONGEST_WORDS);
     entry.text('soon.line', soon.line, LONGEST_WORDS);
     entry.whole('soon.days', soon.days, 0, 14);
+    entry.text('over', festival.over, LONGEST_WORDS);
+    entry.text('where', festival.where, 40);
+    entry.text('go', festival.go, 60);
     for (const at of [from, to]) {
       entry.whole('month', at.month, 1, 12);
       entry.whole('day', at.day, 1, MONTHS[at.month - 1] ?? 28);
@@ -69,7 +96,9 @@ export function checkFestivals(content: Content, problems: string[]): void {
       if (habitats.length === 0) entry.fail(`${show(fishId)} bites nowhere.`);
       entry.choices('habitats', habitats, waters);
     }
+    if (festival.deed) checkDeed(festival.deed, entry, baits, lasts);
     entry.text('stall.name', stall.name, 30);
+    entry.text('stall.at', stall.at, 60);
     for (const words of stall.says) entry.text('stall.says', words, LONGEST_WORDS);
     for (const { kind, id: thing, price, says } of stall.wares) {
       entry.whole(`the price of ${show(thing)}`, price, 1, 100_000);
@@ -83,6 +112,10 @@ export function checkFestivals(content: Content, problems: string[]): void {
       }
     }
     entry.text('together.goal', together.goal, 60);
+    entry.text('together.load', together.load, 30);
+    entry.text('together.give', together.give, 30);
+    entry.text('together.empty', together.empty, 70);
+    entry.text('together.done', together.done, LONGEST_WORDS);
     entry.whole('together.stages', together.stages, 2, 10);
     entry.whole('together.needs.least', together.needs.least, 1, 40);
     entry.whole('together.needs.most', together.needs.most, together.needs.least, 200);

@@ -2,10 +2,28 @@ import { DECK, LAWN, placements, type Row, SAND } from './maps/rows.ts';
 import type { Corner } from './types.ts';
 
 /**
- * What the festivals lay over Lanternquay (task 5.124.1), on the map of the sea. It is
+ * What the summer festival lays over Lanternquay (task 5.124.1), on the map of the sea. It is
  * looked at and walked past: whatever somebody new needs (Bascombe, the stalls, the
- * docks, the boards) stays where it is with nothing before it.
+ * docks, the boards) stays where it is with nothing before it. The dresses of the other
+ * three are with their festivals (`festivalsMuffling.ts` and so on).
  */
+
+/** Where lines of flags or lamps hang over the green, the lanes and the way down to the beach, whatever the festival. */
+export const LINES: readonly (readonly [x: number, y: number, z: number, turn: number])[] = [
+  [-1.6, LAWN, 3.6, 0],
+  [10.1, LAWN, -9.2, 0],
+  [10.4, LAWN, -17.0, 0],
+  [4.4, LAWN, -17.6, 80],
+  [0.4, LAWN, -24.6, 0],
+  [0.6, LAWN, -31.4, 0],
+  [0.2, LAWN, -38.0, 0],
+  [-0.6, LAWN, -44.2, 0],
+  [20.9, LAWN, -17.0, 0],
+  [19.8, LAWN, -27.4, 0],
+  [17.8, LAWN, -35.6, 10],
+  [14.0, LAWN, -42.6, 0],
+  [21.0, DECK, 7.6, 0],
+];
 
 /** Where the stall of June and its castle are, on the south beach, clear of Nell and of every spot a quest asks for. */
 export const JUNE_SPOTS = {
@@ -46,19 +64,7 @@ export const JUNE_DRESS = placements([
   ['june-bucket', castle.x - 2.3, SAND, castle.z + 1.6, 50, 1],
   ['june-bucket', -0.9, SAND, -49.9, 0, 0],
   // Flags with lamps between them: over the green, the lanes, and the way down to the beach.
-  ['bunting-line', -1.6, LAWN, 3.6, 0],
-  ['bunting-line', 10.1, LAWN, -9.2, 0],
-  ['bunting-line', 10.4, LAWN, -17.0, 0],
-  ['bunting-line', 4.4, LAWN, -17.6, 80],
-  ['bunting-line', 0.4, LAWN, -24.6, 0],
-  ['bunting-line', 0.6, LAWN, -31.4, 0],
-  ['bunting-line', 0.2, LAWN, -38.0, 0],
-  ['bunting-line', -0.6, LAWN, -44.2, 0],
-  ['bunting-line', 20.9, LAWN, -17.0, 0],
-  ['bunting-line', 19.8, LAWN, -27.4, 0],
-  ['bunting-line', 17.8, LAWN, -35.6, 10],
-  ['bunting-line', 14.0, LAWN, -42.6, 0],
-  ['bunting-line', 21.0, DECK, 7.6, 0],
+  ...LINES.map((at): Row => ['bunting-line', ...at]),
   // The small beach by the old quay, in sight of whoever has just come.
   ['june-parasol', -10.9, SAND, 6.6, 0, 1],
   ['june-chair', -11.9, SAND, 6.9, 15, 0],
@@ -69,7 +75,7 @@ export const JUNE_DRESS = placements([
 const ROW = 0.18;
 
 /** One line to and fro over a whole block, since a wall is only a line: whoever stands in it as it is laid out touches it. */
-function block(x: number, z: number, wide: number, deep: number): Corner[] {
+export function block(x: number, z: number, wide: number, deep: number): Corner[] {
   const rows = Math.ceil(deep / ROW);
   const corners: Corner[] = [];
   for (let i = 0; i <= rows; i++) {
