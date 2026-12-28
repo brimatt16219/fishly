@@ -272,7 +272,6 @@ export {
   readChatRequest,
 } from './chat.ts';
 export * from './choir.ts';
-export * from './draught.ts';
 export * from './cloakroom.ts';
 export * from './comforts.ts';
 export * from './copper.ts';
@@ -319,6 +318,7 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './draught.ts';
 export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
