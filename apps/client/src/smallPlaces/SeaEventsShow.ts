@@ -27,7 +27,7 @@ const TOLD_WITHIN = { cake: 14, tiny: 32 } as const;
 /** Seconds that a piece of news stays, and that the next one waits after it. */
 const NEWS = { stays: 7, rests: 1 } as const;
 /** Small lights come up out of the water this near the player, one every so many seconds at the first step. */
-const LIGHTS = { near: 11, every: 1.1, life: 2.6, top: 26 } as const;
+const LIGHTS = { near: 11, every: 0.7, life: 2.6, top: 26 } as const;
 /** The top of the cake's table, and how high over a head a part is carried, in metres. */
 const TABLE_TOP = 0.76;
 const OVER_HEAD = 2.05;

@@ -136,7 +136,7 @@ export const SEA_EVENTS: SeaEventRules = {
   cake: {
     name: 'The cake of many fish',
     round: { every: 2 * HOUR, after: 38 * MINUTE, lasts: 20 * MINUTE },
-    table: { x: -25, z: -3, reach: 2.6 },
+    table: { x: -27, z: -3.5, reach: 2.6 },
     needs: 8,
     each: 3,
     more: MINUTE,
