@@ -394,6 +394,14 @@ export const PLACES = [
     levels: [50, 90],
     waters: { 'the-green': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
   },
+  // Whoever keeps nudging them has a bump go by between one cast and the next.
+  {
+    name: 'The Corks',
+    area: 'half-pint',
+    levels: [70, 105],
+    waters: { 'the-corks': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
+  },
+  { name: 'Shut Till June', area: 'half-pint', levels: [90, 140], waters: { 'out-of-season': {} } },
   {
     name: 'The Snow',
     area: 'half-pint',

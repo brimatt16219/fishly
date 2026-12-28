@@ -11,6 +11,7 @@ import {
   type PintPieceId,
   type PintWay,
 } from '@fishly/content';
+import type { PintBump } from './pintCorks.ts';
 import type { QuestRecord } from './quests.ts';
 
 /**
@@ -406,6 +407,8 @@ export type PintMessage =
   | { type: 'flame'; left: number }
   /** How many milestones she has passed in their order, and what is wrong: one out of its turn, or no end without them. */
   | { type: 'mile'; passed: number; wrong?: 'order' | 'end' }
+  /** One of the Corks has been nudged, there and then, on the room's own clock. */
+  | ({ type: 'bump'; layer: string; now: number } & PintBump)
   /** She has looked in at a window: how many are in there. And to those in there, what they saw. */
   | { type: 'peek'; people: number }
   | { type: 'seen'; words: string }

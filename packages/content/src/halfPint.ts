@@ -1,3 +1,4 @@
+import { CORKS } from './halfPintCorks.ts';
 import { FIVE_LIGHTS, LAMPS, ROAD } from './halfPintLower.ts';
 import type { HalfPintRules, PintEntry, PintLayer } from './halfPintTypes.ts';
 import {
@@ -9,6 +10,7 @@ import {
   STOP_PORCH,
 } from './insides/halfPintLowerInsides.ts';
 import { inRoom } from './insides/index.ts';
+import { SHUT_BEACH, SHUT_LANDS, SHUT_SAND, SHUT_SPOTS } from './insides/shutBeachInside.ts';
 import { SLIP_AT, yardSpot } from './places/halfPintAt.ts';
 
 /**
@@ -18,8 +20,8 @@ import { SLIP_AT, yardSpot } from './places/halfPintAt.ts';
  * never sold. What opens a layer is a part that lies in the one above.
  *
  * A layer is an entry of `layers` and nothing else: its look, what grows and
- * stands there, its fish, what is found and the ways out of it. The Lamps and the
- * Road are in `halfPintLower.ts`. A further one wants a habitat in `areas.ts`, fish,
+ * stands there, its fish, what is found and the ways out of it. The Corks are in
+ * `halfPintCorks.ts`, the Lamps and the Road in `halfPintLower.ts`. A further one wants a habitat in `areas.ts`, fish,
  * and models as in `tools/models/place_half_pint_deep.py`.
  *
  * The whales of the Snow are its own. Those of the open sea (5.77) are not built.
@@ -145,7 +147,7 @@ const GREEN: PintLayer = {
       z: -22,
       reach: 5,
       label: 'On down, over the edge',
-      to: { layer: 'snow' },
+      to: { layer: 'corks' },
       needs: 'stove',
       without: 'It is bitterly cold past the edge. She would want a stove.',
     },
@@ -205,6 +207,8 @@ const SNOW: PintLayer = {
     ['deep-coins', -46, 38, 70],
     ['deep-coins', -57, 27, 200],
     ['deep-post', -54, -17, 0],
+    // A side tunnel with a notice over it, which it means.
+    ['deep-tunnel', -63.4, -43, 38],
   ],
   grows: {
     seed: 72,
@@ -264,6 +268,14 @@ const SNOW: PintLayer = {
       to: { room: 'small-change-hall', x: 0, z: 2.4, facing: 180 },
       needs: 'hand',
       without: 'A grate, with gold behind it. She has nothing to lift it with.',
+    },
+    {
+      id: 'not-this-way',
+      x: -61,
+      z: -40,
+      reach: 4,
+      label: 'Not this way',
+      to: { room: SHUT_BEACH, x: SHUT_LANDS.x, z: SHUT_LANDS.z, facing: SHUT_LANDS.facing },
     },
     {
       id: 'into-the-dark',
@@ -356,7 +368,7 @@ export const HALF_PINT: HalfPintRules = {
   pieces: [
     { id: 'lamp', name: 'The lamp', does: 'A fish that the light falls on stops for it.' },
     { id: 'second-pane', name: 'The second pane', does: 'You see twelve metres.', wide: 12 },
-    { id: 'stove', name: 'The stove', does: 'She goes down into the Snow.' },
+    { id: 'stove', name: 'The stove', does: 'She goes down to the Corks, and the Snow.' },
     { id: 'hand', name: 'The hand', does: 'It lifts, it turns and it knocks.' },
     { id: 'ear', name: 'The ear', does: 'Rings show where something large is.' },
     { id: 'third-pane', name: 'The bigger pane', does: 'You see sixteen metres.', wide: 16 },
@@ -373,7 +385,7 @@ export const HALF_PINT: HalfPintRules = {
   back: 14,
   hears: 60,
   takes: 3,
-  layers: [GREEN, SNOW, LAMPS, ROAD],
+  layers: [GREEN, CORKS, SNOW, LAMPS, ROAD],
   halls: [
     {
       room: 'small-change-hall',
@@ -389,6 +401,23 @@ export const HALF_PINT: HalfPintRules = {
         model: 'deep-find-pane',
         says: 'It kept the draught off the gold. He writes it down, twice. You see sixteen metres.',
         xp: 6000,
+      },
+    },
+    {
+      room: SHUT_BEACH,
+      ...inRoom(SHUT_BEACH, SHUT_LANDS.x, SHUT_LANDS.z),
+      reach: 2.2,
+      says: 'Sun, sand, and everything shut. She waits in the shallows.',
+      sends: 'The attendant sees you off the beach. It is nothing personal, he says. It is March.',
+      label: 'Pick up the ticket',
+      floor: SHUT_SAND,
+      find: {
+        id: 'chair-ticket',
+        name: 'A ticket for a deck-chair',
+        ...inRoom(SHUT_BEACH, SHUT_SPOTS.ticket.x, SHUT_SPOTS.ticket.z),
+        model: 'shut-ticket',
+        says: 'One deck-chair, one afternoon, any fine day in June. It has never been used.',
+        xp: 5000,
       },
     },
     {

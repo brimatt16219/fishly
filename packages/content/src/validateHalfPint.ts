@@ -91,7 +91,7 @@ export function checkHalfPint(content: Content, problems: string[]): void {
       if (find.needs && !find.without) one.fail(`${find.id} does not say what it wants.`);
       const { x, z } = find;
       if (x === undefined || z === undefined) {
-        if (layer.whales?.find !== find.id && miles?.find !== find.id)
+        if (![layer.whales?.find, miles?.find, layer.corks?.find].includes(find.id))
           one.fail(`nothing gives ${find.id}.`);
       } else if (!isIn({ x, z })) one.fail(`${find.id} lies out of it.`);
     }
@@ -133,6 +133,15 @@ export function checkHalfPint(content: Content, problems: string[]): void {
     for (const { room, within } of layer.peeks ?? []) {
       if (!isRoom(room)) one.fail(`${show(room)} is no room.`);
       one.text('what is said in there', within, 120);
+    }
+    if (layer.corks) {
+      const { spots, touch, runs, goes, ride, wait, find } = layer.corks;
+      if (!layer.finds.some(({ id }) => id === find)) one.fail('its corks carry nobody to a find.');
+      if (!spots.every(([x, z]) => isIn({ x, z }))) one.fail('a cork floats out of it.');
+      one.range('how fast a bump goes', runs, pint.speed * 1.2, 20);
+      one.range('how far a bump carries', ride, 5, goes - 5);
+      one.range('how near a cork is nudged', touch, 0.5, 5);
+      one.range('the wait after a bump', wait, 0.3, 1);
     }
     if (layer.whales) {
       one.range('how long whales take', layer.whales.takes, 10, layer.whales.every);

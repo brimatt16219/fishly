@@ -1,5 +1,6 @@
 import { HALF_PINT_FLIGHTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_FLIGHTS } from './halfPintLowerFolk.ts';
+import { HALF_PINT_UPPER_FLIGHTS } from './halfPintUpperFolk.ts';
 import { LATE_FLIGHTS } from './lateFolk.ts';
 import { turned } from './maps/emberjawCaldera.ts';
 import { ROOM_BELOW } from './sea.ts';
@@ -513,6 +514,7 @@ export const FLIGHTS: readonly Flight[] = [
 
   ...LATE_FLIGHTS,
   ...HALF_PINT_FLIGHTS,
+  ...HALF_PINT_UPPER_FLIGHTS,
   ...HALF_PINT_LOWER_FLIGHTS,
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },

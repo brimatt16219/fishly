@@ -31,6 +31,7 @@ import { GREAT_FISH } from './fish/greatFish.ts';
 import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
+import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { DRIFT_FISH } from './fish/lanternDrift.ts';
@@ -329,6 +330,7 @@ export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
+export { SHUT_BEACH } from './insides/shutBeachInside.ts';
 export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
 export type {
@@ -726,6 +728,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SWALLOW_FISH,
   ...HALF_PINT_FISH,
   ...UNLANDED_FISH,
+  ...HALF_PINT_UPPER_FISH,
   ...HALF_PINT_LOWER_FISH,
   ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
