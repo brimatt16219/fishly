@@ -121,6 +121,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 Price a fish by its rarity, not its area: section 6 of the design bible has the value of an average fish of each tier. Divide it by the usual weight for the price per kilogram.
 
+A fish added to an area that players may have finished gets `later: true`: it bites, sells and stands in the book under the page, and the page does not count it. `src/oldIslands.test.ts` holds that.
+
 A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SECRETS` in `src/secret.ts`, and its base XP and waters in `src/areas.ts`.
 
 An animal that is not a fish is a body with `parts` laid on it: legs, claws, a shell, flippers, tentacles and so on (`ExtraPart` in `src/types.ts`). Start from the nearest sample in `apps/client/src/fish/menagerie.ts`, which `await fishly.menagerie()` shows.

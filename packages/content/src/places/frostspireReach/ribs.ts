@@ -1,5 +1,6 @@
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
+import { BEACONS } from './beacons.ts';
 import { edgeWalls, frame, LEVEL, lane, line, type Row, SHAPE, strewn } from './frame.ts';
 
 /**
@@ -131,7 +132,7 @@ export const RIBS: PlacePart = {
   id: 'ribs',
   box: [-110, -10, -20, 90],
   shore: [['isle-frostspire-reach-ribs', 0, 0, 0]],
-  lamps: rows(LAMPS),
+  lamps: [...rows(LAMPS), ...BEACONS.ribs],
   things: [...standing.slice(LAMPS.length), ...STREWN],
   land: { bank: BANK },
   walls: edgeWalls(BANK, [

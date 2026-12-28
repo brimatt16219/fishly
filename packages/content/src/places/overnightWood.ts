@@ -37,6 +37,7 @@ export const OVERNIGHT_WOOD: PlaceData = {
   ],
   lamps: [['lantern-post', 1.9, LAWN, 12.4]],
   things: [
+    ['touch-growth-pole', 0.8, LAWN, -8.2, 20],
     ['wood-root', WOOD_ROOT.x, LAWN, WOOD_ROOT.z, 60],
     ['wood-tally', WOOD_TALLY.x, LAWN, WOOD_TALLY.z, 10],
     ['wood-shed', shape.hut.x, LAWN, shape.hut.z, -40],

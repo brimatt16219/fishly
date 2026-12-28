@@ -75,7 +75,9 @@ describe('the kits', () => {
 
   it('have names of their own, which the walk map goes by', () => {
     for (const { name, group } of catalog.models) {
-      expect(KIT.test(name), name).toBe(group.startsWith('kit-'));
+      // One walks on a landing, so its box is not in the way: only its bell is, by `LANDING_BLOCKING`.
+      const isKit = group.startsWith('kit-') && group !== 'kit-landings';
+      expect(KIT.test(name), name).toBe(isKit);
     }
   });
 

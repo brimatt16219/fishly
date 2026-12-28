@@ -159,6 +159,56 @@ def isle_quarterholm_ponds(m, v):
 # --- The lines and where they cross -------------------------------------------------
 
 
+HILL_TONES = {
+    # The cap, the band under it, the face and the foot of it.
+    "winter": ("snow", "iceSheet", "iceBlue", "snowShade"),
+    "spring": ("springTurf", "springTurfDark", "ivoryLight", "ivoryDark"),
+    "autumn": ("leafLitter", "maple", "leafLitterDark", "post"),
+}
+STEP = 1.8
+
+
+@model("isle-quarterholm-hills", GROUP, sits="water")
+def quarter_hills(m, v):
+    """A bank of snow, a knoll of turf and a mound of leaves, each at the far side of its season."""
+    for season, hill in SHAPE["hills"].items():
+        cap, band, face, foot = HILL_TONES[season]
+        edge, top = outline(hill["outline"]), LAWN + hill["rise"]
+        m.land(grow(edge, 0.24), LAWN + hill["rise"] * 0.45, -0.2, 0.0).paint(foot)
+        m.land(grow(edge, 0.08), top - 0.3, LAWN - 0.1, 0.1).paint(face)
+        m.land(edge, top, top - 0.42, 0.0).paint(cap)
+        m.land(grow(edge, 0.12), top - 0.12, top - 0.36, 0.0).paint(band)
+        cx = sum(x for x, _ in edge) / len(edge)
+        cz = sum(z for _, z in edge) / len(edge)
+        m.land([(cx + (x - cx) * 0.55, cz + (z - cz) * 0.6) for x, z in edge], top + 0.02, top - 0.1, 0.0).paint(
+            {"winter": "iceSheet", "spring": "springPale", "autumn": "mapleOrange"}[season]
+        )
+
+
+@model("quarter-steps", GROUP, variants=3)
+def quarter_steps(m, v):
+    """Up a hill towards -x: of packed snow, of white stone, of logs."""
+    season = ("winter", "spring", "autumn")[v]
+    hill = SHAPE["hills"][season]
+    long, count = hill["stair"]["length"], round(hill["rise"] / 0.35)
+    tones = (("snow", "iceSheet"), ("ivoryLight", "ivory"), ("trunk", "barrel"))[v]
+    for i in range(count):
+        high = hill["rise"] * (i + 1) / count
+        m.box(long / count + 0.01, high, STEP).at(long / 2 - (i + 0.5) * long / count, 0, 0).paint(tones[i % 2])
+
+
+@model("quarter-lantern", GROUP, variants=3)
+def quarter_lantern(m, v):
+    """A lamp on each hill, in the colour of its season."""
+    m.cylinder(0.22, 0.14, 7, top=0.16).paint(("iceSheet", "ivoryLight", "leafLitterDark")[v])
+    m.box(0.12, 2.5, 0.12).paint("post")
+    m.box(0.7, 0.1, 0.1).at(0.28, 2.4, 0).paint("post")
+    m.lathe([(0.14, 0), (0.28, 0.16), (0.28, 0.4), (0.14, 0.56)], 7).at(0.52, 1.72, 0).paint(("lampSky", "lampRose", "emberGold")[v]).use("lamp")
+    m.cylinder(0.17, 0.08, 7).at(0.52, 2.28, 0).paint("brass")
+    m.light(0.52, 2.0, 0)
+    m.stands(0.5)
+
+
 @model("quarter-kerb", GROUP, variants=4)
 def quarter_kerb(m, v):
     """A length of the line between two seasons, along z: worn stones, half of each season's colour."""

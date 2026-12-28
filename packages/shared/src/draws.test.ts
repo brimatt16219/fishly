@@ -15,7 +15,7 @@ const baitOf = (id: string) => {
 describe('whom a bait draws', () => {
   it('says a shape and an area of the fish not caught yet, and never which fish it is', () => {
     const dark = darkShapes(CONTENT, () => false);
-    expect(dark.lugworm).toEqual({ lanternquay: ['fry', 'fry', 'fry'] });
+    expect(dark.lugworm).toEqual({ lanternquay: ['fish', 'fry', 'fry', 'fry', 'fry'] });
     for (const id of CONTENT.fish.map((fish) => fish.id)) {
       expect(JSON.stringify(dark)).not.toContain(`"${id}"`);
     }
@@ -24,9 +24,9 @@ describe('whom a bait draws', () => {
   it('says less with each fish caught, and nothing of an area without a catch in it', () => {
     const caught = new Set(['pier-darter', 'stepskipper']);
     const dark = darkShapes(CONTENT, (id) => caught.has(id));
-    expect(dark.lugworm?.lanternquay).toHaveLength(2);
-    // Two more like it on Coral Steps, where something has been caught by now.
-    expect(dark.lugworm?.['coral-steps']).toHaveLength(2);
+    expect(dark.lugworm?.lanternquay).toHaveLength(4);
+    // Three more like it on Coral Steps, where something has been caught by now.
+    expect(dark.lugworm?.['coral-steps']).toHaveLength(3);
     expect(dark.lugworm?.['mistmere-fen']).toBeUndefined();
     const all = darkShapes(CONTENT, () => true);
     expect(all).toEqual({});

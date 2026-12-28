@@ -107,6 +107,8 @@ def barrel(m, v):
 
 ## The kits
 
+The landings (`landings.py`, group `kit-landings`) are no kit in this sense: `packages/content/src/maps/landings.ts` says which place has which make. A new make is as wide, long and high as `dock-straight`, `dock-end` and `landing-bell`, since the walk map goes by those.
+
 What the places of tasks 5.66 to 5.73 share (5.65.1 and 5.65.2), so that nobody builds a fern or a barrel twice. The great thing of a place is never in them. Each is a file of its own (`kit-<name>.glb`), fetched with the first place that stands anything of it up: put its rows in the lists of any place, small, large or inside, and nothing else is needed.
 
 | Kit           | Names              | What is in it                                                                                                                                                                                                    |

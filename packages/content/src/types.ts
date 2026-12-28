@@ -542,6 +542,11 @@ export interface FishSpecies {
   look: FishLook;
   /** One true thing about what it is after, told in the book once it has been caught. */
   fact?: string;
+  /**
+   * It came to a page that players may have finished before it. The book shows it under that
+   * page, and it is not counted on it, so that nothing earned by the page is ever taken back.
+   */
+  later?: true;
 }
 
 /**

@@ -206,7 +206,8 @@
   "bones": "bones.glb",
   "islet-pod": "islet-pod.glb",
   "gliders": "gliders.glb",
-  "shore": "shore.glb"
+  "shore": "shore.glb",
+  "kit-landings": "kit-landings.glb"
  },
  "models": [
   {
@@ -44154,6 +44155,192 @@
    ]
   },
   {
+   "name": "isle-quarterholm-hills",
+   "group": "islet-quarterholm",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-quarterholm-hills__0",
+     "triangles": 540,
+     "min": [
+      -19.346,
+      -0.2,
+      -10.863
+     ],
+     "max": [
+      18.842,
+      2.72,
+      10.725
+     ],
+     "lights": [],
+     "feet": [
+      -19.346,
+      -10.863,
+      18.842,
+      10.725
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quarter-steps",
+   "group": "islet-quarterholm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "quarter-steps__0",
+     "triangles": 60,
+     "min": [
+      -1.005,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.005,
+      1.75,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -1.005,
+      -0.9,
+      1.005,
+      0.9
+     ]
+    },
+    {
+     "node": "quarter-steps__1",
+     "triangles": 36,
+     "min": [
+      -0.605,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      0.605,
+      1.05,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.605,
+      -0.9,
+      0.605,
+      0.9
+     ]
+    },
+    {
+     "node": "quarter-steps__2",
+     "triangles": 24,
+     "min": [
+      -0.405,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      0.405,
+      0.7,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.405,
+      -0.9,
+      0.405,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quarter-lantern",
+   "group": "islet-quarterholm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "quarter-lantern__0",
+     "triangles": 124,
+     "min": [
+      -0.22,
+      0.0,
+      -0.273
+     ],
+     "max": [
+      0.772,
+      2.5,
+      0.273
+     ],
+     "lights": [
+      [
+       0.52,
+       2.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "quarter-lantern__1",
+     "triangles": 124,
+     "min": [
+      -0.22,
+      0.0,
+      -0.273
+     ],
+     "max": [
+      0.772,
+      2.5,
+      0.273
+     ],
+     "lights": [
+      [
+       0.52,
+       2.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "quarter-lantern__2",
+     "triangles": 124,
+     "min": [
+      -0.22,
+      0.0,
+      -0.273
+     ],
+     "max": [
+      0.772,
+      2.5,
+      0.273
+     ],
+     "lights": [
+      [
+       0.52,
+       2.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
    "name": "quarter-kerb",
    "group": "islet-quarterholm",
    "sits": "ground",
@@ -62599,7 +62786,7 @@
    "variants": [
     {
      "node": "little-land__0",
-     "triangles": 1104,
+     "triangles": 1108,
      "min": [
       -14.182,
       -0.12,
@@ -182025,6 +182212,1339 @@
       -0.204,
       0.774,
       0.185
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-stone-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-stone-straight__0",
+     "triangles": 144,
+     "min": [
+      -1.185,
+      -1.7,
+      -1.485
+     ],
+     "max": [
+      1.185,
+      0.796,
+      1.485
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-stone-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-stone-end__0",
+     "triangles": 288,
+     "min": [
+      -2.785,
+      -1.7,
+      -1.785
+     ],
+     "max": [
+      2.785,
+      0.8,
+      1.785
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-slate-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-slate-straight__0",
+     "triangles": 312,
+     "min": [
+      -1.2,
+      -0.741,
+      -1.64
+     ],
+     "max": [
+      1.2,
+      0.8,
+      1.64
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-slate-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-slate-end__0",
+     "triangles": 472,
+     "min": [
+      -2.8,
+      -0.749,
+      -2.1
+     ],
+     "max": [
+      2.8,
+      0.8,
+      2.1
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-marble-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-marble-straight__0",
+     "triangles": 180,
+     "min": [
+      -1.19,
+      -1.6,
+      -1.5
+     ],
+     "max": [
+      1.19,
+      0.8,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-marble-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-marble-end__0",
+     "triangles": 456,
+     "min": [
+      -2.79,
+      -1.6,
+      -1.8
+     ],
+     "max": [
+      2.79,
+      0.8,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-log-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-log-straight__0",
+     "triangles": 232,
+     "min": [
+      -1.24,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.236,
+      0.85,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-log-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-log-end__0",
+     "triangles": 304,
+     "min": [
+      -2.844,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.836,
+      0.85,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-salt-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-salt-straight__0",
+     "triangles": 164,
+     "min": [
+      -1.288,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.288,
+      0.92,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-salt-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-salt-end__0",
+     "triangles": 216,
+     "min": [
+      -2.888,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.888,
+      0.92,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-iron-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-iron-straight__0",
+     "triangles": 328,
+     "min": [
+      -1.21,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.21,
+      0.93,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-iron-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-iron-end__0",
+     "triangles": 368,
+     "min": [
+      -2.81,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.81,
+      0.93,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-lamp-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-lamp-straight__0",
+     "triangles": 244,
+     "min": [
+      -1.25,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.25,
+      1.02,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-lamp-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-lamp-end__0",
+     "triangles": 296,
+     "min": [
+      -2.85,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.85,
+      1.02,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-stripe-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-stripe-straight__0",
+     "triangles": 164,
+     "min": [
+      -1.259,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.259,
+      1.18,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-stripe-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-stripe-end__0",
+     "triangles": 216,
+     "min": [
+      -2.859,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.859,
+      1.18,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-marsh-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-marsh-straight__0",
+     "triangles": 172,
+     "min": [
+      -1.253,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.245,
+      0.85,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-marsh-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-marsh-end__0",
+     "triangles": 224,
+     "min": [
+      -2.845,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.845,
+      0.864,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-turf-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-turf-straight__0",
+     "triangles": 252,
+     "min": [
+      -1.236,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.236,
+      0.85,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-turf-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-turf-end__0",
+     "triangles": 292,
+     "min": [
+      -2.836,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.836,
+      0.85,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-snow-straight",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-snow-straight__0",
+     "triangles": 232,
+     "min": [
+      -1.236,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.236,
+      0.894,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.256,
+      -1.5,
+      1.256,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-snow-end",
+   "group": "kit-landings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "landing-snow-end__0",
+     "triangles": 284,
+     "min": [
+      -2.836,
+      -1.3,
+      -1.8
+     ],
+     "max": [
+      2.836,
+      0.897,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.825,
+      -1.8,
+      2.825,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell-stone",
+   "group": "kit-landings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell-stone__0",
+     "triangles": 192,
+     "min": [
+      -0.7,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.69,
+      2.41,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell-iron",
+   "group": "kit-landings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell-iron__0",
+     "triangles": 256,
+     "min": [
+      -0.66,
+      0.0,
+      -0.462
+     ],
+     "max": [
+      0.42,
+      2.42,
+      0.462
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell-log",
+   "group": "kit-landings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell-log__0",
+     "triangles": 200,
+     "min": [
+      -0.667,
+      -0.021,
+      -0.587
+     ],
+     "max": [
+      0.362,
+      2.544,
+      0.587
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell-lamp",
+   "group": "kit-landings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell-lamp__0",
+     "triangles": 154,
+     "min": [
+      -0.69,
+      0.0,
+      -0.388
+     ],
+     "max": [
+      0.7,
+      2.74,
+      0.388
+     ],
+     "lights": [
+      [
+       -0.5,
+       1.95,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell-salt",
+   "group": "kit-landings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell-salt__0",
+     "triangles": 216,
+     "min": [
+      -0.659,
+      -0.01,
+      -0.39
+     ],
+     "max": [
+      0.659,
+      2.38,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-gull-vane",
+   "group": "islet-gullwing-bar",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-gull-vane__0",
+     "triangles": 208,
+     "min": [
+      -3.362,
+      -0.005,
+      -1.35
+     ],
+     "max": [
+      3.362,
+      7.029,
+      1.598
+     ],
+     "lights": [
+      [
+       0.0,
+       5.5,
+       0.3
+      ]
+     ],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-kettle-sign",
+   "group": "islet-pedlars-stack",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-kettle-sign__0",
+     "triangles": 316,
+     "min": [
+      -1.022,
+      -0.02,
+      -0.847
+     ],
+     "max": [
+      3.145,
+      5.42,
+      0.847
+     ],
+     "lights": [
+      [
+       1.7,
+       4.3,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.0,
+      -0.25,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-grey-flag",
+   "group": "islet-dullstone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-grey-flag__0",
+     "triangles": 112,
+     "min": [
+      -0.288,
+      0.0,
+      -0.281
+     ],
+     "max": [
+      2.331,
+      6.68,
+      0.281
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-small-crane",
+   "group": "islet-half-pint-yard",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-small-crane__0",
+     "triangles": 172,
+     "min": [
+      -0.69,
+      -0.007,
+      -0.69
+     ],
+     "max": [
+      4.15,
+      7.0,
+      0.69
+     ],
+     "lights": [
+      [
+       3.1,
+       6.8,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-rain-glass",
+   "group": "islet-drizzle-end",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-rain-glass__0",
+     "triangles": 300,
+     "min": [
+      -0.924,
+      0.0,
+      -0.924
+     ],
+     "max": [
+      0.924,
+      6.25,
+      0.924
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.6,
+      0.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-windsock",
+   "group": "islet-the-toe",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-windsock__0",
+     "triangles": 232,
+     "min": [
+      -0.352,
+      0.0,
+      -0.409
+     ],
+     "max": [
+      2.961,
+      6.96,
+      0.409
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-float-candle",
+   "group": "islet-candlemouth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-float-candle__0",
+     "triangles": 150,
+     "min": [
+      -0.974,
+      -0.16,
+      -0.974
+     ],
+     "max": [
+      0.974,
+      2.26,
+      0.974
+     ],
+     "lights": [
+      [
+       0.0,
+       2.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.974,
+      -0.974,
+      0.974,
+      0.974
+     ]
+    },
+    {
+     "node": "touch-float-candle__1",
+     "triangles": 150,
+     "min": [
+      -1.256,
+      -0.16,
+      -1.256
+     ],
+     "max": [
+      1.256,
+      1.76,
+      1.256
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.256,
+      -1.256,
+      1.256,
+      1.256
+     ]
+    },
+    {
+     "node": "touch-float-candle__2",
+     "triangles": 150,
+     "min": [
+      -0.785,
+      -0.16,
+      -0.785
+     ],
+     "max": [
+      0.785,
+      2.86,
+      0.785
+     ],
+     "lights": [
+      [
+       0.0,
+       2.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.785,
+      -0.785,
+      0.785,
+      0.785
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-far-post",
+   "group": "islet-long-way-down",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-far-post__0",
+     "triangles": 224,
+     "min": [
+      -2.028,
+      0.0,
+      -1.756
+     ],
+     "max": [
+      1.51,
+      7.8,
+      1.85
+     ],
+     "lights": [
+      [
+       0.0,
+       7.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-growth-pole",
+   "group": "islet-overnight-wood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-growth-pole__0",
+     "triangles": 336,
+     "min": [
+      -0.4,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.08,
+      8.32,
+      0.4
+     ],
+     "lights": [
+      [
+       0.86,
+       7.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-duck",
+   "group": "islet-plughole",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "touch-duck__0",
+     "triangles": 154,
+     "min": [
+      -1.754,
+      -0.7,
+      -2.518
+     ],
+     "max": [
+      1.754,
+      3.45,
+      2.35
+     ],
+     "lights": [],
+     "feet": [
+      -1.754,
+      -2.518,
+      1.754,
+      1.88
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-brush-pot",
+   "group": "islet-brushwork-cove",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-brush-pot__0",
+     "triangles": 298,
+     "min": [
+      -1.15,
+      0.0,
+      -1.133
+     ],
+     "max": [
+      1.289,
+      7.299,
+      1.133
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -1.05,
+      1.05,
+      1.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-bookmark",
+   "group": "islet-lending-rocks",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "touch-bookmark__0",
+     "triangles": 132,
+     "min": [
+      -0.807,
+      0.0,
+      -0.65
+     ],
+     "max": [
+      1.683,
+      6.236,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.65,
+      0.8,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quay-red-tree",
+   "group": "nature",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "quay-red-tree__0",
+     "triangles": 356,
+     "min": [
+      -4.105,
+      0.0,
+      -1.731
+     ],
+     "max": [
+      2.551,
+      6.836,
+      2.662
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quay-red-leaves",
+   "group": "nature",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "quay-red-leaves__0",
+     "triangles": 108,
+     "min": [
+      -0.853,
+      -0.005,
+      -1.182
+     ],
+     "max": [
+      1.348,
+      0.04,
+      1.148
+     ],
+     "lights": [],
+     "feet": [
+      -0.853,
+      -1.182,
+      1.348,
+      1.148
+     ]
+    },
+    {
+     "node": "quay-red-leaves__1",
+     "triangles": 72,
+     "min": [
+      -0.899,
+      -0.005,
+      -0.63
+     ],
+     "max": [
+      0.897,
+      0.04,
+      0.666
+     ],
+     "lights": [],
+     "feet": [
+      -0.899,
+      -0.63,
+      0.897,
+      0.666
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fen-steeple",
+   "group": "islet-mistmere-fen",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fen-steeple__0",
+     "triangles": 496,
+     "min": [
+      -2.301,
+      -3.373,
+      -6.803
+     ],
+     "max": [
+      2.97,
+      17.421,
+      2.667
+     ],
+     "lights": [
+      [
+       0.0,
+       5.2,
+       2.2
+      ]
+     ],
+     "feet": [
+      -2.2,
+      -2.2,
+      2.2,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reach-beacon",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reach-beacon__0",
+     "triangles": 234,
+     "min": [
+      -0.7,
+      -0.016,
+      -0.682
+     ],
+     "max": [
+      1.431,
+      5.8,
+      0.682
+     ],
+     "lights": [
+      [
+       0.0,
+       5.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
      ]
     }
    ]

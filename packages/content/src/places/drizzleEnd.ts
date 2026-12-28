@@ -37,6 +37,7 @@ export const DRIZZLE_END: PlaceData = {
     ['great-brolly', 5.4, LAWN, -3.6],
   ],
   things: [
+    ['touch-rain-glass', 10, LAWN, -1.6, 0],
     ['landing-bell', 6.6, SAND, 5.7, -20],
     ['duckboard', 3, LAWN, 3.9, 4],
     ['duckboard', 3.3, LAWN, 2, -8],
@@ -73,6 +74,7 @@ export const DRIZZLE_END: PlaceData = {
   waters: shape.waters as unknown as PlaceData['waters'],
   pools: [{ habitat: 'drizzle-water', y: PUDDLE, outline: shape.puddle as unknown as Outline }],
   blocking: {
+    'touch-rain-glass': 0.9,
     'drizzle-shed': 0.95,
     'great-brolly': 0.9,
     'tally-board': 0.8,

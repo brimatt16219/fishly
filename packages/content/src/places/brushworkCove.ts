@@ -18,6 +18,7 @@ export const BRUSHWORK_SHAPE = shape;
 const land = shape.land as unknown as readonly Corner[];
 
 const THINGS: readonly Row[] = [
+  ['touch-brush-pot', -15.9, LAWN, -8, 0],
   ['cove-table', shape.table.x, LAWN, shape.table.z, 0],
   ...shape.squares.map(({ x, z }, i): Row => ['cove-square', x, LAWN, z, 0, i % 2]),
   ['cove-shed', 12.4, LAWN, 7.4, -40],
@@ -55,6 +56,7 @@ export const BRUSHWORK_COVE: PlaceData = {
   walls: edgeWalls(land, [{ x: 0, z: 15, width: 2.7, depth: 2 }]),
   waters: [{ habitat: 'chalk-cove', outline: shape.cove as unknown as readonly Corner[] }],
   blocking: {
+    'touch-brush-pot': 0.9,
     'cove-table': 0.9,
     'cove-shed': 0.86,
     'cove-spoons': 0.7,

@@ -21,6 +21,7 @@ export const AREAS: readonly Area[] = [
       { id: 'shallows', name: 'Shallows' },
       { id: 'harbour', name: 'Harbour' },
       { id: 'rocks', name: 'Rocks' },
+      { id: 'pond', name: 'The Pond' },
     ],
   },
   {
@@ -30,6 +31,9 @@ export const AREAS: readonly Area[] = [
     baseXp: 26,
     habitats: [
       { id: 'pools', name: 'Tide Pools' },
+      { id: 'second-step', name: 'Second Step Pools' },
+      { id: 'third-step', name: 'Third Step Pools' },
+      { id: 'top-step', name: 'Top Step Pool' },
       { id: 'lagoon', name: 'Lagoon' },
       { id: 'drop-off', name: 'Drop-off' },
     ],

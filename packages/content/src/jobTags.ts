@@ -24,7 +24,7 @@ const LANTERNQUAY: readonly JobTag[] = [
       by: 'catch',
       area: 'lanternquay',
       count: 10,
-      waters: ['shallows', 'harbour', 'rocks'],
+      waters: ['shallows', 'harbour', 'rocks', 'pond'],
     },
     minutes: 4.5,
   },
@@ -126,7 +126,12 @@ const CORAL_STEPS: readonly JobTag[] = [
     words: 'Land {n} fish from {x}',
     note: 'Whatever is in there keeps splashing my canvas.',
     who: 'Tobias Wren',
-    ask: { by: 'catch', area: 'coral-steps', count: 9, waters: ['pools', 'lagoon', 'drop-off'] },
+    ask: {
+      by: 'catch',
+      area: 'coral-steps',
+      count: 9,
+      waters: ['pools', 'second-step', 'third-step', 'top-step', 'lagoon', 'drop-off'],
+    },
     minutes: 4,
   },
   {

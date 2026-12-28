@@ -259,6 +259,8 @@ MODULES = (
     "gliders",
     "together",
     "shore",
+    "landings",
+    "touches",
     "more_crews",
 )
 COLLECTION = "Fishly models"

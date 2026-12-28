@@ -2,6 +2,7 @@ import { campThings } from '../../maps/campThings.ts';
 import type { Corner } from '../../types.ts';
 import { LARDER_DOOR } from '../larderDoor.ts';
 import type { PlacePart } from '../types.ts';
+import { BEACONS } from './beacons.ts';
 import {
   edgeWalls,
   LEVEL,
@@ -201,7 +202,7 @@ export const SHIN: PlacePart = {
   shore: [['isle-frostspire-reach-shin', 0, 0, 0]],
   cliffs: [['isle-frostspire-reach-shin-high', 0, 0, 0]],
   walkways: BONES.map(({ model, x, z, variant }): Row => [model, x, TOP, z, 0, variant]),
-  lamps: LAMPS,
+  lamps: [...LAMPS, ...BEACONS.shin],
   things: [...THINGS, HATCH, ...STREWN],
   land: {
     crevasse: line(floor),

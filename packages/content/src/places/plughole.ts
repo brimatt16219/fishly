@@ -58,6 +58,7 @@ export const PLUGHOLE: PlaceData = {
     ['shore-grass', -19.4, LAWN, -1, 0, 1],
     ['shore-grass', 16, LAWN, -9.6, 60, 0],
   ],
+  afloat: [['touch-duck', -17, 0, 20, 50]],
   land: { isle: land },
   walls: [...edgeWalls(land, [{ x: 4, z: 15.2, width: 2.7, depth: 3 }]), brink],
   waters: [],

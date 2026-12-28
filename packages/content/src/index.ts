@@ -52,6 +52,7 @@ import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { NINEPENNY_LINE_FISH } from './fish/ninepennyLine.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
+import { OLD_ISLANDS_FISH } from './fish/oldIslands.ts';
 import { ONCE_FISH } from './fish/once.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
@@ -729,6 +730,7 @@ export { WORLD_RULES } from './world.ts';
 export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
+  ...OLD_ISLANDS_FISH,
   ...MISTMERE_FEN_FISH,
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,

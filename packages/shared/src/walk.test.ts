@@ -189,12 +189,12 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.crossesWall(STAIRS.x, STAIRS.z, STAIRS.x + 4, STAIRS.z)).toBe(false);
   });
 
-  it('keeps players out of the stream and the pond except on the footbridge, and nobody fishes in them', () => {
+  it('keeps players out of the stream and the pond except on the footbridge, and the pond alone is fished', () => {
     expect(walk.fits(-22, -6)).toBe(false);
     expect(walk.waterAt(-22, -6)).toBeUndefined();
     // The pond in the middle of the island, at the stream's head.
     expect(walk.fits(-8, -16.6)).toBe(false);
-    expect(walk.waterAt(-8, -16.6)).toBeUndefined();
+    expect(walk.waterAt(-8, -16.6)?.habitat).toBe('pond');
     expect(walk.fits(-22, 2.8)).toBe(true);
   });
 
@@ -268,6 +268,9 @@ describe('the walk map of Lanternquay', () => {
   it('knows the waters by how they look', () => {
     expect(walk.waterAt(2, 30)?.habitat).toBe('harbour');
     expect(walk.waterAt(-1, 18)?.habitat).toBe('harbour');
+    // The pond is fished, and the stream that feeds it is not.
+    expect(walk.waterAt(-8, -17)).toEqual({ area: 'lanternquay', habitat: 'pond' });
+    expect(walk.waterAt(-20, -16)).toBeUndefined();
     // Off the cliff and down the east coast, and the open sea round the rest.
     expect(walk.waterAt(36, 16)?.habitat).toBe('rocks');
     expect(walk.waterAt(46, -20)?.habitat).toBe('rocks');
@@ -475,7 +478,7 @@ describe('Coral Steps', () => {
     const at = (x: number, z: number) => [place.x + x, place.z + z] as const;
     const [low, broad, sea] = [at(7, 10), at(7, -2), at(-28, 46)];
     expect(walk.waterAt(...low)).toEqual({ area: 'coral-steps', habitat: 'pools' });
-    expect(walk.waterAt(...broad)).toEqual({ area: 'coral-steps', habitat: 'pools' });
+    expect(walk.waterAt(...broad)).toEqual({ area: 'coral-steps', habitat: 'second-step' });
     expect(walk.castReaches(...at(12, 0), ...low)).toBe(true);
     expect(walk.castReaches(...at(12, 5), ...broad)).toBe(false);
     expect(walk.castReaches(...at(-28, 40), ...sea)).toBe(true);

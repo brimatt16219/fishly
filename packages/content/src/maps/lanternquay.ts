@@ -109,6 +109,7 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   'tackle-shop': 1,
   hut: 1,
   'house-tall': 1,
+  'quay-red-tree': 0.5,
   'house-narrow': 1,
   cottage: 1,
   warehouse: 1,

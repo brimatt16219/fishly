@@ -273,7 +273,7 @@ const NOT_QUITE_DRY: Quest = {
         name: 'The painted crab',
         model: 'painted-crab',
         label: 'Go in front',
-        from: { x: 1.6, y: LAWN, z: -19.4, turn: -60 },
+        from: { x: 1.9, y: LAWN, z: -17.6, turn: -60 },
         to: SHED,
         along: 'Lead the crab to the Lie-Down on dry land',
         says: [
