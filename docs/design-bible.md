@@ -2677,6 +2677,15 @@ With it 5.26 is whole.
 
 **The Lending Rocks** (task 5.12, built 2026-12-27; all of it proposed until the owner has played it). A library in a sea stack that is itself a stack of books, at 560, 200, with a dock and a small house on top. Eugenia Vellum lends one book at a time. A book is taken from its shelf, laid on the lectern and stepped into, and brought back at the box by the door. A borrowed book stays out over a reload. Whoever is late is told by how many days, and pays nothing. The Swallow, whose road lay straight over the rocks, goes round them now.
 
+**Cards without a heading, Nuisance, Posthaste and the window of the root** (tasks 5.105 and 5.51; all of it proposed until the owner has played it).
+
+- **Twelve cards.** Eugenia Vellum has twelve cards of her index with no name on them. Each tells three to six true things of one fish (its hour, sky, place, size, look), and the fish is one the player has caught. A card is only drawn if its lines leave one fish of the player's book, and any fish of the book that no line speaks against is taken for right. Three cards a day, three names for each. A wrong name says which line it breaks and costs nothing more; the third sends the card back, says which fish it was, and uses up one of the day's three. With fewer than twelve kinds in the book the drawer stays shut, and she says how many are missing. All twelve bring the date stamp, a bobber.
+- **Nuisance** turns up at one of eight spots every eight minutes and stays five. It wants two small things or five daft ones, each a gesture, a walk round it or standing still. It pays once each time it comes, and four times a day at most. A wrong or late answer only bores it.
+- **Posthaste** is a snail and an explorer who left the well by the lawn eleven years ago and has got eight steps. The player takes him to Gullwing Bar by boat, stands guard while he crosses it, bows to his flag and brings him home, where he finds out what he has had on his back all along. From then on he is an animal of the player's.
+- **What One Root gives.** The root lets go of a drop of glass wherever it is followed, six in all, also for those who followed it before. They go into a window on top of the lighthouse, in an order that is each player's own. Shutting it says how many sit right but not which, and after every fourth wrong try one pane sets itself. Once it is right, one player a night in each sea picks an ordinary sky with it, free, and never the same player twice running.
+
+Open for the owner: whether a free sky a night is right beside the shrine, which sells the same skies.
+
 Each book is a room of one colour with one large thing to look at, and its water has a rule of its own:
 
 - **Forty Tunes for One Hand** (rose, one great stone hand over the water; levels 45 to 75): step on one of three stones, and the pool plays a tune of four notes. Played back, it halves the wait for a bite for 80 seconds.

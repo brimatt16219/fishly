@@ -1,8 +1,6 @@
 import type { RootWindowRules } from './askTypes.ts';
 import { inRoom } from './insides/index.ts';
-
-/** Where the window stands on the gallery of the lighthouse, round the middle of the room. */
-export const WINDOW_AT = { x: -2.9, z: 2.9, turn: 135 } as const;
+import { WINDOW_AT } from './insides/quayInsides.ts';
 
 /**
  * What One Root gives (task 5.51): a drop of glass for each cave in which the root was followed,
@@ -12,6 +10,7 @@ export const WINDOW_AT = { x: -2.9, z: 2.9, turn: 135 } as const;
  */
 export const ROOT_WINDOW: RootWindowRules = {
   ...inRoom('lamp-room', WINDOW_AT.x, WINDOW_AT.z),
+  turn: WINDOW_AT.turn,
   reach: 1.8,
   drops: [
     {

@@ -5,6 +5,8 @@ import {
   type AltarMessage,
   type AltarRequest,
   type AnvilRequest,
+  type AskMessage,
+  type AskRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -431,6 +433,8 @@ export interface RoomEvents {
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
   market(message: MarketMessage): void;
+  /** Of the cards without a heading, Nuisance, or the window of the root. */
+  asks(message: AskMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -850,6 +854,10 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.market, request);
   }
 
+  askAsks(request: AskRequest): void {
+    if (this.available) this.room?.send(ROOM.asks, request);
+  }
+
   askStall(request: StallRequest): void {
     if (this.available) this.room?.send(ROOM.stalls, request);
   }
@@ -1212,6 +1220,7 @@ export class Connection implements FishingLink {
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.stalls, (message: StallMessage) => this.events.stalls(message));
     on(ROOM.market, (message: MarketMessage) => this.events.market(message));
+    on(ROOM.asks, (message: AskMessage) => this.events.asks(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));

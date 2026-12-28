@@ -72,7 +72,8 @@ export interface CardRules {
 }
 
 /** What the creature with daft tasks may want. The room sees to it that it is done. */
-export type DaftTask = { id: string; line: string } & (
+/** `line` is what it says, and `goal` what there is to do, plainly. */
+export type DaftTask = { id: string; goal: string; line: string } & (
   | { by: 'emote'; emote: string }
   /** Stand still, or stand still with one's back to it, for so many seconds. */
   | { by: 'still' | 'back'; seconds: number }
@@ -131,6 +132,8 @@ export interface RootDrop {
 export interface RootWindowRules {
   x: number;
   z: number;
+  /** Which way it looks, in degrees. */
+  turn: number;
   reach: number;
   /** As many panes as drops, from the top and on with the clock. */
   drops: readonly RootDrop[];

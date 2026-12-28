@@ -23,6 +23,7 @@ import {
   LATE,
   LOOKS,
   MARKET,
+  NAMELESS_CARDS,
   ONCE_GIFTS,
   PARTS,
   PETS,
@@ -32,6 +33,7 @@ import {
   REQUESTS,
   ROD_JOBS,
   RODS,
+  ROOT_WINDOW,
   SEA,
   SEA_MAP,
   SHOPS,
@@ -46,6 +48,8 @@ import {
 } from '@fishly/content';
 import { type DraughtsView, type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { keyWords } from '../access/keyWords';
+import { IndexPanel } from '../asks/IndexPanel';
+import { WindowPanel } from '../asks/WindowPanel';
 import { LampPanel } from '../candle/LampPanel';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
@@ -802,6 +806,20 @@ export function makeWindows(player: MadeUp): Opening[] {
   );
   stall.setBag(bag);
   const password = add(new PasswordPanel(nothing));
+  const cardIndex = add(new IndexPanel({ ask: nothing, book: () => book, picture: fishPicture }));
+  const rootWindow = add(new WindowPanel(nothing));
+  const openWindow = (drops: number, solved: boolean): void => {
+    rootWindow.open();
+    rootWindow.hear({
+      type: 'window',
+      drops: ROOT_WINDOW.drops.slice(0, drops).map(({ id }) => id),
+      panes: [3, 0, 5, 1, 2, 4],
+      set: solved ? [] : [1],
+      shuts: 5,
+      right: solved ? 6 : 2,
+      solved,
+    });
+  };
   const haul = add(new HaulPanel({ picture: fishPicture, baitAgain: nothing }));
   const landed = (isFull ? bag.fish.slice(0, 8) : []).map((fish, i) => ({
     ...fish,
@@ -1204,6 +1222,27 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'whisper', open: () => whisper.open() },
     ...MARKET.stalls.map(({ id }) => ({ name: `stall-${id}`, open: () => stall.open(id) })),
     { name: 'password', open: () => password.open() },
+    {
+      name: 'cards',
+      open: () => {
+        cardIndex.open();
+        cardIndex.hear({
+          type: 'cards',
+          read: 4,
+          left: 2,
+          card: {
+            lines: Object.values(NAMELESS_CARDS.says)
+              .slice(0, 6)
+              .flatMap(([one = '']) => one),
+            wrong: 1,
+          },
+        });
+      },
+      presses: ['Look in my book'],
+    },
+    { name: 'root-window-drops', open: () => openWindow(isFull ? 5 : 0, false) },
+    { name: 'root-window', open: () => openWindow(6, false) },
+    { name: 'root-window-skies', open: () => openWindow(6, true) },
     { name: 'bird', open: () => bird.open() },
     { name: 'animals', open: () => animals.open('cat') },
     { name: 'animals-food', open: () => animals.open('cat', true) },

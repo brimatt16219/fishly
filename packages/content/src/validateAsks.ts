@@ -8,6 +8,7 @@ const LONGEST_LINE = 110;
 function checkTask(entry: Entry, task: DaftTask, { social, daft }: Content): void {
   const named = `tasks.${task.id}`;
   entry.text(named, task.line, LONGEST_LINE);
+  entry.text(`${named}.goal`, task.goal, 48);
   switch (task.by) {
     case 'emote':
       entry.oneOf(
