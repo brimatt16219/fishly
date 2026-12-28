@@ -145,6 +145,7 @@ import {
   bossDeeds,
   byTheWater,
   type CaughtFish,
+  calmOf,
   carriedOn,
   castLanding,
   castRulesWith,
@@ -539,6 +540,7 @@ import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont
 import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
+import { showLoading } from './ui/Loading';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { LowStack } from './ui/lowStack';
 import { NoticePanel } from './ui/NoticePanel';
@@ -597,6 +599,8 @@ const GUIDE_SAYS_SECONDS = 6;
 const HELM_NOTE_SECONDS = 7;
 /** Under the bar while a fish that bites back has a piece of it. One line on a phone, or it covers the bar. */
 const BITTEN = 'Bitten! Keep it inside to heal the bar.';
+/** Under the bar once a fish in a lit quarter of the Streets has begun to settle. */
+const SETTLED = 'It settles in the light. Wider bar!';
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
@@ -839,7 +843,11 @@ function forgetStored(key: string): void {
   }
 }
 
+/** How much of what falls and blows is drawn for each choice in the settings. */
+const AIR_SHARES = { all: 1, few: 0.3, none: 0 } as const;
+
 async function start(): Promise<void> {
+  const loading = showLoading();
   // What the player chose on the Settings screen.
   let settings: Settings = readSettings(
     readStored(SETTINGS_STORE),
@@ -867,6 +875,7 @@ async function start(): Promise<void> {
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
     console.error('The interface font could not be built', error);
   });
+  void fontReady.then(() => loading.speak());
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
@@ -1115,6 +1124,7 @@ async function start(): Promise<void> {
     ? new PuntDesk({
         rules: PUNTS,
         models,
+        prepare: (thing) => pipeline.prepare(thing),
         ask: (request) => link.askPunt(request),
         say: (words, lasts) => say(words, lasts),
         play: (effect) => sound.play(effect),
@@ -2592,6 +2602,7 @@ async function start(): Promise<void> {
   gearAuras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
+  weatherShow.wanted = AIR_SHARES[settings.air];
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   const arrivals = new Arrivals();
@@ -2963,6 +2974,7 @@ async function start(): Promise<void> {
       gearAuras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
+      weatherShow.wanted = AIR_SHARES[settings.air];
       applyAccess();
       if (resized) resize();
     },
@@ -8168,6 +8180,7 @@ async function start(): Promise<void> {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
       },
+      settled: () => sound.play('stoneRight'),
       saved: (left) => {
         sound.play('bite', { size: 2 });
         const more = left > 0 ? `${left} left` : 'the last one';
@@ -8970,7 +8983,8 @@ async function start(): Promise<void> {
         seconds,
       );
       const told = reel.sign && fightWords(reel.sign, reel.state, reel.setup);
-      hud.say(reel.state.bitten > 0 ? BITTEN : told, seconds);
+      const isCalm = calmOf(reel.state, reel.setup) > 0;
+      hud.say(reel.state.bitten > 0 ? BITTEN : (told ?? (isCalm ? SETTLED : undefined)), seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {
@@ -10926,6 +10940,7 @@ async function start(): Promise<void> {
       if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;
     }
 
+    loading.done();
     overlay.frame(frameSeconds);
     keys.endFrame();
   });
@@ -10935,6 +10950,7 @@ async function start(): Promise<void> {
 const reportError = import.meta.env.DEV ? undefined : reportPageErrors(__FISHLY_VERSION__);
 
 start().catch((error: unknown) => {
+  document.getElementById('loading')?.remove();
   console.error(error);
   reportError?.(error);
   const overlay = document.getElementById('overlay');

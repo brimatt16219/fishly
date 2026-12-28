@@ -700,6 +700,19 @@
       body {
         font-synthesis: none;
       }
+      /* One line while the game loads, in the middle of the dark. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font: var(--text) / 1.4 Fishly, monospace;
+        color: #e8f4f0;
+        text-align: center;
+        pointer-events: none;
+      }
       #overlay {
         padding: 6px 8px;
         font: var(--text) / 1.2 Fishly, monospace;

@@ -39,6 +39,20 @@ const BUOYS: readonly (readonly [id: string, name: string, x: number, z: number,
     ['last-light', 'The Last Light', -73, -27, 'It burns. Far off, somebody has begun to clap.'],
   ];
 
+/**
+ * Small ones that have never gone out: somebody comes from the city to trim them. They go
+ * from the Early Light past the rose to an arch, and that is the back way into the Streets.
+ */
+const SMALL_LIGHTS: readonly Corner[] = [
+  [43, -31],
+  [50, -41],
+  [58, -50],
+  [67, -57],
+  [76, -61],
+];
+/** How far one of them lights up the sea, in metres. */
+const SMALL_LIGHT = 4;
+
 /** Whoever has these has lit all five. */
 export const FIVE_LIGHTS: readonly string[] = BUOYS.map(([id]) => id);
 
@@ -68,6 +82,8 @@ export const LAMPS: PintLayer = {
       [-18, 10, 10],
       [77, -38, 8],
       [-30, -76, 4],
+      [84, -62, 5],
+      ...SMALL_LIGHTS.map(([x, z]) => [x, z, SMALL_LIGHT] as const),
     ],
   },
   chain: [
@@ -84,6 +100,8 @@ export const LAMPS: PintLayer = {
     ['deep-lake', -18, 10, 0],
     ['deep-rose', 76.6, -38, 44],
     ['deep-barrier', -30, -76, 0],
+    ['deep-arch', 85, -62, 90],
+    ...SMALL_LIGHTS.map(([x, z], i) => ['deep-lightbuoy', x, z, i * 40, 1, 0.55] as const),
     ['deep-vent', 22, 8, 0, 0],
     ['deep-vent', 46, -2, 80, 1],
     ['deep-vent', 38, 50, 30, 0],
@@ -93,7 +111,7 @@ export const LAMPS: PintLayer = {
     ['deep-vent', 56, -34, 45, 0],
     ['deep-vent', 72, -26, 150, 1],
   ],
-  bare: [[-18, 10, 11]],
+  bare: [[-18, 10, 11], [84, -62, 5], ...SMALL_LIGHTS.map(([x, z]) => [x, z, 3] as const)],
   grows: {
     seed: 73,
     models: [
@@ -166,6 +184,20 @@ export const LAMPS: PintLayer = {
       to: { layer: 'road' },
       needs: 'bell',
       without: 'A barrier across a road, and nobody by it. One would have to ring.',
+    },
+    {
+      id: 'the-back-streets',
+      x: 82,
+      z: -62,
+      reach: 5,
+      label: 'Get out, into the Streets',
+      to: { room: 'choir-streets', x: 0, z: 25, facing: 180, leaves: true },
+      suit: {
+        grade: 2,
+        without:
+          'Streets, with the lamps lit, and all of it under water. Everybody aboard would want a brass suit.',
+      },
+      says: 'Out by the arch, over a wall, and into the high street of the Choir. The bell in the Dry Dock goes up.',
     },
   ],
   whales: {

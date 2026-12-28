@@ -357,6 +357,7 @@ export const PINT_PROBLEMS = [
   'gone',
   'apart',
   'had',
+  'suit',
 ] as const;
 export type PintProblem = (typeof PINT_PROBLEMS)[number];
 
@@ -397,6 +398,8 @@ export type PintMessage =
       to: 'in' | 'out' | 'down' | 'up' | 'hall' | 'pipe' | 'back';
       layer?: string;
       room?: string;
+      /** Said on the way, where that is no pipe. */
+      says?: string;
     }
   /** Something new: what it is by its id, and how much XP came with it. */
   | { type: 'got'; id: string; xp: number }

@@ -27,6 +27,14 @@ export interface SongPool {
   lifts: readonly { x: number; z: number }[];
 }
 
+/** A fish that settles: every so many seconds on the bar with a hand at the reel give it a piece more of bar. */
+export interface CalmRules {
+  every: number;
+  /** How much of the whole bar is in a piece, and the most pieces there can be. */
+  piece: number;
+  most: number;
+}
+
 export interface ChoirRules {
   area: AreaId;
   place: string;
@@ -63,6 +71,11 @@ export interface ChoirRules {
    * its end, fish in the water of the Streets bite after this share of the usual wait.
    */
   quarters: {
+    /**
+     * In a quarter whose lamp a player has lit, and that no draught has put out, the fish
+     * settle by and by while that player has them on the bar (`packages/shared/src/reel.ts`).
+     */
+    calms: CalmRules;
     quest: string;
     room: string;
     habitat: string;

@@ -1,6 +1,7 @@
 import type {
   AreaId,
   BiteRules,
+  CalmRules,
   FruitId,
   GearGives,
   OutlineId,
@@ -171,6 +172,8 @@ export interface Water {
   depth?: Deepness;
   /** The fish here bite back, and by these rules (`packages/shared/src/reel.ts`). */
   bites?: BiteRules;
+  /** The fish here settle on this player's line, and by these rules. */
+  calms?: CalmRules;
 }
 
 /** The water about a great fish that has come by (`room/Hunts.ts`). */
@@ -630,6 +633,7 @@ export class FishingHost {
         ...knocked.reel,
         start: knocked.reel.start - longer,
         ...(water.bites && { bites: water.bites }),
+        ...(water.calms && { calms: water.calms }),
       },
     };
     const asked = this.options.asked?.() ?? [];

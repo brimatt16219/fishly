@@ -633,6 +633,8 @@ const MOST_DECK = 6;
 
 /** So many halls must be open before a job of the week sends anybody to visit some. */
 const HALLS_FOR_A_JOB = 5;
+/** And so many rods owned before one asks for a fish with each of several. */
+const RODS_FOR_A_JOB = 3;
 
 /** The step of `a-can-of-oil` that lights the lamp of the Snuffed Light, by its spot. */
 const LIT_LAMP = 'lit-lamp';
@@ -1609,6 +1611,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellPlace(seat);
     },
     kept: (seat, record, xp) => this.roundDone(seat, { coins: 0, xp }, record),
+    hasSuit: (seat, grade) => this.hasSuit(seat, grade),
     nextLevel: (seat) => xpToNext(seat.host.level, islandSettings.content.levels),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
@@ -2455,6 +2458,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (told && water.habitat === quarters.habitat) {
           sooner.wait = Math.min(sooner.wait ?? 1, quarters.wait);
         }
+        // And where one of theirs burns, fish are calmer on their line.
+        const calms =
+          water.habitat === quarters.habitat
+            ? this.draught.calms(this.seats.get(id), x, z)
+            : undefined;
         const read = this.lending.wait(this.seats.get(id), water, { x, z });
         if (read !== undefined) sooner.wait = Math.min(sooner.wait ?? 1, read);
         if (dream && dream.wait !== undefined) sooner.wait = dream.wait;
@@ -2467,6 +2475,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           weather: this.state.weather,
           season: this.state.season,
           ...sooner,
+          ...(calms && { calms }),
           ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
           past: this.bell.rings(seconds()),
           borrowed: {
@@ -7088,7 +7097,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What the week's dealer looks at: where a player fishes, and what they have. */
   private weekPlayer(seat: Seat): WeekPlayer {
-    const { areas, fish, secrets, traps, nets, bird, altar, weighhouse } = islandSettings.content;
+    const { content } = islandSettings;
+    const { areas, fish, rods, secrets, traps, nets, bird, altar, weighhouse } = content;
     const { bag, book, host } = seat;
     const caught = new Set(
       [...book.values()].flatMap((one) => (one.catches > 0 ? one.fishId : [])),
@@ -7126,6 +7136,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ['halls', (seat.hallsOpen ?? 0) >= HALLS_FOR_A_JOB],
       ['lullaby', open.has(his)],
       ['heatproof', heatproof && open.has(his)],
+      ['rods', rods.filter(({ id }) => bag.owns(id)).length >= RODS_FOR_A_JOB],
     ];
     return {
       areas: open,

@@ -274,7 +274,8 @@ export class SeaBelow {
   /** What is under a spot of the isles, for shadows that fall on the cloud. */
   static readonly cloudY = CLOUD_Y;
 
-  private build(): void {
+  /** Painted ahead of the first look at it, with the isles themselves. */
+  build(): void {
     if (this.chart) return;
     this.chart = sheet(WIDE, paintChart(), -3);
     this.chart.position.y = SEA_Y;

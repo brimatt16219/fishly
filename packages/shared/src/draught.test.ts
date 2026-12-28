@@ -1,7 +1,7 @@
 import { CHOIR } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { readChoirRequest, songAt } from './choir.ts';
-import { dryLamps, hasLit } from './draught.ts';
+import { dryLamps, hasLit, isLitFor } from './draught.ts';
 
 const { quarters } = CHOIR;
 const names = (hour: number): string[] => dryLamps(CHOIR, songAt(CHOIR, hour)).map(({ id }) => id);
@@ -17,6 +17,19 @@ describe('the draught in the Streets', () => {
     expect(lit(5)).toEqual(['high-street', 'cistern']);
     expect(lit(11, true)).toHaveLength(5);
     expect(hasLit(quarters, [], 'cistern')).toBe(false);
+  });
+
+  it('has each spot belong to the lamp nearest to it, lit for whoever lit that one', () => {
+    const records = [{ quest: quarters.quest, step: 5, done: false }];
+    const [high, cistern, bakers] = quarters.lamps;
+    if (!high || !cistern || !bakers) throw new Error('no lamps');
+    const beside = ({ x, z }: { x: number; z: number }) => ({ x: x + 2, z: z - 2 });
+    expect(isLitFor(quarters, records, beside(high))).toBe(true);
+    expect(isLitFor(quarters, records, beside(cistern))).toBe(true);
+    expect(isLitFor(quarters, records, beside(bakers))).toBe(false);
+    expect(isLitFor(quarters, records, beside(high), 'high-street')).toBe(false);
+    expect(isLitFor(quarters, records, beside(high), 'cistern')).toBe(true);
+    expect(isLitFor(quarters, [], high)).toBe(false);
   });
 
   it('always finds two that one can walk to, so that it need not take the same again', () => {

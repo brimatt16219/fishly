@@ -156,6 +156,7 @@ describe('what moves a job on', () => {
     expect(countOf('coat', [landed(), landed({ coat: 'mossback' })])).toBe(1);
     expect(countOf('sized', [landed(), landed({ size: 'tiny' })])).toBe(1);
     expect(countOf('bait', [landed(), landed({}, { baited: true })])).toBe(1);
+    expect(countOf('bare', [landed(), landed({}, { baited: true })])).toBe(1);
     expect(countOf('shoal', [landed(), landed({}, { shoal: true })])).toBe(1);
     expect(countOf('water', [landed()], 9, 'lanternquay/harbour')).toBe(1);
     expect(countOf('water', [landed()], 9, 'lanternquay/rocks')).toBe(0);
@@ -192,6 +193,13 @@ describe('what moves a job on', () => {
   it('counts each kind, water and hall once', () => {
     expect(countOf('kinds', [landed(), landed(), landed({ fishId: 'kelp-wrasse' })])).toBe(2);
     expect(countOf('waters', [landed(), landed()])).toBe(1);
+    const event = landed();
+    if (event.on !== 'landed') throw new Error('not landed');
+    const by = (rod?: string): WeekEvent => ({
+      ...event,
+      water: { ...event.water, ...(rod && { rod }) },
+    });
+    expect(countOf('rods', [by('a'), by('b'), by('a'), by()], 3)).toBe(2);
     const seen = (hall: string) => ({ on: 'visited', hall }) as const;
     expect(countOf('visit', [seen('a'), seen('a'), seen('b')])).toBe(2);
   });
