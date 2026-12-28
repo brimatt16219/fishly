@@ -32,6 +32,7 @@ function join(id: string, saved = new Map<string, QuestRecord>()): Player {
   const player: Player = { seat, room: undefined, heard: [], did: [], saved };
   players.push(player);
   lending.arrived(seat, [...saved.values()]);
+  lending.greet(seat);
   return player;
 }
 /** Stands them at a spot of a room, round its middle. */

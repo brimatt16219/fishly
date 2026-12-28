@@ -244,7 +244,7 @@ def staves(m, long, high, edge):
 
 
 tunes = room("book-tunes")
-tunes.floor(tiles(("blossomLight", "blossom", "blossomLight")), stub="inkIndigo", rim="oddRose")
+tunes.floor(tiles(("blossomLight", "blossom", "blossomLight"), gap=0.0), stub="inkIndigo", under="oddRose", rim="oddRose")
 tunes.walls(page("blossomLight", "oddRose", "inkIndigo", staves))
 
 
@@ -314,7 +314,7 @@ def plans(m, long, high, edge):
 
 
 bang = room("book-bang")
-bang.floor(tiles(("nightIce", "inkDark", "nightIce", "nightIceLight")), stub="nightIceDark", rim="slateViolet")
+bang.floor(tiles(("nightIce", "inkDark", "nightIce", "nightIceLight"), gap=0.0), stub="nightIceDark", under="inkDark", rim="slateViolet")
 bang.walls(page("nightIceDark", "slateViolet", "snowViolet", plans))
 
 
@@ -393,7 +393,7 @@ def bitten(m, long, high, edge):
 
 
 fingers = room("book-fingers")
-fingers.floor(tiles(("crabRose", "crabPale", "crabRose", "crabShell")), stub="parasolDark", rim="feltRed")
+fingers.floor(tiles(("crabRose", "crabPale", "crabRose", "crabShell"), gap=0.0), stub="parasolDark", under="feltRed", rim="feltRed")
 fingers.walls(page("crabRose", "parasolDark", "porcelain", bitten))
 
 
@@ -538,7 +538,7 @@ def corrected(m, long, high, edge):
 
 
 errata = room("book-errata")
-errata.floor(tiles(("porcelain", "ivoryLight", "porcelain", "paintWhite")), stub="ashDark", rim="ivoryCool")
+errata.floor(tiles(("porcelain", "ivoryLight", "porcelain", "paintWhite"), gap=0.0), stub="ashDark", under="ivoryCool", rim="ivoryCool")
 errata.walls(page("porcelain", "ivoryCool", "paintRed", corrected))
 
 
