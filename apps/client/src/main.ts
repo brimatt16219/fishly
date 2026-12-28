@@ -3388,6 +3388,8 @@ async function start(): Promise<void> {
     shown = undefined;
   };
 
+  const isIn = (one: THREE.Object3D | null, group: THREE.Object3D): boolean =>
+    one !== null && (one === group || isIn(one.parent, group));
   /** The height of the land, the dock or anything else solid at a spot, or nothing over open water. */
   const groundAt = (x: number, z: number): number | undefined => {
     if (dawdler && dawdler.away(x, z) < DAWDLER.radius) {
@@ -3459,7 +3461,12 @@ async function start(): Promise<void> {
         child !== caves?.group &&
         child !== auras.group,
     );
-    const hit = raycaster.intersectObjects(solid, true)[0];
+    // A ray meets hidden things too, and the bosses that are not there lie hidden round the middle of the sea.
+    const isThere = (one: THREE.Object3D | null): boolean =>
+      one === null || (one.visible && isThere(one.parent));
+    const hit = raycaster
+      .intersectObjects(solid, true)
+      .find(({ object }) => !bossShow || !isIn(object, bossShow.group) || isThere(object));
     if (hit && hit.point.y >= -0.05) return hit.point.y;
     // The boat the player fishes from is in the way as land is. Others' are not, as in the room.
     return crew.aboard && boats.covers(crew.aboard.ownerId, x, z) ? DECK_IN_THE_WAY : undefined;
