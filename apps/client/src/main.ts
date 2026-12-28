@@ -464,6 +464,7 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { acrossHaze, forTheScales } from './smallPlaces/enough';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
 import { smallPlace } from './smallPlaces/look';
@@ -2345,6 +2346,16 @@ async function start(): Promise<void> {
           sit: () => link.act({ type: 'emote', id: 'sit' }),
           isSitting: () => character.isSitting,
         },
+        enough: {
+          level: () => shownLevel ?? 1,
+          pan: () => forTheScales(bagPanel.view?.fish ?? []),
+          asked: () =>
+            questLog
+              .underWay()
+              .some(({ step: { task } }) => task.by === 'act' && task.act === 'weigh'),
+          mapped: (gold) => grabSide.table.setGold(gold),
+          unlaid: () => grabSide.table.refused(),
+        },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
         yaw: () => rig.yawAngle,
@@ -2508,10 +2519,12 @@ async function start(): Promise<void> {
     visitors: () => hunts?.spots ?? [],
     strays: () => {
       const isle = small?.fleeting.spot;
+      const golden = small?.enough.spot;
       return [
         ...strays.spots,
         ...(pod?.spots ?? []),
         ...(isle ? [{ ...isle, name: 'A window, lit', sign: 'doubtful' as const }] : []),
+        ...(golden ? [{ ...golden, name: 'The haze', sign: 'haze' as const }] : []),
         ...(drift?.isKnown
           ? [
               {
@@ -4594,6 +4607,7 @@ async function start(): Promise<void> {
     request: (request) => link.askGrab(request),
     play: (effect) => sound.play(effect),
     playTable: (effect) => sound.play(effect),
+    layGold: () => link.askMidway({ type: 'gold-lay' }),
     say: (words) => say(words, HELM_NOTE_SECONDS),
     announce: (heading, title, lines) =>
       banner.announce(heading, title, lines, () => {
@@ -4995,6 +5009,10 @@ async function start(): Promise<void> {
       const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
       return { ...target, x, z, reach: 1, top, person: undefined, place: 'emberjaw-caldera' };
     }
+    // To Enough and back there is only the haze.
+    const haze = acrossHaze(player.position, target);
+    if (haze === 'nowhere') return undefined;
+    if (haze) return { ...haze, top: OVER_PLACE, place: undefined };
     // Aboard, one goes from hall to hall of Candlemouth by the ways for boats.
     const gate = crew.aboard && candle?.wayTo(player.position, target);
     if (gate) {
@@ -10521,6 +10539,7 @@ async function start(): Promise<void> {
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
                 ...(small?.fleeting.marks(atX, atZ) ?? []),
+                ...(small?.enough.marks(atX, atZ) ?? []),
                 ...whirls.marks(atX, atZ),
                 ...(pint?.marks(atX, atZ) ?? []),
                 ...placesAhead(

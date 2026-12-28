@@ -171,6 +171,7 @@
   "islet-brushwork-cove": "islet-brushwork-cove.glb",
   "inside-doubtful": "inside-doubtful.glb",
   "inside-brightfoot": "inside-brightfoot.glb",
+  "inside-enough": "inside-enough.glb",
   "inside-undersold": "inside-undersold.glb",
   "inside-unlanded": "inside-unlanded.glb",
   "inside-candle": "inside-candle.glb",
@@ -146111,6 +146112,719 @@
       -0.295,
       0.282,
       0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough__0",
+     "triangles": 1676,
+     "min": [
+      -21.495,
+      -1.6,
+      -23.331
+     ],
+     "max": [
+      21.952,
+      1.36,
+      18.15
+     ],
+     "lights": [],
+     "feet": [
+      -21.495,
+      -23.331,
+      21.952,
+      18.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-0",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-0__0",
+     "triangles": 564,
+     "min": [
+      -18.674,
+      -0.1,
+      -48.851
+     ],
+     "max": [
+      18.674,
+      3.9,
+      -41.241
+     ],
+     "lights": [],
+     "feet": [
+      -18.674,
+      -48.851,
+      18.674,
+      -41.241
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-1",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-1__0",
+     "triangles": 564,
+     "min": [
+      -45.128,
+      -0.1,
+      -45.128
+     ],
+     "max": [
+      -17.489,
+      3.9,
+      -16.798
+     ],
+     "lights": [],
+     "feet": [
+      -45.128,
+      -45.128,
+      -17.489,
+      -16.798
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-2",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-2__0",
+     "triangles": 564,
+     "min": [
+      -48.851,
+      -0.1,
+      -18.674
+     ],
+     "max": [
+      -40.641,
+      3.9,
+      18.674
+     ],
+     "lights": [],
+     "feet": [
+      -48.851,
+      -18.674,
+      -40.641,
+      18.674
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-3",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-3__0",
+     "triangles": 564,
+     "min": [
+      -45.128,
+      -0.1,
+      17.489
+     ],
+     "max": [
+      -16.798,
+      3.9,
+      45.128
+     ],
+     "lights": [],
+     "feet": [
+      -45.128,
+      17.489,
+      -16.798,
+      45.128
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-4",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-4__0",
+     "triangles": 564,
+     "min": [
+      -18.674,
+      -0.1,
+      40.641
+     ],
+     "max": [
+      18.674,
+      3.9,
+      48.851
+     ],
+     "lights": [],
+     "feet": [
+      -18.674,
+      40.641,
+      18.674,
+      48.851
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-5",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-5__0",
+     "triangles": 564,
+     "min": [
+      16.697,
+      -0.1,
+      17.179
+     ],
+     "max": [
+      45.128,
+      3.9,
+      45.128
+     ],
+     "lights": [],
+     "feet": [
+      16.697,
+      17.179,
+      45.128,
+      45.128
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-6",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-6__0",
+     "triangles": 564,
+     "min": [
+      40.876,
+      -0.1,
+      -18.674
+     ],
+     "max": [
+      48.851,
+      3.9,
+      18.674
+     ],
+     "lights": [],
+     "feet": [
+      40.876,
+      -18.674,
+      48.851,
+      18.674
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-enough-wall-7",
+   "group": "inside-enough",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-enough-wall-7__0",
+     "triangles": 564,
+     "min": [
+      17.179,
+      -0.1,
+      -45.128
+     ],
+     "max": [
+      45.128,
+      3.9,
+      -16.697
+     ],
+     "lights": [],
+     "feet": [
+      17.179,
+      -45.128,
+      45.128,
+      -16.697
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-house",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-house__0",
+     "triangles": 400,
+     "min": [
+      -2.85,
+      0.0,
+      -2.38
+     ],
+     "max": [
+      2.85,
+      5.36,
+      2.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.5,
+      -2.1,
+      2.5,
+      2.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-scales",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-scales__0",
+     "triangles": 432,
+     "min": [
+      -1.64,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      1.612,
+      2.9,
+      0.671
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-cow",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-cow__0",
+     "triangles": 412,
+     "min": [
+      -0.531,
+      0.0,
+      -1.005
+     ],
+     "max": [
+      0.531,
+      1.959,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.95,
+      0.5,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-patch",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-patch__0",
+     "triangles": 180,
+     "min": [
+      -1.1,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.1,
+      1.356,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -0.85,
+      1.05,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-well",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-well__0",
+     "triangles": 468,
+     "min": [
+      -1.269,
+      -0.048,
+      -1.478
+     ],
+     "max": [
+      1.25,
+      2.8,
+      1.561
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.95,
+      1.0,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-gate",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-gate__0",
+     "triangles": 196,
+     "min": [
+      -1.872,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.872,
+      2.4,
+      1.515
+     ],
+     "lights": [],
+     "feet": [
+      -1.45,
+      -0.25,
+      1.45,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-heap",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-heap__0",
+     "triangles": 308,
+     "min": [
+      -0.86,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      1.29,
+      1.143,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.25,
+      0.85,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-lamp",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-lamp__0",
+     "triangles": 74,
+     "min": [
+      -0.27,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.27,
+      2.66,
+      0.27
+     ],
+     "lights": [
+      [
+       0.0,
+       2.15,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-tree",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-tree__0",
+     "triangles": 224,
+     "min": [
+      -1.429,
+      0.0,
+      -0.96
+     ],
+     "max": [
+      1.403,
+      4.7,
+      1.341
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "enough-tree__1",
+     "triangles": 224,
+     "min": [
+      -1.277,
+      0.0,
+      -0.885
+     ],
+     "max": [
+      1.222,
+      5.003,
+      1.318
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-tuft",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-tuft__0",
+     "triangles": 54,
+     "min": [
+      -0.316,
+      -0.015,
+      -0.478
+     ],
+     "max": [
+      0.451,
+      0.563,
+      0.216
+     ],
+     "lights": [],
+     "feet": [
+      -0.316,
+      -0.478,
+      0.451,
+      0.216
+     ]
+    },
+    {
+     "node": "enough-tuft__1",
+     "triangles": 158,
+     "min": [
+      -0.33,
+      -0.015,
+      -0.478
+     ],
+     "max": [
+      0.451,
+      0.563,
+      0.327
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.478,
+      0.451,
+      0.327
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-crab",
+   "group": "inside-enough",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "enough-crab__0",
+     "triangles": 200,
+     "min": [
+      -0.421,
+      0.005,
+      -0.162
+     ],
+     "max": [
+      0.421,
+      0.55,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.421,
+      -0.162,
+      0.421,
+      0.23
+     ]
+    },
+    {
+     "node": "enough-crab__1",
+     "triangles": 200,
+     "min": [
+      -0.421,
+      0.005,
+      -0.162
+     ],
+     "max": [
+      0.421,
+      0.55,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.421,
+      -0.162,
+      0.421,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enough-haze",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "enough-haze__0",
+     "triangles": 442,
+     "min": [
+      -12.34,
+      -0.6,
+      -10.018
+     ],
+     "max": [
+      11.831,
+      5.6,
+      10.797
+     ],
+     "lights": [],
+     "feet": [
+      -12.34,
+      -10.018,
+      11.831,
+      10.797
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-lionel-plenty",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-lionel-plenty__0",
+     "triangles": 228,
+     "min": [
+      -0.39,
+      0.0,
+      -0.17
+     ],
+     "max": [
+      0.38,
+      1.26,
+      0.675
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.17,
+      0.38,
+      0.675
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-lionel-plenty-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-lionel-plenty-head__0",
+     "triangles": 200,
+     "min": [
+      -0.278,
+      -0.04,
+      -0.306
+     ],
+     "max": [
+      0.32,
+      0.73,
+      0.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.278,
+      -0.306,
+      0.32,
+      0.266
      ]
     }
    ]

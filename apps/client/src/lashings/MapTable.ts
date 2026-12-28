@@ -1,76 +1,12 @@
+import { ENOUGH } from '@fishly/content';
 import type { GrabRequest, GrabStanding } from '@fishly/shared';
+import type { GoldStanding } from '../smallPlaces/EnoughShow';
+import { missingCorners } from '../smallPlaces/enough';
 import type { Kept } from '../ui/GameWindow';
 import { type ListPage, ListPanel } from '../ui/ListPanel';
-import { blank, fill, type Sprite } from '../ui/pixelArt';
-import { PAPER, showInks } from './trayPicture';
-
-/** Interface pixels along a corner of the map. Two of them make the map. */
-const SIDE = 40;
-const ALL = SIDE * 2;
-const [SHEET, WORN, INK, SEA, LAND, RED] = [1, 2, 3, 4, 5, 6] as const;
-
-/** The land on it: heaps of round islands, by their middles and how wide they are. */
-const ISLES = [
-  [20, 18, 13],
-  [31, 26, 9],
-  [61, 20, 10],
-  [16, 58, 9],
-  [57, 57, 15],
-  [68, 48, 8],
-] as const;
-const WAY = [
-  [24, 22],
-  [38, 34],
-  [30, 46],
-  [40, 52],
-  [54, 60],
-] as const;
-
-/** The whole map, which is the same for everybody: only its cross knows where it leads, and that is on the chart. */
-function wholeMap(): Sprite {
-  const map = blank(ALL, ALL);
-  for (let y = 0; y < ALL; y++) {
-    for (let x = 0; x < ALL; x++) {
-      const on = (more: number): boolean =>
-        ISLES.some(([ix, iy, wide]) => (x - ix) ** 2 + (y - iy) ** 2 < (wide + more) ** 2 / 1.4);
-      const isWorn = (x * 7 + y * 13) % 41 === 0;
-      fill(map, x, y, 1, 1, on(0) ? LAND : on(1.6) ? INK : on(5) ? SEA : isWorn ? WORN : SHEET);
-    }
-  }
-  // The way there, in dashes, from one leg to the next.
-  let count = 0;
-  for (let i = 1; i < WAY.length; i++) {
-    const [[x0, y0], [x1, y1]] = [WAY[i - 1] ?? WAY[0], WAY[i] ?? WAY[0]];
-    const many = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let k = 0; k < many; k++) {
-      if (count++ % 5 > 2) continue;
-      const [x, y] = [x0 + ((x1 - x0) * k) / many, y0 + ((y1 - y0) * k) / many];
-      fill(map, Math.round(x), Math.round(y), 2, 2, INK);
-    }
-  }
-  for (let i = -4; i <= 4; i++) {
-    fill(map, 56 + i, 62 + i, 2, 2, RED);
-    fill(map, 56 + i, 62 - i, 2, 2, RED);
-  }
-  // Which way is up: an arrow in the corner that has room for one.
-  for (let i = 0; i < 5; i++) fill(map, 70 - i, 4 + i, 1 + i * 2, 1, INK);
-  fill(map, 69, 9, 3, 7, INK);
-  return map;
-}
-
-/** One corner of it, turned by so many quarters: pixel by pixel, so that none falls between two. */
-export function cornerPicture(map: Sprite, corner: number, turns: number): Sprite {
-  const piece = blank(SIDE, SIDE);
-  const [left, top] = [(corner % 2) * SIDE, Math.floor(corner / 2) * SIDE];
-  for (let y = 0; y < SIDE; y++) {
-    for (let x = 0; x < SIDE; x++) {
-      let [fx, fy] = [x, y];
-      for (let i = 0; i < turns; i++) [fx, fy] = [fy, SIDE - 1 - fx];
-      piece.cells[y * SIDE + x] = map.cells[(top + fy) * ALL + left + fx] ?? 0;
-    }
-  }
-  return piece;
-}
+import { blank } from '../ui/pixelArt';
+import { cornerPicture, GOLD_SHEET, type MapSheet, PLAIN_SHEET, wholeMap } from './mapPaper';
+import { showInks } from './trayPicture';
 
 export interface Lying {
   corner: number;
@@ -81,6 +17,21 @@ export interface Lying {
 /** Whether every corner lies in its own place and the right way up. */
 export const liesRight = (table: readonly (Lying | undefined)[]): boolean =>
   table.every((one, i) => one?.corner === i && one.turns === 0);
+
+/** With the corner of one place a quarter further round. */
+export const turned = (
+  table: readonly (Lying | undefined)[],
+  place: number,
+): (Lying | undefined)[] =>
+  table.map((one, i) => (one && i === place ? { ...one, turns: (one.turns + 1) % 4 } : one));
+
+/** With what lies in two places changed over. */
+export const swapped = (
+  table: readonly (Lying | undefined)[],
+  from: number,
+  to: number,
+): (Lying | undefined)[] =>
+  table.map((one, i) => (i === from ? table[to] : i === to ? table[from] : one));
 
 /** How the corners lie as they fall on the table: never right already. */
 export function scatter(
@@ -99,29 +50,34 @@ export function scatter(
 
 export interface MapTableOptions {
   request: (request: GrabRequest) => void;
+  /** All five corners of the map to Enough lie right. */
+  layGold: () => void;
   play: (effect: 'page' | 'stoneTurn' | 'stoneRight') => void;
 }
-
-const PLACES = ['top left', 'top right', 'bottom left', 'bottom right'];
 
 /**
  * Captain Maybury's table, on which the corners of a map are laid together. A touch takes a
  * corner up and a second turns it; a touch on another place lays it there. Once all lie right,
- * the room says where the map leads.
+ * the room says where the map leads. Whoever has a corner of the gold map, which has five,
+ * finds that on the other half of the table.
  */
 export class MapTable extends ListPanel {
-  private readonly map = wholeMap();
+  private readonly maps = { plain: wholeMap(PLAIN_SHEET), gold: wholeMap(GOLD_SHEET) };
   private standing: GrabStanding = { hauls: 0, corners: [], chests: 0 };
+  private gold: GoldStanding = { corners: [], laid: false };
+  private isGold = false;
   private table: (Lying | undefined)[] = [];
   private inHand: number | undefined;
   private isLaid = false;
+  /** Which of the clues to the missing corners is read now. */
+  private clue = 0;
 
   constructor(private readonly options: MapTableOptions) {
     super('map-table', 'half');
   }
 
   protected override get page(): string {
-    return 'table';
+    return this.isGold ? 'gold' : 'table';
   }
 
   protected override get purse(): number {
@@ -132,9 +88,32 @@ export class MapTable extends ListPanel {
     return { line: true };
   }
 
+  private get sheet(): MapSheet {
+    return this.isGold ? GOLD_SHEET : PLAIN_SHEET;
+  }
+
+  /** The corners in hand of the map on the table, by their places on it. */
+  private get corners(): readonly number[] {
+    if (!this.isGold) return this.standing.corners;
+    return ENOUGH.corners.flatMap(({ id }, i) => (this.gold.corners.includes(id) ? [i] : []));
+  }
+
+  /** The map on the table is whole for good, and nothing on it can be moved. */
+  private get isWhole(): boolean {
+    return this.isGold ? this.gold.laid : this.standing.map !== undefined;
+  }
+
   set(standing: GrabStanding): void {
     this.standing = standing;
-    if (standing.map) this.isLaid = false;
+    if (standing.map && !this.isGold) this.isLaid = false;
+    this.refresh();
+  }
+
+  setGold(gold: GoldStanding): void {
+    const isNew = gold.corners.length !== this.gold.corners.length;
+    this.gold = gold;
+    if (this.isGold && gold.laid) this.isLaid = false;
+    if (this.isGold && isNew) this.spread();
     this.refresh();
   }
 
@@ -143,48 +122,81 @@ export class MapTable extends ListPanel {
     this.isLaid = false;
   }
 
+  /** Opens it, on the gold map if that is whole and has not been laid. */
   open(): void {
-    this.inHand = undefined;
-    this.isLaid = false;
-    this.table = scatter(this.standing.corners, PLACES.length, Math.random);
+    const isDue = !this.gold.laid && this.gold.corners.length === ENOUGH.corners.length;
+    this.turnTo(isDue);
     this.show();
   }
 
+  private turnTo(isGold: boolean): void {
+    this.isGold = isGold;
+    this.spread();
+  }
+
+  private spread(): void {
+    this.inHand = undefined;
+    this.isLaid = false;
+    this.table = scatter(this.corners, this.sheet.places.length, Math.random);
+  }
+
   private touch(place: number): void {
-    if (this.isLaid || this.standing.map) return;
+    if (this.isLaid || this.isWhole) return;
     const { inHand } = this;
     if (inHand === undefined) {
-      if (!this.table[place]) return;
+      if (!this.table[place]) {
+        // A gap in the gold map has something to say about what belongs there.
+        this.clue += 1;
+        this.render();
+        return;
+      }
       this.inHand = place;
       this.options.play('page');
     } else if (inHand === place) {
-      const lying = this.table[place];
-      if (lying) this.table[place] = { ...lying, turns: (lying.turns + 1) % 4 };
+      this.table = turned(this.table, place);
       this.options.play('stoneTurn');
     } else {
-      const moved = this.table[inHand];
-      this.table[inHand] = this.table[place];
-      this.table[place] = moved;
-      this.inHand = place;
+      // Laid there, it is out of the hand, so that another can be taken up and turned.
+      this.table = swapped(this.table, inHand, place);
+      this.inHand = undefined;
       this.options.play('page');
     }
     if (liesRight(this.table)) {
       this.isLaid = true;
       this.inHand = undefined;
       this.options.play('stoneRight');
-      this.options.request({ type: 'lay' });
+      if (this.isGold) this.options.layGold();
+      else this.options.request({ type: 'lay' });
     }
     this.render();
   }
 
   protected override draw(): ListPage {
-    const { map, corners, rest } = this.standing;
-    const count = PLACES.length;
-    const lacking = count - corners.length;
-    const table = map ? PLACES.map((_, i) => ({ corner: i, turns: 0 })) : this.table;
+    const { places } = this.sheet;
+    const table = this.isWhole ? places.map((_, i) => ({ corner: i, turns: 0 })) : this.table;
     const board = document.createElement('div');
     board.className = 'map-board';
-    board.append(...PLACES.map((_, place) => this.placeOf(table[place], place)));
+    board.classList.toggle('five', this.isGold);
+    board.append(...places.map((_, place) => this.placeOf(table[place], place)));
+    const turn = (): void => {
+      this.turnTo(!this.isGold);
+      this.fromTop();
+      this.render();
+    };
+    // The other half of the table is there only for whoever has something to lay on it.
+    const other = this.button(this.isGold ? 'The other maps' : 'The gold map', turn);
+    const hasGold = this.gold.corners.length > 0 || this.gold.laid;
+    return {
+      title: 'The map table',
+      ...(this.isGold ? this.goldWords(board) : { body: [board], ...this.plainWords() }),
+      foot: [...(hasGold ? [other] : []), this.closing()],
+    };
+  }
+
+  private plainWords(): Pick<ListPage, 'line' | 'hint'> {
+    const { map, corners, rest } = this.standing;
+    const count = PLAIN_SHEET.places.length;
+    const lacking = count - corners.length;
     const hours = Math.ceil((rest ?? 0) / 60);
     const line = map
       ? `To ${map.name}`
@@ -201,11 +213,39 @@ export class MapTable extends ListPanel {
         ? `No corner comes up for ${hours === 1 ? 'another hour' : `another ${hours} hours`}. Even the Dregs run out of maps.`
         : lacking > 0
           ? 'The grabs of Lashings bring them up, among other things.'
-          : 'Touch a corner to take it up, and again to turn it. Touch another place to lay it there.';
-    return { title: 'The map table', line, body: [board], hint };
+          : 'Touch a corner to take it up, again to turn it, and another place to lay it.';
+    return { line, hint };
+  }
+
+  /** One clue at a time: a touch on a gap reads the next. */
+  private goldWords(board: HTMLElement): Pick<ListPage, 'line' | 'hint' | 'body'> {
+    const body = [board];
+    const { corners, laid } = this.gold;
+    const count = ENOUGH.corners.length;
+    const missing = missingCorners(corners);
+    const next = missing[this.clue % Math.max(1, missing.length)];
+    if (laid)
+      return { body, line: 'To Enough', hint: 'The haze is on your chart. Show it the map.' };
+    if (!next) {
+      const hint = 'Touch a corner to take it up, again to turn it, and another place to lay it.';
+      return { body, line: 'All five corners', hint };
+    }
+    return {
+      body: [this.clueText(next.clue), board],
+      line: `${corners.length} of ${count} corners, in gold`,
+      hint: missing.length > 1 ? 'Touch a gap for another clue.' : '',
+    };
+  }
+
+  /** Above the board, where a phone shows it whole, and as tall for a short clue as for a long one. */
+  private clueText(clue: string): HTMLElement {
+    const text = this.text(clue);
+    text.classList.add('map-clue');
+    return text;
   }
 
   private placeOf(lying: Lying | undefined, place: number): HTMLButtonElement {
+    const { sheet } = this;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'map-place';
@@ -213,12 +253,14 @@ export class MapTable extends ListPanel {
     button.classList.toggle('taken', isUp);
     button.setAttribute('aria-pressed', `${isUp}`);
     const what = lying ? `a corner, turned by ${lying.turns} quarters` : 'nothing';
-    button.setAttribute('aria-label', `The ${PLACES[place]} place: ${what}`);
+    button.setAttribute('aria-label', `The ${sheet.places[place]} place: ${what}`);
     button.addEventListener('click', () => this.touch(place));
     const canvas = document.createElement('canvas');
-    const empty = blank(SIDE, SIDE);
-    const picture = lying ? cornerPicture(this.map, lying.corner, lying.turns) : empty;
-    showInks(canvas, picture, PAPER, 3);
+    const map = this.isGold ? this.maps.gold : this.maps.plain;
+    const picture = lying
+      ? cornerPicture(map, sheet, lying.corner, lying.turns)
+      : blank(sheet.side, sheet.side);
+    showInks(canvas, picture, sheet.colors, 3);
     button.append(canvas);
     return button;
   }

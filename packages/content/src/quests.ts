@@ -41,6 +41,7 @@ import { COPPERWOOD_QUESTS } from './places/copperwoodFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
 import { EBB_QUESTS } from './places/ebbFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
+import { ENOUGH_QUESTS } from './places/enoughFolk.ts';
 import { EVENING_QUESTS } from './places/eveningFolk.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
@@ -1222,6 +1223,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...FLEETING_QUESTS,
   ...HALF_MADE_QUESTS,
   ...DRIFT_QUESTS,
+  ...ENOUGH_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

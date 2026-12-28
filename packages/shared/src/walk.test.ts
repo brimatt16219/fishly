@@ -34,6 +34,8 @@ function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } 
   // Nor is there one to the banker's hall: one climbs out of a pool.
   const pool = HALF_PINT.halls.find((hall) => hall.room === room?.room.id);
   if (pool) return pool;
+  // To Enough one sails, and steps ashore on its jetty.
+  if (room?.room.id === 'enough') return { x: 700, z: 2400 + 14 };
   const place = placeAt(SEA, x, z);
   if (!place) throw new Error(`Nothing is at ${x}, ${z}`);
   if (place === SEA.places[0]) return SPAWN;

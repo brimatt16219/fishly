@@ -45,6 +45,9 @@ export const FLATS_BENCH: readonly { x: number; z: number; turn: number }[] = ((
 /** The square of boards that the walk leads to, and how far it reaches from its middle. */
 const BOARDS = { x: 0, z: 14, half: 2.6 } as const;
 
+/** The one chair there. A corner of the map to Enough is folded under a leg of it (`enough.ts`). */
+export const FLATS_CHAIR = { x: -14.2, z: -14.8 } as const;
+
 /**
  * Skyglass Flats: a white salt pan with a hand of still water on it that mirrors
  * the sky, and not a tree anywhere. The water is walked in. Fish are seen before
@@ -100,7 +103,7 @@ export const SKYGLASS_FLATS: PlaceData = {
     ['salt-wader', 10.4, 0, 18.9, 110, 1],
     ['salt-wader', -17.6, 0, 1.4, 60, 1],
     // At the far side, facing nothing at all.
-    ['sky-chair', -14.2, 0, -14.8, 225],
+    ['sky-chair', FLATS_CHAIR.x, 0, FLATS_CHAIR.z, 225],
   ],
   afloat: [
     ['rock', -37.6, -0.3, 11, 0, 1, 1.6],

@@ -320,6 +320,7 @@ import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
 import { Ebb } from './Ebb.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Enough } from './Enough.ts';
 import { Evening } from './Evening.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
@@ -1003,6 +1004,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putOut: (seat, room) => this.insides.putOut(seat, room),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** The map in five corners, the haze it opens and the scales of the island of gold. */
+  private readonly enough = new Enough(this.around, {
+    now: seconds,
+    wall: () => Date.now() + this.dateShift,
+    seed: newSeed,
+    roomAt: (x, z) => this.insides.at(x, z),
+    aboardOf: (ownerId) => this.aboardOf(ownerId),
+    moved: (seat) => this.boatCarried(seat),
+    hour: (seat) => {
+      const { week } = islandSettings.content;
+      return anHour(week, bandOf(this.weekPlayer(seat), week));
+    },
+    asked: (seat) => seat.quests.expects({ type: 'acted', act: 'weigh', count: 1 }),
+    weighed: (seat) => this.quest(seat, { type: 'acted', act: 'weigh', count: 1 }),
+  });
   /** What all seas build together, and who has cut the ribbon of what is finished. */
   private readonly halfMade = new HalfMade(this.around, islandSettings.content.halfMade, {
     now: () => Date.now() + this.dateShift,
@@ -1294,7 +1310,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     deed: (seat, deed) => this.deed(seat, deed),
   });
   /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
-  private readonly jobs = new Jobs(this.around, newSeed);
+  private readonly jobs = new Jobs(this.around, newSeed, (seat) =>
+    this.enough.happened(seat, { type: 'paid' }),
+  );
   private readonly post = new Post(this.around);
   private readonly homes = new Homes(
     this.around,
@@ -2510,6 +2528,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.grove.arrived(seat, saved?.quests);
     this.halfMade.arrived(seat, saved?.quests);
     this.fleeting.arrived(seat, saved?.quests);
+    this.enough.arrived(seat, saved?.quests);
     this.cloakroom.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
     this.daily.arrived(seat, saved?.quests);
@@ -3237,6 +3256,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.halfMade.left(seat);
       this.drift.left(seat);
       this.fleeting.left(seat);
+      this.enough.left(seat);
       this.undertow.left(seat);
       this.cloakroom.left(seat);
       this.festivals.left(seat);
@@ -4468,6 +4488,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'gold-look' || request.type === 'gold-lay' || request.type === 'weigh') {
+      const { enough } = this;
+      const problem =
+        request.type === 'weigh'
+          ? enough.weigh(seat, request.item)
+          : request.type === 'gold-lay'
+            ? enough.lay(seat)
+            : enough.look(seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'build') {
       const problem = this.halfMade.build(seat, request.station, request.item);
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
@@ -4597,6 +4628,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.halfMade.greet(seat);
     this.drift.greet(seat);
     this.fleeting.greet(seat);
+    this.enough.greet(seat);
     this.undertow.greet(seat);
     this.unmoved.greet(seat);
     this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
@@ -5177,6 +5209,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (this.candle.isOld(seat.id, request)) return undefined;
         if (this.lift.isOld(seat.id, request)) return undefined;
         if (this.fleeting.isOld(seat.id, request)) return undefined;
+        if (this.enough.isOld(seat.id, request)) return undefined;
         const before = this.fleet.of(seat.id);
         const was = before && { at: before.at, heardAt: before.heardAt };
         const { corrected } = this.fleet.sail(
@@ -5205,6 +5238,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         if (!isCarried && (this.candle.sailed(seat) || this.lift.sailed(seat))) return undefined;
         if (!isCarried && this.fleeting.sailed(seat)) return undefined;
+        if (!isCarried && this.enough.sailed(seat)) return undefined;
         const moving = this.fleet.underWay(seat.id, now);
         this.towOn(seat);
         for (const one of aboard) {
@@ -6926,6 +6960,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Something a player did, which may move their jobs of the week on. One that is done is paid at once. */
   private weekly(seat: Seat, event: WeekEvent): void {
     this.jobs.happened(seat, event);
+    this.enough.happened(seat, event);
     const { bag, week, host } = seat;
     const prizeFor = () => ({
       level: host.level,
@@ -7610,7 +7645,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Something a player did, which may move their quests on. */
   private quest(seat: Seat, event: QuestEvent, only?: string): void {
-    if (only === undefined) this.jobs.happened(seat, event);
+    if (only === undefined) {
+      this.jobs.happened(seat, event);
+      this.enough.happened(seat, event);
+    }
     const moved = seat.quests.happened(event, only);
     if (moved.length === 0) return;
     for (const one of moved) this.keepQuest(seat, one);
@@ -7635,6 +7673,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   ): void {
     if (record.done && quest.kind === 'job') {
       this.crews.finished(seat, quest, given);
+      this.enough.happened(seat, { type: 'paid' });
       return;
     }
     if (!record.done) {
@@ -8143,6 +8182,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       undertow,
       half,
       doubtful,
+      gold,
       garden,
       copper,
       forts,
@@ -8282,6 +8322,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     else if (Array.isArray(grove)) this.grove.force(Number(grove[0]), Number(grove[1]));
     if (typeof half === 'number') this.halfMade.force(half);
     else if (Array.isArray(half)) this.halfMade.force(Number(half[0]), Number(half[1]));
+    if (seat && (gold === 'laid' || Array.isArray(gold))) this.enough.force(seat, gold);
     if (typeof bowls === 'number') this.fleeting.fill(bowls);
     if (typeof undertow === 'object' && undertow !== null) this.undertow.force(undertow, seat);
     if (doubtful === 'answer' && seat) this.fleeting.answer(seat);

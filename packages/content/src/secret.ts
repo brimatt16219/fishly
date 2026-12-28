@@ -40,6 +40,7 @@ import { DREAMS } from './dreams.ts';
 import { LANTERN_DRIFT } from './drift.ts';
 import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
+import { ENOUGH } from './enough.ts';
 import { FESTIVALS } from './festivals.ts';
 import { FLEETING } from './fleeting.ts';
 import { FLOTSAM } from './flotsam.ts';
@@ -112,6 +113,7 @@ import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
 import { EBB_STREET_SECRETS } from './secret/ebbStreet.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
+import { ENOUGH_SECRETS, GOLD_ODDS } from './secret/enough.ts';
 import { EVENING_SECRETS } from './secret/everybodysEvening.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
@@ -330,6 +332,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...FLEETING_SECRETS,
   ...HALF_MADE_SECRETS,
   ...DRIFT_SECRETS,
+  ...ENOUGH_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -431,6 +434,8 @@ export const CONTENT: Content = {
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,
+  enough: ENOUGH,
+  goldOdds: GOLD_ODDS,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

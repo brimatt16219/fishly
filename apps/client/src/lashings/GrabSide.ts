@@ -34,6 +34,7 @@ export interface GrabSideOptions {
   request: (request: GrabRequest) => void;
   play: GrabPanelOptions['play'];
   playTable: MapTableOptions['play'];
+  layGold: MapTableOptions['layGold'];
   say: (words: string) => void;
   announce: (heading: string, title: string, lines: readonly string[]) => void;
   /** Rings on the water. */
@@ -61,9 +62,9 @@ export class GrabSide {
   private near = false;
 
   constructor(private readonly options: GrabSideOptions) {
-    const { request, play, playTable } = options;
+    const { request, play, playTable, layGold } = options;
     this.panel = new GrabPanel({ request, play });
-    this.table = new MapTable({ request, play: playTable });
+    this.table = new MapTable({ request, play: playTable, layGold });
   }
 
   get panels(): readonly [GrabPanel, MapTable] {

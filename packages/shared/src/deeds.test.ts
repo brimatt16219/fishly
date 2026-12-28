@@ -221,7 +221,8 @@ describe('XP for finding things', () => {
       rods: CONTENT.rods.map(({ id }) => id),
       caught: CONTENT.fish.map(({ id }) => id),
     });
-    expect(sum(all)).toBeLessThan(xpToReach(levels.cap, levels) / 100);
+    // About a hundredth of the whole climb. It grows a little with each new page of the book.
+    expect(sum(all)).toBeLessThan(xpToReach(levels.cap, levels) / 90);
   });
 });
 

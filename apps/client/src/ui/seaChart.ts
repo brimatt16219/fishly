@@ -496,6 +496,8 @@ const SIGNS = {
     'ww.kkk.ww',
     '.wwwwwww.',
   ],
+  /** The haze before Enough: three banks of it, and something gold in the middle. */
+  haze: ['..www....', '.wwwwwww.', '...kkk...', 'wwkyyykww', '..kyyyk..', '.wwkkkww.', 'wwwwwww..'],
   /** The Dawdler, its head to the right. */
   walker: ['..k.k.kk.', '.kvvvkrk.', 'kvnnvvggk', 'kvnnvvggk', '.kvvvkrk.', '..k.k.kk.'],
   /** The four stray weathers: a small cloud each, with what it brings under it. */
