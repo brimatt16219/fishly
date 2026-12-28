@@ -23,6 +23,8 @@ import { PuntSea } from './PuntSea';
 const TELLS_EVERY = 0.1;
 /** Others that are farther than this from where they are drawn are put there at once, in metres. */
 const JUMPS = 6;
+/** Seconds after a sheet in which there is nothing to press: a second press would send one home. */
+const HAULS = 2;
 /** Nearer than this to the end of the cloud it is said that it ends, once. */
 const EDGE = 1.5;
 
@@ -115,6 +117,7 @@ export class PuntDesk {
   private toldAt = 0;
   private wasStill = true;
   private wasAtEdge = false;
+  private hauledAt = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly stage: PuntStage) {
     this.sea = new PuntSea(stage.rules, stage.models);
@@ -274,7 +277,7 @@ export class PuntDesk {
   use(): PuntUse | undefined {
     const { own } = this;
     const { rules, quests } = this.stage;
-    if (!own) return undefined;
+    if (!own || this.seconds - this.hauledAt < HAULS) return undefined;
     const sheet = sheetFor(rules, quests());
     const back = {
       label: 'Let the cloud take you back',
@@ -284,7 +287,10 @@ export class PuntDesk {
       return {
         label: 'Haul in the sheet',
         away: 0,
-        use: this.asks({ type: 'sheet' }, 'pickUp'),
+        use: () => {
+          this.hauledAt = this.seconds;
+          this.asks({ type: 'sheet' }, 'pickUp')();
+        },
         also: back,
       };
     if (nearLadder(rules, own.at))

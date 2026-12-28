@@ -25,7 +25,9 @@ def beach(name, variants=1):
 
 def sand(m, room, outline, y, free):
     """Raked every morning, in lines, for nobody."""
-    m.land(outline, y, y - 0.3).paint("sand")
+    # Down to where the sea begins and no further: a slab over the whole floor would bury the water.
+    shore = room.pools["sea"][1][:6]
+    m.land(outline[:2] + shore[::-1], y, y - 0.3).paint("sand")
     for i in range(11):
         z = -8.2 + i * 1.02
         for x0 in range(-13, 14, 2):

@@ -11,9 +11,8 @@ const snap = (metres: number): number => Math.round(metres / PIXEL) * PIXEL;
 /** How high the cloud stands under what floats on it, and how long it takes to come up or go down. */
 const UNDER = 0.2;
 const RISES = 1.4;
-/** Metres between two cuts of a wake, how long each is, and how wide it is as it shuts, in steps. */
+/** Metres between two cuts of a wake, and how wide each is as it shuts, in steps. */
 const CUT_EVERY = 0.45;
-const CUT_LONG = 0.62;
 const SHUTS: readonly number[] = [1.24, 1, 0.75, 0.5, 0.25];
 const SHUTS_IN = 2.6;
 const LIP = 0.34;
@@ -32,6 +31,7 @@ interface Spot {
 
 interface Cut extends Spot {
   facing: number;
+  long: number;
   at: number;
 }
 
@@ -51,6 +51,8 @@ export class PuntSea {
   private readonly floor: THREE.Mesh;
   private readonly banks: THREE.Group[] = [];
   private readonly cuts: Cut[][];
+  /** Where the stern of each was at its last cut. */
+  private readonly sterns: Spot[] = [];
   private readonly gap: THREE.InstancedMesh;
   private readonly lip: THREE.InstancedMesh;
   private sheet: THREE.Object3D | undefined;
@@ -180,14 +182,16 @@ export class PuntSea {
     const cuts = this.cuts[i];
     if (!cuts) return;
     while (cuts[0] && seconds - cuts[0].at > SHUTS_IN) cuts.shift();
-    const last = cuts.at(-1);
     const stern = { x: x - Math.sin(facing) * 1.9, z: z - Math.cos(facing) * 1.9 };
-    const gone = last ? Math.hypot(stern.x - last.x, stern.z - last.z) : Number.POSITIVE_INFINITY;
-    if (gone < CUT_EVERY) return;
-    // From one that has been put elsewhere no wake goes all the way over.
+    const last = this.sterns[i] ?? stern;
+    const [dx, dz] = [stern.x - last.x, stern.z - last.z];
+    const gone = Math.hypot(dx, dz);
+    if (gone > 0 && gone < CUT_EVERY) return;
+    this.sterns[i] = stern;
+    // Behind one that has been put elsewhere no wake goes all the way over.
     if (gone > 4) cuts.length = 0;
-    const way = last && gone <= 4 ? Math.atan2(stern.x - last.x, stern.z - last.z) : facing;
-    cuts.push({ ...stern, facing: way, at: last && gone <= 4 ? seconds : seconds - SHUTS_IN });
+    else if (gone > 0)
+      cuts.push({ ...stern, facing: Math.atan2(dx, dz), long: gone + 0.2, at: seconds });
   }
 
   private lay(seconds: number): void {
@@ -195,16 +199,16 @@ export class PuntSea {
     let count = 0;
     if (this.share === 1) {
       for (const cuts of this.cuts) {
-        for (const { x, z, facing, at } of cuts) {
+        for (const { x, z, facing, long, at } of cuts) {
           const wide = SHUTS[Math.floor(((seconds - at) / SHUTS_IN) * SHUTS.length)];
           if (wide === undefined || count >= MOST) continue;
           put.position.set(x, floor.position.y + 0.09, z);
           put.rotation.y = facing;
-          put.scale.set(wide, 1, CUT_LONG);
+          put.scale.set(wide, 1, long);
           put.updateMatrix();
           this.gap.setMatrixAt(count, put.matrix);
           put.position.y -= 0.04;
-          put.scale.set(wide + LIP, 1, CUT_LONG + 0.1);
+          put.scale.set(wide + LIP, 1, long);
           put.updateMatrix();
           this.lip.setMatrixAt(count, put.matrix);
           count++;
