@@ -1982,9 +1982,11 @@ Rules:
 
 | Rod          | Gift                                                                                                                |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Held Breath  | The bar starts 30% wider, narrows to its own width in 4 seconds on the fish, and swells again off it                |
+| Held Breath  | The bar starts 30% wider, narrows to its own width in 1.5 seconds on the fish, and swells again slowly off it       |
 | Magpie Shelf | Every 3 seconds something bright lies on the track for 2.2 seconds. Fetched with the bar, it is worth 0.6 s of reel |
 | Bollard      | A post stands in the middle. A fish that darts into it is stopped for 1.2 seconds, up to three times a fight        |
+
+Balance (2026-12-28), an hour in coins and XP, without the gift and with it: Bollard in the Fen 4,320 and 7,170, now 4,400 and 7,590. Magpie Shelf in the Fen 11,580 and 14,090, now 12,340 and 15,220, still behind the Errand Pole. Held Breath in lava 9,670 and 10,180, now 9,720 and 10,380, still a little behind the Toothpick (9,730 and 10,870), and behind it in clean catches too (76% beside 96%). A longer breath (4 seconds) put it ahead, so it was shortened.
 
 **The rods of the four old towns (proposed, built, task 5.119.1).** Each is given by a tale of its town, once its trial is passed (changed with task 5.117.1): One Notch, It Rolls to the Left, Lally's The One Who Is Not There, and The Tick. Whoever passed a trial before keeps the rod it gave. An offer that goes on from a finished quest is brought up before other offers. All are sidegrades: with `pnpm gear`'s stand-in none beats the main rod next above it.
 

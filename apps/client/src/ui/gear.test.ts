@@ -83,7 +83,7 @@ describe('gear on the page', () => {
       'Heat-proof: lava does not burn it',
       'Heat-proof: lava does not burn it',
       'Off the fish, the reel empties 40% slower',
-      'The bar is 30% wider, and narrows in 4 s on a fish',
+      'The bar is 30% wider, and narrows in 1.5 s on a fish',
       'It swells again while the fish is off it',
       'Lure +3.5 for each clean catch in a row, up to +28',
       'Heat-proof: lava does not burn it',
