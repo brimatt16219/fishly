@@ -372,6 +372,38 @@ export async function notesPage(shell: Shell): Promise<Part[]> {
   ];
 }
 
+/** The hour that the owner calls (`packages/content/src/seaEvents.ts`). */
+export async function jokePage(shell: Shell): Promise<Part[]> {
+  const { jokes, on } = await ask({ ask: 'joke' });
+  return [
+    el(
+      'p',
+      'hint',
+      'One of these in every sea, for an hour. Each sea hears of it within half a minute. Its luck falls under the limit of 2 times that all luck of the moment shares.',
+    ),
+    ...jokes.map(({ id, name, line, luck }) =>
+      el(
+        'section',
+        'card',
+        el('h2', '', name),
+        el('p', '', line),
+        el('p', 'hint', `Luck: ${luck} times.`),
+        on?.id === id && el('p', 'notable', `It is on, until ${moment(on.until)}.`),
+        on?.id === id
+          ? twice('End it now', async () => {
+              await act({ do: 'joke', joke: undefined });
+              shell.again(`Done: ${name} is over.`);
+            })
+          : !on &&
+              twice('Call it', async () => {
+                await act({ do: 'joke', joke: id });
+                shell.again(`Done: ${name}, for an hour.`);
+              }),
+      ),
+    ),
+  ];
+}
+
 export async function recordPage(shell: Shell): Promise<Part[]> {
   const list = el('section', 'card');
   const more = button('Older', () => load());

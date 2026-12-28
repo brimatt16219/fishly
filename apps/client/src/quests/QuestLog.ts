@@ -67,7 +67,7 @@ import {
   waitLeft,
 } from '@fishly/shared';
 import { weighSpot } from '../smallPlaces/enough';
-import { actSpot } from '../smallPlaces/fleeting';
+import { actSpot, sheetSpot } from '../smallPlaces/fleeting';
 import { buildSpot } from '../smallPlaces/halfMade';
 import { bookSpot } from '../smallPlaces/lending';
 import { undertowSpot } from '../smallPlaces/undertow';
@@ -678,6 +678,7 @@ export class QuestLog {
         return { x, z, reach: Math.min(halfX, halfZ) };
       }
       case 'act':
+        if (task.act === 'sheet') return sheetSpot(from, this.records);
         if (task.act === 'first-at-sea' || task.act === 'let-by') return LONG_WAY_DOWN.board;
         return (
           this.options.grab?.(task.act) ??

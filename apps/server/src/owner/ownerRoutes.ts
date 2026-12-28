@@ -1,5 +1,5 @@
 import { matchMaker } from '@colyseus/core';
-import { STALLS } from '@fishly/content';
+import { SEA_EVENTS, STALLS } from '@fishly/content';
 import type { OwnerAnswers, OwnerAsk, OwnerDeed, OwnerProblem } from '@fishly/shared/owner';
 import type { Application, NextFunction, Request, Response } from 'express';
 import express from 'express';
@@ -11,6 +11,7 @@ import {
   give,
   guildOf,
   isNamed,
+  joke,
   judge,
   lift,
   NotDone,
@@ -35,6 +36,7 @@ import {
   unreadNotes,
 } from '../db/ownerViews.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { jokeCalled } from '../db/switches.ts';
 import { sayFault } from '../edge/faults.ts';
 import { forgetBoards } from '../room/Boards.ts';
 import { Often } from '../social/Often.ts';
@@ -230,6 +232,14 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
         return readRecord(db, ask.before);
       case 'sales':
         return readOddSales(db, STALLS);
+      case 'joke': {
+        const on = await jokeCalled(db);
+        const { jokes } = SEA_EVENTS.joke;
+        return {
+          jokes: jokes.map(({ id, name, line, luck }) => ({ id, name, line, luck })),
+          ...(on && { on }),
+        };
+      }
     }
   }
 
@@ -237,7 +247,8 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
 
   /** What puts somebody out of the game, or moves what they have. */
   async function weighsHeavily(deed: OwnerDeed): Promise<boolean> {
-    if (deed.do === 'gains') return true;
+    // A joke reaches every player there is.
+    if (deed.do === 'gains' || deed.do === 'joke') return true;
     const kind =
       deed.do === 'give'
         ? deed.kind
@@ -306,6 +317,9 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
         break;
       case 'noted':
         await putAway(db, deed.noteId, deed.read);
+        break;
+      case 'joke':
+        await joke(db, byId, deed.joke);
         break;
     }
     if (about) social().tell(about, { kind: 'words' });

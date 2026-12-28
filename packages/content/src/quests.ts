@@ -1,6 +1,7 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { CHOIR_ERRANDS } from './choirErrands.ts';
 import { CHOIR_QUESTS } from './choirTale.ts';
+import { PUNT_QUESTS } from './danglesPunts.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
@@ -15,6 +16,7 @@ import { GUEST_QUESTS } from './guestBerth.ts';
 import { HALF_MADE_QUESTS } from './halfMadeFolk.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
+import { HALF_PINT_UPPER_QUESTS } from './halfPintUpperFolk.ts';
 import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
 import { CARRIED_QUESTS } from './insides/carriedFolk.ts';
 import { CLOAKROOM_QUESTS } from './insides/cloakroomFolk.ts';
@@ -1212,6 +1214,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...SWELTER_MORE_QUESTS,
   ...DAYLIGHT_QUESTS,
   ...DANGLES_QUESTS,
+  ...PUNT_QUESTS,
   ...SEVEN_QUESTS,
   ...TOAD_QUESTS,
   ...LOWERING_QUESTS,
@@ -1237,6 +1240,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...CANDLE_QUESTS,
   ...CARRIED_QUESTS,
   ...HALF_PINT_QUESTS,
+  ...HALF_PINT_UPPER_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,

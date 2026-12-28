@@ -18,6 +18,7 @@ import type { HalfState } from './halfMade.ts';
 import type { HearthState } from './hearth.ts';
 import type { Lent, PoolHeard } from './lending.ts';
 import type { MothSeen } from './moths.ts';
+import type { SeaEventPay, SeaEventsView } from './seaEvents.ts';
 import type { Voice } from './undertow.ts';
 import type { GardenEvent, GardenState } from './unmoved.ts';
 
@@ -83,7 +84,12 @@ export type MidwayRequest =
   | { type: 'fire'; at: number }
   /** One stroke in the square of Brushwork Cove that the player stands by, or the next bone in the place of its table. */
   | { type: 'brush' }
-  | { type: 'lay-bone' };
+  | { type: 'lay-bone' }
+  /** Puts this fish into the cake of many fish, or has a slice of it once it is done (`seaEvents.ts`). */
+  | { type: 'bake'; item: string }
+  | { type: 'slice' }
+  /** Picks up the part of the fallen fair that the player stands by, or puts the one in hand in its place. */
+  | { type: 'mend' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -103,10 +109,20 @@ export type MidwayRequest =
  * `tea`: the kettle of Fort Pretend has boiled, and nobody shoots.
  * `settles`: a square of Brushwork Cove has just been emptied. `lone`: no other bone is found for that place.
  * `fished`: what lies there has only just come up, and somebody fishes by it.
+ * `baked`, `unbaked`: the cake is done, or is not. `kind`: that fish is in it, or would not do.
+ * `share`: they have to leave some for others for a while. `had`: they have had theirs. `mended`: the
+ * fair stands. `rests`: they carried that part for too long, and somebody else may have it first.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
   | 'away'
+  | 'baked'
+  | 'unbaked'
+  | 'kind'
+  | 'share'
+  | 'had'
+  | 'mended'
+  | 'rests'
   | 'bare'
   | 'net'
   | 'empty'
@@ -334,6 +350,11 @@ export type MidwayMessage =
    */
   | { type: 'gold'; corners: string[]; laid: boolean; weighed: number }
   | { type: 'gold-corner'; corner: string }
+  /** What the whole sea shares just now (`seaEvents.ts`), and what the player had for their part. */
+  | ({ type: 'sea-events' } & SeaEventsView)
+  | { type: 'event-paid'; of: SeaEventPay; coins: number; xp: number }
+  /** The player gets a little more XP beside this friend. */
+  | { type: 'beside'; name: string }
   /** How the player stands with the Lending Rocks (`lending.ts`): on joining, and as it changes. */
   | ({ type: 'lending' } & Lent)
   /** Brought back, on the day or so many days late. */
@@ -381,6 +402,9 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     if (item === undefined) return { type, station };
     return typeof item === 'string' && ID.test(item) ? { type, station, item } : undefined;
   }
+  if (type === 'bake')
+    return typeof item === 'string' && ID.test(item) ? { type, item } : undefined;
+  if (type === 'slice' || type === 'mend') return { type };
   if (type === 'plug' || type === 'down' || type === 'haul') return { type };
   if (type === 'strike') {
     const struck = NOTES.find((one) => one === note);

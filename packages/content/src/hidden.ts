@@ -5,6 +5,7 @@ import { CHOIR_ERRAND_TITLES } from './choirErrands.ts';
 import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
 import { CLAMORNE_TITLES } from './clamorneGear.ts';
+import { PUNT_HIDDEN, PUNT_TITLES } from './danglesPunts.ts';
 import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
@@ -19,6 +20,7 @@ import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HALF_MADE_HIDDEN, HALF_MADE_TITLES } from './halfMadeFolk.ts';
 import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
+import { HALF_PINT_UPPER_HIDDEN, HALF_PINT_UPPER_TITLES } from './halfPintUpperFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CANDLE_HIDDEN } from './insides/candleFolk.ts';
 import { CARRIED_HIDDEN, CARRIED_TITLES } from './insides/carriedFolk.ts';
@@ -102,6 +104,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...UNLANDED_HIDDEN,
   ...SWALLOW_HIDDEN,
   ...HALF_PINT_HIDDEN,
+  ...HALF_PINT_UPPER_HIDDEN,
   ...HALF_PINT_LOWER_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
@@ -213,6 +216,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...SWELTER_MORE_HIDDEN,
   ...DAYLIGHT_HIDDEN,
   ...DANGLES_HIDDEN,
+  ...PUNT_HIDDEN,
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...LOWERING_HIDDEN,
@@ -276,6 +280,7 @@ export const TITLES: readonly Title[] = [
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
   ...CRAB_TITLES,
+  ...HALF_PINT_UPPER_TITLES,
   ...HALF_PINT_LOWER_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
@@ -296,6 +301,7 @@ export const TITLES: readonly Title[] = [
   ...SWELTER_TITLES,
   ...DAYLIGHT_TITLES,
   ...DANGLES_TITLES,
+  ...PUNT_TITLES,
   {
     id: DAYLIGHT.evenings.titleId,
     name: 'Thirteenth',

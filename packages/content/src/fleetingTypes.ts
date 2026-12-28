@@ -158,6 +158,8 @@ export interface FleetingRules {
  * At Everybody's Evening (`evening.ts`): begin a part, or play as all eight sound.
  * At Brushwork Cove (`brushwork.ts`): help to free a bone, or be there as an animal comes up.
  * On the Long Way Down (`lines.ts`): be first at the sea, or be passed by the old pike.
+ * Under the Half-Pint: be carried by a bump of the Corks (`halfPintCorks.ts`).
+ * On the sea of clouds: bring in a sheet of the inn (`danglesPunts.ts`).
  */
 export const ACTS = [
   'let-go',
@@ -184,6 +186,8 @@ export const ACTS = [
   'first-at-sea',
   'let-by',
   'weigh',
+  'corks',
+  'sheet',
   'answer',
   'count',
 ] as const;

@@ -33,6 +33,7 @@ import { CRATES } from './crates.ts';
 import { CUPS } from './cups.ts';
 import { DAILY } from './daily.ts';
 import { DANGLES } from './dangles.ts';
+import { PUNTS } from './danglesPunts.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DRAUGHTS } from './draughts.ts';
@@ -130,6 +131,7 @@ import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
 import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
+import { HALF_PINT_UPPER_SECRETS } from './secret/halfPintUpper.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
@@ -302,6 +304,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SWALLOW_SECRETS,
   ...HALF_PINT_SECRETS,
   ...UNLANDED_SECRETS,
+  ...HALF_PINT_UPPER_SECRETS,
   ...HALF_PINT_LOWER_SECRETS,
   ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
@@ -427,6 +430,7 @@ export const CONTENT: Content = {
   temple: TEMPLE,
   daylight: DAYLIGHT,
   dangles: DANGLES,
+  punts: PUNTS,
   storm: STORM,
   choir: CHOIR,
   godsdeep: GODSDEEP,

@@ -27,6 +27,13 @@ import { Winches } from './Winches';
 
 const PROBLEMS: Record<MidwayProblem, string> = {
   away: 'Stand closer.',
+  baked: 'The cake wants no more fish.',
+  unbaked: 'It is not done yet.',
+  kind: 'That one is in it already, or would not do.',
+  share: 'Leave some for the others. You may put in another in a minute.',
+  had: 'You have had yours.',
+  mended: 'It stands already.',
+  rests: 'Let somebody else carry that one for a minute.',
   net: 'You need a net for that. Eudora Wane lends them.',
   bare: 'It has nothing left. Give it a couple of minutes.',
   empty: 'You have no wood in your arms. There is a pile of it outside.',

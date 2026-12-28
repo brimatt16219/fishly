@@ -157,8 +157,8 @@ function paintChart(): THREE.DataTexture {
   return pictureOf(data, size);
 }
 
-/** Cloud with holes, that meets itself at every side. */
-function paintCloud(): THREE.DataTexture {
+/** Cloud with holes, that meets itself at every side, or with `isWhole` in heaps without any. */
+function paintCloud(isWhole = false): THREE.DataTexture {
   const random = createRandom(68);
   const layers = [5, 10, 20].map((cells) => ({
     cells,
@@ -194,15 +194,49 @@ function paintCloud(): THREE.DataTexture {
       // Its near edge is in its own shade.
       const under = at((row + TILE - 3) % TILE, column) <= 0.5;
       const ink = under ? shade : value > 0.62 ? white : blue;
-      data.set([...ink, isCloud ? 255 : 0], (row * TILE + column) * 4);
+      const heap = isCloud ? (under ? shade : white) : blue;
+      const seen = isWhole ? [...heap, 255] : [...ink, isCloud ? 255 : 0];
+      data.set(seen, (row * TILE + column) * 4);
     }
   }
   const texture = pictureOf(data, TILE);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  const times = (WIDE * 1.3) / (TILE / CLOUD_FINE);
+  const times = isWhole ? CLOUD_FINE / TILE : (WIDE * 1.3) / (TILE / CLOUD_FINE);
   texture.repeat.set(times, times);
   return texture;
+}
+
+/** A floor of cloud that far across from its middle, with a rim in heads. */
+export function cloudFloor(radius: number): THREE.Mesh {
+  const heads = 30;
+  const rim = Array.from({ length: heads * 8 }, (_, i) => {
+    const angle = (i / (heads * 8)) * Math.PI * 2;
+    const out = Math.abs(Math.sin((angle * heads) / 2)) * 2.4 + Math.sin(angle * 5) * 1.2;
+    return new THREE.Vector2(Math.cos(angle) * (radius + out), Math.sin(angle) * (radius + out));
+  });
+  // What it is painted with goes by metres, which a shape has for its picture as it is.
+  const geometry = new THREE.ShapeGeometry(new THREE.Shape(rim));
+  geometry.rotateX(-Math.PI / 2);
+  const material = new THREE.MeshBasicNodeMaterial({ map: paintCloud(true) });
+  material.fog = false;
+  return new THREE.Mesh(geometry, material);
+}
+
+/** The cloud drifts by whole squares of its picture. */
+export function driftCloud({ material }: THREE.Mesh, seconds: number): void {
+  const { map } = material as THREE.MeshBasicNodeMaterial;
+  if (map) map.offset.x = (Math.floor(seconds * DRIFTS * CLOUD_FINE) % TILE) / TILE;
+}
+
+/** Night comes over a sheet in eight flat steps, down to a share of its light. */
+export function tintByNight(mesh: THREE.Mesh, dark: number, least: number): void {
+  const night = Math.round(dark * 8) / 8;
+  const light = 1 - night * (1 - least);
+  const material = mesh.material as THREE.MeshBasicNodeMaterial;
+  const { day = material.color.clone() } = material.userData as { day?: THREE.Color };
+  material.userData.day = day;
+  material.color.setRGB(light * (1 - night * 0.3), light * (1 - night * 0.16), light).multiply(day);
 }
 
 export class SeaBelow {
@@ -262,22 +296,10 @@ export class SeaBelow {
     this.build();
     const { chart, cloud } = this;
     if (!chart || !cloud) return;
-    // Night comes over it in eight flat steps.
-    const night = Math.round(dark * 8) / 8;
-    for (const [mesh, least] of [
-      [chart, 0.26],
-      [cloud, 0.36],
-    ] as const) {
-      const light = 1 - night * (1 - least);
-      (mesh.material as THREE.MeshBasicNodeMaterial).color.setRGB(
-        light * (1 - night * 0.3),
-        light * (1 - night * 0.16),
-        light,
-      );
-    }
-    const { map } = cloud.material as THREE.MeshBasicNodeMaterial;
-    if (map) map.offset.x = (Math.floor(seconds * DRIFTS * CLOUD_FINE) % TILE) / TILE;
-    this.lamps.visible = night > 0.4;
+    tintByNight(chart, dark, 0.26);
+    tintByNight(cloud, dark, 0.36);
+    driftCloud(cloud, seconds);
+    this.lamps.visible = Math.round(dark * 8) / 8 > 0.4;
     this.beam.visible = this.lamps.visible;
     this.beam.rotation.y = ((Math.floor(seconds / BEAM_EVERY) % BEAMS) / BEAMS) * Math.PI * 2;
   }

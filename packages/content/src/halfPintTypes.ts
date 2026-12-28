@@ -183,6 +183,31 @@ export interface PintPeek extends PintSpot {
 }
 
 /**
+ * Floats of a net, each as big as a cart. She nudges one, and the bump goes out through all
+ * of them as a ring; it carries along whoever is under way where it passes, and leaves
+ * whoever lies still where they lie. One bump at a time, for everybody in the layer.
+ */
+export interface PintCorks {
+  model: string;
+  variants: number;
+  spots: readonly Corner[];
+  /** How near one she has to come to nudge it, in metres. */
+  touch: number;
+  /** Metres a second at which the ring goes out, how far, and how wide it is behind its edge. */
+  runs: number;
+  goes: number;
+  wide: number;
+  /** Seconds after it before another begins. */
+  rests: number;
+  /** Fish come to see: for so many seconds after it has passed, the wait for a bite is this share of what it was. */
+  stirs: number;
+  wait: number;
+  /** The find that is had by being carried so many metres by one bump. */
+  ride: number;
+  find: string;
+}
+
+/**
  * One layer of the deep, as data: a further one is a further entry. It lies on
  * the sea's own map far past the chart, where `planned.ts` has kept it room.
  */
@@ -222,6 +247,7 @@ export interface PintLayer {
   lights?: PintLights;
   miles?: PintMiles;
   peeks?: readonly PintPeek[];
+  corks?: PintCorks;
 }
 
 /** A room that one gets out into from below, with no door: the way back into her, and what lies in it, on the sea's own map. */

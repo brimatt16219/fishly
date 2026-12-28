@@ -16,6 +16,7 @@ const PROBLEMS: Record<OwnerProblem, string> = {
   gone: 'It is not there any more, or was undone already.',
   taken: 'Somebody else has the old name now, so it cannot go back.',
   many: 'That is a great deal for one hour. Wait a little.',
+  on: 'One is on already. End it first, or let it run out.',
   bad: 'The server did not understand that. Load the page again.',
 };
 

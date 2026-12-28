@@ -1,12 +1,14 @@
 import type { Boat, HalfPintRules, PintHall, PintLayer } from '@fishly/content';
 import {
   isPintOpen,
+  type PintBump,
   type PintCharm,
   type PintDrift,
   type PintHull,
   type PintMessage,
   type PintRequest,
   type Pose,
+  pintCarried,
   pintEntryAt,
   pintFinds,
   pintHall,
@@ -38,6 +40,7 @@ type PintSound =
   | 'pintKnock'
   | 'pintFlame'
   | 'pintMile'
+  | 'pintCorks'
   | 'jellyHum'
   | 'whaleSong';
 
@@ -180,6 +183,8 @@ export class HalfPintDesk {
   private burning: ReadonlySet<string> = new Set();
   private flameUntil = 0;
   private passed: number | undefined;
+  /** The bump that goes through the Corks, or last went. */
+  private bump: PintBump | undefined;
   private charms: readonly (PintCharm | null)[] = [];
   /** The room's clock less the page's. */
   private ahead = 0;
@@ -306,7 +311,7 @@ export class HalfPintDesk {
   }
 
   /** What a layer with lights or milestones wants of her, for whoever has not done it. */
-  private task({ name, lights, miles }: PintLayer): string | undefined {
+  private task({ name, lights, miles, corks }: PintLayer): string | undefined {
     if (lights) {
       const left = Math.ceil(this.flameUntil - this.seconds);
       const own = lights.buoys.filter(({ id }) => this.found.includes(id)).length;
@@ -315,6 +320,8 @@ export class HalfPintDesk {
       if (left > 0) return `Flame: ${left} s. Lights lit: ${own}/${all}`;
       return `Lights lit: ${own}/${all}. Fetch a flame`;
     }
+    if (corks && this.isHelm && !this.found.includes(corks.find))
+      return `${name}. Nudge one, and keep going`;
     if (!miles || this.found.includes(miles.find)) return undefined;
     const next = miles.stones.length - (this.passed ?? 0);
     return next > 0 ? `${name}. Next milestone: ${next}` : `${name}. The last stop is ahead`;
@@ -326,7 +333,9 @@ export class HalfPintDesk {
     const isNear =
       this.isNear(player, NEAR) ||
       this.stage.rules.halls.some((hall) => fromSpot(hall, player) < HALL);
-    return this.isIn || isNear ? ['half-pint', 'inside-half-pint', 'inside-half-pint-lower'] : [];
+    return this.isIn || isNear
+      ? ['half-pint', 'inside-half-pint', 'inside-half-pint-lower', 'inside-shut-beach']
+      : [];
   }
 
   /** The rooms that a way out of this layer goes to. */
@@ -449,6 +458,13 @@ export class HalfPintDesk {
       case 'mile':
         this.mile(message);
         return;
+      case 'bump': {
+        this.keepTime(message.now);
+        const isNew = this.bump?.at !== message.at && message.now - message.at < 1;
+        this.bump = { x: message.x, z: message.z, at: message.at };
+        if (isNew) play('pintCorks');
+        return;
+      }
       case 'peek':
         say(
           message.people === 0
@@ -489,6 +505,7 @@ export class HalfPintDesk {
     this.burning = new Set();
     this.flameUntil = 0;
     this.passed = undefined;
+    this.bump = undefined;
   }
 
   /** Shows the cards whose sight has passed; with `isOver` those that wait for a whale too, and all of them once she is out. */
@@ -710,6 +727,10 @@ export class HalfPintDesk {
       this.over -= step;
       this.before = { x: this.drift.x, z: this.drift.z };
       this.drift = pintStep(rules, layer.radius, this.drift, push);
+      if (layer.corks) {
+        const now = this.seconds + this.ahead - this.over;
+        this.drift = pintCarried(rules, layer.corks, layer.radius, this.drift, this.bump, now);
+      }
     }
     const share = this.over / step;
     own.shown.x = this.before.x + (this.drift.x - this.before.x) * share;
@@ -784,7 +805,7 @@ export class HalfPintDesk {
     this.deep.update({
       ...{ layer, seconds, now, hasLamp, sees, whales },
       ...{ at: own.shown, light: own.light, charms: this.charms, found: this.found },
-      ...{ burning: this.burning, passed: this.passed ?? 0 },
+      ...{ burning: this.burning, passed: this.passed ?? 0, bump: this.bump },
       others: this.hulls.flatMap((one, index) =>
         one !== own && one.view?.layer === layer.id
           ? [
