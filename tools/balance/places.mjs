@@ -669,7 +669,10 @@ export const PLACES = [
     name: 'Stormcrown, the charged pool',
     area: 'stormcrown-isles',
     levels: [140, 180],
-    charge: true,
+    charge: {
+      ...PLACE_TRICKS.charge,
+      strikes: 3600 / ((CONTENT.world.dayLengthSeconds * STORM.clock.every) / 24),
+    },
     waters: { 'glass-pool': { often: 0.5 }, 'woken-pool': { often: 0.5 } },
   },
   // One side of the Nave is always full. Whoever counts strokes stands by the loud voice for about
@@ -793,6 +796,39 @@ export const PLACES = [
       ),
     },
   },
+  // The five books of the Lending Rocks. A tune is played back about once in a minute and a half.
+  {
+    name: 'Forty Tunes',
+    area: 'lending-rocks',
+    levels: [45, 75],
+    waters: { 'tune-pool': { wait: sooner(CONTENT.lending.tunes.wait, 0.75), walk: 3 } },
+  },
+  {
+    name: 'History of Bang',
+    area: 'lending-rocks',
+    levels: [75, 110],
+    // Somebody who fishes counts two strikes of five right, and lets the others go by.
+    charge: { ...CONTENT.lending.bang, strike: CONTENT.lending.bang.right, strikes: 60 },
+    waters: { 'bang-pool': { walk: 3 } },
+  },
+  {
+    name: 'Mind Your Fingers',
+    area: 'lending-rocks',
+    levels: [110, 160],
+    waters: { 'finger-pool': { bites: CONTENT.lending.fingers.bites } },
+  },
+  {
+    name: 'Read by a Window',
+    area: 'lending-rocks',
+    levels: [160, 230],
+    waters: { 'window-pool': { wait: CONTENT.lending.light.wait, walk: 1.5 } },
+  },
+  {
+    name: 'Errata',
+    area: 'lending-rocks',
+    levels: [230, 300],
+    waters: { 'errata-pool': { wait: sooner(CONTENT.lending.errata.wait, 0.6), walk: 1.5 } },
+  },
   {
     name: 'Slagwater Cut',
     area: 'ember-isles',
@@ -833,9 +869,7 @@ const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165, 200, 230, 260, 285
 const APART = 0.4;
 
 /** How much more the pool's sure coat brings, as a share: its fish wears nothing that chance gave it besides. */
-function chargedShare(fishPerHour) {
-  const { full, fish, strike, coat } = PLACE_TRICKS.charge;
-  const strikes = 3600 / ((CONTENT.world.dayLengthSeconds * STORM.clock.every) / 24);
+function chargedShare(fishPerHour, { full, fish, strike, coat, strikes }) {
   const coats = (fishPerHour * fish + strikes * strike) / (full + fish);
   const price = CONTENT.variants.coats.find(({ id }) => id === coat).price;
   // What chance dresses fish in adds about a quarter to all of them (`pnpm pacing`).
@@ -847,7 +881,7 @@ export function hourOf(
   { fee = 0, boss, charge },
   { castsPerHour: casts, coinsPerHour, xpPerHour: xp },
 ) {
-  const coins = (coinsPerHour - fee) * (charge ? 1 + chargedShare(casts) : 1);
+  const coins = (coinsPerHour - fee) * (charge ? 1 + chargedShare(casts, charge) : 1);
   if (!boss) return { casts, coins, xp };
   const hours = boss.catches / casts;
   const whole = hours + boss.hours;

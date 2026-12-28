@@ -531,6 +531,15 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'swallow-porch', line: 'She has shut her mouth', seconds: 3.4, stops: [[0, 1, 2]] },
   { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
   { place: 'unlanded-gate', line: 'How big?', seconds: 3.4, stops: [[0, 1, -2]] },
+  {
+    place: 'lending-rocks',
+    line: 'Back by Thursday',
+    seconds: 3.8,
+    stops: [
+      [0, 6, -1.8],
+      [0, 1, 4],
+    ],
+  },
   { place: 'enough', line: 'And then some', seconds: 3.8, stops: [[-1.4, 1, -2]] },
 ];
 

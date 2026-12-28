@@ -184,5 +184,7 @@ export const ACTS = [
   'first-at-sea',
   'let-by',
   'weigh',
+  'answer',
+  'count',
 ] as const;
 export type ActId = (typeof ACTS)[number];

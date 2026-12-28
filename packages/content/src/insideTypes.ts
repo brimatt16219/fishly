@@ -1,6 +1,7 @@
 import type { Song } from './choirTypes.ts';
 import type { CrewId } from './crewTypes.ts';
 import type { HazardGround, HazardKind } from './hazardTypes.ts';
+import type { BookId } from './lendingTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
@@ -17,7 +18,7 @@ import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way, Weather } f
  */
 
 /** How one goes through. It gives the sound, how long it is dark, and what the button would say. */
-export const DOOR_KINDS = ['door', 'stairs', 'ladder', 'lift', 'crawl', 'slide'] as const;
+export const DOOR_KINDS = ['door', 'stairs', 'ladder', 'lift', 'crawl', 'slide', 'page'] as const;
 export type DoorKind = (typeof DOOR_KINDS)[number];
 
 /** One side of a door. In a room its place is round the room's middle, out of doors in the sea's metres. */
@@ -65,6 +66,8 @@ export interface Opens {
   slab?: true;
   /** The bed of the Plughole, while somebody has the plug out (`undertow.ts`). */
   plug?: true;
+  /** This book of the Lending Rocks out in their name (`lending.ts`). Until then its door is not there at all. */
+  book?: BookId;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */
   fought?: string;
 }

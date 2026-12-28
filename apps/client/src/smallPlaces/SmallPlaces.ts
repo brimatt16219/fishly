@@ -29,6 +29,7 @@ import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
 import { type HalfMadeOptions, HalfMadeShow } from './HalfMadeShow';
 import { HearthShow } from './HearthShow';
+import { LendingShow } from './LendingShow';
 import { LodeShow } from './LodeShow';
 import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
@@ -43,7 +44,7 @@ const LETTER = { within: 10.5, aside: 1.2 } as const;
 
 export interface SmallPlacesOptions {
   models: ModelLibrary;
-  sound: (name: SmallEffect, x: number, z: number, note?: number) => void;
+  sound: (name: SmallEffect | 'turnPage' | 'stamp', x: number, z: number, note?: number) => void;
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
@@ -60,6 +61,8 @@ export interface SmallPlacesOptions {
   thunder: (near: number) => void;
   /** Where bobbers float now, the player's own and others'. */
   afloat: () => { x: number; z: number }[];
+  /** The player's own, while it floats. */
+  bobber: () => { x: number; z: number } | undefined;
   /** So many of a part are in the player's pouch. */
   partsHeld: (id: string) => number;
   /** Talking to somebody who stands behind what is used, for the second button. */
@@ -98,6 +101,7 @@ export class SmallPlaces {
   readonly lode: LodeShow;
   readonly halfMade: HalfMadeShow;
   readonly enough: EnoughShow;
+  readonly lending: LendingShow;
   readonly forts: FortShow;
   readonly evening: EveningShow;
   readonly brushwork: BrushShow;
@@ -137,6 +141,8 @@ export class SmallPlaces {
     this.group.add(this.halfMade.group);
     this.enough = new EnoughShow({ ...options, ...options.enough });
     this.group.add(this.enough.group);
+    this.lending = new LendingShow(options);
+    this.group.add(this.lending.group);
     this.forts = new FortShow(options);
     this.evening = new EveningShow(options);
     this.brushwork = new BrushShow(options);
@@ -171,7 +177,8 @@ export class SmallPlaces {
         this.fleeting.hear(message) ||
         this.undertow.hear(message) ||
         this.halfMade.hear(message) ||
-        this.enough.hear(message)
+        this.enough.hear(message) ||
+        this.lending.hear(message)
       );
     return true;
   }
@@ -194,6 +201,7 @@ export class SmallPlaces {
     this.copper.clear();
     this.halfMade.clear();
     this.enough.clear();
+    this.lending.clear();
     this.forts.clear();
     this.evening.clear();
     this.brushwork.clear();
@@ -255,7 +263,8 @@ export class SmallPlaces {
       this.fleeting.use(x, z) ??
       this.undertow.use(x, z) ??
       this.halfMade.use(x, z) ??
-      this.enough.use(x, z)
+      this.enough.use(x, z) ??
+      this.lending.use(x, z)
     );
   }
 
@@ -318,6 +327,7 @@ export class SmallPlaces {
     this.copper.update(seconds, hour, player);
     this.halfMade.update(seconds, hour, player);
     this.enough.update(seconds, player);
+    this.lending.update(seconds, delta, hour, player);
     this.lode.update(seconds, player, this.afloat());
     this.forts.update(seconds, player);
     this.evening.update(seconds, hour, player);

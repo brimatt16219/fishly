@@ -1,4 +1,5 @@
 import type {
+  BookId,
   CrewId,
   DoorKind,
   DoorSide,
@@ -58,6 +59,8 @@ export interface Done {
   slab?: boolean;
   /** Whether the plug of the Plughole is out (`undertow.ts`). */
   plug?: boolean;
+  /** The book of the Lending Rocks that is out in their name (`lending.ts`). */
+  book?: BookId | undefined;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -88,6 +91,7 @@ export function hasDone(
     moonless,
     slab,
     plug,
+    book,
     weather,
   }: Opens,
   done: Done,
@@ -103,6 +107,7 @@ export function hasDone(
   if (moonless && !done.moonless) return false;
   if (slab && !done.slab) return false;
   if (plug && !done.plug) return false;
+  if (book && done.book !== book) return false;
   if (weather && !(done.weather && weather.includes(done.weather))) return false;
   if (song && !done.songs?.includes(song)) return false;
   if (fought && !done.fought?.includes(fought)) return false;
@@ -191,6 +196,7 @@ export const DARK_SECONDS: Readonly<Record<DoorKind, number>> = {
   lift: 1,
   crawl: 0.8,
   slide: 0.9,
+  page: 0.6,
 };
 
 /**
