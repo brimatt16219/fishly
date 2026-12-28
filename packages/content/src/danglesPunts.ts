@@ -139,7 +139,7 @@ export const PUNT_QUESTS: readonly Quest[] = [
     soon: 'I have lost something white on something white. It wants somebody with more practice at looking.',
     ask: [
       'I hung out four sheets on Monday. White ones. There was a wind. You see what is under us, do you?',
-      'White. All of it. I have looked over the edge since Tuesday, with a rope round me. I think I see one. It is a cloud.',
+      'White. All of it. I have looked since Tuesday, with a rope round me. I think I see one. It is a cloud.',
       'There are three punts at the Loose End. Anybody may take one. Would you? I would go myself. I would not.',
     ],
     replies: [
@@ -173,7 +173,7 @@ export const PUNT_QUESTS: readonly Quest[] = [
           person: 'cassius',
           lines: [
             'One, two, three, four. And quite dry! They are softer than they were. (He puts his face in one.)',
-            'They will not lie flat any more, do you see? They have been up there. One would have to tuck them in very hard.',
+            'They will not lie flat any more, do you see? They have been out there. One must tuck them in very hard.',
             'I shall charge more for them. Here, this is some of it already. And do sit further from the edge. For me.',
           ],
         },
@@ -193,8 +193,8 @@ export const PUNT_HIDDEN: readonly HiddenPlace[] = [
     y: PUNTS.y,
     reach: 4.5,
     lines: [
-      'A chimney comes up out of the cloud, with two pots, and one of them is warm. Somebody has hung a boot up to dry.',
-      'You keep quite still. From far down in it comes a voice: "It is only the wind, dear." And then: "It has a pole."',
+      'A chimney comes up out of the cloud. It has two pots, and one is warm. Somebody has hung a boot up to dry.',
+      'You keep still. Far down in it a voice says: "It is only the wind, dear." And then: "It has a pole."',
     ],
     prize: { coins: 7_000, xp: 9_000 },
   },

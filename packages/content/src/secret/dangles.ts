@@ -136,7 +136,7 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['drifter'], tempo: 0.32, stamina: 0.28 },
   },
-  'fair-weather-friend': {
+  'castle-in-the-air': {
     habitats: ['cloud-sea'],
     share: 1,
     prefers: { weather: ['clear'], time: ['day', 'dawn'], bait: ['glow-grub'] },

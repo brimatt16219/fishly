@@ -32,8 +32,8 @@ export const DANGLES_CLOUD_FISH: readonly FishSpecies[] = [
     name: 'Woolgatherer',
     area,
     rarity: 'common',
-    hint: 'It has its mind on something else, and most of it in your punt.',
-    fact: 'To go woolgathering once meant to walk the hedges for wool that sheep had left there.',
+    hint: 'Its mind is elsewhere. The rest of it is in your punt.',
+    fact: 'To go woolgathering once meant to pick lost wool of sheep out of the hedges.',
     weight: { min: 0.3, max: 1.5 },
     pricePerKg: 14.6,
     look: {
@@ -48,12 +48,12 @@ export const DANGLES_CLOUD_FISH: readonly FishSpecies[] = [
     },
   },
   {
-    id: 'fair-weather-friend',
-    name: 'Fair-Weather Friend',
+    id: 'castle-in-the-air',
+    name: 'Castle in the Air',
     area,
     rarity: 'uncommon',
-    hint: 'Delighted to see you. At the first drop it has an appointment.',
-    fact: 'Small heaped clouds with flat feet mean that the weather will hold for a few hours.',
+    hint: 'Very well built. It only wants something to stand on.',
+    fact: 'Small heaped clouds with flat feet are a sign that the weather will hold.',
     weight: { min: 0.6, max: 3 },
     pricePerKg: 17.8,
     look: {
@@ -72,7 +72,7 @@ export const DANGLES_CLOUD_FISH: readonly FishSpecies[] = [
     area,
     rarity: 'rare',
     hint: 'Every cloud has one. This one had it until just now.',
-    fact: 'A cloud shines at its rim because thin mist bends the light of the sun around itself.',
+    fact: 'A cloud shines at its rim, as the thin mist there bends the light of the sun.',
     weight: { min: 3, max: 14 },
     pricePerKg: 13.8,
     look: {
@@ -93,8 +93,8 @@ export const DANGLES_CLOUD_FISH: readonly FishSpecies[] = [
     name: 'Cloud Nine',
     area,
     rarity: 'epic',
-    hint: 'There are eight others. They are said to be quite nice as well.',
-    fact: 'The clouds that tower highest can reach some twelve miles up, higher than any airliner flies.',
+    hint: 'There are eight others, and they are said to be nice too.',
+    fact: 'The tallest clouds of a storm tower up higher than any airliner flies.',
     weight: { min: 15, max: 66 },
     pricePerKg: 9.1,
     look: {

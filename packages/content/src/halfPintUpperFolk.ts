@@ -61,7 +61,7 @@ export const HALF_PINT_UPPER_QUESTS: readonly Quest[] = [
     needs: { level: 60, quests: ['the-size-of-a-bath'] },
     ask: [
       'Something KNOCKED on her last night. From below. I counted. It was a hundred knocks, one after another.',
-      'Past the edge of the Green there are floats. As big as carts. If they are mines, I would like to know. From up here.',
+      'Past the edge of the Green there are floats. As big as carts. If they are mines, I want to know. From up here.',
       'Would you give one a nudge? A gentle one. With you in her, and me in the shed, under the bench.',
     ],
     replies: [
@@ -216,13 +216,13 @@ export const HALF_PINT_UPPER_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-warm-patch',
     island: 'half-pint-yard',
     name: 'June, behind the huts',
-    hint: 'On a beach that is shut till June somebody has left a little of it out.',
+    hint: 'On a beach that is shut till June, a little of it is not.',
     label: 'Stand in it',
     ...inRoom(SHUT_BEACH, june.x, june.z),
     y: SHUT_SAND,
     reach: 1.5,
     lines: [
-      'Behind the huts, on a patch no larger than a towel, it is June. There is a band playing. Somebody drops an ice.',
+      'Behind the huts, on a patch no larger than a towel, it is June. A band is playing. Somebody drops an ice.',
       'You take a step back, and it is March. You take a step forward. You stay for rather longer than you meant to.',
     ],
     prize: { coins: 3500, xp: 4000 },
