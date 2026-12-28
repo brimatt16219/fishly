@@ -351,7 +351,7 @@ export class TodayPanel extends ListPanel {
         name: 'Your days of help',
         count: `${view.days}`,
         details: [
-          view.today ? 'Today is counted' : 'Help finish one today',
+          view.today ? 'Today is counted' : 'Not yet today',
           ...(step ? [`After ${step.day}: ${stepName(step)}`] : ['You have it all']),
         ],
       },

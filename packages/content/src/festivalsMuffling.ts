@@ -118,7 +118,8 @@ const FIRS: readonly (readonly [x: number, z: number, version: number])[] = [
 const DRESS = placements([
   ...SNOWED.map(([, version, x, y, z, turn]): Row => ['muffling-roof', x, y, z, turn, version]),
   ...LYING.map(([x, z, turn, version]): Row => ['muffling-snow', x, LAWN, z, turn, version]),
-  ...LINES.filter(([, , z]) => z > -42).map((at): Row => ['muffling-line', ...at]),
+  // One fewer than hang in June: the snow costs triangles too.
+  ...LINES.filter(([, , z]) => z > -42 && z !== -31.4).map((at): Row => ['muffling-line', ...at]),
   ...FIRS.map(([x, z, version]): Row => ['muffling-fir', x, LAWN, z, 0, version]),
   // The pines behind the shop, with the versions and sizes that they have in the layout.
   ['muffling-cap', -7.3, TERRACE, -5, 0, 1],
@@ -131,13 +132,10 @@ const DRESS = placements([
   ['muffling-scarf', 2.9, LAWN, 2.2, 20, 0],
   ['muffling-scarf', 3.3, LAWN, -1.7, 0, 1],
   ['muffling-scarf', 7.6, LAWN, -18.8, 0, 2],
-  ['muffling-scarf', 13.4, LAWN, -18.8, 0, 0],
-  ['muffling-scarf', 18, LAWN, -3.4, 0, 1],
   ['muffling-scarf', 18.6, LAWN, 4.6, 10, 2],
   ['muffling-scarf', 22.8, LAWN, -19, 0, 0],
   ['muffling-scarf', 21.6, LAWN, -29, 0, 1],
   ['muffling-scarf', 15.8, LAWN, -41.6, 0, 2],
-  ['muffling-scarf', 2.2, LAWN, -24, 0, 1],
   ['muffling-scarf', -1, LAWN, -40.4, 0, 0],
   ['muffling-scarf', -8.4, LAWN, 1.2, 0, 2],
   // What was swept off the lanes.

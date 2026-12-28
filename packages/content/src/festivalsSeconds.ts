@@ -117,16 +117,12 @@ const DRESS = placements([
   ['seconds-leaves', 3.6, LAWN, 6, 0, 0],
   ['seconds-leaves', -2.7, LAWN, 3.6, 30, 2],
   ['seconds-leaves', 8.4, LAWN, 0, 60, 1],
-  ['seconds-leaves', 6.4, LAWN, -13.9, 20, 0],
   ['seconds-leaves', 14.6, LAWN, -5, 0, 1],
   ['seconds-leaves', 3.4, LAWN, -20.8, 90, 1],
   ['seconds-leaves', 22.6, LAWN, -13.6, 0, 2],
   ['seconds-leaves', 22.4, LAWN, -25.6, 45, 0],
-  ['seconds-leaves', 2.4, LAWN, -31.2, 0, 2],
-  ['seconds-leaves', 9.4, LAWN, -38, 10, 1],
   ['seconds-leaves', 21.6, LAWN, -41, 70, 0],
   ['seconds-leaves', -6.4, LAWN, -37.6, 0, 1],
-  ['seconds-leaves', -14.6, LAWN, -7.4, 40, 1],
   ['seconds-leaves', 0.2, DECK, 8, 0, 2],
 ]);
 

@@ -129,13 +129,13 @@ def line(m, v):
     reach, high, sag = 2.0, 3.0, 0.45
     for x in (-reach, reach):
         for i in range(3):
-            m.cylinder(0.08, high / 3, 6).at(x, i * high / 3, 0).paint("feltRed" if i % 2 else "paintWhite")
-        m.ball(0.17, 1).at(x, high + 0.02, 0).paint("snow")
+            m.cylinder(0.09, high / 3, 4).at(x, i * high / 3, 0).paint("feltRed" if i % 2 else "paintWhite")
+        m.cone(0.17, 0.24, 5).at(x, high, 0).paint("snow")
     hang = lambda x: high - 0.1 - sag * (1 - (x / reach) ** 2)
-    half = 0.03
+    half = 0.035
     m.loft([
-        [(x, y - half, -half), (x, y + half, -half), (x, y + half, half), (x, y - half, half)]
-        for x, y in ((-reach + reach * i / 3, hang(-reach + reach * i / 3)) for i in range(7))
+        [(x, y + half, 0), (x, y - half, half), (x, y - half, -half)]
+        for x, y in ((-reach + reach * i / 2, hang(-reach + reach * i / 2)) for i in range(5))
     ]).paint("rope")
     knitted = (
         (-1.5, 0, "feltRed", "paintWhite"),
@@ -154,7 +154,7 @@ def line(m, v):
             m.box(0.12, 0.17, 0.1).at(x - 0.19, y - 0.32, 0).paint(colour)
     for x in (-1.05, 0, 1.05):
         y = hang(x)
-        m.box(0.2, 0.05, 0.2).at(x, y - 0.32, 0.04).paint("iron")
+        m.cone(0.16, 0.08, 4).turn(45).at(x, y - 0.32, 0.04).paint("iron")
         m.box(0.18, 0.2, 0.18).at(x, y - 0.51, 0.04).paint("lantern").use("lamp")
     m.light(0, high - sag - 0.5, 0)
     m.stands()
@@ -169,8 +169,8 @@ def fir(m, v):
     for i, (r, h, y) in enumerate(((1.0, 1.05, 0.7), (0.76, 0.95, 1.35), (0.5, 0.85, 1.95))):
         m.cone(r, h, 7).turn(i * 25).at(0, y, 0).paint("pine" if i % 2 else "pineDark")
         m.cone(r * 0.62, h * 0.62, 7).turn(i * 25).at(0, y + h * 0.42, 0).paint("snow")
-        for k in range(4):
-            a = math.radians(k * 90 + i * 40)
+        for k in range(3):
+            a = math.radians(k * 120 + i * 40)
             colour = ("lantern", "coralPink")[v] if k % 2 else "lampYellow"
             m.box(0.12, 0.13, 0.12).at(math.sin(a) * r * 0.86, y + 0.08, math.cos(a) * r * 0.86).paint(colour).use("lamp")
     if v:

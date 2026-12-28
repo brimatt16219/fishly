@@ -22,10 +22,8 @@ def chair(m, x, z, colour, turn=0):
     """A plain chair. Whoever sits on it looks to +z."""
     with m.group() as one:
         m.box(0.46, 0.07, 0.44).at(0, SEAT - 0.07, 0).paint(colour)
-        for sx in (-0.18, 0.18):
-            m.box(0.08, 0.98, 0.08).at(sx, 0, -0.2).paint(colour)
         m.box(0.4, SEAT - 0.07, 0.06).at(0, 0, 0.17).paint(colour)
-        m.box(0.36, 0.22, 0.05).at(0, 0.68, -0.2).paint(colour)
+        m.box(0.42, 0.96, 0.07).at(0, 0, -0.2).paint(colour)
     one.turn(turn).at(x, 0, z)
 
 
@@ -37,15 +35,15 @@ def table(m, v):
     is a model of their own beside them. The chairs of one side are `seconds-chairs`.
     """
     m.box(3.5, 0.08, 1.0).at(0, 0.72, 0).paint("woodPale")
-    for x in (-1.45, 0, 1.45):
+    for x in (-1.4, 1.4):
         m.box(0.1, 0.72, 0.8).at(x, 0, 0).paint("plankDark")
     runner = ("mapleOrange", "clothTeal", "maple")[v]
     m.box(3.54, 0.03, 0.44).at(0, 0.8, 0).paint("paintWhite")
     m.box(3.56, 0.03, 0.2).at(0, 0.82, 0).paint(runner)
     for i, x in enumerate((-1.3, -0.44, 0.44, 1.3)):
         for side in (-1, 1):
-            m.box(0.27, 0.03, 0.24).at(x, 0.8, side * 0.36).paint("porcelain")
-            if (i + (side > 0) + v) % 3:
+            m.cone(0.19, 0.05, 4).turn(45).at(x, 0.8, side * 0.36).paint("porcelain")
+            if (i + (side > 0) + v) % 3 == 0:
                 m.box(0.12, 0.07, 0.1).at(x, 0.83, side * 0.36).paint(("wheat", "coralOrange", "leavesLight")[(i + v) % 3])
     for x in (-0.86, 0.86):
         m.box(0.09, 0.2, 0.09).at(x, 0.85, 0).paint("ivoryLight")
@@ -132,23 +130,22 @@ def line(m, v):
     """Two poles four metres apart, with maple leaves and ears of wheat on the rope, and lamps."""
     reach, high, sag = 2.0, 3.0, 0.5
     for x in (-reach, reach):
-        m.cylinder(0.08, high, 6).at(x, 0, 0).paint("birchBark")
+        m.cylinder(0.08, high, 5).at(x, 0, 0).paint("birchBark")
         m.box(0.2, 0.34, 0.2).at(x, high - 0.62, 0).paint("wheat")
-        m.box(0.23, 0.08, 0.23).at(x, high - 0.5, 0).paint("maple")
     hang = lambda x: high - 0.1 - sag * (1 - (x / reach) ** 2)
-    half = 0.03
+    half = 0.035
     m.loft([
-        [(x, y - half, -half), (x, y + half, -half), (x, y + half, half), (x, y - half, half)]
-        for x, y in ((-reach + reach * i / 3, hang(-reach + reach * i / 3)) for i in range(7))
+        [(x, y + half, 0), (x, y - half, half), (x, y - half, -half)]
+        for x, y in ((-reach + reach * i / 2, hang(-reach + reach * i / 2)) for i in range(5))
     ]).paint("rope")
-    for i in range(8):
-        x = -1.72 + i * 0.49
+    for i in range(6):
+        x = -1.68 + i * 0.672
         y = hang(x) - 0.02
-        leaf = lambda z: [(x, y, z), (x + 0.2, y - 0.16, z), (x + 0.08, y - 0.22, z), (x, y - 0.44, z), (x - 0.08, y - 0.22, z), (x - 0.2, y - 0.16, z)]
+        leaf = lambda z: [(x, y, z), (x + 0.21, y - 0.17, z), (x, y - 0.46, z), (x - 0.21, y - 0.17, z)]
         m.loft([leaf(-0.02), leaf(0.02)]).paint(("maple", "mapleGold", "mapleOrange")[i % 3])
     for x in (-1.0, 0, 1.0):
         y = hang(x)
-        m.box(0.2, 0.05, 0.2).at(x, y - 0.42, 0.04).paint("iron")
+        m.cone(0.16, 0.08, 4).turn(45).at(x, y - 0.42, 0.04).paint("iron")
         m.box(0.18, 0.2, 0.18).at(x, y - 0.61, 0.04).paint("lantern").use("lamp")
     m.light(0, high - sag - 0.6, 0)
     m.stands()
@@ -176,8 +173,8 @@ def leaves(m, v):
         for i in range(sides)
     ]
     m.loft([ring(1, 0.0), ring(0.62, (0.12, 0.05, 0.26)[v])]).paint(("mapleGold", "mapleOrange", "maple")[v])
-    for i in range(7):
-        a = math.tau * i / 7 + v
+    for i in range(3):
+        a = math.tau * i / 3 + v
         r = m.between(0.5, 1.35)
         m.box(0.17, 0.04, 0.13).turn(m.between(0, 90)).at(math.sin(a) * r, 0.03, math.cos(a) * r).paint(("maple", "mapleGold", "mapleOrange")[(i + v) % 3])
     m.stands()
