@@ -235,6 +235,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['stump', -17.6, LAWN, -35.2],
   // The pond in the middle of the island, where the stream rises: a seat, rocks on the bank and a boat pulled up.
   ['bench', -0.2, LAWN, -16.4, -90],
+  // The one red tree of the island, which leans over the pond.
+  ['quay-red-tree', 0.8, LAWN, -19.5, 0],
   ['flowers', -1.0, LAWN, -12.4, 0, 2],
   ['flowers', -5.2, LAWN, -9.2, 0, 0],
   ['flowers', -12.0, LAWN, -24.0, 0, 1],
@@ -273,6 +275,8 @@ export const ISLAND_PROPS: readonly Row[] = [
 
 /** Afloat off the docks and round the coast. */
 export const ISLAND_AFLOAT: readonly Row[] = [
+  ['quay-red-leaves', -4.6, 0, -18.4, 0, 0],
+  ['quay-red-leaves', -7.2, 0, -14.6, 70, 1],
   ['buoy', 31.0, 0, 24.0],
   ['buoy', -13.6, 0, 14.0],
   ['buoy', -30.0, 0, 13.0],

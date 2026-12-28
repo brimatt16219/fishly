@@ -39,6 +39,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
     ['bit-lamp-post', -7.4, LAWN, -4.6],
   ],
   things: [
+    ['touch-far-post', -2.2, LAWN, -16.2, 0],
     ['lw-thicket', -16.8, LAWN, -13.6, 60],
     ['lw-gap', 14.6, 0, -15.4, 90],
     ['lw-hut', 6.4, LAWN, -7.4, -20],
@@ -72,6 +73,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
   waters: [],
   pools: [{ habitat: 'the-trickle', y: LONG_WAY_SHAPE.springY, outline: spring }],
   blocking: {
+    'touch-far-post': 0.8,
     'lw-thicket': 0.9,
     'lw-gap': 0.9,
     'lw-hut': 0.95,

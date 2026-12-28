@@ -156,6 +156,7 @@ import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
 import { OLD_DAYLIGHT_SECRETS } from './secret/oldDaylight.ts';
+import { OLD_ISLANDS_SECRETS } from './secret/oldIslands.ts';
 import { ONCE_CHANCE, ONCE_SECRETS } from './secret/once.ts';
 import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
@@ -286,6 +287,7 @@ export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
+  ...OLD_ISLANDS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
   ...EMBERJAW_CALDERA_SECRETS,
   ...FROSTSPIRE_REACH_SECRETS,

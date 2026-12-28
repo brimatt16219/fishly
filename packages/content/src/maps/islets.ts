@@ -32,6 +32,7 @@ import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import { type RoomSide, roomPlace } from './insideRooms.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { KIT_BLOCKING } from './kits.ts';
+import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
 import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
@@ -65,6 +66,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
     ],
     things: [
       ['landing-bell', 6.2, ROCK, 5.0, -20],
+      ['touch-kettle-sign', 2.6, ROCK, -6.2, -20],
       ['pedlar-hut', -1.6, ROCK, -0.6],
       ['sea-stack', -2.4, ROCK - 0.1, -6.4],
       ['sea-stack', 7.6, ROCK - 0.1, -4.6, 140, 0, 0.55],
@@ -170,6 +172,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
     lamps: [['lantern-post', 1.8, SAND, 0.6]],
     things: [
       ['landing-bell', 0, SAND, 2.4],
+      ['touch-gull-vane', -8.1, SAND, -2.7, 25],
       ['driftwood', -9.4, SAND, 0.4, 20],
       ['driftwood', 12.6, SAND, 1.0, -35, 1],
       ['driftwood', -21.4, SAND, 5.0, 60, 1],
@@ -272,6 +275,8 @@ export interface Pool {
   liquid?: 'lava';
   /** It is a lamp to the room it is in: the colour at its rim, over its depth, and of what moves on it. */
   glow?: { rim: number; deep: number; light: number };
+  /** It shines with this colour after dark (`apps/client/src/water/DuskPools.ts`). */
+  dusk?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
 }
@@ -477,11 +482,19 @@ const EVERY: readonly Islet[] = [
   ...INSIDE_ROOMS.map(roomPlace),
   smallPlace(BELLOWS),
 ];
-export const ISLETS: readonly Islet[] = EVERY.map(withBowls);
+/** The landing of each place in its own make, and its bell (`landings.ts`). */
+const withLanding = (islet: Islet): Islet => {
+  const own = (spots: readonly Placement[]) => spots.map((spot) => ownLanding(islet.id, spot));
+  return { ...islet, walkways: own(islet.walkways), things: own(islet.things) };
+};
+export const ISLETS: readonly Islet[] = EVERY.map(withBowls).map(withLanding);
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
 export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'landing-bell': 0.7,
+  ...LANDING_BLOCKING,
+  'touch-gull-vane': 0.9,
+  'touch-kettle-sign': 0.9,
   'pedlar-hut': 1,
   'sea-stack': 0.8,
   'tide-shrine': 1,

@@ -169,7 +169,12 @@ const LIST: readonly Asked[] = [
     words: 'Land {n} fish from {x}',
     note: 'Before they roll out of reach.',
     thanks: 'Good. Put them down on the uphill side.',
-    ask: { by: 'catch', area: 'coral-steps', count: 3, waters: ['lagoon', 'pools'] },
+    ask: {
+      by: 'catch',
+      area: 'coral-steps',
+      count: 3,
+      waters: ['lagoon', 'pools', 'second-step', 'third-step', 'top-step'],
+    },
     minutes: 2,
   },
   {

@@ -1,5 +1,6 @@
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
+import { BEACONS } from './beacons.ts';
 import {
   clear,
   edgeWalls,
@@ -182,7 +183,7 @@ export const ARM: PlacePart = {
   shore: [],
   cliffs: [['isle-frostspire-reach-arm', 0, 0, 0]],
   walkways: FLIGHTS.map(flightRow),
-  lamps: LAMPS,
+  lamps: [...LAMPS, ...BEACONS.arm],
   things: [...THINGS, ...STREWN],
   land: { shoulder: line(foot) },
   walls: [

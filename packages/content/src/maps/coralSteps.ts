@@ -113,6 +113,20 @@ export interface Fall {
   width: number;
 }
 
+/** The pools of each step are a water of their own, with one fish that is in no other. */
+const POOL_WATERS: Readonly<Record<StepName, string>> = {
+  step1: 'pools',
+  step2: 'second-step',
+  step3: 'third-step',
+  summit: 'top-step',
+};
+/** What they shine with after dark: from the green of the shore up to the gold of the top. */
+const POOL_LIGHT: Readonly<Record<StepName, number>> = {
+  step1: 0x2fd8b4,
+  step2: 0x38b8f0,
+  step3: 0x9a7cf4,
+  summit: 0xffc86a,
+};
 /** How far over its step a pool's water lies. */
 export const POOL_WATER = 0.12;
 
@@ -585,6 +599,8 @@ export const CORAL_STEPS = {
       outline,
       y: STEPS[level] + POOL_WATER,
       warm: name === 'ember',
+      habitat: POOL_WATERS[level],
+      dusk: POOL_LIGHT[level],
     })),
   ],
   falls: FALLS,

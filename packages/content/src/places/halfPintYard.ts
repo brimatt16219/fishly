@@ -33,6 +33,7 @@ export const HALF_PINT_YARD: PlaceData = {
     ['pint-lamp', 9.8, LAWN, -5.8, 0],
   ],
   things: [
+    ['touch-small-crane', 1.4, LAWN, -9.8, 10],
     ['pint-shed', -5.6, LAWN, -5.4, 38],
     ['pint-slip', 11.4, 0, -1.6, 90],
     ['pint-kettle', 1.2, LAWN, -4.4, 20],

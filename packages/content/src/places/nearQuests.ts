@@ -184,6 +184,22 @@ export const NEAR_RODS: readonly Rod[] = [
 /** What nobody points to on the Near Isles, by the rules of `hidden.ts`. */
 export const NEAR_HIDDEN: readonly HiddenPlace[] = [
   {
+    id: 'under-the-great-kettle',
+    island: 'pedlars-stack',
+    name: 'Under the great kettle',
+    hint: 'A kettle that size has never been filled with tea.',
+    label: 'Knock on the kettle',
+    x: 96 + 3.4,
+    y: 0.6,
+    z: 186 - 3.9,
+    reach: 1.6,
+    lines: [
+      'It rings for a long while, and then something inside it slides.',
+      'A tin falls out of the spout. FLOAT, says the lid. FOR EMERGENCIES, AND NOT FOR BISCUITS.',
+    ],
+    prize: { coins: 80, xp: 90, bait: { id: 'lugworm', count: 10 } },
+  },
+  {
     id: 'life-line',
     island: 'open-palm',
     name: 'The life line',

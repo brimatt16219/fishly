@@ -1,5 +1,8 @@
 import type { FishSecret } from '../types.ts';
 
+/** The pools of all four steps. Each step has a fish of its own besides (`oldIslands.ts`). */
+const POOLS = ['pools', 'second-step', 'third-step', 'top-step'];
+
 /**
  * How and when each fish of Coral Steps is caught. Server only, as for
  * Lanternquay (`secret/lanternquay.ts`).
@@ -10,13 +13,13 @@ import type { FishSecret } from '../types.ts';
  */
 export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
   stepskipper: {
-    habitats: ['pools'],
+    habitats: POOLS,
     share: 1,
     prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.45, stamina: 0.25 },
   },
   clingcap: {
-    habitats: ['pools'],
+    habitats: POOLS,
     share: 1,
     prefers: { weather: ['rain', 'wind', 'storm'], bait: ['shore-shrimp'] },
     even: ['weather'],
@@ -42,7 +45,7 @@ export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.45, stamina: 0.35 },
   },
   'tessera-dragonet': {
-    habitats: ['pools'],
+    habitats: POOLS,
     share: 1,
     prefers: { time: ['day'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['drifter'], tempo: 0.55, stamina: 0.4 },
@@ -72,7 +75,7 @@ export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.55, stamina: 0.45 },
   },
   'volute-seahorse': {
-    habitats: ['pools'],
+    habitats: POOLS,
     share: 1,
     prefers: { time: ['dawn'], weather: ['clear'], season: ['spring'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['circler', 'drifter'], tempo: 0.6, stamina: 0.55 },
@@ -90,7 +93,7 @@ export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['diver', 'sulker'], tempo: 0.55, stamina: 0.65 },
   },
   'loosestone-octopus': {
-    habitats: ['pools'],
+    habitats: POOLS,
     share: 1,
     prefers: { time: ['dusk'], weather: ['rain', 'storm'], bait: ['peeler-crab'] },
     fight: { behaviours: ['feinter', 'darter', 'sulker'], tempo: 0.65, stamina: 0.7 },

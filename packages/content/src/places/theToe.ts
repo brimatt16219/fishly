@@ -36,6 +36,7 @@ export const THE_TOE: PlaceData = {
     ['bit-lamp-jar', 6.6, LAWN, 3.8, 0],
   ],
   things: [
+    ['touch-windsock', 8, LAWN, -8, 15],
     ['toe-picnic', 4.8, LAWN, 5.2, 20],
     ['toe-sign', -2.6, LAWN, 3.2, 30],
     ['toe-stitch', -10.8, LAWN, 3.6, 70, 0],

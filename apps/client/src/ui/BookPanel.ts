@@ -561,6 +561,13 @@ export class BookPanel extends ListPanel {
       more.append(...wonders.map((species) => this.cell(species)));
       beside.push(this.group('Wonders, not needed for the page'), more);
     }
+    const later = FISH.filter((one) => one.area === this.area && one.later);
+    if (later.length > 0) {
+      const more = document.createElement('div');
+      more.className = 'cells';
+      more.append(...later.map((species) => this.cell(species)));
+      beside.unshift(this.group('Came later, not needed for the page'), more);
+    }
     return {
       title: area?.name ?? 'Book',
       of: 'Book',

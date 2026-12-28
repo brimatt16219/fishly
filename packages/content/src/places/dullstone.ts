@@ -41,6 +41,7 @@ export const DULLSTONE: PlaceData = {
   ],
   lamps: [['dull-lamp', 1.8, LAWN, 9.2]],
   things: [
+    ['touch-grey-flag', -4.4, LAWN, -7.3, -15],
     ['dull-rock', 0, LAWN, 0, 0],
     ['dull-desk', -5.4, LAWN, 4.2, 25],
     ['dull-sign', 2.6, LAWN, 7.4, -15],
@@ -56,6 +57,7 @@ export const DULLSTONE: PlaceData = {
   walls: [...edgeWalls(land, [{ x: 0, z: 10.9, width: 2.7, depth: 2 }]), foot],
   waters: [],
   blocking: {
+    'touch-grey-flag': 0.8,
     'dull-lamp': 0.4,
     'dull-desk': 0.9,
     'dull-sign': 0.6,

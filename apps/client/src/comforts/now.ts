@@ -54,7 +54,8 @@ export function bitingNow(
   { time, weather, season }: Moment,
 ): BitingNow {
   const out: BitingNow = { now: [], later: [], untold: 0, dark: 0 };
-  for (const species of pageOf(FISH, area)) {
+  const later = FISH.filter((one) => one.area === area && one.later);
+  for (const species of [...pageOf(FISH, area), ...later]) {
     const entry = records.find(({ fishId }) => fishId === species.id);
     if (!entry) {
       out.dark++;

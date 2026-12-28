@@ -1,0 +1,99 @@
+import type { Placement } from '../types.ts';
+
+/** The makes of a landing, as `tools/models/landings.py` builds them, besides the plain one of planks. */
+export type LandingMake =
+  | 'stone'
+  | 'slate'
+  | 'marble'
+  | 'log'
+  | 'salt'
+  | 'iron'
+  | 'lamp'
+  | 'stripe'
+  | 'marsh'
+  | 'turf'
+  | 'snow';
+
+/**
+ * What the landing of each place is made of. Every make is as wide, as long and
+ * as high as the plain one, so no walkway or mooring depends on it. A place that
+ * is not here keeps the plain one: Lanternquay, whose own it is, and the places
+ * that the quay's carpenters built.
+ */
+export const LANDINGS: Readonly<Record<string, LandingMake>> = {
+  dullstone: 'stone',
+  'half-pint-yard': 'stripe',
+  'drizzle-end': 'marsh',
+  'the-toe': 'log',
+  candlemouth: 'lamp',
+  'long-way-down': 'iron',
+  'overnight-wood': 'log',
+  plughole: 'marble',
+  'brushwork-cove': 'stripe',
+  'lending-rocks': 'stone',
+  'gullwing-bar': 'salt',
+  'tidelight-knoll': 'salt',
+  'snuffed-light': 'lamp',
+  'open-palm': 'salt',
+  'cinderbloom-beds': 'slate',
+  weighhouse: 'iron',
+  hush: 'turf',
+  'toll-rock': 'stone',
+  'half-made-island': 'log',
+  'kettle-rock': 'iron',
+  'skyglass-flats': 'marble',
+  'whistling-arches': 'stone',
+  stopclock: 'marble',
+  'upturned-glass': 'salt',
+  turnturtle: 'salt',
+  'the-upbeat': 'stripe',
+  'moon-basin': 'marble',
+  overlock: 'iron',
+  'lodestone-rock': 'slate',
+  'fort-pretend': 'log',
+  'everybodys-evening': 'lamp',
+  'windfall-orchard': 'turf',
+  'mothwick-wood': 'lamp',
+  glasswrack: 'salt',
+  quarterholm: 'turf',
+  toadstools: 'marsh',
+  'ebb-street': 'marsh',
+  'the-unmoved': 'stone',
+  copperwood: 'log',
+  'slagwater-cut': 'iron',
+  'kitehook-bluff': 'turf',
+  'the-lowering': 'slate',
+  'coral-steps': 'marble',
+  'emberjaw-caldera': 'slate',
+  'frostspire-reach': 'snow',
+};
+
+/** Which bell hangs at a landing of each make. */
+const BELLS: Readonly<Record<LandingMake, string>> = {
+  stone: 'landing-bell-stone',
+  slate: 'landing-bell-stone',
+  marble: 'landing-bell-stone',
+  log: 'landing-bell-log',
+  turf: 'landing-bell-log',
+  snow: 'landing-bell-log',
+  marsh: 'landing-bell-log',
+  iron: 'landing-bell-iron',
+  stripe: 'landing-bell-iron',
+  lamp: 'landing-bell-lamp',
+  salt: 'landing-bell-salt',
+};
+
+/** The bells stand in a player's way as the plain one does. */
+export const LANDING_BLOCKING: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.values(BELLS).map((bell) => [bell, 0.7]),
+);
+
+/** The same spot, with the landing of its own place on it if it is one. */
+export function ownLanding<Spot extends Pick<Placement, 'model'>>(place: string, spot: Spot): Spot {
+  const make = LANDINGS[place];
+  if (!make) return spot;
+  if (spot.model === 'dock-straight') return { ...spot, model: `landing-${make}-straight` };
+  if (spot.model === 'dock-end') return { ...spot, model: `landing-${make}-end` };
+  if (spot.model === 'landing-bell') return { ...spot, model: BELLS[make] };
+  return spot;
+}

@@ -400,6 +400,8 @@ const CORDS: readonly (readonly [Tie, Tie])[] = [
 
 /** Posts and mats of reed along the way in, and the dark trees and roots all round. */
 const EDGES: readonly Row[] = [
+  // A drowned church, whose steeple is seen from everywhere round the fen.
+  ['fen-steeple', 14, 0, -27, 45],
   ['dock-post', 46.7, -0.2, 53, 0],
   ['dock-post', 52.8, -0.2, 56.4, 37],
   ['dock-post', 60.3, -0.2, 58.8, 74],
@@ -809,6 +811,7 @@ export const MISTMERE_FEN = {
 
 /** Models only the Fen has that stand in a player's way. */
 export const MISTMERE_FEN_BLOCKING: Readonly<Record<string, number>> = {
+  'fen-steeple': 1,
   ...HIGH_MOSS_BLOCKING,
   'lally-wall': 1,
   'bell-stairhead': 0.9,

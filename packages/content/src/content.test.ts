@@ -587,7 +587,7 @@ describe('bad data is refused in plain words', () => {
       secret(content, 'kelp-wrasse').habitats = ['lagoon'];
     });
     expect(problems).toEqual([
-      'Fish "kelp-wrasse": habitats entry is "lagoon" but must be one of: shallows, harbour, rocks.',
+      'Fish "kelp-wrasse": habitats entry is "lagoon" but must be one of: shallows, harbour, rocks, pond.',
     ]);
   });
 

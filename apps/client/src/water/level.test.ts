@@ -5,7 +5,9 @@ import { poolLevel, waterLevel } from './level';
 import { waveHeight } from './waves';
 
 // The round pools. A stream winds, so its middle may lie on the bank.
-const POOLS = (SEA_MAP.pools ?? []).filter(({ habitat }) => habitat === 'pools');
+const POOLS = (SEA_MAP.pools ?? []).filter(({ habitat }) =>
+  /^(pools|(second|third|top)-step)$/.test(habitat),
+);
 
 describe('how high water lies', () => {
   it('is still and up on its step in a pool, and the waves anywhere else', () => {

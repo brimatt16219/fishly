@@ -10,7 +10,7 @@
  * the first camera looks from +x and +z.
  */
 
-import { edgeWalls } from '../maps/edges.ts';
+import { edgeWalls, sideWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
 import { DECK, LAWN, placements, type Row, SAND, scatter } from '../maps/rows.ts';
 import type { Corner, Footprints, Placement, Season } from '../types.ts';
@@ -29,10 +29,37 @@ const land = shape.land as unknown as Record<'sand' | 'lawn', readonly Corner[]>
 const pools = shape.pools as unknown as Record<Season, readonly Corner[]>;
 const basin = shape.basin as unknown as readonly Corner[];
 
+/** A stair of a hill is as wide as this. */
+const STEP = 1.8;
+/**
+ * Three quarters have a hill at their far edge, each with a short stair on the
+ * side of the middle: the highest in winter, the lowest in autumn. Summer lies
+ * nearest to the first camera and stays flat.
+ */
+export const HILLS = (['winter', 'spring', 'autumn'] as const).map((season) => {
+  const { rise, stair } = shape.hills[season];
+  const { x, z, length } = stair;
+  // It goes up towards the shore, which in spring is on the other side.
+  const out = Math.sign(x);
+  return {
+    season,
+    top: LAWN + rise,
+    outline: shape.hills[season].outline as unknown as readonly Corner[],
+    stair: { x, z, width: length, depth: STEP },
+    gap: { x: x + (out * length) / 2, z, width: 1.2, depth: STEP },
+    turn: out < 0 ? 0 : 180,
+  };
+});
+const HILL = Object.fromEntries(HILLS.map(({ season, top }) => [season, top])) as Record<
+  (typeof HILLS)[number]['season'],
+  number
+>;
+
 const WALKWAYS: readonly Row[] = [
   ['dock-straight', 0, 0, 24.9],
   ['dock-straight', 0, 0, 27.9],
   ['dock-end', 0, 0, 31.2],
+  ...HILLS.map(({ stair, turn }, i): Row => ['quarter-steps', stair.x, LAWN, stair.z, turn, i]),
 ];
 
 /** The four lines, each from the ring round the basin to the shore: the version, and which way it runs. */
@@ -57,6 +84,9 @@ const LAMPS: readonly Row[] = [
   ['lantern-post', 5.4, LAWN, -1.4],
   ['lantern-post', -5.6, LAWN, 1.6],
   ['ice-tent', -14.6, LAWN, -12.8, 38],
+  ['quarter-lantern', -15.6, HILL.winter, -2.2, 45, 0],
+  ['quarter-lantern', 15.2, HILL.spring, -5.6, 45, 1],
+  ['quarter-lantern', -15.0, HILL.autumn, 9.0, 45, 2],
 ];
 
 const THINGS: readonly Row[] = [
@@ -84,13 +114,13 @@ const THINGS: readonly Row[] = [
 
   // Autumn, to its left.
   ['maple-tree', -13.6, LAWN, 13.0, 20, 0],
-  ['maple-tree', -16.4, LAWN, 8.2, 60, 1],
+  ['maple-tree', -16.4, HILL.autumn, 8.2, 60, 1],
   ['maple-tree', -9.4, LAWN, 16.6, 0, 2],
   ['maple-tree', -14.8, LAWN, 2.8, 100, 3],
   ['maple-tree', -4.6, LAWN, 3.6, 40, 2, 0.8],
-  ['toadstools', -12.6, LAWN, 4.4, 30, 0],
+  ['toadstools', -12.4, LAWN, 2.4, 30, 0],
   ['toadstools', -5.4, LAWN, 13.2, 0, 1],
-  ['toadstools', -17.4, LAWN, 5.2, 80, 1],
+  ['toadstools', -17.4, HILL.autumn, 5.2, 80, 1],
   ['leaf-heap', -3.0, LAWN, 13.0, 0, 0],
   ['leaf-heap', -5.2, LAWN, 16.0, 40, 1],
   ['leaf-barrow', -4.8, LAWN, 11.0, 200],
@@ -104,9 +134,9 @@ const THINGS: readonly Row[] = [
   ['snow-pine', -5.0, LAWN, -17.0, 0, 1],
   ['snow-pine', -8.2, LAWN, -16.6, 40, 0],
   ['snow-pine', -11.4, LAWN, -15.4, 80, 1],
-  ['snow-pine', -16.6, LAWN, -8.4, 20, 1],
-  ['snow-pine', -17.6, LAWN, -5.0, 60, 0],
-  ['snow-pine', -14.6, LAWN, -3.0, 0, 2],
+  ['snow-pine', -16.6, HILL.winter, -8.4, 20, 1],
+  ['snow-pine', -17.6, HILL.winter, -5.0, 60, 0],
+  ['snow-pine', -18.2, HILL.winter, -2.4, 0, 2],
   ['snow-pine', -3.0, LAWN, -14.0, 50, 2],
   ['snowman', -5.6, LAWN, -12.8, 40],
   // The gap to the rest of it (`insides/restOfWinter.ts`).
@@ -123,18 +153,18 @@ const THINGS: readonly Row[] = [
   ['spring-cherry', 5.0, LAWN, -16.4, 0, 1],
   ['spring-cherry', 9.4, LAWN, -15.8, 60, 0],
   ['spring-cherry', 14.0, LAWN, -12.8, 20, 1],
-  ['spring-cherry', 16.8, LAWN, -8.0, 80, 2],
+  ['spring-cherry', 16.2, HILL.spring, -8.4, 80, 2],
   ['spring-cherry', 4.4, LAWN, -9.6, 10, 2, 0.86],
-  ['spring-nest', 15.6, LAWN, -3.6, 40],
+  ['spring-nest', 17.2, HILL.spring, -3.0, 40],
   ['spring-lamb', 5.8, LAWN, -3.8, 200, 0],
   ['spring-lamb', 7.2, LAWN, -3.2, 60, 1],
-  ['spring-lamb', 13.6, LAWN, -5.6, 300, 1, 0.9],
+  ['spring-lamb', 16.8, HILL.spring, -5.2, 300, 1, 0.9],
   ['tulips', 6.2, LAWN, -6.0, 0, 0],
   ['tulips', 7.4, LAWN, -5.4, 20, 1],
   ['tulips', 8.7, LAWN, -5.0, 0, 2],
   ['tulips', 5.4, LAWN, -7.2, 60, 3],
   ['tulips', 10.0, LAWN, -4.8, 0, 3],
-  ['tulips', 13.4, LAWN, -8.6, 50, 0],
+  ['tulips', 14.6, HILL.spring, -8.0, 50, 0],
   ['pond-petals', 8.4, POND_AT, -9.6, 0, 0],
   ['pond-petals', 10.8, POND_AT, -8.6, 60, 0],
   ['pond-petals', 9.6, POND_AT, -11.0, 170, 0],
@@ -178,7 +208,12 @@ const grown = (
     {
       models,
       area: land.lawn,
-      avoid: [...Object.values(pools), shape.ice as unknown as Corner[], ...others(sx, sz)],
+      avoid: [
+        ...Object.values(pools),
+        ...HILLS.map(({ outline }) => outline),
+        shape.ice as unknown as Corner[],
+        ...others(sx, sz),
+      ],
       y: LAWN,
       count,
       gap: 0.35,
@@ -234,6 +269,7 @@ export const QUARTERHOLM: PlaceData = {
     ['isle-quarterholm-ponds', 0, 0, 0],
     ['isle-quarterholm-ring', 0, LAWN, 0],
   ],
+  cliffs: [['isle-quarterholm-hills', 0, 0, 0]],
   lawn: [['isle-quarterholm-green', 0, 0, 0]],
   walkways: WALKWAYS,
   lamps: LAMPS,
@@ -249,9 +285,16 @@ export const QUARTERHOLM: PlaceData = {
     ['rock', -26.2, -0.3, 11.0, 0, 1, 1.5],
   ],
   land,
-  walls: [...Object.values(pools), basin.map(([x, z]): Corner => [x * 1.2, z * 1.2])].flatMap(
-    (outline) => edgeWalls(outline, []),
-  ),
+  walls: [
+    ...[...Object.values(pools), basin.map(([x, z]): Corner => [x * 1.2, z * 1.2])].flatMap(
+      (outline) => edgeWalls(outline, []),
+    ),
+    ...HILLS.flatMap(({ outline, gap, stair }) => [
+      ...edgeWalls(outline, [gap]),
+      ...sideWalls(stair, 'x'),
+    ]),
+  ],
+  terraces: HILLS.map(({ top, outline }) => ({ y: top, outline })),
   waters: [],
   pools: [
     ...(Object.keys(HABITATS) as Season[]).map((season) => ({
@@ -262,6 +305,7 @@ export const QUARTERHOLM: PlaceData = {
     { habitat: 'odd-day', y: BASIN.water, outline: basin },
   ],
   blocking: {
+    'quarter-lantern': 0.5,
     'season-vane': 0.9,
     'spring-cherry': 0.14,
     'maple-tree': 0.14,

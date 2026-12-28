@@ -48,6 +48,12 @@ export const CANDLEMOUTH: PlaceData = {
     ['cm-stub', 7.8, LAWN, 2.6, 40, 1],
     ['cm-stub', 18.6, LAWN, 8.2, 80, 0],
   ],
+  afloat: [
+    ['touch-float-candle', 20, 0, 18.5, 0, 0],
+    ['touch-float-candle', -8, 0, 19.5, 40, 1],
+    ['touch-float-candle', -16.5, 0, 17.5, 90, 2],
+    ['touch-float-candle', 27, 0, 15.5, 200, 1],
+  ],
   land: { isle: land },
   walls: [...edgeWalls(land, [{ x: 8, z: 12.2, width: 2.7, depth: 3 }]), foot],
   waters: [],

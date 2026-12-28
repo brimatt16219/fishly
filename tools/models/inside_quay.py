@@ -597,6 +597,8 @@ def little_land(m, v):
         m.land(grow([small(*p) for p in land["cliff"]], -0.12), 0.44, 0.4).paint("bluffGrass")
     # The stream and the pond, and the footbridge over them.
     m.land([small(*p) for p in shape["still"][0]], 0.145, 0.05).paint("poolDeep")
+    pond = next(water for water in shape["waters"] if water["habitat"] == "pond")
+    m.land([small(*p) for p in pond["outline"]], 0.145, 0.05).paint("poolDeep")
     x, z = small(-21.95, 2.8)
     m.box(1.0, 0.06, 0.34).at(x, 0.15, z).paint("woodPale")
     # The lanes.

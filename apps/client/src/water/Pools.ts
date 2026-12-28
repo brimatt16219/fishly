@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
+import { duskSheet } from './DuskPools';
 import { glowMaterial } from './GlowPool';
 import { heatOf, lavaMaterial } from './Lava';
 import { measureStreamSlowly, streamMaterial } from './Stream';
@@ -347,6 +348,26 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   return geometry;
 }
 
+/** The lava is as hot as it was so near the throat, and has its thickest crust so far from it. */
+const CRUST = { from: 2, to: 9, least: 0.42 } as const;
+
+/** Lava that lies away from the throat it came out of has cooled: wide plates, and thin cracks. */
+function crustOver(
+  pool: Pool,
+  pools: readonly Pool[],
+  corners: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+  heat: Float32Array,
+): void {
+  if (pool.habitat !== 'slowfire') return;
+  const throats = pools.filter(({ habitat }) => habitat === 'throat').flatMap(edgesOf);
+  if (throats.length === 0) return;
+  for (let i = 0; i < heat.length; i++) {
+    const far = toRim(throats, corners.getX(i), corners.getZ(i));
+    const share = Math.max(0, Math.min(1, (far - CRUST.from) / (CRUST.to - CRUST.from)));
+    heat[i] = (heat[i] ?? 1) * (1 - share * (1 - CRUST.least));
+  }
+}
+
 /** The pools and falls of a place, to put in its group, one pool to each step. */
 export function* buildPools(
   pools: readonly Pool[],
@@ -360,6 +381,7 @@ export function* buildPools(
     if (pool.liquid === 'lava') {
       const corners = shape.getAttribute('position').count;
       const heat = new Float32Array(corners).fill(heatOf(pool));
+      crustOver(pool, pools, shape.getAttribute('position'), heat);
       shape.setAttribute('heat', new THREE.BufferAttribute(heat, 1));
       group.add(new THREE.Mesh(shape, lavaMaterial()));
       yield;
@@ -378,6 +400,7 @@ export function* buildPools(
     const mesh = new THREE.Mesh(shape, pool.flow && running ? running : materials.pool);
     mesh.receiveShadow = true;
     group.add(mesh);
+    if (pool.dusk) group.add(duskSheet(shape, pool.dusk, seconds as unknown as FloatNode));
     yield;
   }
   if (falls.length > 0) {

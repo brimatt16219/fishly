@@ -569,6 +569,7 @@ import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
 import { WideView } from './view/WideView';
+import { runDusk } from './water/DuskPools';
 import { coolLava, ringLava } from './water/Lava';
 import { carryPool, floatCloud, isLamp, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
@@ -10862,6 +10863,7 @@ async function start(): Promise<void> {
     });
     water.update(rig.focus, seconds);
     runPools(seconds);
+    runDusk(sky.dark);
     // Whatever floats in lava lies in a dark patch it has cooled, which grows from the moment it lands.
     cooledFor = line.state === 'floating' ? Math.min(1, cooledFor + delta * 2.5) : 0;
     coolLava(

@@ -96,4 +96,4 @@ export const isWonder = (rarity: RarityId): boolean => WONDERS.has(rarity);
 
 /** The fish that make up an area's page: all of them but its wonders, which stand beside it. */
 export const pageOf = (fish: readonly FishSpecies[], area: string): FishSpecies[] =>
-  fish.filter((species) => species.area === area && !isWonder(species.rarity));
+  fish.filter((species) => species.area === area && !isWonder(species.rarity) && !species.later);

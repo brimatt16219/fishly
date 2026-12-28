@@ -1,6 +1,7 @@
 import { campThings } from '../../maps/campThings.ts';
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
+import { BEACONS } from './beacons.ts';
 import {
   edgeWalls,
   type Flight,
@@ -122,7 +123,7 @@ export const HAND: PlacePart = {
   shore: [],
   cliffs: [['isle-frostspire-reach-hand', 0, 0, 0]],
   walkways: rows([flightRow(UP)]),
-  lamps: rows(LAMPS),
+  lamps: [...rows(LAMPS), ...BEACONS.hand],
   things: [...standing.slice(LAMPS.length), ...STREWN],
   land: { wrist: wristLine },
   walls: [

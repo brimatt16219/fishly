@@ -35,6 +35,7 @@ export const LENDING_ROCKS: PlaceData = {
     ['rocks-lamp', 2.4, LAWN, 3.9],
   ],
   things: [
+    ['touch-bookmark', 6.4, LAWN, -2.6, 45],
     ['lending-stack', 0, LAWN, -1.8, 0],
     ['lending-house', 0, LAWN, -1.8, 0],
     ['rocks-sign', 3.2, LAWN, 6.4, -20],
@@ -51,6 +52,7 @@ export const LENDING_ROCKS: PlaceData = {
   walls: [...edgeWalls(outer, [{ x: 0, z: 8.8, width: 2.7, depth: 2 }])],
   waters: [],
   blocking: {
+    'touch-bookmark': 0.9,
     'lending-stack': 0.86,
     'rocks-sign': 0.7,
     'rocks-trolley': 0.85,

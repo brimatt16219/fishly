@@ -2,6 +2,7 @@ import { innThings } from '../../maps/innThings.ts';
 import { postThings } from '../../maps/postThings.ts';
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
+import { BEACONS } from './beacons.ts';
 import {
   clear,
   edgeWalls,
@@ -277,7 +278,7 @@ export const BOOT: PlacePart = {
     ['dock-end', 138.4, 0, 97.8],
     ...rows(FLIGHTS.map(flightRow)),
   ],
-  lamps: [...rows(LAMPS), ...SHELF_LAMPS],
+  lamps: [...rows(LAMPS), ...SHELF_LAMPS, ...BEACONS.boot],
   things: [...rows(THINGS), ...SHELF_THINGS, ...STREWN],
   land: {
     shelf,
@@ -353,6 +354,7 @@ export const BOOT: PlacePart = {
     'oil-vat': 0.85,
     'shoe-tree': 0.3,
     'snow-lamp': 0.8,
+    'reach-beacon': 0.8,
     'sledge-dog': 0.8,
     'post-dog': 0.8,
     'post-sledge': 0.9,
