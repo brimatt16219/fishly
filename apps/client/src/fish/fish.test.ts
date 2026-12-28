@@ -95,6 +95,7 @@ describe('a curved body', () => {
       'brollyfish',
       'bunting-eel',
       'coiljug-eel',
+      'corkscrew-pipefish',
       'cradlemoon',
       'damson-loach',
       'dotted-line',
