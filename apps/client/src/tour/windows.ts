@@ -1240,6 +1240,13 @@ export function makeWindows(player: MadeUp): Opening[] {
       },
       presses: ['Look in my book'],
     },
+    {
+      name: 'cards-fish',
+      open: () => {
+        cardIndex.open();
+        cardIndex.turnTo(longestFish?.area ?? 'lanternquay');
+      },
+    },
     { name: 'root-window-drops', open: () => openWindow(isFull ? 5 : 0, false) },
     { name: 'root-window', open: () => openWindow(6, false) },
     { name: 'root-window-skies', open: () => openWindow(6, true) },

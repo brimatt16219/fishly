@@ -1293,9 +1293,14 @@ async function start(): Promise<void> {
       bagPanel.refresh();
     },
     won: (kind) => {
+      sound.play('questDone');
+      // One out of a tale has a name, and is still talking when he comes along.
+      if (kind.meets.asks.by === 'tale') {
+        say(kind.won, HELM_NOTE_SECONDS);
+        return;
+      }
       petPanel.askName(kind.id);
       petPanel.say(kind.won);
-      sound.play('questDone');
     },
   });
   scene.add(petShow.group);

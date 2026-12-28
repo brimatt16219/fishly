@@ -169,7 +169,7 @@ describe('Nuisance', () => {
   });
 
   const SPOT = { x: 100, z: -50 };
-  const before = (x: number, z: number, more: Partial<DaftCaller> = {}): DaftCaller => ({
+  const caller = (x: number, z: number, more: Partial<DaftCaller> = {}): DaftCaller => ({
     x: SPOT.x + x,
     z: SPOT.z + z,
     facing: Math.PI,
@@ -189,26 +189,26 @@ describe('Nuisance', () => {
   const round = (turns: number, far = 2): DaftCaller[] =>
     Array.from({ length: 41 }, (_, i) => {
       const angle = (i / 40) * turns * 2 * Math.PI;
-      return before(Math.sin(angle) * far, Math.cos(angle) * far);
+      return caller(Math.sin(angle) * far, Math.cos(angle) * far);
     });
   const times = (count: number, who: DaftCaller) => Array.from({ length: count }, () => who);
 
   it('knows the emote it asked for, near it', () => {
-    expect(plays(taskBy('bow'), [before(0, 2)], 'bow')).toBe(true);
-    expect(plays(taskBy('bow'), [before(0, 2)], 'wave')).toBe(false);
-    expect(plays(taskBy('bow'), [before(0, 9)], 'bow')).toBe(false);
-    expect(plays(taskBy('bow'), [before(0, 2)])).toBe(false);
+    expect(plays(taskBy('bow'), [caller(0, 2)], 'bow')).toBe(true);
+    expect(plays(taskBy('bow'), [caller(0, 2)], 'wave')).toBe(false);
+    expect(plays(taskBy('bow'), [caller(0, 9)], 'bow')).toBe(false);
+    expect(plays(taskBy('bow'), [caller(0, 2)])).toBe(false);
   });
 
   it('counts standing still from when it asked, and not from before', () => {
-    const post = before(0, 2, { still: 600 });
+    const post = caller(0, 2, { still: 600 });
     expect(plays(taskBy('still'), times(25, post))).toBe(false);
     expect(plays(taskBy('still'), times(31, post))).toBe(true);
-    expect(plays(taskBy('still'), times(99, before(0, 2, { still: 1 })))).toBe(false);
+    expect(plays(taskBy('still'), times(99, caller(0, 2, { still: 1 })))).toBe(false);
   });
 
   it('wants a back that is turned to it', () => {
-    const facing = before(0, 2, { still: 600 });
+    const facing = caller(0, 2, { still: 600 });
     expect(plays(taskBy('back'), times(60, facing))).toBe(false);
     expect(plays(taskBy('back'), times(60, { ...facing, facing: 0 }))).toBe(true);
   });
@@ -224,9 +224,9 @@ describe('Nuisance', () => {
   });
 
   it('wants one to run off, and to come back', () => {
-    expect(plays(taskBy('off'), [before(0, 2), before(0, 10)])).toBe(false);
-    expect(plays(taskBy('off'), [before(0, 2), before(0, 10), before(0, 3)])).toBe(true);
-    expect(plays(taskBy('off'), [before(0, 2), before(0, 6), before(0, 3)])).toBe(false);
+    expect(plays(taskBy('off'), [caller(0, 2), caller(0, 10)])).toBe(false);
+    expect(plays(taskBy('off'), [caller(0, 2), caller(0, 10), caller(0, 3)])).toBe(true);
+    expect(plays(taskBy('off'), [caller(0, 2), caller(0, 6), caller(0, 3)])).toBe(false);
   });
 
   it('remembers its last turn and the day', () => {

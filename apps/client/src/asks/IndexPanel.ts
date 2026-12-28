@@ -176,7 +176,9 @@ export class IndexPanel extends ListPanel {
       of: 'Card index',
       line,
       body,
+      lines: 4,
       sides: 1,
+      hint: 'Press a fish for all that your book says of it.',
       foot: [
         this.button('Pages', () => this.turnTo('pages')),
         this.button('The card', () => this.turnTo('card')),
@@ -190,7 +192,8 @@ export class IndexPanel extends ListPanel {
     this.options.ask({ type: 'name', fish });
   }
 
-  private turnTo(page: string): void {
+  /** To the card, the pages of the book, or the fish of an area. */
+  turnTo(page: string): void {
     this.at = page;
     this.note = '';
     this.fromTop();

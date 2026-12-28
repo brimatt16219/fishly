@@ -79,7 +79,7 @@ export function checkAsks(content: Content, problems: string[]): void {
     }
   }
   window.whole('helps', rootWindow.helps, 2, 10);
-  for (const [what, line] of Object.entries({ ...cards.words, ...rootWindow.words })) {
-    window.text(what, line, LONGEST_LINE);
+  for (const words of [cards.words, rootWindow.words]) {
+    for (const [what, line] of Object.entries(words)) window.text(what, line, LONGEST_LINE);
   }
 }
