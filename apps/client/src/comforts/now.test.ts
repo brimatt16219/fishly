@@ -22,7 +22,9 @@ describe('what bites now', () => {
     expect(later.map(({ species, waits }) => [species.id, waits])).toEqual([
       [page[2]?.id, ['dawn or dusk', 'fog']],
     ]);
-    expect([untold, dark]).toEqual([2, page.length - 5]);
+    // The fish that came later bite too, though the page does not count them.
+    const came = FISH.filter((one) => one.area === 'lanternquay' && one.later).length;
+    expect([untold, dark]).toEqual([2, page.length + came - 5]);
     expect(Object.keys(bitingNow([], 'lanternquay', moment)).length).toBe(4);
   });
 });
