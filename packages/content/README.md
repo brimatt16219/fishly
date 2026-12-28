@@ -306,7 +306,7 @@ Put the ware on a stall in `src/undersold.ts`, with its price and, unless it lie
 
 ## Adding a festival
 
-An entry in `festivals.ts` with its dates, fish, stall, what is built together and what comes of helping; its dress and walls in `festivalDress.ts`; its fish in `fish/festivals.ts` (area `high-days`) and `secret/festivals.ts`; what it sells or gives in `festivalGear.ts`, earned by `{ by: 'festival' }`; and its models in `tools/models/festival.py`. Two may not be on at once. The room and the page work out from the dates that it is on, so there is nothing to switch. A wall is a line: use `block()`, or somebody who stands there as it is laid out is left inside. Its days of help are kept as the quest `festival-<id>`, over all years.
+An entry in `festivals.ts` (the later three have a file each: copy `festivalsWhosThere.ts`) with its dates, fish, stall, what is built together and what comes of helping; its dress and walls beside it, or for June in `festivalDress.ts`, with `LINES` for lamps over the lanes; if it likes, a `deed`, one thing to do that no other has, of a kind that `festivalTypes.ts` knows; `air`, the season whose leaves or snow are seen over the town; its fish in `fish/festivals.ts` (area `high-days`) and `secret/festivals.ts`; what it sells or gives in `festivalGear.ts`, earned by `{ by: 'festival' }`; and its models in `tools/models/festival_*.py`, in a pack `festival-<something>` named in `pack`. Two may not be on at once. The room and the page work out from the dates that it is on, so there is nothing to switch. A wall is a line: use `block()`, or somebody who stands there as it is laid out is left inside. Its days of help are kept as the quest `festival-<id>`, over all years, and its deed as `feast-<id>`.
 
 ## Adding a part or a recipe
 
@@ -346,6 +346,14 @@ A step of a quest may be `by: 'ride'` (`rideTypes.ts`): somebody waits at `from`
 - The passenger takes no place in the boat, so that a boat for one will do. If the boat is called, changed, put away or sunk, they wait at the landing again.
 - Whoever travels has `travels: true`, or `called: true` if they are about only during their quest. `stands` of a later step says where they are then.
 - They need a sitting model `rider-<id>` without a head (`tools/models/passengers.py`), and the height of their neck in `RIDER_NECKS`.
+
+### Something small to walk home
+
+A step may be `by: 'lead'` (`shelterTypes.ts`): a small animal waits at `from`, comes along at the player's heel once asked, and is home within `to.reach` of `to`. It must not get wet, and there is no other rule. `packages/shared/src/leads.test.ts` looks for a dry way that is not the straight one. Look at `not-quite-dry` in `shelter.ts`.
+
+### A new hunt
+
+Every hunt has one tired animal in the Lie-Down: a lodger in `shelter.ts`, a bed in `insides/lieDown.ts` and a model `tired-<hunt>` in `tools/models/inside_lie_down.py`. A test fails while one is missing.
 
 ## Writing for people
 

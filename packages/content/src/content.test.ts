@@ -188,9 +188,9 @@ describe('boats', () => {
   };
 
   it('come in fleets: the odd ones earned, the rest for coins, and none for anything else', () => {
-    // On top of them the crews of Lashings give a ship each. The Wall Watch, the Second Row and the Soft Soles have none.
+    // On top of them the three crews of Lashings give a ship each, and no other crew has one.
     const crews = CONTENT.boats.filter(({ earn }) => earn?.by === 'crew');
-    expect(crews).toHaveLength(CONTENT.crews.crews.length - 3);
+    expect(crews).toHaveLength(3);
     const rest = CONTENT.boats.filter((entry) => !crews.includes(entry));
     const sizes = ['working', 'fast', 'deck', 'odd', 'joke'].map(
       (fleet) => rest.filter((entry) => entry.fleet === fleet).length,

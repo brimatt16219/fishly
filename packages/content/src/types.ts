@@ -79,6 +79,7 @@ import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { RideTask, Standing } from './rideTypes.ts';
 import type { RingRules, SailCourse } from './ring.ts';
+import type { LeadTask } from './shelterTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { StormDeed, StormRules } from './stormTypes.ts';
@@ -115,6 +116,7 @@ export type * from './persuadeTypes.ts';
 export type * from './petTypes.ts';
 export type * from './postTypes.ts';
 export type * from './rideTypes.ts';
+export type * from './shelterTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './templeTypes.ts';
 export type * from './tradeTypes.ts';
@@ -2612,6 +2614,10 @@ export type QuestTask =
   | TrialTask
   /** Take somebody along by boat (`rideTypes.ts`). */
   | RideTask
+  /** Walk something small home without its getting wet (`shelterTypes.ts`). */
+  | LeadTask
+  /** Have so many tired animals in the Lie-Down, from hunts before the quest as well (`shelter.ts`). */
+  | { by: 'shelter'; count: number }
   | { by: 'solve'; puzzle: string }
   /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
   | { by: 'post'; x: number; z: number; reach: number }

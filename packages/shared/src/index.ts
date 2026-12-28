@@ -336,6 +336,7 @@ export {
 } from './ember.ts';
 export * from './enough.ts';
 export * from './evening.ts';
+export * from './festivalDeeds.ts';
 export * from './festivals.ts';
 export { type Fight, startFight } from './fight.ts';
 export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts';
@@ -662,6 +663,15 @@ export {
 } from './kite.ts';
 export * from './lampRound.ts';
 export * from './late.ts';
+export {
+  LEAD_LOST,
+  LEAD_REACH,
+  type LeadNow,
+  leadsNow,
+  lodgersOf,
+  shareOfLead,
+  wadesAt,
+} from './leads.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
 export * from './lending.ts';

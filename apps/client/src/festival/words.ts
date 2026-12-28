@@ -7,10 +7,16 @@ import { TRADE_PROBLEMS } from '../ui/tradeWords';
 export const FESTIVAL_PROBLEMS: Readonly<Record<FestivalProblem, string>> = {
   ...MARKET_PROBLEMS,
   changed: 'They have just packed up.',
-  unknown: 'There is no such thing on the cart.',
-  over: 'It is over. The beach is shut.',
-  sand: 'You have no sand to build with. Land a fish here first.',
+  unknown: 'There is no such thing here.',
+  over: 'It is over for this year.',
+  // Each festival has words of its own for this one.
+  sand: 'You have nothing to put to it. Land a fish here first.',
   stands: 'It is done. Let it stand a while.',
+  opened: 'That one is open.',
+  tomorrow: 'There is one for each day so far. The next is for tomorrow.',
+  passed: 'It has been all round today. They will not speak tomorrow either.',
+  other: 'This one did not ask for it. Not from them.',
+  miscounted: 'Something behind it coughs. That was not how many it knocked.',
 };
 
 export const DAILY_PROBLEMS: Readonly<Record<DailyProblem, string>> = {
@@ -25,6 +31,10 @@ export const DAILY_PROBLEMS: Readonly<Record<DailyProblem, string>> = {
   given: 'You have given something today. Tomorrow you may again.',
   trading: 'Finish your trade first.',
 };
+
+/** "Knock, knock, knock." */
+export const knockWords = (times: number): string =>
+  `Knock${', knock'.repeat(Math.max(0, times - 1))}.`;
 
 const number = (value: number): string => value.toLocaleString('en-GB');
 export const baitName = (id: string): string => BAITS.find((bait) => bait.id === id)?.name ?? id;

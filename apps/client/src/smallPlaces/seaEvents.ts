@@ -69,7 +69,8 @@ export function newsSince(before: SeaEventsView | undefined, after: SeaEventsVie
     const isBroken = fair.parts !== undefined;
     const on = ({ tiny: now }: SeaEventsView) =>
       now?.slot === fair.slot && (now.parts !== undefined) === isBroken;
-    const where = `${upper(festival.where)}, for ${minutesTo(fair.ends, after.now)} minutes.`;
+    const left = minutesTo(fair.ends, after.now);
+    const where = `${upper(festival.where)}, for ${left === 1 ? 'a minute' : `${left} minutes`}.`;
     if (!was || (was.parts !== undefined) !== isBroken) {
       if (isBroken) news.push({ words: `${festival.broken?.finds} ${where}`, on });
       else if (was) news.push({ words: festival.broken?.mended ?? '', on });

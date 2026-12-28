@@ -1,4 +1,4 @@
-import { type DailyRules, FISH, lookId, type MarketWare } from '@fishly/content';
+import { type DailyRules, type DoorsDeed, FISH, lookId, type MarketWare } from '@fishly/content';
 import type { festivalNext } from '@fishly/shared';
 import {
   type BagFish,
@@ -10,19 +10,22 @@ import {
   type FriendView,
   giftAt,
   giftCoins,
+  nextSeat,
   type PeopleRequest,
   type TogetherView,
+  whyNotDo,
   whyNotSold,
 } from '@fishly/shared';
 import { lookPartOf, MARKET_PROBLEMS } from '../market/words';
 import { levelWords } from '../ui/BagPanel';
 import { shortWeight } from '../ui/cellWords';
-import { coinCount, type Kept, type TabLook } from '../ui/GameWindow';
+import { coinCount, type Kept, spriteCanvas, type TabLook } from '../ui/GameWindow';
+import { drawnWith, GEAR_COLORS } from '../ui/gearIcons';
 import { coin } from '../ui/icons';
 import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import { PALETTE } from '../ui/palette';
 import type { TodayTab } from './FestivalDesk';
-import { baitName, dayWords, giftWords, stepName, stillWords } from './words';
+import { baitName, dayWords, FESTIVAL_PROBLEMS, giftWords, stepName, stillWords } from './words';
 
 const TABS = [
   { id: 'gifts', name: 'Today', picture: 'parcel' },
@@ -34,6 +37,7 @@ const TITLES: Readonly<Record<TodayTab, string>> = {
   gifts: 'For coming by',
   friend: 'For a friend',
   festival: 'High days',
+  doors: 'High days',
 };
 
 /** What the page knows of the day. */
@@ -48,6 +52,9 @@ export interface TodayFacts {
   /** Seconds that a finished one still stands. */
   stands: number;
   isAtStall: boolean;
+  /** What they have done of what only this festival has, and whether they stand by it. */
+  deed: readonly string[] | undefined;
+  isAtDoors: boolean;
   /** The clothes that are theirs, by id. */
   looks: readonly string[];
   /** The fish they have a page for in the book. */
@@ -120,7 +127,7 @@ export class TodayPanel extends ListPanel {
     const facts = this.options.facts();
     return {
       title: TITLES[this.tab],
-      tabs: this.turns(TABS, this.tab, (id) => {
+      tabs: this.turns(TABS, this.tab === 'doors' ? 'festival' : this.tab, (id) => {
         this.tab = id;
         this.to = undefined;
       }),
@@ -128,7 +135,9 @@ export class TodayPanel extends ListPanel {
         ? this.gifts(facts)
         : this.tab === 'friend'
           ? this.friend(facts)
-          : this.festival(facts)),
+          : this.tab === 'doors'
+            ? (this.doors(facts) ?? this.festival(facts))
+            : this.festival(facts)),
     };
   }
 
@@ -301,11 +310,12 @@ export class TodayPanel extends ListPanel {
         {
           key: 'days',
           name: `Day ${day} of ${days}`,
-          details: [`${stillWords(secondsLeft)} left`, 'On the south beach'],
+          details: [`${stillWords(secondsLeft)} left`, capital(festival.where)],
         },
         ...this.built(facts, now),
+        ...this.deed(facts, now),
         this.group(stall.name),
-        this.text(facts.isAtStall ? `"${says}"` : 'The cart on the south beach of Lanternquay'),
+        this.text(facts.isAtStall ? `"${says}"` : stall.at),
         ...stall.wares.map((ware) => this.ware(ware, facts)),
         this.group('In the water'),
         {
@@ -328,7 +338,7 @@ export class TodayPanel extends ListPanel {
       {
         key: 'together',
         name: together.name,
-        count: stands > 0 ? 'It stands' : `${view.loads}/${view.needs}`,
+        count: stands > 0 ? 'Done' : `${view.loads}/${view.needs}`,
         details: [
           `You carry ${view.mine} of ${together.carries}`,
           stands > 0 ? `Gone in ${stillWords(stands)}` : together.goal,
@@ -340,11 +350,102 @@ export class TodayPanel extends ListPanel {
         name: 'Your days of help',
         count: `${view.days}`,
         details: [
-          view.today ? 'Today is counted' : 'Help finish one today',
+          view.today ? 'Today is counted' : 'Not yet today',
           ...(step ? [`After ${step.day}: ${stepName(step)}`] : ['You have it all']),
         ],
       },
     ];
+  }
+
+  // ------------------------------------------------------------ what only this one has
+
+  private deed({ deed: done, isAtDoors }: TodayFacts, { festival }: FestivalNow): Row[] {
+    const { deed } = festival;
+    if (!deed || !done) return [];
+    const spots = deed.kind === 'pass' ? deed.seats : deed.doors;
+    const look = this.button('Look', () => this.turnTo('doors'));
+    look.setAttribute('aria-label', `Look at ${deed.name}`);
+    const missing = deed.kind === 'knocks' && deed.doors.find(({ id }) => !done.includes(id));
+    const next = deed.kind === 'pass' && nextSeat(deed, done);
+    return [
+      {
+        key: 'deed',
+        name: deed.name,
+        count: `${done.length}/${spots.length}`,
+        details: [
+          deed.goal,
+          ...(missing ? [missing.where] : []),
+          ...(next ? [next.who] : []),
+          ...(deed.kind !== 'doors' && !missing && !next ? ['Done for today'] : []),
+          ...(deed.kind === 'doors' && !isAtDoors ? ['On the south lawn'] : []),
+        ],
+        ...(deed.kind === 'doors' && { buttons: [look] }),
+      },
+    ];
+  }
+
+  private turnTo(tab: TodayTab): void {
+    this.tab = tab;
+    this.refresh();
+  }
+
+  /** The cupboard, door by door. */
+  private doors(facts: TodayFacts): Omit<ListPage, 'title'> | undefined {
+    const { now, deed: done } = facts;
+    const deed = now?.festival.deed;
+    if (!now || !done || deed?.kind !== 'doors') return undefined;
+    const left = Math.max(0, now.day - done.length);
+    return {
+      title: deed.name,
+      sides: 1,
+      line: !facts.isAtDoors
+        ? 'One has to stand before it to open one.'
+        : left === 0
+          ? 'That is all for today.'
+          : left === 1
+            ? 'You may open one.'
+            : `You may open ${left}.`,
+      grid: {},
+      body: deed.doors.map((door, i) => this.door(deed, door, i, facts, done, now.day)),
+      hint: 'A day you were not here is not lost. Its door waits for you.',
+    } as Omit<ListPage, 'title'>;
+  }
+
+  private door(
+    deed: DoorsDeed,
+    { id, says, bait }: DoorsDeed['doors'][number],
+    i: number,
+    { isAtDoors }: TodayFacts,
+    done: readonly string[],
+    day: number,
+  ): Row {
+    const isOpen = done.includes(id);
+    const why = whyNotDo(deed, done, id, { day });
+    const name = `Door ${i + 1}`;
+    const open = this.goButton('Open', () => this.options.askFestival({ type: 'do', id }));
+    open.setAttribute('aria-label', `Open door ${i + 1}`);
+    return {
+      key: id,
+      name,
+      tell: () => ({
+        details: isOpen
+          ? [says, `It had ${giftWords(0, bait).join('')}`]
+          : [why ? FESTIVAL_PROBLEMS[why] : 'Shut. Something rattles'],
+        ...(isAtDoors && !why && { buttons: [open] }),
+      }),
+      cell: {
+        art: `${id} ${isOpen}`,
+        now: true,
+        foot: `${i + 1}`,
+        said: [isOpen ? 'open' : 'shut'],
+        draw: (isBig) =>
+          spriteCanvas(
+            drawnWith(isOpen ? OPEN : (SHUT[i % SHUT.length] ?? OPEN), 'k'),
+            GEAR_COLORS,
+            isBig ? 5 : 3,
+          ),
+      },
+    };
   }
 
   private ware(ware: MarketWare, { level, looks, isAtStall }: TodayFacts): Row {
@@ -382,4 +483,93 @@ export class TodayPanel extends ListPanel {
   }
 }
 
+const capital = (words: string): string => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+
+/** The doors of the cupboard, as somebody painted them, and one that is open. */
+const SHUT: readonly (readonly string[])[] = [
+  [
+    'wwwwwwwwww',
+    'wrrrrrrrrw',
+    'wrrrrrrrrw',
+    'wrrrwrrrrw',
+    'wrrwwwrrrw',
+    'wrrrwrrrrw',
+    'wrrrrrrrrw',
+    'wrrrrrryrw',
+    'wrrrrrrrrw',
+    'wrrrrrrrrw',
+    'wrrrrrrrrw',
+    'wrrrrrrrrw',
+  ],
+  [
+    'wwwwwwwwww',
+    'wbbbbbbbbw',
+    'wbbbbbbbbw',
+    'wbbbwbbbbw',
+    'wbbwwwbbbw',
+    'wbbbwbbbbw',
+    'wbbbbbbbbw',
+    'wbbbbbbybw',
+    'wbbbbbbbbw',
+    'wbbbbbbbbw',
+    'wbbbbbbbbw',
+    'wbbbbbbbbw',
+  ],
+  [
+    'ssssssssss',
+    'swwwwwwwws',
+    'swwwwwwwws',
+    'swwwgwwwws',
+    'swwgggwwws',
+    'swwwnwwwws',
+    'swwwwwwwws',
+    'swwwwwwyws',
+    'swwwwwwwws',
+    'swwwwwwwws',
+    'swwwwwwwws',
+    'swwwwwwwws',
+  ],
+  [
+    'wwwwwwwwww',
+    'wggggggggw',
+    'wggggggggw',
+    'wgggyggggw',
+    'wgggbggggw',
+    'wggbbbgggw',
+    'wggggggggw',
+    'wggggggygw',
+    'wggggggggw',
+    'wggggggggw',
+    'wggggggggw',
+    'wggggggggw',
+  ],
+  [
+    'wwwwwwwwww',
+    'wttttttttw',
+    'wttttttttw',
+    'wtttrttttw',
+    'wtttwttttw',
+    'wtttrrtttw',
+    'wttttttttw',
+    'wttttttytw',
+    'wttttttttw',
+    'wttttttttw',
+    'wttttttttw',
+    'wttttttttw',
+  ],
+];
+const OPEN: readonly string[] = [
+  '.wwwwwwwwww',
+  'nwiiiiiiiiw',
+  'nnwiiiiiiiw',
+  'nnwiiiyiiiw',
+  'nnwiiyyyiiw',
+  'nnwiiiyiiiw',
+  'nnwiiiiiiiw',
+  'nnywiiiiiiw',
+  'nnwiiiiiiiw',
+  'nnwiiiiiiiw',
+  'nnwiiiiiiiw',
+  'nwiiiiiiiiw',
+];
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
