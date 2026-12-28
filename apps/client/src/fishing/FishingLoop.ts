@@ -106,6 +106,8 @@ export interface FishingEvents {
   kept?: (kept: RodKept) => void;
   /** The fish bit a piece out of the bar, or the bar is whole again. */
   bitten?: (isGone: boolean) => void;
+  /** The bar fetched something bright, or the fish ran into the post. */
+  gift?: (what: 'glint' | 'post') => void;
   /** A heart was spent, and the fish is still on. */
   saved?: (left: number) => void;
   /** The rod in hand or the player's standing changed. */
@@ -484,6 +486,8 @@ export class FishingLoop {
         reel.struckAt = reel.state.step;
         this.events.struck?.(true);
       }
+      if (reel.state.gifts?.tookAt === step) this.events.gift?.('glint');
+      if (reel.state.gifts?.bumpedAt === step) this.events.gift?.('post');
       if (reel.state.bitten !== bitten) this.events.bitten?.(reel.state.bitten > bitten);
       if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
       if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);

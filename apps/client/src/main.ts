@@ -470,6 +470,7 @@ import { QuestThings, SOLVED_AFTER, TURN_SECONDS } from './scene/QuestThings';
 import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
+import { standingRods } from './scene/standingRods';
 import { Townsfolk } from './scene/Townsfolk';
 import { coatOnStand, Wares } from './scene/Wares';
 import { LeadShow } from './shelter/LeadShow';
@@ -547,7 +548,7 @@ import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
-import { beatMark, pipsOf } from './ui/rodAbility';
+import { beatMark, onTrack, pipsOf } from './ui/rodAbility';
 import { ROD_SHELF_STORE, readRodShelf, rodShelfText } from './ui/rodShelf';
 import { SampleMenu } from './ui/SampleMenu';
 import {
@@ -3310,7 +3311,13 @@ async function start(): Promise<void> {
     const beat = beatMark(reel.state, reel.setup);
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     const next = nextWay(reel.state, reel.setup);
-    return { ...(beat && { beat }), ...(pips && { pips }), ...(next && { next }) };
+    const lies = onTrack(reel.state, reel.setup);
+    return {
+      ...(beat && { beat }),
+      ...(pips && { pips }),
+      ...(next && { next }),
+      ...(lies && { onTrack: lies }),
+    };
   };
   /** What rods do besides: the one that eats, and what some leave in the water. */
   const rodDesk = new RodDesk({
@@ -5925,6 +5932,17 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (wares) scene.add(wares.group);
+  /** Rods that stand out in the world, for whoever has not got them yet. */
+  const farRods = world
+    ? standingRods({
+        models,
+        ground: (x, z) => footing?.topAt(x, z),
+        names: others.names,
+        owns: (id) => bagPanel.view?.rods.includes(id) !== false,
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+      })
+    : undefined;
+  if (farRods) scene.add(farRods.group);
   /** The thing the player stands before, for a shop to open on. */
   const wareHere = (shop: WareStand['shop']): BagThing | undefined => {
     const near = wares?.near;
@@ -8171,6 +8189,7 @@ async function start(): Promise<void> {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
       },
+      gift: (what) => sound.play(what === 'glint' ? 'tug' : 'stoneRight'),
       saved: (left) => {
         sound.play('bite', { size: 2 });
         const more = left > 0 ? `${left} left` : 'the last one';
@@ -10070,12 +10089,14 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
     );
-    wares?.update(
-      inHall || crew.aboard ? undefined : player.position,
-      rig.camera,
-      pipeline.canvas,
-      !panelOpen && !loop.busy && !card.visible,
-    );
+    for (const stands of [wares, farRods]) {
+      stands?.update(
+        inHall || crew.aboard ? undefined : player.position,
+        rig.camera,
+        pipeline.canvas,
+        !panelOpen && !loop.busy && !card.visible,
+      );
+    }
     // The button for a place the player stands at, with the line in and no panel open.
     // Where two places reach over each other, the nearer one is used.
     if (seconds - boatLookedAt > 0.15) {

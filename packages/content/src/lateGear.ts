@@ -64,7 +64,7 @@ export const LATE_RODS: readonly Rod[] = [
     price: 1_250_000,
     level: 115,
     stats: { lure: 68, luck: 200, control: 26, calm: 26, strength: 70_000 },
-    gives: { parts: 2 },
+    gives: { parts: 2, glints: { every: 3, stays: 2.2, seconds: 0.6 } },
     effect: { kind: 'glint', colors: [0xffffff, 0xffd84a, 0x4c8cc8], rate: 1.2, burst: 12 },
   },
   {

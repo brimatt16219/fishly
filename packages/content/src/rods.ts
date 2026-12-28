@@ -283,7 +283,7 @@ export const RODS: readonly Rod[] = [
     worth: 3_000,
     level: 14,
     stats: { lure: 20, luck: 24, control: 16, calm: 16, strength: 800 },
-    gives: { reel: { start: 0.1 } },
+    gives: { reel: { start: 0.1 }, peg: { at: 0.5, dart: 0.45, stops: 1.2, times: 3 } },
   },
   {
     id: 'mosaic-rod',

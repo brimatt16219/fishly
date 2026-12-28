@@ -34,6 +34,8 @@ export interface WaresOptions {
   words: (ware: Ware, stand: WareStand) => WareWords;
   /** Opens the shop on that thing. */
   open: (stand: WareStand, ware: Ware) => void;
+  /** Its tags tell more than a price: they may take two lines. */
+  tells?: true;
   /** The layer over the game that names stand in. */
   names: HTMLElement;
 }
@@ -80,7 +82,7 @@ export class Wares {
   ) {
     this.group.name = 'wares';
     this.tag.type = 'button';
-    this.tag.className = 'ware-tag';
+    this.tag.className = options.tells ? 'ware-tag tells' : 'ware-tag';
     this.tag.hidden = true;
     // The thing itself is reached by the button of the shop, which opens on it.
     this.tag.tabIndex = -1;

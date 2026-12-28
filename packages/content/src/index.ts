@@ -498,6 +498,7 @@ export type * from './ring.ts';
 export { RING } from './ring.ts';
 export { ROD_JOBS, type RodJob, type RodJobs } from './rodJobs.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
+export { ROD_STANDS, type RodStand } from './rodStands.ts';
 export { RODS } from './rods.ts';
 export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROOT_WINDOW } from './rootWindow.ts';

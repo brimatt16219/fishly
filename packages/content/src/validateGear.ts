@@ -96,6 +96,24 @@ export function checkGives(
     entry.range('gives.hold.chance', gives.hold.chance, 0.05, 0.6);
     entry.range('gives.hold.seconds', gives.hold.seconds, 0.5, 3);
   }
+  if (gives.breathes) {
+    // Below 1 it would be a worse bar than the rod's own.
+    entry.range('gives.breathes.wide', gives.breathes.wide, 1.1, 1.5);
+    entry.range('gives.breathes.narrows', gives.breathes.narrows, 1, 8);
+    entry.range('gives.breathes.swells', gives.breathes.swells, 0.3, 3);
+  }
+  if (gives.glints) {
+    const { every, stays, seconds } = gives.glints;
+    entry.range('gives.glints.every', every, 2, 8);
+    entry.range('gives.glints.stays', stays, 0.8, every);
+    entry.range('gives.glints.seconds', seconds, 0.1, 1);
+  }
+  if (gives.peg) {
+    entry.range('gives.peg.at', gives.peg.at, 0.25, 0.75);
+    entry.range('gives.peg.dart', gives.peg.dart, 0.2, 1.5);
+    entry.range('gives.peg.stops', gives.peg.stops, 0.4, 2);
+    entry.whole('gives.peg.times', gives.peg.times, 1, 5);
+  }
   if (gives.ends) {
     entry.range('gives.ends.within', gives.ends.within, 0.1, 0.3);
     entry.range('gives.ends.drain', gives.ends.drain, 0.3, 0.9);

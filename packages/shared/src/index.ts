@@ -929,6 +929,7 @@ export {
   untilBeat,
   widthOf,
 } from './reel.ts';
+export { type GiftHelp, type GiftSteps, type GiftsKept, glintAt } from './reelGifts.ts';
 export * from './returning.ts';
 export {
   catchXp,

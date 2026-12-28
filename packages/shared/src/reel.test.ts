@@ -16,6 +16,7 @@ import {
 import {
   barWidth,
   fillSeconds,
+  fishNext,
   NO_HELP,
   nextWay,
   type ReelSetup,
@@ -28,6 +29,7 @@ import {
   widthOf,
 } from './reel.ts';
 import { playReel } from './reelBot.ts';
+import { glintAt } from './reelGifts.ts';
 import { canHook } from './weight.ts';
 
 const { reel: RULES, fight: FIGHT } = CONTENT;
@@ -368,6 +370,79 @@ describe('progress', () => {
     const idle = slip(false);
     idle.state.progress = 0.9;
     expect(idle.lost(10)).toBeGreaterThan(0);
+  });
+
+  it('breathes: narrower on the fish, wider off it, and never under its own width', () => {
+    const rules = reelSetup(0.5, STARTER, RULES, {
+      ...NO_HELP,
+      breathes: { wide: 1.3, narrows: 2, swells: 0.5 },
+    });
+    const state = startReel(rules);
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth * 1.3);
+    for (let i = 0; i < 3 * RATE; i++) {
+      state.progress = 0.5;
+      stepReel(state, rules, state.bar, i % 4 < 2);
+    }
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth);
+    for (let i = 0; i < RATE; i++) {
+      state.progress = 0.5;
+      stepReel(state, rules, state.bar > 0.5 ? 0 : 1, i % 4 < 2);
+    }
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth * 1.3);
+    // Nobody at the reel: it goes down and stays there.
+    for (let i = 0; i < 8 * RATE; i++) {
+      state.progress = 0.5;
+      stepReel(state, rules, 1, false);
+    }
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth);
+  });
+
+  it('brings the catch on for a glint under the bar, once for each, and only for a hand', () => {
+    const help = { ...NO_HELP, glints: { every: 1, stays: 0.8, seconds: 0.5 } };
+    const rules = reelSetup(0.5, STARTER, RULES, help);
+    const total = (isAtWork: boolean): number => {
+      const state = startReel(rules);
+      let taken = 0;
+      for (let i = 0; i < 6 * RATE; i++) {
+        state.progress = 0.5;
+        const glint = glintAt(rules.gifts, state.gifts, state.step);
+        if (glint) state.bar = glint.at;
+        stepReel(state, rules, state.bar, isAtWork && i % 4 < 2);
+        if (state.progress > 0.5 + rules.helped.fill * 2) taken++;
+      }
+      return taken;
+    };
+    expect(total(true)).toBe(5);
+    expect(total(false)).toBeLessThanOrEqual(1);
+  });
+
+  it('stops a fish that darts into the post, and none that strolls by', () => {
+    const peg = { at: 0.5, dart: 0.45, stops: 1, times: 2 };
+    const rules = reelSetup(0.5, STARTER, RULES, { ...NO_HELP, peg });
+    const run = (speed: number): number => {
+      const state = startReel(rules);
+      let place = 0.2;
+      let way = 1;
+      let stood = 0;
+      const path = {
+        next: () => {
+          place += (way * speed) / RATE;
+          if (place > 0.8 || place < 0.2) way = -way;
+          return place;
+        },
+      } as unknown as FishPath;
+      let fish = place;
+      for (let i = 0; i < 20 * RATE; i++) {
+        state.progress = 0.5;
+        const before = fish;
+        fish = fishNext(state, path, fish);
+        if (fish === before) stood++;
+        stepReel(state, rules, fish, i % 4 < 2);
+      }
+      return stood;
+    };
+    expect(run(0.8)).toBe(2 * RATE);
+    expect(run(0.2)).toBe(0);
   });
 
   it('stops for good once the fight is over', () => {
