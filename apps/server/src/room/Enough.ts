@@ -50,6 +50,8 @@ export interface EnoughHost {
   moved(seat: Seat): void;
   /** What an hour of fishing brings a player where they fish. */
   hour(seat: Seat): { xp: number };
+  /** Whether this player's errand still asks for a fish on the scales. */
+  asked(seat: Seat): boolean;
   /** Somebody laid a fish on the scales, and it went down. */
   weighed(seat: Seat): void;
 }
@@ -206,7 +208,10 @@ export class Enough {
 
   // ------------------------------------------------------------ the scales
 
-  /** Lays this fish on the scales, which go down for what is plain. It is gone then, and gold is handed back. */
+  /**
+   * Lays this fish on the scales, which go down for what is plain. It is gone then, and gold is
+   * handed back. A pan that is down for today still takes what an errand asks for, and pays nothing.
+   */
   weigh(seat: Seat, item: string | undefined): MidwayProblem | undefined {
     const { scales } = this.rules;
     const share = this.shares.get(seat.id);
@@ -215,17 +220,20 @@ export class Enough {
     const away = Math.hypot(middle.x + scales.x - x, middle.z + scales.z - z);
     if (!share || seat.aboard || away > scales.reach + SLACK) return 'away';
     if (this.room.isTrading(seat)) return 'trading';
-    if (doneToday(share, this.today) >= scales.aDay) return 'enough';
+    const isDown = doneToday(share, this.today) >= scales.aDay;
+    if (isDown && !this.host.asked(seat)) return 'enough';
     const fish = seat.bag.list.find(({ id }) => id === item);
     const kind = this.room.content.fish.find(({ id }) => id === fish?.fishId);
     const weight = kind ? weighsPlain(this.rules, kind) : 0;
-    const laid = onTheScales(this.rules, share, this.today, weight);
-    if (!fish || !laid || !mayLay(fish)) return 'spare';
+    const laid = isDown
+      ? { share: { ...share, all: share.all + weight }, full: false }
+      : onTheScales(this.rules, share, this.today, weight);
+    if (!fish || weight <= 0 || !laid || !mayLay(fish)) return 'spare';
     seat.bag.handOver([fish.id]);
     this.shares.set(seat.id, laid.share);
     const { drawer, minutes } = scales;
     const worth = weight * minutes + (laid.full ? drawer.minutes : 0);
-    const xp = Math.max(1, Math.round((this.host.hour(seat).xp * worth) / 60));
+    const xp = isDown ? 0 : Math.max(1, Math.round((this.host.hour(seat).xp * worth) / 60));
     // Never a coin: gold is worth nothing here.
     const bait = laid.full ? seat.bag.keep({ coins: 0, bait: drawer.bait }).bait : undefined;
     const record = {
@@ -240,7 +248,7 @@ export class Enough {
         pay: { coins: 0, xp, ...(bait && bait.count > 0 && { bait }) },
       }),
     );
-    seat.host.gainXp(xp);
+    if (xp > 0) seat.host.gainXp(xp);
     this.room.bagChanged(seat);
     this.tell(seat, {
       type: 'weighed',

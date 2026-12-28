@@ -67,7 +67,7 @@ export interface SmallPlacesOptions {
   /** What the places that come and go ask of the page. */
   fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night' | 'hat' | 'noise'>;
   halfMade: Pick<HalfMadeOptions, 'pot' | 'sit' | 'isSitting'>;
-  enough: Pick<EnoughOptions, 'level' | 'pan' | 'mapped' | 'unlaid'>;
+  enough: Pick<EnoughOptions, 'level' | 'pan' | 'asked' | 'mapped' | 'unlaid'>;
 }
 
 /**

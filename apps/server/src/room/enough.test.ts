@@ -66,7 +66,14 @@ function room(fish: Fish[] = []) {
   const b = player('b');
   const said: { to: string; message: MidwayMessage }[] = [];
   const writes: { record: QuestRecord; options?: Options }[] = [];
-  const now = { seconds: 0, wall: Date.UTC(2026, 11, 27, 12), seed: 1, trading: false, weighed: 0 };
+  const now = {
+    seconds: 0,
+    wall: Date.UTC(2026, 11, 27, 12),
+    seed: 1,
+    trading: false,
+    weighed: 0,
+    asked: false,
+  };
   const boats = new Map<string, { at: Pose }>();
   let aboard = [a.seat];
   const store = {
@@ -94,6 +101,7 @@ function room(fish: Fish[] = []) {
     aboardOf: () => aboard,
     moved: () => undefined,
     hour: () => ({ xp: 6000 }),
+    asked: () => now.asked,
     weighed: () => {
       now.weighed += 1;
     },
@@ -247,6 +255,23 @@ describe('the scales', () => {
     expect(enough.weigh(a.seat, 'f4')).toBe('enough');
     now.wall += 24 * 3_600_000;
     expect(enough.weigh(a.seat, 'f4')).toBeUndefined();
+  });
+
+  it('take what an errand asks for when they are down for today, and pay nothing for it', () => {
+    const { a, enough, now } = onIsle([
+      plain('heavy', 'quite-enough'),
+      plain('f1'),
+      plain('gold', 'heavy-purse'),
+    ]);
+    expect(enough.weigh(a.seat, 'heavy')).toBeUndefined();
+    const { xp, bait } = a.got;
+    expect(enough.weigh(a.seat, 'f1')).toBe('enough');
+    now.asked = true;
+    expect(enough.weigh(a.seat, 'gold')).toBe('spare');
+    expect(enough.weigh(a.seat, 'f1')).toBeUndefined();
+    expect(a.got).toMatchObject({ xp, bait, coins: 0 });
+    expect(now.weighed).toBe(2);
+    expect(a.bag).toHaveLength(1);
   });
 
   it('are out of reach from afar and in the middle of a trade', () => {

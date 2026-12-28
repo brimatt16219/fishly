@@ -2349,6 +2349,10 @@ async function start(): Promise<void> {
         enough: {
           level: () => shownLevel ?? 1,
           pan: () => forTheScales(bagPanel.view?.fish ?? []),
+          asked: () =>
+            questLog
+              .underWay()
+              .some(({ step: { task } }) => task.by === 'act' && task.act === 'weigh'),
           mapped: (gold) => grabSide.table.setGold(gold),
           unlaid: () => grabSide.table.refused(),
         },

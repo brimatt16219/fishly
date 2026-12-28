@@ -36,6 +36,8 @@ export interface EnoughOptions {
   level: () => number;
   /** The fish that would go on the scales. */
   pan: () => OnThePan | undefined;
+  /** Whether an errand still asks for a fish on the scales, which then take it on any day. */
+  asked: () => boolean;
   /** How the player stands with the map in five corners is news. */
   mapped: (standing: GoldStanding) => void;
   /** The room would not do something with it. */
@@ -99,7 +101,8 @@ export class EnoughShow {
       case 'weighed': {
         this.weighed = message.today;
         const isFull = message.drawer !== undefined;
-        say(`${words.weighed} ${isFull ? words.drawer : `${message.xp} XP.`}`, isFull ? 9 : 5);
+        const more = isFull ? words.drawer : message.xp > 0 ? `${message.xp} XP.` : '';
+        say(`${words.weighed} ${more}`.trim(), isFull ? 9 : 5);
         rest('chip', SCALES_AT.x, SCALES_AT.z);
         return true;
       }
@@ -135,7 +138,7 @@ export class EnoughShow {
 
   /** What there is to do where the player stands. */
   use(x: number, z: number): TrapUse | undefined {
-    const { ask, say, stopFishing, pan } = this.options;
+    const { ask, say, stopFishing, pan, asked } = this.options;
     const corner = this.looks ? goldUnder(ENOUGH, { x, z }) : undefined;
     if (corner?.from.by === 'look' && !this.gold.corners.includes(corner.id)) {
       const { from } = corner;
@@ -148,7 +151,7 @@ export class EnoughShow {
     }
     const away = Math.hypot(SCALES_AT.x - x, SCALES_AT.z - z);
     if (away > scales.reach) return undefined;
-    if (this.weighed >= scales.aDay) {
+    if (this.weighed >= scales.aDay && !asked()) {
       return { label: 'Gold scales', away, use: () => say(words.full, 5) };
     }
     const fish = pan();

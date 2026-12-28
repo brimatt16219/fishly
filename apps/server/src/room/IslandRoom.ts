@@ -1016,6 +1016,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const { week } = islandSettings.content;
       return anHour(week, bandOf(this.weekPlayer(seat), week));
     },
+    asked: (seat) => seat.quests.expects({ type: 'acted', act: 'weigh', count: 1 }),
     weighed: (seat) => this.quest(seat, { type: 'acted', act: 'weigh', count: 1 }),
   });
   /** What all seas build together, and who has cut the ribbon of what is finished. */
