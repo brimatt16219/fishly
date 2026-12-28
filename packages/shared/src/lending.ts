@@ -116,7 +116,7 @@ export const gapFrom = ({ most }: Pick<LendingRules['bang'], 'most'>, roll: numb
 // ------------------------------------------------------------------ Read by a Window
 
 /** Where the light lies at this hour, round the middle of the room: it goes round by itself. */
-export function lightAt(
+export function sunAt(
   { round, middle, wide, deep }: LendingRules['light'],
   hour: number,
 ): { x: number; z: number } {
@@ -131,16 +131,18 @@ export function isLit(
   { x, z }: Spot,
   slack = 0,
 ): boolean {
-  const at = lightAt(rules, hour);
+  const at = sunAt(rules, hour);
   return Math.abs(x - at.x) <= rules.half.x + slack && Math.abs(z - at.z) <= rules.half.z + slack;
 }
 
 // ------------------------------------------------------------------ Errata
 
-const spotOf = ({ spots, middle }: LendingRules['errata'], turn: number) => {
+const spotOf = ({ spots, middle, every }: LendingRules['errata'], turns: number) => {
+  const day = Math.round(24 / every);
+  const turn = ((turns % day) + day) % day;
   // Never twice running, and in another order all day long.
   const step = 1 + Math.floor(stream(Math.floor(turn / spots.length), 'errata')() * 3);
-  const at = spots[(((turn * step) % spots.length) + spots.length) % spots.length] ?? spots[0];
+  const at = spots[(turn * step) % spots.length] ?? spots[0];
   const { x, z } = at ?? { x: 0, z: 0 };
   return {
     rises: { x: middle.x + x, z: middle.z + z },

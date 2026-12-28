@@ -95,7 +95,7 @@ export interface LendingRules {
   fingers: { bites: BiteRules; margin: string };
   /** *Read by a Window*: there are fish only where the light lies, which goes round over the page. */
   light: {
-    /** Hours of the clock for once round. */
+    /** Hours of the clock for once round, which a day has a whole number of. */
     round: number;
     /** The middle of its way, how far to either side it goes, and half of what it covers. */
     middle: Spot;

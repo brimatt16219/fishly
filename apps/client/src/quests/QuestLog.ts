@@ -68,6 +68,7 @@ import {
 import { weighSpot } from '../smallPlaces/enough';
 import { actSpot } from '../smallPlaces/fleeting';
 import { buildSpot } from '../smallPlaces/halfMade';
+import { bookSpot } from '../smallPlaces/lending';
 import { undertowSpot } from '../smallPlaces/undertow';
 
 /** Something a quest has a player see to at one spot, or what is left there afterwards. */
@@ -680,6 +681,7 @@ export class QuestLog {
           this.options.grab?.(task.act) ??
           buildSpot(task.act) ??
           weighSpot(task.act) ??
+          bookSpot(task.act) ??
           undertowSpot(task.act, from) ??
           actSpot(task.act, from)
         );

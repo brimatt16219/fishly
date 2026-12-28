@@ -1,10 +1,13 @@
-import { PLACE_TRICKS } from '@fishly/content';
-import { beadsLit, isCharged, type MidwayMessage } from '@fishly/shared';
+import { type ChargeRules, PLACE_TRICKS } from '@fishly/content';
+import { beadsLit, isCharged } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { RestEffect } from '../audio/restRecipes';
 import { PALETTE } from '../models/palette';
 
-const { charge } = PLACE_TRICKS;
+/** A pool that fills: that of the Kiln Isle, or another that keeps to the same rule. */
+type FillingPool = Pick<ChargeRules, 'x' | 'y' | 'z' | 'reach' | 'outline' | 'full' | 'beads'> & {
+  words: { near: string; some?: string; full: string; worn: string };
+};
 const DRAWN_WITHIN = 60;
 /** How far outside the rim they lie. */
 const OUT = 0.55;
@@ -31,7 +34,9 @@ export class ChargeShow {
       say: (words: string, lasts?: number) => void;
       rest: (name: RestEffect, x: number, z: number, note?: number) => void;
     },
+    private readonly pool: FillingPool = PLACE_TRICKS.charge,
   ) {
+    const charge = pool;
     this.group.name = 'charged-pool';
     this.group.visible = false;
     const wide = Math.max(
@@ -67,7 +72,7 @@ export class ChargeShow {
   /** How far the rim of the pool is from its middle, one way. */
   private rim(way: number, wide: number): number {
     const [dx, dz] = [Math.sin(way), Math.cos(way)];
-    const { outline, x, z } = charge;
+    const { outline, x, z } = this.pool;
     for (let i = 0; i < outline.length; i++) {
       const [ax = 0, az = 0] = outline[i] ?? [];
       const [bx = 0, bz = 0] = outline[(i + 1) % outline.length] ?? [];
@@ -81,7 +86,8 @@ export class ChargeShow {
     return wide;
   }
 
-  hear({ charge: points, by }: Extract<MidwayMessage, { type: 'charge' }>): void {
+  hear({ charge: points, by }: { charge: number; by?: string }): void {
+    const charge = this.pool;
     const before = beadsLit(charge, this.points);
     this.points = points;
     const now = beadsLit(charge, points);
@@ -92,7 +98,8 @@ export class ChargeShow {
       say(charge.words.worn, 6);
     } else if (now > before) {
       rest('crystalRing', charge.x, charge.z, NOTES[now - 1]);
-      say(isCharged(charge, points) ? charge.words.full : charge.words.some, 6);
+      const words = isCharged(charge, points) ? charge.words.full : charge.words.some;
+      if (words) say(words, 6);
     }
   }
 
@@ -101,10 +108,11 @@ export class ChargeShow {
   }
 
   get state(): { charge: number; lit: number } {
-    return { charge: this.points, lit: beadsLit(charge, this.points) };
+    return { charge: this.points, lit: beadsLit(this.pool, this.points) };
   }
 
   update(seconds: number, player: THREE.Vector3): void {
+    const charge = this.pool;
     const away = Math.hypot(player.x - charge.x, player.z - charge.z);
     this.group.visible = away < DRAWN_WITHIN;
     if (!this.group.visible) {

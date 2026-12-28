@@ -107,7 +107,7 @@ export const LENDING: LendingRules = {
       'In pencil: "They bite BACK. A fish outside your bar takes a piece out of it. Hold it a moment and it heals. Ow."',
   },
   light: {
-    round: 2.5,
+    round: 2,
     middle: { x: 0, z: -2.25 },
     wide: 3.6,
     deep: 1.35,

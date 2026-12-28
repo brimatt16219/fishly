@@ -2008,6 +2008,7 @@ async function start(): Promise<void> {
           moonless: late.isMoonless,
           slab: small?.glass.isUp === true,
           plug: small?.undertow.isPlugOut === true,
+          book: small?.lending.out,
           weather: weatherSeen(),
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
@@ -2327,6 +2328,7 @@ async function start(): Promise<void> {
         calm: () => settings.lessFlashing,
         thunder: (near) => sound.thunder(near),
         afloat: () => afloat(),
+        bobber: () => (line.state === 'floating' ? line.bobberPosition : undefined),
         talkTo: (person) => talkToKeeper(person),
         fleeting: {
           weather: () => weatherSeen(),
