@@ -14,7 +14,7 @@ export const UPBEAT_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Thin, white at the tip, and always pointing at somebody.',
     weight: { min: 0.05, max: 0.5 },
-    pricePerKg: 28,
+    pricePerKg: 38,
     look: {
       length: 0.3,
       depth: 0.14,
@@ -40,7 +40,7 @@ export const UPBEAT_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Comes on one, is gone on four. Nobody has met it on five.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 16,
+    pricePerKg: 22,
     look: {
       length: 0.28,
       depth: 0.34,
@@ -66,7 +66,7 @@ export const UPBEAT_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Has never once been rained on, and lets one know it.',
     weight: { min: 0.3, max: 2.2 },
-    pricePerKg: 23,
+    pricePerKg: 31,
     look: {
       length: 0.34,
       depth: 0.52,
@@ -92,7 +92,7 @@ export const UPBEAT_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'So low that one hears it with the feet, and only there.',
     weight: { min: 0.8, max: 4.4 },
-    pricePerKg: 38,
+    pricePerKg: 51,
     look: {
       length: 0.5,
       depth: 0.4,
@@ -118,7 +118,7 @@ export const UPBEAT_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Black and slow. It has been about to turn over for years.',
     weight: { min: 1.6, max: 7.4 },
-    pricePerKg: 74,
+    pricePerKg: 100,
     look: {
       length: 0.56,
       depth: 0.6,
