@@ -91,6 +91,14 @@ const MAPLES: readonly (readonly [x: number, z: number, version: number])[] = [
 const DRESS = placements([
   ...LANE.map((z, i): Row => ['seconds-table', LANE_X, LAWN, z, 90, i]),
   ...LAWN_PARTS.map((x, i): Row => ['seconds-table', x, LAWN, LAWN_Z, 0, (i + 2) % 3]),
+  ...LANE.flatMap((z): Row[] => [
+    ['seconds-chairs', LANE_X, LAWN, z, 90, 0],
+    ['seconds-chairs', LANE_X, LAWN, z, 270, 1],
+  ]),
+  ...LAWN_PARTS.flatMap((x, i): Row[] => [
+    ['seconds-chairs', x, LAWN, LAWN_Z, 0, i % 2],
+    ['seconds-chairs', x, LAWN, LAWN_Z, 180, (i + 1) % 2],
+  ]),
   // On the chairs on the far side, so that whoever looks from the town sees their faces.
   ...SALT.seats.map(
     ({ x, z }, i): Row => ['seconds-guest', x, LAWN, z, x > 15 ? 90 : 0, GUESTS[i]],
@@ -187,7 +195,7 @@ export const SECONDS: Festival = {
     done: 'The Deep Dish is served. Nobody has found the bottom of it.',
     ...PIE,
     reach: 3.6,
-    model: 'deep-dish',
+    model: 'long-pie',
     stages: 6,
     needs: { least: 10, each: 6, most: 60 },
     carries: 6,

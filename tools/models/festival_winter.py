@@ -263,7 +263,6 @@ def doors(m, v):
         for i in range(ACROSS):
             x, y = (i - (ACROSS - 1) / 2) * SPAN, 0.34 + row * SPAN
             m.box(SPAN - 0.1, SPAN - 0.1, 0.06).at(x, y, 0.26).paint(colours[(i + row * 2) % 6])
-            m.box(0.06, 0.06, 0.05).at(x + 0.13, y + 0.17, 0.3).paint("brass")
     for x in (-1.72, 1.72):
         m.box(0.18, 0.24, 0.18).at(x, 1.9, 0.16).paint("lantern").use("lamp")
         m.box(0.22, 0.05, 0.22).at(x, 2.14, 0.16).paint("iron")
@@ -322,7 +321,7 @@ RING = (3.3, 1.95)
 @dress("muffling-rails")
 def rails(m, v):
     """A ring of rails for a train no higher than a boot."""
-    count = 26
+    count = 20
     for i in range(count):
         a = math.tau * i / count
         x, z = math.sin(a) * RING[0], math.cos(a) * RING[1]
@@ -372,10 +371,10 @@ def train(m, v):
 @bobber("woolly-bobble")
 def bobber_bobble(m, v):
     """The best part of a hat, without the hat."""
-    m.ball(0.2, 1).at(0, 0.04, 0).paint("feltRed")
+    m.ball(0.2, 1).at(0, -0.14, 0).paint("feltRed")
     for i in range(6):
         a = math.radians(i * 60)
-        m.box(0.08, 0.08, 0.08).at(math.sin(a) * 0.17, 0.04 + 0.06 * (i % 2), math.cos(a) * 0.17).paint("paintWhite")
+        m.box(0.08, 0.08, 0.08).at(math.sin(a) * 0.17, -0.02 + 0.08 * (i % 2), math.cos(a) * 0.17).paint("paintWhite")
     m.box(0.05, 0.1, 0.05).at(0, 0.22, 0).paint("sunGold")
 
 
@@ -401,15 +400,15 @@ def decor_snowed_in(m, v):
 @decor("knitted-snowman")
 def decor_snowman(m, v):
     """It will not melt. It may shrink."""
-    m.ball(0.26, 1).at(0, 0.22, 0).paint("coatWoolLight")
-    m.ball(0.18, 1).at(0, 0.56, 0).paint("coatWoolLight")
+    m.ball(0.26, 1).at(0, 0, 0).paint("ivoryLight")
+    m.ball(0.18, 1).at(0, 0.44, 0).paint("ivoryLight")
     m.box(0.36, 0.07, 0.36).at(0, 0.4, 0).paint("feltRed")
     m.box(0.09, 0.2, 0.05).at(0.1, 0.22, 0.22).paint("feltRed")
     for x in (-0.07, 0.07):
         m.box(0.05, 0.05, 0.04).at(x, 0.58, 0.16).paint("eye")
     m.box(0.05, 0.05, 0.14).at(0, 0.52, 0.2).paint("coralOrange")
     m.cylinder(0.15, 0.13, 7, top=0.08).at(0, 0.7, 0).paint("poolTurquoise")
-    m.ball(0.06, 1).at(0, 0.86, 0).paint("sunGold")
+    m.ball(0.06, 1).at(0, 0.82, 0).paint("sunGold")
 
 
 @hat("teacosy")

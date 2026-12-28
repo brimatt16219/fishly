@@ -20,8 +20,8 @@ def dress(name, variants=1, sits="ground"):
 def gourd(m, size, x=0.0, y=0.0, z=0.0, face=0, turn=0):
     """A pumpkin with a face cut into it, by somebody who had seen one face before. Its light is inside."""
     with m.group() as whole:
-        m.ball(0.5, 1).scale(1, 0.8, 0.9).at(0, 0.36, 0).paint("mapleOrange")
-        m.ball(0.44, 1).scale(1.12, 0.8, 0.86).turn(36).at(0, 0.37, 0).paint("coralOrange")
+        m.ball(0.5, 1).scale(1, 0.8, 0.9).at(0, 0, 0).paint("mapleOrange")
+        m.ball(0.44, 1).scale(1.12, 0.8, 0.86).turn(36).at(0, 0.03, 0).paint("coralOrange")
         m.cylinder(0.07, 0.2, 5, top=0.05).tilt(z=14).at(0, 0.72, 0).paint("trunk")
         if face == 0:
             marks = ((-0.17, 0.42, 0.14, 0.14), (0.17, 0.42, 0.14, 0.14), (0, 0.2, 0.42, 0.09), (-0.2, 0.27, 0.08, 0.08), (0.2, 0.27, 0.08, 0.08))
@@ -202,9 +202,9 @@ def simmer(m, v):
     The pot, as it fills: empty, a puddle in it, then green, orange and purple in their
     turn, and at last it boils over with everybody's part in it, and has a spoon that stands.
     """
-    for i in range(9):
-        a = math.tau * i / 9
-        m.box(0.3, 0.2, 0.24).turn(math.degrees(a)).at(math.sin(a) * 1.05, 0, math.cos(a) * 1.05).paint("rockDark" if i % 2 else "rock")
+    for i in range(7):
+        a = math.tau * i / 7
+        m.box(0.34, 0.2, 0.24).turn(math.degrees(a)).at(math.sin(a) * 1.05, 0, math.cos(a) * 1.05).paint("rockDark" if i % 2 else "rock")
     for i in range(4 if v else 2):
         a = i * 45
         m.cylinder(0.1, 1.3, 5).tilt(z=90).at(0.65, 0.12 + 0.05 * (i % 2), 0).paint("trunk")
@@ -220,20 +220,20 @@ def simmer(m, v):
     if v == 0:
         m.box(0.62, 0.36, 0.05).tilt(x=-12).at(0, 0.8, 1.02).paint("paintWhite")
         m.box(0.4, 0.08, 0.03).tilt(x=-12).at(0, 0.98, 1.05).paint("paintRed")
-    for i in range((0, 2, 3, 4, 5, 7)[v]):
-        a = math.tau * i / 7 + 0.4
-        m.ball(0.11 + 0.04 * (i % 3), 1).at(math.sin(a) * 0.5, level, math.cos(a) * 0.5).paint(("glimLight", "coralOrange", "sparkAqua")[(i + v) % 3])
+    for i in range((0, 2, 3, 4, 4, 3)[v]):
+        a = math.tau * i / 5 + 0.4
+        m.ball(0.12 + 0.04 * (i % 3), 1).at(math.sin(a) * 0.5, level, math.cos(a) * 0.5).paint(("glimLight", "coralOrange", "sparkAqua")[(i + v) % 3])
     if v >= 2:  # the spoon
         m.cylinder(0.05, 1.5, 5).tilt(z=-16).at(0.3, level - 0.4, -0.2).paint("woodPale")
     if v == 5:
-        for i in range(5):
-            a = math.tau * i / 5 + 0.2
+        for i in range(4):
+            a = math.tau * i / 4 + 0.2
             m.box(0.22, 0.5, 0.08).turn(math.degrees(a)).at(math.sin(a) * 0.92, 1.18, math.cos(a) * 0.92).paint("clothPurple")
         # Steam in the shape of nobody.
-        for x, y, s in ((0, 2.15, 0.34), (0.1, 2.65, 0.26), (-0.04, 3.05, 0.16)):
+        for x, y, s in ((0, 1.85, 0.34), (0.1, 2.35, 0.26)):
             m.ball(s, 1).at(x, y, 0).paint("moonWhite")
         for x in (-0.02, 0.2):
-            m.box(0.08, 0.1, 0.05).at(x, 2.68, 0.24).paint("eye")
+            m.box(0.08, 0.1, 0.05).at(x, 2.6, 0.22).paint("eye")
     if v:
         m.light(0, 0.6, 1.1)
     m.stands(2.1)
@@ -244,7 +244,7 @@ def simmer(m, v):
 
 @bobber("grinning-gourd")
 def bobber_gourd(m, v):
-    m.ball(0.21, 1).scale(1.1, 0.85, 1).at(0, 0.03, 0).paint("mapleOrange")
+    m.ball(0.21, 1).scale(1.1, 0.85, 1).at(0, -0.14, 0).paint("mapleOrange")
     m.cylinder(0.04, 0.12, 5).at(0, 0.18, 0).paint("trunk")
     for x in (-0.08, 0.08):
         m.box(0.06, 0.07, 0.05).at(x, 0.05, 0.18).paint("lampYellow").use("lamp")

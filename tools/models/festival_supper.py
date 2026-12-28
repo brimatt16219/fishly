@@ -23,10 +23,9 @@ def chair(m, x, z, colour, turn=0):
     with m.group() as one:
         m.box(0.46, 0.07, 0.44).at(0, SEAT - 0.07, 0).paint(colour)
         for sx in (-0.18, 0.18):
-            m.box(0.07, 0.98, 0.07).at(sx, 0, -0.2).paint(colour)
-            m.box(0.07, SEAT - 0.07, 0.07).at(sx, 0, 0.17).paint(colour)
-        for y in (0.62, 0.84):
-            m.box(0.36, 0.09, 0.05).at(0, y, -0.2).paint(colour)
+            m.box(0.08, 0.98, 0.08).at(sx, 0, -0.2).paint(colour)
+        m.box(0.4, SEAT - 0.07, 0.06).at(0, 0, 0.17).paint(colour)
+        m.box(0.36, 0.22, 0.05).at(0, 0.68, -0.2).paint(colour)
     one.turn(turn).at(x, 0, z)
 
 
@@ -35,7 +34,7 @@ def table(m, v):
     """
     Three and a half metres of the hundred, along x: a cloth, plates, candles, and what
     everybody brought. Chairs stand on both sides, every one of them empty: whoever sits
-    is a model of their own beside them.
+    is a model of their own beside them. The chairs of one side are `seconds-chairs`.
     """
     m.box(3.5, 0.08, 1.0).at(0, 0.72, 0).paint("woodPale")
     for x in (-1.45, 0, 1.45):
@@ -45,29 +44,34 @@ def table(m, v):
     m.box(3.56, 0.03, 0.2).at(0, 0.82, 0).paint(runner)
     for i, x in enumerate((-1.3, -0.44, 0.44, 1.3)):
         for side in (-1, 1):
-            m.cylinder(0.15, 0.03, 7).at(x, 0.8, side * 0.36).paint("porcelain")
+            m.box(0.27, 0.03, 0.24).at(x, 0.8, side * 0.36).paint("porcelain")
             if (i + (side > 0) + v) % 3:
                 m.box(0.12, 0.07, 0.1).at(x, 0.83, side * 0.36).paint(("wheat", "coralOrange", "leavesLight")[(i + v) % 3])
     for x in (-0.86, 0.86):
         m.box(0.09, 0.2, 0.09).at(x, 0.85, 0).paint("ivoryLight")
         m.cone(0.05, 0.14, 4).at(x, 1.05, 0).paint("emberGold").use("flame")
     if v == 0:  # a loaf, and a bowl of apples
-        m.ball(0.24, 1).scale(1.5, 0.7, 0.9).at(0, 0.88, 0).paint("wheat")
+        m.ball(0.24, 1).scale(1.5, 0.7, 0.9).at(0, 0.82, 0).paint("wheat")
         for x, z in ((1.3, 0.0), (1.42, 0.08), (1.38, -0.08)):
-            m.ball(0.09, 1).at(x, 0.9, z).paint("paintRed")
+            m.ball(0.09, 1).at(x, 0.84, z).paint("paintRed")
     elif v == 1:  # a gourd that was not asked, and a jug
-        m.ball(0.24, 1).scale(1.1, 0.8, 1).at(0, 0.98, 0).paint("mapleOrange")
+        m.ball(0.24, 1).scale(1.1, 0.8, 1).at(0, 0.84, 0).paint("mapleOrange")
         m.cylinder(0.1, 0.26, 7, top=0.07).at(-1.32, 0.84, 0).paint("paintBlue")
     else:  # a fish as long as the dish, and longer
         m.box(0.8, 0.04, 0.32).at(0, 0.84, 0).paint("porcelain")
-        m.ball(0.16, 1).scale(2.1, 0.7, 0.8).at(-0.05, 0.94, 0).paint("bronze")
+        m.ball(0.16, 1).scale(2.1, 0.7, 0.8).at(-0.05, 0.87, 0).paint("bronze")
         m.loft([[(0.24, y, 0), (0.48, y, 0.16), (0.48, y, -0.16)] for y in (0.92, 0.97)]).paint("bronzeDark")
+    m.light(0, 1.1, 0)
+    m.stands(3.6, 1.1)
+
+
+@dress("seconds-chairs", 2)
+def chairs(m, v):
+    """The four chairs of one side, no two from the same house, for a table whose middle is the origin. They look to +z."""
     wood = ("plank", "door", "woodPale")
     for i, x in enumerate((-1.3, -0.44, 0.44, 1.3)):
-        chair(m, x, -0.82, wood[(i + v) % 3], 0 if i != 2 else 8)
-        chair(m, x, 0.82, wood[(i + v + 1) % 3], 180 if i != 1 else 172)
-    m.light(0, 1.1, 0)
-    m.stands(3.6, 2.1)
+        chair(m, x, -0.82, wood[(i + v) % 3], (0, -7, 0, 6)[(i + v) % 4])
+    m.stands()
 
 
 GUESTS = (
@@ -196,16 +200,16 @@ def stall(m, v):
         m.box(1.9, 0.06, 0.3).at(0, y + 0.34 if y < 1.1 else y + 0.3, -0.22).paint("woodPale")
     m.box(2.1, 0.12, 0.4).at(0, 2.38, -0.22).paint("door")
     for i in range(4):
-        m.cylinder(0.17, 0.03, 8).tilt(x=78).at(-0.66 + i * 0.44, 2.03, -0.18).paint("porcelain")
-        m.cylinder(0.08, 0.035, 6).tilt(x=78).at(-0.66 + i * 0.44, 2.04, -0.17).paint("paintBlue")
+        m.cylinder(0.17, 0.03, 6).tilt(x=78).at(-0.66 + i * 0.44, 2.03, -0.18).paint("porcelain")
+        m.box(0.12, 0.12, 0.03).tilt(x=-12).at(-0.66 + i * 0.44, 2.04, -0.17).paint("paintBlue")
     for x, c in ((-0.6, "maple"), (-0.2, "sunGold"), (0.55, "leavesLight")):
         m.cylinder(0.1, 0.2, 7).at(x, 1.42, -0.2).paint(c)
         m.cylinder(0.11, 0.04, 7).at(x, 1.61, -0.2).paint("paintWhite")
     # A gravy boat, a sprout, and a very small table.
     m.box(0.3, 0.13, 0.16).at(-0.6, 1.04, 0.12).paint("porcelain")
     m.box(0.1, 0.06, 0.1).at(-0.4, 1.11, 0.12).paint("porcelain")
-    m.box(0.22, 0.03, 0.1).at(-0.6, 1.15, 0.12).paint("bronzeDark")
-    m.cylinder(0.14, 0.02, 7).at(0.02, 1.0, 0.16).paint("porcelain")
+    m.box(0.22, 0.03, 0.1).at(-0.6, 1.15, 0.12).paint("plankDark")
+    m.box(0.24, 0.02, 0.22).at(0.02, 1.0, 0.16).paint("porcelain")
     m.ball(0.08, 1).at(0.02, 1.08, 0.16).paint("leavesLight")
     m.box(0.34, 0.03, 0.24).at(0.6, 1.16, 0.14).paint("paintWhite")
     m.box(0.06, 0.16, 0.06).at(0.6, 1.0, 0.14).paint("trunk")
@@ -240,7 +244,7 @@ def cook(m, v):
     m.stands(0.7, 0.5)
 
 
-@dress("deep-dish", 6)
+@dress("long-pie", 6)
 def deep_dish(m, v):
     """
     The pie: an empty dish, then filling and more of it, then a crust, and at last all of
@@ -267,10 +271,10 @@ def deep_dish(m, v):
         m.lathe([(1.42, 0.88), (1.2, 1.2), (0.7, 1.46), (0.2, 1.54)], 12).paint("wheat")
         for i in range(12):
             a = math.tau * (i + 0.5) / 12
-            m.box(0.38, 0.16, 0.26).turn(math.degrees(a)).at(math.sin(a) * 1.38, 0.86, math.cos(a) * 1.38).paint("bronze")
+            m.box(0.38, 0.16, 0.26).turn(math.degrees(a)).at(math.sin(a) * 1.38, 0.86, math.cos(a) * 1.38).paint("mapleGold")
         # A fish in pastry on the lid.
-        m.ball(0.26, 1).scale(1.5, 0.35, 0.8).at(-0.35, 1.42, 0.42).paint("bronze")
-        m.loft([[(-0.02, y, 0.42), (0.22, y - 0.03, 0.62), (0.22, y - 0.03, 0.24)] for y in (1.42, 1.48)]).paint("bronze")
+        m.ball(0.26, 1).scale(1.5, 0.35, 0.8).at(-0.35, 1.36, 0.42).paint("plank")
+        m.loft([[(-0.02, y, 0.42), (0.22, y - 0.03, 0.62), (0.22, y - 0.03, 0.24)] for y in (1.42, 1.48)]).paint("plank")
     if v == 5:
         m.cylinder(0.2, 0.62, 7).at(0.35, 1.36, -0.2).paint("kilnBrick")
         m.cylinder(0.25, 0.1, 7).at(0.35, 1.94, -0.2).paint("foundryBrickDark")
@@ -297,17 +301,17 @@ def salt(m, v):
 @bobber("last-sprout")
 def bobber_sprout(m, v):
     """It has been offered to everybody twice."""
-    m.ball(0.18, 1).at(0, 0.03, 0).paint("leavesLight")
+    m.ball(0.18, 1).at(0, -0.13, 0).paint("leavesLight")
     for i in range(4):
         a = math.radians(45 + i * 90)
-        m.ball(0.1, 1).scale(1, 1.3, 1).at(math.sin(a) * 0.12, 0.0, math.cos(a) * 0.12).paint("leaves")
+        m.ball(0.1, 1).scale(1, 1.3, 1).at(math.sin(a) * 0.12, -0.12, math.cos(a) * 0.12).paint("leaves")
     m.cylinder(0.04, 0.08, 5).at(0, 0.18, 0).paint("paintWhite")
 
 
 @bobber("dropped-fork")
 def bobber_fork(m, v):
     """It went under the table in the first hour, and has not stopped going down since."""
-    m.ball(0.14, 1).at(0, -0.02, 0).paint("birchBark")
+    m.ball(0.14, 1).at(0, -0.14, 0).paint("birchBark")
     m.box(0.07, 0.24, 0.05).at(0, 0.06, 0).paint("fishSilver")
     m.box(0.23, 0.06, 0.05).at(0, 0.28, 0).paint("fishSilver")
     for x in (-0.09, 0, 0.09):
@@ -334,7 +338,7 @@ def decor_pie(m, v):
     m.lathe([(0.3, 0), (0.42, 0.24)], 10).paint("porcelain")
     m.cylinder(0.43, 0.05, 10).at(0, 0.21, 0).paint("paintBlue")
     m.lathe([(0.44, 0.26), (0.32, 0.4), (0.06, 0.48)], 10).paint("wheat")
-    m.ball(0.12, 1).scale(1.5, 0.4, 0.8).at(-0.08, 0.44, 0.1).paint("bronze")
+    m.ball(0.12, 1).scale(1.5, 0.4, 0.8).at(-0.08, 0.42, 0.1).paint("plank")
     m.cylinder(0.06, 0.18, 6).at(0.1, 0.4, -0.08).paint("kilnBrick")
     m.ball(0.07, 1).at(0.12, 0.66, -0.08).paint("paintWhite")
 
@@ -346,7 +350,7 @@ def hat_gravyboat(m, v):
     m.cylinder(0.22, 0.06, 8, top=0.18).at(0, TOP, 0).paint("porcelain").use("tint")
     m.loft([ring(0.66, TOP + 0.05), ring(1.0, TOP + 0.27)]).paint("porcelain").use("tint")
     m.loft([ring(1.03, TOP + 0.22), ring(1.05, TOP + 0.27)]).paint("paintBlue").use("trim")
-    m.loft([ring(0.86, TOP + 0.265), ring(0.84, TOP + 0.285)]).paint("bronzeDark")
+    m.loft([ring(0.86, TOP + 0.265), ring(0.84, TOP + 0.285)]).paint("plankDark")
     m.box(0.06, 0.2, 0.05).at(0, TOP + 0.1, -0.33).paint("porcelain").use("tint")
     m.box(0.06, 0.05, 0.12).at(0, TOP + 0.28, -0.3).paint("porcelain").use("tint")
 
