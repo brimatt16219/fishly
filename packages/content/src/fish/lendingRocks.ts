@@ -236,7 +236,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'It cannot watch, and it cannot stop.',
     fact: 'Fingernails grow about three millimetres a month. Toenails are far slower.',
     weight: { min: 0.4, max: 2.4 },
-    pricePerKg: 6.6,
+    pricePerKg: 4.75,
     look: {
       length: 0.38,
       depth: 0.36,
@@ -263,7 +263,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Cracks when it turns round. It knows that you mind.',
     fact: 'No muscle in a finger bends it. The forearm does that, by long strings.',
     weight: { min: 1.1, max: 6.5 },
-    pricePerKg: 5.2,
+    pricePerKg: 3.74,
     look: {
       length: 0.6,
       depth: 0.44,
@@ -290,7 +290,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Only ever takes the smallest one. It is being polite.',
     fact: 'Without its little finger a hand loses about a third of its grip.',
     weight: { min: 3, max: 17 },
-    pricePerKg: 11.2,
+    pricePerKg: 8.06,
     look: {
       length: 0.62,
       depth: 0.5,
@@ -317,7 +317,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Points at people. See also: manners.',
     fact: 'No two fingers have the same print, not even two of one hand.',
     weight: { min: 13, max: 66 },
-    pricePerKg: 7.4,
+    pricePerKg: 5.33,
     look: {
       length: 1.06,
       depth: 0.17,
@@ -344,7 +344,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Named after the last person who weighed it.',
     fact: 'People count in tens, most likely because they had ten fingers to do it on.',
     weight: { min: 170, max: 590 },
-    pricePerKg: 2.6,
+    pricePerKg: 1.87,
     look: {
       length: 1.0,
       depth: 0.4,
@@ -509,7 +509,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'For "carp", read "not a carp".',
     fact: 'A starfish is no fish. Neither is a jellyfish, nor a cuttlefish.',
     weight: { min: 0.4, max: 2.4 },
-    pricePerKg: 6.6,
+    pricePerKg: 7.66,
     look: {
       length: 0.44,
       depth: 0.42,
@@ -536,7 +536,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Swims on its back, and thinks the same of you.',
     fact: 'The upside-down catfish of the Congo swims belly up, and is darker below.',
     weight: { min: 1.1, max: 6.5 },
-    pricePerKg: 5.2,
+    pricePerKg: 6.03,
     look: {
       length: 0.6,
       depth: 0.32,
@@ -563,7 +563,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'It is a pkie. It has stopped minding.',
     fact: 'A Bible of 1631 left out one small "not". Its printers were fined 300 pounds.',
     weight: { min: 3, max: 17 },
-    pricePerKg: 11.2,
+    pricePerKg: 12.99,
     look: {
       length: 0.96,
       depth: 0.2,
@@ -590,7 +590,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'Nothing on this side of it but the words.',
     fact: 'A young flounder has an eye on either side. Then one moves over to the other.',
     weight: { min: 13, max: 66 },
-    pricePerKg: 7.4,
+    pricePerKg: 8.58,
     look: {
       length: 0.94,
       depth: 0.68,
@@ -618,7 +618,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
     hint: 'It was here a moment ago. It says so on the page after.',
     fact: '"Errata" is Latin for things gone astray. One alone is an erratum.',
     weight: { min: 170, max: 590 },
-    pricePerKg: 2.6,
+    pricePerKg: 3.02,
     look: {
       length: 1.16,
       depth: 0.42,

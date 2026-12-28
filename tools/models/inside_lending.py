@@ -70,7 +70,7 @@ def cases(m, long, high, edge):
 
 
 reading = room("lending-room")
-reading.floor(boards(("boxWood", "boxWoodLight", "boxWood", "boxWoodDark")), stub="boxWoodDark")
+reading.floor(boards(("boxWood", "boxWoodLight", "boxWood", "boxWoodDark"), gap=0.0), stub="boxWoodDark")
 reading.walls(cases)
 
 
@@ -467,7 +467,7 @@ def panels(m, long, high, edge):
 
 
 window = room("book-window")
-window.floor(boards(("boxWoodLight", "woodPale", "boxWoodLight", "plank")), stub="boxWoodDark", rim="boxWoodDark")
+window.floor(boards(("boxWoodLight", "woodPale", "boxWoodLight", "plank"), gap=0.0), stub="boxWoodDark", rim="boxWoodDark")
 window.walls(page("mapleGold", "boxWoodDark", "boxWoodLight", panels))
 
 

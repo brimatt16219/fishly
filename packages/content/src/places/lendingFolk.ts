@@ -20,7 +20,7 @@ export const LENDING_FOLK: readonly Townsperson[] = [
     ...at(keeper),
     y: LENDING_FLOOR,
     turn: 40,
-    reach: 2.6,
+    reach: 3.2,
     greeting: 'Dry hands?',
     lines: [
       'One book at a time. Take it down, lay it on the lectern, step in. Then you bring it back.',

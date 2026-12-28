@@ -463,10 +463,10 @@ export const AREAS: readonly Area[] = [
     baseXp: 30,
     habitats: [
       { id: 'tune-pool', name: 'Forty Tunes for One Hand', baseXp: 27 },
-      { id: 'bang-pool', name: 'A Short History of Bang', baseXp: 31 },
-      { id: 'finger-pool', name: 'Mind Your Fingers', baseXp: 38 },
+      { id: 'bang-pool', name: 'A Short History of Bang', baseXp: 33 },
+      { id: 'finger-pool', name: 'Mind Your Fingers', baseXp: 34 },
       { id: 'window-pool', name: 'Read by a Window', baseXp: 46 },
-      { id: 'errata-pool', name: 'Errata', baseXp: 58 },
+      { id: 'errata-pool', name: 'Errata', baseXp: 54 },
     ],
   },
   // Round the Sunken Choir (`undertow.ts`): the hole that the city left, a small room under its Nave,

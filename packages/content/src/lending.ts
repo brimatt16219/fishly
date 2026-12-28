@@ -52,7 +52,7 @@ export const LENDING: LendingRules = {
   ],
   shelves,
   reach: 1.15,
-  lectern: { ...lectern, reach: 1.5 },
+  lectern: { ...lectern, reach: 2.1 },
   box: { ...box, reach: 1.4 },
   margin: { ...margin, reach: 1.4 },
   words: {
@@ -85,7 +85,7 @@ export const LENDING: LendingRules = {
     reach: 1.1,
     full: 48,
     fish: 1,
-    right: 4,
+    right: 2,
     coat: 'thundermarked',
     beads: 8,
     margin:

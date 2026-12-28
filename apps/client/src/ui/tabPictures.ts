@@ -1303,6 +1303,22 @@ export const TAB_PICTURES = {
     '..rrrrrrrrrr..',
     '...rrr..rrr...',
   ],
+  // A pile of books in the sea, with a house on it.
+  'lending-rocks': [
+    '......rr......',
+    '.....rrrr.....',
+    '.....wwww.....',
+    '....nnnnnnn...',
+    '....wwwwwwn...',
+    '....nnnnnnn...',
+    '..rrrrrrrr....',
+    '..rwwwwwww....',
+    '..rrrrrrrr....',
+    '...nnnnnnnnn..',
+    '...wwwwwwwwn..',
+    'aaannnnnnnnnaa',
+    '.bbbbbbbbbbbb.',
+  ],
   // A plug on its chain, over the water.
   undertow: [
     '.......rrr....',
