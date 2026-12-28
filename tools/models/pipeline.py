@@ -107,6 +107,8 @@ MODULES = (
     "inside_inn",
     "inside_flat",
     "passengers",
+    "lie_down",
+    "inside_lie_down",
     "inside_night",
     "place_slagwater_cut",
     "place_slagwater_folk",
@@ -253,6 +255,7 @@ MODULES = (
     "gliders",
     "together",
     "shore",
+    "more_crews",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

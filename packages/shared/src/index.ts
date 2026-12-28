@@ -660,6 +660,15 @@ export {
 } from './kite.ts';
 export * from './lampRound.ts';
 export * from './late.ts';
+export {
+  LEAD_LOST,
+  LEAD_REACH,
+  type LeadNow,
+  leadsNow,
+  lodgersOf,
+  shareOfLead,
+  wadesAt,
+} from './leads.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
 export * from './lending.ts';

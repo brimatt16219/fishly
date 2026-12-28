@@ -29,6 +29,7 @@ import {
   SEA_EVENTS,
   SEASONS,
   type Season,
+  SHELTER,
   STRAYS,
   SWELTER_RAIN,
   type Swap,
@@ -141,6 +142,7 @@ import {
   liquidOf,
   lodeSlide,
   lodeWater,
+  lodgersOf,
   type Maker,
   type MarketProblem,
   type MidwayMessage,
@@ -360,6 +362,7 @@ import { Jugs } from './Jugs.ts';
 import { KIT_TICK_MS, Kit } from './Kit.ts';
 import { LampRound } from './LampRound.ts';
 import { Late } from './Late.ts';
+import { Leads } from './Leads.ts';
 import { Ledges } from './Ledges.ts';
 import { Lending } from './Lending.ts';
 import { Lights } from './Lights.ts';
@@ -825,6 +828,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     sendQuests: (seat) => this.sendQuests(seat),
   });
   /** People whom players take along by boat for a quest. */
+  private readonly leads = new Leads(this.around, (seat, event, quest) =>
+    this.quest(seat, event, quest),
+  );
   private readonly rides = new Rides(this.around, {
     quest: (seat, event) => this.quest(seat, event),
     bell: () => this.bell.since(seconds()),
@@ -1811,6 +1817,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.towOn(seat);
         this.dealWeek(seat);
         this.jobs.deal(seat);
+        this.leads.moved(seat);
         // Night may fall round somebody standing still.
         this.questsAt(seat);
         this.temple.moved(seat);
@@ -3340,6 +3347,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat) {
       this.takeStock(seat);
       this.rides.left(seat);
+      this.leads.left(seat);
       this.people.left(seat);
       this.trades.left(seat);
       this.stalls.left(seat);
@@ -4042,6 +4050,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Put down anywhere, nobody is in the air.
     this.glides.stop(seat);
     const { aboard } = seat;
+    // Before anything counts there: what has got wet has not come home.
+    this.leads.moved(seat);
     if (aboard) {
       const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
       if (there) seat.placed = { ...there, at: performance.now() };
@@ -7419,6 +7429,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
       case 'ride':
         return this.rides.ask(seat, request.quest);
+      case 'lead':
+        return this.leads.ask(seat, request.quest);
       // From wherever they are: it is a matter of the quest book, and nobody need be asked.
       case 'giveUp': {
         const { quest } = request;
@@ -7653,7 +7665,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const wet = rainAt(SWELTER_RAIN, hour, weather).state === 'falls';
     const rains = this.temple.back(seat).length;
     const evenings = this.daylight.count(seat);
-    this.quest(seat, { type: 'at', ...at, ...this.struck, still, wet, rains, evenings });
+    const lodgers = lodgersOf(SHELTER, seat.hunts).length;
+    this.quest(seat, {
+      type: 'at',
+      ...at,
+      ...this.struck,
+      still,
+      wet,
+      rains,
+      evenings,
+      lodgers,
+    });
   }
 
   /** The hours go by for whoever waits for them, and have gone by while they were away. */

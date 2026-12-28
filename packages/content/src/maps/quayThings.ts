@@ -9,6 +9,7 @@ import { CAMP_BLOCKING } from './campThings.ts';
 import { INN_BLOCKING } from './innThings.ts';
 import { POST_BLOCKING, postThings } from './postThings.ts';
 import { LAWN, type Row } from './rows.ts';
+import { SHED_BLOCKING, SHED_THINGS } from './shedThings.ts';
 
 /**
  * What task 5.8 set down on Lanternquay, out of doors: the nine old lamps of
@@ -30,6 +31,7 @@ export const QUAY_THINGS: readonly Row[] = [
   // The sign of the Spare Blanket, beside the door of the tall house on the path to the beach.
   ['inn-sign', -1.78, LAWN, -27.5, 90],
   ...BERTH_THINGS,
+  ...SHED_THINGS,
   // The draughts board on the green (task 5.49), with a stool at either side.
   ['draughts-table', DRAUGHTS.x, LAWN, DRAUGHTS.z, 0],
   // West on the green (task 5.108): where the sea bakes a cake of many fish now and then.
@@ -53,6 +55,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   ...POST_BLOCKING,
   ...INN_BLOCKING,
   ...BERTH_BLOCKING,
+  ...SHED_BLOCKING,
   ...CAMP_BLOCKING,
 };
 

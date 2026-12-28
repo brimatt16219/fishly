@@ -66,6 +66,7 @@ import { UPBEAT_FOLK } from './places/upbeatFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { withQuietWord } from './quietStory.ts';
+import { SHELTER_FOLK } from './shelter.ts';
 import { STORM_FOLK } from './stormFolk.ts';
 import { STORM_TOWNSFOLK } from './stormTown.ts';
 import { SWALLOW_FOLK } from './swallow.ts';
@@ -1305,6 +1306,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...LATE_FOLK,
   ...INN_FOLK,
   ...PASSENGERS,
+  ...SHELTER_FOLK,
   ...GUEST_FOLK,
   ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
 ];

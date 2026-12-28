@@ -102,6 +102,7 @@ import {
   SEA_ANIMALS,
   SEA_MAP,
   type Season,
+  SHELTER,
   SHOPS,
   SHRINE,
   SLEEPER,
@@ -464,6 +465,8 @@ import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
 import { Townsfolk } from './scene/Townsfolk';
 import { coatOnStand, Wares } from './scene/Wares';
+import { LeadShow } from './shelter/LeadShow';
+import { ShelterShow } from './shelter/ShelterShow';
 import { LetGo } from './shore/LetGo';
 import { ShoreShow } from './shore/ShoreShow';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
@@ -2466,6 +2469,18 @@ async function start(): Promise<void> {
     },
     say: (words, lasts) => say(words, lasts),
   });
+  /** The tired animals of the Lie-Down, and something small at the player's heel. */
+  const shelter = new ShelterShow(SHELTER, models, {
+    say: (words, lasts) => say(words, lasts),
+    open: (title, lines) => noticePanel.open(title, lines),
+    stopFishing: () => loop.walk(),
+  });
+  const leads = new LeadShow(QUESTS, models, {
+    say: (words, lasts) => say(words, lasts),
+    ask: (quest) => askQuest({ type: 'lead', quest }),
+    stopFishing: () => loop.walk(),
+  });
+  scene.add(shelter.group, leads.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -5180,6 +5195,7 @@ async function start(): Promise<void> {
       }),
     );
     rideShow.set(questLog.records, player.position);
+    leads.set(questLog.records);
     small?.quests(
       questLog.records,
       openWays(SEA_MAP.ways, {
@@ -7547,7 +7563,10 @@ async function start(): Promise<void> {
     ray: (message) => bossShow?.hear('ray', message),
     crab: (message) => bossShow?.hear('crab', message),
     still: (message) => bossShow?.hear('still', message),
-    hunt: (message) => hunts?.receive(message),
+    hunt: (message) => {
+      hunts?.receive(message);
+      if (message.type === 'records') shelter.hear(message.records);
+    },
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
       else if (message.type === 'sank') {
@@ -9614,6 +9633,9 @@ async function start(): Promise<void> {
     });
     jar?.update(seconds, player.position, island !== undefined && !inHall && !below);
     rideShow.update(delta, seconds, player.position, boats.sailing(link.id));
+    shelter.update(seconds, player.position);
+    const onFoot = island !== undefined && !inHall && !below && !crew.aboard;
+    leads.update(delta, seconds, onFoot ? player.position : undefined, facing);
     candle?.update(
       sky.hour,
       player.position,
@@ -10004,6 +10026,8 @@ async function start(): Promise<void> {
           late.use(player.position.x, player.position.z) ??
           unlanded.use(player.position.x, player.position.z) ??
           inn?.use(player.position.x, player.position.z) ??
+          leads.use(player.position.x, player.position.z) ??
+          shelter.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
           glides.use(player.position.x, player.position.z) ??
           together.use(player.position.x, player.position.z) ??

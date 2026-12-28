@@ -19,6 +19,7 @@ import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { LENDING_INSIDE } from './lendingInsides.ts';
+import { LIE_DOWN_INSIDE } from './lieDown.ts';
 import { LONG_WAY_INSIDE } from './longWayInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
@@ -78,6 +79,7 @@ export const INSIDES: readonly Inside[] = [
   CLOAKROOM_INSIDE,
   CANDLE_INSIDE,
   LONG_WAY_INSIDE,
+  LIE_DOWN_INSIDE,
   NINEPENNY_INSIDE,
   OVERLOCK_INSIDE,
   DOUBTFUL_INSIDE,
