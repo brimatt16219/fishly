@@ -2670,7 +2670,7 @@ With it 5.26 is whole.
 - **Errand:** One Potato: three plain fish on the scales, a potato from the cook of the Half-Made Island, half of it planted in the only earth there is, a plain fish for the other half, and supper. 10,000 coins, 12,000 XP, 20 Silver Minnow and the title Who Had a Potato. **Hidden:** the cow, the well, and what he keeps behind the house.
 - **Measured** with `pnpm places`, coins and XP beside the middle place of the level: +47% and +28% at 165, +16% and +7% at 200, -5% and +2% at 230. It is the best place there is around level 165, as it takes the most to get to.
 
-**The Lending Rocks** (task 5.12, built 2026-12-27; all of it proposed until the owner has played it). A library in a sea stack that is itself a stack of books, at 560, 200, with a dock and a small house on top. Eugenia Vellum lends one book at a time. A book is taken from its shelf, laid on the lectern and stepped into, and brought back at the box by the door. A borrowed book stays out over a reload. Whoever is late is told by how many days, and pays nothing.
+**The Lending Rocks** (task 5.12, built 2026-12-27; all of it proposed until the owner has played it). A library in a sea stack that is itself a stack of books, at 560, 200, with a dock and a small house on top. Eugenia Vellum lends one book at a time. A book is taken from its shelf, laid on the lectern and stepped into, and brought back at the box by the door. A borrowed book stays out over a reload. Whoever is late is told by how many days, and pays nothing. The Swallow, whose road lay straight over the rocks, goes round them now.
 
 Each book is a room of one colour with one large thing to look at, and its water has a rule of its own:
 
