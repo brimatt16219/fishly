@@ -108,7 +108,8 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Land a plain fish behind the island',
-        waiting: 'To go with the other half. Behind the house the water is only water. Anything that is not gold.',
+        waiting:
+          'To go with the other half. Behind the house the water is only water. Anything that is not gold.',
         task: { by: 'catch', count: 1, area: ENOUGH.area, habitat: 'plain-water' },
       },
       {
