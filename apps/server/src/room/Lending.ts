@@ -84,6 +84,8 @@ export class Lending {
     this.lent.set(seat.id, readLent(quests.find(({ quest }) => quest === LENT_RECORD)));
     const strikes = quests.find(({ quest }) => quest === STRIKES_RECORD);
     this.points.set(seat.id, strikes?.count ?? 0);
+    // The room greets before it reads what was saved, so the page hears it from here.
+    this.greet(seat);
   }
 
   left({ id }: Seat): void {

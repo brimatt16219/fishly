@@ -97,6 +97,15 @@ describe('borrowing', () => {
     expect(lending.out(a.seat)).toBe('bang');
   });
 
+  it('tells a page that comes back which book is out and how many lamps are lit', () => {
+    const a = join('a');
+    borrow(a, 'bang');
+    lending.force(a.seat, { charge: 12 });
+    const again = join('b', a.saved);
+    expect(last(again, 'lending')).toMatchObject({ out: 'bang' });
+    expect(last(again, 'strikes')).toMatchObject({ charge: 12 });
+  });
+
   it('gives a book back at the box, late in words only', () => {
     const a = join('a');
     borrow(a, 'window');
