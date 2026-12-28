@@ -203,10 +203,10 @@ def date_stamp(m, v):
 MIDDLE, ROUND, HOLE = 1.5, 0.56, 0.22
 
 
-def ring(m, x, y, radius, thick, colour, sides=10, z=0.0):
+def ring(m, x, y, radius, thick, colour, sides=10, z=0.0, round=4):
     """A hoop of root that stands upright and looks to +z."""
     around = [math.tau * i / sides for i in range(sides + 1)]
-    tube(m, [(x + math.cos(a) * radius, y + math.sin(a) * radius, z, thick) for a in around], colour, 5)
+    tube(m, [(x + math.cos(a) * radius, y + math.sin(a) * radius, z, thick) for a in around], colour, round)
 
 
 @here("root-window")
@@ -221,17 +221,16 @@ def root_window(m, v):
             6,
         )
         tube(m, [(side * 0.62, 0.0, 0.05, 0.08), (side * 0.95, 0.12, 0.2, 0.05), (side * 1.2, 0.0, 0.3, 0.02)], BARK, 5)
-    ring(m, 0, MIDDLE, 0.98, 0.12, BARK, 14)
-    ring(m, 0, MIDDLE, 0.98, 0.07, BARK_TOP, 14, 0.07)
-    ring(m, 0, MIDDLE, 0.24, 0.05, BARK_TOP, 8, 0.02)
+    ring(m, 0, MIDDLE, 0.98, 0.13, BARK, 11)
+    ring(m, 0, MIDDLE, 0.24, 0.05, BARK_TOP, 6, 0.02, 3)
     for i in range(6):
         a = math.tau * i / 6
         x, y = math.sin(a), math.cos(a)
-        ring(m, x * ROUND, MIDDLE + y * ROUND, HOLE + 0.03, 0.045, BARK, 8)
+        ring(m, x * ROUND, MIDDLE + y * ROUND, HOLE + 0.03, 0.05, BARK, 7, 0, 3)
         # A twig from the middle to the rim between two panes.
         b = a + math.tau / 12
         x, y = math.sin(b), math.cos(b)
-        tube(m, [(x * 0.24, MIDDLE + y * 0.24, 0, 0.045), (x * 0.94, MIDDLE + y * 0.94, 0, 0.06)], BARK_TOP, 5)
+        tube(m, [(x * 0.24, MIDDLE + y * 0.24, 0, 0.045), (x * 0.94, MIDDLE + y * 0.94, 0, 0.06)], BARK_TOP, 3)
     # Pale buds along the rim, as wherever it points the way.
     for i in range(7):
         a = math.tau * (i - 3) / 16
