@@ -28,6 +28,7 @@ export const RIDER_NECKS: Readonly<Record<string, number>> = {
   gentleman: 1.02,
   wren: 0.52,
   pim: 0.82,
+  posthaste: 0.42,
 };
 
 /** Somebody with a small case. He never says who he is, and is about only when he wants to go. */

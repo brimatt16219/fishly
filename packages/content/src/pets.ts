@@ -1,5 +1,6 @@
 import joints from './petJoints.json' with { type: 'json' };
 import type { PetJoints, PetRules, PetSpot } from './petTypes.ts';
+import { POSTHASTE_QUEST } from './posthaste.ts';
 
 /** By an animal's id. The Blender script reads them too. */
 export const PET_JOINTS = joints as unknown as Readonly<Record<string, PetJoints>>;
@@ -223,6 +224,27 @@ export const PETS: PetRules = {
       visits: 5,
       won: 'The sloth holds out an arm. You are to pull the tray.',
       gives: { first: { reel: { slack: 1.05 } }, last: { reel: { slack: 1.2 } } },
+    },
+    {
+      id: 'snail',
+      name: 'Hero, Retired',
+      tells: 'Posthaste, explorer. He travels by boat now, and is always at home when you call.',
+      clue: 'He is on the green of Lanternquay, at full speed, and means to cross the sea.',
+      meets: {
+        spots: [],
+        reach: 2.2,
+        asks: { by: 'tale', quest: POSTHASTE_QUEST },
+        shy: 'A snail. He has a tale of his own first.',
+        met: 'Posthaste has looked over your boat, and found it slow enough.',
+      },
+      eats: {
+        words: 'Bread Crust, or a fish of Lanternquay up to 300 g',
+        bait: ['bread-crust'],
+        fish: { area: 'lanternquay', most: 300 },
+      },
+      visits: 3,
+      won: 'Posthaste has moved in. It took no time at all: he had everything with him.',
+      gives: { first: { stats: { calm: 1 } }, last: { stats: { calm: 3 } } },
     },
   ],
   hats: [

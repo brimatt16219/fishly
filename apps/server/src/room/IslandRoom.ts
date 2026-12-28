@@ -19,6 +19,7 @@ import {
   type MarketWare,
   MOTHS,
   NIGHT,
+  type OrdinaryWeather,
   OUTLINE_IDS,
   type Place,
   QUARRY,
@@ -42,6 +43,7 @@ import {
   type AltarMessage,
   type AltarProblem,
   type AltarRequest,
+  type AskProblem,
   addToBook,
   anHour,
   animalsComing,
@@ -285,6 +287,7 @@ import { Watch } from '../watching/Watch.ts';
 import { Acts, STIRS } from './Acts.ts';
 import { Altar, type Drawn } from './Altar.ts';
 import { Arches } from './Arches.ts';
+import { Asks } from './Asks.ts';
 import type { Around } from './around.ts';
 import { Bag, type Price } from './Bag.ts';
 import { Bell } from './Bell.ts';
@@ -1064,6 +1067,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roomOf: (seat) => this.insides.roomOf(seat),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** The cards without a heading, Nuisance, and the window that One Root gives. */
+  private readonly asks: Asks = new Asks(this.around, {
+    now: seconds,
+    wall: () => Date.now() + this.dateShift,
+    hour: () => this.state.hour,
+    roll: Math.random,
+    seed: newSeed,
+    roomOf: (seat) => this.insides.roomOf(seat),
+    isOut: (seat) => !seat.inside && !seat.aboard && this.insides.roomOf(seat) === undefined,
+    book: (seat) => seat.book.values(),
+    quest: (seat, id) => [...seat.quests.taken].find(({ quest }) => quest === id),
+    places: (seat) => seat.quests.places,
+    pay: (seat, record, prize) => this.payFor(seat, record, prize),
+    wage: (seat) => this.wageOf(seat),
+    did: (seat, act, count) => this.quest(seat, { type: 'acted', act, count }),
+    sky: (weather, how) => this.pickSky(weather, how),
+    nameOf: (seat) => this.state.players.get(seat.id)?.name ?? '',
+  });
   private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
   private readonly digs = new Digs(this.around, {
     clock: () => Date.now() + this.dateShift,
@@ -1396,6 +1417,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** The animals won by kindness, those that wait somewhere and those that are somebody's. */
   private readonly pets = new Pets(this.around, {
+    hasDone: (seat, quest) => seat.quests.done.includes(quest),
     hour: () => this.state.hour,
     isMoving: (ownerId) => this.fleet.underWay(ownerId, performance.now()),
     hasEarned: (seat, earn) =>
@@ -1700,6 +1722,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.reach = this.makeReach();
     this.clock.setInterval(() => this.reach.tick(seconds()), SHADOW_TICK_MS);
     this.clock.setInterval(() => this.evening.tick(), SHADOW_TICK_MS);
+    this.clock.setInterval(() => this.asks.beast.tick(), SHADOW_TICK_MS);
     this.onMessage(ROOM.frost, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.reach.receive(seat, message, seconds());
@@ -1763,6 +1786,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fleeting.tick();
       this.undertow.tick();
       this.lending.tick();
+      this.asks.window.tick();
       this.reach.second(seconds());
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -1850,6 +1874,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bird, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.birds.receive(seat, message);
+    });
+    this.onMessage(ROOM.asks, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.asks.receive(seat, message);
     });
     this.onMessage(ROOM.pets, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2605,6 +2633,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.draughts.greet(seat);
     this.halfPint.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
+    this.asks.arrived(seat, saved?.quests);
     this.pets.arrived(seat, saved?.pets);
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
@@ -3202,6 +3231,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lines.greet(seat);
     this.tricks.greet(seat);
     this.shore.greet(seat);
+    this.asks.greet(seat);
     this.lostButton.greet(seat);
     this.digs.greet(seat);
     this.cloakroom.greet(seat);
@@ -3313,6 +3343,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fleeting.left(seat);
       this.enough.left(seat);
       this.lending.left(seat);
+      this.asks.left(seat);
       this.undertow.left(seat);
       this.cloakroom.left(seat);
       this.festivals.left(seat);
@@ -4804,6 +4835,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     for (const one of this.seats.values()) {
       this.tellOfShrine(one, { type: 'granted', wish: wish.id, by });
     }
+    return undefined;
+  }
+
+  /**
+   * The sky that the window on the lighthouse was turned to, by the shrine's own rules: no rare
+   * one ends for it, nor one that somebody has paid for. It keeps no wish of the shrine from anybody.
+   */
+  private pickSky(weather: OrdinaryWeather, how: 'look' | 'do'): AskProblem | undefined {
+    const same = islandSettings.content.shrine.wishes.find(
+      (one) => one.by === 'weather' && one.weather === weather,
+    );
+    if (!same) return 'none';
+    const wish = { ...same, id: `window-${weather}-${Math.floor(seconds())}` };
+    const { problem } = this.shrine.look(wish, this.skyNow, seconds());
+    if (problem) return problem === 'already' ? 'same' : 'held';
+    if (how === 'look') return undefined;
+    this.shrine.grant(wish, this.skyNow, seconds());
+    this.setWeather({ ...this.sky, weather });
     return undefined;
   }
 
@@ -7590,6 +7639,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { x, z } = seat.placed;
     const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
     this.quest(seat, { type: 'did', emote, x, z, ...now });
+    this.asks.beast.emoted(seat, emote);
     if (emote === 'wave') this.together.waved(seat);
   }
 
@@ -7628,6 +7678,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.showFlag(seat.id);
     if (place.prize) this.sendBag(seat);
     this.sendQuests(seat);
+    this.asks.window.found(seat, place.id);
   }
 
   /** A whole round of the old lamps, and whatever waited for it. */
@@ -7792,6 +7843,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellQuest(seat, { type: 'done', quest: quest.id, xp, ...paid });
     this.tellEarned(seat, things);
     this.sendBag(seat);
+    this.pets.told(seat, true);
   }
 
   private tellQuest(seat: Seat, message: QuestMessage): void {
@@ -8269,6 +8321,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       doubtful,
       gold,
       lending,
+      asks,
       garden,
       copper,
       forts,
@@ -8409,6 +8462,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof half === 'number') this.halfMade.force(half);
     else if (Array.isArray(half)) this.halfMade.force(Number(half[0]), Number(half[1]));
     if (seat && typeof lending === 'object' && lending !== null) this.lending.force(seat, lending);
+    if (seat && typeof asks === 'object' && asks !== null) {
+      const { beast, cards, window } = asks as Record<string, unknown>;
+      if (typeof beast === 'number') this.asks.beast.force(Math.max(0, Math.floor(beast)));
+      if (cards === true) this.asks.cards.force(seat);
+      if (window === true) this.asks.window.force(seat);
+    }
     if (seat && (gold === 'laid' || Array.isArray(gold))) this.enough.force(seat, gold);
     if (typeof bowls === 'number') this.fleeting.fill(bowls);
     if (typeof undertow === 'object' && undertow !== null) this.undertow.force(undertow, seat);

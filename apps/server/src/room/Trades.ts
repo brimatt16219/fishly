@@ -81,6 +81,7 @@ interface Trader {
  */
 export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // A cast is held back by the fishing itself, which says so in words; `isTrading` is asked there.
+  asks: true,
   fishing: true,
   bag: true,
   hall: true,

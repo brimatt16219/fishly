@@ -16,13 +16,15 @@ export interface PetSpot {
  * - `emote`: that they do this one before it.
  * - `boat`: that they lie beside it in a boat that is not under way.
  * - `leads`: that they come after it, from one spot to the next.
+ * - `tale`: nothing. It is met in a quest, and moves aboard once that is done (`posthaste.ts`).
  */
 export type PetAsks =
   | { by: 'still' | 'back'; seconds: number }
   | { by: 'sits' }
   | { by: 'emote'; emote: string }
   | { by: 'boat' }
-  | { by: 'leads' };
+  | { by: 'leads' }
+  | { by: 'tale'; quest: string };
 
 /** What a kind of animal eats: a fish out of the bag, or one piece of bait. */
 export interface PetFood {

@@ -56,7 +56,12 @@ function checkMeeting(entry: Entry, { meets, eats, id }: PetKind, content: Conte
   entry.range('meets.reach', reach, 2, asks.by === 'boat' ? 14 : 4);
   if (time) entry.choices('meets.time', time, TIMES_OF_DAY);
   const goes = asks.by === 'leads';
-  if (goes ? spots.length < 2 : spots.length !== 1 && spots.length !== TIMES_OF_DAY.length) {
+  if (asks.by === 'tale') {
+    if (!content.quests.some((one) => one.id === asks.quest)) {
+      entry.fail(`comes along after ${asks.quest}, which is not a quest.`);
+    }
+    if (spots.length > 0) entry.fail('is met in its tale, and waits nowhere.');
+  } else if (goes ? spots.length < 2 : spots.length !== 1 && spots.length !== TIMES_OF_DAY.length) {
     entry.fail('needs one spot, one for each time of day, or a way of two or more to lead along.');
   }
   if ('seconds' in asks) entry.range('meets.asks.seconds', asks.seconds, 2, 20);

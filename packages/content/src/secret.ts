@@ -77,6 +77,8 @@ import { LEVELS } from './levels.ts';
 import { LINES } from './lines.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { NAMELESS_CARDS } from './namelessCards.ts';
+import { NUISANCE } from './nuisance.ts';
 import { ONCE } from './onceFish.ts';
 import { OVERLOCK_RULES } from './overlock.ts';
 import { PARTS, STOCK } from './parts.ts';
@@ -95,6 +97,7 @@ import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RING } from './ring.ts';
 import { RODS } from './rods.ts';
+import { ROOT_WINDOW } from './rootWindow.ts';
 import { ROUND } from './round.ts';
 import { SEA } from './sea.ts';
 import { BELLOWS_SECRETS } from './secret/bellows.ts';
@@ -442,6 +445,9 @@ export const CONTENT: Content = {
   enough: ENOUGH,
   goldOdds: GOLD_ODDS,
   lending: LENDING,
+  cards: NAMELESS_CARDS,
+  daft: NUISANCE,
+  rootWindow: ROOT_WINDOW,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

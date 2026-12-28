@@ -40,7 +40,7 @@ export function ridesNow(quests: readonly Quest[], records: Iterable<QuestRecord
  * about only for a quest (`called`) while no step says where.
  */
 export function whereAbouts<
-  P extends Pick<Townsperson, 'id' | 'x' | 'y' | 'z' | 'turn' | 'later' | 'called'>,
+  P extends Pick<Townsperson, 'id' | 'x' | 'y' | 'z' | 'turn' | 'later' | 'called' | 'gone'>,
 >(person: P, quests: readonly Quest[], records: readonly QuestRecord[]): P | undefined {
   for (const record of records) {
     if (record.done) continue;
@@ -56,6 +56,7 @@ export function whereAbouts<
     }
   }
   if (person.called) return undefined;
+  if (records.some(({ quest, done }) => done && quest === person.gone)) return undefined;
   return whereNow(
     person,
     records.filter(({ done }) => done).map(({ quest }) => quest),

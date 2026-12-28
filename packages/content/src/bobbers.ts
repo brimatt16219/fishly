@@ -6,6 +6,7 @@ import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { HALF_PINT_LOWER_BOBBERS } from './halfPintLowerFolk.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
 import { QUAY_BOBBERS } from './insides/quayTale.ts';
+import { CARD_BOBBERS } from './namelessCards.ts';
 import { ORROWEN_BOBBERS } from './orrowenGear.ts';
 import { CREW_BOBBERS } from './places/crews/ships.ts';
 import { EMBER_BOBBERS } from './places/emberQuests.ts';
@@ -474,6 +475,7 @@ export const BOBBERS: readonly Bobber[] = [
   ...HUNT_BOBBERS,
   ...CREW_BOBBERS,
   ...UNDERSOLD_BOBBERS,
+  ...CARD_BOBBERS,
   ...UNLANDED_BOBBERS,
   ...FESTIVAL_BOBBERS,
   ...HALF_PINT_LOWER_BOBBERS,
