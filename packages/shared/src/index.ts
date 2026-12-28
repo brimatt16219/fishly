@@ -908,6 +908,7 @@ export { type RainNow, rainAt } from './rain.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,
+  calmOf,
   fillSeconds,
   fishNext,
   HANDS_ON_SECONDS,

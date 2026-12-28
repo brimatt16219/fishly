@@ -1,4 +1,4 @@
-import type { BiteRules, ReelRules, RodStats } from '@fishly/content';
+import type { BiteRules, CalmRules, ReelRules, RodStats } from '@fishly/content';
 import {
   afterWays,
   holdOf,
@@ -93,6 +93,8 @@ export interface ReelSetup {
    * to the next, how wide a piece is, the most that can be gone, and steps inside until it is whole.
    */
   bites?: { after: number; every: number; piece: number; most: number; heals: number };
+  /** With a fish that settles: steps on the bar, with a hand at the reel, for a piece more of it, how wide one is, and the most. */
+  calms?: { every: number; piece: number; most: number };
   /** At a trial: the one rule of it. */
   trial?: TrialStep;
   /** With a fish of the later ways to fight: what they make of the bar. */
@@ -128,6 +130,8 @@ export interface ReelHelp extends GiftHelp {
   ends?: { within: number; drain: number };
   /** The fish bites back: in seconds, and `piece` as a share of the bar. */
   bites?: BiteRules;
+  /** The fish settles while it is kept on the bar. */
+  calms?: CalmRules;
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -174,6 +178,8 @@ export interface ReelState {
   out: number;
   /** What the rod's gifts remember. */
   gifts?: GiftsKept;
+  /** With a fish that settles: the steps that count towards it so far. */
+  calmed: number;
   /** At a trial, what its rule remembers. */
   trial?: TrialKept;
   /** What the later ways to fight remember. */
@@ -211,6 +217,22 @@ export function fillSeconds(stamina: number, rules: ReelRules): number {
   const share = Math.min(1, Math.max(0, stamina));
   const { least, most } = rules.progress.fillSeconds;
   return least + (most - least) * share * share;
+}
+
+/** What a fish that settles gives a bar of a width: never more than the widest bar there is. */
+function calmSteps(
+  wide: number,
+  { bar, stepsPerSecond }: ReelRules,
+  { every, piece, most }: CalmRules,
+  swells = 1,
+): NonNullable<ReelSetup['calms']> {
+  // A bar that breathes is at its widest when it has swollen.
+  const room = Math.max(0, bar.widest - wide * swells);
+  return {
+    every: Math.round(every * stepsPerSecond),
+    piece: Math.min(wide * piece, room / most),
+    most,
+  };
 }
 
 /** The numbers for one fight, from the fish's stamina and the rod. */
@@ -282,6 +304,9 @@ export function reelSetup(
         heals: Math.round(help.bites.heals * rate),
       },
     }),
+    ...(help.calms && {
+      calms: calmSteps(barWidth(rod.control, rules), rules, help.calms, help.breathes?.wide),
+    }),
   };
 }
 
@@ -310,6 +335,7 @@ export function startReel(setup: ReelSetup): ReelState {
     bitten: 0,
     out: 0,
     ...(setup.gifts && { gifts: startGifts() }),
+    calmed: 0,
     ...(setup.trial && { trial: startKept() }),
     ...(setup.ways && { ways: startWays() }),
     outcome: 'fighting',
@@ -323,14 +349,22 @@ export function heatOf({ hot }: ReelState, { heat }: ReelSetup): number {
   return heat ? Math.min(heat.most, Math.floor(hot / heat.steps)) : 0;
 }
 
-/** How wide the bar is now, without what a fish has bitten out of it, and with a rod that breathes. */
-export const widthOf = (
-  { bitten, gifts: kept }: Readonly<ReelState>,
-  { barWidth, bites, gifts }: ReelSetup,
-): number => {
-  const whole = kept ? barWidth * breathOf(gifts, kept) : barWidth;
-  return bites ? whole - bites.piece * bitten : whole;
-};
+/** How many pieces wider the bar is by a fish that has settled. */
+export const calmOf = ({ calmed }: Readonly<ReelState>, { calms }: ReelSetup): number =>
+  calms ? Math.min(calms.most, Math.floor(calmed / calms.every)) : 0;
+
+/**
+ * How wide the bar is now: with a rod that breathes, without what a fish has bitten out of
+ * it, and with what a calm one leaves it.
+ */
+export function widthOf(state: Readonly<ReelState>, setup: ReelSetup): number {
+  const { bites, calms, gifts } = setup;
+  const { bitten, gifts: kept } = state;
+  let width = kept ? setup.barWidth * breathOf(gifts, kept) : setup.barWidth;
+  if (bites) width -= bites.piece * bitten;
+  if (calms) width += calms.piece * calmOf(state, setup);
+  return width;
+}
 
 /** The bar after a step against a fish that bites back: another piece gone, or whole again. */
 function bite(state: ReelState, bites: NonNullable<ReelSetup['bites']>): void {
@@ -484,6 +518,8 @@ export function stepReel(
     state.progress += times ? fill * times.fill : fill;
     if (setup.heat && helped) state.progress += setup.heat.fill * heatOf(state, setup);
     state.hot++;
+    // A slip only stops it. Like all help it asks for a hand on the reel.
+    if (setup.calms && helped) state.calmed++;
     if (helped && isStruck(fish)) state.progress += setup.helped.strike;
     // Frost asks for a hand as well: a bar that nobody touches freezes nothing.
     if (setup.frost && helped && state.frost < 1) {

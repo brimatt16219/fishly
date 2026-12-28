@@ -20,6 +20,23 @@ export function hasLit(
   return at >= 0 && hasReached(records, quest, 2 * at + 2);
 }
 
+/**
+ * The lamp whose quarter a spot of the Streets lies in: the nearest one. Fish are calmer
+ * there for whoever has lit it, until the draught puts it `out` again.
+ */
+export function isLitFor(
+  quarters: ChoirRules['quarters'],
+  records: Iterable<Pick<QuestRecord, 'quest' | 'step' | 'done'>>,
+  { x, z }: { x: number; z: number },
+  out?: string,
+): boolean {
+  const far = (lamp: DarkLamp): number => Math.hypot(lamp.x - x, lamp.z - z);
+  const [first, ...rest] = quarters.lamps;
+  if (!first) return false;
+  const lamp = rest.reduce((best, one) => (far(one) < far(best) ? one : best), first);
+  return lamp.id !== out && hasLit(quarters, records, lamp.id);
+}
+
 /** The lamps that one can walk to while this is sung. */
 export const dryLamps = (rules: ChoirRules, now: SongNow, held?: HeldWater): readonly DarkLamp[] =>
   rules.quarters.lamps.filter(({ x, z }) => {

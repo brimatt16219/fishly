@@ -31,6 +31,10 @@ export type SightingChoice = (typeof SIGHTINGS)[number];
 export const OTHERS_SPARKS = ['all', 'few', 'none'] as const;
 export type OthersSparks = (typeof OTHERS_SPARKS)[number];
 
+/** How much falls and blows over the picture: rain, snow, leaves and petals. */
+export const AIRS = ['all', 'few', 'none'] as const;
+export type Air = (typeof AIRS)[number];
+
 /** How other players' fireworks and toys are drawn: as they are, few and dark, or not at all. */
 export const OTHERS_FIREWORKS = ['all', 'dim', 'none'] as const;
 export type OthersFireworks = (typeof OTHERS_FIREWORKS)[number];
@@ -66,6 +70,8 @@ export interface Settings {
   others: number;
   /** The lights and sparks about other players. */
   sparks: OthersSparks;
+  /** Rain, snow, leaves and petals over the picture. The weather itself is the room's. */
+  air: Air;
   fireworks: OthersFireworks;
 }
 
@@ -85,6 +91,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   ambience: 8,
   others: 10,
   sparks: 'all',
+  air: 'all',
   fireworks: 'all',
 };
 
@@ -136,6 +143,7 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     ambience: volumeOf(found.ambience, DEFAULT_SETTINGS.ambience),
     others: volumeOf(found.others, DEFAULT_SETTINGS.others),
     sparks: OTHERS_SPARKS.find((much) => much === found.sparks) ?? DEFAULT_SETTINGS.sparks,
+    air: AIRS.find((much) => much === found.air) ?? DEFAULT_SETTINGS.air,
     fireworks:
       OTHERS_FIREWORKS.find((much) => much === found.fireworks) ?? DEFAULT_SETTINGS.fireworks,
   };

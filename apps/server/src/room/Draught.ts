@@ -1,10 +1,11 @@
-import { type ChoirRules, INSIDE_ROOMS } from '@fishly/content';
+import { type CalmRules, type ChoirRules, INSIDE_ROOMS } from '@fishly/content';
 import {
   DRAUGHT_RECORD,
   dryLamps,
   type HeldWater,
   hasLit,
   insideAt,
+  isLitFor,
   newQuest,
   type QuestRecord,
   ROOM,
@@ -56,6 +57,7 @@ export class Draught {
   arrived(seat: Seat, quests: readonly QuestRecord[] = []): void {
     const record = quests.find(({ quest }) => quest === DRAUGHT_RECORD);
     this.kept.set(seat.id, { lit: record?.count ?? 0, day: record?.found[0] ?? '' });
+    this.greet(seat);
   }
 
   greet(seat: Seat): void {
@@ -94,6 +96,13 @@ export class Draught {
     const lamp = this.warm && lamps.find(({ id }) => id === this.warm?.id);
     if (!lamp || Math.hypot(lamp.x - x, lamp.z - z) > draught.warm.within) return undefined;
     return draught.warm.wait;
+  }
+
+  /** What the fish at a spot of the Streets are like for a player: calm where a lamp of theirs burns. */
+  calms(seat: Seat | undefined, x: number, z: number): CalmRules | undefined {
+    const { quarters } = this.rules;
+    if (!seat || !isLitFor(quarters, seat.quests.taken, { x, z }, this.out)) return undefined;
+    return quarters.calms;
   }
 
   /** Says whether the message was for it. */

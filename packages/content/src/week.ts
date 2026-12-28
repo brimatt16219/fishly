@@ -93,6 +93,21 @@ export const WEEK: WeekRules = {
       count: { on: 'landed', baited: true },
       goal: 40,
     },
+    {
+      id: 'bare',
+      group: 'line',
+      words: 'Land {n} fish on a bare hook',
+      count: { on: 'landed', bare: true },
+      goal: 20,
+    },
+    {
+      id: 'rods',
+      group: 'line',
+      words: 'Land a fish with {n} different rods',
+      count: { on: 'landed', sum: 'rods' },
+      goal: 3,
+      needs: 'rods',
+    },
     // ---- Somewhere or at some hour
     {
       id: 'water',

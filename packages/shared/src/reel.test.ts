@@ -15,6 +15,7 @@ import {
 } from './fishPath.ts';
 import {
   barWidth,
+  calmOf,
   fillSeconds,
   fishNext,
   NO_HELP,
@@ -1008,5 +1009,68 @@ describe('a fish that bites back', () => {
       const { toggles, ...played } = playReel(rules, path, 15);
       expect(replayReel(rules, fight().path, toggles)).toEqual(played);
     }
+  });
+});
+
+describe('a fish that settles', () => {
+  const { calms: RULE } = CONTENT.choir.quarters;
+  const settling = (rod: RodStats = STARTER): ReelSetup => ({
+    ...reelSetup(0.5, rod, RULES, { ...NO_HELP, calms: RULE }),
+    fill: 0,
+    drain: 0,
+  });
+  /** Steps on the fish with a press or a release every fifth of a second, or with none at all. */
+  const keep = (state: ReelState, rules: ReelSetup, steps: number, isHandsOn = true): void => {
+    const quiet = { ...rules, helped: { ...rules.helped, fill: 0, drain: 0 } };
+    for (let i = 0; i < steps; i++)
+      stepReel(state, quiet, state.bar, isHandsOn && Math.floor(i / 12) % 2 === 0);
+  };
+
+  it('leaves whoever keeps it on the bar a wider one, up to the most', () => {
+    const rules = settling();
+    const state = startReel(rules);
+    const steps = Math.round(RULE.every * RATE);
+    keep(state, rules, steps - 1);
+    expect(calmOf(state, rules)).toBe(0);
+    keep(state, rules, 1);
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth * (1 + RULE.piece));
+    keep(state, rules, steps * 9);
+    expect(calmOf(state, rules)).toBe(RULE.most);
+    expect(widthOf(state, rules)).toBeCloseTo(rules.barWidth * (1 + RULE.piece * RULE.most));
+  });
+
+  it('gives nothing to a hand that does nothing, and nothing past the widest bar', () => {
+    const rules = settling();
+    const state = startReel(rules);
+    keep(state, rules, RATE * 60, false);
+    expect(calmOf(state, rules)).toBe(0);
+    const wide = settling({ ...STARTER, control: 1000 });
+    const best = startReel(wide);
+    keep(best, wide, RATE * 60);
+    expect(widthOf(best, wide)).toBeCloseTo(RULES.bar.widest);
+    // A rod whose bar breathes, swollen to its widest, leaves less room for it.
+    const breathes = { wide: 1.3, narrows: 1.5, swells: 2.5 };
+    const strong = { ...STARTER, control: 60 };
+    const both = reelSetup(0.5, strong, RULES, { ...NO_HELP, calms: RULE, breathes });
+    const swollen = startReel(both);
+    swollen.calmed = RATE * 600;
+    const most = Math.max(RULES.bar.widest, both.barWidth * breathes.wide);
+    expect(widthOf(swollen, both)).toBeLessThanOrEqual(most + 1e-9);
+  });
+
+  it('is the same fight for the room as for the page, and lands more fish', () => {
+    const help = { reel: { ...NO_HELP, calms: RULE }, path: {} };
+    const rod: RodStats = { ...STARTER, strength: 100, control: 10, calm: 10 };
+    const landed = [0, 0];
+    for (let seed = 0; seed < 60; seed++) {
+      for (const [i, given] of [undefined, help].entries()) {
+        const fight = () => startFight(CONTENT, 'thumbnip', rod, seed, given);
+        const { setup: rules, path } = fight();
+        const { toggles, ...played } = playReel(rules, path, 15);
+        expect(replayReel(rules, fight().path, toggles)).toEqual(played);
+        if (played.outcome === 'landed') landed[i] = (landed[i] ?? 0) + 1;
+      }
+    }
+    expect(landed[1]).toBeGreaterThanOrEqual(landed[0] ?? 0);
   });
 });

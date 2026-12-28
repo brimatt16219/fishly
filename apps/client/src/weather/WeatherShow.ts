@@ -82,6 +82,8 @@ export class WeatherShow {
   flash = 0;
   /** The share of drops and leaves drawn. Lower quality draws fewer. */
   share = 1;
+  /** How much of what falls and blows the player wishes to see, 0 to 1. */
+  wanted = 1;
   /** No flash of light from a stroke of lightning. */
   calm = false;
 
@@ -168,7 +170,7 @@ export class WeatherShow {
     this.rain.update(delta, seconds, {
       ...common,
       velocity: this.velocity,
-      density: look.rain * RAIN_DENSITY * Math.max(LEAST_SHARE, this.share),
+      density: look.rain * RAIN_DENSITY * this.much,
     });
 
     const { fall, carried, count } = this.season.drift;
@@ -178,7 +180,7 @@ export class WeatherShow {
     this.drift.update(delta, seconds, {
       ...common,
       velocity: this.velocity,
-      density: count * look.drift * Math.max(LEAST_SHARE, this.share),
+      density: count * look.drift * this.much,
     });
 
     this.quarters.update(delta, seconds, {
@@ -186,12 +188,16 @@ export class WeatherShow {
       focus: frame.focus,
       wind: frame.wind,
       blown: 0.3 + 1.7 * look.wind * look.wind,
-      share: look.drift * Math.max(LEAST_SHARE, this.share),
+      share: look.drift * this.much,
     });
 
     this.right.setFromMatrixColumn(camera.matrixWorld, 0);
     this.updateLightning(seconds, frame);
     this.updateStars(frame);
+  }
+
+  private get much(): number {
+    return this.wanted * Math.max(LEAST_SHARE, this.share);
   }
 
   private between(least: number, most: number): number {

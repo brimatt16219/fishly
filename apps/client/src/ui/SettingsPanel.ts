@@ -1,6 +1,7 @@
 import type { Privacy } from '@fishly/shared';
 import { GameWindow, type Kept } from './GameWindow';
 import {
+  type Air,
   type ArrowKeys,
   type FirstLandingChoice,
   type OthersFireworks,
@@ -56,6 +57,11 @@ const REEL_CHOICES: Choice<Reeling>[] = [
   { value: 'toggle', label: 'Tap on, tap off' },
 ];
 const SPARK_CHOICES: Choice<OthersSparks>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'few', label: 'Few' },
+  { value: 'none', label: 'None' },
+];
+const AIR_CHOICES: Choice<Air>[] = [
   { value: 'all', label: 'All' },
   { value: 'few', label: 'Few' },
   { value: 'none', label: 'None' },
@@ -280,6 +286,7 @@ export class SettingsPanel extends GameWindow {
         change({ lessFlashing }),
       ),
       calm,
+      row('Rain, snow and leaves', AIR_CHOICES, this.settings.air, (air) => change({ air })),
       row("Other players' sparks", SPARK_CHOICES, this.settings.sparks, (sparks) =>
         change({ sparks }),
       ),

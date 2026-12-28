@@ -39,6 +39,7 @@ export const PINT_REFUSED: Readonly<Record<PintProblem, string>> = {
   gone: 'She is not there any more.',
   apart: 'You two are kept apart.',
   had: 'You have that already.',
+  suit: 'Everybody aboard would want a warmer suit for that.',
 };
 
 /** The same numbers for the same seed, from 0 to 1. */

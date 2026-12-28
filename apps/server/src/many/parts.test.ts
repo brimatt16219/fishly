@@ -161,6 +161,36 @@ describe('over one database', () => {
     expect(await here.db.$count(serverNotes)).toBe(0);
   });
 
+  it('a note is known to its own server all the while it is being written', async () => {
+    // A database that takes a note only when it is let.
+    let begun = false;
+    let letGo = (): void => {};
+    const held = new Promise<void>((resolve) => {
+      letGo = resolve;
+    });
+    const insert = () => ({
+      values: () => ({
+        onConflictDoUpdate: () => {
+          begun = true;
+          return held;
+        },
+      }),
+    });
+    const slow = new Proxy(here.db, {
+      get: (db, name) => (name === 'insert' ? insert : Reflect.get(db, name, db)),
+    });
+    const a = new SharedPresence(slow, here.listen);
+    a.setex('slow', 'x', 60);
+    await until(() => begun, 'the write to begin');
+    expect(await a.get('slow')).toBe('x');
+    expect(await a.exists('slow')).toBe(true);
+    const gone = a.del('slow');
+    expect(await a.get('slow')).toBeNull();
+    letGo();
+    await gone;
+    expect(await a.exists('slow')).toBe(false);
+  });
+
   it('a count is one count, however many add to it at once', async () => {
     const [a, b] = [
       new SharedPresence(here.db, here.listen),

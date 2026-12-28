@@ -487,11 +487,13 @@ export type WeekCount =
       coat?: true;
       sized?: true;
       baited?: true;
+      /** On a bare hook. */
+      bare?: true;
       shoal?: true;
       /** Out of lava. */
       lava?: true;
       /** What is added up. Fish, if left out. */
-      sum?: 'kilos' | 'xp' | 'species' | 'waters';
+      sum?: 'kilos' | 'xp' | 'species' | 'waters' | 'rods';
     }
   /** The coins for fish the player landed on the line: none out of a trap or a net, and none from a trade. */
   | { on: 'sold' }
@@ -517,7 +519,16 @@ export type WeekCount =
 
 /** What a player must have before a kind of task is dealt to them. */
 export type WeekNeed =
-  'boat' | 'trap' | 'net' | 'bird' | 'altar' | 'halls' | 'lullaby' | 'heatproof';
+  | 'boat'
+  | 'trap'
+  | 'net'
+  | 'bird'
+  | 'altar'
+  | 'halls'
+  | 'lullaby'
+  | 'heatproof'
+  /** As many rods as the kind for them asks for. */
+  | 'rods';
 
 export interface WeekKind {
   /** Saved with players' weeks. Never change one. */

@@ -9,6 +9,7 @@ import {
 import {
   type CaughtFish,
   type ClientMessage,
+  calmOf,
   chargeAfter,
   type FightSign,
   isHeld,
@@ -108,6 +109,8 @@ export interface FishingEvents {
   bitten?: (isGone: boolean) => void;
   /** The bar fetched something bright, or the fish ran into the post. */
   gift?: (what: 'glint' | 'post') => void;
+  /** The fish has grown calmer, and the bar wider. */
+  settled?: () => void;
   /** A heart was spent, and the fish is still on. */
   saved?: (left: number) => void;
   /** The rod in hand or the player's standing changed. */
@@ -478,6 +481,7 @@ export class FishingLoop {
       if (beaten) this.send({ type: 'beat', step: reel.state.step });
       const { hearts, step, bitten } = reel.state;
       const before = reel.sign;
+      const calm = calmOf(reel.state, reel.setup);
       const given = reel.state.ways?.givenAt;
       reel.fish = placeOf(reel.state, fish);
       reel.sign = signOf(fish);
@@ -489,6 +493,7 @@ export class FishingLoop {
       if (reel.state.gifts?.tookAt === step) this.events.gift?.('glint');
       if (reel.state.gifts?.bumpedAt === step) this.events.gift?.('post');
       if (reel.state.bitten !== bitten) this.events.bitten?.(reel.state.bitten > bitten);
+      if (calmOf(reel.state, reel.setup) > calm) this.events.settled?.();
       if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
       if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);
       if (reel.state.ways && reel.state.ways.givenAt !== given) this.events.given?.();

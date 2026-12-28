@@ -45,10 +45,9 @@ export class LampPanel extends ListPanel {
     const { rules } = this.options;
     return {
       title: this.isShop ? 'Lamps for boats' : 'The lamp on your boat',
-      line: this.isShop
-        ? 'Each is yours to keep.'
-        : 'Other light, other fish. Which is for you to find out.',
+      line: this.isShop ? 'Each is yours to keep.' : 'Other light, other fish.',
       sides: 1,
+      lines: 5,
       body: rules.lamps.map((lamp) => this.lampRow(lamp)),
       hint: this.isShop
         ? 'A lamp is changed aboard your own boat, in any hall.'

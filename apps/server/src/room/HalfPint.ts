@@ -78,6 +78,8 @@ export interface PintWorld {
   carried(seat: Seat): void;
   /** What a player has found, to be kept with the XP that it brings. */
   kept(seat: Seat, record: QuestRecord, xp: number): void;
+  /** Whether they have a suit for so deep. */
+  hasSuit(seat: Seat, grade: number): boolean;
   /** The XP from their level to the next: a find brings nobody more than that. */
   nextLevel(seat: Seat): number;
   /** Something is done that an errand may ask for. */
@@ -510,9 +512,11 @@ export class HalfPint {
     if (!isPintOpen(way, [...hull.has]) || !this.below.isOpen(hull, hull.layer, way.id))
       return 'shut';
     if (this.crewBusy(hull)) return 'crew';
-    const { to } = way;
+    const { to, suit } = way;
+    if (suit && !this.aboard(hull).every((one) => this.world.hasSuit(one, suit.grade)))
+      return 'suit';
     if (!('layer' in to)) {
-      this.intoRoom(hull, to);
+      this.intoRoom(hull, to, way.says);
       return undefined;
     }
     const layer = pintLayer(this.rules, to.layer);
@@ -521,7 +525,7 @@ export class HalfPint {
     return undefined;
   }
 
-  private intoRoom(hull: Hull, to: Exclude<PintWay['to'], { layer: string }>): void {
+  private intoRoom(hull: Hull, to: Exclude<PintWay['to'], { layer: string }>, says?: string): void {
     const crew = this.aboard(hull);
     crew.forEach((one, i) => {
       this.release(one.id);
@@ -530,7 +534,12 @@ export class HalfPint {
       const at = inRoom(to.room, to.x + (i - (crew.length - 1) / 2) * 0.8, to.z);
       const facing = (to.facing * Math.PI) / 180;
       this.world.stand(one, { ...at, facing }, 'In you go.');
-      this.tell(one, { type: 'went', to: to.leaves ? 'pipe' : 'hall', room: to.room });
+      this.tell(one, {
+        type: 'went',
+        to: to.leaves ? 'pipe' : 'hall',
+        room: to.room,
+        ...(says && { says }),
+      });
     });
     this.lieStill(hull);
     if (to.leaves) hull.crew = [];

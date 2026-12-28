@@ -412,7 +412,8 @@ export class HalfPintDesk {
           this.putAt({ x: 0, z: 0, vx: 0, vz: 0 });
           if (layer) say(layer.says, 6);
         } else if (message.to === 'in' && !layer) say('In you go. Mind the duck.', 4);
-        else if (message.to === 'pipe') say('Up a pipe, round a bend, and out at a sink.', 6);
+        else if (message.to === 'pipe')
+          say(message.says ?? 'Up a pipe, round a bend, and out at a sink.', 6);
         else if (message.to === 'hall')
           say(pintHall(rules, message.room)?.says ?? 'She waits here.', 6);
         return;
@@ -477,7 +478,12 @@ export class HalfPintDesk {
         say(message.words, 7);
         return;
       case 'refused':
-        say(PINT_REFUSED[message.problem], 5);
+        say(
+          (message.problem === 'suit' &&
+            this.layer?.ways.find(({ suit }) => suit)?.suit?.without) ||
+            PINT_REFUSED[message.problem],
+          6,
+        );
     }
   }
 
