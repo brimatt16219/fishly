@@ -84,12 +84,14 @@ import {
   PAST_FOLK,
   PETS,
   type Place,
+  PUNTS,
   PUZZLES,
   pageOf,
   QUESTS,
   type QuestSight,
   type QuestSpot,
   RAFTMARKET,
+  RARE_WEATHERS,
   RECIPES,
   REQUESTS,
   type Recipe,
@@ -203,6 +205,7 @@ import {
   placeAt,
   placeIsOpen,
   placeSky,
+  pondAt,
   powerOf,
   type QuestMessage,
   type QuestProblem,
@@ -250,6 +253,7 @@ import { fightSound } from './audio/fightRecipes';
 import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
+import { SKY_SOUNDS } from './audio/skyRecipes';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
 import { BellowsShow, inBellows } from './bellows/Bellows';
@@ -299,6 +303,7 @@ import { TradeMarks } from './comforts/TradeMarks';
 import { wantsKey, wantsOf, wantsRow } from './comforts/wants';
 import { DanglesSea } from './dangles/DanglesSea';
 import { DanglesShow } from './dangles/DanglesShow';
+import { PuntDesk } from './dangles/PuntDesk';
 import { DawdlerShow } from './dawdler/DawdlerShow';
 import { DaylightShow } from './daylight/DaylightShow';
 import { DAYLIGHT_WATER, daylightPlace } from './daylight/look';
@@ -474,6 +479,7 @@ import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
+import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { OwnStallPanel } from './stalls/OwnStallPanel';
@@ -564,7 +570,7 @@ import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
 import { WideView } from './view/WideView';
 import { coolLava, ringLava } from './water/Lava';
-import { carryPool, isLamp, isLava, poolLevel } from './water/level';
+import { carryPool, floatCloud, isLamp, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -1098,6 +1104,30 @@ async function start(): Promise<void> {
     document.body.append(pint.window.element, pint.window.over, pint.panel.element, pint.button);
   }
 
+  /** The three punts on the sea of clouds under the Dangles. */
+  const punts = world
+    ? new PuntDesk({
+        rules: PUNTS,
+        models,
+        ask: (request) => link.askPunt(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect) => sound.play(effect),
+        darken: (lasts) => {
+          fade.classList.add('dark');
+          wakesAt = seconds + lasts;
+        },
+        before: () => loop.walk(),
+        nameOf: (id) => others.nameOf(id),
+        ownId: () => link.id,
+        quests: () => questLog.records,
+        inBank: ({ x, z }) => pondAt(DANGLES, x, z)?.id === 'loose',
+      })
+    : undefined;
+  if (punts) {
+    scene.add(punts.group);
+    floatCloud((x, z) => punts.levelAt(x, z));
+  }
+
   /** The cars of the Ninepenny Line and the rafts of the Long Way Down. */
   const lineShow = world
     ? new LineShow({
@@ -1148,7 +1178,10 @@ async function start(): Promise<void> {
       acted: (boat, at) => kit.acted(boat.id, boat.beam, at),
     },
     // Those that carry players and no boats come after those that boats are tied to.
-    [...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? []), ...(lineShow?.backs ?? [])],
+    [
+      ...[...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
+      ...[...(lineShow?.backs ?? []), ...(punts?.hulls ?? [])],
+    ],
   );
   scene.add(boats.group);
 
@@ -1959,6 +1992,7 @@ async function start(): Promise<void> {
             ? `Day ${festival.now.day} of ${festival.now.days}, on the south beach`
             : `${festival.next?.festival.name}, in ${festival.next?.days} days`,
         },
+        events: small?.events.rows ?? [],
       };
     },
   });
@@ -2377,6 +2411,14 @@ async function start(): Promise<void> {
           pot: () => forThePot(bagPanel.view?.fish ?? []),
           sit: () => link.act({ type: 'emote', id: 'sit' }),
           isSitting: () => character.isSitting,
+        },
+        seaEvents: {
+          sparks,
+          spare: (inIt) => forTheCake(bagPanel.view?.fish ?? [], inIt),
+          isFree: () => island !== undefined && !loop.busy && !panelIsOpen() && !card.visible,
+          me: () => link.id,
+          feetOf: (id) =>
+            id === link.id ? player.position : others.all.find((one) => one.id === id)?.at,
         },
         enough: {
           level: () => shownLevel ?? 1,
@@ -3107,6 +3149,7 @@ async function start(): Promise<void> {
         comforts,
         glides,
         lines: lineShow,
+        punts,
         together,
         toys,
         draughts,
@@ -3385,6 +3428,8 @@ async function start(): Promise<void> {
     shown = undefined;
   };
 
+  const isIn = (one: THREE.Object3D | null, group: THREE.Object3D): boolean =>
+    one !== null && (one === group || isIn(one.parent, group));
   /** The height of the land, the dock or anything else solid at a spot, or nothing over open water. */
   const groundAt = (x: number, z: number): number | undefined => {
     if (dawdler && dawdler.away(x, z) < DAWDLER.radius) {
@@ -3416,6 +3461,7 @@ async function start(): Promise<void> {
         // A bobber falls through the light of a lamp, and lies on a warm cell.
         child !== candle?.group &&
         child !== lineShow?.group &&
+        child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
@@ -3456,7 +3502,12 @@ async function start(): Promise<void> {
         child !== caves?.group &&
         child !== auras.group,
     );
-    const hit = raycaster.intersectObjects(solid, true)[0];
+    // A ray meets hidden things too, and the bosses that are not there lie hidden round the middle of the sea.
+    const isThere = (one: THREE.Object3D | null): boolean =>
+      one === null || (one.visible && isThere(one.parent));
+    const hit = raycaster
+      .intersectObjects(solid, true)
+      .find(({ object }) => !bossShow || !isIn(object, bossShow.group) || isThere(object));
     if (hit && hit.point.y >= -0.05) return hit.point.y;
     // The boat the player fishes from is in the way as land is. Others' are not, as in the room.
     return crew.aboard && boats.covers(crew.aboard.ownerId, x, z) ? DECK_IN_THE_WAY : undefined;
@@ -3608,6 +3659,8 @@ async function start(): Promise<void> {
     if (small?.takesLetter(x, z)) return true;
     // Straight down out of the Half-Pint there is always some.
     if (pint?.lands) return true;
+    const cloud = punts?.isOpen(x, z);
+    if (cloud !== undefined) return cloud;
     const water = walk?.waterAt(x, z);
     if (!works.isThere(water) || !late.isThere(water)) return false;
     if (small?.isThere(water, x, z) === false) return false;
@@ -5887,6 +5940,7 @@ async function start(): Promise<void> {
     if (!floor)
       return (
         pint?.outside ??
+        punts?.outside ??
         inn?.outside({ x, z }) ??
         lineShow?.outside({ x, z }) ??
         insides?.outside({ x, z }) ?? { x, z }
@@ -6893,6 +6947,10 @@ async function start(): Promise<void> {
     const inPint = pint?.use();
     if (inPint) return { ...inPint, places: [] };
     if (pint?.isIn) return undefined;
+    if (punts?.isIn) {
+      const inPunt = punts.use();
+      return inPunt && { ...inPunt, places: [] };
+    }
     if (aboard && lineShow?.carries(aboard.ownerId)) {
       const ride = lineShow.use(aboard.ownerId);
       return ride && { ...ride, places: [], away: 0 };
@@ -7064,6 +7122,7 @@ async function start(): Promise<void> {
     firsts.left();
     inn?.left();
     pint?.left();
+    punts?.left();
     comforts.left();
     glides.forget();
     together.left();
@@ -7247,6 +7306,7 @@ async function start(): Promise<void> {
     passers: (message) => passers.hear(message),
     candle: (message) => candle?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
+    punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
     midway: (message) => {
       if (!drift?.told(message) && !small?.hear(message)) midway.hear(message, player.position);
@@ -8090,6 +8150,8 @@ async function start(): Promise<void> {
         }
         landed = fish;
         landedAt = seconds;
+        const opinion = small?.events.opinion();
+        if (opinion) cameUp(`It says: “${opinion}”`);
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
@@ -8950,6 +9012,8 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
     } else if (pint?.isIn) {
       // Nobody walks about in a bath: what would move them moves her, or her light.
+    } else if (punts?.steers) {
+      // Nor does whoever has the pole of a punt.
     } else if (crew.aboard) {
       // Behind the Weatherback the wheel answers with a line out.
       const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
@@ -9013,6 +9077,11 @@ async function start(): Promise<void> {
       isFishing: loop.stage !== 'idle' && loop.stage !== 'returning',
       isBusy: loop.busy,
     });
+    punts?.walk({
+      ...{ seconds, delta, dark: sky.dark, aboard: crew.aboard?.ownerId, isBusy: loop.busy },
+      push: { x: move.x * steered, z: move.z * steered },
+      isThere: inRoom?.room.id === PUNTS.room,
+    });
     if (pint && deepShown !== pint.layer?.id) {
       deepShown = pint.layer?.id;
       if (!deepShown) showIndoors(within);
@@ -9033,7 +9102,10 @@ async function start(): Promise<void> {
       if (boat) {
         // High up on one of the great beasts, the picture goes up with them.
         const isHigh =
-          daylight?.under(ownerId) || lineShow?.carries(ownerId) || lockShow?.holds(ownerId);
+          daylight?.under(ownerId) ||
+          lineShow?.carries(ownerId) ||
+          punts?.carries(ownerId) ||
+          lockShow?.holds(ownerId);
         const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
         deckFocus += (deck - deckFocus) * Math.min(1, delta * FOOTING_RATE);
       }
@@ -9540,6 +9612,7 @@ async function start(): Promise<void> {
       dark: sky.dark,
       player: player.position,
       room: inRoom && inRoom.inside.of === DANGLES.place ? inRoom.room.id : undefined,
+      isCloudUp: punts?.sea.isUp === true,
     });
     danglesSea?.update(
       seconds,
@@ -9723,6 +9796,8 @@ async function start(): Promise<void> {
             sound.play('page'),
           );
         }
+        const rare = RARE_WEATHERS.find((id) => id === roomWeather);
+        if (rare) sound.play(SKY_SOUNDS[rare]);
       }
     }
     const clock =
@@ -9850,7 +9925,13 @@ async function start(): Promise<void> {
       { weather: weatherSeen(), hour: sky.hour },
       sailed && { kind: sailed.boat.id, at: sailed.at },
     );
-    if (crew.aboard && !pint?.isIn && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
+    if (
+      crew.aboard &&
+      !pint?.isIn &&
+      !punts?.isIn &&
+      walk &&
+      seconds - waterChecked >= WATER_CHECK_EVERY
+    ) {
       waterChecked = seconds;
       const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
       if (over === 'deep' && waterOver !== undefined && waterOver !== 'deep') {
@@ -9981,6 +10062,7 @@ async function start(): Promise<void> {
           ? kit.use(player.position)
           : undefined
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
+          punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
@@ -10410,6 +10492,9 @@ async function start(): Promise<void> {
     });
     labels?.update(rig.camera, pipeline.canvas);
     waysNow = walkNow();
+    const size = small?.events.size ?? 1;
+    if (size !== player.scale.x) player.scale.setScalar(size);
+    others.setSize(size);
     others.update(delta, seconds, frameNow, right, rig.camera, pipeline.canvas);
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
@@ -10517,7 +10602,7 @@ async function start(): Promise<void> {
           : `Your map: a chest on ${placeName(map.place)}`
         : questing
           ? questGoal
-          : (makingGoal ?? grabSide.lead);
+          : (makingGoal ?? grabSide.lead ?? small?.events.quietGoal);
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // A great fish tells of itself where the goal's line stands.
@@ -10538,13 +10623,15 @@ async function start(): Promise<void> {
       unlanded.goal ??
       inn?.goal ??
       pint?.goal ??
+      punts?.goal ??
       lampShow?.goal ??
       bill?.goal ??
       grabSide.goal ??
       cups?.goal ??
       homes?.goal ??
       caves?.goal ??
-      dreams?.goal;
+      dreams?.goal ??
+      (lead ? undefined : small?.events.goal);
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,

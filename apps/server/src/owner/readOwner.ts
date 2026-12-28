@@ -1,3 +1,4 @@
+import { SEA_EVENTS } from '@fishly/content';
 import type { WhyReason } from '@fishly/shared';
 import type { OwnerAsk, OwnerDeed } from '@fishly/shared/owner';
 
@@ -51,6 +52,8 @@ export function readAsk(value: unknown, now = Date.now()): OwnerAsk | undefined 
       return asked.days === 1 || asked.days === 7 || asked.days === 30
         ? { ask: 'numbers', days: asked.days }
         : undefined;
+    case 'joke':
+      return { ask: 'joke' };
     case 'record':
       return Number.isSafeInteger(asked.before) && (asked.before as number) > 0
         ? { ask: 'record', before: asked.before as number }
@@ -119,6 +122,11 @@ export function readDeed(value: unknown, now = Date.now()): OwnerDeed | undefine
       return isId(asked.noteId) && typeof asked.read === 'boolean'
         ? { do: 'noted', noteId: asked.noteId, read: asked.read }
         : undefined;
+    case 'joke': {
+      if (asked.joke === undefined) return { do: 'joke', joke: undefined };
+      const joke = SEA_EVENTS.joke.jokes.find((one) => one.id === asked.joke);
+      return joke && { do: 'joke', joke: joke.id };
+    }
     default:
       return undefined;
   }

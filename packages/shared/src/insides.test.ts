@@ -79,7 +79,9 @@ const isCity = (id: string) =>
   id.startsWith('deep-') ||
   id === 'dangles-isles' ||
   id === 'upright-fleet' ||
-  id === 'enough';
+  id === 'enough' ||
+  // The beach that is shut till June lies under an open sky, by the layers of the Half-Pint.
+  id === 'shut-beach';
 /** One comes by boat to these, and steps ashore on a jetty. */
 const isSailedTo = (id: string) => id === FLEETING.doubtful.room || id === 'enough';
 const isNight = (id: string) => NIGHT.rooms.includes(id);
@@ -210,7 +212,11 @@ describe('the rooms of every inside', () => {
               task.by === 'find' ? task.spots.map((spot) => ({ ...spot, reach: task.reach })) : [],
             ),
           ),
-        ].filter(({ x, z }) => insideAt(INSIDE_ROOMS, x, z)?.room.id === room.id);
+          // The chimney in the cloud is come to in a punt, as `punts.test.ts` has it.
+        ].filter(
+          ({ id, x, z }) =>
+            id !== 'mind-the-chimney' && insideAt(INSIDE_ROOMS, x, z)?.room.id === room.id,
+        );
         for (const { id, x, z, reach } of wanted) {
           const near = Array.from({ length: 48 }, (_, i) => ({
             x: x + Math.sin(i * 0.9) * reach * (0.35 + 0.6 * ((i % 8) / 8)),

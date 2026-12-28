@@ -260,8 +260,9 @@ export const PLANNED_BELOW: readonly Omit<PlannedPlace, 'levels'>[] = [
   { id: 'godsdeep-below', name: 'The ledges of the Godsdeep', x: 760, z: 1920, radius: 230 },
   { id: 'upright-fleet', name: 'The Upright Fleet', x: -180, z: 2280, radius: 50 },
   { id: 'dangles-above', name: 'The isles of the Dangles', x: -1080, z: 1700, radius: 150 },
-  // The four layers of the sea that the Half-Pint goes down through.
+  // The five layers of the sea that the Half-Pint goes down through.
   { id: 'half-pint-green', name: 'The Green', x: 1240, z: 1560, radius: 150 },
+  { id: 'half-pint-corks', name: 'The Corks', x: 860, z: 1320, radius: 130 },
   { id: 'half-pint-snow', name: 'The Snow', x: -1080, z: 2160, radius: 170 },
   { id: 'half-pint-lamps', name: 'The Lamps', x: 1340, z: 2020, radius: 170 },
   { id: 'half-pint-road', name: 'The Road', x: 300, z: 2400, radius: 170 },

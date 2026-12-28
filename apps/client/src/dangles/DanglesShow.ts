@@ -65,6 +65,8 @@ export interface DanglesFrame {
   player: THREE.Vector3;
   /** The room of the Dangles that the player is in, if they are in one. */
   room: string | undefined;
+  /** The sea of clouds has come up round them: they are out on it in a punt. */
+  isCloudUp: boolean;
 }
 
 interface Lift {
@@ -140,6 +142,8 @@ export class DanglesShow {
   private readonly shades: { isle: DangleIsle; line: THREE.Mesh }[] = [];
   private readonly below = new SeaBelow();
   private readonly loose: LooseLine;
+  /** The bank of cloud at the jetty, which is one with the rest while that is up. */
+  private readonly bank = new THREE.Group();
   private hangs: Hangs = {};
   private tugged: Tugged = {};
   /** What to add to the page's clock for the room's. */
@@ -165,7 +169,7 @@ export class DanglesShow {
     this.below.group.position.set(rules.at.x, 0, rules.at.z);
     this.group.add(this.below.group);
     this.loose = new LooseLine(rules, rules.lowest, events);
-    this.group.add(this.loose.group);
+    this.group.add(this.loose.group, this.bank);
     // A bobber in a pond goes up and down with its isle.
     moveLava((_, x, z) => {
       const isle = this.group.visible ? pondAt(rules, x, z) : undefined;
@@ -375,6 +379,7 @@ export class DanglesShow {
     }
     this.below.update(frame.seconds, frame.dark);
     this.loose.update(this.now);
+    this.bank.visible = !frame.isCloudUp;
     const isNew = this.wasRoom !== room;
     this.wasRoom = room;
     this.lift(player, isNew);
@@ -677,7 +682,7 @@ export class DanglesShow {
       const material = new THREE.MeshLambertNodeMaterial({ color: PALETTE[paint] });
       const mesh = new THREE.Mesh(geometry, material);
       mesh.receiveShadow = true;
-      this.group.add(mesh);
+      this.bank.add(mesh);
     }
   }
 }

@@ -248,7 +248,9 @@ export const AREAS: readonly Area[] = [
     baseXp: 34,
     habitats: [
       { id: 'the-green', name: 'The Green' },
+      { id: 'the-corks', name: 'The Corks', baseXp: 37 },
       { id: 'the-snow', name: 'The Snow', baseXp: 40 },
+      { id: 'out-of-season', name: 'Out of Season', baseXp: 35 },
       { id: 'the-lamps', name: 'The Lamps', baseXp: 43 },
       { id: 'the-road', name: 'The Road', baseXp: 60 },
     ],
@@ -555,6 +557,7 @@ export const AREAS: readonly Area[] = [
       { id: 'met-waters', name: 'Where Two Waters Meet' },
       { id: 'long-fall', name: 'Down Through Three' },
       { id: 'loose-cloud', name: 'Straight into the Cloud' },
+      { id: 'cloud-sea', name: 'The Sea of Clouds' },
     ],
   },
   // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,

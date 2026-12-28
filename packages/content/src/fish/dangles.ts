@@ -1,4 +1,5 @@
 import type { FishLook, FishSpecies } from '../types.ts';
+import { DANGLES_CLOUD_FISH } from './danglesClouds.ts';
 import { DANGLES_MORE_FISH } from './danglesMore.ts';
 
 /**
@@ -206,4 +207,5 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     },
   },
   ...DANGLES_MORE_FISH,
+  ...DANGLES_CLOUD_FISH,
 ];

@@ -335,6 +335,8 @@ export const ROOM = {
   daylight: 'daylight',
   /** Browser to room: a DanglesRequest, a tug at a line of the Dangles. Room to browser: a DanglesMessage (`dangles.ts`). */
   dangles: 'dangles',
+  /** Browser to room: a PuntRequest, on the sea of clouds under the Dangles. Room to browser: a PuntMessage (`punts.ts`). */
+  punt: 'punt',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
   /** Browser to room: a ChoirRequest. Room to browser: a ChoirMessage, of the whirlpools and the song. */
@@ -470,6 +472,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   pour?: number;
   /** The Dangles: hangs one of its isles that rise at a height, 0 to 2, at once, or takes this player there. */
   dangles?: { isle?: string; height?: number; go?: 'bobber' | 'above' };
+  /** Puts this player into a punt on the sea of clouds, at a spot round the middle of the isles. */
+  punt?: [number, number];
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */
   daylight?: { full?: boolean; evenings?: number; beast?: string };
   /** Lets so many rains back in at the temple of Swelter, from the left, or with 0 shuts them all up again. */
@@ -519,6 +523,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   drift?: 'on';
   /** So many works of the Half-Made Island are finished, and with a second number so much of the next. */
   half?: number | [number, number];
+  /**
+   * Begins one of the things a sea shares (`seaEvents.ts`): the night with so many steps done (from
+   * hour 20 on), the cake with so many kinds in it, a tiny festival or a joke by its id ('' ends it).
+   */
+  seaEvents?: { night?: number; cake?: number; tiny?: string; joke?: string };
   /** A book of the Lending Rocks: what is out in the player's name, how full their pool of strikes is, and for how many days it has been out. */
   lending?: { out?: string; charge?: number; days?: number };
   /** Nuisance turns up at this of its spots, by its number; more cards can be drawn today; every drop of the root's window is where it belongs. */

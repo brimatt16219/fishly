@@ -27,6 +27,7 @@ import { OVERLOCK_INSIDE } from './overlockInsides.ts';
 import { PLUGHOLE_INSIDE } from './plugholeInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { REST_OF_WINTER } from './restOfWinter.ts';
+import { SHUT_AT, SHUT_BEACH, SHUT_BEACH_INSIDE } from './shutBeachInside.ts';
 import { SLACK_TIDE } from './slackTide.ts';
 import { SNAP_HOUSE } from './snapHouse.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
@@ -83,6 +84,7 @@ export const INSIDES: readonly Inside[] = [
   BRIGHTFOOT_INSIDE,
   PLUGHOLE_INSIDE,
   ENOUGH_INSIDE,
+  SHUT_BEACH_INSIDE,
   LENDING_INSIDE,
 ];
 
@@ -114,6 +116,8 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     ...SKY[room.id],
     // So does the island of gold, for whoever has all of its map.
     ...(room.id === ENOUGH_INSIDE.id && ENOUGH_AT),
+    // And the beach that is shut till June, up a wrong turn under the sea.
+    ...(room.id === SHUT_BEACH && SHUT_AT),
   },
 }));
 

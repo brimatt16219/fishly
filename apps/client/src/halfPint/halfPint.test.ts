@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { darkAt } from './PintWindow';
 import { atHand, boardable, fromLine, heard, hullId, hullIndex, standing } from './state';
 
-const [green, snow, lamps, road] = HALF_PINT.layers;
-if (!green || !snow || !lamps || !road) throw new Error('There are four layers');
+const [green, snow, lamps, road] = ['green', 'snow', 'lamps', 'road'].map((one) =>
+  HALF_PINT.layers.find(({ id }) => id === one),
+);
+if (!green || !snow || !lamps || !road) throw new Error('One of the layers is not there');
 
 describe('the Half-Pint on the page', () => {
   it('is known by the id of what somebody is aboard', () => {

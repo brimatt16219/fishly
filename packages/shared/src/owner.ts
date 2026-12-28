@@ -200,7 +200,8 @@ export type OwnerAsk =
   | { ask: 'notes'; read: boolean }
   | { ask: 'numbers'; days: number }
   | { ask: 'record'; before?: number }
-  | { ask: 'sales' };
+  | { ask: 'sales' }
+  | { ask: 'joke' };
 
 export interface OwnerAnswers {
   inbox: Inbox;
@@ -211,6 +212,11 @@ export interface OwnerAnswers {
   numbers: NumbersView;
   record: { lines: LogView[]; more: boolean };
   sales: SalesView;
+  /** The jokes there are, and the one that is on. */
+  joke: {
+    jokes: { id: string; name: string; line: string; luck: number }[];
+    on?: { id: string; until: number };
+  };
 }
 
 /** A sale at a player's stall, as the owner sees it. Without an id: that account is gone. */
@@ -269,7 +275,9 @@ export type OwnerDeed =
   | { do: 'close'; reports: string[] }
   | { do: 'guild'; guildId: string; reports: string[] }
   | { do: 'watch'; playerId: string; state: 'cleared' | 'limited' }
-  | { do: 'noted'; noteId: string; read: boolean };
+  | { do: 'noted'; noteId: string; read: boolean }
+  /** Calls an hour of a joke in every sea (`seaEvents.ts`), or ends the one that is on. */
+  | { do: 'joke'; joke: string | undefined };
 
 /**
  * Why the server did nothing.
@@ -277,6 +285,7 @@ export type OwnerDeed =
  * - `typed`: the typed name is not the player's. `own`: that is an owner's player.
  * - `gone`: there is no such player, report or word any more, or it was undone already.
  * - `taken`: the old name is somebody else's now. `many`: too much in one hour.
+ * - `on`: a joke is on already, and has to end first.
  * - `bad`: the request makes no sense.
  */
-export type OwnerProblem = 'again' | 'typed' | 'own' | 'gone' | 'taken' | 'many' | 'bad';
+export type OwnerProblem = 'again' | 'typed' | 'own' | 'gone' | 'taken' | 'many' | 'on' | 'bad';

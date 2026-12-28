@@ -2,13 +2,19 @@ import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 
 /** The Dangles: every isle can be walked to while nobody has tugged, and every pond has its water. */
-export function checkDangles({ dangles, areas, sea, insides }: Content, problems: string[]): void {
+export function checkDangles(
+  { dangles, punts, areas, sea, insides, quests }: Content,
+  problems: string[],
+): void {
   const list = new Entry('The Dangles', problems);
   const { isles, bridges, falls, ride, warns, met, through } = dangles;
   if (!sea.places.some(({ id }) => id === dangles.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === dangles.area)?.habitats.map(({ id }) => id) ?? [];
   const ponds = isles.flatMap(({ pond }) => (pond ? [pond.habitat] : []));
-  list.choices('waters', [met.habitat, through.habitat, ...ponds], waters);
+  list.choices('waters', [met.habitat, through.habitat, punts.habitat, ...ponds], waters);
+  const sheets = quests.find(({ id }) => id === punts.sheets.quest)?.steps[0]?.task;
+  if (sheets?.by !== 'act' || sheets.count !== punts.sheets.spots.length)
+    list.fail('there are not as many sheets on the cloud as are asked for.');
   const home = insides.find(({ rooms }) => rooms.some(({ id }) => id === dangles.room));
   if (!home?.doors.some(({ id }) => id === ride.door)) list.fail('nothing goes up to it.');
   const ways = home?.rooms.find(({ id }) => id === dangles.room)?.ways?.map(({ id }) => id) ?? [];

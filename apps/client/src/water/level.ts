@@ -11,6 +11,12 @@ export function carryPool(levelAt: (x: number, z: number) => number | undefined)
   carried = levelAt;
 }
 
+/** Cloud that one floats on in a punt, over whatever the map has there: how high it stands at a spot. */
+let clouded: ((x: number, z: number) => number | undefined) | undefined;
+export function floatCloud(levelAt: (x: number, z: number) => number | undefined): void {
+  clouded = levelAt;
+}
+
 /** Lava or water that rises and sinks: how high it stands now, by the water it is on the map, if it is one that does. */
 type LevelOf = (habitat: string, x: number, z: number) => number | undefined;
 const moved: LevelOf[] = [];
@@ -33,6 +39,8 @@ export function raiseWater(by: (area: string | undefined, habitat: string) => nu
 
 /** How high the still water of a pool on the land is at a spot, or nothing where there is only the sea. */
 export function poolLevel(x: number, z: number): number | undefined {
+  const cloud = clouded?.(x, z);
+  if (cloud !== undefined) return cloud;
   map ??= new WalkMap(SEA_MAP);
   const pool = map.poolAt(x, z);
   return pool

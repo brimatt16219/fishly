@@ -794,6 +794,7 @@ export {
 } from './people.ts';
 export * from './persuade.ts';
 export * from './pets.ts';
+export * from './pintCorks.ts';
 export * from './placeTricks.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
@@ -817,6 +818,7 @@ export {
   spentBits,
   tipJug,
 } from './pour.ts';
+export * from './punts.ts';
 export * from './quarterholm.ts';
 export {
   ABOARD,
@@ -1018,6 +1020,7 @@ export {
   type ScalesRequest,
   stoneGrams,
 } from './scales.ts';
+export * from './seaEvents.ts';
 export {
   aheadOf,
   castAmong,
