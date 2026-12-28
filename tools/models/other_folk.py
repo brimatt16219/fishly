@@ -174,7 +174,7 @@ def singe_head(m, v):
 @townsperson("verso")
 def verso(m, v):
     # A stand for a coat, by the door, that somebody has moved into.
-    m.cylinder(0.24, 0.05, 8).paint("wreckTar")
+    m.cylinder(0.33, 0.05, 8).at(-0.04, 0, -0.02).paint("wreckTar")
     m.cylinder(0.035, 1.72, 6).at(-0.26, 0.03, -0.1).paint("iron")
     m.box(0.42, 0.05, 0.05).at(-0.07, 1.72, -0.1).paint("iron")
     limb(m, [(0.12, 1.74, -0.1, 0.022), (0.12, 1.66, 0.02, 0.022), (0.0, 1.64, 0.05, 0.02)], "iron", 4)
@@ -241,10 +241,10 @@ def stickley_head(m, v):
     m.lathe([(0.2, 0.37), (0.12, 0.46)], 9).at(0, 0, -0.03).paint("ruinStone")
     m.cylinder(0.27, 0.1, 10, top=0.25).at(0, 0.02, 0.02).paint("skinMid")
     for s in (-1, 1):
-        limb(m, [(s * 0.1, 0.05, 0.22, 0.035), (s * 0.13, 0.08, 0.36, 0.03), (s * 0.14, 0.14, 0.42, 0.03)], "skinMid", 5)
-        m.ball(0.055).at(s * 0.14, 0.12, 0.43).paint("paintWhite")
-        m.box(0.045, 0.06, 0.03).at(s * 0.14, 0.14, 0.48).paint("eye")
-        m.box(0.12, 0.035, 0.05).at(s * 0.14, 0.225, 0.43).tilt(z=s * -16).paint("hairGrey")
+        limb(m, [(s * 0.1, 0.05, 0.22, 0.035), (s * 0.13, 0.06, 0.42, 0.03), (s * 0.14, 0.12, 0.52, 0.03)], "skinMid", 5)
+        m.ball(0.075, 2).at(s * 0.14, 0.1, 0.53).paint("paintWhite")
+        m.box(0.055, 0.07, 0.03).at(s * 0.14, 0.135, 0.595).paint("eye")
+        m.box(0.16, 0.04, 0.07).at(s * 0.14, 0.245, 0.54).tilt(z=s * -16).paint("hairGrey")
     m.box(0.14, 0.025, 0.03).at(0, 0.02, 0.29).paint("skinDark")
     # A tuft of weed and one barnacle, who pays.
     limb(m, [(0.16, 0.4, 0.02, 0.03), (0.28, 0.46, 0.03, 0.025), (0.34, 0.4, 0.06, 0.0)], "weedDark", 4)
@@ -346,20 +346,19 @@ def juniper_head(m, v):
 @townsperson("delve")
 def delve(m, v):
     # His hole, with what came out of it all round, and a front door laid flat.
-    for i in range(9):
-        a = math.radians(i * 40 + 12)
-        m.rock(0.2 + (i % 3) * 0.035, 0.2).at(math.sin(a) * 0.44, 0, math.cos(a) * 0.4).paint("peat" if i % 2 else "bogWood")
+    for i in range(6):
+        a = math.radians(i * 60 + 32)
+        m.rock(0.22 + (i % 3) * 0.035, 0.2).at(math.sin(a) * 0.46, 0, math.cos(a) * 0.42).paint("peat" if i % 2 else "bogWood")
     m.cylinder(0.34, 0.09, 10).paint("belowRock")
     m.box(0.36, 0.05, 0.5).at(-0.62, 0.02, 0.28).turn(24).tilt(x=-8).paint("door")
-    m.ball(0.035).at(-0.56, 0.07, 0.14).paint("brass")
     # Up to the waist in it, in a waistcoat gone at the elbows, with a lamp he has no use for.
-    m.lathe([(0.23, 0.04), (0.25, 0.2), (0.21, 0.42), (0.13, 0.58), (0.08, 0.62)], 9).paint("hairDark")
+    m.lathe([(0.23, 0.04), (0.25, 0.2), (0.21, 0.42), (0.1, 0.62)], 8).paint("hairDark")
     m.lathe([(0.255, 0.1), (0.265, 0.22), (0.225, 0.42)], 9).paint("riverTea")
     m.box(0.13, 0.36, 0.03).at(0, 0.12, 0.245).tilt(x=-6).paint("hairDark")
     for y in (0.16, 0.26):
         m.box(0.04, 0.04, 0.03).at(0.1, y, 0.25).paint("brass")
     for s in (-1, 1):
-        limb(m, [(s * 0.2, 0.44, 0.04, 0.07), (s * 0.34, 0.32, 0.18, 0.065), (s * 0.34, 0.26, 0.34, 0.07)], "hairDark", 5)
+        limb(m, [(s * 0.2, 0.44, 0.04, 0.07), (s * 0.34, 0.32, 0.18, 0.065), (s * 0.34, 0.26, 0.34, 0.07)], "hairDark", 4)
         m.box(0.2, 0.06, 0.17).at(s * 0.35, 0.21, 0.42).turn(s * -12).paint("blush")
         for i in range(4):
             m.box(0.03, 0.04, 0.09).at(s * 0.35 - 0.075 + i * 0.05, 0.215, 0.53).paint("ivoryLight")
