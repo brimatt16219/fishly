@@ -1997,6 +1997,10 @@ Rules:
 - **Shoals (decided):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. A bite takes 40% less time there. Proposed numbers: three at once, one always over the deep; each 13 m from middle to edge, lasting 6 to 10 minutes, with another soon after somewhere else. Aboard, "Gulls" joins the arrows within 180 m of one.
 - **Things afloat (decided):** each player sees and takes their own, by sailing up to it. Finds come only while the boat is under way, and at most 12 an hour. A **crate** holds 6 to 24 coins and a little bait. About one find in seven is a **bottle** with a map: a red cross on the sea chart and on the ground of one islet. Digging there brings up a **chest** with 120 to 320 coins and good bait, and the Bottled Ship bobber: 4% in each chest, certain by the 25th, with the count shown in the bag. One map at a time, kept until it is dug. An hour of finds is worth about a quarter of an hour's fishing.
 
+**The pond at home (built, task 5.100; proposed).** The pond in the middle of the island is a water of its own, under the one red tree of the island. Four fish live only there: Samaret (Common), Puddle Tench by day and Serenade Goby by night (Uncommon), and Second Moon on clear nights (Rare). They pay as their neighbours do. The stream is still only looked at.
+
+**Fish that come later (proposed).** A fish that is added to an old page is marked so: the book shows it under the page, and it does not count towards finishing it. Otherwise a new fish would take back a title, a charm or a bobber that somebody had earned.
+
 ### Coral Steps
 
 **Decided (2026-12-22, task 2.10),** after research into real terraces and reefs, level art and Fisch's places (`docs/research/coral-steps.md`). The owner asked for a place that looks beautiful, with a lot of detail.
@@ -2036,6 +2040,8 @@ Rules:
 - **The painter's room** on the second step, white with one red chair, and what he keeps behind a picture that hangs crooked: a small island he has painted nine times, never in the same place. It is on no chart yet.
 - **The Cups That Went Under,** a chain of five steps. Septimus Rill sits by a crack in the second step and listens: forty cups have gone in and none has broken. It leads through all of this, and what it leaves stays so for that player: the back door open, three lamps lit and the Scullery lighter for it, the strainer lifted, the cups stood up to dry and some of them home again. From then on a cup may be sent under the stair as well, and comes out of the great tap.
 - **Six hidden places:** the quiet fall in the cove, which is a second way in for whoever has not taken the quest; the pale stone; the eight rings; behind the picture; nobody at home; and the lost marble. Three are jokes, and two give a title.
+
+**A fish for each step (built, task 5.100; proposed).** Bootscrape Sole on the first step, Handrail Pipefish on the second, Landing Grouper on the third and Topstair Lanternfish on the last live in the pools of their own step alone; the older pool fish live in all. After dark the pools shine, green at the shore, then blue, violet and gold.
 
 ### Mistmere Fen
 
@@ -2109,6 +2115,10 @@ What an hour brings at each is in section 7. A moth on the hook adds nothing to 
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
 
+### Landings
+
+**Proposed (task 5.10).** What one steps out onto belongs to the place: cut stone, basalt, tiles, logs, bleached boards, iron plates, boards with lamps, a striped bathing jetty, wet boards, turf or snow, and five bells. All are as wide, as long and as high as the plain pier. Lanternquay, and what its carpenters built, keep the plain one.
+
 ### Quarterholm
 
 **Proposed values (task 4.7),** for levels 30 to 60, far out to the north-west. The rule is in `packages/content/src/quarterholm.ts`, the place in `places/quarterholm.ts`.
@@ -2117,6 +2127,7 @@ One page for the middle places. Task 4.4 writes nine of them (proposed): at the 
 - **Stepping over a line.** The light and the snow belong to their quarter and end at the stones, so both sides are in the picture at once and nothing jumps; only the wash of the whole picture turns over a few steps. Each season gives a note of its own as a line is crossed, and the icon beside the time shows the season one stands in.
 - **The season on demand is a lent sky.** Fish that wish for a season have 0.7 of their chance in its quarter, and all of it only while that season is really on. So one quarter is always the strong one: a brass hare on a vane in the middle runs towards it. Coats of a season come only from the real one.
 - **The odd day.** Four quarters of ninety-one days leave one day over, and it is kept in a basin where the lines cross, under a lid of four stones. **Land a fish in each season, in the order of the year, standing in that season,** beginning with any of them. Each stone lights, and after the fourth the lid goes down for three minutes. Three fish live only there, among them the Yearwheel, and they bite after 0.85 of the wait. A fish out of turn costs nothing. The lid is each player's own, lasts as long as they stay in the game, and no new round begins while it is open.
+- **Hills (task 5.10, proposed).** Winter, spring and autumn each have a hill at their far edge, 1.75, 1.05 and 0.7 m high, with a stair and a lamp in the colour of the season. Summer stays flat, since it lies nearest to the camera.
 - **Who is there:** Hesper Lammas, who rakes the leaves back over the line (_Once Round_, which teaches the round, for the Shaken Globe bobber), Tobit Candlemas on the ice, who buys fish, and **the Odd Gate,** a gate with no wall on either side, which asks four riddles, one to a season, and then a fifth (_Five Good Questions_). For those it gives the **Contrary Rod** (Lure 34, Luck 48, Control 15, Calm 16, 2,400 kg): behind what coins buy at its level, and fish out of their hour, weather or season bite half as often again on it. Between winter and spring lies the week of mud, which is a hidden place.
 
 ### The fish of the Far Isles

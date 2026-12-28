@@ -330,6 +330,34 @@ Counted by the one who built it, of its ground alone: hauling, the crews, the in
 
 Rows 2, 11, 13 and 17 are one reader's count. The ship is not seen from far out: at the helm the picture is about 60 m wide, so the masts have to say it, and the flight shows her.
 
+### Every small place walked on a phone (task 5.6), and again after 5.10
+
+Walked at 390 by 844 on 2026-12-28, one picture for each of 59 places. Four of them (Seven Alone, Fort Pretend, Lashings, Stormcrown Isles) could not be stood on where the walk set the player down, so they were scored from their data and models alone. One point for each: an outline known from afar; something that moves or glows; something to find; a water of its own; a person; a verb of its own; a change with the hour or the sky; a second height; a landing of its own; an outrider in the water. The second number is worked out from what was added, not walked blind a second time. One pair of eyes gave the points: the owner's may differ.
+
+| Place | Before | After | What was added |
+|---|---|---|---|
+| Gullwing Bar | 1 | 4 | a wicker gull on a mast that sways, with a lamp; bleached bell |
+| Pedlar's Stack | 2 | 4 | a lit kettle hung out as a sign; something to find under it |
+| Dullstone | 3 | 6 | a grey flag; cut stone |
+| Half-Pint Yard | 3 | 5 | a red crane with a very small boat on the hook; a striped jetty |
+| Drizzle End | 4 | 6 | the year's rain in a tall glass; wet boards |
+| The Toe | 4 | 6 | a windsock that is a sock; round logs |
+| Candlemouth | 4 | 6 | candle ends burning on corks in the bay; a jetty with lamps let in |
+| The Long Way Down | 4 | 6 | a post with a board for everywhere; iron plates |
+| The Overnight Wood | 4 | 6 | Hollis's measuring pole, with a lamp; round logs |
+| The Plughole | 4 | 6 | a rubber duck as large as a boat, afloat; bathroom tiles |
+| Brushwork Cove | 4 | 6 | a brush as tall as a mast in its pot; a striped jetty |
+| The Lending Rocks | 4 | 6 | a shut book with its ribbon flying; cut stone |
+| Snuffed Light, Open Palm, Cinderbloom Beds, Weighhouse, Hush, Toll Rock, Half-Made Island, Tidelight Knoll | 5 | 6 | a landing or a bell of its own |
+| Kettle Rock, Skyglass Flats, Whistling Arches, Stopclock, Upturned Glass, Turnturtle, the Upbeat, Moon Basin, Overlock, Lodestone Rock, Fort Pretend, Everybody's Evening | 6 | 7 | a landing or a bell of its own |
+| The Dangles, Ninepenny Line | 6 | 6 |  |
+| Brokenback Reef, Long Legs, Seven Alone | 7 | 7 |  |
+| Windfall Orchard, Mothwick Wood, Glasswrack, Toadstools, Ebb Street, the Unmoved, Copperwood | 7 | 8 | a landing of its own |
+| Quarterholm | 7 | 9 | three hills with stairs and a lamp each; a landing of turf |
+| Slagwater Cut, Kitehook Bluff, the Lowering | 8 | 9 | a landing of its own |
+
+Before, the landing was the weakest line of all: every small place had the same brown pier and the same bell. The larger islands are measured with the long table in the sections above.
+
 ### For the four areas to come
 
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.
