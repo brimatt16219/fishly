@@ -1,9 +1,18 @@
-import { BERTH_VISITORS, FESTIVAL_PAGE, FESTIVALS, type Festival, SEA_MAP } from '@fishly/content';
+import {
+  BERTH_VISITORS,
+  FESTIVAL_PAGE,
+  FESTIVALS,
+  type Festival,
+  SEA_EVENTS,
+  SEA_MAP,
+  SNOWED,
+} from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { openWays } from './bell.ts';
 import { type CatchConditions, catchTable } from './catch.ts';
 import { calendarDay } from './comforts.ts';
+import { deedSpot } from './festivalDeeds.ts';
 import {
   festivalAt,
   festivalFish,
@@ -55,7 +64,8 @@ describe('the calendar of festivals', () => {
     for (let day = at('2027-01-01T12:00:00'); day < at('2029-01-01T00:00:00'); day += 86_400_000) {
       const there = BERTH_VISITORS.filter(({ stays }) => staysNow(stays, day)).map(({ id }) => id);
       expect(there.length).toBeLessThanOrEqual(1);
-      expect(there.includes('lionel')).toBe(festivalAt(FESTIVALS, day) !== undefined);
+      const isJune = festivalAt(FESTIVALS, day)?.festival.id === 'shut-till-june';
+      expect(there.includes('lionel')).toBe(isJune);
     }
     const [bath] = BERTH_VISITORS;
     expect(bath && staysNow(bath.stays, at('2027-01-25T23:59:59'))).toBe(true);
@@ -65,15 +75,26 @@ describe('the calendar of festivals', () => {
   it('counts the days to the next one, and says 1 on the day before', () => {
     expect(festivalNext(FESTIVALS, at('2027-06-11T08:00:00'))?.days).toBe(1);
     expect(festivalNext(FESTIVALS, at('2026-12-25T00:00:00'))?.days).toBe(169);
+    expect(festivalNext(FESTIVALS, at('2027-06-28T00:00:00'))).toMatchObject({
+      festival: { id: 'whos-there' },
+      days: 112,
+    });
     // While it is on, the next one is that of next year.
-    expect(festivalNext(FESTIVALS, at('2027-06-12T00:00:00'))?.days).toBe(366);
+    expect(festivalNext([june], at('2027-06-12T00:00:00'))?.days).toBe(366);
   });
 
   it('agrees with the calendar over every day of eight years', () => {
     for (let now = at('2026-01-01T12:00:00'); now < at('2034-01-01T00:00:00'); now += 86_400_000) {
       const day = calendarDay(now).slice(5);
-      const isOn = day >= '06-12' && day <= '06-27';
-      expect(festivalAt(FESTIVALS, now) !== undefined, calendarDay(now)).toBe(isOn);
+      const on = [
+        ...(day >= '06-12' && day <= '06-27' ? ['shut-till-june'] : []),
+        ...(day >= '10-18' && day <= '11-02' ? ['whos-there'] : []),
+        ...(day >= '11-14' && day <= '11-29' ? ['seconds'] : []),
+        ...(day >= '12-20' || day <= '01-04' ? ['little-muffling'] : []),
+      ];
+      const is = festivalAt(FESTIVALS, now);
+      expect(is ? [is.festival.id] : [], calendarDay(now)).toEqual(on);
+      if (is) expect(is.days).toBe(16);
     }
   });
 });
@@ -126,19 +147,29 @@ describe('the fish of a festival', () => {
   });
 });
 
-describe('the dress', () => {
-  const dressed = new WalkMap(SEA_MAP).with([]);
+describe.each(FESTIVALS.map((one) => [one.name, one] as const))('the dress of %s', (_, fair) => {
+  const plain = { bell: false, quests: [], puzzles: [] };
+  // As the room has it: every way that is open bars nobody.
+  const undressed = new WalkMap(SEA_MAP).with(openWays(SEA_MAP.ways, plain));
+  const dressed = new WalkMap(SEA_MAP).with(
+    openWays(SEA_MAP.ways, { ...plain, festival: fair.id }),
+  );
+  const start = { x: 2, z: 12 };
+  /** Whether one can stand within reach of it, on any side, coming from the dock. */
+  const reaches = (map: WalkMap, { x, z, reach }: { x: number; z: number; reach: number }) =>
+    Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((turn) => {
+      const at = { x: x + Math.sin(turn) * reach, z: z + Math.cos(turn) * reach };
+      return map.fits(at.x, at.z) && map.route(start, at) !== undefined;
+    });
 
   it('stands on land, all of it', () => {
-    for (const { model, x, z } of june.dress) {
+    for (const { model, x, z } of fair.dress) {
       const isOut = !dressed.onLand(x, z) && dressed.walkwayAt(x, z) === undefined;
       expect(isOut, `${model} at ${x}, ${z}`).toBe(false);
     }
   });
 
   it('is in nobody’s way: people, boards, docks and what quests ask for are reached as ever', () => {
-    const start = { x: 2, z: 12 };
-    const plain = new WalkMap(SEA_MAP);
     const near = ({ x, z }: { x: number; z: number }) => Math.hypot(x, z) < 60;
     const people = CONTENT.townsfolk.people.filter(near).map((one) => ({ ...one, reach: 1.8 }));
     const spots = CONTENT.quests.flatMap(({ steps }) =>
@@ -150,29 +181,63 @@ describe('the dress', () => {
       ...[...spots, ...finds].filter(near).map(({ x, z }) => ({ x, z, reach: 1 })),
     ];
     expect(asked.length).toBeGreaterThan(20);
-    /** Whether one can stand within reach of it, on any side, coming from the dock. */
-    const reaches = (map: WalkMap, { x, z, reach }: (typeof asked)[number]): boolean =>
-      Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((turn) => {
-        const at = { x: x + Math.sin(turn) * reach, z: z + Math.cos(turn) * reach };
-        return map.fits(at.x, at.z) && map.route(start, at) !== undefined;
-      });
     for (const one of asked) {
-      if (!reaches(plain, one)) continue;
+      if (!reaches(undressed, one)) continue;
       expect(reaches(dressed, one), `${one.x}, ${one.z}`).toBe(true);
     }
-    for (const spot of [june.stall, june.together]) {
-      expect(reaches(dressed, { ...spot, reach: spot.reach - 0.3 })).toBe(true);
+  });
+
+  it('leaves room at its stall, at what is built, and at every spot of what is done there', () => {
+    const { deed } = fair;
+    const spots = !deed ? [] : deed.kind === 'pass' ? deed.seats : deed.doors;
+    const theirs = spots.flatMap(({ id }) => (deed && deedSpot(deed, id)) ?? []);
+    expect(theirs).toHaveLength(spots.length);
+    for (const spot of [fair.stall, fair.together, ...theirs]) {
+      const at = `${spot.x}, ${spot.z}`;
+      expect(reaches(dressed, { ...spot, reach: spot.reach - 0.3 }), at).toBe(true);
+    }
+  });
+
+  it('stands clear of the cake table and of the tiny festivals with their parts', () => {
+    const { cake, tiny } = SEA_EVENTS;
+    const theirs = [
+      { ...cake, room: 2.2 },
+      ...tiny.festivals
+        .filter(({ pole }) => Math.hypot(pole.x, pole.z) < 60)
+        .flatMap(({ pole, broken }) => [
+          { ...pole, room: 2 },
+          ...(broken?.parts ?? []).map((part) => ({ ...part, room: 1 })),
+        ]),
+    ];
+    expect(theirs.length).toBeGreaterThan(2);
+    for (const { x, z, room } of theirs) {
+      for (const wall of fair.walls) {
+        const [xs, zs] = [wall.map((one) => one[0]), wall.map((one) => one[1])];
+        const dx = Math.max(Math.min(...xs) - x, 0, x - Math.max(...xs));
+        const dz = Math.max(Math.min(...zs) - z, 0, z - Math.max(...zs));
+        expect(Math.hypot(dx, dz), `${x}, ${z}`).toBeGreaterThan(room);
+      }
     }
   });
 
   it('is in the way only while its festival is on', () => {
-    const plain = { bell: false, quests: [], puzzles: [] };
-    const id = `dress ${june.id}`;
+    const id = `dress ${fair.id}`;
     // An open way bars nobody.
     expect(openWays(SEA_MAP.ways, plain)).toContain(id);
-    expect(openWays(SEA_MAP.ways, { ...plain, festival: june.id })).not.toContain(id);
+    expect(openWays(SEA_MAP.ways, { ...plain, festival: fair.id })).not.toContain(id);
     expect(openWays(SEA_MAP.ways, { ...plain, festival: 'another' })).toContain(id);
   });
+});
+
+it('the snow of Little Muffling lies on roofs that are there', () => {
+  for (const [building, , x, y, z, turn] of SNOWED) {
+    const under = SEA_MAP.obstacles.find(
+      (one) => one.model === building && Math.hypot(one.x - x, one.z - z) < 0.01,
+    );
+    expect(under, `${building} at ${x}, ${z}`).toBeDefined();
+    expect(under?.y).toBeCloseTo(y);
+    expect(under?.turn ?? 0).toBeCloseTo((turn * Math.PI) / 180);
+  }
 });
 
 describe('what is built together', () => {

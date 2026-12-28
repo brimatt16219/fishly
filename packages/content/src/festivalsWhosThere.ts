@@ -76,8 +76,8 @@ const TREES: readonly (readonly [x: number, z: number, version: number])[] = [
 const DRESS = placements([
   ...LINES.filter(([, , z]) => z > -40).map((at): Row => ['hollow-line', ...at]),
   // Along the west road, and over the middle of it all.
-  ['hollow-line', -20, LAWN, 0.9, 0],
-  ['hollow-line', -30.6, LAWN, 1.4, 0],
+  ['hollow-line', -26.6, LAWN, 0.9, 0],
+  ['hollow-line', -33.4, LAWN, 1.4, 0],
   ['hollow-line', -31.4, LAWN, -10.6, 0],
   ...DOORS.doors.map(({ x, z }, i): Row => ['hollow-door', x, LAWN, z, 0, i]),
   ...TREES.map(([x, z, version]): Row => ['hollow-tree', x, LAWN, z, 0, version]),
@@ -96,7 +96,7 @@ const DRESS = placements([
   ['hollow-gourd', 17, LAWN, -36.8, 50, 1],
   ['hollow-gourd', 19.2, LAWN, 6.2, 0, 0],
   ['hollow-gourd', -16.2, LAWN, -0.4, 10, 0],
-  ['hollow-gourd', -25, LAWN, 1.3, 20, 1],
+  ['hollow-gourd', -25.4, LAWN, -1.2, 20, 1],
   ['hollow-gourd', STALL.x - 1.5, LAWN, STALL.z + 0.6, 20, 0],
   ['hollow-gourd', POT.x + 1.7, LAWN, POT.z + 0.7, -20, 2],
   ['hollow-gourd', -34.6, LAWN, -8, 10, 1],
