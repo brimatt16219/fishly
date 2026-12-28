@@ -172,7 +172,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
     lamps: [['lantern-post', 1.8, SAND, 0.6]],
     things: [
       ['landing-bell', 0, SAND, 2.4],
-      ['touch-gull-vane', -8.1, SAND, -2.7, 25],
+      ['touch-gull-vane', -9.4, SAND, -4.6, 25],
       ['driftwood', -9.4, SAND, 0.4, 20],
       ['driftwood', 12.6, SAND, 1.0, -35, 1],
       ['driftwood', -21.4, SAND, 5.0, 60, 1],
