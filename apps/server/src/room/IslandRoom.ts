@@ -1616,7 +1616,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
 
-  /** The three punts on the sea of clouds under the Dangles. */
+  /** The six punts on the sea of clouds under the Dangles. */
   private readonly punts = new Punts(this.around, islandSettings.content.punts, {
     now: seconds,
     board: (seat, ownerId, on) => this.boardAt(seat, ownerId, on),
