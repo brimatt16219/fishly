@@ -1,6 +1,7 @@
-import type { ChoirRules, SongPool, Voice } from '@fishly/content';
+import type { ChoirRules, Place, SongPool, Voice } from '@fishly/content';
 import { ISLETS } from '@fishly/content/lanternquay';
 import {
+  type ChoirMessage,
   type HeldWater,
   isFullIn,
   levelIn,
@@ -26,12 +27,16 @@ const FILM = 0.05;
 const CRADLE = 0.55;
 /** Bubbles of gold a second out of the pool whose voice is the loudest. */
 const NOTES = 7;
+/** Motes a second over a lamp that was just lit again, and wisps over one that has just gone out. */
+const MOTES = 5;
+const WISPS = 2;
 /** Seconds between two bubbles by the chain. */
 const CHAIN_EVERY = 0.5;
 
 const ramp = (...paints: Paint[]): THREE.Color[] =>
   paints.map((one) => new THREE.Color(PALETTE[one]));
 const GOLD = ramp('sparkWhite', 'choirGoldPale', 'choirGold');
+const SMOKE = ramp('choirFoam', 'choirShallow');
 const FOAM = ramp('sparkWhite', 'choirFoam', 'choirShallow');
 
 const VOICE_WORDS: Readonly<Record<Voice, string>> = {
@@ -44,7 +49,9 @@ const VOICE_WORDS: Readonly<Record<Voice, string>> = {
 export interface CityEvents {
   say: (words: string, lasts?: number) => void;
   playAt: (effect: ChoirEffect, x: number, z: number, size?: number) => void;
-  play: (effect: ChoirEffect) => void;
+  play: (effect: ChoirEffect | 'special') => void;
+  /** Asks the room to light the lamp that is out. */
+  light: () => void;
   /** Whatever has the water of a room in its hand now. */
   held: () => HeldWater | undefined;
   /** The share of the singers that have fallen silent. */
@@ -66,6 +73,8 @@ const lampAt = (x: number, z: number) =>
   Object.assign(new THREE.Vector3(x, -50, z), { color: 0xffd880 });
 
 interface Quarter {
+  id: string;
+  where: string;
   x: number;
   y: number;
   z: number;
@@ -104,6 +113,11 @@ export class CityShow {
   private readonly boats: THREE.Object3D[] = [];
   private chain: THREE.Object3D | undefined;
   private kinds: readonly string[] = [];
+  /** The lamp that the draught has put out, and the one that was lit again, as the room says. */
+  private draught: { out?: string; warm?: string } = {};
+  /** Which one the player has been told of. */
+  private toldOf: string | undefined;
+  private lampDue = 0;
   private isBuilt = false;
   private room: string | undefined;
   private song: SongNow['song'] | undefined;
@@ -119,7 +133,14 @@ export class CityShow {
   ) {
     this.group.name = 'choir-city';
     this.group.visible = false;
-    this.quarters = rules.quarters.lamps.map(({ x, y, z }) => ({ x, y, z, light: lampAt(x, z) }));
+    this.quarters = rules.quarters.lamps.map(({ id, x, y, z, where }) => ({
+      id,
+      x,
+      y,
+      z,
+      where,
+      light: lampAt(x, z),
+    }));
     this.lamps = [this.glow, ...this.quarters.map(({ light }) => light)];
     this.moving = rules.song.pools.map((pool) => ({
       pool,
@@ -137,6 +158,43 @@ export class CityShow {
   cradles(kinds: readonly string[]): void {
     this.kinds = kinds;
     this.fillCradles();
+  }
+
+  hear(message: Extract<ChoirMessage, { type: 'draught' | 'relit' }>): void {
+    const { words } = this.rules.quarters.draught;
+    if (message.type === 'draught') {
+      this.draught = message;
+      if (message.out !== this.toldOf) this.toldOf = undefined;
+      return;
+    }
+    this.events.play('special');
+    const coins = message.coins.toLocaleString('en');
+    this.events.say(`${words.lit} ${coins} coins, ${message.xp} XP.`, 7);
+  }
+
+  /** The lamp that is out and that the player once lit: for anybody else it has been dark all along. */
+  private get gone(): Quarter | undefined {
+    const { quest } = this.rules.quarters;
+    const at = this.quarters.findIndex(({ id }) => id === this.draught.out);
+    return at >= 0 && this.events.hasDone(quest, 2 * at + 2) ? this.quarters[at] : undefined;
+  }
+
+  /** What the player may do at a lamp that is out. */
+  get use(): { label: string; places: readonly Place[]; use: () => void } {
+    const { reach } = this.rules.quarters.draught;
+    const places = (): readonly Place[] => {
+      const { gone } = this;
+      return gone && this.room === this.rules.quarters.room
+        ? [{ area: 'lanternquay', x: gone.x, z: gone.z, reach }]
+        : [];
+    };
+    return {
+      label: 'Light the lamp',
+      get places() {
+        return places();
+      },
+      use: () => this.events.light(),
+    };
   }
 
   /** Why a line will not lie at a spot just now, or nothing. */
@@ -157,7 +215,7 @@ export class CityShow {
       return;
     }
     this.build();
-    this.burn();
+    this.burn(frame);
     const now = songAt(this.rules, hour);
     this.flow(now);
     this.sing(frame, now);
@@ -167,10 +225,35 @@ export class CityShow {
   }
 
   /** The five lamps of the Streets: the step that lights one follows on the one that says why. */
-  private burn(): void {
-    const { quest } = this.rules.quarters;
+  private burn({ delta, room }: CityFrame): void {
+    const { quest, draught, room: streets } = this.rules.quarters;
+    const { gone, events } = this;
+    if (gone && room === streets && this.toldOf !== gone.id) {
+      this.toldOf = gone.id;
+      events.playAt('choirBreath', gone.x, gone.z);
+      events.say(draught.words.out.replace('{where}', gone.where), 7);
+    }
+    const warm = this.quarters.find(({ id }) => id === this.draught.warm);
+    for (const [one, colors, a] of [
+      [warm, GOLD, MOTES],
+      [gone, SMOKE, WISPS],
+    ] as const) {
+      if (!one || room !== streets) continue;
+      this.lampDue += this.sparks.howMany(a) * delta;
+      for (; this.lampDue >= 1; this.lampDue--) {
+        this.sparks.add({
+          x: one.x + (Math.random() - 0.5) * 0.7,
+          y: one.y + 2.6,
+          z: one.z + (Math.random() - 0.5) * 0.7,
+          vy: 0.8,
+          life: 1.8,
+          ramp: colors,
+          shapes: ['dot', 'ring'],
+        });
+      }
+    }
     this.quarters.forEach(({ y, light, out, lit }, i) => {
-      const burns = this.events.hasDone(quest, 2 * i + 2);
+      const burns = events.hasDone(quest, 2 * i + 2) && gone !== this.quarters[i];
       if (out) out.visible = !burns;
       if (lit) lit.visible = burns;
       light.y = burns ? y + 2.8 : -50;

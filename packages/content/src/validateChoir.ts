@@ -27,6 +27,15 @@ export function checkChoir(content: Content, problems: string[]): void {
   });
   if (!waters.includes(quarters.habitat)) list.fail(`its lamps are by no water.`);
   list.range('quarters.wait', quarters.wait, 0.7, 1);
+  const { draught } = quarters;
+  list.range('draught.first', draught.first, 5, draught.every);
+  list.range('draught.pays.first', draught.pays.first, draught.pays.again, 15);
+  // Going from lamp to lamp is never the best way to earn.
+  const share = (draught.pays.again * 60) / draught.every;
+  list.range('the share of the time that lamps pay for', share, 0, 0.5);
+  list.range('draught.warm.wait', draught.warm.wait, 0.5, 1);
+  list.range('draught.warm.lasts', draught.warm.lasts, 30, draught.every);
+  if (!draught.words.out.includes('{where}')) list.fail('nobody says which lamp is out.');
   // Two songs, by turns: only an even number of them brings every day round to the same one.
   const songs = 24 / song.every;
   if (!Number.isInteger(songs) || songs % 2 !== 0) list.fail('its songs do not fill a day.');

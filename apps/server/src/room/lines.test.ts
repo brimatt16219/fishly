@@ -5,7 +5,7 @@ import {
   LONG_WAY_DOWN,
   NINEPENNY_LINE,
 } from '@fishly/content';
-import { insideAt, type LineMessage, LineTrack, outOfLock, ROOM } from '@fishly/shared';
+import { gatesOf, insideAt, type LineMessage, LineTrack, outOfLock, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Page, TestPages, until } from './testPages.ts';
 
@@ -288,4 +288,83 @@ describe('the lift of the Overlock', () => {
     expect(from(boatAt(a), outOfLock(LIFT, boat, 0))).toBeLessThan(0.5);
     expect(a.heard[ROOM.lock]).toContainEqual({ type: 'out', at: 'sea' });
   }, 40_000);
+});
+
+describe('the old pike, when the river is high', () => {
+  interface Raced extends Run {
+    isRace?: true;
+    chase?: { seed: number; time: number; lead: number };
+  }
+  const chaseOf = (page: Page) => (runOf(page, 'long-way-down') as Raced | undefined)?.chase;
+  const rules = LONG_WAY_DOWN.chase;
+  if (!rules) throw new Error('no chase');
+  const track = new LineTrack(LONG_WAY_DOWN);
+  const raced = (page: Page) => heard(page).filter(({ type }) => type === 'raced');
+  /** Leans every page as `way` says of the stone or the arm that comes next, until it is over. */
+  const race = async (all: readonly Page[], way: (side: -1 | 1) => -1 | 1): Promise<void> => {
+    const [first] = all;
+    if (!first) return;
+    await until(() => chaseOf(first) !== undefined, 'something behind');
+    for (let last: string | undefined; raced(first).length === 0; await wait(60)) {
+      const [run, chase] = [runOf(first, 'long-way-down'), chaseOf(first)];
+      if (!run || !chase) continue;
+      const next = gatesOf(track, rules, chase.seed, run.leg).find(({ s }) => s > run.s);
+      const key = next && `${run.leg} ${next.s}`;
+      if (!next || key === last) continue;
+      last = key;
+      for (const { room } of all) {
+        room.send(ROOM.line, { type: 'steer', way: way(next.side), time: chase.time });
+      }
+    }
+  };
+  const rain = async (page: Page): Promise<void> => {
+    page.room.send(ROOM.clock, { weather: 'rain' });
+    await until(() => heard(page).some((one) => one.type === 'river' && one.high), 'high water');
+  };
+
+  it('is beaten by two on one raft, who are both paid once for it', async () => {
+    const [a, b] = [await pages.join('pike-a'), await pages.join('pike-b')];
+    await rain(a);
+    const run = (await board(a, LONG_WAY_DOWN)) as Raced;
+    await board(b, LONG_WAY_DOWN);
+    expect(b.seat.aboard?.ownerId).toBe(a.seat.aboard?.ownerId);
+    expect(run.isRace).toBe(true);
+    near(run, LONG_WAY_DOWN, 'spring');
+    await until(() => chaseOf(a) !== undefined, 'something behind');
+    // Nobody casts now, whatever their page says.
+    a.room.send(ROOM.fishing, { type: 'cast', x: 0, z: 0, facing: 0, power: 1 });
+    await wait(200);
+    expect(a.seat.host.busy).toBe(false);
+    await race([a, b], (side) => side);
+    for (const page of [a, b]) {
+      const [end] = raced(page);
+      expect(end).toMatchObject({ type: 'raced', first: true, wins: 1 });
+      expect(raced(page)).toHaveLength(1);
+    }
+    // It comes ashore by itself, and nothing is behind it any more.
+    expect(chaseOf(a)).toBeUndefined();
+    near(run, LONG_WAY_DOWN, 'out');
+    await until(() => !a.seat.aboard && !b.seat.aboard, 'the sea');
+  }, 110_000);
+
+  it('passes whoever leans the wrong way, and takes nothing; a quiet raft has nothing behind it', async () => {
+    const [page, calm] = [await pages.join('pike-wet'), await pages.join('pike-calm')];
+    await rain(page);
+    const coins = page.seat.bag.coins;
+    const run = await board(page, LONG_WAY_DOWN);
+    // Somebody who wants none of it does not get on with them.
+    calm.stand(LONG_WAY_DOWN.board.x, LONG_WAY_DOWN.board.z);
+    calm.room.send(ROOM.line, { type: 'board', line: 'long-way-down', quiet: true });
+    await until(() => refusal(calm) !== undefined, 'no room at the landing yet');
+    near(run, LONG_WAY_DOWN, 'spring');
+    await wait(300);
+    calm.room.send(ROOM.line, { type: 'board', line: 'long-way-down', quiet: true });
+    await until(() => runOf(calm, 'long-way-down') !== undefined, 'a quiet raft');
+    expect((runOf(calm, 'long-way-down') as Raced).isRace).toBeUndefined();
+    await race([page], (side) => (side === 1 ? -1 : 1));
+    expect(raced(page)).toEqual([{ type: 'raced', first: false }]);
+    expect(page.seat.bag.coins).toBe(coins);
+    expect(page.seat.aboard).toBeDefined();
+    expect(chaseOf(calm)).toBeUndefined();
+  }, 60_000);
 });

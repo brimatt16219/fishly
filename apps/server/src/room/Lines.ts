@@ -1,8 +1,10 @@
-import type { LineId, LineRules } from '@fishly/content';
+import type { LineId, LineRules, Weather } from '@fishly/content';
 import {
   type Along,
+  Chase,
   carId,
   carOf,
+  HighWater,
   type LineMessage,
   type LineProblem,
   type LineRequest,
@@ -24,6 +26,8 @@ import type { Seat } from './IslandRoom.ts';
 const REACH_SLACK = 0.8;
 /** How far a car has gone while a page's word is on its way: what is in reach there may be past here. */
 const LATE_SLACK = 0.9;
+/** Seconds after which those on a raft that is chased are told again how it stands. */
+const CHASE_TOLD = 0.6;
 
 /** One car or raft as whoever is on it has it: something that carries them, as the Dawdler does. */
 class LineBack extends Carrier {
@@ -79,6 +83,11 @@ export interface LinesHost {
   moved(seat: Seat, place: string): void;
   /** Where on the deck they stand is where the car is now. */
   carried(seat: Seat): void;
+  hour(): number;
+  weather(): Weather;
+  seed(): number;
+  /** What was behind them has passed, or they were first at the sea. */
+  raced(seat: Seat, isFirst: boolean, line: LineRules): void;
   /** They have what hung beside the way. */
   snatched(seat: Seat, hook: string): void;
 }
@@ -91,6 +100,9 @@ interface Line {
   runs: Map<number, LineRun>;
   /** What was last shown of them. */
   shown: string;
+  /** Whether the river is high, where one can be. */
+  water: HighWater;
+  isHigh: boolean;
 }
 
 /**
@@ -119,7 +131,10 @@ export class Lines {
           { length: one.cars },
           (_, car) => new LineBack(one, car, () => track.at(runs.get(car) ?? start)),
         );
-        return [one.id, { rules: one, track, backs, runs, shown: '' }];
+        return [
+          one.id,
+          { rules: one, track, backs, runs, shown: '', water: new HighWater(), isHigh: false },
+        ];
       }),
     );
     this.backs = [...this.lines.values()].flatMap(({ backs }) => backs);
@@ -150,11 +165,19 @@ export class Lines {
   }
 
   greet(seat: Seat): void {
-    for (const line of this.lines.values()) if (line.runs.size > 0) this.show(line, [seat]);
+    for (const line of this.lines.values()) {
+      if (line.runs.size > 0) this.show(line, [seat]);
+      if (line.isHigh) this.tell(seat, { type: 'river', high: true });
+    }
   }
 
   left(seat: Seat): void {
     this.had.delete(seat.id);
+  }
+
+  /** Something is behind the raft that they are on: no line goes out. */
+  isChased(seat: Seat): boolean {
+    return this.rideOf(seat)?.run.chase !== undefined;
   }
 
   // ------------------------------------------------------------ what a page asks
@@ -166,7 +189,7 @@ export class Lines {
   }
 
   private handle(seat: Seat, request: LineRequest): LineProblem | undefined {
-    if (request.type === 'board') return this.board(seat, request.line);
+    if (request.type === 'board') return this.board(seat, request.line, request.quiet === true);
     const ride = this.rideOf(seat);
     if (!ride) return 'away';
     const { line, run } = ride;
@@ -183,25 +206,33 @@ export class Lines {
         if (!line.track.forkBy(run)) return 'away';
         run.lean = request.to;
         return undefined;
+      case 'steer':
+        if (!run.chase) return undefined;
+        run.chase.lean(seat.id, request.way, request.time);
+        // The others aboard see at once which way she leans.
+        this.show(line, this.riders(line, run.car));
+        return undefined;
       case 'snatch':
         return this.snatch(seat, line, run);
     }
   }
 
-  private board(seat: Seat, id: LineId): LineProblem | undefined {
+  private board(seat: Seat, id: LineId, isQuiet: boolean): LineProblem | undefined {
     const line = this.lines.get(id);
     if (!line || seat.aboard || this.room.isTrading(seat)) return 'away';
     const { rules, runs, track } = line;
     if (!this.room.stands(seat, rules.board, rules.board.reach + REACH_SLACK)) return 'away';
     if (seat.host.busy) return 'fishing';
+    const isRace = line.isHigh && !isQuiet;
     // Whoever is blocked by somebody in the waiting car takes the next.
     const waiting = [...runs.values()].find((run) => {
-      if (run.leaves === undefined) return false;
+      if (run.leaves === undefined || (run.isRace === true) !== isRace) return false;
       const riders = this.riders(line, run.car);
       return riders.length < rules.body.places && !riders.some((one) => this.room.apart(one, seat));
     });
     const run = waiting ?? this.fresh(line);
     if (!run) return 'none';
+    if (isRace) run.isRace = true;
     const taken = this.riders(line, run.car).map(({ aboard }) => aboard?.on);
     const spots = spotsOn(rules);
     const free = (spot: { x: number; z: number }) =>
@@ -256,9 +287,49 @@ export class Lines {
     const seconds = Math.min(1, now - (this.last ?? now));
     this.last = now;
     for (const line of this.lines.values()) {
+      this.rise(line);
       for (const run of [...line.runs.values()]) this.go(line, run, now, seconds);
       this.show(line);
     }
+  }
+
+  /** The river comes up with the rain, and goes down some hours after it. */
+  private rise(line: Line): void {
+    const { chase } = line.rules;
+    if (!chase) return;
+    const isHigh = line.water.tick(chase, this.host.hour(), this.host.weather());
+    if (isHigh === line.isHigh) return;
+    line.isHigh = isHigh;
+    for (const seat of this.room.seats()) this.tell(seat, { type: 'river', high: isHigh });
+  }
+
+  /** Something comes round the bend behind, draws nearer, and passes or does not. */
+  private chased(line: Line, run: LineRun, from: Along, seconds: number, riders: Seat[]): void {
+    const { track, rules } = line;
+    const { chase: how } = rules;
+    if (!how || !run.isRace) return;
+    if (!run.chase) {
+      if (track.leg(run.leg)?.id !== how.from.leg || run.s < how.from.s) return;
+      run.chase = new Chase(track, how, this.host.seed());
+      for (const { host } of riders) host.pullIn(how.words.comes);
+      this.show(line);
+      return;
+    }
+    const { chase } = run;
+    const ids = riders.map(({ id }) => id);
+    const end = chase.step(from, run, seconds, ids);
+    // Where the river parts next, it goes the way they lean now.
+    const way = chase.wayAt(chase.time, ids);
+    if (way !== 0) run.lean = way < 0 ? 0 : 1;
+    if (!end) {
+      const told = Math.floor(chase.time / CHASE_TOLD);
+      if (told !== Math.floor((chase.time - seconds) / CHASE_TOLD)) this.show(line, riders);
+      return;
+    }
+    delete run.chase;
+    delete run.isRace;
+    this.show(line);
+    for (const seat of riders) this.host.raced(seat, end === 'first', rules);
   }
 
   private go(line: Line, run: LineRun, now: number, seconds: number): void {
@@ -270,6 +341,7 @@ export class Lines {
       return;
     }
     const fishing = riders.some(({ host }) => host.busy);
+    const from = { leg: run.leg, s: run.s };
     const { turned, arrived } = stepRun(track, run, [...runs.values()], now, seconds, fishing);
     if (arrived) {
       runs.delete(run.car);
@@ -278,6 +350,7 @@ export class Lines {
       });
       return;
     }
+    this.chased(line, run, from, seconds, riders);
     for (const seat of riders) {
       if (!turned) this.host.carried(seat);
       else {
@@ -292,11 +365,13 @@ export class Lines {
     const { rules, runs } = line;
     const now = this.host.now();
     const shown = [...runs.values()]
-      .map(({ car, leg, stop, lean }) => [car, leg, stop, lean])
+      .map(({ car, leg, stop, lean, chase }) => [car, leg, stop, lean, chase?.seed])
       .join('|');
     if (!only && shown === line.shown) return;
     if (!only) line.shown = shown;
-    const cars = [...runs.values()].map((run) => carOf(run, now));
+    const cars = [...runs.values()].map((run) =>
+      carOf(run, now, run.chase && this.riders(line, run.car).map(({ id }) => id)),
+    );
     for (const seat of only ?? this.room.seats()) {
       this.tell(seat, { type: 'cars', line: rules.id, cars });
     }
@@ -308,9 +383,9 @@ export class Lines {
 
   // ------------------------------------------------------------ for looking at it
 
-  /** Puts a player on a car that has already come to a leg, so many metres along it: `river-dark:20`. */
+  /** Puts a player on a car that has already come to a leg, so many metres along it: `dark:20`. `spring:9:chase` has something come after them. */
   put(seat: Seat, where: string): void {
-    const [id = '', metres = '0'] = where.split(':');
+    const [id = '', metres = '0', how] = where.split(':');
     for (const line of this.lines.values()) {
       const leg = line.track.indexOf(id);
       if (leg < 0) continue;
@@ -319,7 +394,8 @@ export class Lines {
       );
       const back = car === undefined ? undefined : line.backs[car];
       if (car === undefined || !back) return;
-      line.runs.set(car, { car, leg, s: Number(metres) || 0, lean: 0 });
+      const isRace = how === 'chase' && { isRace: true as const };
+      line.runs.set(car, { car, leg, s: Number(metres) || 0, lean: 0, ...isRace });
       this.host.board(seat, back.id, { x: 0, z: 0, facing: 0 });
       this.host.moved(seat, line.rules.place);
       this.tell(seat, { type: 'aboard', line: line.rules.id, car });

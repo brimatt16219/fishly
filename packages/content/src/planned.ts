@@ -67,6 +67,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'toll-rock', name: 'The Toll Rock', x: -760, z: -330, radius: 24, levels: [150, 300] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },
   { id: 'hush', name: 'Hush', x: -880, z: 470, radius: 20, levels: [200, 280] },
+  { id: 'the-upbeat', name: 'The Upbeat', x: 94, z: 703, radius: 36, levels: [15, 60] },
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.

@@ -34,6 +34,7 @@ import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
 import { THE_UNMOVED } from './theUnmoved.ts';
+import { THE_UPBEAT } from './theUpbeat.ts';
 import { TOADSTOOLS } from './toadstools.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
@@ -74,6 +75,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   DULLSTONE,
   UPTURNED_GLASS,
   TURNTURTLE,
+  THE_UPBEAT,
   HUSH,
   MOON_BASIN,
   TOLL_ROCK,

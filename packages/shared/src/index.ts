@@ -257,6 +257,7 @@ export {
   placeSky,
   toPlace,
 } from './chart.ts';
+export * from './chase.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,
@@ -317,6 +318,7 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './draught.ts';
 export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
@@ -635,6 +637,7 @@ export {
   beamCovers,
   handAt,
   hasOil,
+  humAt,
   type IsleMessage,
   type IsleRequest,
   type KettleState,

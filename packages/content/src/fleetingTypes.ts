@@ -157,6 +157,7 @@ export interface FleetingRules {
  * Fort Pretend (`forts.ts`): hit a ring, or be there as the kettle boils.
  * At Everybody's Evening (`evening.ts`): begin a part, or play as all eight sound.
  * At Brushwork Cove (`brushwork.ts`): help to free a bone, or be there as an animal comes up.
+ * On the Long Way Down (`lines.ts`): be first at the sea, or be passed by the old pike.
  */
 export const ACTS = [
   'let-go',
@@ -180,6 +181,8 @@ export const ACTS = [
   'chest',
   'build',
   'set-light',
+  'first-at-sea',
+  'let-by',
   'weigh',
   'answer',
   'count',

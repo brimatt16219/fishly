@@ -2,7 +2,7 @@ import { LAWN } from '../maps/rows.ts';
 import { LONG_WAY_AT } from '../places/longWayDown.ts';
 import { NINEPENNY_AT } from '../places/ninepennyLine.ts';
 import { OVERLOCK_AT } from '../places/overlock.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { OVERLOCK_LEDGE } from './overlockInsides.ts';
 
@@ -20,6 +20,7 @@ const ground = { area: 'lanternquay' as const, y: LAWN };
 const HALFWAY = 'halfway';
 const POTS = 'four-pots';
 const RAFTS = 'who-brings-them-up';
+const FIRST = 'first-at-the-sea';
 
 export const CARRIED_FOLK: readonly Townsperson[] = [
   {
@@ -138,8 +139,8 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
     says: [
       {
         when: { weather: ['rain'] },
-        greet: 'Good. More river.',
-        line: 'In the rain it runs no faster. It only talks more.',
+        greet: 'It is high. Mind yourself.',
+        line: 'It is high, so he is up. Lean where the small ones flee. Or ask me for a quiet raft.',
       },
       {
         when: { time: ['night'] },
@@ -236,6 +237,66 @@ export const CARRIED_QUESTS: readonly Quest[] = [
       },
     ],
     prize: { coins: 700, xp: 900, bait: { id: 'lugworm', count: 20 } },
+  },
+  {
+    id: FIRST,
+    name: 'First at the Sea',
+    kind: 'errand',
+    giver: 'winnow-reed',
+    needs: { level: 15 },
+    ask: [
+      'An old pike lives in my river. When it is high, after rain, he races us all. He has never once been first.',
+      'It is not for want of trying. Would you go down when it is high, and see how he takes it?',
+    ],
+    replies: [
+      {
+        say: 'Does he bite?',
+        answer: 'He used to. Then he found out that it slowed him down.',
+      },
+      {
+        say: 'Why does he never win?',
+        answer: 'The river likes a raft. And I think that he looks round, just before the end.',
+      },
+    ],
+    no: 'He will be there. He has been there since before the mill.',
+    steps: [
+      {
+        goal: 'Be first at the sea, when the river is high',
+        waiting:
+          'It is high while it rains, and some hours after. Lean where the small fish go, and he stays behind.',
+        task: { by: 'act', act: 'first-at-sea', count: 1 },
+      },
+      {
+        goal: 'Tell Winnow how he took it',
+        task: {
+          by: 'talk',
+          person: 'winnow-reed',
+          lines: [
+            'He looked the other way? As if he had only been out for a swim? Yes. That is how he takes it.',
+            'So many years. Everything gets out of his way, and still nobody lets him by. It is not the same thing.',
+            'You could, you know. Once. You need only lean the wrong way, and not say so.',
+          ],
+        },
+      },
+      {
+        goal: 'Let the old pike be first, once',
+        waiting: 'When the river is high: lean against the stream, and let him pass.',
+        task: { by: 'act', act: 'let-by', count: 1 },
+      },
+      {
+        goal: 'Tell Winnow who was first',
+        task: {
+          by: 'talk',
+          person: 'winnow-reed',
+          lines: [
+            'He came back up in the night. I heard him. Round and round in the spring, like a small one.',
+            'He will want to do it again now, of course. That is what comes of it.',
+            'This was in the reeds this morning. It has teeth marks. I think it is meant kindly.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 900, xp: 1200, bait: { id: 'lugworm', count: 20 } },
   },
   {
     id: POTS,
@@ -460,4 +521,10 @@ export const CARRIED_HIDDEN: readonly HiddenPlace[] = [
     ],
     prize: { coins: 800, xp: 1100 },
   },
+];
+
+export const CARRIED_TITLES: readonly Title[] = [
+  { id: 'first-at-the-sea', name: 'First at the Sea', earn: { by: 'chase', wins: 1 } },
+  { id: 'ahead-of-the-pike', name: 'Ahead of the Pike', earn: { by: 'chase', wins: 10 } },
+  { id: 'gracious-second', name: 'Gracious Second', earn: { by: 'quest', quest: FIRST } },
 ];

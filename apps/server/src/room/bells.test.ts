@@ -1,5 +1,13 @@
 import { ARCHES, CHOIR, CHOIR_ROUND, inRoom, SEA } from '@fishly/content';
-import { BELLS_RECORD, type CourseMessage, gateAt, newQuest, ROOM } from '@fishly/shared';
+import {
+  BELLS_RECORD,
+  type ChoirMessage,
+  type CourseMessage,
+  DRAUGHT_RECORD,
+  gateAt,
+  newQuest,
+  ROOM,
+} from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -106,4 +114,54 @@ describe('the lamps of the Streets', () => {
     }
     expect(waits).toEqual([CHOIR.quarters.wait, 1]);
   }, 20_000);
+
+  it('go out one at a time by a draught, and pay whoever lights one again, well once a day', async () => {
+    type Relit = Extract<ChoirMessage, { type: 'relit' }>;
+    type Told = Extract<ChoirMessage, { type: 'draught' }>;
+    const { quest, lamps, draught } = CHOIR.quarters;
+    const page = await pages.join('lamp-lighter');
+    const other = await pages.join('has-lit-none');
+    const { draught: wind } = page.server as unknown as {
+      draught: { due?: number; wait: (x: number, z: number) => number | undefined };
+    };
+    const { records } = page.seat.quests as unknown as { records: Map<string, object> };
+    records.set(quest, { ...newQuest(quest), done: true });
+    const inStreets = inRoom('choir-streets', 0, 5);
+    const paid: Relit[] = [];
+    let before: string | undefined;
+    for (let round = 1; round <= 2; round++) {
+      page.stand(...spot(inStreets));
+      await until(() => wind.due !== undefined, 'the draught to be on its way');
+      wind.due = 0;
+      const told = (): string | undefined => page.last<Told>(ROOM.choir, 'draught')?.out;
+      await until(() => told() !== undefined, 'a lamp to go out');
+      const lamp = lamps.find(({ id }) => id === told());
+      if (!lamp) throw new Error('No such lamp');
+      expect(lamp.id).not.toBe(before);
+      before = lamp.id;
+
+      // From afar it stays dark, and so it does for whoever never lit it in the tale.
+      page.room.send(ROOM.choir, { type: 'light' });
+      other.stand(lamp.x, lamp.z);
+      other.room.send(ROOM.choir, { type: 'light' });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(page.count(ROOM.choir, 'relit') + other.count(ROOM.choir, 'relit')).toBe(round - 1);
+
+      page.stand(lamp.x, lamp.z);
+      // Twice at once pays once.
+      page.room.send(ROOM.choir, { type: 'light' });
+      page.room.send(ROOM.choir, { type: 'light' });
+      await until(() => page.count(ROOM.choir, 'relit') === round, 'it to burn');
+      const relit = page.last<Relit>(ROOM.choir, 'relit');
+      if (relit) paid.push(relit);
+      expect(wind.wait(lamp.x + 5, lamp.z)).toBe(draught.warm.wait);
+      expect(wind.wait(lamp.x + draught.warm.within + 1, lamp.z)).toBeUndefined();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(page.count(ROOM.choir, 'relit')).toBe(2);
+    expect(paid[0]?.xp).toBeGreaterThan((paid[1]?.xp ?? 0) * 3);
+    await (page.server as unknown as { saved(): Promise<void> }).saved();
+    const saved = await pages.store.load(page.playerId);
+    expect(saved.quests.find((one) => one.quest === DRAUGHT_RECORD)).toMatchObject({ count: 2 });
+  }, 40_000);
 });

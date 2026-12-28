@@ -717,6 +717,8 @@ export type Earn =
   | { by: 'pod'; minutes: number }
   /** So many of the ways down by glider flown (`gliders.ts`). */
   | { by: 'glides'; courses: number }
+  /** So many times first at the sea, before the old pike of the Long Way Down (`lines.ts`). */
+  | { by: 'chase'; wins: number }
   /** Something done with somebody else (`together.ts`): the late bench, sitting in company, or both errands. */
   | { by: 'together'; did: 'bench' | 'raft' | 'errands' }
   /** So many on the page of Firsts (`firsts.ts`). */
@@ -2146,13 +2148,15 @@ export interface IslesRules {
   };
   /** The Open Palm: the hours its fingers begin to close and to open, and how long either takes. */
   hand: { closes: number; opens: number; takes: number };
+  /** The Upbeat: from which hour of every so many something hums in its middle, until they are over. */
+  hum: { place: string; every: number; from: number };
   /** Water that is another water for a time, with fish of its own. */
   turns: readonly {
     area: AreaId;
     habitat: string;
     becomes: string;
-    /** `boil`: while the kettle boils. `closed`: while the hand is shut. A clock of rain: while the water stands high after it. */
-    while: 'boil' | 'closed' | RainClock;
+    /** `boil`: while the kettle boils. `closed`: while the hand is shut. `hums`: while the Upbeat hums. A clock of rain: while the water stands high after it. */
+    while: 'boil' | 'closed' | 'hums' | RainClock;
   }[];
 }
 

@@ -139,6 +139,13 @@ export class CameraRig {
     this.turnTowards(this.turnTo + steps * YAW_STEP);
   }
 
+  /** Turns the shorter way to look from an angle about the upright axis, in radians. */
+  face(yaw: number): void {
+    const whole = Math.PI * 2;
+    const by = (((yaw - this.turnTo) % whole) + whole * 1.5) % whole;
+    this.turnTowards(this.turnTo + by - Math.PI);
+  }
+
   /** Turns at once by an angle, as a hand on the camera does. A turn on its way ends there. */
   swing(radians: number): void {
     this.yaw += radians;
