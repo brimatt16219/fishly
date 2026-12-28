@@ -58,6 +58,7 @@ export function petSpot(
   led = 0,
 ): PetSpot | undefined {
   if (time && !time.includes(now)) return undefined;
+  if (asks.by === 'tale') return undefined;
   if (asks.by === 'leads') return spots[Math.min(led, spots.length - 1)];
   return spots.length === 1 ? spots[0] : spots[TIMES_OF_DAY.indexOf(now)];
 }
@@ -82,7 +83,7 @@ const BACK_TURNED = (110 * Math.PI) / 180;
 /** Whether somebody within its reach has done what it asks. One that leads asks only that they come. */
 export function petTakesTo({ meets: { asks } }: PetKind, spot: PetSpot, who: Caller): boolean {
   if (asks.by === 'boat') return who.boat !== undefined && !who.boat.moves;
-  if (who.boat) return false;
+  if (who.boat || asks.by === 'tale') return false;
   switch (asks.by) {
     case 'still':
       return who.still >= asks.seconds;

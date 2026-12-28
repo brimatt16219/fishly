@@ -9,6 +9,7 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { CardRules, DaftRules, RootWindowRules } from './askTypes.ts';
 import type { BreathRules } from './bellowsTypes.ts';
 import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
@@ -96,6 +97,7 @@ import type { UnlandedRules } from './unlandedTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 import type { WornShape, WornThing } from './wornTypes.ts';
 
+export type * from './askTypes.ts';
 export type * from './billTypes.ts';
 export type * from './birdTypes.ts';
 export type * from './comfortTypes.ts';
@@ -1550,6 +1552,10 @@ export interface Content {
   goldOdds: GoldOdds;
   /** The library on a sea stack, and the rule of each of its books. */
   lending: LendingRules;
+  /** The cards of the Lending Rocks that lost their heading, Nuisance, and the window that One Root gives. */
+  cards: CardRules;
+  daft: DaftRules;
+  rootWindow: RootWindowRules;
   /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
   undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
@@ -2384,6 +2390,8 @@ export interface Townsperson extends Place {
    * (`rideTypes.ts`). Such a one stands in nobody's way.
    */
   travels?: true;
+  /** The quest after which nobody meets them where they lived any more. */
+  gone?: string;
   /** The same, but they live nowhere: they are about only while a step says where. */
   called?: true;
   /**

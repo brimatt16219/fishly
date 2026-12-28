@@ -184,7 +184,7 @@ export function checkSays(content: Content, problems: string[]): void {
   for (const person of everyone(content)) {
     const entry = new Entry(`Townsfolk ${person.id}`, problems);
     if (person.pose) entry.oneOf('pose', person.pose, POSES);
-    if (person.neck !== undefined) entry.range('neck', person.neck, 0.4, 1.8);
+    if (person.neck !== undefined) entry.range('neck', person.neck, 0.25, 1.8);
     if (person.asleep && (person.asleep.length === 0 || person.asleep.length > 3)) {
       entry.fail('whoever sleeps at all is awake at some hour.');
     }

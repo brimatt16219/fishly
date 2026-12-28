@@ -34,7 +34,9 @@ import { LATE_QUESTS } from './lateFolk.ts';
 import { LOVED_QUESTS } from './lovedFish.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
+import { CARD_QUESTS } from './namelessCards.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
+import { DOORMAN_QUESTS } from './nuisance.ts';
 import { RIDE_QUESTS } from './passengers.ts';
 import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
@@ -63,6 +65,7 @@ import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { UNMOVED_QUESTS } from './places/unmovedFolk.ts';
 import { UPBEAT_QUESTS } from './places/upbeatFolk.ts';
+import { POSTHASTE_QUESTS } from './posthaste.ts';
 import { withHints } from './questHints.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { STORM_QUESTS } from './stormTale.ts';
@@ -1231,6 +1234,9 @@ const ALL_QUESTS: readonly Quest[] = [
   ...DRIFT_QUESTS,
   ...ENOUGH_QUESTS,
   ...LENDING_QUESTS,
+  ...CARD_QUESTS,
+  ...DOORMAN_QUESTS,
+  ...POSTHASTE_QUESTS,
   ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,

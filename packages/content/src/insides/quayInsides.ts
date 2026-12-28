@@ -32,6 +32,9 @@ const FAR_DOWN = -9.4;
 /** The foot of the tower in it, under the middle of the gallery. */
 const FOOT = { x: 0, z: 0 } as const;
 
+/** The window of the root on top of the light, from the middle of the room (`rootWindow.ts`). */
+export const WINDOW_AT = { x: -2.9, z: 2.9, turn: 45 } as const;
+
 /** What keeps the door of the old harbour shut: three lamps over it, from left to right. */
 export const LOW_DOOR = { x: 16.7, z: -7.8, turn: 0 } as const;
 export const LOW_LIGHTS = 'three-lights-down';
@@ -153,6 +156,7 @@ export const QUAY_INSIDES: readonly Inside[] = [
           ['old-frame', 0, FLOOR, 0, 45],
           ['stair-head', 3.7, FLOOR, -1.2, 0],
           ['spyglass', 3.1, FLOOR, 2.7, 45],
+          ['root-window', WINDOW_AT.x, FLOOR, WINDOW_AT.z, WINDOW_AT.turn],
           ['tower-shaft', FOOT.x, FAR_DOWN, FOOT.z, 0],
           ['little-sea', FOOT.x, FAR_DOWN, FOOT.z, 0],
           ['little-isles', FOOT.x, FAR_DOWN, FOOT.z, 0],
@@ -179,7 +183,7 @@ export const QUAY_INSIDES: readonly Inside[] = [
             [0.14, -3.39],
           ],
         ],
-        blocking: { 'great-lens': 0.9, spyglass: 0.7 },
+        blocking: { 'great-lens': 0.9, spyglass: 0.7, 'root-window': 0.6 },
       },
     ],
     doors: [
