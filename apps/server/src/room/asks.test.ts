@@ -323,7 +323,7 @@ function playOut(player: Player, middle?: () => Player): Player {
     const stand = (dx: number, dz: number, facing = Math.PI) =>
       Object.assign(who.seat.placed, { x: x + dx, z: z + dz, facing });
     stand(0, 2);
-    who.seat.stillSince = 0;
+    who.seat.stillSince = performance.now() - 60_000;
     if (task.by === 'emote') asks.beast.emoted(who.seat, task.emote);
     if (task.by === 'back') stand(0, 2, 0);
     if (task.by === 'still' || task.by === 'back') pass(task.seconds + 0.6);
