@@ -578,8 +578,9 @@ describe('where the followed quest leads', () => {
               : [];
         // Where the round of the crown begins, the page that shows it says.
         if (task.by === 'sail' && task.course) return;
-        // Fish are wherever they bite, for a hook or for the bird, and days go by everywhere.
-        const anywhere = (one: { by: string }) => ['catch', 'dive', 'wait'].includes(one.by);
+        // Fish are wherever they bite, for a hook or for the bird, days go by everywhere, and a hunt comes anywhere.
+        const anywhere = (one: { by: string }) =>
+          ['catch', 'dive', 'wait', 'shelter'].includes(one.by);
         const isSaid =
           !hidden &&
           !(task.by === 'gather' ? task.parts.every((p) => anywhere(p.task)) : anywhere(task));

@@ -1,7 +1,10 @@
 import type { Crew, CrewRules } from '../../crewTypes.ts';
 import type { Title } from '../../types.ts';
 import { BAILER_JOBS } from './bailers.ts';
+import { KETTLE_ROUND, KETTLE_ROUND_JOBS } from './kettleRound.ts';
+import { NIGHT_GARDENER_JOBS, NIGHT_GARDENERS } from './nightGardeners.ts';
 import { OVERDUE_JOBS } from './overdue.ts';
+import { QUIET_SURVEY, QUIET_SURVEY_JOBS } from './quietSurvey.ts';
 import { SEARCHER_JOBS } from './searchers.ts';
 import { SECOND_ROW, SECOND_ROW_JOBS } from './secondRow.ts';
 import { SOFT_SOLE_JOBS, SOFT_SOLES } from './softSoles.ts';
@@ -153,6 +156,9 @@ export const CREWS: readonly Crew[] = [
   WALL_WATCH,
   SECOND_ROW,
   SOFT_SOLES,
+  KETTLE_ROUND,
+  NIGHT_GARDENERS,
+  QUIET_SURVEY,
 ];
 
 export const CREW_RULES: CrewRules = {
@@ -164,6 +170,9 @@ export const CREW_RULES: CrewRules = {
     ...jobsOf('wall-watch', WALL_WATCH_JOBS),
     ...jobsOf('second-row', SECOND_ROW_JOBS),
     ...jobsOf('soft-soles', SOFT_SOLE_JOBS),
+    ...jobsOf('kettle-round', KETTLE_ROUND_JOBS),
+    ...jobsOf('night-gardeners', NIGHT_GARDENER_JOBS),
+    ...jobsOf('quiet-survey', QUIET_SURVEY_JOBS),
   ],
   open: 3,
   swaps: 1,

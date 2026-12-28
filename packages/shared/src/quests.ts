@@ -219,6 +219,7 @@ export function stepCount(
         need: task.parts.length,
       };
     case 'net':
+    case 'shelter':
     case 'storm':
     case 'song':
     case 'ring':
@@ -242,7 +243,10 @@ export function stepCount(
 
 /** The goal line for a step, with how far it has come when it is counted. */
 export function questGoal(step: QuestStep, record: QuestRecord, held = 0): string {
-  if (step.task.by === 'ride' && record.found.includes(ABOARD)) return step.task.aboard;
+  if (record.found.includes(ABOARD)) {
+    if (step.task.by === 'ride') return step.task.aboard;
+    if (step.task.by === 'lead') return step.task.along;
+  }
   const { have, need } = stepCount(step.task, record, held);
   return need > 1 ? `${step.goal} ${have}/${need}` : step.goal;
 }
@@ -277,6 +281,8 @@ export type QuestEvent =
       rains?: number;
       /** On how many evenings they have stood in the ring of Old Daylight. */
       evenings?: number;
+      /** How many tired animals lie in their Lie-Down (`shelter.ts`). */
+      lodgers?: number;
     }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
@@ -313,6 +319,8 @@ export type QuestEvent =
   | { type: 'told'; person: string; bell?: number }
   /** Somebody got into the player's boat, or is not aboard any more (`rides.ts`). */
   | { type: 'rode'; person: string; on: boolean }
+  /** Something small comes along at the player's heel, or has got wet and gone back (`leads.ts`). */
+  | { type: 'led'; on: boolean }
   /** The player's boat lies still here with somebody aboard. */
   | { type: 'setDown'; person: string; x: number; z: number; bell?: number }
   /** Showing somebody a fish of one's own. */
@@ -373,7 +381,7 @@ export function counts(
   return rank(species?.rarity) >= rank(task.rarity);
 }
 
-/** In `found` of a step `ride`: they are in the boat. */
+/** In `found` of a step `ride`: they are in the boat. Of a step `lead`: it comes along. */
 export const ABOARD = 'aboard';
 
 /** What is left of a task after something the player did: nothing, or how far it has come. */
@@ -459,6 +467,20 @@ function taskAfter(
       if (event.type !== 'setDown' || event.person !== task.person) return undefined;
       if (!found.includes(ABOARD)) return undefined;
       return isNear(event, task.to.x, task.to.z, task.to.reach) ? 'done' : undefined;
+    case 'lead': {
+      const isLed = found.includes(ABOARD);
+      if (event.type === 'led') {
+        return isLed === event.on ? undefined : { count, found: event.on ? [ABOARD] : [] };
+      }
+      if (event.type !== 'at' || event.afloat || !isLed) return undefined;
+      return isNear(event, task.to.x, task.to.z, task.to.reach) ? 'done' : undefined;
+    }
+    case 'shelter': {
+      if (event.type !== 'at') return undefined;
+      const { lodgers = 0 } = event;
+      if (lodgers >= task.count) return 'done';
+      return lodgers > count ? { count: lodgers, found } : undefined;
+    }
     case 'post':
       if (event.type !== 'posted' || !isNear(event, task.x, task.z, task.reach)) return undefined;
       return 'done';
@@ -819,6 +841,8 @@ export type QuestRequest =
   | { type: 'use'; quest: string; spot: string }
   /** Has somebody get into the player's boat, for the step `ride` in hand. */
   | { type: 'ride'; quest: string }
+  /** Goes in front of something small, for the step `lead` in hand. */
+  | { type: 'lead'; quest: string }
   | { type: 'touch'; puzzle: string; piece: number }
   /** Has the pieces of a puzzle play their tune, where that can be asked. */
   | { type: 'listen'; puzzle: string }
@@ -958,6 +982,7 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     case 'take':
     case 'try':
     case 'ride':
+    case 'lead':
     case 'giveUp':
       return isId(quest) ? { type, quest } : undefined;
     case 'tell':

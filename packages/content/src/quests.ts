@@ -68,6 +68,7 @@ import { UPBEAT_QUESTS } from './places/upbeatFolk.ts';
 import { POSTHASTE_QUESTS } from './posthaste.ts';
 import { withHints } from './questHints.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
+import { SHELTER_QUESTS } from './shelter.ts';
 import { STORM_QUESTS } from './stormTale.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
@@ -1261,6 +1262,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...DEEDS,
   ...EXAMS,
   ...RIDE_QUESTS,
+  ...SHELTER_QUESTS,
   ...GUEST_QUESTS,
 ];
 

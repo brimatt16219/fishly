@@ -18,8 +18,8 @@ export function checkSocial(content: Content, entry: (where: string) => Entry): 
     1,
     9,
   );
-  // Two pages of nine, for whoever has earned them.
-  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 18);
+  // One page for whoever has earned them, three beside each other, and it scrolls where it has no room.
+  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 24);
   names.whole('how many are rests', inTray.filter(({ rests }) => rests).length, 0, 8);
   const ids = emotes.map(({ id }) => id);
   if (new Set(ids).size < ids.length) names.fail('two have the same id.');

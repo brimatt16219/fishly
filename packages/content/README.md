@@ -345,6 +345,14 @@ A step of a quest may be `by: 'ride'` (`rideTypes.ts`): somebody waits at `from`
 - Whoever travels has `travels: true`, or `called: true` if they are about only during their quest. `stands` of a later step says where they are then.
 - They need a sitting model `rider-<id>` without a head (`tools/models/passengers.py`), and the height of their neck in `RIDER_NECKS`.
 
+### Something small to walk home
+
+A step may be `by: 'lead'` (`shelterTypes.ts`): a small animal waits at `from`, comes along at the player's heel once asked, and is home within `to.reach` of `to`. It must not get wet, and there is no other rule. `packages/shared/src/leads.test.ts` looks for a dry way that is not the straight one. Look at `not-quite-dry` in `shelter.ts`.
+
+### A new hunt
+
+Every hunt has one tired animal in the Lie-Down: a lodger in `shelter.ts`, a bed in `insides/lieDown.ts` and a model `tired-<hunt>` in `tools/models/inside_lie_down.py`. A test fails while one is missing.
+
 ## Writing for people
 
 A person is one entry with everything about them in it: `id`, `name`, `role`, where they stand, `greeting` (over the head, at most 32 letters), `lines` (at most 110 letters each) and `says`. The checker counts letters, and stops at a line nobody could ever hear.

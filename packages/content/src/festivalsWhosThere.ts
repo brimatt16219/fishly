@@ -67,7 +67,7 @@ const DOORS: KnocksDeed = {
 };
 
 const TREES: readonly (readonly [x: number, z: number, version: number])[] = [
-  [-36.4, -9, 0],
+  [-37.4, -12.2, 0],
   [-26.4, -10.4, 1],
   [-33.6, -18.6, 1],
   [-29.6, -5.2, 0],
@@ -99,7 +99,7 @@ const DRESS = placements([
   ['hollow-gourd', -25.4, LAWN, -1.2, 20, 1],
   ['hollow-gourd', STALL.x - 1.5, LAWN, STALL.z + 0.6, 20, 0],
   ['hollow-gourd', POT.x + 1.7, LAWN, POT.z + 0.7, -20, 2],
-  ['hollow-gourd', -34.6, LAWN, -8, 10, 1],
+  ['hollow-gourd', -34, LAWN, -5.2, 10, 1],
   // Eyes, which are there after dark.
   ['hollow-eyes', -10.6, LAWN, -11.9, 0, 0],
   ['hollow-eyes', -24.9, LAWN, -13.4, 20, 1],

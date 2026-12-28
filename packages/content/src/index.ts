@@ -613,8 +613,10 @@ export type {
   HiddenPlace,
   IslandMap,
   IslesRules,
+  LeadTask,
   Levels,
   LevelUnlock,
+  Lodger,
   LookCatalogue,
   LookColourPart,
   LookPart,
@@ -655,6 +657,7 @@ export type {
   SeaPlace,
   SeaRules,
   Season,
+  ShelterRules,
   ShopRules,
   ShrineRules,
   SleeperRules,
@@ -840,6 +843,7 @@ export {
   type SeaAnimalRules,
   seaAnimalOf,
 } from './seaAnimals.ts';
+export { SHELTER } from './shelter.ts';
 export {
   DREAMT,
   dreamOf,
