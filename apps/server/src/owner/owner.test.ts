@@ -27,6 +27,7 @@ import {
   tallies,
   trades,
 } from '../db/schema.ts';
+import { jokeCalled, switchedOff } from '../db/switches.ts';
 import { type Page, until } from '../room/testPages.ts';
 import { HEAVY_MINUTES, LOOK_MINUTES, OWNER_PATH } from './ownerRoutes.ts';
 import { APPEALS, type Browser, OWNER, TestOwner } from './testOwner.ts';
@@ -602,6 +603,32 @@ describe('reports', () => {
     expect(odd[0]).toMatchObject({ seller: { name: a.name }, buyer: { playerId: b.playerId } });
     expect(odd[0]?.what).toBe('1 x Lugworm');
     expect(pairs).toMatchObject([{ sales: 5, coins: 94_350, seller: { name: a.name } }]);
+  });
+
+  it('calls an hour of a joke, one at a time, and ends it', async () => {
+    const none = await owner.ask({ ask: 'joke' });
+    expect(none.on).toBeUndefined();
+    const [first, second] = none.jokes;
+    if (!first || !second) throw new Error('There are no jokes');
+    expect(await jokeCalled(db())).toBeUndefined();
+    await owner.do({ do: 'joke', joke: first.id });
+    expect((await owner.ask({ ask: 'joke' })).on?.id).toBe(first.id);
+    const called = await jokeCalled(db());
+    expect(called?.id).toBe(first.id);
+    // It ends by itself, also if nobody does anything.
+    expect(await jokeCalled(db(), (called?.until ?? 0) + 1)).toBeUndefined();
+    // It is no switch: nothing of the game is off for it that anybody asks after.
+    expect((await switchedOff(db())).has('trading')).toBe(false);
+    expect(await owner.do({ do: 'joke', joke: second.id })).toBe('on');
+    await owner.do({ do: 'joke', joke: undefined });
+    expect(await jokeCalled(db())).toBeUndefined();
+    expect(await owner.do({ do: 'joke', joke: undefined })).toBe('gone');
+    expect(await owner.do({ do: 'joke', joke: 'coins' })).toBe('bad');
+    const { lines } = await owner.ask({ ask: 'record' });
+    expect(lines.slice(0, 2).map(({ words: said }) => said)).toEqual([
+      `Joke hour, ${first.id}, ended`,
+      `Joke hour, ${first.id}, called`,
+    ]);
   });
 
   it('everything done is in the record, with no names or chat in it', async () => {

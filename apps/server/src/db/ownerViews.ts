@@ -358,6 +358,7 @@ const DID: Record<string, string> = {
   close: 'Put reports away as nothing',
   guild: 'Gave a guild a plain name',
   watch: 'Judged how they fish',
+  joke: 'Joke hour',
 };
 
 function logWords(did: string, about: Record<string, unknown>): string {
@@ -366,6 +367,7 @@ function logWords(did: string, about: Record<string, unknown>): string {
   if (kind) words.push(String(kind));
   if (hours) words.push(`for ${hours} hours`);
   if (why) words.push(`(${why})`);
+  if (did === 'joke') words.push(String(about.joke), about.ends ? 'ended' : 'called');
   if (did === 'gains') words.push(`${coins} coins, ${fish} fish`);
   if (state) words.push(state === 'cleared' ? 'a person' : 'a script');
   const about2 = Array.isArray(about.reports) ? about.reports.length : 0;

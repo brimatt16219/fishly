@@ -2678,6 +2678,17 @@ With it 5.26 is whole.
 - **Errand:** One Potato: three plain fish on the scales, a potato from the cook of the Half-Made Island, half of it planted in the only earth there is, a plain fish for the other half, and supper. 10,000 coins, 12,000 XP, 20 Silver Minnow and the title Who Had a Potato. **Hidden:** the cow, the well, and what he keeps behind the house.
 - **Measured** with `pnpm places`, coins and XP beside the middle place of the level: +47% and +28% at 165, +16% and +7% at 200, -5% and +2% at 230. It is the best place there is around level 165, as it takes the most to get to.
 
+**What a sea shares now and then** (task 5.108, built 2026-12-27; all of it proposed until the owner has played it). Small things that come by the clock at the same time in every sea, while what is done in them belongs to one sea. One player alone can finish each. Whoever only stands by gets nothing but sooner bites. Every pay is a share of what a player of that level earns in an hour, once for each coming, in whichever sea. News of them waits until no fish is on the line.
+
+- **The night of small lights:** one night in two hours. Every fish that anybody lands lets small lights up, in five steps. A step takes 2 fish for one who fishes and 1 more for each other, 12 at the most. Each step takes 3% off everybody's wait until dawn. At the last, whoever landed 4 or more has 6% of an hour, and less for fewer; at dawn it pays for the steps that were done.
+- **The cake of many fish:** every two hours for 20 minutes, on a long table west on Lanternquay. It wants 8 different fish, common to rare. One player may put in 3, and one more each minute, so nobody fills it alone at once. Each who helped has 8% of an hour as it is done, or on coming back; whoever comes by has a slice for 2%.
+- **Tiny festivals:** every half hour for 8 minutes, one of four in turn: the Feast of Small Fry (fish under 250 g), No Two Alike Day (three kinds), the Fair That Fell Over and the Festival of Dry Socks. Three fish of one's own within 24 m of the pole pay 3% of an hour. All catches together light its five lamps; the wait there is 12% shorter, and 20% with all lit.
+- **The Fair That Fell Over** is found broken. Its four parts lie about the south of Lanternquay, one to a pair of hands, and each that is brought back counts as a fish. A part carried for a minute goes back, and does not come to the same hands for another.
+- **The joke hour:** the owner calls it on the owner's page, for an hour in every sea: The fish have opinions, Everybody is enormous, or Everybody is little. Each has 1.25 times the luck, under the limit of 2 that all luck of the moment shares.
+- **A sound for every rare sky,** once as it comes, with its words for whoever reads sounds.
+- **Beside a friend:** 5% more XP for a fish while a friend within 14 m has landed one in the last two and a half minutes, and so has the player. No luck and no price.
+- **All of it together** is some 13% of an hour's earnings for whoever goes to everything, and takes time from fishing.
+
 **The Lending Rocks** (task 5.12, built 2026-12-27; all of it proposed until the owner has played it). A library in a sea stack that is itself a stack of books, at 560, 200, with a dock and a small house on top. Eugenia Vellum lends one book at a time. A book is taken from its shelf, laid on the lectern and stepped into, and brought back at the box by the door. A borrowed book stays out over a reload. Whoever is late is told by how many days, and pays nothing. The Swallow, whose road lay straight over the rocks, goes round them now.
 
 Each book is a room of one colour with one large thing to look at, and its water has a rule of its own:
@@ -3405,7 +3416,7 @@ Minimum to ship with chat:
 
 **Built (tasks 4.14 and 4.15, 2026-12-23):**
 
-- **The owner's page** has five tabs: reports, players, notes, numbers and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
+- **The owner's page** has six tabs: reports, players, notes, numbers, the joke hour (task 5.108) and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
 - **What the player reads** is shown to the owner before it is sent: what happened, for how long, why, and where to say that it is wrong. A warning, a mute or a thing taken back comes up in the game once and stays until it is read. Somebody suspended or banned sees only that, and can sign out.
 - **A mute** stops the chat of the sea and of the guild. All else goes on.
 - **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.

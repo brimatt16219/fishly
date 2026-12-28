@@ -521,6 +521,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   drift?: 'on';
   /** So many works of the Half-Made Island are finished, and with a second number so much of the next. */
   half?: number | [number, number];
+  /**
+   * Begins one of the things a sea shares (`seaEvents.ts`): the night with so many steps done (from
+   * hour 20 on), the cake with so many kinds in it, a tiny festival or a joke by its id ('' ends it).
+   */
+  seaEvents?: { night?: number; cake?: number; tiny?: string; joke?: string };
   /** A book of the Lending Rocks: what is out in the player's name, how full their pool of strikes is, and for how many days it has been out. */
   lending?: { out?: string; charge?: number; days?: number };
   /** These corners of the gold map are the player's (`fish`, `chest`, `trap`, `job`, `chair`), or all of it is laid. */

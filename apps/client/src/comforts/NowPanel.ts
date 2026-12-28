@@ -47,6 +47,8 @@ export interface NowFacts extends Moment {
   everySea: EverySeaView | undefined;
   /** Whether the gift of the day waits, and the festival that is on or comes next. */
   today: { waits: boolean; name: string; words: string };
+  /** What the whole sea shares just now (`smallPlaces/seaEvents.ts`). */
+  events: readonly { name: string; words: string }[];
 }
 
 export interface NowPanelOptions {
@@ -148,7 +150,7 @@ export class NowPanel extends ListPanel {
   }
 
   private next(facts: NowFacts): Row[] {
-    const { goal, level, coins, rods, opens, records, places, visited, at, washed } = facts;
+    const { goal, level, coins, rods, opens, records, places, visited, at, washed, events } = facts;
     const rod = nextRod(rods, level, coins);
     const page = nextPage(records);
     const place = nextPlace(places, visited, at);
@@ -159,6 +161,7 @@ export class NowPanel extends ListPanel {
     const missing = page ? page.of - page.caught : 0;
     return [
       ...(goal ? [{ key: 'goal', name: 'Your quest', details: [goal] }] : []),
+      ...events.map(({ name, words }) => ({ key: `event ${name}`, name, details: [words] })),
       ...this.today(facts),
       ...(washed.length > 0
         ? [

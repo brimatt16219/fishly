@@ -33,6 +33,7 @@ import { LendingShow } from './LendingShow';
 import { LodeShow } from './LodeShow';
 import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
+import { type SeaEventsOptions, SeaEventsShow } from './SeaEventsShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
 import { UndertowShow } from './UndertowShow';
@@ -70,6 +71,8 @@ export interface SmallPlacesOptions {
   /** What the places that come and go ask of the page. */
   fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night' | 'hat' | 'noise'>;
   halfMade: Pick<HalfMadeOptions, 'pot' | 'sit' | 'isSitting'>;
+  /** What the things a whole sea shares ask of the page. */
+  seaEvents: Pick<SeaEventsOptions, 'sparks' | 'spare' | 'isFree' | 'me' | 'feetOf'>;
   enough: Pick<EnoughOptions, 'level' | 'pan' | 'asked' | 'mapped' | 'unlaid'>;
 }
 
@@ -100,6 +103,7 @@ export class SmallPlaces {
   readonly copper: CopperShow;
   readonly lode: LodeShow;
   readonly halfMade: HalfMadeShow;
+  readonly events: SeaEventsShow;
   readonly enough: EnoughShow;
   readonly lending: LendingShow;
   readonly forts: FortShow;
@@ -139,6 +143,8 @@ export class SmallPlaces {
     this.afloat = options.afloat;
     this.halfMade = new HalfMadeShow({ ...options, ...options.halfMade });
     this.group.add(this.halfMade.group);
+    this.events = new SeaEventsShow({ ...options, ...options.seaEvents });
+    this.group.add(this.events.group);
     this.enough = new EnoughShow({ ...options, ...options.enough });
     this.group.add(this.enough.group);
     this.lending = new LendingShow(options);
@@ -177,6 +183,7 @@ export class SmallPlaces {
         this.fleeting.hear(message) ||
         this.undertow.hear(message) ||
         this.halfMade.hear(message) ||
+        this.events.hear(message) ||
         this.enough.hear(message) ||
         this.lending.hear(message)
       );
@@ -200,6 +207,7 @@ export class SmallPlaces {
     this.undertow.clear();
     this.copper.clear();
     this.halfMade.clear();
+    this.events.clear();
     this.enough.clear();
     this.lending.clear();
     this.forts.clear();
@@ -263,6 +271,7 @@ export class SmallPlaces {
       this.fleeting.use(x, z) ??
       this.undertow.use(x, z) ??
       this.halfMade.use(x, z) ??
+      this.events.use(x, z) ??
       this.enough.use(x, z) ??
       this.lending.use(x, z)
     );
@@ -279,6 +288,7 @@ export class SmallPlaces {
       ...this.fleeting.lamps,
       ...this.copper.lamps,
       ...this.halfMade.lamps,
+      ...this.events.lamps,
     ];
   }
 
@@ -326,6 +336,7 @@ export class SmallPlaces {
     this.undertow.update(seconds, delta, player);
     this.copper.update(seconds, hour, player);
     this.halfMade.update(seconds, hour, player);
+    this.events.update(seconds, player);
     this.enough.update(seconds, player);
     this.lending.update(seconds, delta, hour, player);
     this.lode.update(seconds, player, this.afloat());

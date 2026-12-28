@@ -23,6 +23,7 @@ import {
   reports,
   sanctions,
 } from './schema.ts';
+import { callJoke, jokeCalled } from './switches.ts';
 import { decide } from './watch.ts';
 
 /**
@@ -348,6 +349,19 @@ export async function dismiss(db: Database, byId: string, ids: readonly string[]
     const closed = await close(tx, ids, 'dismissed');
     if (closed.length === 0) throw new NotDone('gone');
     await log(tx, byId, 'close', null, { reports: closed });
+  });
+}
+
+/** Has every sea be merry for an hour, or stops it. One that is on has to end before the next. */
+export async function joke(db: Database, byId: string, id: string | undefined): Promise<void> {
+  await db.transaction(async (tx) => {
+    // Two presses at once are one after the other here.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('joke'))`);
+    const on = await jokeCalled(tx);
+    if (id !== undefined && on) throw new NotDone('on');
+    if (id === undefined && !on) throw new NotDone('gone');
+    await callJoke(tx, id);
+    await log(tx, byId, 'joke', null, { joke: id ?? on?.id, ends: id === undefined });
   });
 }
 
