@@ -96,7 +96,7 @@ const EMOTES: readonly Emote[] = [
   },
   {
     id: 'mark',
-    name: 'Mark a spot',
+    name: 'Plant flag',
     seconds: 4.2,
     handsFree: true,
     earn: { by: 'crew', crew: 'quiet-survey', rank: 4 },

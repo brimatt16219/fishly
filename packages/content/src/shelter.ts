@@ -201,7 +201,7 @@ export const SHELTER_FOLK: readonly Townsperson[] = [
   {
     id: 'jasper',
     name: 'Jasper Lately',
-    role: 'Only here for the evening',
+    role: 'Here for the evening',
     area: 'lanternquay',
     x: 1.4,
     y: LAWN,
@@ -391,6 +391,10 @@ const SEVEN_AND_ONE_SNORES = counted(
         say: 'Why not send for the stove now?',
         answer: 'For whom would it be lit? A stove knows when it is only being tried.',
       },
+      {
+        say: 'Does one of them snore?',
+        answer: 'Not yet. With seven one of them always does. That is not a rule, it is only true.',
+      },
     ],
     no: 'Then another blanket each. We do have blankets.',
     off: 'I shall write to the STOVE!',
@@ -410,7 +414,7 @@ const SEVEN_AND_ONE_SNORES = counted(
     waiting:
       'Look at the list on the wall in there. Whoever is still missing, their bed says something about it.',
     lines: [
-      'Seven! And one of them snores. They have agreed not to say which. I think that each of them believes it is them.',
+      'Seven! And one of them snores. They have agreed not to say which. Each of them believes that it is them.',
       'The stove came by itself, on the afternoon cart. It is in, and it is lit. Go and see who has moved nearer.',
     ],
   },
@@ -429,6 +433,11 @@ const FULL_HOUSE = counted(
         say: 'And if there are more than twenty?',
         answer: 'Then I was wrong about something, and I shall saw another crate in half.',
       },
+      {
+        say: 'What if they wake up?',
+        answer:
+          'Then they go home, and somebody else has the bed. So far they have only turned over.',
+      },
     ],
     no: 'No hurry, I said. I meant it.',
     off: 'Go SLOWLY!',
@@ -441,7 +450,7 @@ const FULL_HOUSE = counted(
     goal: 'Tired animals in the Lie-Down',
     waiting: 'The list on the wall says who is still out there. I leave their corner turned back.',
     lines: [
-      'All of them. I went from bed to bed, and there was somebody in every one, and they were all pretending to sleep.',
+      'All of them. I went from bed to bed, and there was somebody in every one, all pretending to sleep.',
       'I have hung the lamps out over the door. That means: full. It also means: come in all the same.',
     ],
   },
@@ -520,7 +529,7 @@ const ONLY_FOR_THE_EVENING: Quest = {
         by: 'talk',
         person: 'tamsin',
         lines: [
-          'A lemon? There is one. It has been put by for nine years, for a gentleman who was coming past that evening.',
+          'A lemon? There is one. It has been put by nine years, for a gentleman who was coming past that evening.',
           'It is not so much a lemon now as a memory of one. Tell him that there is nothing to pay. He paid. He forgot.',
         ],
       },
@@ -567,7 +576,7 @@ const ONLY_FOR_THE_EVENING: Quest = {
         person: 'jasper',
         lines: [
           'There was some left! She has put the lemon on the shelf, beside eight others. She had thought of it, too.',
-          'I said that I could only stay for the evening. She said that this was quite all right. They have one every day.',
+          'I said that I could only stay for the evening. She said that this was all right. They have one every day.',
         ],
       },
     },

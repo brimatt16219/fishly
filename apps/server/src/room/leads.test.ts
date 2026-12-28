@@ -82,11 +82,11 @@ describe('something small walked home', () => {
   });
 
   it('still comes along after a reload, and is one player’s and nobody else’s', async () => {
-    const [a, b] = [await host('leads-a'), await host('leads-b')];
+    const [a, b] = [await host('leads-one'), await host('leads-two')];
     expect(ask(a)).toBeUndefined();
     expect(isLed(b)).toBe(false);
     await a.leave();
-    expect(isLed(await pages.join('leads-a'))).toBe(true);
+    expect(isLed(await pages.join('leads-one'))).toBe(true);
   });
 });
 

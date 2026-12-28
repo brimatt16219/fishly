@@ -12,7 +12,7 @@ const shape = shapes.rooms['lie-down'] as unknown as RoomShape;
 const FLOOR = shape.floor;
 
 /** Where the shed stands in the wood, and which way its door looks. */
-export const LIE_DOWN_AT = { x: -32.4, z: -12.6, turn: 0 } as const;
+export const LIE_DOWN_AT = { x: -36.2, z: -7.6, turn: 0 } as const;
 /** The front of it, where its door is. */
 const FRONT = LIE_DOWN_AT.z + 1.75;
 
