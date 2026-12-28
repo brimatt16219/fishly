@@ -28,7 +28,7 @@ export const UPBEAT_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: HUM,
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['sulker', 'diver'], tempo: 0.42, stamina: 0.54 },
+    fight: { behaviours: ['circler', 'diver'], tempo: 0.42, stamina: 0.54 },
   },
   'any-moment-now': {
     habitats: [...CLOUD, ...HUM],
