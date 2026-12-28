@@ -125,7 +125,6 @@ export class TodayPanel extends ListPanel {
 
   protected override draw(): ListPage {
     const facts = this.options.facts();
-    this.size = this.tab === 'doors' ? 'wide' : 'tall';
     return {
       title: TITLES[this.tab],
       tabs: this.turns(TABS, this.tab === 'doors' ? 'festival' : this.tab, (id) => {
