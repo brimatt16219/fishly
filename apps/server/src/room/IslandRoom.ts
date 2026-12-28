@@ -1067,7 +1067,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   });
   /** What all seas build together, and who has cut the ribbon of what is finished. */
   private readonly halfMade = new HalfMade(this.around, islandSettings.content.halfMade, {
-    now: () => Date.now() + this.dateShift,
+    // All seas build it as one, by the true clock: never by a date that one of them was set to.
+    now: () => Date.now(),
     hour: () => this.state.hour,
     radius:
       islandSettings.content.sea.places.find(
