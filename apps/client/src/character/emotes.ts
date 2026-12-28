@@ -241,6 +241,59 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       armLOut: heard * 0.25,
     };
   },
+  /** A kettle is lifted, tipped twice over the cup in the other hand, and held out. */
+  brew: (t) => {
+    const up = rise(t, 0, 0.5) - rise(t, 2.9, 3.4);
+    const tip = rise(t, 0.6, 1) - rise(t, 1.5, 1.8) + rise(t, 1.9, 2.2) - rise(t, 2.6, 2.9);
+    return {
+      lean: up * 0.1,
+      headPitch: up * 0.22,
+      headYaw: up * -0.12,
+      armRSwing: up * 1.25 + tip * 0.2,
+      armRElbow: 0.3 + up * 0.75 - tip * 0.55,
+      armROut: up * -0.1 + tip * 0.16,
+      armLSwing: up * 0.8,
+      armLElbow: up * 0.95,
+      armLOut: up * -0.16,
+    };
+  },
+  /** A can is swung slowly from one side to the other over whoever stands there. */
+  sprinkle: (t) => {
+    const up = rise(t, 0, 0.5) - rise(t, 3.3, 3.8);
+    const over = Math.sin(t * 2.6);
+    return {
+      lean: up * 0.22,
+      twist: up * over * 0.35,
+      headPitch: up * 0.3,
+      armRSwing: up * 1.35,
+      armRElbow: 0.25 + up * 0.2,
+      armROut: up * (0.12 + over * 0.12),
+      armLSwing: up * -0.3,
+      armLOut: up * 0.4,
+      legLSwing: up * 0.15,
+      legRSwing: up * -0.15,
+    };
+  },
+  /** Down on tiptoe to set a small flag, up to look at it, and down again to set it a hair to the left. */
+  mark: (t) => {
+    const down = rise(t, 0, 0.6) - rise(t, 1.1, 1.6) + rise(t, 2.3, 2.7) - rise(t, 3.5, 4.2);
+    const look = rise(t, 1.4, 1.7) - rise(t, 2.2, 2.5);
+    return {
+      bob: down * -0.16,
+      lean: down * 0.62,
+      headPitch: down * 0.2 + look * 0.35,
+      headYaw: look * Math.sin(t * 7) * 0.2,
+      armRSwing: 0.3 + down * 1.1,
+      armRElbow: 0.3 + look * 0.3,
+      armLSwing: look * 0.9 - down * 0.4,
+      armLElbow: look * 1.9,
+      armLOut: down * 0.3,
+      legLSwing: down * 0.9,
+      legLKnee: down * 1.1,
+      legRSwing: down * 0.25,
+      legRKnee: down * 1.15,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

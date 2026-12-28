@@ -236,6 +236,21 @@ export const LOOKS: LookCatalogue = {
         name: 'Felt cap',
         earn: { by: 'crew', crew: 'soft-soles', rank: 2 },
       },
+      {
+        id: 'cosy',
+        name: 'Tea cosy',
+        earn: { by: 'crew', crew: 'kettle-round', rank: 2 },
+      },
+      {
+        id: 'flowerpot',
+        name: 'Flower pot',
+        earn: { by: 'crew', crew: 'night-gardeners', rank: 2 },
+      },
+      {
+        id: 'ferns',
+        name: 'Hat of ferns',
+        earn: { by: 'crew', crew: 'quiet-survey', rank: 2 },
+      },
       ...UNDERSOLD_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       // Masks over the whole head. Whoever is in one is known by the name over it, as ever.

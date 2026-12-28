@@ -76,6 +76,32 @@ const EMOTES: readonly Emote[] = [
     earn: { by: 'crew', crew: 'soft-soles', rank: 4 },
     holds: 'ear-trumpet',
   },
+  // The Kettle Round pours a cup for whoever is there, the Night Gardeners water them,
+  // and the Quiet Survey marks the spot, looks at it, and thinks again.
+  {
+    id: 'brew',
+    name: 'Pour a cup',
+    seconds: 3.4,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'kettle-round', rank: 4 },
+    holds: 'hot-kettle',
+  },
+  {
+    id: 'sprinkle',
+    name: 'Water',
+    seconds: 3.8,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'night-gardeners', rank: 4 },
+    holds: 'watering-can',
+  },
+  {
+    id: 'mark',
+    name: 'Mark a spot',
+    seconds: 4.2,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'quiet-survey', rank: 4 },
+    holds: 'survey-flag',
+  },
   // The greeting of the Unlanded: two hands held apart. Their card gives it (`unlanded.ts`).
   {
     id: 'thisbig',
