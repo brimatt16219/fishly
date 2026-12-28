@@ -201,7 +201,7 @@ describe.each(FESTIVALS.map((one) => [one.name, one] as const))('the dress of %s
   it('stands clear of the cake table and of the tiny festivals with their parts', () => {
     const { cake, tiny } = SEA_EVENTS;
     const theirs = [
-      { ...cake, room: 2.2 },
+      { ...cake.table, room: 2.2 },
       ...tiny.festivals
         .filter(({ pole }) => Math.hypot(pole.x, pole.z) < 60)
         .flatMap(({ pole, broken }) => [
