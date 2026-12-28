@@ -26,8 +26,8 @@ import { kindsOf } from './passers.ts';
 import { newQuest } from './quests.ts';
 
 const RULES = CONTENT.halfPint;
-const [GREEN, SNOW, LAMPS, ROAD] = RULES.layers;
-if (!GREEN || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
+const [GREEN, CORKS, SNOW, LAMPS, ROAD] = RULES.layers;
+if (!GREEN || !CORKS || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
 
 describe('the Half-Pint', () => {
   it('gathers way, stops by herself and stays within the layer', () => {

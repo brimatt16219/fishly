@@ -42,6 +42,7 @@ import type { Around } from './around.ts';
 import { Carrier } from './Carrier.ts';
 import type { Afloat } from './Fleet.ts';
 import { PintBelow } from './HalfPintBelow.ts';
+import { PintNudges } from './HalfPintCorks.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** How much farther than its page thinks a player may be from what they reach for, in metres. */
@@ -79,6 +80,8 @@ export interface PintWorld {
   kept(seat: Seat, record: QuestRecord, xp: number): void;
   /** The XP from their level to the next: a find brings nobody more than that. */
   nextLevel(seat: Seat): number;
+  /** Something is done that an errand may ask for. */
+  did(seat: Seat, act: 'corks'): void;
 }
 
 /** What somebody who went away in her has to be given back: `Returning.ts`. */
@@ -188,6 +191,7 @@ export class HalfPint {
   private toldAt = 0;
   /** The five lights, the milestones and the window of the city. */
   private readonly below: PintBelow;
+  private readonly nudges: PintNudges;
   /** Development: how far the whales' clock is put on, in seconds. */
   private skew = 0;
 
@@ -197,7 +201,7 @@ export class HalfPint {
     this.world = world;
     this.hulls = Array.from({ length: rules.most }, () => undefined);
     this.backs = this.hulls.map((_, index) => new PintCarrier(this, index, rules));
-    this.below = new PintBelow({
+    const boats = {
       now: () => this.now,
       aboard: (hull) => this.aboard(hull),
       hullsIn: (layer) => this.hulls.flatMap((hull) => (hull?.layer === layer ? [hull] : [])),
@@ -205,7 +209,10 @@ export class HalfPint {
       foundBy: (seat) => this.foundBy(seat),
       give: (seat, find, hull) => this.give(seat, find, hull),
       tell: (seat, message) => this.tell(seat, message),
-    });
+    } satisfies ConstructorParameters<typeof PintBelow>[0];
+    this.below = new PintBelow(boats);
+    const { still } = rules;
+    this.nudges = new PintNudges({ ...boats, still, did: (seat, act) => world.did(seat, act) });
   }
 
   private get now(): number {
@@ -266,7 +273,7 @@ export class HalfPint {
       (whale) => fromPintWhale(whale, hull.at) <= (whales?.wake ?? 0),
     );
     if (near && whales) wait = whales.wait;
-    wait = Math.min(wait, this.below.wait(layer, hull.at));
+    wait = Math.min(...[wait, this.below.wait(layer, hull.at), this.nudges.wait(layer, hull.at)]);
     const charms = this.charmsOf(layer);
     const beside = nearestPintSwim(layer, charms, now, hull.at);
     const swim = beside && beside.away <= this.rules.beside ? layer.swims[beside.index] : undefined;
@@ -300,7 +307,9 @@ export class HalfPint {
   /** What of the lights and the milestones is so, for somebody who sits down in her. */
   private greetBelow(seat: Seat): void {
     const hull = this.of(seat);
-    if (hull?.layer) this.below.greet(seat, hull, hull.layer);
+    if (!hull?.layer) return;
+    this.below.greet(seat, hull, hull.layer);
+    this.nudges.greet(seat, hull.layer);
   }
 
   left({ id }: Seat): void {
@@ -593,10 +602,12 @@ export class HalfPint {
     const hull = this.of(seat);
     if (!hull?.layer || this.helmOf(hull) !== seat.id) return undefined;
     const { now } = this;
-    const { speed, still } = this.rules;
+    const { still } = this.rules;
+    const carries = this.nudges.carries(hull.layer, hull.at, { x, z });
+    const speed = this.rules.speed + carries;
     const passed = Math.max(0.05, Math.min(1, now - hull.heardAt));
     const moved = Math.hypot(x - hull.at.x, z - hull.at.z);
-    const isFar = moved > speed * 1.4 * passed + 0.8 || Math.hypot(vx, vz) > speed * 1.4;
+    const isFar = moved > speed * 1.4 * passed + 0.8 || Math.hypot(vx, vz) > this.rules.speed * 1.4;
     const isOut = Math.hypot(x, z) > hull.layer.radius + 0.1;
     // Whoever has a fish on is not pulled away from it.
     const holds = moved > 0.05 && this.aboard(hull).some(({ host }) => host.busy);
@@ -607,6 +618,7 @@ export class HalfPint {
       return undefined;
     }
     hull.at = { x, z, vx, vz };
+    if (carries > 0) this.nudges.rode(hull, hull.layer, moved);
     if (paceOf(hull) > still * 2) this.pullIn(hull, 'She is under way.');
     return undefined;
   }
@@ -659,6 +671,7 @@ export class HalfPint {
       this.shine(hull, hull.layer, now, passed);
       this.watch(hull, hull.layer, now);
       this.below.tick(hull, hull.layer);
+      this.nudges.tick(hull, hull.layer);
     }
     if (now - this.toldAt >= TELLS_EVERY || now < this.toldAt) {
       this.toldAt = now;
@@ -688,6 +701,7 @@ export class HalfPint {
       if (!this.hulls.some((hull) => hull?.layer?.id === id)) this.charms.delete(id);
     }
     this.below.settle();
+    this.nudges.settle();
   }
 
   /** What the light falls on for long enough stops for it, once, and then has seen enough. */

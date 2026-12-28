@@ -27,10 +27,10 @@ const pages = new TestPages();
 afterAll(() => pages.close());
 
 const [YARD, BUOY] = HALF_PINT.entries;
-const [GREEN, SNOW, LAMPS, ROAD] = HALF_PINT.layers;
-const [HALL, SHORE, STOP] = HALF_PINT.halls;
-if (!YARD || !BUOY || !GREEN || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
-if (!HALL || !SHORE || !STOP) throw new Error('no halls');
+const [GREEN, CORKS, SNOW, LAMPS, ROAD] = HALF_PINT.layers;
+const [HALL, BEACH, SHORE, STOP] = HALF_PINT.halls;
+if (!YARD || !BUOY || !GREEN || !CORKS || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
+if (!HALL || !BEACH || !SHORE || !STOP) throw new Error('no halls');
 type Said<K extends PintMessage['type']> = Extract<PintMessage, { type: K }>;
 
 const inner = (page: Page) =>
@@ -300,14 +300,18 @@ describe('what is found', () => {
     expect((await heard(other, 'got')).id).toBe('tea-tin');
   });
 
-  it('goes over the edge with a stove, into the snow', async () => {
+  it('goes over the edge with a stove, among the Corks, and through the net into the snow', async () => {
     const way = GREEN.ways.find(({ id }) => id === 'over-the-edge');
     const at: [number, number] = [way?.x ?? 0, way?.z ?? 0];
     const cold = await under(['lamp'], 'green', at);
     expect(await refusal(cold, { type: 'way', id: 'over-the-edge' })).toBe('shut');
     const page = await under(['stove'], 'green', at);
     ask(page, { type: 'way', id: 'over-the-edge' });
-    expect(spot(page)).toEqual([SNOW.x, SNOW.z]);
+    expect(spot(page)).toEqual([CORKS.x, CORKS.z]);
+    const hole = CORKS.ways[0];
+    const next = await under(['stove'], 'corks', [hole?.x ?? 0, hole?.z ?? 0]);
+    ask(next, { type: 'way', id: 'through-the-net' });
+    expect(spot(next)).toEqual([SNOW.x, SNOW.z]);
   });
 
   it('is the sight of the whales, for whoever lies in their road', async () => {
@@ -357,6 +361,85 @@ describe('the hall and the pipe', () => {
     expect(roomOf(page)).toBe('scullery');
     expect(page.seat.aboard).toBeUndefined();
     expect(pint(page).outside(page.seat)).toBeUndefined();
+  });
+});
+
+describe('the Corks', () => {
+  const [cx = 0, cz = 0] = CORKS.corks?.spots[30] ?? [];
+  const nudge = (page: Page) => ask(page, { type: 'helm', x: cx, z: cz, vx: 2, vz: 0 });
+
+  it('have one bump at a time go through them, for everybody who is there', async () => {
+    const page = await under(['stove'], 'corks', [cx, cz]);
+    const other = await under(['stove'], 'corks', [0, 0]);
+    // Whoever lies still among them nudges none.
+    await new Promise((done) => setTimeout(done, 300));
+    expect(page.count(ROOM.halfPint, 'bump')).toBe(0);
+    nudge(page);
+    const bump = await heard(other, 'bump');
+    expect(bump.layer).toBe('corks');
+    expect(Math.hypot(bump.x - cx, bump.z - cz)).toBeLessThan(2);
+    nudge(page);
+    await new Promise((done) => setTimeout(done, 400));
+    expect(page.count(ROOM.halfPint, 'bump')).toBe(1);
+    // It moves nobody of itself: the other lies where they lay.
+    expect(spot(other)).toEqual([CORKS.x, CORKS.z]);
+    // Who comes later hears of it too.
+    const late = await under(['stove'], 'corks', [0, 0]);
+    expect((await heard(late, 'bump')).at).toBe(bump.at);
+  });
+
+  it('carry whoever is under way as fast as the ring goes, and nobody without it', async () => {
+    const { corks } = CORKS;
+    if (!corks) throw new Error('no corks');
+    const calm = await under(['stove'], 'corks', [-50, 0]);
+    await new Promise((done) => setTimeout(done, 100));
+    ask(calm, { type: 'helm', x: -46, z: 0, vx: 2, vz: 0 });
+    expect(await heard(calm, 'put')).toMatchObject({ x: -50, z: 0 });
+    const page = await under(['stove'], 'corks', [cx, cz]);
+    // Towards the middle, where there is the most room.
+    const long = Math.hypot(cx - 20, cz);
+    const [ux, uz] = [(20 - cx) / long, -cz / long];
+    ask(page, { type: 'helm', x: cx, z: cz, vx: ux * 2, vz: uz * 2 });
+    const bump = await heard(page, 'bump');
+    const began = performance.now() - (bump.now - bump.at) * 1000;
+    for (let went = 0; went < corks.ride + 3; ) {
+      await new Promise((done) => setTimeout(done, 100));
+      went = Math.max(0, ((performance.now() - began) / 1000) * corks.runs - 2.4);
+      const [x, z] = [cx + ux * went, cz + uz * went];
+      ask(page, { type: 'helm', x, z, vx: ux * 2, vz: uz * 2 });
+    }
+    expect((await heard(page, 'got')).id).toBe('carried-along');
+    expect(page.count(ROOM.halfPint, 'put')).toBe(0);
+  });
+});
+
+describe('the wrong turn', () => {
+  const way = SNOW.ways.find((one) => one.id === 'not-this-way');
+  const at: [number, number] = [way?.x ?? 0, way?.z ?? 0];
+
+  it('comes up on the beach that is shut, which has a ticket and a way back', async () => {
+    const page = await under(['stove'], 'snow', at);
+    const hull = hullOf(page);
+    ask(page, { type: 'way', id: 'not-this-way' });
+    expect(roomOf(page)).toBe(BEACH.room);
+    // It is found by coming up on it.
+    await until(() => page.seat.quests.found.includes('not-this-way'), 'the wrong turn found');
+    page.stand(BEACH.find.x, BEACH.find.z);
+    ask(page, { type: 'take', id: BEACH.find.id });
+    expect((await heard(page, 'got')).id).toBe(BEACH.find.id);
+    page.stand(BEACH.x, BEACH.z);
+    ask(page, { type: 'back' });
+    expect(hullOf(page)).toBe(hull);
+    expect(spot(page)[0]).toBe(Math.floor(SNOW.x + at[0]));
+  });
+});
+
+describe('what is hidden under water', () => {
+  it('is found from within her', async () => {
+    const laid = CONTENT.hidden.find(({ id }) => id === 'laid-for-eight');
+    if (!laid) throw new Error('nothing laid');
+    const page = await under(['stove'], 'green', [laid.x - GREEN.x, laid.z - GREEN.z]);
+    await until(() => page.seat.quests.found.includes('laid-for-eight'), 'the table found');
   });
 });
 

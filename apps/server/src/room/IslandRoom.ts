@@ -1549,6 +1549,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     kept: (seat, record, xp) => this.roundDone(seat, { coins: 0, xp }, record),
     nextLevel: (seat) => xpToNext(seat.host.level, islandSettings.content.levels),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
 
   /** Where players were who have just come back, and what the sea before this one had filled. */
@@ -7520,6 +7521,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.aboard) {
       const from = { x, z, time: timeOfDay(hour), weather, afloat: true };
       this.quest(seat, { type: 'at', ...from });
+      // Under water nobody gets out: what is hidden there is found from within her.
+      const under = this.halfPint.lands(seat) && seat.quests.placeAt(seat.placed);
+      if (under && placeIsOpen(under, hour)) this.findPlace(seat, under);
       return;
     }
     const hidden = seat.quests.placeAt(seat.placed);

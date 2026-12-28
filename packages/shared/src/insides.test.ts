@@ -78,7 +78,9 @@ const isCity = (id: string) =>
   id.startsWith('deep-') ||
   id === 'dangles-isles' ||
   id === 'upright-fleet' ||
-  id === 'enough';
+  id === 'enough' ||
+  // The beach that is shut till June lies under an open sky, by the layers of the Half-Pint.
+  id === 'shut-beach';
 /** One comes by boat to these, and steps ashore on a jetty. */
 const isSailedTo = (id: string) => id === FLEETING.doubtful.room || id === 'enough';
 const isNight = (id: string) => NIGHT.rooms.includes(id);
