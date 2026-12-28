@@ -17,6 +17,8 @@ export interface LeadHooks {
   say: (words: string, lasts?: number) => void;
   ask: (quest: string) => void;
   stopFishing: () => void;
+  /** How high the ground is where there is room for it to stand, and dry. */
+  roomAt: (x: number, z: number) => number | undefined;
 }
 
 /**
@@ -82,7 +84,7 @@ export class LeadShow {
     const { task, isLed } = now;
     let walks = false;
     if (isLed) {
-      this.heel.update(delta, player, facing);
+      this.heel.update(delta, player, facing, this.hooks.roomAt);
       const { at } = this.heel;
       group.position.set(at.x, at.y, at.z);
       group.rotation.y = this.heel.facing;

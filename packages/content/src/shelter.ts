@@ -30,7 +30,7 @@ export const SHELTER: ShelterRules = {
   lodgers: [
     {
       hunt: 'long-lantern',
-      name: 'A lamp eel, the last of a long row',
+      name: 'The hindmost of nine lamp eels',
       line: 'We swam in a row, and each held the tail in front. I let go to scratch. That was in March.',
       label: 'For somebody who lost their place.',
     },

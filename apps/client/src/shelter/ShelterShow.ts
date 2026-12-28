@@ -73,14 +73,14 @@ export class ShelterShow {
 
   /** The player's records of hunts, on joining and whenever one changes. */
   hear(records: readonly { hunt: string; met: number }[]): void {
-    const { lodgers, name, where } = this.rules;
+    const { lodgers, where } = this.rules;
     const before = this.lie;
     this.lie = new Set(lodgersOf(this.rules, records));
     const came = lodgers.find(({ hunt }) => this.lie.has(hunt) && !before.has(hunt));
     // What was there on joining is no news.
     if (this.knows && came) {
       this.hooks.say(
-        `${came.name} has followed you home, and lies in ${name} now: ${where}. ${this.lie.size} of ${lodgers.length}.`,
+        `${came.name} has followed you home, and lies in ${where} now. ${this.lie.size} of ${lodgers.length}.`,
         10,
       );
     }

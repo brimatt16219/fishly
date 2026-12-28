@@ -233,6 +233,7 @@ import {
   WalkMap,
   type WardrobeProblem,
   WOULD_BURN,
+  wadesAt,
   weatherKind,
   widthOf,
   winchOf,
@@ -2479,6 +2480,7 @@ async function start(): Promise<void> {
     say: (words, lasts) => say(words, lasts),
     ask: (quest) => askQuest({ type: 'lead', quest }),
     stopFishing: () => loop.walk(),
+    roomAt: (x, z) => (walk?.fits(x, z) && !wadesAt(walk, x, z) ? footing?.topAt(x, z) : undefined),
   });
   scene.add(shelter.group, leads.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */

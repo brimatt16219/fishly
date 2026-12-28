@@ -304,6 +304,13 @@ const GROVE: Scatter['area'] = [
   [-33, -4.6],
   [-36.6, -4],
 ];
+/** Before the door of the Lie-Down: no tree, or nobody sees who stands there. */
+const SHED_YARD: Scatter['area'] = [
+  [-41, -6],
+  [-32.6, -6],
+  [-32.6, 3.8],
+  [-41, 3.8],
+];
 /** Open ground with a few trees: behind the old quay, east of the houses and south of the aquarium. */
 const MEADOWS: readonly Scatter['area'][] = [
   [
@@ -355,7 +362,7 @@ const WILDS: readonly Scatter[] = [
   {
     models: TREES,
     area: GROVE,
-    avoid: [STREAM],
+    avoid: [STREAM, SHED_YARD],
     y: LAWN,
     count: 7,
     gap: 1.5,

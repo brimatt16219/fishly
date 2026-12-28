@@ -46,7 +46,7 @@ export const KETTLE_ROUND: Crew = {
         'Listen. No, that is you. You are Whistling. There were five of us once who could do that.',
     },
   ],
-  board: { ...onReach(65.6, 13.4), reach: 1.9, label: 'The kettle list' },
+  board: { ...onReach(62, 15.4), reach: 1.9, label: 'The kettle list' },
   flag: {
     field: 0xb83e3a,
     mark: 0xfff8e2,
