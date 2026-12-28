@@ -543,6 +543,7 @@ export const AREAS: readonly Area[] = [
       { id: 'met-waters', name: 'Where Two Waters Meet' },
       { id: 'long-fall', name: 'Down Through Three' },
       { id: 'loose-cloud', name: 'Straight into the Cloud' },
+      { id: 'cloud-sea', name: 'The Sea of Clouds' },
     ],
   },
   // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,

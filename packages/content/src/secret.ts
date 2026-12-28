@@ -33,6 +33,7 @@ import { CRATES } from './crates.ts';
 import { CUPS } from './cups.ts';
 import { DAILY } from './daily.ts';
 import { DANGLES } from './dangles.ts';
+import { PUNTS } from './danglesPunts.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DRAUGHTS } from './draughts.ts';
@@ -426,6 +427,7 @@ export const CONTENT: Content = {
   temple: TEMPLE,
   daylight: DAYLIGHT,
   dangles: DANGLES,
+  punts: PUNTS,
   storm: STORM,
   choir: CHOIR,
   godsdeep: GODSDEEP,

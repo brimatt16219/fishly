@@ -5,6 +5,7 @@ import { CHOIR_ERRAND_TITLES } from './choirErrands.ts';
 import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
 import { CLAMORNE_TITLES } from './clamorneGear.ts';
+import { PUNT_HIDDEN, PUNT_TITLES } from './danglesPunts.ts';
 import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
@@ -214,6 +215,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...SWELTER_MORE_HIDDEN,
   ...DAYLIGHT_HIDDEN,
   ...DANGLES_HIDDEN,
+  ...PUNT_HIDDEN,
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...LOWERING_HIDDEN,
@@ -296,6 +298,7 @@ export const TITLES: readonly Title[] = [
   ...SWELTER_TITLES,
   ...DAYLIGHT_TITLES,
   ...DANGLES_TITLES,
+  ...PUNT_TITLES,
   {
     id: DAYLIGHT.evenings.titleId,
     name: 'Thirteenth',

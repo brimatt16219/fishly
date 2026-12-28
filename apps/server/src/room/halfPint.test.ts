@@ -423,7 +423,7 @@ describe('the wrong turn', () => {
     ask(page, { type: 'way', id: 'not-this-way' });
     expect(roomOf(page)).toBe(BEACH.room);
     // It is found by coming up on it.
-    await until(() => page.seat.quests.found.includes('not-this-way'), 'the wrong turn found');
+    await until(() => page.seat.quests.places.includes('not-this-way'), 'the wrong turn found');
     page.stand(BEACH.find.x, BEACH.find.z);
     ask(page, { type: 'take', id: BEACH.find.id });
     expect((await heard(page, 'got')).id).toBe(BEACH.find.id);
@@ -439,7 +439,7 @@ describe('what is hidden under water', () => {
     const laid = CONTENT.hidden.find(({ id }) => id === 'laid-for-eight');
     if (!laid) throw new Error('nothing laid');
     const page = await under(['stove'], 'green', [laid.x - GREEN.x, laid.z - GREEN.z]);
-    await until(() => page.seat.quests.found.includes('laid-for-eight'), 'the table found');
+    await until(() => page.seat.quests.places.includes('laid-for-eight'), 'the table found');
   });
 });
 

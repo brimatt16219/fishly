@@ -20,6 +20,7 @@ import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DailyRules } from './dailyTypes.ts';
+import type { PuntRules } from './danglesPunts.ts';
 import type { DanglesRules } from './danglesTypes.ts';
 import type { DaylightRules } from './daylightTypes.ts';
 import type { DraughtsRules } from './draughts.ts';
@@ -1518,6 +1519,8 @@ export interface Content {
   daylight: DaylightRules;
   /** The isles that hang on lines from the clouds, and the ride up to them. */
   dangles: DanglesRules;
+  /** The three punts on the sea of clouds, and what lies out there. */
+  punts: PuntRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */

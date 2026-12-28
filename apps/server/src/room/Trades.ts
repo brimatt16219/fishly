@@ -157,6 +157,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   swallow: false,
   // Nor in the Half-Pint, which asks `isTrading` for itself.
   halfPint: false,
+  // Nor in a punt of the clouds, which asks it too.
+  punt: false,
   // The toll is a fish.
   late: true,
   unlanded: true,

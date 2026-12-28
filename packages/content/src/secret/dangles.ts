@@ -129,4 +129,29 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { weather: ['storm', 'wind'], bait: ['peeler-crab'] },
     fight: { behaviours: ['thrasher', 'sulker', 'circler'], tempo: 0.56, stamina: 0.88 },
   },
+  // The sea of clouds, from a punt.
+  woolgatherer: {
+    habitats: ['cloud-sea'],
+    share: 1.2,
+    prefers: { bait: ['shore-shrimp'] },
+    fight: { behaviours: ['drifter'], tempo: 0.32, stamina: 0.28 },
+  },
+  'fair-weather-friend': {
+    habitats: ['cloud-sea'],
+    share: 1,
+    prefers: { weather: ['clear'], time: ['day', 'dawn'], bait: ['glow-grub'] },
+    fight: { behaviours: ['darter'], tempo: 0.5, stamina: 0.42 },
+  },
+  'silver-lining': {
+    habitats: ['cloud-sea'],
+    share: 1,
+    prefers: { weather: ['rain', 'fog'], time: ['dusk', 'night'], bait: ['eel-strip'] },
+    fight: { behaviours: ['darter', 'circler'], tempo: 0.56, stamina: 0.7 },
+  },
+  'cloud-nine': {
+    habitats: ['cloud-sea'],
+    share: 1,
+    prefers: { weather: ['clear', 'wind'], time: ['dusk', 'night'], bait: ['peeler-crab'] },
+    fight: { behaviours: ['feinter', 'leaper', 'circler'], tempo: 0.56, stamina: 0.86 },
+  },
 };

@@ -1,6 +1,7 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { CHOIR_ERRANDS } from './choirErrands.ts';
 import { CHOIR_QUESTS } from './choirTale.ts';
+import { PUNT_QUESTS } from './danglesPunts.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
@@ -1212,6 +1213,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...SWELTER_MORE_QUESTS,
   ...DAYLIGHT_QUESTS,
   ...DANGLES_QUESTS,
+  ...PUNT_QUESTS,
   ...SEVEN_QUESTS,
   ...TOAD_QUESTS,
   ...LOWERING_QUESTS,

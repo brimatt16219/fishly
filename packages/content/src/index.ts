@@ -201,6 +201,7 @@ export type * from './cupTypes.ts';
 export { DAILY } from './daily.ts';
 export type { DailyGift, DailyRules, TreatSpot } from './dailyTypes.ts';
 export { DANGLES } from './dangles.ts';
+export { PUNTS, type PuntRules } from './danglesPunts.ts';
 export type * from './danglesTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DAYLIGHT } from './daylight.ts';

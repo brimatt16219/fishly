@@ -333,6 +333,8 @@ export const ROOM = {
   daylight: 'daylight',
   /** Browser to room: a DanglesRequest, a tug at a line of the Dangles. Room to browser: a DanglesMessage (`dangles.ts`). */
   dangles: 'dangles',
+  /** Browser to room: a PuntRequest, on the sea of clouds under the Dangles. Room to browser: a PuntMessage (`punts.ts`). */
+  punt: 'punt',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
   /** Browser to room: a ChoirRequest. Room to browser: a ChoirMessage, of the whirlpools and the song. */
@@ -468,6 +470,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   pour?: number;
   /** The Dangles: hangs one of its isles that rise at a height, 0 to 2, at once, or takes this player there. */
   dangles?: { isle?: string; height?: number; go?: 'bobber' | 'above' };
+  /** Puts this player into a punt on the sea of clouds, at a spot round the middle of the isles. */
+  punt?: [number, number];
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */
   daylight?: { full?: boolean; evenings?: number; beast?: string };
   /** Lets so many rains back in at the temple of Swelter, from the left, or with 0 shuts them all up again. */
