@@ -118,16 +118,28 @@ function landOf(size: number): { land: Uint8Array; tops: Paint[] } {
 function paintChart(): THREE.DataTexture {
   const size = WIDE * FINE;
   const { land, tops } = landOf(size);
-  const near = (row: number, column: number, reach: number): boolean => {
-    for (let dz = -reach; dz <= reach; dz++) {
-      for (let dx = -reach; dx <= reach; dx++) {
-        if (dx * dx + dz * dz > reach * reach + 1) continue;
-        const [r, c] = [row + dz, column + dx];
-        if (r >= 0 && c >= 0 && r < size && c < size && land[r * size + c]) return true;
+  const isEdgeAt = (row: number, column: number): boolean =>
+    !land[(row - 1) * size + column] ||
+    !land[(row + 1) * size + column] ||
+    !land[row * size + column - 1] ||
+    !land[row * size + column + 1];
+  // From every edge of land outwards, as a search about each spot of sea took a third of a second.
+  const [isReef, isShoal] = [2, 5].map((reach) => {
+    const near = new Uint8Array(size * size);
+    for (let row = 0; row < size; row++) {
+      for (let column = 0; column < size; column++) {
+        if (!land[row * size + column] || !isEdgeAt(row, column)) continue;
+        for (let dz = -reach; dz <= reach; dz++) {
+          for (let dx = -reach; dx <= reach; dx++) {
+            if (dx * dx + dz * dz > reach * reach + 1) continue;
+            const [r, c] = [row + dz, column + dx];
+            if (r >= 0 && c >= 0 && r < size && c < size) near[r * size + c] = 1;
+          }
+        }
       }
     }
-    return false;
-  };
+    return near;
+  }) as [Uint8Array, Uint8Array];
   const inks = tops.map(rgb);
   const [sand, reef, shoal, deep, dark, crest] = (
     ['lagoonSand', 'poolTurquoise', 'choirShallow', 'choirSea', 'paintBlue', 'fishBlue'] as const
@@ -138,12 +150,9 @@ function paintChart(): THREE.DataTexture {
       const top = land[row * size + column] ?? 0;
       let ink: Rgb;
       if (top > 0) {
-        const isEdge = [-1, 1].some(
-          (step) => !land[(row + step) * size + column] || !land[row * size + column + step],
-        );
-        ink = isEdge ? sand : (inks[top - 1] ?? sand);
-      } else if (near(row, column, 2)) ink = reef;
-      else if (near(row, column, 5)) ink = shoal;
+        ink = isEdgeAt(row, column) ? sand : (inks[top - 1] ?? sand);
+      } else if (isReef[row * size + column]) ink = reef;
+      else if (isShoal[row * size + column]) ink = shoal;
       else {
         // Long low swells, and now and then a crest on one.
         const swell = Math.sin(row * 0.11 + Math.sin(column * 0.045) * 2.2);

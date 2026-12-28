@@ -71,13 +71,16 @@ afterEach(async () => {
 });
 
 describe('down the ladder and up again', () => {
-  it('is for anybody who stands at it, three punts for three, and two to a punt', async () => {
+  it('is for anybody who stands at it, a punt for each while there are some, and two to a punt', async () => {
     const [a, b, c, d] = [await join(), await join(), await join(), await join()];
+    const more = [];
+    while (more.length < PUNTS.moors.length - 3) more.push(await join());
     a.stand(PUNTS.board.x + 30, PUNTS.board.z);
     expect(await refusal(a, { type: 'in' })).toBe('away');
     a.stand(PUNTS.board.x, PUNTS.board.z);
     for (const page of [a, b, c]) ask(page, { type: 'in' });
     expect([a, b, c].map(inPunt)).toEqual([0, 1, 2].map((i) => puntId(PUNTS, i)));
+    for (const page of more) ask(page, { type: 'in' });
     expect(await refusal(d, { type: 'in' })).toBe('none');
     // In with somebody whose punt lies there still.
     ask(d, { type: 'in', punt: 1 });

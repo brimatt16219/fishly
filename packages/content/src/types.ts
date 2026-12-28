@@ -1530,7 +1530,7 @@ export interface Content {
   daylight: DaylightRules;
   /** The isles that hang on lines from the clouds, and the ride up to them. */
   dangles: DanglesRules;
-  /** The three punts on the sea of clouds, and what lies out there. */
+  /** The punts on the sea of clouds, and what lies out there. */
   punts: PuntRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;

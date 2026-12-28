@@ -540,6 +540,7 @@ import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
+import { LowStack } from './ui/lowStack';
 import { NoticePanel } from './ui/NoticePanel';
 import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -3145,12 +3146,15 @@ async function start(): Promise<void> {
     ],
   );
   topBar.addUnder('buttons', demoMenu.element);
+  /** Made further down, once all that stands in it is. */
+  let lowStack: LowStack | undefined;
   const showTouchControls = (): void => {
     if (touch.visible) return;
     touch.visible = true;
     // The Demo menu stands in for the keyboard while developing; players never see it.
     demoMenu.element.hidden = !import.meta.env.DEV;
     document.body.classList.add('touch');
+    lowStack?.settle();
     showInfo();
   };
   if (params.has('touch') || window.matchMedia('(pointer: coarse)').matches) showTouchControls();
@@ -4565,7 +4569,6 @@ async function start(): Promise<void> {
     link.askGuide({ type: 'skip' });
   });
   // Between the player panel and the buttons on a computer; a phone moves it above the thumbs.
-  topBar.addBetween(guideBar.element);
   document.body.append(guideBar.marker);
   const guideRod = RODS.find((rod) => rod.id === GUIDE.rod);
   const guidePerson = TOWNSFOLK.people.find((person) => person.id === GUIDE.guide);
@@ -7051,7 +7054,6 @@ async function start(): Promise<void> {
     if (placeHere?.also) placeHere.also.use();
     else changeHelm();
   });
-  document.body.append(helmPrompt);
   /** At the helm: what this boat does and no other. */
   const actPrompt = document.createElement('button');
   actPrompt.id = 'act';
@@ -7061,7 +7063,6 @@ async function start(): Promise<void> {
     actPrompt.dataset.key = keyName('KeyC');
   });
   actPrompt.addEventListener('click', () => kit.act());
-  document.body.append(actPrompt);
   let placeHere: Pick<Use, 'label' | 'use' | 'also'> | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
@@ -7075,7 +7076,15 @@ async function start(): Promise<void> {
     placePrompt.blur();
     placeHere?.use();
   });
-  document.body.append(placePrompt);
+  const low = new LowStack({
+    goal: guideBar.element,
+    up: () => topBar.addBetween(guideBar.element),
+    sounds: captions.element,
+    buttons: [placePrompt, helmPrompt, actPrompt],
+    note: noteElement,
+  });
+  lowStack = low;
+  document.body.append(low.element);
   /** Back to the start: sign-in, without the address's stand-in. */
   const restart = (): void => {
     window.sessionStorage.removeItem(STAND_IN);
@@ -10708,6 +10717,8 @@ async function start(): Promise<void> {
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     if (glass.on || homes?.seeks || pint?.isIn) pointed = false;
+    /** Neither the marker nor the signs at the edge lie over what is told low on the screen. */
+    const lowTop = low.top(window.innerHeight);
     guideBar.update(
       kit.next ??
         arches?.next ??
@@ -10730,6 +10741,7 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
       topBar.bottom,
+      lowTop,
     );
     // Aboard, arrows at the edge of the screen point to the places near, and always to the
     // one where the quest or the map leads.
@@ -10823,9 +10835,12 @@ async function start(): Promise<void> {
         right: window.innerWidth - 8,
         top: topBar.bottom + 8,
         // On a phone, above the button for the helm.
-        bottom: window.innerHeight - (touch.visible ? HELM_CLEARANCE : 8),
+        bottom: touch.visible
+          ? Math.min(window.innerHeight - HELM_CLEARANCE, lowTop - 8)
+          : window.innerHeight - 8,
       },
       touch.visible ? SMALL_SCREEN_MARKS : undefined,
+      guideBar.lies,
     );
     sun.update(rig.focus);
     // In the hold they are carried about, and go with whoever carries them.
