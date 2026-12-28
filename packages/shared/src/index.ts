@@ -1013,6 +1013,7 @@ export {
   type ScalesRequest,
   stoneGrams,
 } from './scales.ts';
+export * from './seaEvents.ts';
 export {
   aheadOf,
   castAmong,

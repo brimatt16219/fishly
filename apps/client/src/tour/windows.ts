@@ -644,6 +644,15 @@ export function makeWindows(player: MadeUp): Opening[] {
         today: isFull
           ? { waits: true, name: 'Shut Till June', words: 'Day 12 of 16, on the south beach' }
           : { waits: false, name: 'The next festival', words: 'Shut Till June, in 169 days' },
+        events: isFull
+          ? [
+              {
+                name: 'The cake of many fish',
+                words: '5 of 8 different fish, west on Lanternquay, 14 min',
+              },
+              { name: 'The Fair That Fell Over', words: 'The south beach of Lanternquay, 9 min' },
+            ]
+          : [],
       }),
     }),
   );

@@ -485,6 +485,7 @@ export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
+export * from './seaEvents.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
 export { SHADOWS } from './shadows.ts';
 export { SHOPS } from './shops.ts';

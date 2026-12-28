@@ -88,6 +88,7 @@ import {
   type QuestSight,
   type QuestSpot,
   RAFTMARKET,
+  RARE_WEATHERS,
   RECIPES,
   REQUESTS,
   type Recipe,
@@ -246,6 +247,7 @@ import { fightSound } from './audio/fightRecipes';
 import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
+import { SKY_SOUNDS } from './audio/skyRecipes';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
 import { BellowsShow, inBellows } from './bellows/Bellows';
@@ -470,6 +472,7 @@ import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
+import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { OwnStallPanel } from './stalls/OwnStallPanel';
@@ -1950,6 +1953,7 @@ async function start(): Promise<void> {
             ? `Day ${festival.now.day} of ${festival.now.days}, on the south beach`
             : `${festival.next?.festival.name}, in ${festival.next?.days} days`,
         },
+        events: small?.events.rows ?? [],
       };
     },
   });
@@ -2368,6 +2372,14 @@ async function start(): Promise<void> {
           pot: () => forThePot(bagPanel.view?.fish ?? []),
           sit: () => link.act({ type: 'emote', id: 'sit' }),
           isSitting: () => character.isSitting,
+        },
+        seaEvents: {
+          sparks,
+          spare: (inIt) => forTheCake(bagPanel.view?.fish ?? [], inIt),
+          isFree: () => island !== undefined && !loop.busy && !panelIsOpen() && !card.visible,
+          me: () => link.id,
+          feetOf: (id) =>
+            id === link.id ? player.position : others.all.find((one) => one.id === id)?.at,
         },
         enough: {
           level: () => shownLevel ?? 1,
@@ -8022,6 +8034,8 @@ async function start(): Promise<void> {
         }
         landed = fish;
         landedAt = seconds;
+        const opinion = small?.events.opinion();
+        if (opinion) cameUp(`It says: “${opinion}”`);
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
@@ -9653,6 +9667,8 @@ async function start(): Promise<void> {
             sound.play('page'),
           );
         }
+        const rare = RARE_WEATHERS.find((id) => id === roomWeather);
+        if (rare) sound.play(SKY_SOUNDS[rare]);
       }
     }
     const clock =
@@ -10340,6 +10356,9 @@ async function start(): Promise<void> {
     });
     labels?.update(rig.camera, pipeline.canvas);
     waysNow = walkNow();
+    const size = small?.events.size ?? 1;
+    if (size !== player.scale.x) player.scale.setScalar(size);
+    others.setSize(size);
     others.update(delta, seconds, frameNow, right, rig.camera, pipeline.canvas);
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
@@ -10447,7 +10466,7 @@ async function start(): Promise<void> {
           : `Your map: a chest on ${placeName(map.place)}`
         : questing
           ? questGoal
-          : (makingGoal ?? grabSide.lead);
+          : (makingGoal ?? grabSide.lead ?? small?.events.quietGoal);
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // A great fish tells of itself where the goal's line stands.
@@ -10473,7 +10492,8 @@ async function start(): Promise<void> {
       cups?.goal ??
       homes?.goal ??
       caves?.goal ??
-      dreams?.goal;
+      dreams?.goal ??
+      (lead ? undefined : small?.events.goal);
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,

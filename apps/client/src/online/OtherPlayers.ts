@@ -840,6 +840,11 @@ export class OtherPlayers {
     }));
   }
 
+  /** Draws everybody this large, for the hour that the owner calls. */
+  setSize(size: number): void {
+    for (const { character } of this.others.values()) character.root.scale.setScalar(size);
+  }
+
   /** Takes along the lines of everybody whom something carries. */
   carryLines(
     isCarried: (aboard: string) => boolean,

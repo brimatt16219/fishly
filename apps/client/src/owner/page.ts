@@ -4,6 +4,7 @@ import { el, type Part } from './parts';
 import {
   findPage,
   inboxPage,
+  jokePage,
   notesPage,
   numbersPage,
   playerPage,
@@ -25,6 +26,7 @@ const TABS: readonly [string, string][] = [
   ['notes', 'Notes'],
   ['sales', 'Stalls'],
   ['numbers', 'Numbers'],
+  ['joke', 'Joke hour'],
   ['record', 'Record'],
 ];
 
@@ -65,6 +67,7 @@ async function show(words = ''): Promise<void> {
     else if (open === 'notes') parts = await notesPage(shell);
     else if (open === 'sales') parts = await salesPage(shell);
     else if (open === 'numbers') parts = await numbersPage(shell);
+    else if (open === 'joke') parts = await jokePage(shell);
     else if (open === 'record') parts = await recordPage(shell);
     else parts = await inboxPage(shell);
   } catch (error) {
