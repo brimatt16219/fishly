@@ -53,6 +53,7 @@ import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
 import { FORT_HIDDEN } from './places/fortFolk.ts';
 import { GLASS_HIDDEN } from './places/glassFolk.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
+import { LENDING_HIDDEN, LENDING_TITLES } from './places/lendingFolk.ts';
 import { LODESTONE_HIDDEN } from './places/lodestoneFolk.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
@@ -225,6 +226,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...HALF_MADE_HIDDEN,
   ...DRIFT_HIDDEN,
   ...ENOUGH_HIDDEN,
+  ...LENDING_HIDDEN,
   ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
@@ -266,6 +268,7 @@ export const TITLES: readonly Title[] = [
   ...HALF_MADE_TITLES,
   ...DRIFT_TITLES,
   ...ENOUGH_TITLES,
+  ...LENDING_TITLES,
   ...FIRST_TITLES,
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,

@@ -659,6 +659,7 @@ export * from './lampRound.ts';
 export * from './late.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
+export * from './lending.ts';
 export { nextLight } from './light.ts';
 export * from './line.ts';
 export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';

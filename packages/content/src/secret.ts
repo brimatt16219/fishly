@@ -71,6 +71,7 @@ import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
 import { LATE } from './latePlaces.ts';
+import { LENDING } from './lending.ts';
 import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LINES } from './lines.ts';
@@ -138,6 +139,7 @@ import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { LASHINGS_BELOW_SECRETS, LASHINGS_SECRETS } from './secret/lashings.ts';
 import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
 import { LATE_SECRETS, PAINTBOX_SECRETS } from './secret/lateIsles.ts';
+import { LENDING_SECRETS } from './secret/lendingRocks.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LODESTONE_SECRETS } from './secret/lodestoneRock.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
@@ -333,6 +335,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...HALF_MADE_SECRETS,
   ...DRIFT_SECRETS,
   ...ENOUGH_SECRETS,
+  ...LENDING_SECRETS,
   ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
@@ -436,6 +439,7 @@ export const CONTENT: Content = {
   drift: LANTERN_DRIFT,
   enough: ENOUGH,
   goldOdds: GOLD_ODDS,
+  lending: LENDING,
   undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,

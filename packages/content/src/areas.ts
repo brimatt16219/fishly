@@ -455,6 +455,20 @@ export const AREAS: readonly Area[] = [
       { id: 'plain-water', name: 'Only Water', baseXp: 43 },
     ],
   },
+  // The books of the Lending Rocks (`lending.ts`), a water for each, from the first shelf to the last.
+  {
+    id: 'lending-rocks',
+    name: 'The Lending Rocks',
+    levels: null,
+    baseXp: 30,
+    habitats: [
+      { id: 'tune-pool', name: 'Forty Tunes for One Hand', baseXp: 27 },
+      { id: 'bang-pool', name: 'A Short History of Bang', baseXp: 31 },
+      { id: 'finger-pool', name: 'Mind Your Fingers', baseXp: 38 },
+      { id: 'window-pool', name: 'Read by a Window', baseXp: 46 },
+      { id: 'errata-pool', name: 'Errata', baseXp: 58 },
+    ],
+  },
   // Round the Sunken Choir (`undertow.ts`): the hole that the city left, a small room under its Nave,
   // and three ships that stand on their sterns.
   {

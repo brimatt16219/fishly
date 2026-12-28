@@ -517,6 +517,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   drift?: 'on';
   /** So many works of the Half-Made Island are finished, and with a second number so much of the next. */
   half?: number | [number, number];
+  /** A book of the Lending Rocks: what is out in the player's name, how full their pool of strikes is, and for how many days it has been out. */
+  lending?: { out?: string; charge?: number; days?: number };
   /** These corners of the gold map are the player's (`fish`, `chest`, `trap`, `job`, `chair`), or all of it is laid. */
   gold?: string[] | 'laid';
   /** Every rain bowl is this full, from 0 to 1. */

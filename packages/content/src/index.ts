@@ -39,6 +39,7 @@ import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LASHINGS_BELOW_FISH } from './fish/lashingsBelow.ts';
 import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
+import { LENDING_FISH } from './fish/lendingRocks.ts';
 import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
@@ -327,6 +328,7 @@ export { ENOUGH_GROUND } from './insides/enoughInside.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
+export { LENDING_FLOOR } from './insides/lendingInsides.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
@@ -352,6 +354,8 @@ export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LARDER } from './larder.ts';
 export { LATE } from './latePlaces.ts';
 export type * from './lateTypes.ts';
+export { LENDING } from './lending.ts';
+export * from './lendingTypes.ts';
 export { POST } from './letters.ts';
 export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
@@ -757,6 +761,7 @@ export const FISH: readonly FishSpecies[] = [
   ...HALF_MADE_FISH,
   ...DRIFT_FISH,
   ...ENOUGH_FISH,
+  ...LENDING_FISH,
   ...PLUGHOLE_FISH,
   ...REHEARSAL_FISH,
   ...FLEET_FISH,

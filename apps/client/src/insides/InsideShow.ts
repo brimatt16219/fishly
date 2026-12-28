@@ -51,6 +51,7 @@ const SOUNDS = {
   lift: 'cupLift',
   crawl: 'crawl',
   slide: 'crawl',
+  page: 'turnPage',
 } as const satisfies Record<string, Effect>;
 
 export interface InsideShowOptions {

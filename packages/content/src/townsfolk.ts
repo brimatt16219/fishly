@@ -48,6 +48,7 @@ import { FLEETING_FOLK } from './places/fleetingFolk.ts';
 import { FORT_FOLK } from './places/fortFolk.ts';
 import { GLASS_FOLK } from './places/glassFolk.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
+import { LENDING_FOLK } from './places/lendingFolk.ts';
 import { LODESTONE_FOLK } from './places/lodestoneFolk.ts';
 import { LOOKOUT_FOLK } from './places/lookout.ts';
 import { LOWERING_FOLK } from './places/loweringFolk.ts';
@@ -1276,6 +1277,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...FLEETING_FOLK,
   ...HALF_MADE_FOLK,
   ...ENOUGH_FOLK,
+  ...LENDING_FOLK,
   ...UNDERTOW_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,

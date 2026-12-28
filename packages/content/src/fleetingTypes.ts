@@ -181,5 +181,7 @@ export const ACTS = [
   'build',
   'set-light',
   'weigh',
+  'answer',
+  'count',
 ] as const;
 export type ActId = (typeof ACTS)[number];

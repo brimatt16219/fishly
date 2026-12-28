@@ -63,6 +63,7 @@ import type { Inside } from './insideTypes.ts';
 import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
+import type { LendingRules } from './lendingTypes.ts';
 import type { LineRules } from './lineTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
@@ -159,6 +160,7 @@ export const AREA_IDS = [
   'ember-isles',
   'late-isles',
   'undertow',
+  'lending-rocks',
   'swelter',
   'old-daylight',
   'the-dangles',
@@ -1541,6 +1543,8 @@ export interface Content {
   /** The island of gold, the haze before it and the map in five corners. */
   enough: EnoughRules;
   goldOdds: GoldOdds;
+  /** The library on a sea stack, and the rule of each of its books. */
+  lending: LendingRules;
   /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
   undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
@@ -2620,7 +2624,7 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
-  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). Set a light down on the Lantern Drift (`drift.ts`). Lay something plain on the scales of Enough (`enough.ts`). */
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). Set a light down on the Lantern Drift (`drift.ts`). Lay something plain on the scales of Enough (`enough.ts`). Play a tune back, or count a strike right, in a book of the Lending Rocks (`lending.ts`). */
   | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh

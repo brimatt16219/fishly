@@ -1,4 +1,11 @@
-import { type FruitId, type MothId, NOTES, type Note } from '@fishly/content';
+import {
+  BOOK_IDS,
+  type BookId,
+  type FruitId,
+  type MothId,
+  NOTES,
+  type Note,
+} from '@fishly/content';
 import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
@@ -9,6 +16,7 @@ import type { FortHit } from './forts.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HalfState } from './halfMade.ts';
 import type { HearthState } from './hearth.ts';
+import type { Lent, PoolHeard } from './lending.ts';
 import type { MothSeen } from './moths.ts';
 import type { Voice } from './undertow.ts';
 import type { GardenEvent, GardenState } from './unmoved.ts';
@@ -51,6 +59,12 @@ export type MidwayRequest =
   /** Looks under the chair of Skyglass Flats, or lays the five corners of the gold map on the table of Lashings. */
   | { type: 'gold-look' }
   | { type: 'gold-lay' }
+  /** Takes a book of the Lending Rocks down, or brings back the one that is out. */
+  | { type: 'borrow'; book: BookId }
+  | { type: 'bring-back' }
+  /** Steps on a stone of *Forty Tunes*, or says how many seconds lay between that flash and its bang. */
+  | { type: 'step-on'; note: Note }
+  | { type: 'count'; strike: number; said: number }
   /** Lays this fish on the scales of Enough. */
   | { type: 'weigh'; item: string }
   /** Sets a light down beside the raft of the Lantern Drift. */
@@ -123,7 +137,11 @@ export type MidwayProblem =
   | 'tea'
   | 'settles'
   | 'lone'
-  | 'fished';
+  | 'fished'
+  | 'out'
+  | 'none-out'
+  | 'early'
+  | 'said';
 
 /** From the room. */
 export type MidwayMessage =
@@ -316,6 +334,18 @@ export type MidwayMessage =
    */
   | { type: 'gold'; corners: string[]; laid: boolean; weighed: number }
   | { type: 'gold-corner'; corner: string }
+  /** How the player stands with the Lending Rocks (`lending.ts`): on joining, and as it changes. */
+  | ({ type: 'lending' } & Lent)
+  /** Brought back, on the day or so many days late. */
+  | { type: 'brought-back'; book: BookId; late: number }
+  /** What the pool of *Forty Tunes* plays, and what it made of a note. `lasts`: it answers for so many seconds, or no more. */
+  | { type: 'pool-tune'; notes: Note[]; heard: PoolHeard }
+  | { type: 'pool-answers'; lasts: number }
+  /** A flash in *A Short History of Bang*, and so many seconds until its bang. */
+  | { type: 'strike'; strike: number; gap: number }
+  | { type: 'counted'; right: boolean; gap: number }
+  /** How full the player's own pool of strikes is, and what changed it. */
+  | { type: 'strikes'; charge: number; by?: 'fish' | 'count' | 'worn' }
   | { type: 'gold-laid' }
   /** The haze took their boat in, let it out or turned it round. `guest`: the map is somebody else's. */
   | { type: 'haze'; did: HazeDid; guest?: true }
@@ -332,7 +362,10 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tree, facing, on, at, note, station, item } = value as Record<string, unknown>;
+  const { type, tree, facing, on, at, note, station, item, book, strike, said } = value as Record<
+    string,
+    unknown
+  >;
   if (type === 'fire')
     return typeof at === 'number' && Number.isFinite(at) ? { type, at } : undefined;
   if (type === 'wheel') return typeof on === 'boolean' ? { type, on } : undefined;
@@ -354,6 +387,20 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     return struck && { type, note: struck };
   }
   if (type === 'set-light' || type === 'gold-look' || type === 'gold-lay') return { type };
+  if (type === 'bring-back') return { type };
+  if (type === 'borrow') {
+    const asked = BOOK_IDS.find((one) => one === book);
+    return asked && { type, book: asked };
+  }
+  if (type === 'step-on') {
+    const stone = NOTES.find((one) => one === note);
+    return stone && { type, note: stone };
+  }
+  if (type === 'count') {
+    return Number.isSafeInteger(strike) && Number.isSafeInteger(said)
+      ? { type, strike: strike as number, said: said as number }
+      : undefined;
+  }
   if (type === 'weigh') {
     return typeof item === 'string' && ID.test(item) ? { type, item } : undefined;
   }

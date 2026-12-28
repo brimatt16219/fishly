@@ -14,6 +14,7 @@ import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
+import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { LONG_WAY_DOWN_PLACE } from './longWayDown.ts';
@@ -93,4 +94,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   FORT_PRETEND,
   EVERYBODYS_EVENING,
   BRUSHWORK_COVE,
+  LENDING_ROCKS,
 ];
