@@ -54,6 +54,7 @@ MODULES = (
     "aquarium",
     "comforts",
     "festival",
+    "sea_events",
     "guilds",
     "grotto",
     "town",

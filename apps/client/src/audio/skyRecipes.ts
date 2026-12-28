@@ -39,7 +39,7 @@ export function skyRecipes(tone: Tone, hiss: Hiss): Record<SkyEffect, Recipe> {
       ),
     // Everything sinks, and one low note stays with a rim of light round it.
     skyEclipse: (kit, out, when) => {
-      tone(kit, out, when, {
+      const sinks = tone(kit, out, when, {
         from: 220,
         to: 82,
         glide: 1.8,
@@ -47,7 +47,7 @@ export function skyRecipes(tone: Tone, hiss: Hiss): Record<SkyEffect, Recipe> {
         attack: 0.5,
         decay: 2.8,
       });
-      tone(kit, out, when + 0.2, {
+      const under = tone(kit, out, when + 0.2, {
         wave: 'triangle',
         from: 123,
         to: 78,
@@ -56,7 +56,8 @@ export function skyRecipes(tone: Tone, hiss: Hiss): Record<SkyEffect, Recipe> {
         attack: 0.6,
         decay: 2.6,
       });
-      return tone(kit, out, when + 1.9, { from: 1245, peak: 0.03, attack: 0.5, decay: 1.6 });
+      const rim = tone(kit, out, when + 1.9, { from: 1245, peak: 0.03, attack: 0.5, decay: 1.6 });
+      return Math.max(sinks, under, rim);
     },
     // Small bright strokes that fall, with a breath behind each.
     skyStars: (kit, out, when) =>
@@ -84,15 +85,13 @@ export function skyRecipes(tone: Tone, hiss: Hiss): Record<SkyEffect, Recipe> {
       ),
     // Two pairs that beat slowly against each other, like a curtain that moves.
     skyAurora: (kit, out, when) => {
-      for (const [after, from] of [
+      const curtain = [
         [0, 330],
         [0, 331.6],
         [0.9, 494],
         [0.9, 496.1],
-      ] as const) {
-        tone(kit, out, when + after, { from, peak: 0.055, attack: 0.9, decay: 2.6 });
-      }
-      return hiss(kit, out, when, {
+      ] as const;
+      const breath = hiss(kit, out, when, {
         filter: 'bandpass',
         from: 700,
         to: 1900,
@@ -102,6 +101,12 @@ export function skyRecipes(tone: Tone, hiss: Hiss): Record<SkyEffect, Recipe> {
         attack: 1,
         decay: 2.8,
       });
+      return Math.max(
+        breath,
+        ...curtain.map(([after, from]) =>
+          tone(kit, out, when + after, { from, peak: 0.055, attack: 0.9, decay: 2.6 }),
+        ),
+      );
     },
   };
 }

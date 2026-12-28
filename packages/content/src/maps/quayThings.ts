@@ -3,6 +3,7 @@ import { BERTH_AFLOAT, BERTH_BLOCKING, BERTH_THINGS } from '../guestBerth.ts';
 import { CAVE_DOORS } from '../insides/caveInsides.ts';
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
+import { SEA_EVENTS } from '../seaEvents.ts';
 import { TOGETHER } from '../together.ts';
 import { CAMP_BLOCKING } from './campThings.ts';
 import { INN_BLOCKING } from './innThings.ts';
@@ -31,6 +32,8 @@ export const QUAY_THINGS: readonly Row[] = [
   ...BERTH_THINGS,
   // The draughts board on the green (task 5.49), with a stool at either side.
   ['draughts-table', DRAUGHTS.x, LAWN, DRAUGHTS.z, 0],
+  // West on the green (task 5.108): where the sea bakes a cake of many fish now and then.
+  ['cake-table', SEA_EVENTS.cake.table.x, LAWN, SEA_EVENTS.cake.table.z, 90],
   // On the south beach (task 5.59): what tells of the things for two, and the posts of the rope.
   ['together-board', TOGETHER.board.x, LAWN, TOGETHER.board.z, 0],
   ...TOGETHER.errands.rope.ends.map(({ x, z }, i): Row => ['rope-end', x, LAWN, z - 0.7, i * 180]),
@@ -44,6 +47,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'low-door': 1,
   'rods-door': 1,
   'draughts-table': 0.9,
+  'cake-table': 1,
   'together-board': 1,
   'rope-end': 0.7,
   ...POST_BLOCKING,
