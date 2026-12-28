@@ -57,7 +57,13 @@ function wordsIn(element: HTMLElement): string {
   const parts = element.childElementCount === 0 ? [element] : [...element.children];
   return parts
     .filter((part) => !(part instanceof HTMLElement && part.hidden))
-    .map((part) => (part.textContent ?? '').replaceAll('✦', '').replaceAll('\n', '. ').trim())
+    .map((part) =>
+      (part.textContent ?? '')
+        .replaceAll('✦', '')
+        .replaceAll('\n', '. ')
+        .trim()
+        .replace(/(?<!\.)\.$/, ''),
+    )
     .filter((words) => words !== '')
     .join('. ');
 }

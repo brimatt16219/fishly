@@ -135,9 +135,9 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     id: 'verso',
     name: 'Verso',
     role: 'The right way up',
-    // On the ledge of the first hall of Candlemouth, from a hook of its own.
+    // At the end of the ledge in the first hall of Candlemouth, from a hook of its own: clear of the dock.
     area: 'lanternquay',
-    ...inRoom('candle-drip', 6.4, -10),
+    ...inRoom('candle-drip', 9.7, -9.8),
     y: CANDLE_LEDGE,
     turn: -20,
     reach: 2.3,
