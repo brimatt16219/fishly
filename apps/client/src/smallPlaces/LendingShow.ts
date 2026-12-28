@@ -21,6 +21,8 @@ import { noteAt, PITCHES } from './undertow';
 const { tunes, bang, light, errata, words } = LENDING;
 const PIXEL = 1 / 16;
 const FLOOR = 1;
+/** How high above the floor an open book lies on the pelican. */
+const ON_LECTERN = 1.2;
 /** Seconds that a stone shines, and that a bolt stands. */
 const SHINES = 0.45;
 const BOLT = 0.5;
@@ -363,7 +365,11 @@ export class LendingShow {
     }
     if (!isHere || !this.lent || this.lying || !models.ready('lending-book')) return;
     const model = models.spawn('lending-book', BOOK_IDS.indexOf(this.lent));
-    model.position.set(READING.x + LENDING.lectern.x, FLOOR, READING.z + LENDING.lectern.z);
+    model.position.set(
+      READING.x + LENDING.lectern.x,
+      FLOOR + ON_LECTERN,
+      READING.z + LENDING.lectern.z,
+    );
     this.lying = { id: this.lent, model };
     this.group.add(model);
   }

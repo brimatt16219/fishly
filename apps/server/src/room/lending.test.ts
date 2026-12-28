@@ -146,6 +146,7 @@ describe('Forty Tunes', () => {
   it('answers whoever plays it back, and nobody beside them', () => {
     const a = join('a');
     const b = join('b');
+    b.heard.length = 0;
     stand(b, 'book-tunes', { x: 0, z: 4 });
     expect(step(a, 'low')).toBeUndefined();
     const asks = last(a, 'pool-tune')?.notes ?? [];
@@ -196,6 +197,7 @@ describe('A Short History of Bang', () => {
 
   it('strikes for everybody in it alike, and for nobody else', () => {
     const [a, b, c] = [join('a'), join('b'), join('c')];
+    for (const { heard } of [a, b, c]) heard.length = 0;
     pass(5);
     expect(a.heard).toEqual([]);
     stand(a, 'book-bang', { x: 0, z: 4 });

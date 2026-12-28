@@ -2682,7 +2682,7 @@ Each book is a room of one colour with one large thing to look at, and its water
 
 Tunes, counts and lamps are each player's own: nobody can spoil or use another's. **Fish:** 23, four or five to a book, none of them Mythic, since a Mythic needs a move of its own in the reel. **Errand:** Somebody Writes in Them: do as the pencil in the margins says in all five books, and find in the old register who wrote it. 4,000 coins, 4,400 XP, 14 Silver Minnow and the title Who Brings Them Back. **Hidden:** the top of the ladder, the stair to nowhere in Errata, and the trolley outside.
 
-@@MEASURED@@
+- **Measured** with `pnpm places`, coins and XP beside the middle place of the level: Forty Tunes +6 to +19% coins, Bang +4 to +15%, Mind Your Fingers +15% and +15 to +21% XP, the Window -7 to +6%, Errata -2 to +1% and up to +9% XP. Two stand higher at one level, beside the best that was there: Bang +45% at 110, where the Overlock has +38%, and the Window +39% at 165, where Enough has +43%.
 
 What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 the Upright Fleet 28,170 and 30,990, the Rehearsal 25,410 and 26,830, the Plughole 23,690 and 28,760, beside Hush's 19,640 and 26,910 and the Choir's 14,310 and 23,250; with the Rose Window the Choir's 44,550 and 27,710 beside the Fleet's 33,260 and 36,560.
 

@@ -106,9 +106,9 @@ def lending_lectern(m, v):
     m.stands(0.9)
 
 
-@lending("lending-book", variants=5)
+@lending("lending-book", variants=5, sits="free")
 def lending_book(m, v):
-    """The book in hand, open on the lectern, in its own colours; its origin is the foot of the lectern."""
+    """The book in hand, open on the lectern, in its own colours; the page lays it 1.2 up."""
     cover, mark = COVERS[v]
     with m.group() as book:
         for side in (-1, 1):
@@ -116,7 +116,7 @@ def lending_book(m, v):
             m.box(0.56, 0.08, 0.7).tilt(z=side * 9).at(side * 0.3, 0.05, 0).paint("paintWhite")
             for k in range(3):
                 m.box(0.4, 0.02, 0.05).tilt(z=side * 9).at(side * 0.3, 0.135, -0.2 + k * 0.16).paint(mark)
-    book.tilt(x=16).at(0, 1.2, 0)
+    book.tilt(x=16)
 
 
 @lending("lending-box")

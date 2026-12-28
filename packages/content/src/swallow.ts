@@ -35,8 +35,9 @@ export const SWALLOW_JOINTS = {
 const VIA: readonly (readonly Corner[])[] = [
   // Past the warm shore of Emberjaw Caldera.
   [[430, -350]],
-  // Past Coral Steps.
+  // Round the Lending Rocks, and past Coral Steps.
   [
+    [505, 165],
     [430, 420],
     [210, 470],
   ],

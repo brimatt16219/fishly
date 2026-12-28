@@ -633,7 +633,7 @@ export const LENDING_FISH: readonly FishSpecies[] = [
       pectoral: 0.22,
       pelvic: 0.24,
       eye: 0.09,
-      colors: { back: 0xfbf8f2, side: 0xffffff, belly: 0xffffff, fin: 0xd8544a, eye: DARK_EYE },
+      colors: { back: 0xfbf8f2, side: 0xf6f3ea, belly: 0xffffff, fin: 0xd8544a, eye: DARK_EYE },
       pattern: { kind: 'bars', color: 0x2f3a70, amount: 8 },
     },
   },
