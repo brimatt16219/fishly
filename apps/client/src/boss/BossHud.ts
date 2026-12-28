@@ -120,7 +120,7 @@ export class BossHud {
     const width = this.wide(LINE_WIDEST);
     const room = width - 4;
     const { bar, mark, grip, inside, held, attacks, step } = picture;
-    const moving = attacks.length > 0 ? Math.floor(step / 2) : 0;
+    const moving = picture.song ? step : attacks.length > 0 ? Math.floor(step / 2) : 0;
     const key = [bar, picture.width, mark, grip].map((share) => Math.round(share * room));
     const { dress } = this;
     this.show(

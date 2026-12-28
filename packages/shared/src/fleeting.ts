@@ -1,5 +1,6 @@
 import type {
   AreaId,
+  BiteRules,
   BowlRules,
   BrightRules,
   DoubtfulRules,
@@ -8,6 +9,7 @@ import type {
   WoodAge,
   WoodRules,
 } from '@fishly/content';
+import { isBetween } from './placeTricks.ts';
 import type { Pose } from './sail.ts';
 
 /**
@@ -71,9 +73,33 @@ export function woodWorth(
   fish: { area: AreaId; rarity: string } | undefined,
   habitats: readonly string[] | undefined,
 ): number {
-  if (!fish || fish.area !== area || !habitats?.some((id) => id.startsWith('pond-'))) return 0;
+  if (!fish || fish.area !== area || !habitats?.some((id) => /^(pond|wicked)-/.test(id))) return 0;
   return worth[fish.rarity] ?? 0;
 }
+
+/** Whether the wood is wicked: by night, in an age whose nights are so. */
+export function isWicked(
+  rules: Pick<WoodRules, 'ages' | 'wicked'>,
+  age: number,
+  hour: number,
+): boolean {
+  const { from, until } = rules.wicked;
+  return woodAge(rules, age).wicked !== undefined && isBetween(hour, from, until);
+}
+
+/** What the pond is in an age and at an hour, and whether its fish bite back. */
+export function woodWater(
+  rules: Pick<WoodRules, 'ages' | 'wicked'>,
+  age: number,
+  hour: number,
+): { habitat: string; bites?: BiteRules } {
+  const { habitat, wicked } = woodAge(rules, age);
+  if (!wicked || !isWicked(rules, age, hour)) return { habitat };
+  return { habitat: wicked, bites: rules.wicked.bites };
+}
+
+const isWoodWater = ({ ages }: Pick<WoodRules, 'ages'>, habitat: string): boolean =>
+  ages.some((age) => age.habitat === habitat || age.wicked === habitat);
 
 // ------------------------------------------------------------------ the bowls
 
@@ -195,10 +221,10 @@ export function fleetingWater<W extends { area: AreaId; habitat: string }>(
   water: W,
   { x, z }: { x: number; z: number },
   now: FleetingNow,
-): W | undefined {
+): (W & { bites?: BiteRules }) | undefined {
   const { wood, bowls, bright } = rules;
-  if (water.area === wood.area && wood.ages.some(({ habitat }) => habitat === water.habitat)) {
-    return { ...water, habitat: woodAge(wood, now.age).habitat };
+  if (water.area === wood.area && isWoodWater(wood, water.habitat)) {
+    return { ...water, ...woodWater(wood, now.age, now.hour) };
   }
   if (
     water.area === bright.area &&
@@ -218,5 +244,5 @@ export const isFleetingWater = (
 ): boolean =>
   habitat === bowls.habitat ||
   habitat === doubtful.habitat ||
-  wood.ages.some((age) => age.habitat === habitat) ||
+  isWoodWater(wood, habitat) ||
   bright.lights.some((light) => light.habitat === habitat);

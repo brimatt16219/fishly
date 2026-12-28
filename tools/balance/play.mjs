@@ -240,7 +240,8 @@ const newSum = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0, fights: n
  *
  * A water may say more of itself than its area does (`places.mjs`): `borrowed` as in a cast
  * (`CatchConditions`) and `poured` too, `wait` as well, for all of the day or by its parts, `open`, the share of
- * each part of the day that it is there, `often`, its casts beside other waters', and `walk`, the seconds a cast there takes besides.
+ * each part of the day that it is there, `often`, its casts beside other waters', `walk`, the seconds a cast there takes besides,
+ * and `bites`, how its fish bite back.
  */
 function layOut({
   area,
@@ -308,6 +309,10 @@ function layOut({
             (hoursIn(time) * often * (water.open?.[time] ?? 1) * (water.often ?? 1)) /
             SEASONS.length;
           if (open === 0) continue;
+          // Where fish bite back the bar is theirs for a while.
+          const onHook = water.bites
+            ? heldAs(gear.stats, { ...gear, reel: { ...gear.reel, bites: water.bites } })
+            : held;
           const gold = water.liquid === 'lava' ? GOLD : area.id === swallowed.area ? SWALLOWED : 0;
           const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
@@ -368,7 +373,7 @@ function layOut({
                 quickIced: value * iced * (gear.frost?.quick ?? 0),
               };
               const takes = seconds + (water.walk ?? 0) + walk;
-              put(fresh, weight * chance, fish, held, brings, takes);
+              put(fresh, weight * chance, fish, onHook, brings, takes);
               const { multiplier } = BOOK.sale;
               const dearer = {
                 ...brings,
@@ -379,7 +384,7 @@ function layOut({
               };
               // A quick-reeled fish: no fight, always landed, always clean.
               const quick = quickReels(fish.rarity, BOOK.mastery[4], BOOK);
-              put(mastered, weight * chance, fish, quick ? undefined : held, dearer, takes);
+              put(mastered, weight * chance, fish, quick ? undefined : onHook, dearer, takes);
             }
           }
         }

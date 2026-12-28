@@ -2336,13 +2336,16 @@ Proposed (tasks 5.18 and 5.16; first version built, the owner has yet to play it
 Proposed (tasks 5.14 and 5.55). That there is an isle that comes and goes, a wood that everybody grows and places that weather opens was decided by the owner; every name and number here is a placeholder. All of them say when they come: by the hour, the weather, a board or an arrow. **Nobody loses anything because one went,** and a fish on the line may be landed first.
 
 - **The Overnight Wood** (an isle at -459, -58, on the page of the Midway Isles). Seven trees round one pond. It is seed, spring, summer, windfall, winter, and seed again, and its pond has other fish in each age. **Its own fish, let go at the root, make it grow:** 9 XP a stroke, one stroke for a Common and more for rarer ones. It is one wood for every server. An age lasts an hour at least and thirty at most, for it also grows by itself, and the next one needs more after a quick one, so that many players do not run through a year in an evening. The board says how many strokes or hours are left and how many were one's own. Thanks at 10, 40 and 120 strokes.
+- **Its wicked nights** (task 5.123.4, proposed). From its summer on, in three ages of five, the wood is another one from nine in the evening until five: bare violet trunks with faces, all turned to the pond, and giggling. The pond has the fish of its age still and three that come only then (Thumbnip, Fingerthief, What Hollis Heard), and pays half as much XP again (36 where it is 24).
+- **Its fish bite back.** A fish outside the bar for half a second takes a piece out of it, a sixth of its width, and another every 1.1 seconds, three at most. Kept inside for 1.6 seconds without a slip, the bar is whole again. The bar shows marks of teeth and a thin rail as far as it reached, and a line under it says what to do. Nothing of it stays after the fight.
+- **Somebody small has a hat.** He stands beside one of the seven trees with the hat of Hollis Tally, runs to another tree twice when one comes near, and is then out of breath: the hat can be taken off him. Later in the same night he takes the player's own hat, once, for looks only and on their own page only, and it comes back when he is caught, when one leaves or at five. Hollis Tally will not hear of any of it. His second errand, _Nothing Happens at Night_, asks for a Thumbnip and for his hat: 2,200 coins, 2,600 XP and bait.
 - **Doubtful Isle.** On nights of fog, and on nights without a moon, from 18 to 6, at a spot that changes by the day. Fog hides the house but not its window, an arrow points to it within 320 m, and the chart shows it. Who sails within 10 m is in; who sails out of its water is back in the sea. Nobody is ever at home. **A fish left on the plate one night is answered on another,** with a line and a small gift. An hour before it goes the kettle is heard; then boats are carried out with everybody aboard, and whoever has no boat walks out by the gate to Drizzle End.
 - **Rain bowls,** three old stone bowls, at Tidelight Knoll, Windfall Orchard and Mothwick Wood. Half an hour of rain fills one, and it is dry three hours after. **Whoever puts the stopper in keeps it full eight hours for everybody.**
 - **Brightfoot.** While there is a rainbow it stands on the beach behind the houses of Lanternquay, said to everybody, and one goes up it. The pool there is warm, green or cold light by turns, two hours each, with fish for each. When the rainbow fades everybody is set down on the beach.
 - **Something odd before each late area:** five more sea marks, each with its one likely fish: a hole in the ice (Frostspire Reach), a weathercock (Stormcrown), a tuning fork (the Sunken Choir), an egg and a flowerpot.
 - **Its people:** Hollis Tally, Fenella Gage, Nan Loomey and Orrin Skein, with one errand each.
 - **Saved** are what one gave to the wood, the state of one's plate, errands and finds; the age of the wood is a table with nothing of a player in it. The bowls are the room's.
-- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: with the Reefheart Rod the Overnight Wood -3% and +1%, Doubtful Isle +25% and +26%, Brightfoot +12% and +30%; the rain bowls +8% and 0% with the Lamplighter Rod. The two that are seldom there are richer on purpose.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: with the Reefheart Rod the Overnight Wood -3% and +1%, Doubtful Isle +25% and +26%, Brightfoot +12% and +30%; the rain bowls +8% and 0% with the Lamplighter Rod. A wicked night of the wood brings +10% coins and +48% XP over the same wood by day, with the bar bitten. The two that are seldom there are richer on purpose.
 
 ### The Half-Made Island: what everybody builds
 
@@ -2372,7 +2375,7 @@ Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.
 Proposed (task 5.103, and the sand of 5.123.4). Every name and number is a placeholder. Seven things that a place can do; three of them stood before this task.
 
 - **The charged catch,** at the pool on the Kiln Isle (Stormcrown). Eight beads of glass lie round it, and each player sees their own. A fish landed there gives a point and lightning gives five to whoever stands by; at 40 all beads are lit, and that player's next fish out of the pool surely wears the coat Thunderlit. The database keeps the points. A coat that a boss owes comes first, and then the pool stays full. Orla Cullet says so too.
-- **A night gone wild,** at Windfall Orchard from nine in the evening until four. The stream is another water: the same fish and three that come only then, a third more XP (32 where it is 24), and the reel begins with 8% of the bar gone. Eyes in the trees show it, words say it, and Damaris and Tib each have a line about it. By day nothing changes. The Overnight Wood (5.14) may have a night of its own later.
+- **A night gone wild,** at Windfall Orchard from nine in the evening until four. The stream is another water: the same fish and three that come only then, a third more XP (32 where it is 24), and the reel begins with 8% of the bar gone. Eyes in the trees show it, words say it, and Damaris and Tib each have a line about it. By day nothing changes. The Overnight Wood has a night of its own, with another rule (5.123.4).
 - **Sand to fish in: the Upturned Glass** (levels 70 to 100, an isle of its own at 640, 420). A god's hourglass on its side, with a desert in it. The sand runs in the west half from six to six by day and in the east half by night, and one casts where it runs; where it lies still the cast is refused with words, and old things lie bare. Between the two is a pool of real water. Any rod and any bait will do.
 - **A door for two that opens for one:** the slab under the neck of the glass. A wheel stands on either side, too far apart for one pair of hands. One alone holds a wheel for 24 seconds; somebody at both has it up in six. It stays up for two minutes for everybody and always opens from inside. Behind it is a room with a pool, the errand _The Other Wheel_ and a drawer of tea.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: the orchard gone wild +12% and +39% with the Lamplighter Rod, the Upturned Glass -11% and -1% with the Moonrake Rod, the charged pool -10% and about 0% with the Slowfrost Rod. Level 300 comes after 287 hours of `pnpm economy` (286 before).
@@ -3002,24 +3005,29 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 - **1. The Bell That Walks.** Loose, it walks over the dry floor with four ropes trailing. Take one and carry it to a pier: once enough are tied (two for one player, three or four for more) it lies longer on the line. As it draws in its legs, get **behind a pier:** a ring of sound runs over the floor. Then the water comes, everybody is lifted on to the bank without harm, and it is **on the line.**
 - **2. Muffled.** It sits under the bell, and a voice sounds in it, one to four strokes, also drawn as gold strokes over the bell. Answer at the stand with as many, two of them over on the other bank. One voice for one player, several for more. A wrong answer or none gives it strength back.
 - **3. Nothing On.** It has run out of the bell and hides from whoever comes near. One holds the founder's new bell low by its rope, the others keep away, and it goes under.
-- **On the bar** an **echo:** what the hand did two seconds ago pushes again. Bows along the track run the way they push.
+- **Its line is sung, not reeled** (task 5.78; that there is a song is decided by the owner, how it goes is proposed). Under the grip lies a stave, and notes come along it to a gate:
+  - **Full: press. With a tail: hold to its end. Hollow: an echo, let it pass.** Each is told by its shape, and how high it sounds by its place, so that it is played as well with the sound off. A press at the right time rings a bell; what was missed is a dull knock.
+  - In tune, the grip fills and its strength goes down, as with the mark in the bar; out of tune it drains. A wrong press costs a little grip, one at an echo more. In a rest nothing is lost.
+  - **Control makes the gate wider** (0.12 to 0.15 seconds to either side), **and Calm lets small notes fall away.**
+  - Twelve lines of a tune of our own, four for each part: it walks, it hums under its bell, it runs. One line after another is drawn, never the same twice running.
+  - One button, so one thumb. Whoever reels by taps only taps: the long notes hold themselves. Nothing flashes.
+  - The room plays it again from the presses with their steps, as it does the reel. **A connection may take 0.85 seconds there and back** and every note still counts as it was pressed.
 - **The end:** the new bell rings, and it walks home in it.
-- **With stand-ins (`pnpm boss clamorne 40`, the others 16)** it is the first that careless play can lose:
+- **With stand-ins (`pnpm boss clamorne 60`, the others 16)** it is the first that careless play can lose. With the bar in place of the song they won 100, 95, 90 and 38% alone, in 6.3, 6.5, 7.0 and 8.4 minutes. How a stand-in sings is a guess: people have to try it.
 
 | Stand-ins    | Clamorne         | Ithmere       | Orrowen       | The Weatherback |
 | ------------ | ---------------- | ------------- | ------------- | --------------- |
-| One sharp    | 100%, 6.3 min    | 100%, 6.4 min | 100%, 5.6 min | 100%, 5.3 min   |
-| One steady   | 95%, 6.5 min     | 100%, 6.7 min | 100%, 5.9 min | 100%, 5.6 min   |
-| One slow     | 90%, 7.0 min     | 100%, 8.0 min | 100%, 6.9 min | 100%, 6.3 min   |
-| One careless | **38%**, 8.4 min | 100%, 6.5 min | 100%, 6.1 min | 100%, 5.8 min   |
-| Two slow     | 100%, 6.2 min    | 94%, 8.4 min  | 100%, 7.7 min | 100%, 6.8 min   |
-| Five mixed   | 100%, 4.7 min    | 100%, 6.3 min | 100%, 5.8 min | 100%, 5.5 min   |
+| One sharp    | 100%, 6.0 min    | 100%, 6.4 min | 100%, 5.6 min | 100%, 5.3 min   |
+| One steady   | 100%, 6.2 min    | 100%, 6.7 min | 100%, 5.9 min | 100%, 5.6 min   |
+| One slow     | 98%, 6.5 min     | 100%, 8.0 min | 100%, 6.9 min | 100%, 6.3 min   |
+| One careless | **28%**, 8.6 min | 100%, 6.5 min | 100%, 6.1 min | 100%, 5.8 min   |
+| Two slow     | 100%, 6.1 min    | 94%, 8.4 min  | 100%, 7.7 min | 100%, 6.8 min   |
+| Five mixed   | 100%, 4.9 min    | 100%, 6.3 min | 100%, 5.8 min | 100%, 5.5 min   |
 
 - **Won:** 3,000 coins and 14,000 XP; **two Bell Shards;** the next fish landed wears its coat, Bellcast. The first win gives the statue Small Clamorne, its page in the book and the title Found It a House; the second the bell as a hat; one with a single hit at most the title Heard Nothing. Nothing is by chance.
 - **Got away:** 600 coins and 2,800 XP, and the meter starts a third full.
 - **Of shards the bench makes** its rod (12, six wins, with 24 Tarred Twine, 5 Star Iron and 90,000 coins), the decoration Bell with Legs (3) and a Star Relic (4).
 - **Its rod, Said Twice:** 12% of catches come up twice. Level 188, 260,000 kg. In coins and luck it stays behind the Rose Window.
-- **The song in place of the reel** (task 5.78) is not part of this version.
 
 **The One Still on the Line (first version; that it is landed together, quietly, and let go is decided by the owner; name and numbers proposed):** the great boss of the Godsdeep, the fish that he had on when he dozed off. It is the greatest fight, but not an end: it is still down there afterwards, and nobody in it is a villain. **The fight is about quiet and depth.** Nothing in it shakes, flashes or roars, and whoever is loud makes it harder.
 

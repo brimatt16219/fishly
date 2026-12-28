@@ -16,6 +16,7 @@ import { blank, fill, overlay, type Sprite, stamp } from '../ui/pixelArt';
 import { type BarDress, dressed, inksOf } from '../ui/reelDress';
 import type { BossArt } from './BossHud';
 import type { LinePicture } from './BossLine';
+import { drawSong } from './drawSong';
 
 /*
  * The pictures over a fight with a great boss, in their own pixels: the reel
@@ -76,9 +77,11 @@ export function drawDressedLine(
   ...line: Parameters<typeof drawLine>
 ): Sprite {
   const bar = dress?.bar;
-  if (!dress || !bar) return drawLine(...line);
   const [width, picture, dark, pulled] = line;
-  const core = drawLine(width, picture, dark, pulled, inksOf(bar).rim);
+  const { song } = picture;
+  if (!dress || !bar) return song ? drawSong(width, song) : drawLine(...line);
+  const { rim } = inksOf(bar);
+  const core = song ? drawSong(width, song, rim) : drawLine(width, picture, dark, pulled, rim);
   return dressed(core, bar, dress.picture(seconds));
 }
 

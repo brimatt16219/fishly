@@ -1,4 +1,5 @@
 import type { BossSecret } from '../bossTypes.ts';
+import { MUFFLED, RUNNING, WALKING } from './clamorneSong.ts';
 
 /**
  * How each boss fights, by its id. Server only. `pnpm boss` plays whole fights
@@ -166,14 +167,16 @@ export const BOSS_SECRETS: Readonly<Record<string, BossSecret>> = {
     stir: { catches: 220, eachMore: 120, countedSeconds: 300 },
   },
   clamorne: {
+    // Its line is sung, not reeled: tempo and behaviours say only how it sways at the end of it.
     phases: [
       {
         // It begins loose: the ropes that are tied say how long it then lies.
         tempo: 0.7,
         behaviours: ['drifter', 'circler'],
-        pullSeconds: 60,
-        attacks: ['echo', 'beat'],
-        gap: { least: 2, most: 3.2 },
+        pullSeconds: 67,
+        attacks: [],
+        song: { eighth: 20, phrases: WALKING },
+        gap: { least: 1, most: 1.8 },
         waves: ['toll', 'knock', 'toll', 'peal', 'knock'],
         count: 6,
         every: 4.2,
@@ -186,9 +189,10 @@ export const BOSS_SECRETS: Readonly<Record<string, BossSecret>> = {
         // One turn on the line is enough if the voices were answered.
         tempo: 0.72,
         behaviours: ['drifter', 'diver'],
-        pullSeconds: 94,
-        attacks: ['echo', 'beat'],
-        gap: { least: 1.8, most: 3 },
+        pullSeconds: 86,
+        attacks: [],
+        song: { eighth: 20, phrases: MUFFLED },
+        gap: { least: 1, most: 1.8 },
         waves: ['voices'],
         count: 4,
         every: 3,
@@ -200,9 +204,10 @@ export const BOSS_SECRETS: Readonly<Record<string, BossSecret>> = {
       {
         tempo: 0.72,
         behaviours: ['feinter', 'thrasher'],
-        pullSeconds: 66,
-        attacks: ['echo', 'whirl', 'beat'],
-        gap: { least: 1.6, most: 2.6 },
+        pullSeconds: 82,
+        attacks: [],
+        song: { eighth: 18, phrases: RUNNING },
+        gap: { least: 1, most: 1.8 },
         waves: ['toll', 'knock', 'peal'],
         count: 7,
         every: 3.6,

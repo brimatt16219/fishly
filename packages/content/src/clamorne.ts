@@ -141,8 +141,11 @@ export const CLAMORNE: NaveBoss = {
     whirl: { least: 0.6, shrinkSeconds: 1.1, growSeconds: 1.6 },
     beam: { cost: 0.34 },
     hands: { heldSeconds: 0.5, restSeconds: 0.8 },
-    beat: { cost: 0.4 },
-    echo: { after: 2, push: 1.6 },
+    // Its line is sung, not reeled (`packages/shared/src/boss/song.ts`), with the grip above.
+    song: {
+      window: { steps: 5.8, perControl: 0.1, widest: 9 },
+      costs: { stray: 0.03, echo: 0.08, missed: 0.01 },
+    },
     recastSeconds: 2.5,
   },
   // Catches in the city and round the Spire stir it. It wants no gifts.

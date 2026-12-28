@@ -6,6 +6,7 @@ import {
   doubtfulNow,
   fleetingWater,
   isAtBowl,
+  isWicked,
   type MidwayMessage,
   type MidwayRequest,
   type PlateState,
@@ -21,6 +22,7 @@ import type { TrapUse } from '../traps/TrapDesk';
 import { SEEN_FAR } from '../view/seen';
 import { moveLava } from '../water/level';
 import { BRIGHT_WATER, bowlsNow, growsBy, readBoard, WOOD_GROUND, WOOD_LITTER } from './fleeting';
+import { type WickedOptions, WickedShow } from './WickedShow';
 
 const { wood, bowls, doubtful, bright } = FLEETING;
 const DRAWN_WITHIN = SEEN_FAR + 34;
@@ -45,7 +47,7 @@ const WINDOW = [
 ] as const;
 const SEVEN = [0xe43c44, 0xf48c3c, 0xf8d850, 0x48c884, 0x4c8ce0, 0x4c54b8, 0x8c48c0] as const;
 
-export interface FleetingOptions {
+export interface FleetingOptions extends WickedOptions {
   models: ModelLibrary;
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
@@ -108,6 +110,8 @@ function windowInFog(): THREE.Group {
  */
 export class FleetingShow {
   readonly group = new THREE.Group();
+  /** The wood by night, from its summer on. */
+  readonly wicked: WickedShow;
   private readonly trees = new THREE.Group();
   private readonly foot = new THREE.Group();
   private readonly filled: { mesh: THREE.Mesh; material: ToonMaterial }[];
@@ -121,7 +125,8 @@ export class FleetingShow {
   private levels: readonly Bowl[] = bowls.bowls.map(() => ({ level: 0, plugged: false }));
   private plate: PlateState = 'empty';
 
-  private standing: number | undefined;
+  /** The age whose trees stand, and whether they are those of its night. */
+  private standing: string | undefined;
   private hour = 12;
   private weather: Weather | undefined;
   private litBy: number | undefined;
@@ -130,6 +135,8 @@ export class FleetingShow {
 
   constructor(private readonly options: FleetingOptions) {
     this.group.name = 'fleeting';
+    this.wicked = new WickedShow(options);
+    this.group.add(this.wicked.group);
     this.filled = bowls.bowls.map(({ x, z }) => {
       const one = sheet(bowlsNow.outline, 0.72);
       one.material.color.set(PALETTE.poolTurquoise);
@@ -219,6 +226,7 @@ export class FleetingShow {
 
   clear(): void {
     this.stage = undefined;
+    this.wicked.clear();
     this.plate = 'empty';
     this.told.clear();
   }
@@ -298,6 +306,8 @@ export class FleetingShow {
         ask({ type: request });
       },
     });
+    const hat = this.wicked.use(x, z);
+    if (hat) return hat;
     const root = from(wood.root);
     if (root <= wood.root.reach) {
       const count = spare.wood();
@@ -351,37 +361,45 @@ export class FleetingShow {
     this.hour = hour;
     this.at.x = player.x;
     this.at.z = player.z;
-    this.drawWood();
+    const { stage } = this;
+    const wicked = stage && isWicked(wood, stage.n, hour);
+    this.drawWood(wicked === true);
+    this.wicked.update(seconds, wicked, player);
     this.drawBowls(seconds);
     this.drawDoubtful(seconds);
     this.drawBright();
   }
 
-  private drawWood(): void {
+  private drawWood(wicked: boolean): void {
     const { stage } = this;
     const isNear = this.away(wood) < DRAWN_WITHIN;
     this.trees.visible = isNear && stage !== undefined;
     if (!this.trees.visible || !stage || !this.options.models.ready('wood-tree')) return;
-    if (this.standing !== stage.n) {
-      this.standing = stage.n;
-      this.plant(stage.n);
+    const standing = `${stage.n}${wicked ? ' wicked' : ''}`;
+    if (this.standing !== standing) {
+      if (wicked && !this.options.models.ready('wood-wicked')) return;
+      this.standing = standing;
+      this.plant(stage.n, wicked);
     }
     // It is taller by a pixel or two with every fish.
     const scale = growsBy(woodGrown(wood, stage, Date.now() + this.ahead));
     for (const tree of this.trees.children) if (tree.userData.grows) tree.scale.setScalar(scale);
   }
 
-  private plant(n: number): void {
+  private plant(n: number, wicked: boolean): void {
     const { models } = this.options;
     const age = ((n % wood.ages.length) + wood.ages.length) % wood.ages.length;
     this.trees.clear();
     WOOD_GROUND.mounds.forEach(({ x, z }, i) => {
-      const tree = models.spawn('wood-tree', age);
+      const tree = wicked ? models.spawn('wood-wicked', i % 3) : models.spawn('wood-tree', age);
       tree.position.set(x, WOOD_GROUND.y + 0.3, z);
-      tree.rotation.y = i * 1.9;
+      // By night each of them has turned its face to the pond.
+      tree.rotation.y = wicked ? Math.atan2(wood.x + 1 - x, wood.z - 3.5 - z) : i * 1.9;
       tree.userData.grows = true;
       this.trees.add(tree);
     });
+    // By night there is nothing under them, as they have nothing to drop.
+    if (wicked) return;
     // Flowers in spring, leaves and fruit in autumn, snow in winter.
     const litter = [undefined, 0, undefined, 1, 2][age];
     if (litter === undefined) return;

@@ -4,6 +4,7 @@ import { bedFeet } from './botBed.ts';
 import { type BotFeet, iceFeet, ringFeet } from './botFeet.ts';
 import { type NaveFeet, naveFeet } from './botNave.ts';
 import { BotHull, wallFeet } from './botSea.ts';
+import { BotVoice } from './botSong.ts';
 import type { BossEvent, FightBoat } from './fight.ts';
 import {
   copyLine,
@@ -11,12 +12,13 @@ import {
   type LineSetup,
   type LineState,
   markFor,
+  playLine,
   startLine,
-  stepLine,
   TRACK,
 } from './line.ts';
 import type { Mark, Spot } from './marks.ts';
 import type { BossWork } from './messages.ts';
+import type { SongNote } from './song.ts';
 
 /**
  * A stand-in player for the balance tool, the load test and the tests: it
@@ -77,6 +79,8 @@ export class BossBot {
   private turnAt = 0;
   private path: number[] = [];
   private attacks: LineAttack[] = [];
+  private notes: SongNote[] = [];
+  private voice: BotVoice | undefined;
   private line: BotLine | undefined;
   private castAt = 0;
   private hooked = false;
@@ -127,6 +131,8 @@ export class BossBot {
           this.turn = event.turn;
           this.path = [];
           this.attacks = [];
+          this.notes = [];
+          this.voice = event.notes && new BotVoice(this.skill, this.random);
           this.line = undefined;
           this.castAt = now + 0.6 + this.random() * 1.2;
         }
@@ -136,6 +142,7 @@ export class BossBot {
           this.path[event.from + i] = at;
         });
         this.attacks.push(...event.attacks);
+        if (event.notes) this.notes.push(...event.notes);
         break;
       case 'line':
         this.line = {
@@ -223,20 +230,22 @@ export class BossBot {
   }
 
   private reel(now: number): BotAct[] {
-    const { line } = this;
+    const { line, path, attacks, notes } = this;
     if (!line) return [];
     const acts: BotAct[] = [];
     const until = Math.floor((now - this.turnAt) * this.boss.line.stepsPerSecond);
     while (line.state.step <= until && this.path[line.state.step] !== undefined) {
       if (line.state.snapped) break;
       const { step } = line.state;
-      const held = steerLine(line, this.path, this.attacks, this.skill);
+      const held =
+        (line.setup.song && this.voice?.holds(step, notes, line.setup.song)) ??
+        steerLine(line, this.path, this.attacks, this.skill);
       if (held !== line.holding) {
         line.holding = held;
         line.changed = step;
         acts.push({ type: 'press', turn: this.turn, step, held });
       }
-      stepLine(line.state, line.setup, this.path[step] ?? 500, this.attacks, held);
+      playLine(line.state, line.setup, { path, attacks, notes }, held);
     }
     if (line.state.snapped) this.line = undefined;
     return acts;

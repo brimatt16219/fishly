@@ -32,21 +32,43 @@ export const FLEETING: FleetingRules = {
         id: 'summer',
         name: 'Summer',
         habitat: 'pond-summer',
+        wicked: 'wicked-summer',
         begins: 'The leaves have closed overhead. It is a wood now, and knows it.',
       },
       {
         id: 'orchard',
         name: 'Windfall',
         habitat: 'pond-orchard',
+        wicked: 'wicked-orchard',
         begins: 'A thud, and then another. There is fruit on every branch, and soon under it.',
       },
       {
         id: 'winter',
         name: 'Winter',
         habitat: 'pond-winter',
+        wicked: 'wicked-winter',
         begins: 'The last leaf comes down, and snow after it. Nothing moves but the fish.',
       },
     ],
+    wicked: {
+      from: 21,
+      until: 5,
+      bites: { after: 0.5, every: 1.1, piece: 0.17, most: 3, heals: 1.6 },
+      thief: { reach: 2.2, flees: 2, every: 40 },
+      words: {
+        comes:
+          'Every leaf is gone at once. The trunks are violet, and something has begun to giggle. The fish bite back now.',
+        there:
+          'This is another wood by night. The fish bite back until five in the morning, and there is half as much again to learn from them.',
+        goes: 'Five in the morning. The leaves are all back, and look as if nothing had been.',
+        pinched: 'Somebody small has your hat, and is behind a tree with it already.',
+        fled: 'He is off to another tree. He is getting out of breath.',
+        caught:
+          'He holds it out to you as if he had only been minding it. Inside it says H. TALLY.',
+        mine: 'He holds your hat out to you as if he had only been minding it.',
+        dropped: 'Your hat comes flying after you, and lands where it belongs.',
+      },
+    },
     worth: { common: 1, uncommon: 2, rare: 4, epic: 8, legendary: 20 },
     takes: ['common', 'uncommon', 'rare'],
     needs: { least: 30, most: 3000, hours: 9 },

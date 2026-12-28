@@ -12,6 +12,7 @@ import {
   isAtBowl,
   isDoubtfulGoing,
   isFleetingWater,
+  isWicked,
   plateState,
   woodAge,
   woodGrown,
@@ -64,6 +65,46 @@ describe('the Overnight Wood', () => {
     expect(worth('next-year')).toBe(20);
     expect(worth('perhapsling')).toBe(0);
     expect(worth('nothing')).toBe(0);
+  });
+});
+
+describe('a wicked night of the wood', () => {
+  const pond = { area: wood.area, habitat: 'pond-seed' };
+  const at = (age: number, hour: number) =>
+    fleetingWater(FLEETING, pond, { x: 0, z: 0 }, { hour, age, bowls: [] });
+
+  it('comes from the summer on, from nine until five, and to no other age', () => {
+    const ages = [0, 1, 2, 3, 4, 5].filter((age) => isWicked(wood, age, 23));
+    expect(ages).toEqual([2, 3, 4]);
+    const hours = [20.9, 21, 0, 4.9, 5, 12].filter((hour) => isWicked(wood, 2, hour));
+    expect(hours).toEqual([21, 0, 4.9]);
+  });
+
+  it('makes other water of the pond, whose fish bite back', () => {
+    expect(at(2, 12)).toEqual({ ...pond, habitat: 'pond-summer' });
+    const { bites } = wood.wicked;
+    expect(at(2, 22)).toEqual({ ...pond, habitat: 'wicked-summer', bites });
+    expect(at(1, 22)).toEqual({ ...pond, habitat: 'pond-spring' });
+  });
+
+  it('pays half as much XP again, and keeps every fish that the day has', () => {
+    const area = CONTENT.areas.find(({ id }) => id === wood.area);
+    const lives = (water: string) =>
+      CONTENT.fish
+        .filter(({ id }) => CONTENT.secrets[id]?.habitats.includes(water))
+        .map(({ id }) => id);
+    for (const { habitat, wicked } of wood.ages) {
+      if (!wicked) continue;
+      const own = area?.habitats.find(({ id }) => id === wicked)?.baseXp;
+      expect(own).toBe((area?.baseXp ?? 0) * 1.5);
+      expect(lives(wicked)).toEqual(expect.arrayContaining(lives(habitat)));
+      expect(lives(wicked).length).toBe(lives(habitat).length + 3);
+    }
+  });
+
+  it('has fish that the root takes as well', () => {
+    const thumbnip = CONTENT.fish.find(({ id }) => id === 'thumbnip');
+    expect(woodWorth(wood, thumbnip, CONTENT.secrets.thumbnip?.habitats)).toBe(4);
   });
 });
 

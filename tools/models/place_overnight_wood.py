@@ -216,6 +216,52 @@ def wood_tree(m, v):
         m.lathe([(0.75, 0), (0.6, 0.12), (0, 0.18)], 7).at(0.1, 0.22, 0.1).paint("snow")
 
 
+@here("wood-wicked", 3)
+def wood_wicked(m, v):
+    """What each tree is on a wicked night: bare and violet, with a knothole for a mouth and two lit eyes over it."""
+    arms = ((2.2, 35 + v * 40, 1.7, 48), (2.7, 165 + v * 30, 1.5, 38), (3.1, 285 - v * 25, 1.4, 55), (3.4, 90 + v * 20, 1.0, 68))
+    _trunk(m, 3.8, 0.36, "nightViolet", arms)
+    for y, turn, long, lift in arms:
+        a, up = math.radians(turn), math.radians(lift)
+        x, z, top = math.sin(a) * math.cos(up) * long, math.cos(a) * math.cos(up) * long, y + math.sin(up) * long
+        for d in (-42, 6, 48):
+            with m.group() as twig:
+                m.cylinder(0.055, 0.7, 4, 0.02).tilt(x=52).paint("slateViolet")
+            twig.turn(turn + d).at(x, top - 0.08, z)
+    for i in range(3):
+        m.box(0.1, 0.8, 0.05).turn(i * 120 + 70).at(math.sin(math.radians(i * 120 + 70)) * 0.3, 0.3 + i * 0.7, math.cos(math.radians(i * 120 + 70)) * 0.3).paint("slateViolet")
+    # The face looks out of the front of it.
+    wide = 0.28 + v * 0.05
+    m.box(wide, 0.2 + v * 0.06, 0.08).at(0, 1.02, 0.27).paint("iceBlack")
+    for x in (-0.09, 0.04):
+        m.box(0.06, 0.09, 0.05).at(x, 1.14 + v * 0.05, 0.31).paint("dustWhite")
+    for side in (-1, 1):
+        m.box(0.13, 0.1, 0.07).tilt(z=side * 18).at(side * 0.14, 1.48, 0.25).paint("lampYellow").use("lamp")
+
+
+@here("wood-pincher", 2)
+def wood_pincher(m, v):
+    """One of the small folk of the wicked nights, to the knee of a player: all ears, eyes and fingers. The second has a hat on."""
+    for side in (-1, 1):
+        m.box(0.13, 0.12, 0.24).at(side * 0.12, 0, 0.05).paint("iceBlack")
+        m.cylinder(0.05, 0.2, 5).at(side * 0.12, 0.08, 0).paint("slateViolet")
+    m.lathe([(0.2, 0.22), (0.27, 0.4), (0.2, 0.62), (0, 0.7)], 7).paint("fenMoss")
+    m.ball(0.27, 1).scale(1.15, 0.95, 1).at(0, 0.58, 0.02).paint("nightViolet")
+    for side in (-1, 1):
+        m.loft([[(side * 0.24, 0.8, 0), (side * 0.24, 0.92, 0), (side * 0.24, 0.86, 0.06)], [(side * 0.62, 1.04, -0.08), (side * 0.62, 1.06, -0.08), (side * 0.62, 1.05, -0.06)]]).paint("paneViolet")
+        m.box(0.13, 0.15, 0.06).at(side * 0.12, 0.8, 0.25).paint("lampYellow").use("lamp")
+        m.box(0.05, 0.1, 0.04).at(side * 0.1, 0.82, 0.29).paint("iceBlack")
+        # The long arms, held up before it, with three fingers each.
+        m.cylinder(0.04, 0.36, 5).tilt(x=62).at(side * 0.24, 0.5, 0.06).paint("nightViolet")
+        for f in (-1, 0, 1):
+            m.box(0.035, 0.12, 0.035).at(side * 0.24 + f * 0.05, 0.66, 0.38).paint("paneViolet")
+    m.box(0.2, 0.04, 0.05).at(0, 0.7, 0.27).paint("iceBlack")
+    if v == 1:
+        m.cylinder(0.44, 0.05, 9).at(0, 1.06, 0).paint("meadowGold")
+        m.cylinder(0.25, 0.2, 8, 0.19).at(0, 1.1, 0).paint("meadowGold")
+        m.cylinder(0.258, 0.06, 8, 0.245).at(0, 1.12, 0).paint("coralRed")
+
+
 @here("wood-litter", 3)
 def wood_litter(m, v):
     """What lies about in an age of it: flowers, windfalls in leaves, and snow."""

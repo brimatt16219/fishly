@@ -15,8 +15,8 @@ import {
   type LineSetup,
   type LineState,
   lineSetup,
+  playLine,
   startLine,
-  stepLine,
   TRACK,
 } from './line.ts';
 import type { Laid, Mark, Spot } from './marks.ts';
@@ -26,6 +26,7 @@ import type { NaveEvent, NaveSide } from './naveWay.ts';
 import { RingGround } from './ringGround.ts';
 import { SeaGround } from './seaGround.ts';
 import type { SeaEvent } from './seaWay.ts';
+import { createSong, type SongNote, type SongSource } from './song.ts';
 
 /**
  * A whole fight with a great boss, from its rearing up to its end, for
@@ -47,6 +48,8 @@ const BEHIND = 60;
 /** Steps of the path sent ahead of now, and how often more of it is sent. */
 const AHEAD = 90;
 const SEND_EVERY = 30;
+/** Notes of a song are sent further ahead, since a page shows them on their way. */
+const NOTES_AHEAD = 120;
 /** Steps from a throw until the line holds. */
 const TAKES_HOLD = 6;
 /** Somebody who has left the lair this long ago is still in the fight, in seconds. */
@@ -66,7 +69,16 @@ const SPARED = 1.3;
 /** What the fight has to say. `to` is one player; without it, everybody. */
 export type BossEvent =
   /** The next steps of the path, from a step of this turn on, and the attacks that show in them. */
-  | { type: 'path'; turn: number; now: number; from: number; path: number[]; attacks: LineAttack[] }
+  | {
+      type: 'path';
+      turn: number;
+      now: number;
+      from: number;
+      path: number[];
+      attacks: LineAttack[];
+      /** With a boss that sings, the notes that come next. */
+      notes?: SongNote[];
+    }
   /** A player's line holds from this step. */
   | { type: 'line'; to: string; turn: number; from: number; setup: LineSetup }
   /** Where a player's line really stands. */
@@ -184,6 +196,8 @@ export class BossFight {
   private source: AttackSource | undefined;
   private steps: number[] = [];
   private attacks: LineAttack[] = [];
+  private song: SongSource | undefined;
+  private notes: SongNote[] = [];
   private sentUntil = 0;
   private pathSent = 0;
   /** The strength at which it breaks loose in this turn: half way, and at the end. */
@@ -454,7 +468,10 @@ export class BossFight {
     const rate = this.boss.line.stepsPerSecond;
     // The path is everybody's alike: each rod's Calm is taken out of it afterwards.
     this.path = createFishPath(seed, { stamina: 1, tempo, behaviours }, 0, this.moves, rate);
-    this.source = createAttacks(secret, seed, rate);
+    // A boss that sings does nothing to a bar, for there is none.
+    this.source = secret.song ? undefined : createAttacks(secret, seed, rate);
+    this.song = secret.song && createSong(secret, seed, rate);
+    this.notes = [];
     this.steps = [];
     this.attacks = [];
     this.sentUntil = 0;
@@ -469,16 +486,21 @@ export class BossFight {
     const step = this.stepAt(now);
     if (this.sentUntil > 0 && step < this.pathSent + SEND_EVERY) return;
     this.pathSent = step;
-    const { path, source } = this;
-    if (!path || !source) return;
+    const { path, source, song } = this;
+    if (!path) return;
     const from = this.sentUntil;
     const until = step + AHEAD;
     for (let i = from; i < until; i++) this.steps.push(Math.round(path.next() * TRACK));
-    const attacks = source.until(until);
+    const attacks = source?.until(until) ?? [];
     this.attacks.push(...attacks);
+    const notes = song?.until(until + NOTES_AHEAD);
+    if (notes) this.notes.push(...notes);
     this.sentUntil = until;
     const sent = this.steps.slice(from, until);
-    this.events.push({ type: 'path', turn: this.turn, now: step, from, path: sent, attacks });
+    this.events.push({
+      ...{ type: 'path', turn: this.turn, now: step, from, path: sent, attacks },
+      ...(notes && { notes }),
+    });
   }
 
   /** Sends somebody who comes into a turn what the others have already. */
@@ -488,7 +510,11 @@ export class BossFight {
     const from = Math.min(step, this.sentUntil);
     const attacks = this.attacks.filter(({ until }) => until > step);
     const path = this.steps.slice(from, this.sentUntil);
-    const event = { type: 'path', turn: this.turn, now: step, from, path, attacks } as const;
+    const notes = this.song && this.notes.filter((note) => note.until > step);
+    const event = {
+      ...({ type: 'path', turn: this.turn, now: step, from, path, attacks } as const),
+      ...(notes && { notes }),
+    };
     this.toOne.push({ to, event });
   }
   /** Paths for one player alone. */
@@ -503,6 +529,7 @@ export class BossFight {
     const { counted } = this;
     const needed = counted === 1 ? alone : 1 + eachMore * (counted - 1);
     const pull = 1 / (pullSeconds * rate * needed);
+    const score = { path: this.steps, attacks: this.attacks, notes: this.notes };
     for (const one of this.fighters.values()) {
       const { line } = one;
       if (!line) continue;
@@ -513,7 +540,7 @@ export class BossFight {
           line.presses.shift();
           press = line.presses[0];
         }
-        stepLine(state, line.setup, this.steps[state.step] ?? 500, this.attacks, line.holding);
+        playLine(state, line.setup, score, line.holding);
         if (state.inside) {
           this.strength -= pull;
           one.pulled += 1 / rate;

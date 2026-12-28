@@ -982,7 +982,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     now: () => Date.now(),
     isIn: (x, z) =>
       placeAt(islandSettings.content.sea, x, z)?.id === islandSettings.content.fleeting.wood.place,
+    hour: () => this.state.hour,
     gave: (seat, count) => this.quest(seat, { type: 'acted', act: 'let-go', count }),
+    gotHat: (seat) => this.quest(seat, { type: 'acted', act: 'hat', count: 1 }),
   });
   private readonly fleeting = new Fleeting(this.around, islandSettings.content.fleeting, {
     now: seconds,
@@ -4472,6 +4474,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'dig' || request.type === 'lay') {
       this.digs[request.type](seat);
+      return;
+    }
+    if (request.type === 'hat') {
+      const problem = this.grove.hat(seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
     if (request.type === 'let-go' || request.type === 'stopper' || request.type === 'plate') {

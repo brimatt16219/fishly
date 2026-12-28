@@ -213,6 +213,18 @@ export const PLACES = [
       'pond-winter': {},
     },
   },
+  // Its nights from the summer on, from nine until five.
+  {
+    name: 'The Overnight Wood, wicked',
+    area: 'midway-isles',
+    levels: [22, 50],
+    waters: Object.fromEntries(
+      CONTENT.fleeting.wood.ages.flatMap(({ wicked }) => {
+        const { bites } = CONTENT.fleeting.wood.wicked;
+        return wicked ? [[wicked, { bites, open: { dawn: 0, day: 0, dusk: 0 } }]] : [];
+      }),
+    ),
+  },
   {
     name: 'The Half-Made Island',
     area: 'midway-isles',

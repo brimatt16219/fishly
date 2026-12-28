@@ -65,7 +65,7 @@ export interface SmallPlacesOptions {
   /** Talking to somebody who stands behind what is used, for the second button. */
   talkTo: (person: string) => TrapUse['also'];
   /** What the places that come and go ask of the page. */
-  fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night'>;
+  fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night' | 'hat' | 'noise'>;
   halfMade: Pick<HalfMadeOptions, 'pot' | 'sit' | 'isSitting'>;
   enough: Pick<EnoughOptions, 'level' | 'pan' | 'mapped' | 'unlaid'>;
 }
