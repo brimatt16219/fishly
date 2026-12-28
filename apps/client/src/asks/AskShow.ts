@@ -186,7 +186,7 @@ export class AskShow {
     const { wants } = this;
     if (!wants) return undefined;
     const left = Math.max(0, Math.ceil(wants.until - this.seconds));
-    return `${wants.task.goal} (${wants.at + 1} of ${wants.of}, ${left} s)`;
+    return `${wants.task.goal} (${wants.at + 1}/${wants.of}, ${left} s)`;
   }
 
   /** The creature, while it is there and wants something of whoever comes. */

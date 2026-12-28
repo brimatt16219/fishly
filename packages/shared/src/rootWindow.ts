@@ -61,12 +61,13 @@ export function setPanes({ drops, helps }: Drops, seed: number, shuts: number): 
   return all.slice(0, Math.min(drops.length - 2, Math.floor(shuts / helps)));
 }
 
-/** The window after somebody shut it with these panes. */
+/**
+ * The window after somebody shut it with these panes. `right` is counted after the root has set
+ * a pane of its own, so that the count is always of the panes one sees.
+ */
 export function shutWindow(rules: Drops, seed: number, kept: WindowKept, panes: Panes): WindowKept {
   const answer = windowAnswer(rules, seed);
-  const right = panes.filter((drop, i) => drop === answer[i]).length;
   const shuts = kept.shuts + 1;
-  if (right === answer.length) return { panes: answer, shuts, right, solved: true };
   const now = [...panes];
   for (const pane of setPanes(rules, seed, shuts)) {
     const drop = answer[pane] ?? pane;
@@ -74,5 +75,6 @@ export function shutWindow(rules: Drops, seed: number, kept: WindowKept, panes: 
     now[from] = now[pane] ?? drop;
     now[pane] = drop;
   }
-  return { panes: now, shuts, right, solved: false };
+  const right = now.filter((drop, i) => drop === answer[i]).length;
+  return { panes: now, shuts, right, solved: right === answer.length };
 }

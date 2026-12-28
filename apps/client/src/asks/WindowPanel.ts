@@ -57,7 +57,10 @@ export class WindowPanel extends ListPanel {
 
   hear(message: Extract<AskMessage, { type: 'window' }>): void {
     const { shuts = -1, solved = false } = this.view ?? {};
-    const isNew = message.shuts !== shuts || message.solved !== solved;
+    const isNew =
+      message.shuts !== shuts ||
+      message.solved !== solved ||
+      message.panes.join() !== this.view?.panes.join();
     const isFirst = this.view === undefined;
     this.view = message;
     if (isNew || isFirst || this.panes.length === 0) {
@@ -99,7 +102,7 @@ export class WindowPanel extends ListPanel {
     const said =
       right === undefined
         ? 'You have not shut it yet.'
-        : `Shut ${shuts} time${shuts === 1 ? '' : 's'}. ${right} sat right.`;
+        : `Shut ${shuts} time${shuts === 1 ? '' : 's'}. ${right} sit${right === 1 ? 's' : ''} right.`;
     return {
       title,
       line: said,
@@ -155,9 +158,13 @@ export class WindowPanel extends ListPanel {
     if (!drop) return [words];
     const { sprite, colors } = dropSprite(drop.id, drop.color);
     const picture = spriteCanvas(sprite, colors, PICTURE_SCALE);
-    picture.style.verticalAlign = 'middle';
-    picture.style.marginRight = '6px';
-    return [picture, words];
+    picture.style.flex = 'none';
+    const both = document.createElement('span');
+    both.style.cssText = 'display: flex; align-items: center; gap: 8px; text-align: left';
+    const said = document.createElement('span');
+    said.textContent = words.trim();
+    both.append(picture, said);
+    return [both];
   }
 
   private press(pane: number): void {

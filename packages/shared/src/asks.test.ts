@@ -93,7 +93,7 @@ describe('the window of the root', () => {
         );
         if (!next) throw new Error('Nothing fits what the window said');
         kept = shutWindow(ROOT_WINDOW, seed, kept, next);
-        told.push({ panes: next, right: kept.right ?? 0 });
+        told.push({ panes: kept.panes, right: kept.right ?? 0 });
       }
       most = Math.max(most, kept.shuts);
       sum += kept.shuts;
@@ -117,6 +117,8 @@ describe('the window of the root', () => {
         expect(kept.panes[pane]).toBe(answer[pane]);
       }
       expect([...kept.panes].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+      // And the number is that of the panes one sees, also when one has just set itself.
+      expect(kept.right).toBe(kept.panes.filter((drop, pane) => drop === answer[pane]).length);
     }
   });
 

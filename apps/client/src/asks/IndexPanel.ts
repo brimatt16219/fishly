@@ -60,6 +60,8 @@ export class IndexPanel extends ListPanel {
       return;
     }
     this.at = 'card';
+    // A quick hand may have asked about another fish meanwhile.
+    this.asking = undefined;
     this.fromTop();
     if (message.right) {
       this.say(

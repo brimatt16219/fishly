@@ -76,7 +76,7 @@ export const NAMELESS_CARDS: CardRules = {
 export const CARD_QUESTS: readonly Quest[] = [
   {
     id: QUEST,
-    name: 'Twelve Cards Without a Name',
+    name: 'Twelve Nameless Cards',
     kind: 'errand',
     giver: NAMELESS_CARDS.person,
     ask: [

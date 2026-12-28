@@ -5796,7 +5796,7 @@ async function start(): Promise<void> {
         ground: (x, z) => footing?.topAt(x, z),
         book: () => bookPanel.records,
         freshBook: () => link.askBook(),
-        picture: (fishId) => fishPicture(fishId),
+        picture: (fishId) => smallFishPicture(fishId),
         beforePanel: () => {
           if (loop.busy) return false;
           loop.walk();

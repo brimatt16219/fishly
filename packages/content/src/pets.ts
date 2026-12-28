@@ -238,9 +238,9 @@ export const PETS: PetRules = {
         met: 'Posthaste has looked over your boat, and found it slow enough.',
       },
       eats: {
-        words: 'Bread Crust, or a fish of Lanternquay up to 300 g',
+        words: 'Bread Crust, or a Lanternquay fish up to 600 g',
         bait: ['bread-crust'],
-        fish: { area: 'lanternquay', most: 300 },
+        fish: { area: 'lanternquay', most: 600 },
       },
       visits: 3,
       won: 'Posthaste has moved in. It took no time at all: he had everything with him.',

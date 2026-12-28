@@ -329,7 +329,7 @@ function playOut(player: Player, middle?: () => Player): Player {
     if (task.by === 'still' || task.by === 'back') pass(task.seconds + 0.6);
     let turn = 0;
     if (task.by === 'round') {
-      pass(4 * task.turns, () => {
+      pass(4 * task.turns + 0.6, () => {
         turn += Math.PI / 10;
         stand(Math.sin(turn) * 2, Math.cos(turn) * 2);
       });

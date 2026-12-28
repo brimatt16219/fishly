@@ -139,7 +139,7 @@ export const POSTHASTE_QUESTS: readonly Quest[] = [
           seconds: 20,
           reads: [
             'From this shell to that one: a hand and a half. He has done it. There are two gulls who saw it.',
-            'He plants the flag. It is a blade of grass. "It is only that nobody is here whom I could tell," he says.',
+            'He plants a flag: a blade of grass. "It is only that nobody is here whom I could tell," he says.',
           ],
         },
       },
