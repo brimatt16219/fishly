@@ -1,4 +1,5 @@
 import type { Festival, TogetherRules, YearDay } from '@fishly/content';
+import type { DeedRefusal } from './festivalDeeds.ts';
 import type { MarketProblem } from './market.ts';
 
 /**
@@ -127,11 +128,18 @@ export const stageBuilt = (
 
 /** Browser to room. */
 export type FestivalRequest =
-  /** Puts the sand one carries to what is built. */
-  { type: 'build' } | { type: 'buy'; ware: string };
+  /** Puts what one carries to what is built. */
+  | { type: 'build' }
+  | { type: 'buy'; ware: string }
+  /** One spot of what only this festival has to do. `times`: the knocks in answer to a door. */
+  | { type: 'do'; id: string; times?: number };
 
-/** `over`: no festival is on. `sand`: nothing to build with. `stands`: it is done, and stands a while. */
-export type FestivalProblem = MarketProblem | 'over' | 'sand' | 'stands';
+/**
+ * `over`: no festival is on. `sand`: nothing to build with. `stands`: it is done, and stands a
+ * while. `miscounted`: a door was not answered with as many knocks as it gave.
+ */
+export type FestivalProblem =
+  MarketProblem | DeedRefusal | 'over' | 'sand' | 'stands' | 'miscounted';
 
 /** How what is built stands, and the reader's part in it. */
 export interface TogetherView {
@@ -165,14 +173,26 @@ export type FestivalMessage =
       };
     }
   | { type: 'bought'; ware: string }
+  /** What the reader has done of what only this festival has, as far as it still counts. */
+  | { type: 'deed'; done: string[] }
+  /** A door knocks back, so often. */
+  | { type: 'knocked'; door: string; times: number }
+  /** One spot of it is done, and what it brought. */
+  | { type: 'did'; id: string; bait?: { id: string; count: number } }
   | { type: 'refused'; problem: FestivalProblem };
 
 const ITEM = /^[a-z0-9-]{1,40}$/;
 
 export function readFestivalRequest(value: unknown): FestivalRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, ware } = value as Record<string, unknown>;
+  const { type, ware, id, times } = value as Record<string, unknown>;
   if (type === 'build') return { type };
   if (type === 'buy' && typeof ware === 'string' && ITEM.test(ware)) return { type, ware };
+  if (type === 'do' && typeof id === 'string' && ITEM.test(id)) {
+    if (times === undefined) return { type, id };
+    if (Number.isInteger(times) && Number(times) > 0 && Number(times) < 100) {
+      return { type, id, times: Number(times) };
+    }
+  }
   return undefined;
 }

@@ -218,7 +218,17 @@ export { FAMOUS } from './famous.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
-export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
+export { SNOWED, TOY_TRAIN } from './festivalsMuffling.ts';
+export type {
+  DoorsDeed,
+  Festival,
+  FestivalDeed,
+  FestivalStep,
+  KnocksDeed,
+  PassDeed,
+  TogetherRules,
+  YearDay,
+} from './festivalTypes.ts';
 export { FIRST_BOTTLE } from './firstBottle.ts';
 export * from './firsts.ts';
 export { FLEETING } from './fleeting.ts';

@@ -1898,6 +1898,8 @@ async function start(): Promise<void> {
       together: festival.together,
       stands: festival.stands,
       isAtStall: festival.isAtStall(player.position.x, player.position.z),
+      deed: festival.deed.done,
+      isAtDoors: festival.isAtDoors(player.position.x, player.position.z),
       looks: market?.looks ?? [],
       caught: bookPanel.records.map(({ fishId }) => fishId),
     }),
@@ -1980,7 +1982,7 @@ async function start(): Promise<void> {
           waits: festival.gifts !== undefined && !festival.gifts.today,
           name: festival.now?.festival.name ?? 'The next festival',
           words: festival.now
-            ? `Day ${festival.now.day} of ${festival.now.days}, on the south beach`
+            ? `Day ${festival.now.day} of ${festival.now.days}, ${festival.now.festival.where}`
             : `${festival.next?.festival.name}, in ${festival.next?.days} days`,
         },
         events: small?.events.rows ?? [],
@@ -9264,7 +9266,8 @@ async function start(): Promise<void> {
     const isStilled = overhead.weather === 'storm' && (bossShow?.ray.stills ?? 0) > 0.5;
     weatherShow.show(
       lookAs.weather ?? (isStilled ? 'clear' : overhead.weather) ?? weatherSeen(),
-      seasonSeen(),
+      // A festival has the leaves or the snow of its own season in the air at home: a look alone.
+      lookAs.season ?? festival.airAt(player.position) ?? seasonSeen(),
       roomWeather === undefined,
     );
     const holdHere = !inHall && inHold(player.position.x, player.position.z);

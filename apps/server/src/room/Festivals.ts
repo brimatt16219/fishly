@@ -19,6 +19,7 @@ import {
   whyNotSold,
 } from '@fishly/shared';
 import type { Around } from './around.ts';
+import { FestivalDeeds } from './FestivalDeeds.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** How much farther than the page the room lets a player reach, in metres. */
@@ -71,6 +72,7 @@ export class Festivals {
   private readonly host: FestivalsRoom;
   private on: FestivalNow | undefined;
   private castle: Castle | undefined;
+  private readonly deeds: FestivalDeeds;
   private readonly kept = new Map<string, Map<string, Helped>>();
   /** Loads each player carries, by who they are. */
   private carried = new Map<string, number>();
@@ -82,6 +84,11 @@ export class Festivals {
   constructor(room: Around, host: FestivalsRoom) {
     this.room = room;
     this.host = host;
+    this.deeds = new FestivalDeeds(room, {
+      clock: () => host.clock(),
+      tell: (seat, message) => this.tell(seat, message),
+      slack: SLACK,
+    });
   }
 
   /** The one that is on, by its id, for what stands in the way. */
@@ -106,6 +113,7 @@ export class Festivals {
       records.set(id, { days: count, last: day });
     }
     this.kept.set(seat.id, records);
+    this.deeds.arrived(seat, quests);
     this.greet(seat);
     if (this.owed.delete(this.who(seat))) this.thank(seat, 0);
   }
@@ -114,10 +122,12 @@ export class Festivals {
   greet(seat: Seat): void {
     this.tell(seat, { type: 'time', now: this.host.clock() });
     this.show(seat);
+    this.deeds.show(seat, this.on);
   }
 
   left(seat: Seat): void {
     this.kept.delete(seat.id);
+    this.deeds.left(seat);
   }
 
   /** The day was changed, for looking at one. */
@@ -164,7 +174,10 @@ export class Festivals {
     if (this.room.isTrading(seat)) this.refuse(seat, 'trading');
     else if (request.type === 'buy') this.buy(seat, request.ware);
     else {
-      const problem = this.build(seat);
+      const problem =
+        request.type === 'build'
+          ? this.build(seat)
+          : this.deeds.do(seat, this.on, request.id, request.times);
       if (problem) this.refuse(seat, problem);
     }
   }

@@ -28,7 +28,7 @@ function checkDeed(deed: FestivalDeed, entry: Entry, baits: Content['baits'], la
     entry.whole('deed.most', deed.most, deed.least + 1, 9);
   } else {
     for (const { who } of deed.seats) entry.text('who', who, 70);
-    entry.text('deed.give', deed.give, 24);
+    for (const words of [deed.take, deed.give]) entry.text('its button', words, 24);
   }
   for (const bait of deed.kind === 'doors' ? deed.doors.map((one) => one.bait) : [deed.bait]) {
     if (!baits.some(({ id }) => id === bait.id)) entry.fail(`no bait is ${show(bait.id)}.`);

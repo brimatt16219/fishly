@@ -81,7 +81,8 @@ export interface PassDeed {
   name: string;
   goal: string;
   reach: number;
-  /** The button, and the model of what is passed. */
+  /** The button at the first of them and at the others, and the model of what is passed. */
+  take: string;
   give: string;
   model: string;
   seats: readonly { id: string; who: string; x: number; z: number; says: string }[];

@@ -1,4 +1,11 @@
-import { type DailyRules, type Festival, type Placement, SEA } from '@fishly/content';
+import {
+  type DailyRules,
+  type Festival,
+  type Placement,
+  SEA,
+  type Season,
+  TOY_TRAIN,
+} from '@fishly/content';
 import {
   type DailyMessage,
   type DailyRequest,
@@ -15,6 +22,8 @@ import type { ComfortUse } from '../comforts/ComfortDesk';
 import { findBurst } from '../effects/bursts';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary, Placed } from '../models/ModelLibrary';
+import { DeedDesk } from './DeedDesk';
+import { ToyTrain } from './ToyTrain';
 import {
   DAILY_PROBLEMS,
   FESTIVAL_PROBLEMS,
@@ -24,8 +33,9 @@ import {
   stepName,
 } from './words';
 
-type FestivalSound = 'special' | 'pickUp' | 'haul' | 'page' | 'coin';
-export type TodayTab = 'gifts' | 'friend' | 'festival';
+type FestivalSound = 'special' | 'pickUp' | 'haul' | 'page' | 'coin' | 'doorKnock' | 'latch';
+/** `doors`: the cupboard of a festival that has one, on the page of the festival. */
+export type TodayTab = 'gifts' | 'friend' | 'festival' | 'doors';
 
 export interface FestivalDeskOptions {
   festivals: readonly Festival[];
@@ -53,12 +63,12 @@ export interface FestivalDeskOptions {
   answer: (words: string) => boolean;
 }
 
-/** The file its models are in, fetched only when a festival is on. */
-const PACK = 'festival';
 /** Seconds that a longer line stays. */
 const LONG = 6;
 /** Somebody this new is not told of the gift of the day: they have enough to look at. */
 const TOLD_FROM = 3;
+/** Metres from the middle of the sea within which the air is that of the festival. */
+const HOME = 90;
 const DAY = 86_400_000;
 
 /**
@@ -85,11 +95,21 @@ export class FestivalDesk {
   private quietUntil = 0;
   private dress: Placed | undefined;
   private castle: { stage: number; model: THREE.Object3D } | undefined;
+  /** What only this festival has to do. */
+  readonly deed: DeedDesk;
+  private train: ToyTrain | undefined;
+  private lastUpdate = 0;
   /** What has been told already, so that it is told once. */
   private readonly told = new Set<string>();
 
   constructor(private readonly options: FestivalDeskOptions) {
     this.group.name = 'festival';
+    const { models, askFestival: ask, say, play, ground, open } = options;
+    this.deed = new DeedDesk({
+      ...{ models, ask, say, play, ground },
+      openDoors: () => open('doors'),
+    });
+    this.group.add(this.deed.group);
   }
 
   /** Milliseconds since 1970, by the room. */
@@ -124,11 +144,23 @@ export class FestivalDesk {
     return stall !== undefined && Math.hypot(stall.x - x, stall.z - z) <= stall.reach;
   }
 
+  /** Whether they stand by the cupboard of doors, if the festival has one. */
+  isAtDoors(x: number, z: number): boolean {
+    const deed = this.now?.festival.deed;
+    return deed?.kind === 'doors' && Math.hypot(deed.x - x, deed.z - z) <= deed.reach;
+  }
+
+  /** The season whose snow or leaves are in the air at home while one is on, once its dress is laid out. */
+  airAt({ x, z }: { x: number; z: number }): Season | undefined {
+    return this.dress && Math.hypot(x, z) < HOME ? this.now?.festival.air : undefined;
+  }
+
   // ------------------------------------------------------------ what the room says
 
   hearFestival(message: FestivalMessage): void {
     const { say, brought, play, announce, changed, sparks } = this.options;
     const { festival } = this.now ?? {};
+    this.deed.hear(message, festival);
     switch (message.type) {
       case 'time':
         this.ahead = message.now - Date.now();
@@ -143,21 +175,21 @@ export class FestivalDesk {
         const most = festival?.together.carries ?? 0;
         brought(
           message.mine >= most
-            ? `Sand to build with: all you can carry`
-            : `Sand to build with: ${message.mine} of ${most}`,
+            ? `${festival?.together.load}: all you can carry`
+            : `${festival?.together.load}: ${message.mine} of ${most}`,
         );
         break;
       }
       case 'stood': {
         if (!festival) break;
-        const { name, x, z } = festival.together;
+        const { name, done, x, z } = festival.together;
         play('special');
         const y = this.options.ground(x, z) ?? 0;
         for (const side of [-1, 0, 1]) findBurst(sparks, x + side, y + 1.4, z);
         const { paid } = message;
-        if (!paid) say(`${name} stands. Nobody knows what it is for.`, LONG);
+        if (!paid) say(done, LONG);
         else {
-          announce('It stands', name, [
+          announce('It is done', name, [
             `${giftWords(0, paid.bait).join('')} for your help`,
             ...(paid.step
               ? [
@@ -180,7 +212,11 @@ export class FestivalDesk {
         break;
       }
       case 'refused':
-        this.tell(FESTIVAL_PROBLEMS[message.problem]);
+        this.tell(
+          message.problem === 'sand' && festival
+            ? festival.together.empty
+            : FESTIVAL_PROBLEMS[message.problem],
+        );
     }
     changed();
   }
@@ -226,6 +262,7 @@ export class FestivalDesk {
 
   /** The connection is gone, and with it what the room had said. */
   left(): void {
+    this.deed.done = undefined;
     this.together = undefined;
     this.gifts = undefined;
   }
@@ -248,10 +285,12 @@ export class FestivalDesk {
       if (away <= together.reach) {
         const builds = this.together.mine > 0 && this.stands === 0;
         return builds
-          ? use('Build with your sand', away, () => askFestival({ type: 'build' }))
+          ? use(together.give, away, () => askFestival({ type: 'build' }))
           : use(together.name, away, () => open('festival'));
       }
     }
+    const deed = this.deed.use(x, z, this.now?.festival);
+    if (deed) return deed;
     if (!this.gifts || this.gifts.treated) return undefined;
     for (const spot of daily.treats.spots) {
       const at = this.spotAt(spot);
@@ -279,18 +318,21 @@ export class FestivalDesk {
     }
     this.showDress();
     this.showCastle();
+    this.deed.update(seconds, seconds - this.lastUpdate, this.now, this.dress !== undefined);
+    this.lastUpdate = seconds;
+    this.train?.update(this.clock);
   }
 
   /** Whether one has begun or ended. */
   private look(): void {
-    const before = this.id;
+    const { festival: before } = this.now ?? {};
     this.now = festivalAt(this.options.festivals, this.clock);
-    if (this.id === before) return;
+    if (this.id === before?.id) return;
     this.together = undefined;
     this.clear();
     if (before && !this.now) {
       this.told.clear();
-      this.options.say('The beach is shut again. Somebody is counting the sand.', LONG);
+      this.options.say(before.over, LONG);
       // Let it be read before anything else is told.
       this.quietUntil = performance.now() + LONG * 1000;
     }
@@ -312,7 +354,7 @@ export class FestivalDesk {
       announce(
         now.day === now.days ? 'Its last day' : 'A festival on Lanternquay',
         now.festival.name,
-        [now.festival.line, 'Go down to the south beach'],
+        [now.festival.line, now.festival.go],
       );
       return;
     }
@@ -336,14 +378,18 @@ export class FestivalDesk {
     const { models } = this.options;
     const { festival } = this.now ?? {};
     if (!festival || this.dress) return;
-    if (!models.holds(PACK)) {
-      models.fetch(PACK);
+    if (!models.holds(festival.pack)) {
+      models.fetch(festival.pack);
       return;
     }
     this.dress = models.place(festival.dress as readonly Placement[]);
     this.dress.group.name = `dress ${festival.id}`;
     this.lamps = this.dress.lights;
     this.group.add(this.dress.group);
+    if (festival.id === TOY_TRAIN.festival) {
+      this.train = new ToyTrain(models);
+      this.group.add(this.train.group);
+    }
   }
 
   private showCastle(): void {
@@ -377,6 +423,9 @@ export class FestivalDesk {
       });
     }
     if (this.castle) this.group.remove(this.castle.model);
+    if (this.train) this.group.remove(this.train.group);
+    this.deed.clear();
+    this.train = undefined;
     this.dress = undefined;
     this.castle = undefined;
     this.lamps = [];

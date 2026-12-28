@@ -756,7 +756,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       isTouch: () => false,
     }),
   );
-  const [festival] = FESTIVALS;
+  const [june] = FESTIVALS;
+  let festival = june;
   const stallPicture = ({ kind, id }: { kind: string; id: string }, isBig: boolean) =>
     kind === 'bait' ? stuffPicture(id) : canvasOf(isBig ? 40 : 28, isBig ? 40 : 28, isBig ? 4 : 2);
   const today = add(
@@ -786,6 +787,8 @@ export function makeWindows(player: MadeUp): Opening[] {
         together: { loads: 48, needs: 60, mine: 6, helped: true, days: 5, today: true },
         stands: 0,
         isAtStall: isFull,
+        deed: isFull ? ['door-1', 'door-7', 'door-12'] : [],
+        isAtDoors: isFull,
         looks: isFull ? ['hanky'] : [],
         caught: isFull ? ['sunburnt-sole'] : [],
       }),
@@ -1125,7 +1128,20 @@ export function makeWindows(player: MadeUp): Opening[] {
     },
     { name: 'today', open: () => today.open() },
     { name: 'today-friend', open: () => today.open('friend', isFull ? 'friend-0' : undefined) },
-    { name: 'today-festival', open: () => today.open('festival') },
+    {
+      name: 'today-festival',
+      open: () => {
+        festival = june;
+        today.open('festival');
+      },
+    },
+    ...FESTIVALS.slice(1).map((one) => ({
+      name: `today-${one.id}`,
+      open: () => {
+        festival = one;
+        today.open(one.deed?.kind === 'doors' ? 'doors' : 'festival');
+      },
+    })),
     { name: 'board-day', open: board({ type: 'day' }) },
     { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
