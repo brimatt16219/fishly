@@ -332,7 +332,7 @@ Rows 2, 11, 13 and 17 are one reader's count. The ship is not seen from far out:
 
 ### Every small place walked on a phone (task 5.6), and again after 5.10
 
-Walked at 390 by 844 on 2026-12-28, one picture for each of 59 places. Four of them (Seven Alone, Fort Pretend, Lashings, Stormcrown Isles) could not be stood on where the walk set the player down, so they were scored from their data and models alone. One point for each: an outline known from afar; something that moves or glows; something to find; a water of its own; a person; a verb of its own; a change with the hour or the sky; a second height; a landing of its own; an outrider in the water. The second number is worked out from what was added, not walked blind a second time. One pair of eyes gave the points: the owner's may differ.
+Walked at 390 by 844 on 2026-12-28, one picture for each of 59 places. Four of them (Seven Alone, Fort Pretend, Lashings, Stormcrown Isles) were not reached: their pictures show the place before them. Seven Alone and Fort Pretend are scored from their data and models alone, and the other two are not scored. One point for each: an outline known from afar; something that moves or glows; something to find; a water of its own; a person; a verb of its own; a change with the hour or the sky; a second height; a landing of its own; an outrider in the water. The second number is worked out from what was added, not walked blind a second time. One pair of eyes gave the points: the owner's may differ.
 
 | Place | Before | After | What was added |
 |---|---|---|---|
@@ -356,7 +356,7 @@ Walked at 390 by 844 on 2026-12-28, one picture for each of 59 places. Four of t
 | Quarterholm | 7 | 9 | three hills with stairs and a lamp each; a landing of turf |
 | Slagwater Cut, Kitehook Bluff, the Lowering | 8 | 9 | a landing of its own |
 
-Before, the landing was the weakest line of all: every small place had the same brown pier and the same bell. The larger islands are measured with the long table in the sections above.
+Before, the landing was the weakest line of all: every small place had the same brown pier and the same bell. The larger islands were pictured, but only Quarterholm has a score here.
 
 ### For the four areas to come
 
