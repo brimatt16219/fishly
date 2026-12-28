@@ -269,6 +269,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(2.2);
             }
+          } else if (model.name.startsWith('old-pike')) {
+            // A pike as long as the raft he comes after.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(3);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).

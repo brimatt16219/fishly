@@ -297,7 +297,7 @@ export class Choir {
 
   receive(seat: Seat, raw: unknown, now: number): void {
     const request = readChoirRequest(raw);
-    if (!request) return;
+    if (request?.type !== 'here') return;
     for (const { water } of this.whirls) water.heard(seat.id, request.idle, now);
   }
 

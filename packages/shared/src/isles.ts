@@ -37,6 +37,13 @@ export function handAt({ hand }: IslesRules, hour: number): number {
   return Math.max(0, 1 - (since - night) / takes);
 }
 
+/** Whether something hums in the middle of the Upbeat at an hour, and how long until that is over, or begins. */
+export function humAt({ hum }: IslesRules, hour: number): { hums: boolean; left: number } {
+  const since = wrap(hour, hum.every);
+  const hums = since >= hum.from;
+  return { hums, left: (hums ? hum.every : hum.from) - since };
+}
+
 /** Which water it is at an hour, where a place has one that turns into another for a time. */
 export function waterNow<W extends { area: AreaId; habitat: string }>(
   rules: IslesRules,
@@ -53,7 +60,9 @@ export function waterNow<W extends { area: AreaId; habitat: string }>(
       ? rainAt(turn.while, hour, weather).level >= turn.while.risen
       : turn.while === 'boil'
         ? kettleAt(rules, hour).state === 'boils'
-        : handAt(rules, hour) === 1;
+        : turn.while === 'hums'
+          ? humAt(rules, hour).hums
+          : handAt(rules, hour) === 1;
   return turned ? { ...water, habitat: turn.becomes } : water;
 }
 

@@ -66,8 +66,22 @@ export interface ChoirRules {
     quest: string;
     room: string;
     habitat: string;
-    lamps: readonly { id: string; x: number; y: number; z: number }[];
+    lamps: readonly { id: string; x: number; y: number; z: number; where: string }[];
     wait: number;
+    /**
+     * What puts one of them out again, once its player has lit it (`packages/shared/src/draught.ts`):
+     * seconds until it first blows for whoever comes, and after a lamp was lit; how near one
+     * stands to light it; the minutes of earning that it pays, once a day and after that; and
+     * what the light does to the fish within so many metres, for so many seconds.
+     */
+    draught: {
+      first: number;
+      every: number;
+      reach: number;
+      pays: { first: number; again: number };
+      warm: { within: number; lasts: number; wait: number };
+      words: { out: string; lit: string };
+    };
   };
   /** The cradles of the Dry Dock, for boats that have come down lately. */
   cradles: readonly { x: number; z: number; turn: number }[];

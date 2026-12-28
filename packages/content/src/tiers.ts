@@ -315,6 +315,7 @@ export function tiersOf(content: TierContent): Tiers {
       // They cross once an hour, far out, where the first boats seldom go.
       case 'pod':
       case 'glides':
+      case 'chase':
       case 'firsts':
       case 'stars':
       case 'whispers':

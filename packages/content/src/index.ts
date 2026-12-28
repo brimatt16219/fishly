@@ -82,6 +82,7 @@ import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { UNMOVED_FISH } from './fish/theUnmoved.ts';
+import { UPBEAT_FISH } from './fish/theUpbeat.ts';
 import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
@@ -357,6 +358,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE } from './lines.ts';
 export {
+  type ChaseRules,
   LINE_IDS,
   type LineHook,
   type LineId,
@@ -747,6 +749,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LODESTONE_FISH,
   ...FORT_FISH,
   ...EVENING_FISH,
+  ...UPBEAT_FISH,
   ...BRUSHWORK_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,

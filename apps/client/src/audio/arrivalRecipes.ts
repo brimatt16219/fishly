@@ -42,6 +42,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'the-unmoved': 'odd',
   'brushwork-cove': 'calm',
   'everybodys-evening': 'bright',
+  'the-upbeat': 'dark',
   'fort-pretend': 'bright',
   copperwood: 'odd',
   'lodestone-rock': 'dark',

@@ -1,4 +1,4 @@
-import type { AreaId, Boat, Corner } from './types.ts';
+import type { AreaId, Boat, Corner, Weather } from './types.ts';
 
 /**
  * Something that carries players along a way of its own (task 5.17): the cars of the
@@ -38,6 +38,49 @@ export interface LineHook {
   z: number;
 }
 
+/**
+ * Something that comes after a raft while the river is high (`packages/shared/src/chase.ts`). All
+ * along the way the quick water goes by one side of a stone. Whoever leans that way draws ahead.
+ */
+export interface ChaseRules {
+  /** While it does this the river is high, and for so many hours of the clock after. */
+  weathers: readonly Weather[];
+  after: number;
+  /** Where it is first seen, and the leg that one has to come into before it. */
+  from: { leg: string; s: number };
+  to: string;
+  /** Metres a second, for as long as it lasts. */
+  speed: number;
+  /** Metres from one stone to the next, from the start of a leg to the first, and from the last to its end. */
+  every: number;
+  first: number;
+  last: number;
+  /** Metres that it is behind at the start, and at most. */
+  lead: number;
+  most: number;
+  /** Metres a second by which it draws nearer, and in the last leg before the end. */
+  closes: number;
+  pushes: { leg: string; closes: number };
+  /** Metres won in the quick water, and lost against a stone. */
+  gains: number;
+  loses: number;
+  /** What the first time of a day is worth, and every other, in minutes of what a player of that level earns. */
+  pays: { first: number; again: number };
+  words: {
+    /** On the button at the landing for whoever wants none of it. */
+    quiet: string;
+    /** Said at the landing while the river is high. */
+    high: string;
+    comes: string;
+    how: string;
+    howTouch: string;
+    first: string;
+    passed: string;
+    /** No line goes out while it lasts. */
+    line: string;
+  };
+}
+
 export interface LineRules {
   id: LineId;
   name: string;
@@ -60,6 +103,8 @@ export interface LineRules {
   legs: readonly LineLeg[];
   /** Seconds that the brake holds at most, if it has one. */
   brake?: number;
+  /** What may come after it, if anything does. */
+  chase?: ChaseRules;
   /** How far before a fork one may begin to lean, in metres. */
   leans?: number;
   hooks: readonly LineHook[];

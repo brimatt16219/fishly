@@ -166,6 +166,10 @@ export const CHOIR_TOWNSFOLK: readonly Townsperson[] = [
         line: 'I am a B flat. I had no idea. One lives in a place for years, and never once hears it from outside.',
       },
       {
+        when: { done: 'who-put-out-the-lamps' },
+        line: 'Something still puts out a lamp now and then. A draught. Light it, and the fish come up to look.',
+      },
+      {
         when: { time: ['night'] },
         line: 'Listen to that! At this hour! I have knocked on my wall, and do you know, it knocked back?',
       },

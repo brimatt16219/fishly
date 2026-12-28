@@ -75,6 +75,7 @@ export {
   UNMOVED_LAST,
   UNMOVED_POOL,
 } from '../places/theUnmoved.ts';
+export { UPBEAT_AT, UPBEAT_SHAPE } from '../places/theUpbeat.ts';
 export {
   CAP_REST,
   STEM_DOOR,

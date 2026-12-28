@@ -8,6 +8,7 @@ import {
   type HiddenPlace,
   INSIDE_ROOMS,
   LAMP_ROUND,
+  LONG_WAY_DOWN,
   MOTHS,
   NINEPENNY_LINE,
   ONCE_GIFTS,
@@ -676,6 +677,7 @@ export class QuestLog {
         return { x, z, reach: Math.min(halfX, halfZ) };
       }
       case 'act':
+        if (task.act === 'first-at-sea' || task.act === 'let-by') return LONG_WAY_DOWN.board;
         return (
           this.options.grab?.(task.act) ??
           buildSpot(task.act) ??

@@ -397,6 +397,16 @@ export const FLIGHTS: readonly Flight[] = [
   },
   // Low over the water where they listen, once round, and in to the stage.
   {
+    place: 'the-upbeat',
+    line: 'Any moment now',
+    seconds: 5,
+    stops: [
+      [-22, 7, -14],
+      [14, 5, -9],
+      [0, 3, 4],
+    ],
+  },
+  {
     place: 'everybodys-evening',
     line: 'Take a stone, any stone',
     seconds: 4.8,

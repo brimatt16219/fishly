@@ -68,6 +68,7 @@ import {
   LEVELS,
   LINES,
   LONG_BEAM_QUEST,
+  LONG_WAY_DOWN,
   LOOKS,
   MARKET,
   type MarketWare,
@@ -1102,8 +1103,21 @@ async function start(): Promise<void> {
         say: (words, lasts) => say(words, lasts),
         play: (effect) =>
           sound.play(
-            ({ snatch: 'pickUp', brake: 'ironGroan', board: 'plankDown' } as const)[effect],
+            (
+              {
+                snatch: 'pickUp',
+                brake: 'ironGroan',
+                board: 'plankDown',
+                quick: 'plunk',
+                stone: 'plankDown',
+                comes: 'ironGroan',
+                first: 'cheer',
+                passed: 'haul',
+              } as const
+            )[effect],
           ),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        isTouch: () => touch.visible,
         stopFishing: () => loop.walk(),
         darken: () => {
           fade.classList.add('dark');
@@ -1111,7 +1125,13 @@ async function start(): Promise<void> {
         },
       })
     : undefined;
-  if (lineShow) scene.add(lineShow.group);
+  if (lineShow) {
+    scene.add(lineShow.group);
+    const { hud } = lineShow.chase ?? {};
+    if (hud) document.body.append(hud.top, hud.buttons);
+  }
+  /** Which way the camera stood before it looked down the river. */
+  let lookedFrom: number | undefined;
 
   /** Every boat on the water. */
   const boats = new Boats(
@@ -2188,6 +2208,7 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        light: () => link.askChoir({ type: 'light' }),
         held: () => bossShow?.crab.held,
         hush: () => (bossShow?.crab.awake ? 1 : (island?.crab.stir ?? 0)),
         hasDone: (quest, steps) => hasReached(questLog.records, quest, steps),
@@ -2764,7 +2785,7 @@ async function start(): Promise<void> {
       window.devicePixelRatio,
     );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
-    for (const one of [bossShow, hunts?.hud]) {
+    for (const one of [bossShow, hunts?.hud, lineShow?.chase?.hud]) {
       one?.setScreen(
         window.innerWidth,
         chooseInterfacePixel(window.devicePixelRatio),
@@ -3074,6 +3095,7 @@ async function start(): Promise<void> {
         player,
         comforts,
         glides,
+        lines: lineShow,
         together,
         toys,
         draughts,
@@ -4707,6 +4729,7 @@ async function start(): Promise<void> {
     firsts: firsts.has.size,
     pod: pod?.minutes ?? 0,
     glides: glides.been.length,
+    chases: lineShow?.wins ?? 0,
     together: together.done,
     lost: questLog.lost,
   });
@@ -6102,6 +6125,7 @@ async function start(): Promise<void> {
       },
     },
     ...works.uses,
+    ...(city ? [city.use] : []),
     ...post.uses,
     ...town.uses,
     ...night.uses,
@@ -7169,6 +7193,7 @@ async function start(): Promise<void> {
     choir: (message) => {
       if (message.type === 'cradles') city?.cradles(message.boats);
       else if (message.type === 'lifted') say(CHOIR.song.words.lifted, 6);
+      else if (message.type === 'draught' || message.type === 'relit') city?.hear(message);
       else whirls.hear(message);
     },
     jar: (message) => jar?.hear(message),
@@ -8507,6 +8532,8 @@ async function start(): Promise<void> {
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
     } else if (birds.isAiming || birds.isOut) {
       // The next press of anything calls the bird up, and none is a cast.
+    } else if (lineShow?.chase?.isOn) {
+      if (!actionWasHeld && (actionHeld || tapped)) say(LONG_WAY_DOWN.chase?.words.line ?? '');
     } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
@@ -8816,7 +8843,18 @@ async function start(): Promise<void> {
       others.carryLines((ownerId) => boats.carrierOf(ownerId)?.id === one.id, takeAlong);
     }
 
+    if (lineShow?.chase?.isOn) {
+      // What would walk them about the raft leans it.
+      lineShow.chase.push(panelOpen ? 0 : move.x * right.x + move.z * right.z);
+      move.set(0, 0, 0);
+    }
     lineShow?.walk(delta, performance.now() / 1000, crew.aboard?.ownerId);
+    const looksFrom = lineShow?.looksFrom;
+    if ((looksFrom === undefined) !== (lookedFrom === undefined)) {
+      const back = lookedFrom;
+      lookedFrom = looksFrom === undefined ? undefined : rig.yawAngle;
+      rig.face(looksFrom ?? back ?? rig.yawAngle);
+    }
     for (const one of lineShow?.backs ?? []) {
       if (!one.told) continue;
       if (carriedBy?.id === one.id) line.carry(one.takes);
@@ -8844,7 +8882,12 @@ async function start(): Promise<void> {
     } else if (crew.aboard) {
       // Behind the Weatherback the wheel answers with a line out.
       const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
-      const free = wantsToMove && hands && !hop.going && !lockShow?.holds(crew.aboard.ownerId);
+      const free =
+        wantsToMove &&
+        !lineShow?.chase?.isOn &&
+        hands &&
+        !hop.going &&
+        !lockShow?.holds(crew.aboard.ownerId);
       moved = crew.step(
         delta,
         free
@@ -8905,7 +8948,7 @@ async function start(): Promise<void> {
       showDeep();
     }
     lockShow?.update(performance.now() / 1000, player.position);
-    lineShow?.update(seconds, player.position);
+    lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
     // In the lift it lies where the tub has it.
     const ownId = crew.aboard?.ownerId === link.id ? link.id : undefined;
     const lifted = ownId && lockShow?.heldAt(ownId, performance.now() / 1000);
@@ -10118,7 +10161,7 @@ async function start(): Promise<void> {
     }
     rig.focus.copy(player.position);
     // A fast boat is shown more of what lies ahead, and the picture does not bob with the waves.
-    const { x: wayX, z: wayZ } = crew.way;
+    const { x: wayX, z: wayZ } = lineShow?.chase?.isOn ? { x: 5, z: 0 } : crew.way;
     const wayOn = Math.hypot(wayX, wayZ);
     const ahead = wayOn > 0 ? Math.min(LOOK_AHEAD_MOST / wayOn, LOOK_AHEAD_SECONDS) : 0;
     const settle = Math.min(1, delta * 1.6);

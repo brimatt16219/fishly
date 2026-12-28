@@ -157,6 +157,7 @@
   "inside-cloakroom": "inside-cloakroom.glb",
   "berth-guests": "berth-guests.glb",
   "islet-turnturtle": "islet-turnturtle.glb",
+  "islet-the-upbeat": "islet-the-upbeat.glb",
   "islet-hush": "islet-hush.glb",
   "islet-moon-basin": "islet-moon-basin.glb",
   "islet-toll-rock": "islet-toll-rock.glb",
@@ -138680,6 +138681,327 @@
    ]
   },
   {
+   "name": "isle-the-upbeat",
+   "group": "islet-the-upbeat",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-the-upbeat__0",
+     "triangles": 2276,
+     "min": [
+      -34.579,
+      -6.5,
+      -29.696
+     ],
+     "max": [
+      35.904,
+      0.97,
+      37.07
+     ],
+     "lights": [],
+     "feet": [
+      -34.579,
+      -29.696,
+      35.904,
+      37.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-podium",
+   "group": "islet-the-upbeat",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "upbeat-podium__0",
+     "triangles": 172,
+     "min": [
+      -2.7,
+      -2.0,
+      -2.7
+     ],
+     "max": [
+      2.7,
+      1.05,
+      2.7
+     ],
+     "lights": [],
+     "feet": [
+      -2.7,
+      -2.7,
+      2.7,
+      2.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-cymbal",
+   "group": "islet-the-upbeat",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "upbeat-cymbal__0",
+     "triangles": 280,
+     "min": [
+      -1.55,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      1.55,
+      3.13,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -1.46,
+      -0.55,
+      1.46,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-horn",
+   "group": "islet-the-upbeat",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "upbeat-horn__0",
+     "triangles": 252,
+     "min": [
+      -0.932,
+      0.0,
+      -0.822
+     ],
+     "max": [
+      0.932,
+      3.098,
+      1.488
+     ],
+     "lights": [],
+     "feet": [
+      -0.926,
+      -0.822,
+      0.745,
+      0.639
+     ]
+    },
+    {
+     "node": "upbeat-horn__1",
+     "triangles": 252,
+     "min": [
+      -0.932,
+      -0.0,
+      -0.731
+     ],
+     "max": [
+      0.951,
+      2.698,
+      1.488
+     ],
+     "lights": [],
+     "feet": [
+      -0.799,
+      -0.731,
+      0.951,
+      1.488
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-seat",
+   "group": "islet-the-upbeat",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "upbeat-seat__0",
+     "triangles": 48,
+     "min": [
+      -0.45,
+      0.0,
+      -0.41
+     ],
+     "max": [
+      0.45,
+      1.54,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.41,
+      0.45,
+      0.4
+     ]
+    },
+    {
+     "node": "upbeat-seat__1",
+     "triangles": 72,
+     "min": [
+      -0.45,
+      0.0,
+      -0.41
+     ],
+     "max": [
+      0.45,
+      1.54,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.41,
+      0.45,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-stand",
+   "group": "islet-the-upbeat",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "upbeat-stand__0",
+     "triangles": 128,
+     "min": [
+      -0.439,
+      0.0,
+      -0.271
+     ],
+     "max": [
+      0.439,
+      1.668,
+      0.49
+     ],
+     "lights": [],
+     "feet": [
+      -0.439,
+      -0.271,
+      0.439,
+      0.49
+     ]
+    },
+    {
+     "node": "upbeat-stand__1",
+     "triangles": 128,
+     "min": [
+      -0.439,
+      0.0,
+      -0.271
+     ],
+     "max": [
+      0.439,
+      1.668,
+      0.49
+     ],
+     "lights": [],
+     "feet": [
+      -0.439,
+      -0.271,
+      0.439,
+      0.49
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-lamp",
+   "group": "islet-the-upbeat",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "upbeat-lamp__0",
+     "triangles": 108,
+     "min": [
+      -0.296,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.296,
+      1.74,
+      0.716
+     ],
+     "lights": [
+      [
+       0.0,
+       1.45,
+       0.42
+      ]
+     ],
+     "feet": [
+      -0.185,
+      -0.185,
+      0.185,
+      0.54
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ambrose-tacet",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-ambrose-tacet__0",
+     "triangles": 180,
+     "min": [
+      -0.41,
+      0.0,
+      -0.21
+     ],
+     "max": [
+      0.41,
+      1.26,
+      0.49
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.21,
+      0.41,
+      0.49
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ambrose-tacet-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-ambrose-tacet-head__0",
+     "triangles": 132,
+     "min": [
+      -0.27,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.27,
+      0.55,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.25,
+      0.27,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-hush",
    "group": "islet-hush",
    "sits": "water",
@@ -163873,6 +164195,286 @@
       -0.46,
       0.437,
       0.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-pike",
+   "group": "islet-lines",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "old-pike__0",
+     "triangles": 592,
+     "min": [
+      -1.05,
+      -0.56,
+      -1.9
+     ],
+     "max": [
+      1.05,
+      0.86,
+      2.72
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -1.9,
+      1.05,
+      2.72
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-pike-tail",
+   "group": "islet-lines",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "old-pike-tail__0",
+     "triangles": 76,
+     "min": [
+      -0.2,
+      -0.52,
+      -1.05
+     ],
+     "max": [
+      0.2,
+      0.72,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -1.05,
+      0.2,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-pike-fin",
+   "group": "islet-lines",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "old-pike-fin__0",
+     "triangles": 48,
+     "min": [
+      -0.055,
+      0.0,
+      -0.56
+     ],
+     "max": [
+      0.055,
+      0.72,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.055,
+      -0.56,
+      0.055,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lw-midstream",
+   "group": "islet-lines",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lw-midstream__0",
+     "triangles": 142,
+     "min": [
+      -1.523,
+      -0.15,
+      -1.439
+     ],
+     "max": [
+      1.523,
+      1.37,
+      0.927
+     ],
+     "lights": [],
+     "feet": [
+      -1.523,
+      -1.439,
+      1.523,
+      0.927
+     ]
+    },
+    {
+     "node": "lw-midstream__1",
+     "triangles": 164,
+     "min": [
+      -1.523,
+      -0.4,
+      -1.439
+     ],
+     "max": [
+      1.523,
+      0.75,
+      1.307
+     ],
+     "lights": [],
+     "feet": [
+      -1.523,
+      -1.439,
+      1.523,
+      1.307
+     ]
+    },
+    {
+     "node": "lw-midstream__2",
+     "triangles": 108,
+     "min": [
+      -1.523,
+      -0.418,
+      -1.439
+     ],
+     "max": [
+      1.523,
+      1.519,
+      0.898
+     ],
+     "lights": [],
+     "feet": [
+      -1.523,
+      -1.439,
+      1.523,
+      0.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lw-quick",
+   "group": "islet-lines",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lw-quick__0",
+     "triangles": 72,
+     "min": [
+      -0.972,
+      0.02,
+      -2.285
+     ],
+     "max": [
+      0.972,
+      0.08,
+      2.285
+     ],
+     "lights": [],
+     "feet": [
+      -0.972,
+      -2.285,
+      0.972,
+      2.285
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lw-fry",
+   "group": "islet-lines",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lw-fry__0",
+     "triangles": 56,
+     "min": [
+      -0.105,
+      -0.15,
+      -0.42
+     ],
+     "max": [
+      0.105,
+      0.18,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.105,
+      -0.42,
+      0.105,
+      0.34
+     ]
+    },
+    {
+     "node": "lw-fry__1",
+     "triangles": 56,
+     "min": [
+      -0.105,
+      -0.15,
+      -0.42
+     ],
+     "max": [
+      0.105,
+      0.18,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.105,
+      -0.42,
+      0.105,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lw-foam",
+   "group": "islet-lines",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lw-foam__0",
+     "triangles": 24,
+     "min": [
+      -0.06,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      0.25,
+      0.05,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.06,
+      -0.8,
+      0.25,
+      0.75
+     ]
+    },
+    {
+     "node": "lw-foam__1",
+     "triangles": 24,
+     "min": [
+      -0.06,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      0.25,
+      0.05,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.06,
+      -0.8,
+      0.25,
+      0.45
      ]
     }
    ]

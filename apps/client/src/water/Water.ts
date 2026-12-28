@@ -27,6 +27,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
+import { upbeatShade } from '../isles/upbeatShade';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
@@ -224,8 +225,11 @@ export class Water {
     // from. It replaces part of the water's own colour and is not lit again.
     const own = color.mul(float(1).sub(share));
     this.material.colorNode = own.mul(SUN_SHARE);
+    // The cloud over the Upbeat takes most of the sky from the sea too, so that its shadow has an edge there.
+    const under = mix(1, upbeatShade(this.worldXZ(), this.seconds), 0.6);
     this.material.emissiveNode = own
       .mul(this.skyGlow)
+      .mul(under)
       .mul(SKY_SHARE)
       .add(reflected.mul(share))
       .add(aurora.mul(float(1).sub(share)).mul(AURORA_LIGHT));

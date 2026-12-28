@@ -276,6 +276,30 @@
         top: 0;
         image-rendering: pixelated;
       }
+      /* The old pike is behind: two buttons for thumbs, where the stick and the rod are otherwise. */
+      #chase-lean {
+        display: none;
+      }
+      body.touch #chase-lean:not([hidden]) {
+        position: fixed;
+        z-index: 16;
+        left: calc(12px + env(safe-area-inset-left));
+        right: calc(12px + env(safe-area-inset-right));
+        bottom: calc(28px + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      #chase-lean canvas {
+        image-rendering: pixelated;
+        pointer-events: auto;
+        touch-action: none;
+      }
+      body.leaning #touch .stick,
+      body.leaning #touch .zone,
+      body.leaning #touch .right {
+        display: none;
+      }
       /* The guided first catch: the goal at the top, and a marker over where to go. */
       /* In the top bar, between the player panel and the buttons. */
       /* A great boss: its strength at the top, the meter that wakes it, and flames over heads. */
