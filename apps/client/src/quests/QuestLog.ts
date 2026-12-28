@@ -66,6 +66,7 @@ import {
   toHandOver,
   waitLeft,
 } from '@fishly/shared';
+import { weighSpot } from '../smallPlaces/enough';
 import { actSpot } from '../smallPlaces/fleeting';
 import { buildSpot } from '../smallPlaces/halfMade';
 import { undertowSpot } from '../smallPlaces/undertow';
@@ -680,6 +681,7 @@ export class QuestLog {
         return (
           this.options.grab?.(task.act) ??
           buildSpot(task.act) ??
+          weighSpot(task.act) ??
           undertowSpot(task.act, from) ??
           actSpot(task.act, from)
         );

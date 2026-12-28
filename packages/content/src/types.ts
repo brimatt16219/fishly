@@ -27,6 +27,7 @@ import type { DreamRules } from './dreamTypes.ts';
 import type { DriftRules } from './driftTypes.ts';
 import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
+import type { EnoughRules, GoldOdds } from './enoughTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { Festival, YearDay } from './festivalTypes.ts';
 import type { ActId, FleetingRules } from './fleetingTypes.ts';
@@ -1539,6 +1540,9 @@ export interface Content {
   halfMade: HalfMadeRules;
   /** The lights that go over the sea by night, and the raft among them. */
   drift: DriftRules;
+  /** The island of gold, the haze before it and the map in five corners. */
+  enough: EnoughRules;
+  goldOdds: GoldOdds;
   /** The Plughole, the Rehearsal and the Upright Fleet, round the Sunken Choir. */
   undertow: UndertowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
@@ -2620,7 +2624,7 @@ export type QuestTask =
   | { by: 'cloud' }
   /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
   | { by: 'snatch'; count: number }
-  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). Set a light down on the Lantern Drift (`drift.ts`). */
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). Pull the plug, play a tune back, or haul the ships level (`undertow.ts`). Put strokes into what everybody builds (`halfMade.ts`). Set a light down on the Lantern Drift (`drift.ts`). Lay something plain on the scales of Enough (`enough.ts`). */
   | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh

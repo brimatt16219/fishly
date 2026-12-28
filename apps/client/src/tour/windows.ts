@@ -11,6 +11,7 @@ import {
   DRAUGHTS,
   DREAMS,
   DRINKS,
+  ENOUGH,
   FESTIVALS,
   FIRSTS,
   FISH,
@@ -905,7 +906,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     })),
   );
   const grab = add(new GrabPanel({ request: nothing, play: nothing }));
-  const mapTable = add(new MapTable({ request: nothing, play: nothing }));
+  const mapTable = add(new MapTable({ request: nothing, layGold: nothing, play: nothing }));
   const allThings = GRAB.things.map(({ id }) => id);
   const haulNow = () =>
     grab.begin({
@@ -935,6 +936,16 @@ export function makeWindows(player: MadeUp): Opening[] {
     mapTable.set({ hauls: 9, corners: [], chests: 2, map: { name, x, z, atSea: true } });
     mapTable.open();
   };
+  const goldTable =
+    (count: number, laid = false) =>
+    (): void => {
+      const corners = ENOUGH.corners.slice(0, count).map(({ id }) => id);
+      mapTable.setGold({ corners, laid });
+      mapTable.open();
+      if (count < ENOUGH.corners.length || laid)
+        mapTable.element.querySelector<HTMLButtonElement>('.actions > button')?.click();
+      mapTable.setGold({ corners, laid });
+    };
   const haggle = add(new HagglePanel(nothing));
   haggle.setBag(bag);
   const barrow = (mood: Mood) => (): void => {
@@ -1210,6 +1221,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'grab-end', open: haulEnds },
     { name: 'map-table', open: tableOf(isFull ? [0, 1, 2, 3] : []) },
     { name: 'map-table-whole', open: mapWhole },
+    { name: 'map-table-gold', open: goldTable(isFull ? 5 : 1) },
+    { name: 'map-table-gold-laid', open: goldTable(5, true) },
     { name: 'barrow-covered', open: barrow('covered') },
     { name: 'lamps-on-the-shelf', open: () => lamps.open(true) },
     { name: 'lamps-on-the-boat', open: () => lamps.open(false) },

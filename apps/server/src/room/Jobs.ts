@@ -49,11 +49,19 @@ export class Jobs {
   private readonly room: Around;
   private readonly seed: () => number;
   private readonly now: () => number;
+  /** A job was done and paid. */
+  private readonly paid: (seat: Seat) => void;
   private readonly own = new Map<string, Own>();
   private readonly boards = new Map<TownId, { day: number; jobs: Job[] }>();
   private readonly facts: JobFacts;
 
-  constructor(room: Around, seed: () => number, now: () => number = Date.now) {
+  constructor(
+    room: Around,
+    seed: () => number,
+    paid: (seat: Seat) => void,
+    now: () => number = Date.now,
+  ) {
+    this.paid = paid;
     this.room = room;
     this.seed = seed;
     this.now = now;
@@ -276,6 +284,7 @@ export class Jobs {
     this.room.write(seat, (store, who) => payJob(store.db, who, done, { coins, xp }, given));
     seat.host.gainXp(xp);
     this.tell(seat, { type: 'done', job: done });
+    this.paid(seat);
     this.greet(seat);
     this.room.bagChanged(seat);
     return undefined;

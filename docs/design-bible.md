@@ -2666,6 +2666,15 @@ Proposed, and built as a first version (task 5.26). What the sinking of the city
 
 With it 5.26 is whole.
 
+**Enough** (task 5.123.2, built 2026-12-27; all of it proposed until the owner has played it). An island where everything is gold: the grass, the crabs, the cow, the water. One man lives there, Lionel Plenty, forty years rich, who would give any of it for a potato. Only plain things are worth anything there.
+
+- **The map has five corners,** each from another kind of play, and none before level 130: in the cheek of a rare fish or better of the Stormcrown Isles (6%, certain by the 25th), in the chest of an ordinary map (one in two, certain by the 2nd), in an emptied trap (3%, by the 50th), in the wrapping of a job's pay (one in five, by the 6th), and under the one chair on Skyglass Flats, for whoever looks. Tries are counted with the player and never told. With one corner in hand, the table of Lashings has a second half with the gold map on it, bent like a carpenter's square, and a clue to each corner that is missing. It is laid once and for good.
+- **The haze** lies at 400, 1120, far to the south, and can be seen by everybody. It turns a boat round, 30 m off and pointing away. **One laid map aboard is enough for the whole boat:** the others come in as company, may do everything there, and get out by themselves, but not in again. It never acts while somebody aboard has a fish on. Whoever has no boat goes home by a gate to the Moon Basin.
+- **The scales** go down for plain fish: a common one weighs 3, an uncommon 2, a rare 1, the island's own plain ones 4 to 12, and gold nothing: the pan goes up and the fish is handed back. 12 a day fill the pan, for about six minutes' worth of XP and 8 Silver Minnow. A full pan still takes what the errand asks for, and pays nothing for it. They never pay a coin, and nothing of gold can be carried off.
+- **Fish:** ten, for levels 160 to 230. In the gold: Another Gold One, Eighteen Carp, Heavy Purse, The Golden Mean, Gilt Complex. Behind the island, where water is only water: Grey Comfort, Brown Study, Nothing Special, The Plain Truth, and Quite Enough, a small grey fish that is the rarest of them.
+- **Errand:** One Potato: three plain fish on the scales, a potato from the cook of the Half-Made Island, half of it planted in the only earth there is, a plain fish for the other half, and supper. 10,000 coins, 12,000 XP, 20 Silver Minnow and the title Who Had a Potato. **Hidden:** the cow, the well, and what he keeps behind the house.
+- **Measured** with `pnpm places`, coins and XP beside the middle place of the level: +47% and +28% at 165, +16% and +7% at 200, -5% and +2% at 230. It is the best place there is around level 165, as it takes the most to get to.
+
 What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 the Upright Fleet 28,170 and 30,990, the Rehearsal 25,410 and 26,830, the Plughole 23,690 and 28,760, beside Hush's 19,640 and 26,910 and the Choir's 14,310 and 23,250; with the Rose Window the Choir's 44,550 and 27,710 beside the Fleet's 33,260 and 36,560.
 
 ### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe

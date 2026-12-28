@@ -210,6 +210,7 @@ MODULES = (
     "place_everybodys_evening",
     "place_brushwork_cove",
     "inside_fleeting",
+    "inside_enough",
     "undersold",
     "undersold_folk",
     "unlanded",

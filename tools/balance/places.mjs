@@ -232,6 +232,12 @@ export const PLACES = [
     waters: { 'drawn-end': {}, 'nailed-middle': {}, 'painted-end': {} },
   },
   {
+    name: 'Enough',
+    area: 'late-isles',
+    levels: [160, 230],
+    waters: { 'gilt-water': {}, 'plain-water': {} },
+  },
+  {
     name: 'The Lantern Drift',
     area: 'undertow',
     levels: [130, 230],

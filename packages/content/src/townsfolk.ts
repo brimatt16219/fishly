@@ -41,6 +41,7 @@ import { BRUSHWORK_FOLK } from './places/brushworkFolk.ts';
 import { COPPERWOOD_FOLK } from './places/copperwoodFolk.ts';
 import { EBB_FOLK } from './places/ebbFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
+import { ENOUGH_FOLK } from './places/enoughFolk.ts';
 import { EVENING_FOLK } from './places/eveningFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { FLEETING_FOLK } from './places/fleetingFolk.ts';
@@ -1276,6 +1277,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...BRUSHWORK_FOLK,
   ...FLEETING_FOLK,
   ...HALF_MADE_FOLK,
+  ...ENOUGH_FOLK,
   ...UNDERTOW_FOLK,
   ...CRUST_FOLK,
   ...WINTER_FOLK,

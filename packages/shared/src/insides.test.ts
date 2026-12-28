@@ -77,7 +77,10 @@ const isCity = (id: string) =>
   id.startsWith('choir-') ||
   id.startsWith('deep-') ||
   id === 'dangles-isles' ||
-  id === 'upright-fleet';
+  id === 'upright-fleet' ||
+  id === 'enough';
+/** One comes by boat to these, and steps ashore on a jetty. */
+const isSailedTo = (id: string) => id === FLEETING.doubtful.room || id === 'enough';
 const isNight = (id: string) => NIGHT.rooms.includes(id);
 /** The nearest that two outlines come to each other. */
 const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {
@@ -135,7 +138,7 @@ describe('the rooms of every inside', () => {
           hall
           ? [{ room: room.id, x: hall.x, z: hall.z }]
           : // One sails to Doubtful Isle, and steps ashore on its jetty.
-            room.id === FLEETING.doubtful.room
+            isSailedTo(room.id)
             ? [{ room: room.id, x: place.x, z: place.z + 7 }]
             : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
@@ -173,8 +176,8 @@ describe('the rooms of every inside', () => {
           const [from] = stands;
           if (!from) continue;
           // What the bell drains is walked on while it rings, and not before.
-          // In the middle of the water of Doubtful Isle is the isle.
-          const aside = room.id === FLEETING.doubtful.room ? 20 : 0;
+          // In the middle of such a water is the isle, but for that behind Enough.
+          const aside = isSailedTo(room.id) && mz > -15 ? 26 : 0;
           const goal = { x: place.x + mx, z: place.z + mz + aside };
           expect(shut.route(from, goal, 0.25, FAR)).toBeUndefined();
           if (!drains && !song) expect(sea.route(from, goal, 0.25, FAR)).toBeUndefined();

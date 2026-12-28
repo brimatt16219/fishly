@@ -46,6 +46,7 @@ import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
+import { ENOUGH_HIDDEN, ENOUGH_TITLES } from './places/enoughFolk.ts';
 import { EVENING_HIDDEN } from './places/eveningFolk.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
@@ -225,6 +226,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FLEETING_HIDDEN,
   ...HALF_MADE_HIDDEN,
   ...DRIFT_HIDDEN,
+  ...ENOUGH_HIDDEN,
   ...UNDERTOW_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
@@ -265,6 +267,7 @@ export const TITLES: readonly Title[] = [
   ...FLEETING_TITLES,
   ...HALF_MADE_TITLES,
   ...DRIFT_TITLES,
+  ...ENOUGH_TITLES,
   ...FIRST_TITLES,
   ...UNDERTOW_TITLES,
   ...SWALLOW_TITLES,

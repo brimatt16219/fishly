@@ -454,6 +454,8 @@ export const AREAS: readonly Area[] = [
       { id: 'moon-rind', name: 'The Rind' },
       { id: 'toe-water', name: 'By the Toe' },
       { id: 'toe-stirred', name: 'After a Tickle' },
+      { id: 'gilt-water', name: 'The Gold Water', baseXp: 43 },
+      { id: 'plain-water', name: 'Only Water', baseXp: 43 },
     ],
   },
   // Round the Sunken Choir (`undertow.ts`): the hole that the city left, a small room under its Nave,

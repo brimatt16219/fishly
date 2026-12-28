@@ -19,6 +19,7 @@ import { DULLSTONE_FISH } from './fish/dullstone.ts';
 import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
+import { ENOUGH_FISH } from './fish/enough.ts';
 import { EVENING_FISH } from './fish/everybodysEvening.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
 import { FLEETING_FISH } from './fish/fleeting.ts';
@@ -224,6 +225,8 @@ export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
 export type * from './driftTypes.ts';
+export { ENOUGH } from './enough.ts';
+export type * from './enoughTypes.ts';
 export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
@@ -321,6 +324,7 @@ export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { CANDLE_LEDGE } from './insides/candleInsides.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
+export { ENOUGH_GROUND } from './insides/enoughInside.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
@@ -755,6 +759,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LATE_FISH,
   ...HALF_MADE_FISH,
   ...DRIFT_FISH,
+  ...ENOUGH_FISH,
   ...PLUGHOLE_FISH,
   ...REHEARSAL_FISH,
   ...FLEET_FISH,

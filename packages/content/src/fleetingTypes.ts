@@ -183,5 +183,6 @@ export const ACTS = [
   'set-light',
   'first-at-sea',
   'let-by',
+  'weigh',
 ] as const;
 export type ActId = (typeof ACTS)[number];

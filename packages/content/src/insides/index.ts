@@ -7,6 +7,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
 import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
+import { ENOUGH_AT, ENOUGH_INSIDE } from './enoughInside.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { BRIGHTFOOT_INSIDE, DOUBTFUL_INSIDE } from './fleetingInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
@@ -80,6 +81,7 @@ export const INSIDES: readonly Inside[] = [
   DOUBTFUL_INSIDE,
   BRIGHTFOOT_INSIDE,
   PLUGHOLE_INSIDE,
+  ENOUGH_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
@@ -108,6 +110,8 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     ...CITY[room.id],
     ...LEDGES[room.id],
     ...SKY[room.id],
+    // So does the island of gold, for whoever has all of its map.
+    ...(room.id === ENOUGH_INSIDE.id && ENOUGH_AT),
   },
 }));
 
