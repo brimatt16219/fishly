@@ -1,6 +1,6 @@
 import { checkClothes } from './clothesPowers.ts';
 import { checkCrates } from './crates.ts';
-import { placeNamed } from './districts.ts';
+import { OLD_PLACES, placeNamed } from './districts.ts';
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
@@ -1611,9 +1611,18 @@ function checkLooks(content: Content, problems: string[]): void {
       problems.push(`The starting look's ${part} is not one of its swatches`);
     }
   }
+  for (const { earn, id } of Object.values(looks.styles).flat()) {
+    const at = earn?.by === 'wardrobe' ? earn.at : undefined;
+    if (at !== undefined && !looks.wardrobes.some(({ of }) => of === at)) {
+      problems.push(`The look "${id}" is sold at the wardrobe of "${at}", which stands nowhere`);
+    }
+  }
   for (const wardrobe of looks.wardrobes) {
     if (!areas.some((area) => area.id === wardrobe.area)) {
       problems.push(`A wardrobe stands in area ${wardrobe.area}, which does not exist`);
+    }
+    if ((wardrobe.of === undefined) !== (wardrobe.name === undefined)) {
+      problems.push('A wardrobe that is somebody’s must say whose and where, or neither');
     }
   }
   if (!(looks.wardrobeReach > 0 && looks.wardrobeReach <= 5)) {
@@ -1815,7 +1824,8 @@ function checkSea(content: Content, problems: string[]): void {
       if (Math.hypot(x - island.x, z - island.z) + radius > island.radius + 10) {
         entry.fail(`it reaches past ${island.name}.`);
       }
-      if (Math.hypot(trap[0], trap[1]) > island.radius)
+      if (OLD_PLACES[id] && !trap) entry.fail('it was a place, and has no water for its traps.');
+      if (trap && Math.hypot(trap[0], trap[1]) > island.radius)
         entry.fail('its water for traps is far off.');
     }
   }

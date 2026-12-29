@@ -294,6 +294,7 @@ export const AREAS: readonly Area[] = [
       { id: 'drizzle-water', name: 'Drizzle Water' },
       { id: 'kettle', name: 'The Kettle' },
       { id: 'rolling-boil', name: 'The Rolling Boil' },
+      { id: 'steeping-pools', name: 'The Steeping Pools' },
       { id: 'lamplit-water', name: 'Lamplit Water' },
       { id: 'hollow', name: 'The Hollow' },
       { id: 'closed-hand', name: 'The Closed Hand' },

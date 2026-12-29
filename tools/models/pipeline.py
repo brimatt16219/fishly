@@ -264,6 +264,10 @@ MODULES = (
     "landings",
     "touches",
     "more_crews",
+    # The big islands made of small ones: after every ground they borrow from.
+    "big_ground",
+    "place_simmerdown",
+    "place_simmerdown_things",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

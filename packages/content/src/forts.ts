@@ -1,5 +1,6 @@
 import { LAWN } from './maps/rows.ts';
-import { FORTS_AT, FORTS_SHAPE } from './places/fortPretend.ts';
+import FORTS_SHAPE from './places/fortPretend.json' with { type: 'json' };
+import { FORTS_AT } from './places/simmerdown/at.ts';
 import type { AreaId } from './types.ts';
 
 export interface FortCannon {

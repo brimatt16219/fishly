@@ -50,6 +50,8 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [180, 235],
   },
   { id: 'godsdeep', name: 'Soundings', x: -985, z: 130, radius: 120, levels: [235, 300] },
+  // The big islands that small ones grew into (task 5.133).
+  { id: 'simmerdown', name: 'Simmerdown', x: 90, z: -240, radius: 119, levels: [5, 45] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
@@ -71,7 +73,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
-  { id: 'fort-pretend', name: 'Fort Pretend', x: -70, z: -146, radius: 28, levels: [8, 30] },
   {
     id: 'everybodys-evening',
     name: "Everybody's Evening",
@@ -88,7 +89,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 28,
     levels: [15, 60],
   },
-  { id: 'long-way-down', name: 'The Long Way Down', x: 60, z: -376, radius: 34, levels: [20, 45] },
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },

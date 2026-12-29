@@ -35,7 +35,7 @@ import { LATE_QUESTS } from './lateFolk.ts';
 import { LOVED_QUESTS } from './lovedFish.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { at } from './maps/quayPlaces.ts';
-import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
+import { CLIFF, LAWN, SAND } from './maps/rows.ts';
 import { CARD_QUESTS } from './namelessCards.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
 import { DOORMAN_QUESTS } from './nuisance.ts';
@@ -62,6 +62,7 @@ import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SEVEN_QUESTS } from './places/sevenFolk.ts';
+import { SHRINE_Y } from './places/simmerdown/at.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
@@ -445,7 +446,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Borrow the flame',
           reach: 1.8,
-          spots: [{ id: 'lamp', x: 188, y: 1.65, z: -167.4 }],
+          spots: [{ id: 'lamp', x: 178, y: SHRINE_Y, z: -283.4 }],
         },
       },
       {
@@ -976,7 +977,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Light the wick',
           reach: 1.8,
           weather: ['storm'],
-          spots: [{ id: 'knoll', x: 188, y: TERRACE, z: -167.4 }],
+          spots: [{ id: 'knoll', x: 178, y: SHRINE_Y, z: -283.4 }],
           reads: [
             'The flame leans into the storm, over your hand, and the wick is lit. It hums five notes that you know.',
             '"That is how the stair sings going down. We were always sung home the other way."',

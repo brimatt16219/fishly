@@ -19,7 +19,7 @@ export interface OnMap {
 /** What nobody has a map of: ways in, which are to be found by looking. */
 const WAYS_IN = /door|gap\b|hole|hatch|stairhead|hidden/;
 const PLANTS =
-  /^(tree|birch|palm|orchard-trunk)|(tree|pine|palm|birch|cherry|willow|cycad|hedge|thicket)\b/;
+  /^(tree|birch|palm|orchard-trunk)|(tree|pine|palm|birch|cherry|maple|bamboo|willow|cycad|hedge|thicket)\b/;
 const HOUSES =
   /house|hut\b|shop|hall\b|shed\b|cottage|shack|harbour|kiosk|tent\b|cabin|booth|stall|kiln|home\b|pub\b|office|lodge|loft|tower|belfry|shrine|roof|forge/;
 const PAVING = /^flagstone|duckboard|paving|-path\b|guild-square/;

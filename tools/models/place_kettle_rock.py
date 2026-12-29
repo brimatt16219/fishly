@@ -1,22 +1,23 @@
 """
-Kettle Rock (task 4.2): a kettle of black stone as wide as a house, half sunk
-in the sea, and the hut of a smith who has retired. Its outlines are in
-packages/content/src/places/kettleRock.json and where everything stands is in
-kettleRock.ts beside it. What boils and steams is the page's
-(apps/client/src/isles/Kettle.ts).
+The kettle on the summit of Simmerdown (task 5.133; before that a small isle of its own,
+task 4.2): a kettle of black stone as wide as three houses, and the hut of a smith who has
+retired beside it. Its outlines are in packages/content/src/places/simmerdown.json and
+where everything stands is in simmerdown/kettle.ts beside it. What boils and steams is the
+page's (apps/client/src/isles/Kettle.ts), which stands the handle over it too.
 """
 
 import math
 
-from kit import grow, model
-from near_kit import outline, ring, sea_floor, shapes
+from kit import model
+from near_kit import ring, shapes
 
-_SHAPE = shapes("kettleRock")
+_SHAPE = shapes("simmerdown")
 GROUP = "islet-kettle-rock"
-ROCK = 0.6
 OUTER, INNER = _SHAPE["kettle"]["outer"], _SHAPE["kettle"]["inner"]
-# The ledge and the water over the foot of the kettle, which stands on the rock.
-LEDGE, WATER = 0.9, 0.76
+_LEVELS = _SHAPE["levels"]
+# It stands in the court before the mountain, whose top it is let into: its ledge is a step over that.
+LEDGE = _LEVELS["top"] + 0.9 - _LEVELS["garden"]
+WATER = LEDGE - 0.14
 
 
 def kettle(name, variants=1, sits="ground"):
@@ -36,51 +37,54 @@ def hoop(m, near, far, low, high, sides, colours, spread=0.0, turn=0.0):
         ).paint(colours[i % len(colours)])
 
 
-@kettle("isle-kettle-rock", sits="water")
-def isle_kettle_rock(m, v):
-    rock = m.uneven(outline(_SHAPE["land"]["rock"]), 2.0, 0.24)
-    m.land(grow(rock, 0.5), 0.2, -1.4, 0.9).paint("belowRock")
-    m.land(rock, ROCK, 0.1, 0.25).paint("clothGrey")
-    # Where the ash has blown, and where feet have worn it pale.
-    for x, z, across, deep, colour in (
-        (-8.4, 3.4, 3.4, 2.4, "rockDark"), (1.8, 5.4, 4.2, 1.2, "rockDark"), (-3.4, 2.8, 2.4, 1.4, "rockDark"),
-        (-7.6, -5.4, 3.0, 2.0, "iron"), (7.4, 2.4, 2.6, 2.0, "iron"),
-    ):
-        patch = m.uneven([(x + px * across, z + pz * deep) for px, pz in ring(1, 9)], 9, 0.22)
-        m.land(patch, ROCK + 0.02, ROCK - 0.1, 0.08).paint(colour)
-    sea_floor(m, rock, 1.8, 4, "dropRock", "dropRock")
-
-
 @kettle("isle-kettle-body")
 def isle_kettle_body(m, v):
-    """The kettle: a round black side, a ledge to walk, and the pool in bands of colour as a hot spring has them."""
-    turn = math.pi / 20
-    hoop(m, INNER, OUTER + 0.1, 0.0, LEDGE, 20, ("clothGrey", "iron"), spread=0.75, turn=turn)
+    """The kettle: a round black belly over a bed of embers, a ledge to walk, and the pool in bands of colour as a hot spring has them."""
+    sides, turn = 24, 0.13
+    # The belly, in bands of iron, wider in the middle, with two hoops of copper and their rivets.
+    belly = ((8.6, 0.0), (10.4, 1.1), (11.6, 2.8), (11.8, 4.2), (11.5, 5.8), (OUTER, LEDGE))
+    for i, (low, high) in enumerate(zip(belly, belly[1:])):
+        hoop(m, INNER, high[0], low[1], high[1], sides, ("iron", "clothGrey") if i % 2 else ("clothGrey", "iron", "iron"), spread=low[0] - high[0], turn=turn)
+    for y, r in ((1.7, 11.0), (5.55, 11.65)):
+        hoop(m, r - 0.5, r + 0.12, y, y + 0.42, sides, ("kilnBrick", "wetCopper"), turn=turn)
+    for i in range(sides):
+        a = turn + (i + 0.5) / sides * math.tau
+        if math.sin(a) < -0.5 and math.cos(a) < 0.3:
+            continue
+        m.box(0.3, 0.26, 0.24).at(11.75 * math.cos(a), 5.63, 11.75 * math.sin(a)).turn(90 - math.degrees(a)).paint("crownGold")
     # The ledge is worn paler, and a rim of copper runs round its outer edge.
-    hoop(m, INNER + 0.32, OUTER - 0.22, LEDGE - 0.05, LEDGE + 0.02, 20, ("rockDark", "rockDark", "dropRock"), turn=turn)
-    hoop(m, OUTER - 0.2, OUTER + 0.12, LEDGE - 0.12, LEDGE + 0.05, 20, ("kilnBrick",), turn=turn)
+    hoop(m, INNER + 0.4, OUTER - 0.3, LEDGE - 0.05, LEDGE + 0.02, sides, ("rockDark", "rockDark", "dropRock"), turn=turn)
+    hoop(m, OUTER - 0.3, OUTER + 0.2, LEDGE - 0.16, LEDGE + 0.07, sides, ("kilnBrick",), turn=turn)
     # Lime, left where the water has been, and the water's own colours.
-    hoop(m, INNER - 0.02, INNER + 0.32, LEDGE - 0.4, LEDGE + 0.04, 16, ("ivoryLight", "moonWhite", "ivoryLight"), turn=math.pi / 16)
+    hoop(m, INNER - 0.02, INNER + 0.4, LEDGE - 0.4, LEDGE + 0.05, 20, ("ivoryLight", "moonWhite", "ivoryLight"))
     for radius, y, colour in (
-        (INNER, WATER - 0.05, "emberFilm"), (3.75, WATER - 0.04, "emberMid"), (3.1, WATER - 0.032, "poolMint"),
-        (2.5, WATER - 0.024, "poolTurquoise"), (1.55, WATER - 0.016, "poolDeep"),
+        (INNER, WATER - 0.05, "emberFilm"), (6.8, WATER - 0.04, "emberMid"), (5.6, WATER - 0.032, "poolMint"),
+        (4.5, WATER - 0.024, "poolTurquoise"), (2.8, WATER - 0.016, "poolDeep"),
     ):
-        m.land(m.uneven(ring(radius, 16, math.pi / 16), 9, 0.0 if radius == INNER else 0.16), y, y - 0.3).paint(colour)
-    # Something under it keeps it hot: light in the cracks round its foot.
-    for i in range(9):
-        a = 0.35 + i * 0.7
-        r = OUTER + 0.74
-        m.box(0.62 if i % 2 else 0.4, 0.09, 0.2).at(r * math.cos(a), 0.0, r * math.sin(a)).turn(90 - math.degrees(a)).paint(
-            "coralOrange"
+        m.land(m.uneven(ring(radius, 20), 9, 0.0 if radius == INNER else 0.2), y, y - 0.3).paint(colour)
+    # The hob it stands on: a ring of blackened stones, and between them what keeps it hot.
+    m.land(ring(11.4, 20), 0.06, -0.2, 0.2).paint("wreckTar")
+    for i in range(26):
+        a = i / 26 * math.tau
+        if math.sin(a) < -0.35 and math.cos(a) < 0.45:
+            continue
+        with m.group() as stone:
+            m.rock(m.between(0.75, 1.1), 0.2).scale(1.1, 0.8, 0.9).paint(("bogWood", "wreckTar", "rockDark")[i % 3])
+        stone.at(12.0 * math.cos(a), 0, 12.0 * math.sin(a)).turn(i * 50)
+        b = a + 0.5 / 26 * math.tau
+        m.box(1.5, 0.42, 1.0).at(10.7 * math.cos(b), 0.02, 10.7 * math.sin(b)).turn(90 - math.degrees(b)).paint(
+            ("coralOrange", "emberPetal", "emberGold")[i % 3]
         ).use("flame")
+        if i % 3 == 0:
+            m.light(11.6 * math.cos(b), 0.7, 11.6 * math.sin(b))
 
 
 @kettle("kettle-steps")
 def kettle_steps(m, v):
     """Up onto the ledge, its top at the back."""
+    high = 0.9
     for i in range(4):
-        high = LEDGE - i * 0.22
-        m.box(2.3, high, 0.5).at(0, 0, 0.05 + i * 0.45).paint("rockDark" if i % 2 else "dropRock")
+        m.box(2.3, high - i * 0.22, 0.5).at(0, 0, 0.05 + i * 0.45).paint("rockDark" if i % 2 else "dropRock")
     for x in (-1.25, 1.25):
         m.box(0.24, 0.6, 1.7).at(x, 0, 0.7).paint("iron")
         m.box(0.3, 0.12, 1.76).at(x, 0.58, 0.7).paint("kilnBrick")
@@ -88,32 +92,32 @@ def kettle_steps(m, v):
 
 @kettle("kettle-handle", sits="ground")
 def kettle_handle(m, v):
-    """The handle, over the whole of it, with a wooden grip nobody has the hand for."""
-    across, high = 6.86, 5.3
-    pieces = 16
+    """The handle, over the whole of it, with a wooden grip nobody has the hand for. It is hung on two lugs at the rim."""
+    across, high = 11.9, 9.8
+    pieces = 20
     at = lambda k: (-across * math.cos(k / pieces * math.pi), high * math.sin(k / pieces * math.pi))
     for i in range(pieces):
         (x0, y0), (x1, y1) = at(i), at(i + 1)
-        long = math.hypot(x1 - x0, y1 - y0) + 0.16
+        long = math.hypot(x1 - x0, y1 - y0) + 0.2
         lean = math.degrees(math.atan2(x1 - x0, y1 - y0))
-        grip = 5 <= i <= 10
-        wide = 0.86 if grip else 0.56
+        grip = 6 <= i <= 13
+        wide = 1.25 if grip else 0.72
         m.box(wide, long, wide).tilt(z=-lean).at(x0, y0 + 0.02, 0).paint(
             ("plankDark" if i % 2 else "barrel") if grip else ("iron" if i % 3 else "clothGrey")
         )
-    for i in (5, 11):
+    for i in (6, 14):
         x, y = at(i)
-        m.ball(0.62, 1).at(x, y - 0.62, 0).paint("kilnBrick")
+        m.ball(0.86, 1).at(x, y - 0.86, 0).paint("kilnBrick")
     for side in (-1, 1):
-        m.box(1.25, 0.5, 1.25).at(side * across, 0, 0).paint("clothGrey")
-        m.box(1.0, 0.8, 1.0).at(side * across, 0, 0).paint("iron")
+        m.box(1.3, 1.5, 1.9).at(side * across, -1.1, 0).paint("clothGrey")
+        m.cylinder(0.55, 1.5, 8).tilt(x=90).at(side * across, 0, -0.75).paint("kilnBrick")
 
 
-@kettle("kettle-spout")
+@kettle("kettle-spout", sits="air")
 def kettle_spout(m, v):
-    """The spout, reaching out over the sea along +z, limed white where the steam leaves it."""
-    sides = 9
-    line = ((0.0, -0.9, 1.2, 0), (0.55, 0.5, 1.02, 22), (1.5, 1.75, 0.82, 40), (2.6, 2.8, 0.68, 52), (3.35, 3.7, 0.6, 62))
+    """The spout, out of the side of the belly along +z and up, limed white where the water leaves it."""
+    sides = 10
+    line = ((-0.8, 0.0, 2.3, 8), (0.3, 1.6, 2.0, 30), (2.2, 3.2, 1.55, 48), (4.3, 4.4, 1.25, 56), (5.9, 5.6, 1.1, 40))
     rings = []
     for y, z, r, lean in line:
         tilt = math.radians(lean)
@@ -121,31 +125,32 @@ def kettle_spout(m, v):
             [
                 (
                     r * math.cos(k / sides * math.tau),
-                    y + r * math.sin(k / sides * math.tau) * math.cos(tilt * 0.6),
-                    z - r * math.sin(k / sides * math.tau) * math.sin(tilt * 0.6),
+                    y + r * math.sin(k / sides * math.tau) * math.cos(tilt),
+                    z - r * math.sin(k / sides * math.tau) * math.sin(tilt),
                 )
                 for k in range(sides)
             ]
         )
     for i, colour in enumerate(("clothGrey", "iron", "clothGrey", "iron")):
-        m.loft([rings[i], rings[i + 1]]).paint(colour).cut_below(-0.12)
-    # Its lip, and the dark inside.
+        m.loft([rings[i], rings[i + 1]]).paint(colour)
+    # Its lip, turned over, and what runs from it for good.
     with m.group() as lip:
-        m.cylinder(0.78, 0.26, sides).paint("kilnBrick")
-        m.cylinder(0.72, 0.05, sides).at(0, 0.24, 0).paint("ivoryLight")
-        m.cylinder(0.46, 0.05, sides).at(0, 0.27, 0).paint("eye")
-    lip.at(0, 3.3, 3.62).tilt(x=52)
+        m.cylinder(1.36, 0.42, sides).paint("kilnBrick")
+        m.cylinder(1.22, 0.06, sides).at(0, 0.4, 0).paint("ivoryLight")
+        m.cylinder(0.95, 0.06, sides).at(0, 0.44, 0).paint("poolMint")
+    lip.at(0, 5.75, 5.5).tilt(x=50)
+    m.box(1.5, 0.9, 0.3).at(0, 5.0, 6.75).paint("ivoryLight")
 
 
 @kettle("kettle-lid")
 def kettle_lid(m, v):
-    """The lid, taken off long ago and leaned on a stone."""
-    m.rock(0.75).at(-0.5, 0, -1.2).paint("iron")
+    """The lid, taken off long ago and leaned on a stone. It would roof a house."""
+    m.rock(1.3).at(-0.6, 0, -1.9).paint("iron")
     with m.group() as lid:
-        m.lathe([(1.9, 0), (1.95, 0.18), (1.5, 0.42), (0.6, 0.58)], 14).paint("clothGrey")
-        m.lathe([(1.97, 0.05), (1.98, 0.16)], 14).paint("kilnBrick")
-        m.lathe([(0.22, 0.55), (0.42, 0.75), (0.42, 0.95), (0.2, 1.08)], 8).paint("barrel")
-    lid.at(0, 0.52, 0.1).tilt(x=20)
+        m.lathe([(3.6, 0), (3.7, 0.34), (2.8, 0.8), (1.1, 1.1)], 16).paint("clothGrey")
+        m.lathe([(3.74, 0.09), (3.76, 0.3)], 16).paint("kilnBrick")
+        m.lathe([(0.4, 1.05), (0.8, 1.4), (0.8, 1.8), (0.4, 2.05)], 9).paint("barrel")
+    lid.at(0, 1.0, 0.2).tilt(x=22)
 
 
 @kettle("smith-hut")

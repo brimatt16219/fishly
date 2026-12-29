@@ -341,12 +341,12 @@ export class SeaScene {
     const used = [shore, cliffs, lawn, walkways, things, afloat, ...sides].flatMap((list) =>
       list.map(({ model }) => this.models.entry(model).group),
     );
-    // The kits are everybody's: a place has whichever of them it stands something up from.
+    // The kits are everybody's, and so are the parts of a big island: a place has whichever of them it stands something up from.
     const groups = place.part
       ? used
       : [
           ...[place.pack, place.alsoPack].flatMap((pack) => pack ?? []),
-          ...used.filter((group) => group.startsWith('kit-')),
+          ...used.filter((group) => /^(kit|islet)-/.test(group)),
         ];
     const packs = [...new Set(groups)];
     this.packs.set(id, packs);

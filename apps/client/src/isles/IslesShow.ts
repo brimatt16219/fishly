@@ -64,7 +64,7 @@ const SEEN_WITHIN = SEEN_FAR;
 
 /**
  * The places that do something by themselves, as far as they move: the cloud over Drizzle
- * End, the boil of Kettle Rock, the beam of the Snuffed Light, the fingers of
+ * End, the boil of the kettle on Simmerdown, the beam of the Snuffed Light, the fingers of
  * the Open Palm, the hands of Stopclock, the scales of the Weighhouse, the giant of
  * Emberjaw in his sleep, the hum of the Upbeat, and the crust of Slagwater Cut.
  * Each is made once its place's models are here, and rests while nobody is near.

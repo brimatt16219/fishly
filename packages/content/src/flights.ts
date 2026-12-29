@@ -158,11 +158,16 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 2.5, -4],
     ],
   },
+  // Up the street, over the baths and round the kettle to what its spout is for.
   {
-    place: 'tidelight-knoll',
-    line: 'The lamp that never goes out',
-    seconds: 3.4,
-    stops: [[0, 3, -3.2]],
+    place: 'simmerdown',
+    line: 'It has been about to boil for years',
+    seconds: 5.8,
+    stops: [
+      [2, 3, 70],
+      [4, 8, 22],
+      [2, 13, -14],
+    ],
   },
   {
     place: 'gullwing-bar',
@@ -179,7 +184,6 @@ export const FLIGHTS: readonly Flight[] = [
     seconds: 3.4,
     stops: [[-1, 3, -1]],
   },
-  { place: 'kettle-rock', line: 'Mind the spout', seconds: 3.4, stops: [[0, 3, -2.5]] },
   {
     place: 'snuffed-light',
     line: 'Somebody very tall blew it out',
@@ -262,17 +266,6 @@ export const FLIGHTS: readonly Flight[] = [
       [-8, 3, 6],
       [-4, 3.5, -9],
       [1, 1, -2],
-    ],
-  },
-  // Over the wood to the spring, and across to where the same river is already the sea.
-  {
-    place: 'long-way-down',
-    line: 'Longer than the isle it is on',
-    seconds: 4.8,
-    stops: [
-      [-4, 5, 6],
-      [-6, 2, -8],
-      [16, 2, -8],
     ],
   },
   // Round the rock with the rails, and down to the platform.
@@ -415,17 +408,6 @@ export const FLIGHTS: readonly Flight[] = [
       [14, 4, 8],
       [-12, 6, 4],
       [0, 2.4, -3],
-    ],
-  },
-  // Over one fort and the strait, and in from the other to the kettle.
-  {
-    place: 'fort-pretend',
-    line: 'Mind the balls',
-    seconds: 4.8,
-    stops: [
-      [15, 7, -6],
-      [-14, 5, -8],
-      [0, 2, 1],
     ],
   },
   // Round the ring once, and in to the stone.

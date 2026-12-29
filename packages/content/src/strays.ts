@@ -48,10 +48,12 @@ export const STRAYS: StrayRules = {
         [267, 337],
         [317, 255],
         [356, 28],
-        [145, -140],
-        // North about, clear of Fort Pretend.
-        [40, -120],
-        [-100, -256],
+        [282, -130],
+        // North about, round Simmerdown and between it and Mothwick Wood.
+        [262, -330],
+        [60, -425],
+        [-58, -296],
+        [-110, -200],
         [-216, -36],
         [-186, 107],
         [-121, 249],

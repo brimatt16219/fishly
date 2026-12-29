@@ -35,5 +35,6 @@ export function carryTrap<
   if (!to) return trap;
   const water = waterAt(trap.x, trap.z);
   if (water?.area === trap.area && water.habitat === trap.habitat) return trap;
-  return { ...trap, x: to.x + to.trap[0] + (trap.place - 1) * 0.8, z: to.z + to.trap[1] };
+  const [x, z] = to.trap ?? [0, 0];
+  return { ...trap, x: to.x + x + (trap.place - 1) * 0.8, z: to.z + z };
 }

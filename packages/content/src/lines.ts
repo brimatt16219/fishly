@@ -2,8 +2,8 @@ import { inRoom } from './insides/index.ts';
 import longWayRooms from './insides/longWayInsides.json' with { type: 'json' };
 import mineRooms from './insides/ninepennyInsides.json' with { type: 'json' };
 import type { LineHook, LineLeg, LineRules } from './lineTypes.ts';
-import { LONG_WAY_AT, LONG_WAY_SHAPE } from './places/longWayDown.ts';
 import { NINEPENNY_AT, NINEPENNY_SHAPE } from './places/ninepennyLine.ts';
+import { RAFTS, SIMMERDOWN_AT } from './places/simmerdown/at.ts';
 import type { Boat, Corner } from './types.ts';
 
 /**
@@ -133,7 +133,7 @@ export const NINEPENNY_LINE: LineRules = {
 
 // ------------------------------------------------------------------ the Long Way Down
 
-const isle = beside(LONG_WAY_AT);
+const isle = beside(SIMMERDOWN_AT);
 type RiverRoom = keyof typeof longWayRooms.rooms;
 type RiverWay = 'path' | 'left' | 'right';
 const river = (
@@ -163,14 +163,14 @@ export const LONG_WAY_DOWN: LineRules = {
   speed: 1.25,
   waits: 9,
   gap: 6,
-  board: { ...isle(-4, -6.6), reach: 2.8 },
-  off: isle(-2.6, -5.6),
-  arrives: [isle(15, 5), isle(14.6, 3.6), isle(14.6, 6.4), isle(14.8, 2.2)],
+  board: { ...isle(RAFTS.board.x, RAFTS.board.z), reach: 2.8 },
+  off: isle(-0.8, -3.6),
+  arrives: [isle(77, 13.6), isle(76.6, 12.2), isle(76.6, 15), isle(76, 10.8)],
   legs: [
     {
       id: 'spring',
-      path: path(LONG_WAY_SHAPE.start, isle),
-      y: LONG_WAY_SHAPE.springY,
+      path: path(RAFTS.start, isle),
+      y: RAFTS.y,
       next: ['trickle'],
     },
     {
@@ -214,7 +214,7 @@ export const LONG_WAY_DOWN: LineRules = {
       name: 'The Brackish',
       says: 'Gulls. Put a finger in: it tastes of what comes next.',
     },
-    { id: 'out', path: path(LONG_WAY_SHAPE.end, isle), y: 0, next: [] },
+    { id: 'out', path: path(RAFTS.end, isle), y: 0, next: [] },
   ],
   leans: 16,
   chase: {

@@ -1,72 +1,18 @@
 """
-The isle of the Long Way Down (task 5.17): a wood with a spring in it, where a river
-begins, and a gap in the rock where the same river comes out. The outlines are in
-packages/content/src/places/longWayDown.json, and what stands where in longWayDown.ts
-beside it. The river between the two is in place_long_way_insides.py. The raft and the one
-who keeps it are at the end.
+What stands where the Long Way Down begins and ends (task 5.17), on Simmerdown since task
+5.133: the thicket that the rafts go in under, the gap in the rock that they come out of,
+the hut, and the rafts. The river itself is in place_simmerdown.py, and what lies between
+the two in place_long_way_insides.py. The raft and the one who keeps it are at the end.
 """
 
-import json
-import math
-import os
-
-from insides import slab, within
-from kit import grow, model
+from kit import model
 from townsfolk import FRONT, HEAD, HIP, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
-_MAP = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "longWayDown.json",
-)
-with open(_MAP, encoding="utf-8") as _file:
-    SHAPE = json.load(_file)
-
 GROUP = "islet-long-way-down"
-LAWN = 0.95
 
 
 def here(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
-
-
-@here("isle-long-way-down", sits="water")
-def isle(m, v):
-    """Woodland, with the spring let into it, and the bed of the river's last few metres pale before the gap."""
-    land = [tuple(c) for c in SHAPE["land"]]
-    spring = [tuple(c) for c in SHAPE["spring"]]
-    m.land(m.uneven(grow(land, 6), 6, 0.9), -1.9, -6, 5).paint("seabedDeep")
-    m.land(m.uneven(grow(land, 2.6), 5, 0.5), -0.5, -1.9, 1.2).paint("seabed")
-    m.land(grow(land, 0.9), 0.35, -0.6, 0.5).paint("sand")
-    slab(m, grow(land, 0.05), LAWN, 0.75, [spring]).paint("grassDark")
-    # The basin of the spring: a rim of stones and a clear floor.
-    count = len(spring)
-    wide = grow(spring, 0.5)
-    for i in range(count):
-        j = (i + 1) % count
-        m.loft([
-            [(spring[k][0], 0.0, spring[k][1]), (spring[k][0], LAWN + 0.05, spring[k][1]), (wide[k][0], LAWN + 0.05, wide[k][1]), (wide[k][0], 0.0, wide[k][1])]
-            for k in (i, j)
-        ]).paint("rockDark")
-    m.land(grow(spring, 0.1), 0.06, -0.1).paint("poolTurquoise")
-    for i in range(60):
-        x, z = m.between(-27, 17), m.between(-23, 15)
-        r = m.between(0.8, 2.2)
-        if within(grow(spring, 2.6), x, z) or not all(within(land, x + dx * r, z + dz * r) for dx in (-1, 1) for dz in (-1, 1)):
-            continue
-        spots = [(x + r * math.sin(k / 7 * math.tau), z + r * math.cos(k / 7 * math.tau)) for k in range(7)]
-        m.land(spots, LAWN + 0.02 + 0.01 * (i % 3), LAWN - 0.05).paint(("grass", "leaves", "fenMossSun")[i % 3])
-    # A trodden way from the landing to the spring, and over to where the river comes out.
-    for x, z in ((-4, 13.4), (-4.2, 10.8), (-3.8, 8), (-3.2, 5.2), (-3, 2.4), (-3.4, -0.4), (-3.8, -3.2), (-4, -5.8), (0, 3.4), (3.2, 2.6), (6.4, 1.8), (9.6, 2.4), (12.6, 3.6)):
-        spots = [(x + 1.5 * math.sin(k / 7 * math.tau), z + 1.4 * math.cos(k / 7 * math.tau)) for k in range(7)]
-        m.land(m.uneven(spots, 3, 0.2), LAWN + 0.06, LAWN - 0.05).paint("bootLeatherLight")
-    n = len(land)
-    for i in range(0, n):
-        (ax, az), (bx, bz) = land[i], land[(i + 1) % n]
-        for t in (0.25, 0.7):
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            if abs(x + 4) < 3 and z > 10:
-                continue
-            m.rock(0.5 + 0.35 * ((i * 3) % 4) / 3).at(x, 0.5, z).paint(("rock", "rockLight", "rockDark")[(i + int(t * 10)) % 3])
 
 
 @here("lw-thicket")

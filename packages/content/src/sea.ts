@@ -75,14 +75,6 @@ export const SEA: SeaRules = {
       radius: 22,
     },
     {
-      id: 'tidelight-knoll',
-      name: 'Tidelight Knoll',
-      note: 'A shrine whose lamp never goes out.',
-      x: 188,
-      z: -166,
-      radius: 22,
-    },
-    {
       id: 'gullwing-bar',
       name: 'Gullwing Bar',
       note: 'Bare sand. The last place to land before the deep.',

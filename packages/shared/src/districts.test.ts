@@ -20,6 +20,8 @@ import { WalkMap } from './walk.ts';
 
 const walk = new WalkMap(SEA_MAP);
 const OLD = Object.entries(OLD_PLACES);
+/** The districts that were places. An island may have new ones besides. */
+const GROWN = DISTRICTS.filter(({ id }) => OLD_PLACES[id]);
 
 describe('the 46 small places', () => {
   it('are each still a place of the sea, or a district of an island that is there', () => {
@@ -61,7 +63,7 @@ describe('the 46 small places', () => {
   });
 
   it('put down whoever stood on them within the same island', () => {
-    for (const { id, of } of DISTRICTS) {
+    for (const { id, of } of GROWN) {
       const [x, z] = OLD_PLACES[id] ?? [0, 0];
       const now = districtFrom(SEA, { x: x + 3, z: z - 4 });
       expect(now?.id, id).toBe(id);
@@ -72,7 +74,7 @@ describe('the 46 small places', () => {
 
   it('keep the traps that lay round them, in water and with what they catch', () => {
     const waterAt = (x: number, z: number) => walk.waterAt(x, z);
-    for (const { id, of } of DISTRICTS) {
+    for (const { id, of } of GROWN) {
       const [x, z, radius] = OLD_PLACES[id] ?? [0, 0, 0];
       const island = placeNamed(SEA, of);
       for (const place of [1, 2, 3, 4]) {

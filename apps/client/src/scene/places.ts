@@ -1,4 +1,4 @@
-import { type Corner, INSIDE_ROOMS, QUARTERS, SEA } from '@fishly/content';
+import { type Corner, DISTRICTS, INSIDE_ROOMS, QUARTERS, SEA } from '@fishly/content';
 import {
   AFLOAT,
   BUILDINGS,
@@ -112,6 +112,8 @@ const packAround = (roomId: string): { alsoPack?: string } => {
   const island = INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of;
   // Home has none of its own: what stands on it is loaded with the page.
   if (island === LANTERNQUAY.id) return {};
+  // A big island made of old small places has a file for each of its parts (`SeaScene.packsOf`).
+  if (DISTRICTS.some(({ of }) => of === island)) return {};
   // Of the crown each part has a file, and there is none of the whole but its town's.
   return { alsoPack: island === 'stormcrown-isles' ? 'place-stormcrown' : `islet-${island}` };
 };

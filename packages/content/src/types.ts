@@ -755,8 +755,11 @@ export type Earn =
   | { by: 'stall'; thing: string }
   /** Sold at a festival, or given there for a day's work (`festivals.ts`). `thing` is its own id. */
   | { by: 'festival'; festival: string; thing: string }
-  /** Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself. */
-  | { by: 'wardrobe'; thing: string; price: number }
+  /**
+   * Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself.
+   * With `at`, only at the wardrobe of that person (`Wardrobe.of`); else at any.
+   */
+  | { by: 'wardrobe'; thing: string; price: number; at?: string }
   /** Out of a crate of looks (`crates.ts`), or bought at a wardrobe for its price. `thing` is its own id. */
   | { by: 'crate'; crate: string; thing: string; price: number }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
@@ -2035,8 +2038,8 @@ export interface SeaPlace {
 export interface District extends SeaPlace {
   /** The island it is on now. */
   of: string;
-  /** Water of its own, from its middle: where a trap lies now that was set round it before. */
-  trap: Corner;
+  /** Water of its own, from its middle: where a trap lies now that was set round it before. Only what was a place needs it. */
+  trap?: Corner;
 }
 
 /**
@@ -2343,6 +2346,9 @@ export interface ShopRules {
 
 export interface Wardrobe {
   area: AreaId;
+  /** Whose it is, where somebody sells looks at it that no other has (`Earn`, `at`), and how one says where that is. */
+  of?: string;
+  name?: string;
   /** Where it stands, in metres on the island. */
   x: number;
   z: number;

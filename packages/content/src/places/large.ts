@@ -5,6 +5,7 @@ import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
 import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
 import { makeProvingGround } from './provingGround.ts';
+import { SIMMERDOWN } from './simmerdown/index.ts';
 import { STORMCROWN } from './stormcrown/index.ts';
 import { SWELTER_PLACE } from './swelter/index.ts';
 import type { LargePlaceData } from './types.ts';
@@ -32,5 +33,6 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   SUNKEN_CHOIR,
   GODSDEEP_TOWN,
   OLD_DAYLIGHT_PLACE,
+  SIMMERDOWN,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

@@ -2,6 +2,7 @@ import type { CrewJobPlan, CrewRank } from '../../crewTypes.ts';
 import { at as quay } from '../../maps/quayPlaces.ts';
 import type { GatherPart } from '../../types.ts';
 import { inSea, KEEL, LEVEL, SHAPE } from '../lashings/at.ts';
+import { SHRINE_Y, LEVEL as SIMMER } from '../simmerdown/at.ts';
 import { aboard, at, land, parts, see, some, spot, tell, word } from './steps.ts';
 
 /** Four islands where one lifts a glass to somebody. One's hands are empty, which is about right. */
@@ -19,9 +20,9 @@ const toasts = (count: number): GatherPart[] =>
   }));
 
 const STONES = [
-  spot('tidelight', 186.1, -164.4),
+  spot('tidelight', 176.1, -280.4, SHRINE_Y),
   spot('drizzle', -160.9, -35.3),
-  spot('kettle', 65.1, -171.3),
+  spot('kettle', 100.4, -254.6, SIMMER.garden),
 ];
 /** Where the dead of the town used to sit. */
 const CHAIRS = [

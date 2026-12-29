@@ -35,7 +35,7 @@ import { KIT_BLOCKING } from './kits.ts';
 import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
-import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
+import { DECK, placements, ROCK, type Row, SAND } from './rows.ts';
 
 /** The top of the reef's ridge, over its sand. */
 const RIDGE = 1.15;
@@ -126,45 +126,6 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['rock', 20.5, -0.3, 1, 0, 3, 1.9],
       ['rock', 8, -0.3, -15.5, 40, 1, 2],
     ],
-  },
-  // A grassy knoll with a shrine on top.
-  'tidelight-knoll': {
-    walkways: [],
-    lamps: [
-      ['tide-shrine', 0, TERRACE, -3.2],
-      // The way down to the altar (`altar.ts`), in the side of the shrine's foot.
-      ['shrine-way', 2.05, TERRACE, -3.2, 90],
-      // Across from it, the way into the Cloakroom (`insides/cloakroom.ts`).
-      ['cloak-door', -2.05, TERRACE, -3.2, -90],
-      ['lantern-post', -2.6, LAWN, 4.6],
-      ['lantern-post', 2.6, LAWN, 4.6],
-    ],
-    things: [
-      ['landing-bell', 5.4, SAND, 8.4, -15],
-      ['flagstone', 0.1, LAWN, 5.6, 10],
-      ['flagstone', -0.1, LAWN, 4.5, 40],
-      ['flagstone', 0.1, LAWN, 3.4, -20],
-      ['flagstone', 0, LAWN, 2.4, 70],
-      ['flagstone', 0, TERRACE, 0.9, 25],
-      ['tree-pine', -8.4, LAWN, -3.0, 0, 1],
-      ['tree-pine', -6.8, LAWN, -6.0, 0, 0],
-      ['tree-round', 8.6, LAWN, -2.2, 0, 2],
-      ['tree-round', 6.6, LAWN, -6.8, 0, 0],
-      ['bush', -9.4, LAWN, 1.2, 0, 1],
-      ['bush', 9.0, LAWN, 1.8, 0, 2],
-      ['bush', 3.0, LAWN, -8.4, 0, 0],
-      ['flowers', -4.4, LAWN, 3.2, 0, 0],
-      ['flowers', -7.4, LAWN, 3.6, 0, 1],
-      ['flowers', -3.6, TERRACE, -0.6, 0, 2],
-      ['flowers', 3.7, TERRACE, -0.6, 0, 0],
-      ['rock', -13.0, SAND, 2.0, 0, 1],
-      ['rock', 13.6, SAND, -3.0, 90, 3],
-      ['bench', -4.8, LAWN, 5.0, 160],
-      ['driftwood', -9.6, SAND, 7.0, 15, 1],
-      ['shells', 9.6, SAND, 7.6, 0],
-      ['gull', 12.4, SAND, 4.6, 200],
-    ],
-    afloat: [['rock', -18.4, -0.3, -6, 0, 1, 1.7]],
   },
   // A long bar of bare sand, bent like a wing.
   'gullwing-bar': {
@@ -333,7 +294,7 @@ interface BigIsland {
   afloat: readonly Placement[];
   land: Readonly<Record<string, readonly Corner[]>>;
   walls: readonly (readonly Corner[])[];
-  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  waters: GroundData['waters'];
   terraces?: NonNullable<IslandMap['terraces']>;
   pools?: readonly Pool[];
   falls?: readonly Fall[];
@@ -363,9 +324,9 @@ function bigIsland(island: BigIsland, { x, z } = placeOf(island.id)): Islet {
       Object.entries(island.land).map(([name, outline]) => [name, line(outline)]),
     ),
     walls: island.walls.map(line),
-    waters: island.waters.map(({ habitat, outline }) => ({
+    waters: island.waters.map(({ habitat, outline, area }) => ({
       habitat,
-      area: island.area ?? (id as AreaId),
+      area: area ?? island.area ?? (id as AreaId),
       outline: line(outline),
     })),
     ...(terraces && {

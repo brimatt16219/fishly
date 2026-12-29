@@ -1,3 +1,4 @@
+import { onSimmerdown, SPOTS } from './places/simmerdown/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
 /**
@@ -61,8 +62,85 @@ export const OLD_PLACES: Readonly<Record<string, readonly [x: number, z: number,
     'the-toe': [960, -760, 21],
   };
 
-/** The old places that lie on a big island now. */
-export const DISTRICTS: readonly District[] = [];
+/** The old places that lie on a big island now, and what else an island has names for. */
+export const DISTRICTS: readonly District[] = [
+  {
+    id: 'kettle-rock',
+    of: 'simmerdown',
+    name: 'Kettle Rock',
+    note: 'A pool that whistles, then boils. A smith there has a rod that nothing burns.',
+    ...onSimmerdown(SPOTS.kettle.x, SPOTS.kettle.z),
+    radius: 23,
+    trap: [-6, -82],
+  },
+  {
+    id: 'fort-pretend',
+    of: 'simmerdown',
+    name: 'Fort Pretend',
+    note: 'Two forts, one kettle. Shoot at the rings between them. Nobody loses.',
+    ...onSimmerdown(SPOTS.forts.x, SPOTS.forts.z),
+    radius: 22,
+    trap: [0, -26],
+  },
+  {
+    id: 'tidelight-knoll',
+    of: 'simmerdown',
+    name: 'Tidelight Knoll',
+    note: 'A shrine whose lamp never goes out.',
+    ...onSimmerdown(SPOTS.knoll.x, SPOTS.knoll.z),
+    radius: 20,
+    trap: [-6, 28],
+  },
+  {
+    id: 'long-way-down',
+    of: 'simmerdown',
+    name: 'The Long Way Down',
+    note: 'A river begins here, and is longer than the island.',
+    ...onSimmerdown(SPOTS.river.x, SPOTS.river.z),
+    radius: 17,
+    trap: [80, -8],
+  },
+  {
+    id: 'slipper-street',
+    of: 'simmerdown',
+    name: 'Slipper Street',
+    note: 'A bath house, an inn, and nobody in shoes.',
+    ...onSimmerdown(-4, 62),
+    radius: 30,
+  },
+  {
+    id: 'the-maple-walk',
+    of: 'simmerdown',
+    name: 'The Maple Walk',
+    note: 'Red trees, warm stone. One bath is for people.',
+    ...onSimmerdown(22, 11),
+    radius: 22,
+  },
+  {
+    id: 'the-sand-beds',
+    of: 'simmerdown',
+    name: 'The Sand Beds',
+    note: 'One is buried up to the chin here, and pays for it.',
+    ...onSimmerdown(74, 52),
+    radius: 26,
+  },
+  {
+    id: 'the-drying-green',
+    of: 'simmerdown',
+    name: 'The Drying Green',
+    note: 'Eleven hundred towels, never all of them dry.',
+    ...onSimmerdown(-63, 54),
+    radius: 24,
+  },
+  {
+    id: 'the-back-step',
+    of: 'simmerdown',
+    name: 'The Back Step',
+    note: 'One cold tub, and a bell for whoever has been in it.',
+    ...onSimmerdown(6, -95),
+    radius: 14,
+  },
+];
 
 type Placed = Pick<SeaRules, 'places' | 'districts'>;
 

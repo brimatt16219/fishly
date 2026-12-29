@@ -42,10 +42,8 @@ export {
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
 export { EVENING_AT, EVERYBODYS_EVENING } from '../places/everybodysEvening.ts';
-export { FORT_PRETEND, FORTS_AT } from '../places/fortPretend.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
-export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
@@ -64,6 +62,7 @@ export {
   SEVEN_RAFT,
   SEVEN_ROCKS,
 } from '../places/sevenAlone.ts';
+export { FORTS_AT, KETTLE } from '../places/simmerdown/at.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
