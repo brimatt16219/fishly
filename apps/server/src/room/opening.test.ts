@@ -186,6 +186,20 @@ describe('the story opening in the room', () => {
     await store.setGuideStep(first.id, at('sell'));
     expect((await store.load(second.id)).knowsWay).toBe(true);
     expect((await store.load(first.id)).knowsWay).toBe(false);
+
+    // The page of the one who is new hears of it, until they are out of the boat.
+    await store.setGuideStep(second.id, GUIDE_FINISHED);
+    await store.setGuideStep(first.id, 0);
+    const joinedAs = await store.devPlayer('dawn-two', 'driftwood-rod');
+    const page = await join('dawn-two');
+    if (joinedAs.id === first.id) {
+      expect(page.guide).toEqual([{ step: at('cast'), knows: true }]);
+      page.ask({ type: 'skip' });
+      await until(() => page.step() === GUIDE_FINISHED);
+      expect(page.guide.at(-1)).toEqual({ step: GUIDE_FINISHED });
+    }
+    expect(joinedAs.id).toBe(first.id);
+    await page.leave();
   });
 });
 

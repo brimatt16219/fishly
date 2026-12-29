@@ -36,13 +36,16 @@ export const OPENING = {
   /** What the player is aboard, in place of a boat's owner. Never the id of a player. */
   id: 'dawn-boat',
   boat: BOAT,
-  /** From the open sea, round the lighthouse on its cliff, to where he stops. */
+  /** From the open sea, close under the lighthouse on its cliff, to where he stops. */
   comes: [
-    corner(at.lighthouse(33, 28)),
-    corner(at.lighthouse(24, 36)),
-    corner(at.lighthouse(6, 47)),
+    corner(at.lighthouse(28, 2)),
+    corner(at.lighthouse(13, 14)),
+    corner(at.lighthouse(9, 30)),
+    corner(at.lighthouse(0, 46)),
     corner(at.pier(27, 24)),
   ],
+  /** What the picture leans towards on that way, from the first to the second. */
+  sees: [corner(at.lighthouse(0, 4)), corner(at.boatDock(-6, -6))] as const,
   /** Whoever comes back to it is this far along that way already. */
   again: 0.72,
   /** Where it lies while they fish, and the way its bow points, in degrees. */
@@ -50,19 +53,19 @@ export const OPENING = {
   /** The way they look as he stops, in degrees: over the water to the quay. */
   casts: 180,
   /** On to the pier's side. */
-  lands: [corner(at.pier(16, 19)), corner(at.pier(7, 12)), corner(at.pier(2.4, 7))],
+  lands: [corner(at.pier(16, 19)), corner(at.pier(7, 12)), corner(at.pier(2.4, 9))],
   /** Where they are set down on the pier, and the way they face, in degrees. */
-  ashore: { ...at.pier(0, 8.6), facing: 180 },
+  ashore: { ...at.pier(0.4, 10.6), facing: 180 },
   /** Where he sits, where the oars turn, and how high over him his head is. */
   rower: { y: 0.66, z: 0.62, neck: 0.6 },
   oars: { x: 0.86, y: 0.52, z: 0.2 },
   /** The hour over the boat, whatever it is ashore: from the first to the second on the way. */
-  hours: [5.05, 5.9] as const,
+  hours: [6.2, 7.1] as const,
   /** What he says on the way: at this share of it. */
   says: [
     { at: 0.03, line: 'You will be the new one. They always come at dawn. It saves on candles.' },
-    { at: 0.36, line: 'That is the lighthouse. It has never once come to meet anybody.' },
-    { at: 0.68, line: 'And that is Lanternquay. It smells of fish until you do.' },
+    { at: 0.24, line: 'That is the lighthouse. It has never once come to meet anybody.' },
+    { at: 0.62, line: 'And that is Lanternquay. It smells of fish until you do.' },
   ],
   /** And while they fish, one for each thing there is to learn. */
   teaches: {
@@ -80,7 +83,7 @@ export const OPENING = {
     wait: 'Wait for the bobber to go right under',
     strike: 'Now! Press!',
     fight: 'Hold and let go: keep the bar over the fish',
-    landed: 'Your first fish!',
+    landed: 'Your first fish! Press to put it away',
   },
   /** Asked of somebody whose account has another character that has been through it. */
   knows: {

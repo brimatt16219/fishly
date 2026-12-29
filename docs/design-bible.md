@@ -3794,7 +3794,7 @@ Full detail is in `docs/rendering.md`.
 **The story opening, as built. Proposed until the owner has played it:**
 
 - **Who sees it:** every new character, also the second and third of an account. Whoever has played before never does. Several at once each have a boat of their own, and no page shows anybody who is still on the way in.
-- **The way in** takes about twenty seconds, wide, in the mist and at dawn whatever the hour is ashore. Bascombe says three lines. He stops off the pier, and the player casts and reels by themselves.
+- **The way in** takes about twenty-five seconds, close under the lighthouse, in a mist that lifts, and at dawn whatever the hour is ashore. Bascombe says three lines. He stops off the pier, and the player casts and reels by themselves.
 - **The first fish** is decided by the room as any other: always a Dock Sprat, which bites a little sooner than usual. If it gets away, the next cast has another.
 - **Ashore, one thing at a time,** each done by doing it: look into the bag, sell the fish, open the book, look at the Quayside Rod at the tackle shop, open the map, and then save for the rod. Selling before looking into the bag counts for both.
 - **Taken up again:** whoever leaves in the boat is in it again, most of the way in. Ashore they go on at the step they were on.

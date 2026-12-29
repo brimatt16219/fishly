@@ -1230,6 +1230,7 @@ async function start(): Promise<void> {
     ripple: (x, z) => ripple(x, z),
     foam: (x, z, from, to, life) => boats.wake.add(x, z, 0, 0, from, to, life),
     ask: (request) => link.askGuide(request),
+    putAway: () => hideCard(),
     turn: (way) => {
       if (crew.aboard) crew.aboard.facing = way;
     },
@@ -8529,6 +8530,7 @@ async function start(): Promise<void> {
       town,
       wares,
       guide: { bar: guideBar, step: () => guideAt },
+      opening,
       /** The camera: `views.held = true` holds the wide view open, and `views.found('coral-steps')` flies over it. */
       views,
       wideView,
@@ -8947,6 +8949,9 @@ async function start(): Promise<void> {
       say('There is nothing to cast into in here.');
     } else if (hunts?.isReeling) {
       // A line on a great fish is all there is to the button.
+    } else if (rocking && opening.isOn && card.visible) {
+      // The first fish is put away, and no cast follows it: he rows on.
+      if (!actionWasHeld && (actionHeld || tapped)) hideCard();
     } else if (rocking && !actionWasHeld && (actionHeld || tapped)) {
       say('Wait for the boat to stop before you cast.');
     } else if (
@@ -10105,7 +10110,7 @@ async function start(): Promise<void> {
     }
     const clock =
       works.clockWords(player.position.x, player.position.z) ??
-      `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
+      `${formatHour(sky.hour)}${sky.paused && !opening.isOn ? ' (paused)' : ''}`;
     if (clock !== clockText) {
       clockText = clock;
       topBar.clock(clock);
@@ -10638,6 +10643,7 @@ async function start(): Promise<void> {
     if (upright && !rig.isTurning) rig.turn(bossShow?.ray.turns(rig.yawAngle, delta) ?? 0);
     if (!bossShow?.isFighting) hunts?.focus(rig.focus, upright ? 0.55 : 0.3, delta);
     views.lead(rig.focus);
+    opening.lead(rig.focus, upright ? 6 : 14);
     if (playtest?.isOn) {
       const steps = upright && !rig.isTurning ? playtest.turns(rig.yawAngle, delta) : 0;
       if (steps !== 0) rig.turn(steps);
@@ -11045,6 +11051,7 @@ async function start(): Promise<void> {
       !panelOpen &&
       !card.visible &&
       !hunts?.isReeling &&
+      !opening.isOn &&
       // In the halls of Candlemouth one is aboard, and under a roof.
       !insides?.at(player.position) &&
       loop.stage === 'idle';

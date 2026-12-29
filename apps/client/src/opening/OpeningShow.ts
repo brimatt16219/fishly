@@ -32,8 +32,12 @@ const BLADE = 1.7;
 /** Radians a second at which it comes round to where it lies. */
 const COMES_ROUND = 0.5;
 const SAYS_SECONDS = 6;
-/** Share of the way in at which the mist has thinned enough to see the quay. */
-const MISTY = 0.62;
+/** Share of the way in at which the mist begins to lift. */
+const MISTY = 0.3;
+/** Share of the way in, before its end, at which the picture comes back to the boat. */
+const LEADS_TILL = 0.2;
+/** Seconds the first fish is looked at before he rows on by himself: not everybody finds what puts a card away. */
+const ADMIRED = 9;
 /** Seconds after which the dark is lifted, whatever has not come. */
 const PATIENCE = 12;
 
@@ -44,6 +48,8 @@ export interface OpeningStage {
   ripple(x: number, z: number): void;
   foam(x: number, z: number, from: number, to: number, life: number): void;
   ask(request: GuideRequest): void;
+  /** Puts the fish and its card away. */
+  putAway(): void;
   /** Turns the player this way, in radians on the deck. */
   turn(facing: number): void;
   /** Asks whoever has done this before whether to go straight ashore. */
@@ -76,6 +82,8 @@ export class OpeningShow implements Carrier {
   private said = -1;
   private heard: FishingStage = 'idle';
   private fishIsOn = false;
+  private isCaught = false;
+  private admired = 0;
   private readonly told = new Set<string>();
   private readonly rower = new THREE.Group();
   private readonly oars: { hold: THREE.Group; side: number }[] = [];
@@ -92,14 +100,26 @@ export class OpeningShow implements Carrier {
     return this.part !== undefined;
   }
 
-  /** Nobody casts from it while he rows. */
+  /** Nobody casts from it while he rows, nor once the first fish is in. */
   get goes(): boolean {
-    return this.isOn && this.part !== 'rests';
+    return this.isOn && (this.part !== 'rests' || this.isCaught);
   }
 
   /** On the way in and out there is more to see than the boat. */
   get isWide(): boolean {
-    return this.goes;
+    return this.isOn && this.part !== 'rests';
+  }
+
+  /** Moves what the camera looks at towards the land that he rows by. */
+  lead(focus: THREE.Vector3, most: number): void {
+    if (this.part !== 'comes' || !this.isBuilt) return;
+    const { share } = this;
+    const [first, last] = OPENING.sees;
+    const x = first[0] + (last[0] - first[0]) * share - this.at.x;
+    const z = first[1] + (last[1] - first[1]) * share - this.at.z;
+    const by = Math.min(1, (1 - share) / LEADS_TILL) * Math.min(1, most / Math.hypot(x, z));
+    focus.x += x * by;
+    focus.z += z * by;
   }
 
   /** Dark until there is a boat to sit in. */
@@ -147,6 +167,7 @@ export class OpeningShow implements Carrier {
     if (this.isOn) return;
     this.waited = 0;
     this.said = -1;
+    this.admired = 0;
     this.told.clear();
     this.part = now.doneBy === 'ashore' ? 'rests' : 'comes';
     // As far as it had come after so long, near enough: the pace is even in between.
@@ -164,8 +185,8 @@ export class OpeningShow implements Carrier {
   goal(stage: FishingStage, isTouch: boolean): string | undefined {
     if (!this.isOn) return undefined;
     const { goals } = OPENING;
-    if (this.goes) return goals.comes;
     if (this.fishIsOn) return goals.landed;
+    if (this.goes) return goals.comes;
     switch (stage) {
       case 'idle':
       case 'charging':
@@ -212,7 +233,7 @@ export class OpeningShow implements Carrier {
   }
 
   private tell(line: string): void {
-    this.stage.say(`Old Bascombe: “${line}”`, SAYS_SECONDS);
+    this.stage.say(`Old Bascombe: "${line}"`, SAYS_SECONDS);
   }
 
   private once(line: string): void {
@@ -239,15 +260,16 @@ export class OpeningShow implements Carrier {
     if (!this.isBuilt) this.build();
     this.waited += delta;
     this.fishIsOn = hasFish;
+    this.isCaught = guideStep(GUIDE, step)?.doneBy === 'ashore';
     if (!this.isBuilt) return;
-    if (!frame.isHeld && frame.isAboard) this.go(delta, step, stage);
+    if (!frame.isHeld && frame.isAboard) this.go(delta, stage);
     this.lie(delta, seconds);
-    this.row(delta, this.goes && this.part !== 'landed' && !frame.isHeld);
+    this.row(delta, this.isWide && this.part !== 'landed' && !frame.isHeld);
   }
 
-  private go(delta: number, step: number, stage: FishingStage): void {
+  private go(delta: number, stage: FishingStage): void {
     const { teaches, says } = OPENING;
-    if (this.goes) this.spent += delta;
+    if (this.isWide) this.spent += delta;
     switch (this.part) {
       case 'comes': {
         const next = says[this.said + 1];
@@ -259,8 +281,9 @@ export class OpeningShow implements Carrier {
         break;
       }
       case 'rests': {
-        const isCaught = guideStep(GUIDE, step)?.doneBy === 'ashore';
-        if (isCaught) {
+        if (this.isCaught) {
+          this.admired += delta;
+          if (this.fishIsOn && this.admired > ADMIRED) this.stage.putAway();
           if (this.fishIsOn || stage !== 'idle') break;
           this.part = 'lands';
           this.spent = 0;
