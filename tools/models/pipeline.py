@@ -112,6 +112,7 @@ MODULES = (
     "inside_inn",
     "inside_flat",
     "passengers",
+    "opening",
     "lie_down",
     "inside_lie_down",
     "inside_night",

@@ -254,6 +254,7 @@ export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { BONE_SEED } from './secret/bones.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
+export { OPENING_CATCH } from './secret/opening.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { WAKE_WAIT } from './secret/pod.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
