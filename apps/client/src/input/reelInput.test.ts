@@ -51,6 +51,7 @@ describe('settings', () => {
       sparks: 'all',
       fireworks: 'all',
       air: 'few',
+      chatNews: 'apart',
     } as const;
     expect(readSettings(settingsText(chosen))).toEqual(chosen);
   });
