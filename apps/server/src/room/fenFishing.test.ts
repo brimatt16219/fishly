@@ -195,7 +195,7 @@ describe('the tale of the lantern', () => {
       return lit;
     };
     expect(await bow()).toBe(false);
-    await goTo({ x: 188, z: -165.9 });
+    await goTo({ x: 178, z: -282.2 });
     await ask({ type: 'use', quest: id, spot: 'lamp' }, 'step');
     expect(await bow()).toBe(true);
 
