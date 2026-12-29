@@ -86,7 +86,7 @@ function reachable(from: { x: number; z: number }): Set<string> {
 
 /** Walking a whole island takes a few seconds, so each is done once, when first needed. */
 const walked = new Map<string, Set<string>>();
-const everywhere = (from = SPAWN) => {
+const everywhere = (from: { x: number; z: number } = SPAWN) => {
   const start = `${from.x},${from.z}`;
   const found = walked.get(start) ?? reachable(from);
   walked.set(start, found);

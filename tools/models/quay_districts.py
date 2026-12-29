@@ -33,6 +33,21 @@ def _hat(m, kind, colour, band):
         m.ball(0.07).at(0, 0.18, 0).paint(band)
 
 
+def _small_hat(m, kind, colour, band):
+    """The same hats, seen in a window or from afar: seven pixels wide, so with few sides."""
+    if kind != 3:
+        m.box(0.44, 0.05, 0.44).turn(45 * (kind % 2)).paint(colour)
+    if kind == 0:
+        m.box(0.3, 0.3, 0.3).at(0, 0.05, 0).paint(colour)
+    elif kind == 1:
+        m.box(0.3, 0.13, 0.3).at(0, 0.05, 0).paint(band)
+    elif kind == 2:
+        m.cone(0.19, 0.48, 5).at(0, 0.04, 0).paint(colour)
+    else:
+        m.box(0.38, 0.17, 0.38).paint(colour)
+        m.box(0.14, 0.12, 0.14).at(0, 0.17, 0).paint(band)
+
+
 def _shown(m, x, y, z, width, rows):
     """A window so full that its glass can hardly be seen: hats on every shelf."""
     m.box(width, 0.56 * rows + 0.1, 0.1).at(x, y, z).paint("window").use("window")
@@ -47,7 +62,7 @@ def _shown(m, x, y, z, width, rows):
         for i in range(count):
             colour = HATS[(row * 3 + i * 5 + round(y * 2)) % len(HATS)]
             with m.group() as hat:
-                _hat(m, (row + i) % 4, colour, HATS[(i + row + 3) % len(HATS)])
+                _small_hat(m, (row + i) % 4, colour, HATS[(i + row + 3) % len(HATS)])
             hat.scale(0.8).at(x + (i - (count - 1) / 2) * width / count, y + 0.03 + row * 0.56, z + 0.17)
 
 
@@ -84,7 +99,7 @@ def boutique(m, v):
         for x in (-1.05, 1.1):
             with m.group() as hung:
                 m.box(0.04, 0.3, 0.04).at(0, 0.25, 0).paint("iron")
-                _hat(m, 1 if x < 0 else 0, "coralPink" if x < 0 else "clothNavy", "sunGold")
+                _small_hat(m, 1 if x < 0 else 0, "coralPink" if x < 0 else "clothNavy", "sunGold")
             hung.at(x, 0.85, 1.85)
         # The gable, with one round window that is a hat box.
         m.prism(3.4, 2.2, 4.0).at(0, 1.7, 0).paint("roofDark")
@@ -227,13 +242,13 @@ def district_arch(m, v):
                 )
     elif v == 2:
         # Roses all over it.
-        for i in range(15):
-            a = i / 14
+        for i in range(10):
+            a = i / 9
             x = -half + a * half * 2
-            m.ball(m.between(0.26, 0.36)).at(x, high - 0.4 + math.sin(a * math.pi) * 0.3, m.between(-0.08, 0.12)).paint(
+            m.ball(m.between(0.3, 0.42)).at(x, high - 0.4 + math.sin(a * math.pi) * 0.3, m.between(-0.08, 0.12)).paint(
                 m.pick(("leaves", "leavesLight"))
             ).use("leaves")
-            m.ball(0.11).at(x + 0.08, high - 0.12 + math.sin(a * math.pi) * 0.32, 0.26).paint(m.pick(("coralPink", "blossomLight", "paintRed"))).use("leaves")
+            m.box(0.18, 0.18, 0.12).at(x + 0.08, high - 0.12 + math.sin(a * math.pi) * 0.32, 0.26).paint(m.pick(("coralPink", "blossomLight", "paintRed"))).use("leaves")
         for x in (-half, half):
             for y in (0.7, 1.4, 2.1, 2.7):
                 m.ball(0.24).at(x + m.between(-0.1, 0.1), y, 0.1).paint("leaves").use("leaves")
@@ -346,10 +361,10 @@ def shop_hats(m, v):
         y = 1.0 if i % 2 else 1.5
         x, z = math.cos(math.radians(a)) * 0.34, math.sin(math.radians(a)) * 0.34
         with m.group() as hat:
-            _hat(m, i % 4, HATS[i], HATS[(i + 4) % len(HATS)])
+            (_hat if i < 3 else _small_hat)(m, i % 4, HATS[i], HATS[(i + 4) % len(HATS)])
         hat.tilt(z=-14 if x > 0 else 14).at(x, y, z)
     with m.group() as top:
-        _hat(m, 2, "clothTeal", "coralPink")
+        _small_hat(m, 2, "clothTeal", "coralPink")
     top.at(0, 1.8, 0)
 
 
@@ -371,11 +386,11 @@ def boat_frame(m, v):
             m.box(0.11, 0.62, 0.12).tilt(z=-side * 62).at(side * wide * 0.12, 0.76, z).paint("crate")
             m.box(0.11, 0.78, 0.12).tilt(z=-side * 14).at(side * wide * 0.78, 1.0, z).paint("crate")
     for k in range(3):
-        for i in range(7):
-            z = -2.07 + i * 0.66
-            wide = [1.0 * math.sqrt(max(0.05, 1 - (max(0.0, z + d) / 3.0) ** 2)) for d in (-0.33, 0.33)]
-            lean = math.degrees(math.atan2(wide[1] - wide[0], 0.66))
-            m.box(0.07, 0.2, 0.72).turn(lean).at(-(0.86 + k * 0.05) * (wide[0] + wide[1]) / 2, 1.05 + k * 0.23, z).paint(("plank", "woodPale")[(i + k) % 2])
+        for i in range(5):
+            z = -1.94 + i * 0.92
+            wide = [1.0 * math.sqrt(max(0.05, 1 - (max(0.0, z + d) / 3.0) ** 2)) for d in (-0.46, 0.46)]
+            lean = math.degrees(math.atan2(wide[1] - wide[0], 0.92))
+            m.box(0.07, 0.2, 1.0).turn(lean).at(-(0.86 + k * 0.05) * (wide[0] + wide[1]) / 2, 1.05 + k * 0.23, z).paint(("plank", "woodPale")[(i + k) % 2])
     # A ladder, a pot of tar and a pile of planks.
     for x in (-0.18, 0.18):
         m.box(0.07, 1.9, 0.07).tilt(z=20).at(1.75 + x * 0.1, 0, 0.9 + x).paint("post")
