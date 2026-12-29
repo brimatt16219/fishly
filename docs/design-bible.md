@@ -166,6 +166,47 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 - **The Toe goes** and an asteroid takes its place (decided 2026-12-29). The owner does not like it.
 - **Lanternquay is laid out anew as a whole.** Much was added to it over time that its first plan did not know of. Everything on it stays; where it stands may change.
+
+#### Crookgable, the thieves' city (theme decided 2026-12-29; the name and everything below it proposed)
+
+Levels 60 to 100. Its middle is at (-82, 382), south of home between Hollowkeel and Coral Steps, about 110 m in radius. It climbs from its harbour in the south to its highest house in the north, because the camera looks north: each row of houses is the wall of the next street up, and **its flat roofs are the edge of that street.** So nobody walks behind a tall house, no lane is hidden from a phone, and the ways over the roofs are real ways.
+
+```text
+                 N (up)
+   -105              0              105
+      .  .-----------------.   .--------.
+    .   /   THE TALL STORY  \  | PEDLAR'S|===  own jetty, nearest to home
+   /   |  11 m: nine houses, |-|  STACK  |
+  |    |  one on another     | '-\------'
+  | T  '--[]-----------[]---'     \
+  | H   THE SLATES  7.6 m, roofs   \   east road
+  | E    o cistern   planks         |
+  |     '---[]-------------[]--'    |
+  | V   UPPER LANES  4.2 m  ||roof  |
+  | A   '-[]--#BLIND GATE--[]--'    |
+  | T    ELBOW LANES  0.95 m       /
+  | S \                          .'
+   \   '.  LOOKAWAY QUAY  .-----'
+     '.   \__  ====  ____/   (o) EVERYBODY'S EVENING
+        '-..__ dock __/     tavern and its round terrace
+   [] a flight of stairs    # the market's door    === a jetty
+```
+
+| District                | What is there                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lookaway Quay           | The harbour. The Watch counts what comes in by the front, and nothing else                                                                       |
+| Everybody's Evening     | The tavern. Its round terrace over the water is the old pier, with its eight stones, its stage and its cook. Open to every level                  |
+| Elbow Lanes             | The lowest streets, one arm wide for the eye and three metres for the feet. The market's door is at a blind end                                   |
+| The Upper Lanes         | The street on the first roofs, with a long roof that runs out over the lower town                                                                  |
+| The Slates              | The roofs themselves: planks from house to house, a cistern that one fishes in, a trader who is only up there                                      |
+| The Vats                | The dyers' yard in the west, where the smoke gets its colours                                                                                     |
+| The Tall Story          | The landmark: nine crooked houses one on top of another. In the highest window a red lamp burns. Nobody lights it, and it is never explained        |
+| Pedlar's Stack          | Tamsin Rook, her hut and her prices, as ever, on the corner nearest home with a jetty of her own. Open to every level                              |
+
+- **Not Lashings, not Undersold, not Hollowkeel:** no pirates, no ships, no dead. Undersold is the branch that the guild opened in a town where nobody would look. This is the head house.
+- **The guild** is called the Quiet Hands. It takes nothing from anybody any more. **What it guards are names:** a book of all who came here to be somebody else. The Watch wants that book.
+- **Three shady jobs** open the market for good: a fish past the guards, a parcel that nobody may ask about, a way over the roofs at night. Then a thumb in purple ink, which shows only by the red lamps.
+- **The market** has a round of five nights. Each stall shows what is not out tonight and in how many nights it is again.
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
