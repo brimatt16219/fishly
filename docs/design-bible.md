@@ -115,7 +115,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Testing              | A closed test, then an open beta whose progress carries into launch                                                                                                                                           |
 | Updates after launch | A new area every 2 to 3 months                                                                                                                                                                                |
 | Analytics            | Anonymous gameplay events only. No personal tracking                                                                                                                                                          |
-| Code                 | Private GitHub repository with automatic checks                                                                                                                                                               |
+| Code                 | Public GitHub repository with automatic checks                                                                                                                                                                |
 | Server region        | North America first                                                                                                                                                                                           |
 | Server budget        | 25 to 100 US dollars a month before the game earns anything                                                                                                                                                   |
 | First builds         | A visual demo, then one polished island online                                                                                                                                                                |
@@ -3774,7 +3774,7 @@ Full detail is in `docs/architecture.md`.
 | Database    | PostgreSQL                                                                    |
 | Sign-in     | Better Auth: emailed code, Google or Discord                                  |
 | Hosting     | Page on Vercel, game server on Railway, database on Supabase, email by Resend |
-| Code        | Private GitHub repository with automatic checks                               |
+| Code        | Public GitHub repository with automatic checks                                |
 
 **Decided (2026-12-21, task 1.16):**
 
