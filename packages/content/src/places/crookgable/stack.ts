@@ -1,7 +1,8 @@
 import { DECK, ROCK } from '../../maps/rows.ts';
 import type { PlacePart } from '../types.ts';
 import { LEVEL, placed } from './at.ts';
-import { boxOf, edgesIn, houses, landOf, type Row, terracesOf } from './shape.ts';
+import { housesIn } from './houses.ts';
+import { boxOf, edgesIn, landOf, type Row, terracesOf } from './shape.ts';
 
 /**
  * Pedlar's Stack, where Tamsin Rook buys fish and sells bait to anybody at all: the corner of
@@ -22,9 +23,9 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 84, Y, -22, 0, 1],
 ];
 const THINGS: readonly Row[] = [
-  ...houses(Y, -7, [57, 64.2, 71.4, 78.6]),
-  ...houses(Y, -18.6, [59, 66.2, 73.4]),
-  ...houses(Y, -31, [64.6, 71.8]),
+  ...housesIn('stack'),
+  ['gable-bridge', 64, Y, -9.8, 12, 0],
+  ['gable-line', 63.4, Y, -27, -6, 1],
   ['landing-bell', JETTY.x - 2.6, Y, JETTY.z + 4.4, 160],
   ...placed(
     'stack',
@@ -49,8 +50,7 @@ const THINGS: readonly Row[] = [
     ],
     onGround,
   ),
-  ['gable-washing', 66.4, Y, -24, 80],
-  ['bench', 78, Y, -40, -60],
+  ['bench', 66, Y, -52, -20],
   ['bit-crate', 58.4, Y, -36, 10, 0],
 ];
 
@@ -75,5 +75,5 @@ export const STACK: PlacePart = {
   waters: [],
   terraces: terracesOf('stack'),
   givesWay: true,
-  blocking: { 'gable-house': 0.96 },
+  blocking: { 'gable-house': 0.96, 'gable-slim': 0.96 },
 };

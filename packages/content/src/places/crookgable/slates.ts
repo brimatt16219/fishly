@@ -1,16 +1,7 @@
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
-import {
-  boxOf,
-  edgesIn,
-  houses,
-  landOf,
-  line,
-  type Row,
-  rowsIn,
-  SHAPE,
-  terracesOf,
-} from './shape.ts';
+import { clearOf, housesIn } from './houses.ts';
+import { boxOf, edgesIn, landOf, line, type Row, rowsIn, SHAPE, terracesOf } from './shape.ts';
 
 /**
  * The Slates, where the streets are roofs: a cistern that holds rain and whoever came down with
@@ -25,7 +16,7 @@ export const ROOF_STALL = { x: 14.6, z: -26.6 } as const;
 
 const LAMPS: readonly Row[] = [
   ...fronts,
-  ['gable-lamp', 14, LOW, -14, 0, 1],
+  ['gable-lamp', 18.4, LOW, -10.4, 0, 1],
   ['gable-lamp', -20, LOW, -13, 0, 0],
   ['gable-lamp', 43, LOW, -30, 0, 0],
   ['gable-lamp', 0, Y, -30, 0, 1],
@@ -33,9 +24,10 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 33, Y, -40, 0, 1],
 ];
 const THINGS: readonly Row[] = [
-  ...houses(LOW, -13.8, [-30.6, -23.4, 4.6, 11.8, 34.6]),
-  ...houses(Y, -32.6, [-27.4, -10.6, -3.4, 3.8, 31.4]),
-  ...chimneys.filter(([, x, , z]) => Math.hypot(x - CISTERN.x, z - CISTERN.z) > 6),
+  ...housesIn('slates'),
+  ...clearOf(chimneys, 'slates').filter(
+    ([, x, , z]) => Math.hypot(x - CISTERN.x, z - CISTERN.z) > 6,
+  ),
   ['gable-cistern', CISTERN.x, Y, CISTERN.z, 0],
   ['gable-slates', -14, Y, -26, 20],
   ['gable-slates', 18.6, Y, -25.6, -20],
@@ -62,6 +54,7 @@ export const SLATES: PlacePart = {
   givesWay: true,
   blocking: {
     'gable-house': 0.96,
+    'gable-slim': 0.96,
     'gable-roof-garden': 0.9,
     'gable-slates': 0.8,
     'gable-stall': 0.9,

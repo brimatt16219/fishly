@@ -91,22 +91,10 @@ export const edgesIn = (part: PartId): Corner[][] =>
     ([from, to]) => [from, to],
   );
 
-/** A row of standing houses, no two alike and none of them quite straight. */
-export const houses = (y: number, z: number, xs: readonly number[]): Row[] =>
-  xs.map((x, i): Row => {
-    const roll = Math.abs(Math.round(x * 7 + z * 13));
-    return [
-      'gable-house',
-      x,
-      y,
-      round(z + ((roll % 5) - 2) * 0.22),
-      (roll % 7) - 3,
-      (i * 2 + Math.abs(Math.round(z))) % 5,
-    ];
-  });
-
-/** How wide one house of a row is, as `gable-front` is built. */
+/** How wide one house of a row is, as `gable-front` is built, and from what width on there is a narrow one. */
 const FRONT = 8;
+const WHOLE = 7.2;
+const SLIM = 3.6;
 const ROOFS: Readonly<Record<StreetId, number>> = { upper: 0, slates: 1, crown: 1 };
 
 /**
@@ -133,14 +121,21 @@ export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
       for (const [start, end] of [...stairs, [bx, bx] as const]) {
         const long = start - from;
         const count = Math.max(1, Math.round(long / FRONT));
-        for (let k = 0; long > 2 && k < count; k++) {
+        if (long >= SLIM && long < WHOLE) {
+          const x = round((from + start) / 2);
+          if (inBox(box, x, az - 0.01)) {
+            const which = Math.abs(Math.round(x + az)) % 2;
+            fronts.push(['gable-front-slim', x, below, az, 0, ROOFS[id] * 2 + which, 1]);
+          }
+        }
+        for (let k = 0; long >= WHOLE && k < count; k++) {
           const x = round(from + (long * (k + 0.5)) / count);
           if (inBox(box, x, az - 0.01)) {
             const which = Math.abs(Math.round(x * 3 + az)) % 4;
             fronts.push(['gable-front', x, below, az, 0, ROOFS[id] * 4 + which, 1]);
           }
           const chimneyZ = az - 2.6;
-          if (k % 2 === 0 && long > 9 && inBox(box, x, chimneyZ)) {
+          if ((k + Math.abs(Math.round(ax))) % 2 === 0 && inBox(box, x, chimneyZ)) {
             chimneys.push([
               'gable-chimney',
               round(x + 1.6),

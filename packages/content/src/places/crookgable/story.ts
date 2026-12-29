@@ -1,6 +1,7 @@
 import type { PlacePart } from '../types.ts';
 import { LEVEL, SPOTS } from './at.ts';
-import { boxOf, edgesIn, houses, landOf, type Row, rowsIn, terracesOf } from './shape.ts';
+import { clearOf, housesIn } from './houses.ts';
+import { boxOf, edgesIn, landOf, type Row, rowsIn, terracesOf } from './shape.ts';
 
 /**
  * The Tall Story, the landmark: nine houses, each built on the roof of the last by somebody who
@@ -19,9 +20,8 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 8.4, Y, -58.4, 0, 1],
 ];
 const THINGS: readonly Row[] = [
-  ...houses(Y, -66, [-23, 17.4]),
-  ...houses(Y, -77.6, [-21, 18]),
-  ...chimneys,
+  ...housesIn('story'),
+  ...clearOf(chimneys, 'story'),
   ['bench', -11, Y, -60, 20],
   ['bench', 4.6, Y, -60, -20],
   ['gable-washing', 12.4, Y, -59.4, 0],
@@ -38,5 +38,5 @@ export const STORY: PlacePart = {
   waters: [],
   terraces: terracesOf('story'),
   givesWay: true,
-  blocking: { 'gable-house': 0.96, 'gable-tall-story': 1 },
+  blocking: { 'gable-house': 0.96, 'gable-slim': 0.96, 'gable-tall-story': 1 },
 };

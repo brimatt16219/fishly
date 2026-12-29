@@ -181,6 +181,29 @@ def front(m, v):
     m.stands()
 
 
+@of("lanes", "front-slim", 4)
+def front_slim(m, v):
+    """A house one window wide, for where the street above turns a corner. The first two are low, the others a hand higher."""
+    high, wide = UNDER[v // 2], 3.6
+    m.box(wide, high, 0.3).at(0, 0, 0.02).paint(WALLS[(v + 2) % 5])
+    m.box(wide, 0.6, 0.12).at(0, 0, 0.2).paint("stormSlateDark")
+    m.box(wide, high - 1.95, 0.2).at(0, 1.95, 0.24).paint(WALLS[(v * 2 + 1) % 5])
+    beams(m, -wide / 2, wide / 2, 1.95, high, 0.34, DARK, 3, cross=False)
+    if v % 2:
+        door(m, -0.6, 0, 0.17, "clothPurple", 0.9)
+        window(m, 0.95, 0.9, 0.17, 0.6, 0.8)
+        shutters(m, 0.1, 2.3, 0.36, 0.9, 0.6, "inkRed")
+    else:
+        # Boxes that were put down for a moment, once.
+        window(m, -0.8, 0.9, 0.17, 0.7, 0.8, lit=False)
+        m.box(0.8, 0.7, 0.6).at(0.9, 0, 0.55).turn(8).paint(WOOD)
+        m.box(0.6, 0.5, 0.5).at(0.8, 0.7, 0.5).turn(-14).paint("stormPlank")
+        for x in (-0.8, 0.8):
+            window(m, x, 2.3, 0.36, 0.6, 0.6)
+    m.box(wide, 0.16, 0.62).at(0, high, 0.12).paint("stormSlateDark")
+    m.stands()
+
+
 @of("lanes", "chimney", 3)
 def chimney(m, v):
     """What comes up through the pavement of a street that is a roof."""
@@ -276,6 +299,107 @@ def house(m, v):
         # A plank to next door. One end of it is nailed down.
         m.box(1.6, 0.1, 0.5).at(half * 0.9, y + 0.02, deep * 0.2).tilt(z=3).paint(WOOD)
     m.stands(half * 2, deep * 2)
+
+
+@of("quay", "slim", 3)
+def slim(m, v):
+    """
+    A house in a gap where there was no room for one: as wide as a bed is long, and as high as
+    it had to be. It leans, but on nobody in particular.
+    """
+    half, deep = 1.75, 2.05
+    floors = ((2.5, 2.2, 2.1), (2.4, 2.1, 2.0, 1.9), (2.6, 2.3))[v]
+    y = 0.0
+    m.box(half * 2 + 0.1, 0.5, deep * 2 + 0.1).paint("stormSlateDark")
+    for i, high in enumerate(floors):
+        w, d = half + 0.13 * i, deep + 0.08 * i
+        with m.group() as storey:
+            m.box(w * 2, high, d * 2).paint(WALLS[(v * 2 + i * 3 + 1) % 5])
+            beams(m, -w, w, 0.02 if i else 0.5, high, d, (WOOD, DARK)[(v + i) % 2], 2, cross=i == 1)
+            for side in (-1, 1):
+                m.box(0.1, 0.16, d * 2).at(side * w, high - 0.16, 0).paint(DARK)
+            if i == 0:
+                door(m, (-0.7, 0.6, 0)[v], 0, d, ("clothPurple", "inkRed", "clothNavy")[v], 0.9)
+            elif (v + i) % 3 == 2:
+                shutters(m, 0.1, high * 0.28, d, 0.9, 0.9, ("inkRed", "clothPurple", "stormSlateDeep")[v])
+            else:
+                for x in (-0.75, 0.75):
+                    window(m, x, high * 0.28, d, 0.6, 0.9)
+        storey.at(0.14 * i * (1 if v % 2 else -1), y, 0.05 * i).turn((0, -3, 4, -5)[i]).tilt(z=(0, 0.8, -0.8)[v] * i)
+        y += high
+    lean = 0.14 * len(floors) * (1 if v % 2 else -1)
+    with m.group() as cap:
+        roof(m, half * 2 + 0.7, (2.9, 2.4, 3.4)[v], deep * 2 + 0.4, TILES[(v * 2 + 1) % 5], 0, 0.3, WALLS[(v + 2) % 5])
+        window(m, 0.2, 0.4, deep + 0.56, 0.5, 0.7, bars=False)
+    cap.at(lean, y, 0.1).turn((3, -4, 2)[v])
+    if v != 1:
+        stack_of(m, lean + (0.9, 0, -0.9)[v], y + 0.6, -0.7, 2.1, 0.5, (None, None, "glimCap")[v])
+    if v == 1:
+        # What was thrown out of the top window has caught on the one below. It has been there since.
+        m.box(0.7, 0.9, 0.05).at(0.8, y - 1.9, deep + 0.5).paint("inkRed").use("leaves")
+        m.box(0.06, 0.06, 0.9).at(0.8, y - 1.0, deep + 0.3).paint(DARK)
+    m.stands(half * 2 + 0.3, deep * 2 + 0.3)
+
+
+@of("lanes", "bridge", 2)
+def bridge(m, v):
+    """
+    A room over a lane, from one house to the next, for whoever lives in both under two names.
+    One walks under it: its floor is higher than a hat.
+    """
+    long, low = 6.4, 2.95
+    for x in (-long / 2 + 0.15, long / 2 - 0.15):
+        for z in (-0.95, 0.95):
+            m.box(0.22, low, 0.22).at(x, 0, z).paint(DARK)
+        limb(m, [(x, low - 1.0, 0.95, 0.08), (x * 0.66, low + 0.05, 0.95, 0.08)], DARK, 4)
+    m.box(long, 0.2, 2.4).at(0, low, 0).paint(DARK)
+    with m.group() as rooms:
+        m.box(long - 0.1, 1.9, 2.2).paint(WALLS[(1, 2)[v]])
+        beams(m, -long / 2, long / 2, 0, 1.9, 1.1, (DARK, WOOD)[v], 4)
+        for i, x in enumerate((-2.1, 0.0, 2.1)):
+            (shutters if i == v * 2 else window)(m, x, 0.55, 1.1, 0.8, 0.8)
+    rooms.at(0, low + 0.2, 0).tilt(z=(1.2, -1.4)[v])
+    w = long / 2 + 0.2
+    m.loft([
+        [(x, low + 2.05, -1.5), (x, low + 2.05, 1.5), (x, low + 3.1 + up, 0.1), (x, low + 3.1 + up, -0.1)]
+        for x, up in ((-w, 0.0), (0.0, -0.22), (w, 0.1))
+    ]).paint(TILES[(1, 2)[v]])
+    glow(m, (-0.9, 0.9)[v], low, 0.9, (RED, PURPLE)[v], 0.36)
+    m.stands()
+
+
+@of("lanes", "steps")
+def steps(m, v):
+    """A stair up to a door that was bricked up. The stair is still swept."""
+    for i in range(6):
+        m.box(0.52, 0.36 * (i + 1), 1.3).at(-1.5 + i * 0.5, 0, 0).paint(("stormSlateDark", "stormSlate")[i % 2])
+        m.box(0.5, 0.05, 1.2).at(-1.5 + i * 0.5, 0.36 * (i + 1) - 0.02, 0).paint("stormSlateLight")
+    m.box(1.5, 2.16, 1.3).at(1.9, 0, 0).paint("stormSlateDark")
+    m.box(1.5, 0.06, 1.3).at(1.9, 2.16, 0).paint("stormSlateLight")
+    m.box(1.6, 5.0, 0.3).at(1.9, 0, -0.78).paint("foundryBrick")
+    m.box(1.0, 1.9, 0.08).at(1.9, 2.2, -0.62).paint("foundryBrickDark")
+    m.box(1.3, 0.16, 0.14).at(1.9, 4.1, -0.6).paint("stormSlateLight")
+    m.box(1.9, 0.16, 0.6).at(1.9, 5.0, -0.78).paint("stormSlateDark")
+    m.box(0.06, 0.9, 0.06).at(2.6, 2.2, 0.6).paint("iron")
+    m.box(1.5, 0.05, 0.05).at(1.9, 3.05, 0.6).paint("iron")
+    glow(m, 1.05, 3.3, -0.4, PURPLE, 0.28, light=False)
+    m.box(0.1, 0.9, 0.1).at(0.4, 0.0, 0.74).tilt(x=8, z=20).paint("woodPale")
+    m.stands(4.6, 1.6, 0.5, -0.1)
+
+
+@of("lanes", "line", 2)
+def line_over(m, v):
+    """A line of washing from window to window, over a lane. Nobody has ever been seen to take it in."""
+    long = 5.6
+    for x in (-long / 2, long / 2):
+        m.box(0.1, 0.1, 0.5).at(x, 4.5, 0).paint(DARK)
+    limb(m, [(-long / 2, 4.55, 0.2, 0.025), (0, 4.2, 0.2, 0.025), (long / 2, 4.55, 0.2, 0.025)], "rope", 3)
+    cloths = ("nightDeep", "clothPurple", "ivoryShade", "inkRed", "stormSlateDeep")
+    for i in range(6):
+        x = -2.2 + i * 0.86
+        wide, tall = 0.36 + 0.24 * ((i + v) % 2), 0.6 + 0.2 * ((i * 2 + v) % 3)
+        m.box(wide, tall, 0.05).at(x, 4.24 + 0.05 * x * x - tall, 0.2).paint(cloths[(i * 2 + v) % 5]).use("leaves")
+    m.stands()
 
 
 @of("quay", "watch-box")
@@ -538,14 +662,14 @@ def tall_story(m, v):
     # Width, depth, height, aside, turn and lean of each, from the ground.
     storeys = (
         (13.6, 10.8, 3.6, 0, 0, 0),
-        (12.2, 9.6, 3.0, 0.5, 4, 0),
-        (12.8, 9.0, 2.6, -0.5, -5, 1.5),
-        (9.8, 7.8, 3.2, 0.5, 7, -2),
-        (10.6, 7.2, 2.4, 0.9, -4, 2),
-        (7.8, 6.4, 2.8, -0.2, 9, -2.5),
-        (8.4, 5.8, 2.2, -0.7, -7, 1.5),
-        (5.6, 4.8, 2.6, -0.1, 6, -2.5),
-        (4.2, 3.8, 2.4, 0.4, -9, 3),
+        (12.2, 9.6, 3.0, 0.7, 4, 0),
+        (12.8, 9.0, 2.6, -0.7, -5, 1.5),
+        (9.8, 7.8, 3.2, 0.8, 7, -2),
+        (10.6, 7.2, 2.4, 1.7, -4, 2.5),
+        (7.8, 6.4, 2.8, 0.5, 9, -3),
+        (8.4, 5.8, 2.2, -0.9, -7, 2),
+        (5.6, 4.8, 2.6, -0.8, 6, -3.5),
+        (4.2, 3.8, 2.4, 0.1, -9, 4),
     )
     for i, (wide, deep, high, aside, turn, lean) in enumerate(storeys):
         w, d = wide / 2, deep / 2
@@ -568,6 +692,8 @@ def tall_story(m, v):
                 count = max(2, round(wide / 2.6))
                 for k in range(count):
                     x = -w + wide * (k + 0.5) / count
+                    if i == 6 and k == 2:
+                        continue
                     if (i * 5 + k * 3) % 4 == 1:
                         shutters(m, x, high * 0.28, d, 0.9, 1.0, ("clothPurple", "inkRed", "stormSlateDeep")[(i + k) % 3])
                     elif (i + k) % 5 != 4:
@@ -580,6 +706,22 @@ def tall_story(m, v):
                 for x in (-0.65, 0, 0.65):
                     m.box(0.07, 0.7, 0.07).at(side * (w - 1.0) + x, 0.36, d + 1.14).paint(DARK)
                 limb(m, [(-side * w, high * 0.4, 0, 0.26), (-side * (w + 0.8), high * 0.5, 0, 0.24), (-side * (w + 0.9), high + 1.6, 0, 0.2)], "iron", 6)
+            if i in (1, 3, 5):
+                # Its own gable, which was the front of a roof until somebody built on that. The next house has it in the ribs.
+                gx, gw = (w * 0.46, 3.4 - i * 0.22) if i % 4 == 1 else (-w * 0.44, 3.2 - i * 0.2)
+                with m.group() as gable:
+                    roof(m, gw, gw * 0.72, 1.5, TILES[(i * 2 + 1) % 5], 0, 0.28, WALLS[(i + 3) % 5])
+                    window(m, gw * 0.07, 0.3, 1.0, 0.6, 0.7, bars=False)
+                gable.at(gx, high + 0.02, d - 0.35)
+            if i == 4:
+                # A room that did not fit, so it hangs outside, and a door beside it that opens on the air.
+                m.box(2.0, 1.7, 1.2).at(w + 0.6, 0.45, 0.8).paint(WALLS[0])
+                m.box(1.3, 0.14, 1.4).at(w + 0.85, 0.32, 0.8).paint(DARK)
+                window(m, w + 0.75, 0.9, 1.4, 0.7, 0.8)
+                m.pyramid(2.4, 1.1, 1.7).at(w + 0.6, 2.15, 0.8).paint(TILES[4])
+                limb(m, [(w - 0.1, -1.2, 0.9, 0.12), (w + 1.3, 0.35, 0.9, 0.12)], DARK, 4)
+            if i == 6:
+                door(m, w * 0.62, 0.1, d, "inkRed", 0.8, 1.6)
         one.at(aside, y, 0).turn(turn).tilt(z=lean)
         y += high
     # The top window: the lamp fills all of it, and can be seen from the next island.
@@ -591,10 +733,28 @@ def tall_story(m, v):
         m.cylinder(0.05, 1.6, 5).at(0.3, 5.9, 0).paint("iron")
         m.ball(0.16).at(0.3, 7.3, 0).paint("brass")
         m.light(0, 1.4, 2.2)
-    top.at(0.4, y - 2.4, 0).turn(-9).tilt(z=3)
+    top.at(0.1, y - 2.4, 0).turn(-9).tilt(z=4)
     # Its props: whoever lives next to it has put a beam against it, to be on the safe side.
     limb(m, [(-7.2, 0, 4.6, 0.22), (-5.6, 9.8, 3.2, 0.2)], DARK, 5)
     limb(m, [(7.2, 0, 4.4, 0.22), (5.8, 12.0, 2.6, 0.2)], DARK, 5)
+    # Ladders from one balcony to the next, for whoever may not use the stairs, and lamps where one would trip.
+    for x, low, high, z in ((-5.2, 6.7, 12.5, 5.5), (4.7, 15.0, 20.2, 4.5)):
+        for side in (-0.26, 0.26):
+            limb(m, [(x + side, low, z, 0.05), (x + side + 0.5, high, z - 1.1, 0.05)], "woodPale", 4)
+        for k in range(int((high - low) / 0.6)):
+            t = (k + 0.5) * 0.6 / (high - low)
+            m.box(0.56, 0.07, 0.07).at(x + 0.5 * t, low + (high - low) * t, z - 1.1 * t).paint("woodPale")
+    # Its washing goes from the fifth house to a pole, and has been up there longer than the sixth.
+    limb(m, [(-3.6, 15.4, 4.0, 0.03), (-6.0, 13.9, 4.4, 0.03), (-8.2, 14.2, 4.6, 0.03)], "rope", 3)
+    limb(m, [(-5.6, 9.6, 3.6, 0.1), (-8.2, 14.4, 4.6, 0.08)], DARK, 4)
+    for k, (x, up, colour) in enumerate(((-4.6, 14.8, "inkRed"), (-5.5, 14.1, "ivoryShade"), (-6.5, 13.9, "nightDeep"), (-7.4, 14.0, "clothPurple"))):
+        m.box(0.6, 0.8 + 0.2 * (k % 2), 0.05).at(x, up - 0.95 - 0.2 * (k % 2), 4.3).paint(colour).use("leaves")
+    for x, up, z, colour in ((5.9, 9.3, 5.4, PURPLE), (-4.0, 19.0, 4.2, RED), (3.9, 21.6, 3.7, PURPLE)):
+        m.box(0.07, 0.07, 1.0).at(x, up, z - 0.45).paint("iron")
+        glow(m, x, up, z, colour, 0.42, light=False)
+    smoke(m, 6.9, 10.9, 0, "glimCap")
+    smoke(m, -4.4, 16.4, 0, "glimCap")
+    smoke(m, 4.1, 21.5, 0, "inkRed")
     glow(m, 1.6, 3.2, 6.2, PURPLE, 0.44)
     m.stands(14.8, 12)
 

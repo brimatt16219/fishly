@@ -4,7 +4,8 @@ import type { Corner } from '../../types.ts';
 import pierShape from '../everybodysEvening.json' with { type: 'json' };
 import type { PlacePart } from '../types.ts';
 import { LEVEL, moved, placed, SPOTS } from './at.ts';
-import { boxOf, edgesIn, houses, landOf, type Row, terracesOf } from './shape.ts';
+import { housesIn } from './houses.ts';
+import { boxOf, edgesIn, landOf, type Row, terracesOf } from './shape.ts';
 
 /**
  * Everybody's Evening (task 5.18), the tavern of Crookgable: its terrace over the water is the
@@ -30,9 +31,9 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 80, Y, 21, 0, 1],
 ];
 const THINGS: readonly Row[] = [
-  ...houses(Y, 28, [55, 62.2, 69.4]),
-  ...houses(Y, 17, [52, 59.2, 66.4, 73.6]),
-  ...houses(Y, 5.6, [54.6, 61.8, 69, 76.2]),
+  ...housesIn('evening'),
+  ['gable-bridge', 62.4, Y, 30.6, -8, 1],
+  ['gable-line', 64.6, Y, 16, 8, 0],
   ...placed('evening', [
     ['evening-stage', pierShape.stage.x, LAWN, pierShape.stage.z, 0],
     ...pierShape.stones.map(({ x, z }, i): Row => ['evening-stone', x, LAWN, z, 0, i]),
@@ -46,7 +47,6 @@ const THINGS: readonly Row[] = [
     ['evening-mast', -5, LAWN, 6.2, 0],
     ['evening-mast', 5, LAWN, 6.2, 0],
   ]),
-  ['gable-washing', 66.4, Y, 14, 10],
   ['bench', 85, Y, 14, -90],
   ['bit-signpost', 52.4, Y, 41, -20, 0],
   ['gull', 93, Y, 10, 60],

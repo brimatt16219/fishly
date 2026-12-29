@@ -48,9 +48,12 @@ def rows():
     """The houses that a street stands on, as `rowsIn` of places/crookgable/shape.ts counts them."""
     for name in BELOW:
         corners = outline(SHAPE["streets"][name])
-        for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
+        for i, (ax, az) in enumerate(corners):
+            bx, bz = corners[(i + 1) % len(corners)]
             if az != bz or bx - ax < 4:
                 continue
+            # A tongue that runs out over the town is roof all the way back.
+            tongue = min(az - corners[i - 1][1], az - corners[(i + 2) % len(corners)][1]) >= 8
             stairs = sorted(
                 (f["at"] - f["half"], f["at"] + f["half"])
                 for f in SHAPE["flights"].values()
@@ -62,9 +65,7 @@ def rows():
                 count = max(1, round(long / FRONT))
                 if long > 2:
                     for k in range(count):
-                        # A tongue that runs out over the town is roof all the way back.
-                        deep = {9: 12, 11: 5.6}.get(round(bx - ax), DEEP)
-                        yield name, start + long * (k + 0.5) / count, az, long / count, deep
+                        yield name, start + long * (k + 0.5) / count, az, long / count, 11 if tongue else DEEP
                 start = b
 
 

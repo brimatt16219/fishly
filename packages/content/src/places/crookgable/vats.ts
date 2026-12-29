@@ -1,6 +1,7 @@
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
-import { boxOf, edgesIn, houses, landOf, type Row, terracesOf } from './shape.ts';
+import { housesIn } from './houses.ts';
+import { boxOf, edgesIn, landOf, type Row, terracesOf } from './shape.ts';
 
 /**
  * The Vats, where the smoke of Crookgable gets its colours. What is dyed here is cloth, by day.
@@ -18,8 +19,8 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', -70, Y, -29, 0, 1],
 ];
 const THINGS: readonly Row[] = [
-  ...houses(Y, 15, [-78, -70.8, -63.6]),
-  ...houses(Y, -42.4, [-84, -76.8, -69.6]),
+  ...housesIn('vats'),
+  ['gable-bridge', -61, Y, 14.2, 10, 1],
   ['gable-washing', -80.4, Y, 6.6, 0],
   ['gable-washing', -63.4, Y, -13, 90],
   ['gable-washing', -94.4, Y, -13, 90],
@@ -44,5 +45,5 @@ export const VATS: PlacePart = {
   waters: [],
   terraces: terracesOf('vats'),
   givesWay: true,
-  blocking: { 'gable-house': 0.96, 'gable-vat': 0.92 },
+  blocking: { 'gable-house': 0.96, 'gable-slim': 0.96, 'gable-vat': 0.92 },
 };
