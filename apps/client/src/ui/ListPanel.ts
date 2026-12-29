@@ -1,4 +1,5 @@
 import { keepMoving } from '../effects/auras/picture';
+import { OWNED } from './cellWords';
 import {
   GameWindow,
   type Page as Laid,
@@ -65,7 +66,7 @@ const nameOfButton = (button: Element): string =>
 /** A line under a name, with a class to colour it by. */
 export interface Detail {
   words: string;
-  as: 'todo' | 'taken' | 'taken short' | 'warning' | 'news-line';
+  as: 'todo' | 'taken' | 'taken short' | 'warning' | 'news-line' | 'owned';
   picture?: HTMLElement | undefined;
 }
 
@@ -92,6 +93,8 @@ export interface Row extends Named {
   packs?: readonly HTMLElement[];
   /** Something the player cannot have yet, or is done with. */
   locked?: boolean;
+  /** Had already, and of no more use here: it is grey. */
+  spent?: boolean;
   /** What pressing the words does, in place of showing the whole. */
   press?: () => void;
   /** For what cannot be pressed now, where `press` is what the row is for. */
@@ -411,6 +414,7 @@ export abstract class ListPanel extends GameWindow {
       does.append(...more, ...packs, ...buttons);
     }
     this.thing.classList.toggle('locked', row?.locked === true);
+    this.thing.classList.toggle('spent', row?.spent === true);
     this.thing.replaceChildren(place(row?.cell?.draw?.(isRoomy())), told, does);
   }
 
@@ -471,7 +475,7 @@ export abstract class ListPanel extends GameWindow {
   private rowOf(row: Row): HTMLElement {
     const { scroller: list } = this;
     const box = document.createElement('div');
-    box.className = `item${row.locked ? ' locked' : ''}${row.className ? ` ${row.className}` : ''}`;
+    box.className = `item${row.locked ? ' locked' : ''}${row.spent ? ' spent' : ''}${row.className ? ` ${row.className}` : ''}`;
     if (list.classList.contains('pictures')) box.append(place(row.picture));
     const words = this.button('', row.press ?? (() => this.read(row)));
     words.className = 'words';
@@ -631,7 +635,7 @@ function place(picture: HTMLElement | undefined): HTMLElement {
 
 function countOf({ count }: Row): HTMLElement {
   const box = document.createElement('div');
-  box.className = 'count';
+  box.className = count === OWNED ? 'count owned' : 'count';
   if (count !== undefined) box.append(count);
   return box;
 }

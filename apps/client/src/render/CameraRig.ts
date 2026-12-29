@@ -93,6 +93,11 @@ export class CameraRig {
     return PIXELS_PER_METRE * this.zoom;
   }
 
+  /** How many times nearer than usual it is. */
+  get magnified(): number {
+    return this.zoom;
+  }
+
   /** How much of the world the picture spans at the usual view, in metres. */
   get span(): { width: number; height: number } {
     return {

@@ -1,5 +1,6 @@
 import type { Toy, ToyRules } from '@fishly/content';
 import { roomFor, type ToyRequest } from '@fishly/shared';
+import { OWNED } from '../ui/cellWords';
 import type { Kept } from '../ui/GameWindow';
 import { coinCount } from '../ui/GameWindow';
 import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
@@ -96,14 +97,19 @@ export class ToysPanel extends ListPanel {
         if (count > space) button.disabled = true;
         return button;
       };
-      const held = toy.kind === 'toy' ? 'Yours' : `You have ${own} of ${rules.most}`;
+      const isOwned = toy.kind === 'toy';
+      const held = isOwned ? OWNED : `You have ${own} of ${rules.most}`;
       return {
         key: toy.id,
         picture: this.pictureOf(toy),
         name: toy.name,
         count: coinCount(toy.price),
         // One of the two: there is no room for both beside a picture.
-        details: own > 0 ? [{ words: held, as: 'taken' as const }] : [toy.words],
+        details:
+          own > 0
+            ? [{ words: held, as: isOwned ? ('owned' as const) : ('taken' as const) }]
+            : [toy.words],
+        spent: isOwned && own > 0,
         packs: toy.kind === 'toy' ? [buy(1)] : rules.packs.map(buy),
       };
     };

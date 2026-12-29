@@ -21,6 +21,7 @@ import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
 import { OUTLINE, outlined } from '../render/outline';
+import { settledView } from '../render/settledView';
 
 /** One thing the Fen remembers: a model of the past, and where it was. */
 export interface Memory {
@@ -74,6 +75,7 @@ export class Remembered {
   readonly strength = uniform(0);
   /** How ruffled the water is, 0 to 1: it tears a picture lying in it. */
   readonly ruffle = uniform(0);
+  private readonly settled = uniform(settledView.shift);
   /** Turns the colours into another light: how much, and which. */
   readonly wash = uniform(new THREE.Color(1, 1, 1));
 
@@ -182,10 +184,12 @@ export class Remembered {
     // Where a pixel is across and up the screen, in metres, measured from the
     // world so that the streaks stay put as the camera moves.
     const onScreen = cameraViewMatrix.mul(vec4(positionWorld, 0));
-    const row = floor(onScreen.y.mul(8)).div(8);
+    const row = floor(onScreen.y.add(this.settled.y).mul(8)).div(8);
     const streak = step(
       this.ruffle.mul(0.8).sub(0.8),
-      mx_noise_float(vec3(onScreen.x.mul(0.14), row.mul(3.1), this.seconds.mul(0.35))),
+      mx_noise_float(
+        vec3(onScreen.x.add(this.settled.x).mul(0.14), row.mul(3.1), this.seconds.mul(0.35)),
+      ),
     );
     const whole = mix(streak, float(1), step(0, this.stand));
     return mix(this.strength.mul(WALL_SHARE), this.strength.mul(1.5).min(1), lit)

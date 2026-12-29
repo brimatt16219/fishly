@@ -333,6 +333,11 @@ export class PixelPipeline {
     return this.size;
   }
 
+  /** How large a game pixel is against one of the usual view: over 1 when the player has come nearer. */
+  get nearer(): number {
+    return this.size.scale / chooseScale(this.bufferSize.x, this.bufferSize.y);
+  }
+
   get backendName(): string {
     const backend = this.renderer.backend as { isWebGPUBackend?: boolean };
     return backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2';
