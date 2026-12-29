@@ -69,7 +69,8 @@ describe('fish that swim by', () => {
 
   it('come in every water that has any, stay in it, and lie clear of the shore', () => {
     const met = new Map<string, Set<string>>();
-    const places = sea.places.map(({ x, z, radius }) => ({ x, z, radius }));
+    // The districts too: the small waters of a big island lie far from its middle.
+    const places = [...sea.places, ...sea.districts].map(({ x, z, radius }) => ({ x, z, radius }));
     let id = 0;
     let looked = 0;
     let strayed = 0;

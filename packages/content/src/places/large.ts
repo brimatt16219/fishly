@@ -6,6 +6,7 @@ import { HOLLOWKEEL } from './hollowkeel/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
 import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
+import { OWLIGHT } from './owlight/index.ts';
 import { makeProvingGround } from './provingGround.ts';
 import { SIMMERDOWN } from './simmerdown/index.ts';
 import { STORMCROWN } from './stormcrown/index.ts';
@@ -30,6 +31,7 @@ declare global {
 export const LARGE_PLACES: readonly LargePlaceData[] = [
   HOLLOWKEEL,
   CROOKGABLE,
+  OWLIGHT,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

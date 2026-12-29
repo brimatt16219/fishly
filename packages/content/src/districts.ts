@@ -1,5 +1,6 @@
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
+import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
 import { onSimmerdown, SPOTS as SIMMER } from './places/simmerdown/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
@@ -260,6 +261,74 @@ export const DISTRICTS: readonly District[] = [
     note: 'Nine houses, one on top of another. Somebody is always up.',
     ...onCrookgable(-4, -62),
     radius: 24,
+  },
+  {
+    id: 'windfall-orchard',
+    of: 'owlight',
+    name: 'Windfall Orchard',
+    note: 'Shake a tree over the stream, and see what comes up for the fruit.',
+    ...onOwlight(OWL.orchard.x, OWL.orchard.z),
+    radius: 29,
+    trap: [-4, 34],
+  },
+  {
+    id: 'mothwick-wood',
+    of: 'owlight',
+    name: 'Mothwick Wood',
+    note: 'Birches, paper lamps and moths. Borrow a net after dark and catch your bait.',
+    ...onOwlight(OWL.mothwick.x, OWL.mothwick.z),
+    radius: 28,
+    trap: [-24, -34],
+  },
+  {
+    id: 'overnight-wood',
+    of: 'owlight',
+    name: 'The Overnight Wood',
+    note: 'A wood that everybody grows. Let its fish go, and by tomorrow it is taller.',
+    ...onOwlight(OWL.wood.x, OWL.wood.z),
+    radius: 20,
+    trap: [-32, -8],
+  },
+  {
+    id: 'toadstools',
+    of: 'owlight',
+    name: 'Toadstools',
+    note: 'Keep still on a cap and it sinks towards the light, where the great ones are.',
+    ...onOwlight(OWL.toads.x, OWL.toads.z),
+    radius: 28,
+    trap: [28, 10],
+  },
+  {
+    id: 'nightcap-row',
+    of: 'owlight',
+    name: 'Nightcap Row',
+    note: 'Everybody here has been ready for bed for four hundred years.',
+    ...onOwlight(-12, 58),
+    radius: 28,
+  },
+  {
+    id: 'the-perch',
+    of: 'owlight',
+    name: 'The Perch',
+    note: 'The sun sat down in this tree one evening, to get its breath.',
+    ...onOwlight(OWL.perch.x, OWL.perch.z),
+    radius: 34,
+  },
+  {
+    id: 'yawning-bank',
+    of: 'owlight',
+    name: 'The Yawning Bank',
+    note: 'Try not to. Somebody has left a bed out.',
+    ...onOwlight(40, -22),
+    radius: 18,
+  },
+  {
+    id: 'the-dark-end',
+    of: 'owlight',
+    name: 'The Dark End',
+    note: 'This is as far as the night has come. It is waiting to be asked.',
+    ...onOwlight(OWL.dark.x, OWL.dark.z),
+    radius: 15,
   },
 ];
 

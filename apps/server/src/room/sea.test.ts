@@ -119,7 +119,7 @@ describe('the open sea in the room', () => {
     const shoals = () => [...page.room.state.shoals.values()];
     // Somewhere in the channels with none of the room's own shoals near.
     // Far enough apart that no one shoal covers all of them.
-    const x = [300, 370, 220, -250, -330].find((far) =>
+    const x = [200, -330, -450, -250].find((far) =>
       shoals().every((one) => Math.hypot(one.x - far, one.z) > 60),
     );
     if (x === undefined) throw new Error('Shoals everywhere');

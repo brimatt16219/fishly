@@ -1,12 +1,10 @@
-import { FISH, MOTHS, ORCHARD, TOWNSFOLK, WINCHES } from '@fishly/content';
+import { FISH, MOTHS, ORCHARD, placeNamed, SEA, TOWNSFOLK, WINCHES } from '@fishly/content';
 import {
   LONG_LEGS,
   MOTHWICK_POOLS,
-  MOTHWICK_WOOD,
   ORCHARD_TREES,
   SEA_MAP,
   STREAM_COURSE,
-  WINDFALL_ORCHARD,
 } from '@fishly/content/lanternquay';
 import { CONTENT, GRAFTED, MOTH_ODDS } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
@@ -22,14 +20,22 @@ import { freeHooks, hookOf, winchAt, winchOf } from './winches.ts';
 
 const walk = new WalkMap(SEA_MAP);
 /** Where a boat lets somebody step ashore: the end of a place's dock. */
-const ashore = ({ sea, dock }: typeof WINDFALL_ORCHARD) => ({
+const ashore = ({ sea, dock }: typeof LONG_LEGS) => ({
   x: sea.x + dock.x,
   z: sea.z + dock.z,
 });
 
+/** The orchard and the birches lie on Owlight since it was built: the end of its long jetty. */
+const owlight = { x: 321, z: 195 };
+const districtAt = (id: string) => {
+  const place = placeNamed(SEA, id);
+  if (!place) throw new Error(`No place ${id}`);
+  return place;
+};
+
 describe('Windfall Orchard', () => {
-  const { sea } = WINDFALL_ORCHARD;
-  const from = ashore(WINDFALL_ORCHARD);
+  const sea = districtAt('windfall-orchard');
+  const from = owlight;
   const bare = {
     area: 'midway-isles',
     habitat: 'windfall-stream',
@@ -48,14 +54,14 @@ describe('Windfall Orchard', () => {
         }))
         .filter(({ x, z }) => walk.fits(x, z));
       expect(
-        beside.some((spot) => walk.route(from, spot)),
+        beside.some((spot) => walk.route(from, spot, 0.5, 200)),
         tree.id,
       ).toBe(true);
     }
     for (const person of TOWNSFOLK.people.filter(({ id }) => id === 'damaris' || id === 'tib')) {
       const turn = (person.turn * Math.PI) / 180;
       const before = { x: person.x + Math.sin(turn) * 1.2, z: person.z + Math.cos(turn) * 1.2 };
-      expect(walk.route(from, before), person.id).toBeDefined();
+      expect(walk.route(from, before, 0.5, 200), person.id).toBeDefined();
     }
   });
 
@@ -67,7 +73,7 @@ describe('Windfall Orchard', () => {
     }
     for (const k of [6, 24, 40]) {
       const [x, z] = STREAM_COURSE[k] ?? [0, 0];
-      expect(walk.route(from, { x: sea.x + x, z: sea.z + z }, 0.5)).toBeUndefined();
+      expect(walk.route(from, { x: sea.x + x, z: sea.z + z }, 0.5, 200)).toBeUndefined();
     }
   });
 
@@ -244,8 +250,8 @@ describe('Long Legs', () => {
 });
 
 describe('Mothwick Wood', () => {
-  const { sea } = MOTHWICK_WOOD;
-  const from = ashore(MOTHWICK_WOOD);
+  const sea = districtAt('mothwick-wood');
+  const from = owlight;
   const at = (x: number, z: number) => ({ x: sea.x + x, z: sea.z + z });
 
   it('is walked to every lamp, the keeper, the dark lamp and round both pools', () => {
@@ -255,7 +261,7 @@ describe('Mothwick Wood', () => {
         z: lamp.z + Math.sin(k) * 1.1,
       }));
       expect(
-        spots.some((spot) => walk.fits(spot.x, spot.z) && walk.route(from, spot)),
+        spots.some((spot) => walk.fits(spot.x, spot.z) && walk.route(from, spot, 0.5, 200)),
         `${i}`,
       ).toBe(true);
     }
@@ -267,7 +273,7 @@ describe('Mothwick Wood', () => {
       [-8.4, -1],
       [13, -5],
     ] as const) {
-      expect(walk.route(from, at(x, z)), `${x}, ${z}`).toBeDefined();
+      expect(walk.route(from, at(x, z), 0.5, 200), `${x}, ${z}`).toBeDefined();
     }
   });
 
@@ -281,7 +287,7 @@ describe('Mothwick Wood', () => {
         area: 'midway-isles',
         habitat: 'lamplit-pools',
       });
-      expect(walk.route(from, middle, 0.5), name).toBeUndefined();
+      expect(walk.route(from, middle, 0.5, 200), name).toBeUndefined();
     }
   });
 

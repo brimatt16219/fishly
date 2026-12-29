@@ -83,6 +83,7 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'nightjar-rod': [by(['dusk'], 20), night(45), clean(30)],
   'held-breath-rod': [row(7), rare(10), kilos(700)],
   'longstraw-rod': [rare(18), coats(20), rare(4, 'epic')],
+  'sit-up-late-rod': [by(['dusk', 'night'], 40), at('midway-isles', 35), clean(35)],
   'softshoe-rod': [night(40), at('midway-isles', 40), clean(40)],
   'moonrake-rod': [night(50), coats(25), clean(45)],
   'fourwater-rod': [any(100), row(8), at('open-sea', 30)],

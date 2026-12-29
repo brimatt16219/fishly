@@ -8,22 +8,11 @@ beside it. Boats land on the +z side. The ground is two halves that meet along
 a seam through both pools, so that the pools are cut into it.
 """
 
-import json
 import math
-import os
 
-from kit import grow, model
-
-_MAP = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "mothwickWood.json",
-)
-with open(_MAP, encoding="utf-8") as _file:
-    SHAPE = json.load(_file)
+from kit import model
 
 GROUP = "islet-mothwick-wood"
-SAND_TOP = 0.5
-LAWN = 0.95
 # In the order of the moths in moths.ts: the wing, its rim, its eye spot, the fur.
 MOTHS = (
     ("paintWhite", "ivoryDark", "lampPaper", "ivoryLight"),
@@ -32,43 +21,6 @@ MOTHS = (
     ("mothDusk", "clothPurple", "lampSky", "coralLavender"),
     ("mothCinder", "hairDark", "windowLit", "roofDark"),
 )
-
-
-def _points(corners):
-    return [tuple(corner) for corner in corners]
-
-
-@model("isle-mothwick-wood", GROUP, sits="water")
-def isle_mothwick_wood(m, v):
-    sand = m.uneven(_points(SHAPE["land"]["sand"]), 2.6, 0.25)
-    m.land(sand, SAND_TOP, -1.1, 2.2).paint("ivoryCool")
-    m.land(grow(sand, 2.0), -1.1, -2.6, 4.5).paint("seabed")
-    m.land(grow(sand, 8.0), -2.6, -6.5, 9).paint("seabedDeep")
-
-
-@model("isle-mothwick-wood-green", GROUP, sits="water")
-def isle_mothwick_wood_green(m, v):
-    for half in ("north", "south"):
-        m.land(_points(SHAPE["ground"][half]), LAWN, -0.2, 0.0).paint("mossBlue")
-    # Darker moss where the trees stand thickest, and paler where light gets in.
-    for x, z, rx, rz, colour in (
-        (-14, -9, 5.5, 4.2, "mossBlueDark"), (-3, -14.6, 7, 3.0, "mossBlueDark"), (15, 7, 4.6, 5, "mossBlueDark"),
-        (-14, 9, 4.6, 4, "mossBlueDark"),
-    ):
-        outline = [(x + rx * math.cos(i / 9 * math.tau) * m.between(0.85, 1.1), z + rz * math.sin(i / 9 * math.tau) * m.between(0.85, 1.1)) for i in range(9)]
-        m.land(outline, LAWN + 0.012, LAWN - 0.1, 0).paint(colour)
-
-
-@model("isle-mothwick-wood-pools", GROUP, sits="water")
-def isle_mothwick_wood_pools(m, v):
-    """The beds in bands of depth, dark at the middle. The page draws the light on the water."""
-    for pool, bands in ((SHAPE["pools"]["big"], 5), (SHAPE["pools"]["small"], 4)):
-        outline = _points(pool)
-        for i, colour in enumerate(("peat", "emberDeep", "poolDeep", "deepWater", "deepWater")[:bands]):
-            m.land(grow(outline, 0.02 - i * 0.62), 0.55 + i * 0.012, -0.2, 0).paint(colour)
-        for i, (x, z) in enumerate(outline):
-            if i % 3 == 0:
-                m.rock(m.between(0.22, 0.42)).scale(1.2, 0.8, 1).at(x, 0.8, z).paint(m.pick(("fenStone", "rockLight", "fenStoneTop")))
 
 
 # --- Trees and what grows -------------------------------------------------------

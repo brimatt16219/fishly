@@ -14,11 +14,9 @@ import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { MOON_BASIN } from './moonBasin.ts';
-import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
-import { OVERNIGHT_WOOD } from './overnightWood.ts';
 import { PLUGHOLE } from './plughole.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
@@ -29,14 +27,12 @@ import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
 import { THE_UNMOVED } from './theUnmoved.ts';
 import { THE_UPBEAT } from './theUpbeat.ts';
-import { TOADSTOOLS } from './toadstools.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
 import { UPTURNED_GLASS } from './upturnedGlass.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
 import { WHISTLING_ARCHES } from './whistlingArches.ts';
-import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
 
 /**
  * The smaller places of the sea, one file each (`<id>.ts`): where it lies,
@@ -50,9 +46,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   OPEN_PALM,
   SKYGLASS_FLATS,
   WHISTLING_ARCHES,
-  WINDFALL_ORCHARD,
   LONG_LEGS,
-  MOTHWICK_WOOD,
   SLAGWATER_CUT,
   GLASSWRACK,
   CINDERBLOOM_BEDS,
@@ -61,7 +55,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,
   SEVEN_ALONE,
-  TOADSTOOLS,
   THE_LOWERING,
   DULLSTONE,
   UPTURNED_GLASS,
@@ -78,7 +71,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   CANDLEMOUTH,
   NINEPENNY_LINE_PLACE,
   OVERLOCK,
-  OVERNIGHT_WOOD,
   PLUGHOLE,
   HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,

@@ -1,4 +1,5 @@
 import { at } from './maps/quayPlaces.ts';
+import { MOTHWICK_AT } from './places/mothwickWood.ts';
 
 /**
  * Rods that stand somewhere in the world, seen long before one can have them (task 5.46).
@@ -29,7 +30,14 @@ export const ROD_STANDS: readonly RodStand[] = [
   // At the foot of a finger of the Open Palm.
   { rod: 'bare-hook-rod', x: 150.4, z: 28.9, turn: 0, lean: 8, on: 'rod-rest-stones' },
   // By the door of Eudora's house in Mothwick Wood.
-  { rod: 'mothwing-rod', x: -104.3, z: -360.4, turn: 30, lean: 13, on: 'rod-rest-fork' },
+  {
+    rod: 'mothwing-rod',
+    x: MOTHWICK_AT.x - 8.3,
+    z: MOTHWICK_AT.z - 8.4,
+    turn: 30,
+    lean: 13,
+    on: 'rod-rest-fork',
+  },
   // Leaning on the Odd Gate of Quarterholm.
   { rod: 'contrary-rod', x: -468.6, z: -485.3, turn: 0, lean: 14 },
   // In the Bellows, where Phyllida Rales pokes the fire.

@@ -45,6 +45,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-lashings': 720,
   // The twelve of Old Daylight, each as large as a house, and one looks at them for minutes.
   'islet-old-daylight-beasts': 900,
+  // The Perch of Owlight in its three pieces, as high as the Spire and seen from as far, and the trees of the wood.
+  'islet-owlight-tree': 1900,
   // The three pieces of the one Spire, seven metres each.
   'islet-sunken-choir': 1050,
   // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
@@ -230,7 +232,7 @@ describe('the model files', () => {
             expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : floats ? -1.7 : -1.1);
             expect(highY).toBeLessThanOrEqual(12);
           } else if (
-            /^(isle-simmerdown|kettle)-/.test(model.name) &&
+            /^(isle-simmerdown|isle-owlight|kettle)-/.test(model.name) &&
             model.group.startsWith('islet-')
           ) {
             // A hill in terraces, so that some of its parts begin above the sea; and what hangs on a

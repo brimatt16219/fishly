@@ -61,6 +61,7 @@ import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { OVERLOCK_FISH } from './fish/overlock.ts';
 import { WOOD_FISH } from './fish/overnightWood.ts';
+import { OWLIGHT_FISH } from './fish/owlight.ts';
 import { PAINTBOX_FISH } from './fish/paintbox.ts';
 import { PLUGHOLE_FISH } from './fish/plughole.ts';
 import { POD_FISH } from './fish/pod.ts';
@@ -824,6 +825,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SNUFFED_LIGHT_FISH,
   ...HOLLOWKEEL_FISH,
   ...CROOKGABLE_FISH,
+  ...OWLIGHT_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

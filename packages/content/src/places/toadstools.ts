@@ -2,7 +2,7 @@
  * Toadstools (task 5.73.2): a round bog that glows, with a ring of caps in it
  * as wide as roofs, and a bank of peat about it where a wood of them stands.
  * Its outlines are in `toadstools.json`, which Blender reads too
- * (tools/models/place_toadstools.py).
+ * (tools/models/place_owlight.py). It is the east of Owlight now (`owlight/old.ts`).
  *
  * Six of the caps sink under whoever keeps still on them (`src/toadstools.ts`),
  * so none of the caps is part of the ground that is drawn: the page draws them
@@ -11,21 +11,13 @@
  */
 
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
-import {
-  DECK,
-  insideOutline,
-  LAWN,
-  pathStones,
-  placements,
-  type Row,
-  scatter,
-} from '../maps/rows.ts';
+import { insideOutline, LAWN, pathStones, placements, type Row, scatter } from '../maps/rows.ts';
 import type { Corner, Footprints, Placement } from '../types.ts';
+import { OLD_AT } from './owlight/at.ts';
 import shape from './toadstools.json' with { type: 'json' };
-import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const TOADSTOOLS_AT = { x: 392, z: 10 } as const;
+export const TOADSTOOLS_AT = OLD_AT.toads;
 /** How high a cap lies when nobody has kept still on it, over the bog. */
 export const CAP_REST = shape.rest;
 /** The caps, round the place's own middle. The two that do not sink are the way on and off. */
@@ -95,7 +87,6 @@ const RIMS = [
 ];
 
 const LAMPS: readonly Row[] = [
-  ['lantern-post', 1.2, DECK, 27.4],
   ['toad-burrow', -7.6, LAWN, 16.6, 55],
   ['toad-lodge', 13.0, LAWN, 11.8, 20],
   ['bit-lamp-jar', -4.2, LAWN, 16.4, 0],
@@ -105,7 +96,6 @@ const THINGS: readonly Row[] = [
   ['toad-stem', STEM_AT.x, 0, STEM_AT.z, 90],
   ['toad-desk', -4.9, LAWN, 15.8, 30],
   ['toad-sign', 2.6, LAWN, 16.6, 25],
-  ['landing-bell', -2.3, LAWN, 18.6, 20, 0, 0.8],
   ['bit-chair', 10.4, LAWN, 14.8, 60, 1],
   ['bit-washing', 14.6, LAWN + 1.5, 9.4, 70, 1],
   ['log-pile', 9.4, LAWN, 17.4, 100],
@@ -133,7 +123,7 @@ const THINGS: readonly Row[] = [
 const PATHS = [
   ...pathStones(
     [
-      [0, 20.6],
+      [0, 20.2],
       [0.2, 16.4],
       [0, 13.6],
     ],
@@ -194,27 +184,15 @@ const asRow = ({ model, x, y, z, turn = 0, variant = 0, scale = 1 }: Placement):
   scale,
 ];
 
-export const TOADSTOOLS: PlaceData = {
-  sea: {
-    id: 'toadstools',
-    name: 'Toadstools',
-    note: 'Keep still on a cap and it sinks towards the light, where the great ones are.',
-    ...TOADSTOOLS_AT,
-    radius: 30,
-  },
-  area: 'midway-isles',
-  shore: [['isle-toadstools', 0, 0, 0]],
-  lawn: [['isle-toadstools-green', 0, 0, 0]],
-  givesWay: true,
-  walkways: [
-    ['dock-straight', 0, 0, 23.1],
-    ['dock-end', 0, 0, 26.4],
-  ],
+/** All of the bog round its own middle, for the island that it lies on. */
+export const TOADSTOOLS = {
   lamps: LAMPS,
   things: [...THINGS, ...PATHS.map(asRow), ...STREWN.map(asRow)],
-  land,
+  caps: Object.fromEntries(
+    TOAD_CAPS.map(({ id, outline }): [string, readonly Corner[]] => [`cap-${id}`, outline]),
+  ),
   walls: RIMS,
-  waters: [{ habitat: 'cap-shade', outline: inner }],
+  water: inner,
   blocking: {
     'toad-burrow': 0.85,
     'toad-lodge': 0.8,
@@ -222,16 +200,4 @@ export const TOADSTOOLS: PlaceData = {
     'toad-desk': 0.95,
     'toad-sign': 0.5,
   },
-  dock: {
-    x: 0,
-    z: 25.9,
-    reach: 2.6,
-    name: 'Toadstools',
-    sells: false,
-    ferry: true,
-    moorings: [
-      { x: -4.8, z: 24.9, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 0, z: 31.4, turn: -90, length: 15, beam: 4.7 },
-    ],
-  },
-};
+} as const;

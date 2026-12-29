@@ -1,12 +1,15 @@
 import { at as onPlace } from './maps/quayPlaces.ts';
 import joints from './petJoints.json' with { type: 'json' };
 import type { PetJoints, PetRules, PetSpot } from './petTypes.ts';
+import { MOTHWICK_AT } from './places/mothwickWood.ts';
 import { POSTHASTE_QUEST } from './posthaste.ts';
 
 /** By an animal's id. The Blender script reads them too. */
 export const PET_JOINTS = joints as unknown as Readonly<Record<string, PetJoints>>;
 
 const at = (x: number, z: number, turn: number): PetSpot => ({ x, z, turn });
+const inMothwick = (x: number, z: number, turn: number): PetSpot =>
+  at(MOTHWICK_AT.x + x, MOTHWICK_AT.z + z, turn);
 
 /**
  * Animals won by kindness (task 5.48). Each is met at one place, wants one small
@@ -117,7 +120,7 @@ export const PETS: PetRules = {
       tells: 'Its ears can hear a moth land. It is too polite to say what else they hear.',
       clue: 'It shows itself in Mothwick Wood from dusk to dawn, and likes to be followed.',
       meets: {
-        spots: [at(-107.5, -346, 200), at(-84, -340, 250), at(-78, -363, 300)],
+        spots: [inMothwick(-11.5, 6, 200), inMothwick(12, 12, 250), inMothwick(17, -13, 300)],
         time: ['dusk', 'night', 'dawn'],
         reach: 3,
         asks: { by: 'leads' },

@@ -22,10 +22,8 @@ const boatOf = (id: string) => {
 const PLANNED: readonly (readonly [string, number, number, number])[] = [
   ['open-palm', 146, 34, 18],
   ['kettle-rock', 62, -186, 20],
-  ['windfall-orchard', 276, 96, 36],
   ['long-legs', -392, 54, 36],
   ['whistling-arches', 336, -100, 30],
-  ['mothwick-wood', -96, -352, 36],
   ['skyglass-flats', 388, 300, 40],
   ['quarterholm', -470, -478, 38],
   ['stopclock', 500, 60, 16],
@@ -86,8 +84,8 @@ describe('the round of the Dawdler', () => {
   });
 
   it('comes nearest to a spot when it says it does', () => {
-    const at = round.at(round.nearest({ x: 230, z: 190 }));
-    expect(Math.hypot(at.x - 230, at.z - 190)).toBeLessThan(12);
+    const at = round.at(round.nearest({ x: 260, z: 340 }));
+    expect(Math.hypot(at.x - 260, at.z - 340)).toBeLessThan(12);
   });
 });
 

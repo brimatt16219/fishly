@@ -1,4 +1,5 @@
 import { at } from './maps/quayPlaces.ts';
+import { ORCHARD_AT } from './places/windfallOrchard.ts';
 import type { RarityId } from './types.ts';
 
 /**
@@ -203,7 +204,7 @@ export const SEA_EVENTS: SeaEventRules = {
         where: 'Windfall Orchard',
         comes: 'It is held in memory of a pair.',
         asks: 'land anything',
-        pole: { x: 286, z: 91 },
+        pole: { x: ORCHARD_AT.x + 10, z: ORCHARD_AT.z - 5 },
       },
     ],
   },

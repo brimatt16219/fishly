@@ -77,43 +77,51 @@ const SEVEN_NIGHT: PlaceLook = {
   lanterns: 1,
 };
 
-/** Toadstools: an evening under a violet roof at any hour, lit from below. */
-const TOADS_DAY: PlaceLook = {
-  light: 0.62,
-  ambient: 0.9,
-  saturation: 1.12,
-  tint: [0.98, 0.98, 1.08],
-  sun: hex(0xc8a8ff),
-  sunShare: 0.6,
-  sky: hex(0x5f78b8),
+/**
+ * Owlight: a quarter past sunset at every hour. The sun has sat down in a tree, so its gold comes
+ * low between the trunks, and whatever it misses is the blue-green of the air just before dark.
+ */
+const OWL_DAY: PlaceLook = {
+  light: 0.8,
+  ambient: 1,
+  saturation: 1.14,
+  tint: [1.02, 1, 1.02],
+  sun: hex(0xffb868),
+  sunShare: 0.7,
+  sky: hex(0x4f8a9c),
   skyShare: 0.6,
-  shafts: 0.9,
-  mist: 0.14,
-  mistTop: 1.2,
-  mistColor: hex(0x7a8fd0),
-  glow: hex(0x5a6fc0),
-  glowShare: 0.75,
+  shafts: 1,
+  mist: 0.12,
+  mistTop: 1.4,
+  mistColor: hex(0xc89a8c),
+  glow: hex(0x5a8c98),
+  glowShare: 0.6,
   lanterns: 1,
-  houses: 0,
+  houses: 1,
   bell: 0,
 };
-const TOADS_DUSK: PlaceLook = {
-  ...TOADS_DAY,
-  light: 0.66,
-  ambient: 0.96,
-  sun: hex(0xff9ad0),
-  sunShare: 0.45,
-  sky: hex(0x6a5ab0),
+const OWL_DUSK: PlaceLook = {
+  ...OWL_DAY,
+  light: 0.92,
+  ambient: 1.16,
+  sun: hex(0xff9c6c),
+  sky: hex(0x5a6ca8),
+  mistColor: hex(0xb880a0),
+  glow: hex(0x5c6ca4),
 };
-const TOADS_NIGHT: PlaceLook = {
-  ...TOADS_DAY,
-  light: 0.84,
-  ambient: 1.12,
-  sun: hex(0x9fa8ff),
-  sky: hex(0x3f4a98),
+/** At night the gold is only a memory of it, but the lamps, the caps and the great tree are at their best. */
+const OWL_NIGHT: PlaceLook = {
+  ...OWL_DAY,
+  light: 1.08,
+  ambient: 1.38,
+  tint: [1, 1, 1.05],
+  sun: hex(0xb8b4f0),
+  sunShare: 0.5,
+  sky: hex(0x2f5a8c),
   skyShare: 0.55,
-  mistColor: hex(0x4a5aa8),
-  glow: hex(0x33408a),
+  shafts: 0.5,
+  mistColor: hex(0x4a6a9c),
+  glow: hex(0x2c5484),
 };
 
 /** Turnturtle: a long afternoon with everybody asleep in it, and an evening the colour of a lit window. */
@@ -350,6 +358,23 @@ const CROOK_NIGHT: PlaceLook = {
 };
 
 const LOOKS: Readonly<Record<string, SmallLook>> = {
+  owlight: {
+    day: OWL_DAY,
+    dusk: OWL_DUSK,
+    night: OWL_NIGHT,
+    water: {
+      shallow: 0x7cc4b0,
+      mid: 0x3f8f98,
+      deep: 0x2c5f86,
+      abyss: 0x27386c,
+      foam: 0xffecd0,
+      limits: [0.6, 1.7, 3.2],
+      lively: 0.35,
+    },
+    opens: 1.7,
+    from: 158,
+    whole: 100,
+  },
   crookgable: {
     day: CROOK_DAY,
     dusk: CROOK_DUSK,
@@ -497,23 +522,6 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     },
     from: 74,
     whole: 42,
-  },
-  toadstools: {
-    day: TOADS_DAY,
-    dusk: TOADS_DUSK,
-    night: TOADS_NIGHT,
-    water: {
-      shallow: 0x5fc8c0,
-      mid: 0x2f9aa8,
-      deep: 0x245f8a,
-      abyss: 0x2a3a78,
-      foam: 0xd8fff4,
-      limits: [0.4, 1, 1.9],
-      // A bog lies quite still.
-      lively: 0.12,
-    },
-    from: 58,
-    whole: 27,
   },
 };
 

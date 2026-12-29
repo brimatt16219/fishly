@@ -1,7 +1,9 @@
 import type { FleetingRules } from './fleetingTypes.ts';
 import { LAWN } from './maps/rows.ts';
+import { MOTHWICK_AT } from './places/mothwickWood.ts';
 import { WOOD_AT, WOOD_ROOT, WOOD_TALLY } from './places/overnightWood.ts';
 import { LEVEL as SIMMER } from './places/simmerdown/at.ts';
+import { ORCHARD_AT } from './places/windfallOrchard.ts';
 import { DOUBTFUL_SPOTS } from './planned.ts';
 
 /**
@@ -111,8 +113,20 @@ export const FLEETING: FleetingRules = {
     habitat: 'rain-bowl',
     bowls: [
       { id: 'knoll-bowl', place: 'simmerdown/knoll', x: 183.8, z: -277.6, base: SIMMER.knoll },
-      { id: 'orchard-bowl', place: 'windfall-orchard', x: 271, z: 103, base: LAWN },
-      { id: 'wood-bowl', place: 'mothwick-wood', x: -110, z: -353, base: LAWN },
+      {
+        id: 'orchard-bowl',
+        place: 'owlight/orchard',
+        x: ORCHARD_AT.x - 5,
+        z: ORCHARD_AT.z + 7,
+        base: LAWN,
+      },
+      {
+        id: 'wood-bowl',
+        place: 'owlight/moths',
+        x: MOTHWICK_AT.x - 14,
+        z: MOTHWICK_AT.z - 1,
+        base: LAWN,
+      },
     ],
     rim: 1.95,
     inner: 1.6,

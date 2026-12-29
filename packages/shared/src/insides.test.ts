@@ -51,7 +51,8 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   godsdeep: { x: -985 + 4, z: 130 + 23 },
   'moon-basin': { x: 240, z: 930 + 18 },
   weighhouse: { x: -470 + 0.9, z: 238 + 13 },
-  'windfall-orchard': { x: 276 + 6.4, z: 96 + 21 },
+  // On Owlight now, from its long jetty.
+  'windfall-orchard': { x: 321, z: 195 },
   quarterholm: { x: -470 + 1.6, z: -478 + 21.9 },
   'the-lowering': { x: 72, z: -656 + 28 },
   dullstone: { x: -360, z: -615 + 15.6 },

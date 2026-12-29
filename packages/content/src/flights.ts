@@ -159,6 +159,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'owlight',
+    line: 'It is about to get dark',
+    seconds: 5.6,
+    // In over the houses, up along the river, and to the light in the branches.
+    stops: [
+      [6, 6, 70],
+      [4, 9, 14],
+      [-40, 20, -44],
+    ],
+  },
+  {
     place: 'crookgable',
     line: 'Nobody has seen anything',
     seconds: 5.6,
@@ -200,30 +211,12 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
-    place: 'windfall-orchard',
-    line: 'Everything here falls in the end',
-    seconds: 4.5,
-    stops: [
-      [8, 1, 9],
-      [-6, 1.5, -9],
-    ],
-  },
-  {
     place: 'long-legs',
     line: 'A village that would rather stay dry',
     seconds: 4.5,
     stops: [
       [-10, 4, 7],
       [2, 6.5, -8],
-    ],
-  },
-  {
-    place: 'mothwick-wood',
-    line: 'Left lit for whoever comes late',
-    seconds: 4.5,
-    stops: [
-      [2, 1.5, 4],
-      [-8, 2, -9],
     ],
   },
   {
@@ -245,17 +238,6 @@ export const FLIGHTS: readonly Flight[] = [
       [16, 1.5, 6],
       [4, 1.5, -13],
       [-3, 1, 1],
-    ],
-  },
-  // Over the first caps to the light in the middle, and the one who has sat by it for eleven years.
-  {
-    place: 'toadstools',
-    line: 'Keep still, and it comes to you',
-    seconds: 4.6,
-    stops: [
-      [-8, 3, 6],
-      [-4, 3.5, -9],
-      [1, 1, -2],
     ],
   },
   // Round the rock with the rails, and down to the platform.
@@ -480,15 +462,6 @@ export const FLIGHTS: readonly Flight[] = [
   ...HALF_PINT_LOWER_FLIGHTS,
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
-  {
-    place: 'overnight-wood',
-    line: 'Taller than it was yesterday',
-    seconds: 3.8,
-    stops: [
-      [2, 1, 2],
-      [-6.8, 1, -4.2],
-    ],
-  },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
   { place: 'ice-larder', line: 'Something was left over', seconds: 3.4, stops: [[-4.4, 1, -0.6]] },

@@ -31,6 +31,12 @@ export function placeAt(sea: SeaRules, x: number, z: number): SeaPlace | undefin
   return sea.places.find((place) => toPlace(place, x, z) <= 0);
 }
 
+/** Whether a spot is on one place, which may be a district of a big island. */
+export function isOnPlace(sea: SeaRules, id: string, x: number, z: number): boolean {
+  const place = [...sea.places, ...sea.districts].find((one) => one.id === id);
+  return place !== undefined && toPlace(place, x, z) <= 0;
+}
+
 /** The district a spot of a big island belongs to: the one whose middle is nearest, of those that hold it. */
 export function districtAt(
   { districts }: Pick<SeaRules, 'districts'>,

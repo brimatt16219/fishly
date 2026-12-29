@@ -711,6 +711,25 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A chair leg in a quilt, and the small lamp that gives no light.
+  'sit-up-late-rod': {
+    rim: 'B',
+    track: 'N',
+    rest: 'J',
+    fill: 'M',
+    grain: 'I',
+    weave: WEAVE.plain,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '..lL../..Ll../.cBBc./.jIjI./.jIjI./.IjIj./.IjIj./.jIjI./.jIjI./.IjIj./.IjIj./.jIjI./.jIjI./.IjIj./.cBBc./..cB../..cc..',
+    ),
+    crest: [
+      art(
+        '......cBc....../.....cGGGc...../....JxxxxxJ..../...JxxyyxxxJ.../...JxyyxxxxJ.../...JxxyyxxxJ.../....JxxxxxJ....',
+      ),
+    ],
+  },
   // Felt, and a red lamp that burns at one end only.
   'softshoe-rod': {
     rim: 'V',

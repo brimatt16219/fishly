@@ -5,6 +5,8 @@ import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
+import { OWL_LOOKS } from './owlightGear.ts';
+import { EIDERDOWNS_MIRROR } from './places/owlightTale.ts';
 import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
@@ -264,6 +266,7 @@ export const LOOKS: LookCatalogue = {
       },
       ...UNDERSOLD_LOOKS.hat,
       ...CITY_LOOKS.hat,
+      ...OWL_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -308,6 +311,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'hollow', name: 'Hollow Mask', earn: { by: 'boss', boss: 'ithmere', wins: 3 } },
       ...UNDERSOLD_LOOKS.glasses,
       ...CITY_LOOKS.glasses,
+      ...OWL_LOOKS.glasses,
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -458,6 +462,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
       ...CITY_LOOKS.back,
+      ...OWL_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -612,6 +617,12 @@ export const LOOKS: LookCatalogue = {
       ...CLOGGS_MIRROR,
       of: 'sidony',
       name: "Sidony Clogg's, on Simmerdown",
+    },
+    {
+      area: 'lanternquay',
+      ...EIDERDOWNS_MIRROR,
+      of: 'eiderdown',
+      name: "Mungo Eiderdown's, on Owlight",
     },
   ],
   wardrobeReach: 4,

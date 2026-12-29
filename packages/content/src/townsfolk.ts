@@ -60,6 +60,7 @@ import { LOOKOUT_FOLK } from './places/lookout.ts';
 import { LOWERING_FOLK } from './places/loweringFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { OWL_FOLK } from './places/owlightTale.ts';
 import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SEVEN_FOLK } from './places/sevenFolk.ts';
@@ -1266,6 +1267,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...SIMMER_FOLK,
   ...KEEL_FOLK,
   ...CITY_FOLK,
+  ...OWL_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,
