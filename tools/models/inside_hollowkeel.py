@@ -360,7 +360,7 @@ def little_keel_land(m, v):
 def little_keel_road(m, v):
     """The hill, the puddle, the road round and the paths that leave it."""
     shape = _shape()
-    m.land([small(*p) for p in shape["hill"]], 0.5, 0.05, 0.12).paint("ruinMossTop")
+    m.land([small(*p) for p in shape["hill"]], 0.5, 0.05, 0.12).paint("weedGrey")
     m.land([small(*p) for p in shape["puddle"]], 0.15, 0.05).paint("stormShallow")
     for way in shape["ways"].values():
         for a, b in zip(way, way[1:]):

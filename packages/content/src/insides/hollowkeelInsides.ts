@@ -92,6 +92,7 @@ export const HOLLOWKEEL_INSIDE: Inside = {
       shape: shapeOf('crows-nest'),
       // It has the light of the sky. What is written here only stands in for it.
       openAir: true,
+      lightOf: 'hollowkeel',
       view: { zoom: 1, down: 4.4 },
       look: {
         rules: 0x6c8c8c,

@@ -78,6 +78,8 @@ export const PLACES = [
     levels: [5, 20],
     waters: { 'drizzle-water': { borrowed: { weather: 'rain' } } },
   },
+  // The cove of Hollowkeel, between the two halves of the ship.
+  { name: 'The drowned cove', area: 'near-isles', levels: [8, 28], waters: { 'drowned-cove': {} } },
   {
     name: 'Kettle Rock',
     area: 'near-isles',

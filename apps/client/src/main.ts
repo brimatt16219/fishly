@@ -9696,7 +9696,14 @@ async function start(): Promise<void> {
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
-    const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
+    // Up a mast one has the light of the island below, and is above its mist.
+    const over = inRoom?.room.lightOf && placeNamed(SEA, inRoom.room.lightOf);
+    const overPlace = over ? smallPlace(sky.hour, over.x, over.z) : undefined;
+    const nearPlace = overPlace
+      ? { ...overPlace, look: { ...overPlace.look, mist: 0 } }
+      : inHall
+        ? undefined
+        : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
       : (emberPlace ??
