@@ -4,8 +4,8 @@ import shapes from './quayShops.json' with { type: 'json' };
 
 /**
  * The two shops of Lanternquay that one walks into (task 5.131): the Last Peg,
- * the clothes shop, one crammed room with a curtain at the back and the fitting
- * room behind that; and the showroom of the tackle shop. The outlines are in
+ * the clothes shop, one crammed room with a curtain at the back, and behind that a
+ * fitting room far larger than the whole house; and the showroom of the tackle shop. The outlines are in
  * `quayShops.json`, which Blender builds the shells from
  * (`tools/models/inside_quay_shops.py`).
  */
@@ -21,7 +21,7 @@ export const SHOP_FLOOR = 1;
 const FLOOR = SHOP_FLOOR;
 
 /** Before the glass of the fitting room, from its middle: where one changes. */
-export const FITTING = { room: 'fitting-room', x: 0, z: -0.7 } as const;
+export const FITTING = { room: 'fitting-room', x: 0, z: -3.1 } as const;
 /** The middle of the showroom, from which all of it is the shop. */
 export const SHOWROOM = { room: 'rod-showroom', x: 0, z: -0.2, reach: 5 } as const;
 
@@ -124,17 +124,42 @@ export const QUAY_SHOPS: readonly Inside[] = [
           rain: 0.2,
         },
         things: [
+          ['fitting-runner', 0, FLOOR, 0.9, 0],
           ['fitting-step', FITTING.x, FLOOR, FITTING.z, 0],
-          ['fitting-pouf', 1.85, FLOOR, 0.5, 0],
-          ['hat-boxes', -1.95, FLOOR, 1.45, 0, 0],
-          ['hat-boxes', 1.95, FLOOR, 1.5, 0, 2],
-          ['shop-mat', 0, FLOOR, 1.65, 0],
+          // Those who wait their turn, and have waited for some time.
+          ...[-2.3, 2.3].flatMap((x, side) =>
+            [-0.9, 1.1, 3.1].map(
+              (z, i) => ['dress-form', x, FLOOR, z, side ? -90 : 90, (i + side * 2) % 4] as const,
+            ),
+          ),
+          ['peg-round', -4.2, FLOOR, -1.6, 0],
+          ['peg-round', 4.4, FLOOR, 1.4, 40],
+          ['fitting-pouf', 3.6, FLOOR, -1.7, 0],
+          ['fitting-pouf', -4.1, FLOOR, 1.5, 0],
+          ['hat-boxes', -5.8, FLOOR, 4.1, 0, 0],
+          ['hat-boxes', 5.8, FLOOR, 4.1, 0, 2],
+          ['hat-boxes', 5.9, FLOOR, -4.1, 0, 1],
+          ['peg-rug', 4.4, FLOOR, 1.4, 0],
+          ['shop-mat', 0, FLOOR, 4.4, 0],
         ],
         hung: [
-          ['great-glass', 0, FLOOR, -2, 0],
-          ['fitting-hooks', -2.4, FLOOR, 0.1, 90],
+          ['great-glass', 0, FLOOR, -4.8, 0],
+          ['peg-hats', -4.1, FLOOR, -4.8, 0],
+          ['peg-shelves', 3.9, FLOOR, -4.8, 0],
+          ['peg-rails', -6.5, FLOOR, -2.5, 90],
+          ['fitting-hooks', -6.5, FLOOR, 0.6, 90],
+          ['peg-rails', -6.5, FLOOR, 2.7, 90],
+          ['peg-shelves', 6.5, FLOOR, -1.9, -90],
+          ['peg-rails', 6.5, FLOOR, 2.2, -90],
+          ['peg-lamp', -2.05, FLOOR + 2.6, -4.8, 0],
+          ['peg-lamp', 2.05, FLOOR + 2.6, -4.8, 0],
         ],
         blocking: {
+          'dress-form': 0.6,
+          'peg-round': 0.75,
+          'peg-hats': 0.6,
+          'peg-rails': 1,
+          'peg-shelves': 1,
           'fitting-pouf': 0.8,
           'hat-boxes': 0.85,
           'great-glass': 0.8,
@@ -176,10 +201,10 @@ export const QUAY_SHOPS: readonly Inside[] = [
         b: {
           room: 'fitting-room',
           x: 0,
-          z: 1.65,
+          z: 4.4,
           reach: 0.65,
           label: 'Back to the shop',
-          stand: { x: 0, z: 0.45, facing: 180 },
+          stand: { x: 0, z: 3.1, facing: 180 },
         },
       },
     ],

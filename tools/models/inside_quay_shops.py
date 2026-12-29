@@ -1,7 +1,7 @@
 """
 The two shops of Lanternquay that one walks into (task 5.131): the Last Peg,
-the clothes shop, crammed from the floor to the ceiling, with the fitting room
-behind its curtain; and the showroom of the tackle shop, where rods stand on
+the clothes shop, crammed from the floor to the ceiling, with a fitting room
+behind its curtain that the house has no room for; and the showroom of the tackle shop, where rods stand on
 racks and hang on every wall.
 
 Outlines are in packages/content/src/insides/quayShops.json, and what stands
@@ -314,6 +314,16 @@ def fitting_step(m, v):
     """The round step before the glass, that one is pinned up on: low enough to walk over."""
     m.cylinder(0.92, 0.05, 14).paint("sunGold")
     m.cylinder(0.84, 0.07, 14).paint("canvasRed")
+
+
+@here("fitting-runner")
+def fitting_runner(m, v):
+    """The carpet from the curtain to the glass. It is a long walk, and one is meant to notice."""
+    m.box(2.3, 0.02, 7.0).paint("sunGold")
+    m.box(2.06, 0.03, 6.8).paint("coralDark")
+    for i in range(6):
+        m.box(0.5, 0.01, 0.5).turn(45).at(0, 0.03, -2.75 + i * 1.1).paint("sunGold")
+        m.box(0.3, 0.015, 0.3).turn(45).at(0, 0.03, -2.75 + i * 1.1).paint("clothPurple")
 
 
 @here("fitting-hooks", sits="wall")

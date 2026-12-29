@@ -562,5 +562,5 @@ export const LOOKS: LookCatalogue = {
   },
   // Before the great glass behind the curtain of the Last Peg, on the market street of Lanternquay.
   wardrobes: [{ area: 'lanternquay', ...inRoom(FITTING.room, FITTING.x, FITTING.z) }],
-  wardrobeReach: 2.5,
+  wardrobeReach: 4,
 };

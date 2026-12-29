@@ -19,11 +19,12 @@ export const QUAY_FOLK: readonly Townsperson[] = [
     turn: 0,
     reach: 2.1,
     pose: 'works',
-    greeting: 'Mind the hats.',
+    greeting: 'You may look.',
     lines: [
       'The glass is behind the curtain. Try on whatever you like. It has never laughed.',
       'What is yours is yours. Come in and change as often as you please. I only charge the first time.',
-      'There is one peg left, up by the ceiling. It is not for hanging things on. It is the name of the shop.',
+      'People ask how the fitting room fits in here. It does not. I have never mentioned it to the landlord.',
+      'This is the finest shop on this sea. There is one peg left. I am waiting for a hat that deserves it.',
       "The keeper at the aquarium sells a wardrobe for one's own hall. It is good. It has no curtain.",
     ],
     says: [
