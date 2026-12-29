@@ -209,10 +209,12 @@ export function questThing(questId: string): string | undefined {
   return title && `the title ${title}`;
 }
 
-/** All that a quest pays, in words: coins, XP and bait, and the thing it earns. */
-function questPays(questId: string, prize: QuestPrize): string[] {
-  const thing = questThing(questId);
-  return [...prizeWords(prize), ...(thing ? [thing] : [])];
+/** All that a quest pays, in words: coins, XP and bait, and the things it earns. */
+export function questPays(questId: string, prize: QuestPrize): string[] {
+  const { rod } = QUESTS.find(({ id }) => id === questId)?.prize ?? {};
+  // One that earns something besides its rod says both.
+  const things = new Set([questThing(questId), RODS.find(({ id }) => id === rod)?.name]);
+  return [...prizeWords(prize), ...[...things].filter((thing) => thing !== undefined)];
 }
 
 /** A quest as its giver puts it, and what it pays. */

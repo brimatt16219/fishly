@@ -465,7 +465,13 @@ import { Quarterholm } from './quarterholm/Quarterholm';
 import { washAt } from './quarterholm/seasons';
 import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
-import { type PrizeThing, QuestTalk, questPicture, questThing } from './quests/QuestTalk';
+import {
+  type PrizeThing,
+  QuestTalk,
+  questPays,
+  questPicture,
+  questThing,
+} from './quests/QuestTalk';
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
@@ -5684,7 +5690,7 @@ async function start(): Promise<void> {
         banner.announce(
           'Quest done',
           QUESTS.find(({ id }) => id === message.quest)?.name ?? '',
-          [...prizeWords(message), ...deedWords(message.quest)],
+          [...questPays(message.quest, message), ...deedWords(message.quest)],
           () => {
             sound.play('questDone');
             if (!settings.lessFlashing) feel.flash('gold');
