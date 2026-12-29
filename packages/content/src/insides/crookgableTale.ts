@@ -904,7 +904,7 @@ export const CITY_RODS: readonly Rod[] = [
     level: 92,
     // Alone it is an ordinary rod for less than its level: it is made for company.
     stats: { lure: 48, luck: 150, control: 27, calm: 27, strength: 48_000 },
-    gives: { copies: { every: 5, radius: 25, rarest: 'epic' } },
+    gives: { copies: { every: 5, radius: 25, rarest: 'rare' } },
     effect: { kind: 'glint', colors: [0xffffff, 0xcfdcf6, 0x6f7c8a], rate: 3, burst: 14 },
   },
 ];

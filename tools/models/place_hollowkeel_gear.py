@@ -108,6 +108,39 @@ def old_hand(m, v):
     reel(m, "verdigris", "reedGlow", 0.12, 0.28, -0.17)
 
 
+@rod("last-straw-rod")
+def last_straw_rod(m, v):
+    """A drinking straw as thick as an arm, striped, with its bend near the top, a slice of lemon and an umbrella."""
+    for i in range(8):
+        a, b = 0.12 + i * 0.125, 0.12 + (i + 1) * 0.125
+        length(m, 0.075, 0.075, a, b, ("pillowWhite", "coralPink")[i % 2], 5)
+    # The part that bends, in folds.
+    folds = [(1.12, 0.0), (1.2, 0.05), (1.28, 0.12), (1.36, 0.18), (1.44, 0.21)]
+    for i, (p, q) in enumerate(zip(folds, folds[1:])):
+        stick(m, p, q, ("coralPink", "pillowWhite")[i % 2], 0.1, 0.07, 5)
+    for i, (p, q) in enumerate((((1.44, 0.21), (1.58, 0.17)), ((1.58, 0.17), (1.72, 0.09)), ((1.72, 0.09), (1.85, 0.0)))):
+        stick(m, p, q, ("pillowWhite", "coralPink")[i % 2], 0.066, 0.05, 5)
+    length(m, 0.05, 0.045, 1.84, TIP, "coralPink", 5)
+    # Lemon, cut to the middle and stuck on.
+    round_plate(m, 0.86, 0.2, 0.23, "lampYellow", 0.09, 10)
+    round_plate(m, 0.86, 0.2, 0.185, "pillowWhite", 0.11, 10)
+    for i in range(6):
+        a = math.radians(i * 60 + 12)
+        b = math.radians(i * 60 + 48)
+        plate(m, [(0.86 + 0.03 * math.cos((a + b) / 2), 0.2 + 0.03 * math.sin((a + b) / 2))] + [(0.86 + 0.16 * math.cos(c), 0.2 + 0.16 * math.sin(c)) for c in (a, b)], "sunGold", 0.13)
+    # The umbrella, open, of paper.
+    stick(m, (0.52, 0.0), (1.0, -0.4), "woodPale", 0.018)
+    for i, colour in enumerate(("paneTeal", "oddRose", "paneTeal", "oddRose")):
+        a, b = math.radians(-150 + i * 55), math.radians(-150 + (i + 1) * 55)
+        plate(m, [(0.96, -0.36), (0.93 + 0.27 * math.cos(a), -0.28 + 0.2 * math.sin(a)), (0.93 + 0.27 * math.cos(b), -0.28 + 0.2 * math.sin(b))], colour, 0.1)
+    # What is still in it, on its way up.
+    for z, y, r in ((1.5, 0.36, 0.05), (1.62, 0.3, 0.035)):
+        m.ball(r).at(0, y - r, z).paint("sparkAqua").use("glow")
+    grip(m, "paneTeal", 0.085)
+    ring_on(m, 0.1, "lampYellow", 0.098, 0.04)
+    reel(m, "paintRed", "leaves", 0.11, 0.26, -0.18)
+
+
 @model("keel-log-page", "quests")
 def keel_log_page(m, v):
     """A page out of a mate's log, under a stone, with the wind at its corner."""

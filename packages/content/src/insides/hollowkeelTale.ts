@@ -679,7 +679,7 @@ export const KEEL_RODS: readonly Rod[] = [
     level: 30,
     earn: { by: 'species', fish: 'grogbelly', catches: 3, level: 30 },
     // A steady hand and nothing more, until something comes up in a glass.
-    stats: { lure: 44, luck: 84, control: 24, calm: 20, strength: 3_000 },
+    stats: { lure: 44, luck: 78, control: 24, calm: 20, strength: 3_000 },
     gives: { drinks: { chance: 0.14, of: FROM_THE_STRAW } },
     effect: { kind: 'bubbles', colors: [0xffffff, 0xffb0c8, 0x8fe3cf], rate: 3, burst: 10 },
   },

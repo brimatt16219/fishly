@@ -140,6 +140,41 @@ def day_job_rod(m, v):
 # --- What Seraphine Veil has ---------------------------------------------------------------
 
 
+@rod("likewise-rod")
+def likewise_rod(m, v):
+    """
+    A frame of crossed laths that opens and shuts, as one copies a drawing with: a pencil held on
+    top, and under it the sheet, with a fish on it twice.
+    """
+    length(m, 0.05, 0.03, 0.12, TIP, "slateViolet", 5)
+    # Three crosses, each smaller than the last.
+    spots = [(0.5, 0.26), (0.92, 0.22), (1.3, 0.17), (1.62, 0.12)]
+    for (z0, w0), (z1, w1) in zip(spots, spots[1:]):
+        for s in (-1, 1):
+            stick(m, (z0, s * w0), (z1, -s * w1), ("boxWoodLight", "ivoryLight")[s > 0], 0.034, 0.03, 4, s * 0.045, s * 0.045)
+        m.box(0.17, 0.08, 0.08).at(0, -0.04, (z0 + z1) / 2).paint("crownGold")
+    for z, w in spots:
+        for s in (-1, 1):
+            m.box(0.15, 0.075, 0.075).at(0, s * w - 0.037, z).paint("crownGold")
+    # The pencil, with its rubber to the hand.
+    stick(m, (0.62, 0.36), (1.42, 0.26), "sunGold", 0.062, 0.062, 6)
+    stick(m, (0.54, 0.37), (0.62, 0.36), "coralPink", 0.066, 0.066, 6)
+    stick(m, (0.6, 0.363), (0.65, 0.357), "brass", 0.07, 0.07, 6)
+    stick(m, (1.42, 0.26), (1.56, 0.243), "woodPale", 0.06, 0.028, 6)
+    stick(m, (1.55, 0.244), (1.63, 0.234), "iron", 0.028, 0.008, 5)
+    # The sheet, and what is on both sides of it.
+    plate(m, [(0.56, -0.24), (1.14, -0.2), (1.16, -0.48), (0.58, -0.5)], "pillowWhite", 0.05)
+    for z in (0.72, 0.99):
+        plate(m, [(z - 0.1, -0.36), (z, -0.3), (z + 0.08, -0.35), (z, -0.41)], "clothGrey", 0.07)
+        plate(m, [(z - 0.09, -0.36), (z - 0.14, -0.31), (z - 0.14, -0.41)], "clothGrey", 0.07)
+    for z in (0.62, 1.08):
+        m.box(0.09, 0.08, 0.05).at(0, -0.25, z).paint("crownGold")
+    grip(m, "clothGrey", 0.066)
+    for z in (-0.02, 0.1):
+        ring_on(m, z, "crownGold", 0.08, 0.035)
+    reel(m, "slateViolet", "crownGold", 0.11, 0.24, -0.15)
+
+
 @mask("deephood")
 def deephood(m, v):
     """A hood with room in it for a second thought."""

@@ -85,6 +85,42 @@ def kettle_lid(m, v):
     reel(m, "wetCopper", "emberMid", 0.12, 0.28, -0.17)
 
 
+@rod("elbow-grease-rod")
+def elbow_grease_rod(m, v):
+    """
+    A posser, which beats the wash: a long stick with a handle across it, and at the far end a
+    copper bell with holes in it, polished until one can see one's face. A towel hangs on it.
+    """
+    def round_length(near, far, z0, z1, colour, sides=6):
+        stick(m, (z0, 0), (z1, 0), colour, near, far, sides)
+
+    round_length(0.06, 0.05, 0.1, 1.24, "woodPale")
+    round_length(0.03, 0.022, 1.6, TIP, "woodPale")
+    # The bell, open towards the tip.
+    for z0, z1, r0, r1, colour in ((1.18, 1.26, 0.08, 0.1, "crownGold"), (1.26, 1.36, 0.1, 0.19, "wetCopper"), (1.36, 1.56, 0.19, 0.23, "wetCopper"), (1.56, 1.63, 0.26, 0.26, "crownGoldLight")):
+        round_length(r0, r1, z0, z1, colour, 8)
+    round_length(0.21, 0.21, 1.6, 1.645, "wetCopperDark", 8)
+    for i in range(5):
+        a = i / 5 * math.tau + 0.3
+        m.box(0.09, 0.09, 0.1).at(0.185 * math.cos(a), 0.185 * math.sin(a) - 0.045, 1.46).paint("wetCopperDark")
+    # Suds.
+    for x, y, z, r in ((0.12, 0.2, 1.68, 0.08), (-0.1, 0.12, 1.7, 0.06), (0.05, -0.2, 1.68, 0.07), (-0.16, -0.12, 1.66, 0.05), (0.02, 0.34, 1.5, 0.05), (0.1, -0.32, 1.42, 0.045)):
+        m.ball(r).at(x, y - r, z).paint("sparkWhite").use("glow")
+    # The handle, which two hands go to.
+    m.box(0.1, 0.62, 0.1).at(0, -0.31, 0.42).paint("boxWood")
+    for y in (-0.31, 0.25):
+        m.box(0.12, 0.07, 0.12).at(0, y, 0.42).paint("crownGold")
+    ring_on(m, 0.42, "wetCopper", 0.085, 0.12)
+    # One of eleven hundred towels.
+    for i, colour in enumerate(("pillowWhite", "blanketBlueLight", "pillowWhite", "blanketBlueLight", "pillowWhite")):
+        z = 0.72 + i * 0.075
+        m.box(0.13, 0.4 - 0.03 * (i % 2), 0.08).at(0, -0.38 + 0.03 * (i % 2), z).paint(colour)
+    m.box(0.15, 0.06, 0.4).at(0, 0.02, 0.87).paint("pillowWhite")
+    grip(m, "foundryBrickDark", 0.07)
+    ring_on(m, 0.1, "wetCopper", 0.085, 0.05)
+    reel(m, "wetCopper", "crownGoldLight", 0.11, 0.24, -0.16)
+
+
 @model("stray-towel", "quests")
 def stray_towel(m, v):
     """A towel that has landed as it liked, half folded, with a stripe at its end."""
