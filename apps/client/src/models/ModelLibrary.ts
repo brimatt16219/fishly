@@ -402,15 +402,22 @@ export class ModelLibrary {
     lampLevel: LampLevel,
     all = false,
     base = `${import.meta.env.BASE_URL}models/`,
+    /** Told the share of the packs that are there, from 0 to 1. */
+    onProgress: (share: number) => void = () => {},
   ): Promise<ModelLibrary> {
     const response = await fetch(`${base}catalog.json`);
     if (!response.ok) throw new Error('The model catalogue is missing. Run `pnpm models`.');
     const catalog = (await response.json()) as Catalog;
     const library = new ModelLibrary(catalog, base, wind, lampLevel);
+    const packs = Object.entries(catalog.packs).filter(
+      ([group]) => all || !LATER_PACKS.some((later) => group.startsWith(later)),
+    );
+    let there = 0;
     await Promise.all(
-      Object.entries(catalog.packs)
-        .filter(([group]) => all || !LATER_PACKS.some((later) => group.startsWith(later)))
-        .map(async ([group, file]) => library.add(group, await library.open(file))),
+      packs.map(async ([group, file]) => {
+        library.add(group, await library.open(file));
+        onProgress(++there / packs.length);
+      }),
     );
     return library;
   }

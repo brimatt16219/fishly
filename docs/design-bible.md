@@ -3718,9 +3718,15 @@ Full detail is in `docs/rendering.md`.
 - **What plays:** the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: gulls by day, crickets at night and the odd far-off splash of a jumping fish. A constant sea and wind were built and taken out at the owner's request: they were too much.
 - **Volume:** master, effects and ambience sliders on the Settings screen in steps of 10%, with room for music later. Sound starts on the first tap or key press, as browsers require.
 
+### Title screen
+
+**Decided (2026-12-28):** the game opens on a title: the name as pixel art with a float for the dot of the i, the living harbour behind it, a tune, and the buttons Play and Settings. Whoever is signed in on that browser is greeted by name and Play takes them straight in. While the game loads, the name stands in the dark over a bar that fills and the loading lines. **Proposed:** the tune is made in code (`audio/titleTune.ts`) and is heard on the Island volume; bought or commissioned music may take its place later.
+
 ### Onboarding
 
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
+
+**Decided (2026-12-28):** until the first lesson is over, festivals, small events, rare weather and other players' rarest catches put no banner or note in the way.
 
 **Decided (2026-12-21, task 1.13):**
 

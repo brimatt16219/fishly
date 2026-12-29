@@ -10,6 +10,7 @@ import {
   rainBed,
   thunder,
 } from './recipes';
+import { TitleTune } from './titleTune';
 
 /** Volume steps, 0 to 10, as the Settings screen holds them. */
 export interface Volumes {
@@ -57,6 +58,7 @@ export class Sound {
   private nextClick = 0;
   private nextGull = 0;
   private nextCricket = 0;
+  private tune: TitleTune | undefined;
   private rain: { level: GainNode; stop: () => void } | undefined;
 
   constructor(volumes: Volumes) {
@@ -125,6 +127,17 @@ export class Sound {
 
   reel(mode: ReelSound): void {
     this.reelMode = mode;
+  }
+
+  /** Each frame while the title screen stands: its tune. `false` lets it die away. */
+  title(isShown: boolean): void {
+    if (!isShown) {
+      this.tune?.stop();
+      this.tune = undefined;
+    } else if (this.kit && this.ambience && this.running) {
+      this.tune ??= new TitleTune(this.kit, this.ambience);
+      this.tune.update(0.4);
+    }
   }
 
   /**

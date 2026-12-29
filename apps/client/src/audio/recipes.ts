@@ -80,7 +80,7 @@ export interface ToneShape {
   decay: number;
 }
 
-function tone(kit: Kit, out: AudioNode, when: number, t: ToneShape): number {
+export function tone(kit: Kit, out: AudioNode, when: number, t: ToneShape): number {
   const { context } = kit;
   const oscillator = context.createOscillator();
   oscillator.type = t.wave ?? 'sine';
