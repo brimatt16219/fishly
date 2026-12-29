@@ -129,6 +129,17 @@ function momentWords(moment: RodMoment): string[] {
         `After ${moment.sleeps} it sleeps for as long as you hold it`,
         'A note that is missed costs nothing',
       ];
+    case 'taps':
+      return [
+        `Press or let go with the bar on the fish: ${worth}`,
+        `One tap in ${moment.apart} s counts. Quicker wins nothing`,
+        `Every ${moment.round}th wrings the fish out: it stops for ${moment.stops} s`,
+      ];
+    case 'drapes':
+      return [
+        `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
+        `It takes it for night, and stops for ${moment.stops} s`,
+      ];
   }
 }
 
@@ -342,6 +353,20 @@ const WORDS: Words = {
   dreams: (dreams) => [
     'Each cast it dreams another dream, seen over the bobber',
     ...dreams.map(({ of, gives }) => `Of ${of}: ${givesWords(gives).join(', ')}`),
+  ],
+  drinks: ({ chance }) => [
+    `${percent(chance)} of catches come with a silly drink, good for 3 minutes`,
+    'One at a time: a new one takes the place of the last',
+  ],
+  copies: ({ every, radius, rarest }) => [
+    `After ${every} catches it copies the next fish landed within ${radius} m`,
+    `In the same water, up to ${rarest}. They keep theirs`,
+    'A copy is plain, and counts for the bag alone',
+  ],
+  half: ({ of, radius, near, whole }) => [
+    `One half of a pair: the ${of}`,
+    `Within ${radius} m of anybody fishing: ${givesWords(near).join(', ')}`,
+    `Beside its other half: ${givesWords(whole).join(', ')}`,
   ],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };

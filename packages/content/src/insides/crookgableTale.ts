@@ -749,12 +749,83 @@ const THE_TENTH_FLOOR: Quest = {
   prize: { coins: 4_000, xp: 5_000 },
 };
 
+/** She dyes nothing in this one: she takes the look of a fish, and gives the fish back. */
+const THE_SAME_IN_GREY: Quest = {
+  id: 'the-same-in-grey',
+  name: 'The Same, in Grey',
+  kind: 'errand',
+  giver: 'madder',
+  needs: { level: 92, quests: [TALE] },
+  soon: 'I may have something for you to hold still for. Not yet. You still move too much.',
+  ask: [
+    'There is a frame at the back, with a pencil on one end and nothing on the other. It draws what you show it.',
+    'It has only ever been shown cloth. Let it see a fish! Three, and I want to look at them. You keep them.',
+  ],
+  replies: [
+    { say: 'Is that forgery?', answer: 'It is grey. Nobody has ever been taken in by grey.' },
+    { say: 'Why three?', answer: 'Once is luck, twice is a habit. After three it knows how.' },
+  ],
+  no: 'As you like. It will draw the wall again. It is very good at the wall.',
+  steps: [
+    {
+      goal: 'Show Isaura Madder a Turncoat',
+      waiting:
+        'An easy one first. A Turncoat, out of the harbour. It has two sides, so there is a choice.',
+      task: {
+        by: 'show',
+        person: 'madder',
+        wants: { fish: 'turncoat' },
+        wrong: 'Lovely. But that has only one side. I asked for the one that has two.',
+        lines: [
+          'Hold it still. So. It has drawn both sides, and then it has drawn you, and crossed you out.',
+        ],
+      },
+    },
+    {
+      goal: 'Show her a Watertight Alibi',
+      waiting:
+        'Now one that does not want to be drawn. A Watertight Alibi. Mind, it will say it was elsewhere.',
+      hints: [
+        'It lives in the harbour, and in the cistern on the roofs.',
+        'It likes fog and rain, and a glow-grub.',
+        'It feints. Let it, and stay where you are.',
+      ],
+      task: {
+        by: 'show',
+        person: 'madder',
+        wants: { fish: 'watertight-alibi' },
+        wrong: 'That one has nothing to hide. Look at it. An open face.',
+        lines: [
+          'It swears that it was never here. And here it is, on paper, twice. How awkward for it.',
+        ],
+      },
+    },
+    {
+      goal: 'Show her a False Bottom',
+      waiting: 'And one with something inside. If the pencil finds that as well, then it is ready.',
+      task: {
+        by: 'show',
+        person: 'madder',
+        wants: { fish: 'false-bottom' },
+        wrong: 'No. That one is the same all the way through. I can tell by the sound.',
+        lines: [
+          'It has drawn the trunk. Now it draws what is IN the trunk. ...We shall not look at that.',
+          'Take it. It is no use to me: it copies, and I invent. Stand near somebody who can fish.',
+          'They lose nothing by it. They will only look at you a little longer than people do.',
+        ],
+      },
+    },
+  ],
+  prize: { coins: 12_000, xp: 16_000, rod: 'likewise-rod' },
+};
+
 export const CITY_QUESTS: readonly Quest[] = [
   A_FISH_FOR_NOBODY,
   A_PARCEL,
   THE_WAY_OVER,
   THE_QUIET_HANDS,
   THE_TENTH_FLOOR,
+  THE_SAME_IN_GREY,
 ];
 
 export const CITY_RODS: readonly Rod[] = [
@@ -819,6 +890,22 @@ export const CITY_RODS: readonly Rod[] = [
       risk: { times: ['dusk', 'night'], most: 5, each: { control: -5, luck: 12 }, heavier: 1.08 },
     },
     effect: { kind: 'glint', colors: [0xffd84a, 0xe6f6ff, 0x4b3a70], rate: 4, burst: 16 },
+  },
+  // Out of the back of Madder's dye house (`THE_SAME_IN_GREY`).
+  {
+    id: 'likewise-rod',
+    name: 'Likewise',
+    description:
+      'A frame that draws whatever its neighbour does. In grey, and with no hard feelings.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 520_000,
+    level: 92,
+    // Alone it is an ordinary rod for less than its level: it is made for company.
+    stats: { lure: 48, luck: 150, control: 27, calm: 27, strength: 48_000 },
+    gives: { copies: { every: 5, radius: 25, rarest: 'epic' } },
+    effect: { kind: 'glint', colors: [0xffffff, 0xcfdcf6, 0x6f7c8a], rate: 3, burst: 14 },
   },
 ];
 

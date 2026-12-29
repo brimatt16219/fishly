@@ -1147,6 +1147,25 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * Puts a copy of somebody's fish into the bag, and into no book. It is told from what came up on
+   * the player's own line as the fish of a net are, since it was on none of theirs.
+   */
+  async keepCopy(who: Who, fish: CaughtFish, itemId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.insert(items).values({
+        id: itemId,
+        playerId,
+        kind: 'fish',
+        contentId: fish.fishId,
+        grams: fish.grams,
+        size: fish.size,
+        clean: false,
+        by: 'net',
+      });
+    });
+  }
+
   /** Keeps the recipe a player follows, or none. */
   async setRecipe(who: Who, recipeId: string | null): Promise<void> {
     await this.change(who, async (tx, playerId) => {

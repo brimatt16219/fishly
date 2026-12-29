@@ -1,4 +1,4 @@
-import { type Drink, drinkPrice } from '@fishly/content';
+import { type Drink, drinkPrice, type GearGives } from '@fishly/content';
 import {
   DRINK_RECORD,
   type DrinkMessage,
@@ -32,10 +32,12 @@ export class Drinks {
   private readonly kept = new Map<string, Kept>();
   private readonly room: Around;
   private readonly now: () => number;
+  private readonly random: () => number;
 
-  constructor(room: Around, now: () => number = () => Date.now() / 1000) {
+  constructor(room: Around, now: () => number = () => Date.now() / 1000, random = Math.random) {
     this.room = room;
     this.now = now;
+    this.random = random;
   }
 
   private drinkOf(id: string): Drink | undefined {
@@ -71,7 +73,7 @@ export class Drinks {
     const request = readDrinkRequest(raw);
     const kept = this.kept.get(seat.id);
     const drink = request && this.drinkOf(request.drink);
-    if (!request || !kept || !drink) return;
+    if (!request || !kept || !drink || drink.byRod) return;
     const problem = this.pour(seat, kept, drink, request.brew === true);
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
@@ -104,6 +106,29 @@ export class Drinks {
     this.tell(seat, { type: 'drank', drink: drink.id });
     this.greet(seat);
     return undefined;
+  }
+
+  /**
+   * A fish has been landed, and with some rods a drink comes up beside it now and then. The one
+   * from before is over then: they never add up. Gives its place among the rod's, for all to see.
+   */
+  landed(seat: Seat, gives: GearGives | undefined): number | undefined {
+    const { chance = 0, of = [] } = gives?.drinks ?? {};
+    const kept = this.kept.get(seat.id);
+    if (!kept || of.length === 0 || this.random() >= chance) return undefined;
+    const n = Math.min(of.length - 1, Math.floor(this.random() * of.length));
+    const drink = this.drinkOf(of[n] ?? '');
+    if (!drink) return undefined;
+    const now = this.now();
+    kept.drunk++;
+    for (const id of [...kept.untils.keys()]) if (this.drinkOf(id)?.byRod) kept.untils.delete(id);
+    kept.untils.set(drink.id, now + drink.seconds);
+    const found = untilsKept(kept.untils, now);
+    const record = { ...newQuest(DRINK_RECORD), count: kept.drunk, found };
+    this.room.write(seat, (store, who) => store.setQuest(who, record, { counted: true }));
+    this.tell(seat, { type: 'drank', drink: drink.id });
+    this.greet(seat);
+    return n;
   }
 
   /** How long one turn of a pose is before it begins again. A statue does it once. */
@@ -149,15 +174,20 @@ export class Drinks {
   water(id: string, water: Pick<Water, 'hunt'> & Help): Help {
     const now = this.now();
     const untils = water.hunt ? undefined : this.kept.get(id)?.untils;
-    const out: Help = {};
+    const best = { wait: 1, luck: 1, giants: 1 };
     for (const [drink, until] of untils ?? []) {
       const gives = this.drinkOf(drink)?.gives;
       if (until <= now || !gives || 'daft' in gives) continue;
-      if (gives.wait) out.wait = (water.wait ?? 1) * gives.wait;
-      // Under the cap of all luck of the moment, which `luckMultiplier` holds.
-      if (gives.luck) out.temporaryLuck = (water.temporaryLuck ?? 1) * gives.luck;
-      if (gives.giants) out.giants = (water.giants ?? 1) * gives.giants;
+      // Two that help with the same thing do not add up: the better one counts.
+      best.wait = Math.min(best.wait, gives.wait ?? 1);
+      best.luck = Math.max(best.luck, gives.luck ?? 1);
+      best.giants = Math.max(best.giants, gives.giants ?? 1);
     }
-    return out;
+    return {
+      ...(best.wait < 1 && { wait: (water.wait ?? 1) * best.wait }),
+      // Under the cap of all luck of the moment, which `luckMultiplier` holds.
+      ...(best.luck > 1 && { temporaryLuck: (water.temporaryLuck ?? 1) * best.luck }),
+      ...(best.giants > 1 && { giants: (water.giants ?? 1) * best.giants }),
+    };
   }
 }

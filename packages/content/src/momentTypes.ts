@@ -133,6 +133,28 @@ export interface HandMoment {
   stops: number;
 }
 
+/**
+ * Each press and each release of the reel itself, with the bar on the fish, brings it a little
+ * nearer. No more than one in `apart` seconds counts, so that a quick finger or a machine gets
+ * no further with it than whoever steers with an even hand.
+ */
+export interface TapMoment {
+  kind: 'taps';
+  apart: number;
+  seconds: number;
+  /** With so many of them the fish is wrung out, and stands still for a moment. */
+  round: number;
+  stops: number;
+}
+
+/** Curtains that are drawn over the fish the longer it is held. Closed, it is night in there, and it stands still. */
+export interface DrapeMoment {
+  kind: 'drapes';
+  holds: number;
+  seconds: number;
+  stops: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -144,10 +166,15 @@ export type RodMoment =
   | TiptoeMoment
   | PairMoment
   | GrapnelMoment
-  | TuneMoment;
+  | TuneMoment
+  | TapMoment
+  | DrapeMoment;
 export type RodMomentKind = RodMoment['kind'];
-/** What others are shown of a rod besides: what comes up under a cast, and what it dreams of. */
-export type RodSight = RodMomentKind | 'ship' | 'dream';
+/**
+ * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
+ * that came with a catch, a copy of a neighbour's fish, and two halves of a pair side by side.
+ */
+export type RodSight = RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

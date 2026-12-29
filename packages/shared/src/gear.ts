@@ -36,7 +36,11 @@ export interface Worn {
   rings?: number;
   /** Which of its dreams a rod that dreams has on this cast. Awake, if left out. */
   dream?: number;
+  /** Who fishes beside one half of a pair on this cast: somebody, or the other half. Nobody, if left out. */
+  beside?: Beside;
 }
+
+export type Beside = 'near' | 'whole';
 
 /** What a bait is for, for a rod whose gift follows it. A coat of its own comes before any stat, and its best stat before the rest. */
 export function baitClassOf({ coat, coats, stats }: Bait): BaitClass {
@@ -56,6 +60,7 @@ export function givesNow(
   cold = false,
   time?: TimeOfDay,
   dream?: number,
+  beside?: Beside,
 ): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
   const { cup } = gives;
@@ -67,6 +72,7 @@ export function givesNow(
     ...(cup && meals >= cup.fish ? [{ heavier: cup.heavier }] : []),
     ...(formAt(gives, time) ? [formAt(gives, time)?.gives ?? {}] : []),
     ...(dream === undefined ? [] : [gives.dreams?.[dream]?.gives ?? {}]),
+    ...(gives.half && beside ? [gives.half[beside]] : []),
   ];
 }
 
@@ -238,7 +244,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     gives,
   }));
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
-    gives ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream) : [],
+    gives ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream, worn.beside) : [],
   );
   for (const { pieces } of [...all]) {
     const now = pieces && pieceNow({ pieces }, kept);

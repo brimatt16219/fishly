@@ -381,7 +381,7 @@ import { wonderOf } from './fish/wonder';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop, type Reel } from './fishing/FishingLoop';
-import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { catchLines, catchStamp, formatWeight, standingLine } from './fishing/format';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
@@ -648,6 +648,8 @@ const GREAT_FISH = 14;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
 /** Rods that do what one can see, for which models are sent for. */
+/** From somebody's feet to over the crown of their head, in metres. */
+const HEAD_OVER = 1.9;
 const SHOWY_RODS: ReadonlySet<string> = new Set(
   RODS.filter(({ gives }) => isShowy(gives)).map(({ id }) => id),
 );
@@ -2044,6 +2046,7 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     coins: () => bagPanel.view?.coins ?? 0,
     parts: () => bagPanel.view?.pouch ?? {},
+    came: (n) => rodMoments.show(link.id ?? '', 'drink', n, true),
     changed: () => {
       if (nowPanel.isOpen) nowPanel.refresh();
     },
@@ -3463,6 +3466,7 @@ async function start(): Promise<void> {
   };
   const seenRight = new THREE.Vector3();
   const reelTip = new THREE.Vector3();
+  const reelHead = new THREE.Vector3();
   /** The big moments of rods at the reel, of everybody near. */
   const rodMoments = new MomentShow({
     models,
@@ -3475,6 +3479,10 @@ async function start(): Promise<void> {
       if (who !== (link.id ?? '')) return others.atTheReel(who);
       const isOut = line.state === 'floating';
       return isOut ? { bobber: line.bobberPosition, tip: character.rodTip(reelTip) } : undefined;
+    },
+    over: (who) => {
+      const at = who === (link.id ?? '') ? character.root.position : others.whereIs(who);
+      return at && reelHead.set(at.x, at.y + HEAD_OVER, at.z);
     },
     isWater: (x, z) => walk?.waterAt(x, z) !== undefined,
     heightAt: (x, z) => poolLevel(x, z) ?? 0,
@@ -3494,6 +3502,14 @@ async function start(): Promise<void> {
   if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
     did: ({ by, moment, n }) => rodMoments.show(by, moment, n, false),
+    copied: ({ from, fishId, grams }) => {
+      rodMoments.show(link.id ?? '', 'copy', 0, true);
+      const name = FISH.find(({ id }) => id === fishId)?.name ?? 'fish';
+      say(
+        `${others.nameOf(from) ?? 'Somebody'} landed the ${name}. You have it too, in grey: ${formatWeight(grams)}.`,
+        5,
+      );
+    },
     door: (message) => lockers.hear(message),
     offered: (problem) => {
       if (problem !== 'fish' || !lockers.isNear(player.position)) return false;
@@ -8534,6 +8550,11 @@ async function start(): Promise<void> {
         rodMoments.show(link.id ?? '', 'dream', n, true);
         const dream = RODS.find(({ id }) => id === loop.rodId)?.gives?.dreams?.[n];
         if (dream) say(`It dreams of ${dream.of}. ${givesWords(dream.gives).join(', ')}.`, 4);
+      },
+      half: (beside) => {
+        if (beside === 'near') return;
+        rodMoments.show(link.id ?? '', 'half', 0, true);
+        say('Its other half is beside you. The two of them are drawn together.', 4);
       },
       gift: (what) => sound.play(what === 'glint' ? 'tug' : 'stoneRight'),
       settled: () => sound.play('stoneRight'),

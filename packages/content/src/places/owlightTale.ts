@@ -1,7 +1,7 @@
 import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onOwlight, SPOTS } from './owlight/at.ts';
 import { SHAPE } from './owlight/shape.ts';
-import { BED, OWLS, PERCH_DOOR, SHOP } from './owlight/wood.ts';
+import { BED, CURTAIN_POLE, OWLS, PERCH_DOOR, SHOP } from './owlight/wood.ts';
 
 /**
  * The people of Owlight and what they want (task 5.133). One evening, about four hundred years
@@ -513,7 +513,56 @@ const HUM_IT_BACK: Quest = {
   prize: { coins: 7_000, xp: 9_000, rod: 'lullaby-rod' },
 };
 
-export const OWL_QUESTS: readonly Quest[] = [A_CHAIR_FOR_THE_NIGHT, PAST_BEDTIME, HUM_IT_BACK];
+/** Where somebody has hung one curtain of two, before nothing at all: under the pole of `wood.ts`. */
+const CURTAIN_AT = { x: CURTAIN_POLE.x, z: CURTAIN_POLE.z + 1 } as const;
+
+/** Nobody points to it: half a pair of curtains, on a pole between two trees behind the Row. */
+const ONE_OF_TWO: Quest = {
+  id: 'one-of-two',
+  name: 'One of Two',
+  kind: 'riddle',
+  giver: 'eiderdown',
+  needs: { level: 42 },
+  starts: {
+    ...onOwlight(CURTAIN_AT.x, CURTAIN_AT.z),
+    reach: 1.8,
+    time: DARK,
+    sight: { kind: 'lights', ...onOwlight(CURTAIN_AT.x, CURTAIN_AT.z), y: LAWN + 1.4 },
+  },
+  ask: [
+    'A curtain, and no window. You feel it before you see it: what you took for moths are stars, sewn on.',
+    'There are rings for a second one. You draw it, to see what it hides. It hides the evening. All of it.',
+  ],
+  steps: [
+    {
+      goal: 'Find out who sews curtains here',
+      hidden: true,
+      waiting: 'Who on this island would have a needle, and a father, and no customers?',
+      hints: [
+        'It is good cloth. Somebody sells such things in Nightcap Row.',
+        'He stands before his shop, not far from the landing.',
+        'Mungo Eiderdown, who sells night things.',
+      ],
+      task: {
+        by: 'talk',
+        person: 'eiderdown',
+        lines: [
+          'My grandfather made those. A pair: one to draw at night, and one to draw in the morning.',
+          'The other went off in a wind. Up, they say. Somewhere high. He always said that it had only gone ahead.',
+          'Have it. It is no use to a shop, half a pair. It will be glad of anybody. But if you ever meet the other!',
+        ],
+      },
+    },
+  ],
+  prize: { coins: 3_000, xp: 5_000, rod: 'curtains-drawn-rod' },
+};
+
+export const OWL_QUESTS: readonly Quest[] = [
+  A_CHAIR_FOR_THE_NIGHT,
+  PAST_BEDTIME,
+  HUM_IT_BACK,
+  ONE_OF_TWO,
+];
 
 export const OWL_RODS: readonly Rod[] = [
   {
@@ -597,6 +646,30 @@ export const OWL_RODS: readonly Rod[] = [
       ],
     },
     effect: { kind: 'glint', colors: [0xffffff, 0xcfdcf6, 0x8fa4e8], rate: 4, burst: 16 },
+  },
+  // One half of a pair. The other, the day, hangs in the windy heights, which are still to be
+  // built: a rod with `half: { pair: 'curtains', of: 'day', ... }` is all that this one waits for.
+  {
+    id: 'curtains-drawn-rod',
+    name: 'Curtains Drawn',
+    description: 'The left one of a pair, for the night. It draws itself, and then it is evening.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 84_000,
+    level: 42,
+    stats: { lure: 52, luck: 124, control: 24, calm: 28, strength: 6_000 },
+    gives: {
+      moments: [{ kind: 'drapes', holds: 3.4, seconds: 1.3, stops: 1.2 }],
+      half: {
+        pair: 'curtains',
+        of: 'night',
+        radius: 15,
+        near: { stats: { lure: 4, luck: 8 } },
+        whole: { stats: { lure: 12, luck: 36, control: 6 } },
+      },
+    },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe9a0, 0x4b3a70], rate: 3, burst: 14 },
   },
 ];
 

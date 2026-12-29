@@ -437,6 +437,7 @@ export {
   whyNotThere,
 } from './furniture.ts';
 export {
+  type Beside,
   baitClassOf,
   chillStats,
   formAt,
@@ -767,6 +768,7 @@ export {
   notesOn,
   readyOf,
   sleepyOf,
+  tapsIn,
   waveOn,
 } from './moments.ts';
 export * from './moths.ts';

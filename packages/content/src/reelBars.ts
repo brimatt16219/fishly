@@ -863,6 +863,82 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A striped straw, a slice of lemon, and an umbrella nobody asked for.
+  'last-straw-rod': {
+    rim: 'P',
+    track: 'X',
+    rest: 'S',
+    fill: 'p',
+    grain: 'w',
+    weave: WEAVE.dots,
+    mark: 'F',
+    fish: FISH.round,
+    cap: art(
+      '.rrr../.WWW../.rrr../.WWW../.rrr../.WWW../.rrr../TTTTTT/TmmmmT/TmWmmT/TmmmmT/TmmWmT/TmmmmT/.TmmT./.TTTT./..TT../.TTTT.',
+    ),
+    crest: [
+      art(
+        '.......P......./.....rrPrr...../...rrWWPWWrr.../..rWWppPppWWr../.rrrrrrPrrrrrr./.......B......./..gYg..B..gYg../..YgY..B..YgY../.......B.......',
+      ),
+    ],
+  },
+  // A copper bell on a stick, a washboard, and suds.
+  'elbow-grease-rod': {
+    rim: 'O',
+    track: 'J',
+    rest: 'c',
+    fill: 'i',
+    grain: 'w',
+    weave: WEAVE.planks,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '..bb../..bB../..bB../..bB../..bB../..bB../..bB../..oo../.oooo./.ohoO./oohooO/oohooO/ohhooO/OOOOOO/.W..W./WiW.Wi/.W.W..',
+    ),
+    crest: [
+      art(
+        '...W......W..../..WiW....WiW.../...W..WW..W..W./.....WiiW...WiW/..bbbbbbbbb..W./..bIIIIIIIb..../..bjjjjjjjb..../..bIIIIIIIb..../..bjjjjjjjb....',
+      ),
+    ],
+  },
+  // A frame that opens and shuts, a pencil at one end, and the same fish twice.
+  'likewise-rod': {
+    rim: 'A',
+    track: 'E',
+    rest: 'e',
+    fill: 'M',
+    grain: 'W',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      'a....a/.a..a./..aa../..gg../..aa../.a..a./a....a/.a..a./..aa../..gg../.oooo./.oyyo./.oyyo./.oyyo./.hhhh./..hh../..KK..',
+    ),
+    crest: [
+      art(
+        '...WWWWWWWWW.../...WsssssssW.../a..WsAAAsAsW..a/.a.WAAAAAAsW.a./..aWsAAAsAsWa../.a.WsssssssW.a./a..WWWWWWWWW..a/...............',
+      ),
+    ],
+  },
+  // A gold pole with its rings, and dark blue cloth with stars sewn on, drawn to the side.
+  'curtains-drawn-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'q',
+    fill: 'I',
+    grain: 'M',
+    weave: WEAVE.cloth,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      'GGGGGG/.g.g.g/JqJqJq/JqJqJq/JyJqJq/JqJqJq/JqJqyq/JqJqJq/JqJqJ./JqyqJ./JqJqJ./gggg../JqJq../JqJqJ./JqJyJq/JqJqJq/gggggg',
+    ),
+    crest: [
+      art(
+        'gGGGGGGGGGGGGGg/.JqJ...y...JqJ./.JqJq.....qJqJ./.JyJ..yy...JqJ./.JqJ.yy....JyJ./.Jq..yy.....qJ./.Jg..yyy.y..gJ./.Jq...yyy...qJ./.JqJ.......JqJ.',
+      ),
+    ],
+  },
   // Straw, a string round it, and what was swept up.
   'crumbs-rod': {
     rim: 'O',

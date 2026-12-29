@@ -24,7 +24,14 @@ export type MomentEffect =
   | 'momentGrapnel'
   | 'momentNote'
   | 'momentAsleep'
-  | 'momentDream';
+  | 'momentDream'
+  | 'momentTap'
+  | 'momentWrung'
+  | 'momentRings'
+  | 'momentDrawn'
+  | 'momentDrink'
+  | 'momentCopy'
+  | 'momentHalf';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -249,6 +256,81 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         peak: 0.12,
         decay: 1.4,
       });
+    },
+    momentTap: (kit, out, when, { note = 0 }) => {
+      // Copper on water, a little higher each time.
+      const from = 220 * (1 + note * 0.05);
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, to: 260, peak: 0.1, decay: 0.14 });
+      return tone(kit, out, when, {
+        wave: 'triangle',
+        from,
+        to: from * 0.7,
+        peak: 0.12,
+        decay: 0.16,
+      });
+    },
+    momentWrung: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 2400, to: 500, peak: 0.16, decay: 0.6 });
+      tone(kit, out, when, { wave: 'sine', from: 160, to: 60, peak: 0.24, decay: 0.3 });
+      return tone(kit, out, when + 0.08, { wave: 'triangle', from: 880, peak: 0.08, decay: 0.9 });
+    },
+    momentRings: (kit, out, when) => {
+      for (let i = 0; i < 5; i++) {
+        const from = 2100 + (i % 2) * 260;
+        tone(kit, out, when + i * 0.07, { wave: 'triangle', from, peak: 0.03, decay: 0.06 });
+      }
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 500,
+        to: 900,
+        peak: 0.05,
+        decay: 0.5,
+      });
+    },
+    momentDrawn: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1400, to: 200, peak: 0.16, decay: 0.4 });
+      for (const [i, from] of [523, 659, 988].entries()) {
+        tone(kit, out, when + 0.12 + i * 0.09, { wave: 'sine', from, peak: 0.08, decay: 0.9 });
+      }
+      return when + 1.3;
+    },
+    momentDrink: (kit, out, when) => {
+      // Up a straw, and then nothing left in the glass.
+      hiss(kit, out, when, { filter: 'bandpass', from: 400, to: 1500, peak: 0.08, decay: 0.45 });
+      for (let i = 0; i < 4; i++) {
+        const from = 260 + i * 45;
+        tone(kit, out, when + i * 0.11, {
+          wave: 'sine',
+          from,
+          to: from * 1.5,
+          peak: 0.12,
+          decay: 0.08,
+        });
+      }
+      return tone(kit, out, when + 0.55, { wave: 'triangle', from: 1047, peak: 0.08, decay: 0.4 });
+    },
+    momentCopy: (kit, out, when) => {
+      for (const [after, from] of [
+        [0, 2600],
+        [0.13, 3100],
+        [0.24, 2500],
+        [0.38, 3400],
+      ] as const) {
+        hiss(kit, out, when + after, {
+          filter: 'bandpass',
+          from,
+          to: from * 0.8,
+          peak: 0.07,
+          decay: 0.1,
+        });
+      }
+      return tone(kit, out, when + 0.55, { wave: 'triangle', from: 698, peak: 0.08, decay: 0.3 });
+    },
+    momentHalf: (kit, out, when) => {
+      for (const [i, from] of [392, 494, 587, 784].entries()) {
+        tone(kit, out, when + i * 0.1, { wave: 'triangle', from, peak: 0.08, decay: 1.1 });
+      }
+      return when + 1.6;
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

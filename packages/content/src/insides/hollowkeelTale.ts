@@ -1,3 +1,4 @@
+import { FROM_THE_STRAW } from '../drinks.ts';
 import { onHollowkeel } from '../places/hollowkeel/at.ts';
 import { CHAPEL } from '../places/hollowkeel/graves.ts';
 import { SHOP_AT } from '../places/hollowkeel/row.ts';
@@ -665,6 +666,22 @@ export const KEEL_RODS: readonly Rod[] = [
       hand: { chance: 0.1, most: 3, who: 'The Old Hand', ship: { clean: 3, looks: 2 } },
     },
     effect: { kind: 'bubbles', colors: [0xeafff4, 0x8fe3cf, 0x2b7f92], rate: 4, burst: 16 },
+  },
+  // Nobody sells it and nobody asks for it: the third Grogbelly gives it up.
+  {
+    id: 'last-straw-rod',
+    name: 'The Last Straw',
+    description: 'A Grogbelly has drunk through it for ninety years. It leaks something nice.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 34_000,
+    level: 30,
+    earn: { by: 'species', fish: 'grogbelly', catches: 3, level: 30 },
+    // A steady hand and nothing more, until something comes up in a glass.
+    stats: { lure: 44, luck: 84, control: 24, calm: 20, strength: 3_000 },
+    gives: { drinks: { chance: 0.14, of: FROM_THE_STRAW } },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xffb0c8, 0x8fe3cf], rate: 3, burst: 10 },
   },
 ];
 

@@ -227,6 +227,10 @@ export function earnWords(earn: Earn): string {
       return 'Sold on Frostspire Reach, from a hatch that opens only in a blizzard';
     case 'fish':
       return `Catch all ${earn.fish.length} fish ${earn.name}`;
+    case 'species': {
+      const name = FISH.find(({ id }) => id === earn.fish)?.name ?? 'fish';
+      return `Land ${earn.catches} of the ${name}, and reach level ${earn.level}`;
+    }
     case 'cards':
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':

@@ -1,5 +1,6 @@
 import type { DaftId, OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
+import type { Beside } from './gear.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
@@ -101,6 +102,8 @@ export type ServerMessage =
       ship?: true;
       /** What the rod dreams of on this cast, by its place among its dreams. */
       dream?: number;
+      /** Who fishes beside a rod that is one half of a pair. */
+      beside?: Beside;
       /** It lies in what somebody's rod left in the water. */
       left?: true;
     }

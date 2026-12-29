@@ -215,7 +215,7 @@ export type * from './daylightTypes.ts';
 export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
-export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
+export { DRINKS, type Drink, drinkPrice, FROM_THE_STRAW, POURERS } from './drinks.ts';
 export { EBB, type EbbRules, type EbbTide } from './ebb.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -293,6 +293,7 @@ export {
   type Relic,
   type RodDream,
   type RodForm,
+  type RodHalf,
   type RodHead,
   type RodKept,
   type RodPiece,

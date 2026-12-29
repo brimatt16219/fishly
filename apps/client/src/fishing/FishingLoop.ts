@@ -7,6 +7,7 @@ import {
   type RodKept,
 } from '@fishly/content';
 import {
+  type Beside,
   type CaughtFish,
   type ClientMessage,
   calmOf,
@@ -116,6 +117,8 @@ export interface FishingEvents {
   ship?: () => void;
   /** The rod dreams: which of its dreams it is, for this cast. */
   dream?: (n: number) => void;
+  /** Who fishes beside a rod that is one half of a pair, on this cast. */
+  half?: (beside: Beside) => void;
   /** The bar fetched something bright, or the fish ran into the post. */
   gift?: (what: 'glint' | 'post') => void;
   /** The fish has grown calmer, and the bar wider. */
@@ -350,6 +353,7 @@ export class FishingLoop {
         }
         if (message.ship) this.events.ship?.();
         if (message.dream !== undefined) this.events.dream?.(message.dream);
+        if (message.beside) this.events.half?.(message.beside);
         if (message.seen) this.events.beside?.(message.seen);
         break;
       case 'refused':

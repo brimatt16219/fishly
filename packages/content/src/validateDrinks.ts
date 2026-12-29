@@ -11,13 +11,15 @@ export function checkDrinks(
     if (townsfolk.people.some(({ id }) => id === person)) continue;
     new Entry('Drinks', problems).fail(`${show(person)} pours them, who does not exist.`);
   }
-  for (const { id, price, brew, seconds, gives, words } of drinks) {
+  for (const { id, price, brew, seconds, gives, words, byRod } of drinks) {
     const entry = new Entry(`Drink ${show(id)}`, problems);
     if (ids.has(id)) entry.fail('is there twice.');
     ids.add(id);
-    entry.range('price.base', price.base, 1, 1_000);
-    entry.range('price.level', price.level, 0, 50);
-    if (words.length > 80) entry.fail('its words are too long for a talk.');
+    if (!byRod) {
+      entry.range('price.base', price.base, 1, 1_000);
+      entry.range('price.level', price.level, 0, 50);
+    }
+    if (words.length > 90) entry.fail('its words are too long for a talk.');
     for (const [part, count] of Object.entries(brew ?? {})) {
       if (!parts.some((one) => one.id === part)) entry.fail(`needs ${show(part)}, no part.`);
       entry.range(`brew.${part}`, count, 1, 5);

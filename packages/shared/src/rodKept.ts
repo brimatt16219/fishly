@@ -63,6 +63,7 @@ export const remembers = ({
   pieces,
   hand,
   risk,
+  copies,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -81,6 +82,7 @@ export const remembers = ({
     pieces,
     hand,
     risk,
+    copies,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
@@ -143,6 +145,11 @@ export function keptAfterCatch(
   if (gives.risk) {
     const won = clean ? Math.min(gives.risk.most, kept.turns + 1) : 0;
     const turns = isRisky(gives, time) ? won : kept.turns;
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
+  }
+  // Full, it waits for a neighbour, for as long as it takes.
+  if (gives.copies) {
+    const turns = Math.min(gives.copies.every, kept.turns + 1);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // What the cold has done to a rod is not a matter of catches.
@@ -290,6 +297,8 @@ export type RodMessage =
   /** Somebody else's rod did what one can see. `ship`: what clean catches called up is under their bobber. */
   | { type: 'did'; by: string; moment: RodSight; n: number }
   /** How a door stands that asks for something: which of its fish it has, by place, and for how many seconds more it is open. */
+  /** It has copied a fish that somebody near has landed. */
+  | { type: 'copied'; from: string; fishId: string; grams: number }
   | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
 
 const MOMENT_KINDS: readonly RodMomentKind[] = [
@@ -304,6 +313,8 @@ const MOMENT_KINDS: readonly RodMomentKind[] = [
   'pair',
   'grapnel',
   'tune',
+  'taps',
+  'drapes',
 ];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {
