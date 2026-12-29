@@ -23,7 +23,8 @@ export function shoalAt(shoal: Shoal, seconds: number): { x: number; z: number }
   return { x: shoal.x + shoal.dx * seconds, z: shoal.z + shoal.dz * seconds };
 }
 
-const TRIES = 400;
+/** Many, since the big islands leave the channels little room. */
+const TRIES = 2000;
 
 /**
  * A new shoal in one habitat of the sea, or nothing if no spot was found. All
