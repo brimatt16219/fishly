@@ -1,4 +1,4 @@
-import { BEDS, KILN, KITE, SEA } from '@fishly/content';
+import { BEDS, KILN, KITE, placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { type EmberMessage, ROOM, type ServerMessage, xpToReach } from '@fishly/shared';
 import { and, eq } from 'drizzle-orm';
@@ -125,7 +125,7 @@ describe('the beds of Cinderbloom', () => {
     // The scale was loose: the fish is still in the bag.
     expect(page.seat.bag.fishOf(fish)).toBeDefined();
     expect(await refused(page, { type: 'plant', fish })).toBe('full');
-    page.stand(SEA.places.find(({ id }) => id === 'cinderbloom-beds')?.x ?? 0, -640 + 2.95);
+    page.stand(placeNamed(SEA, 'cinderbloom-beds')?.x ?? 0, -640 + 2.95);
     const north = Math.PI;
     expect(await cast(page, north, 0)).toBe(BEDS.habitat);
     await pullIn(page);

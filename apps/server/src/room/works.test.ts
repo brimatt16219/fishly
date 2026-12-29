@@ -1,4 +1,4 @@
-import { onQuay, SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
+import { onQuay, placeNamed, SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
 import { type HandsMessage, ROOM, type ScalesMessage, stoneGrams } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
@@ -11,7 +11,7 @@ afterAll(() => pages.close());
 
 type Spot = { x: number; z: number };
 const on = (id: string, x: number, z: number): Spot => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`No ${id}`);
   return { x: place.x + x, z: place.z + z };
 };

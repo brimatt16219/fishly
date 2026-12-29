@@ -1,0 +1,71 @@
+import type { District, SeaPlace, SeaRules } from './types.ts';
+
+/**
+ * Fewer and bigger islands (task 5.133): the 46 small places of the sea become districts of
+ * 13 big islands. This is the one table of what became of them. A small place is either still
+ * in `SEA.places`, or it has a line in `DISTRICTS`; `packages/shared/src/districts.test.ts`
+ * asks that of every one. How to add an island: `docs/research/big-islands.md`.
+ *
+ * Ids never change. A chart keeps `drizzle-end` as it always has, a quest may ask for it, a
+ * map may say to dig there, and `placeNamed` finds it wherever it lies now.
+ */
+
+/** Where each small place lay before, and how far it reached: what an old save means by a spot. Never change one. */
+export const OLD_PLACES: Readonly<Record<string, readonly [x: number, z: number, radius: number]>> =
+  {
+    'brokenback-reef': [-216, 142, 22],
+    'snuffed-light': [-74, 214, 22],
+    'drizzle-end': [-156, -26, 18],
+    'gullwing-bar': [-282, 398, 34],
+    'kettle-rock': [62, -186, 20],
+    'fort-pretend': [-70, -146, 26],
+    'tidelight-knoll': [188, -166, 22],
+    'long-way-down': [60, -376, 34],
+    'open-palm': [146, 34, 18],
+    'pedlars-stack': [96, 186, 20],
+    'everybodys-evening': [-2, 304, 22],
+    'windfall-orchard': [276, 96, 36],
+    'mothwick-wood': [-96, -352, 36],
+    'overnight-wood': [-459, -58, 28],
+    toadstools: [392, 10, 30],
+    'long-legs': [-392, 54, 36],
+    'ebb-street': [330, 510, 36],
+    'the-lowering': [72, -656, 36],
+    'half-made-island': [-330, -440, 34],
+    'ninepenny-line': [60, 584, 28],
+    'half-pint-yard': [496, -96, 21],
+    'whistling-arches': [336, -100, 30],
+    'kitehook-bluff': [226, -566, 36],
+    'the-upbeat': [94, 703, 32],
+    'seven-alone': [376, -272, 38],
+    'the-unmoved': [-230, -520, 32],
+    dullstone: [-360, -615, 24],
+    turnturtle: [-390, 320, 34],
+    stopclock: [500, 60, 16],
+    'upturned-glass': [640, 420, 38],
+    weighhouse: [-470, 238, 16],
+    quarterholm: [-470, -478, 38],
+    'slagwater-cut': [340, -440, 36],
+    'cinderbloom-beds': [430, -640, 23],
+    glasswrack: [660, -330, 20],
+    copperwood: [820, -150, 40],
+    'lending-rocks': [560, 200, 22],
+    'brushwork-cove': [-500, 400, 28],
+    'skyglass-flats': [388, 300, 40],
+    'lodestone-rock': [820, -560, 26],
+    candlemouth: [-598, -74, 45],
+    overlock: [672, -120, 45],
+    hush: [-880, 470, 20],
+    'moon-basin': [240, 930, 22],
+    'toll-rock': [-760, -330, 24],
+    'the-toe': [960, -760, 21],
+  };
+
+/** The old places that lie on a big island now. */
+export const DISTRICTS: readonly District[] = [];
+
+type Placed = Pick<SeaRules, 'places' | 'districts'>;
+
+/** A place by its id, or the district that it has become. */
+export const placeNamed = (sea: Placed, id: string | undefined): SeaPlace | undefined =>
+  sea.places.find((place) => place.id === id) ?? sea.districts.find((one) => one.id === id);

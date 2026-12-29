@@ -1,4 +1,5 @@
 import type { FlotsamRules, Span } from '@fishly/content';
+import { placeNamed } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { stream } from './random.ts';
 import type { Pose } from './sail.ts';
@@ -116,7 +117,7 @@ export function burialAt(
   burial: string,
 ): { place: string; x: number; z: number } | undefined {
   const [id = '', index = ''] = burial.split(':');
-  const place = content.sea.places.find((entry) => entry.id === id);
+  const place = placeNamed(content.sea, id);
   const spot = content.flotsamOdds.spots[id]?.[Number(index)];
   return place && spot && { place: id, x: place.x + spot[0], z: place.z + spot[1] };
 }

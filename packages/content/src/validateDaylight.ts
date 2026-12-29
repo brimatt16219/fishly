@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -8,7 +9,7 @@ export function checkDaylight(
 ): void {
   const list = new Entry('Old Daylight', problems);
   const { beasts, stands, nodes, roads, hours, lift } = daylight;
-  if (!sea.places.some(({ id }) => id === daylight.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, daylight.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === daylight.area)?.habitats.map(({ id }) => id) ?? [];
   list.choices('waters', [daylight.hollows, daylight.tar], waters);
   const order = [hours.dawn, hours.sinks, hours.down, hours.breathes, hours.rises, hours.up];

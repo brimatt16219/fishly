@@ -1,4 +1,4 @@
-import { onQuay, SEA, SEA_MAP, SLEEPER } from '@fishly/content';
+import { onQuay, placeNamed, SEA, SEA_MAP, SLEEPER } from '@fishly/content';
 import { turned } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { ROOM, type ServerMessage, WalkMap, WOULD_BURN } from '@fishly/shared';
@@ -14,7 +14,7 @@ beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
 const walk = new WalkMap(SEA_MAP);
-const place = SEA.places.find(({ id }) => id === 'emberjaw-caldera') ?? { x: 0, z: 0 };
+const place = placeNamed(SEA, 'emberjaw-caldera') ?? { x: 0, z: 0 };
 /** A spot as the island's file writes it: his chin at +z, his brow at -z. */
 const at = (x: number, z: number) => {
   const [toX, toZ] = turned(x, z);

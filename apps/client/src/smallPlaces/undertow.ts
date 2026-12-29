@@ -1,9 +1,9 @@
-import { type ActId, INSIDE_ROOMS, type Note, SEA, UNDERTOW } from '@fishly/content';
+import { type ActId, INSIDE_ROOMS, type Note, placeNamed, SEA, UNDERTOW } from '@fishly/content';
 
 const { plug, tune, fleet } = UNDERTOW;
 type Spot = { x: number; z: number };
 
-const hole = SEA.places.find(({ id }) => id === plug.place) ?? { x: 0, z: 0 };
+const hole = placeNamed(SEA, plug.place) ?? { x: 0, z: 0 };
 /** The middle of the whirl, over the dark that is drawn below it (tools/models/place_plughole.py). */
 export const WHIRL_AT = { x: hole.x + 1, y: 0.5, z: hole.z - 4 } as const;
 

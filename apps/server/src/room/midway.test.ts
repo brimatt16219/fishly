@@ -1,4 +1,4 @@
-import { MOTHS, ORCHARD, SEA, WINCHES } from '@fishly/content';
+import { MOTHS, ORCHARD, placeNamed, SEA, WINCHES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type MidwayMessage,
@@ -166,7 +166,7 @@ describe('the winches of Long Legs', () => {
 describe('the moths of Mothwick Wood', () => {
   type Caught = Extract<MidwayMessage, { type: 'caught' }>;
   type Gone = Extract<MidwayMessage, { type: 'gone' }>;
-  const wood = SEA.places.find(({ id }) => id === MOTHS.place);
+  const wood = placeNamed(SEA, MOTHS.place);
   if (!wood) throw new Error('No wood');
   /** The moths of the room a page is in, as the room has them. */
   const mothsOf = (page: Page): Moths => (page.server as unknown as { moths: Moths }).moths;

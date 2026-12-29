@@ -1,4 +1,4 @@
-import { COMFORTS } from '@fishly/content';
+import { COMFORTS, placeNamed } from '@fishly/content';
 import {
   type BoardsMessage,
   type CaughtFish,
@@ -75,7 +75,7 @@ describe('the shores', () => {
     await until(() => last(page, 'shore')?.lies.length === 3, 'the finds');
     const [first] = last(page, 'shore')?.lies ?? [];
     const spot = COMFORTS.shore.spots[first?.spot ?? -1];
-    const place = islandSettings.content.sea.places.find((one) => one.id === spot?.place);
+    const place = placeNamed(islandSettings.content.sea, spot?.place);
     if (!first || !spot || !place) throw new Error('No find');
     const pick = { type: 'shore', spot: first.spot };
     page.stand(place.x + spot.x + 20, place.z + spot.z);

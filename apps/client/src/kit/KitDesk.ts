@@ -1,4 +1,4 @@
-import { ARCHES, ASIDE, BAITS, BOATS, FISH, RACES, RODS, SEA } from '@fishly/content';
+import { ARCHES, ASIDE, BAITS, BOATS, FISH, placeNamed, RACES, RODS, SEA } from '@fishly/content';
 import {
   actOf,
   type KitMessage,
@@ -41,7 +41,7 @@ const PLAY_WORDS: Readonly<Record<PlayProblem, string>> = {
   gust: 'One gust to a race, and that is blown.',
 };
 
-const PLACE = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0, radius: 0 };
+const PLACE = placeNamed(SEA, ARCHES.place) ?? { x: 0, z: 0, radius: 0 };
 /** Nearer than this to the middle of the arches, the button for a race is there. */
 const RACE_NEAR = 42;
 const WHITE = new THREE.Color(0xffffff);

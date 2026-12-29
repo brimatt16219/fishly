@@ -5,6 +5,7 @@ import { PUNT_QUESTS } from './danglesPunts.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
+import { placeNamed } from './districts.ts';
 import { DRIFT_QUESTS } from './drift.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
@@ -80,7 +81,7 @@ import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 import { UNDERTOW_QUESTS } from './undertowFolk.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 /** A spot in the Fen, by its place round the island's own middle. */
 const inFen = <T extends object>(x: number, z: number, rest: T) => ({
   x: round(fen.x + x),

@@ -2028,6 +2028,18 @@ export interface SeaPlace {
 }
 
 /**
+ * A part of a big island that was a place of its own before the islands were made fewer and
+ * bigger (`districts.ts`). It keeps its id, its name and its find on the chart; `x` and `z`
+ * are where its old middle came to lie, so what is written round that needs no change.
+ */
+export interface District extends SeaPlace {
+  /** The island it is on now. */
+  of: string;
+  /** Water of its own, from its middle: where a trap lies now that was set round it before. */
+  trap: Corner;
+}
+
+/**
  * A sky that a place keeps for itself. Fish that wish for it bite there at any
  * time, though less often than under the real one (`CatchOdds.borrowed`), and
  * the coats of a weather or a season come only from the real sky.
@@ -2075,6 +2087,8 @@ export interface SeaRules {
   reach: number;
   /** Every place a player can land. The first is home. */
   places: readonly SeaPlace[];
+  /** The parts of them that were places of their own once. A chart keeps those a player has found. */
+  districts: readonly District[];
   /** Spots held for places still to be built: no shoal goes there. */
   keptClear: readonly { x: number; z: number; radius: number }[];
   /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */

@@ -1,4 +1,4 @@
-import { DAILY } from '@fishly/content';
+import { DAILY, placeNamed } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { type DailyMessage, ROOM, type TradeMessage, xpToReach } from '@fishly/shared';
 import { sql } from 'drizzle-orm';
@@ -176,7 +176,7 @@ describe('a treat for two', () => {
     const a = await game.join('daily-treat-a');
     const b = await game.join('daily-treat-b');
     const [spot] = DAILY.treats.spots;
-    const place = islandSettings.content.sea.places.find(({ id }) => id === spot?.place);
+    const place = placeNamed(islandSettings.content.sea, spot?.place);
     if (!spot || !place) throw new Error('No bench');
     const at = { x: place.x + spot.x, z: place.z + spot.z };
     const treat = (page: Page) => ask(page, { type: 'treat', spot: spot.id }, 'treated', 'refused');

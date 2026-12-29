@@ -1,4 +1,4 @@
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { catchTable } from './catch.ts';
@@ -17,7 +17,7 @@ import { mayCastInto } from './liquid.ts';
 import { WalkMap } from './walk.ts';
 
 const place = (id: string) => {
-  const found = SEA.places.find((one) => one.id === id);
+  const found = placeNamed(SEA, id);
   if (!found) throw new Error(`No ${id}`);
   return found;
 };

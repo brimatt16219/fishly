@@ -1,4 +1,4 @@
-import { HIDDEN_PLACES, QUESTS, SEA, SLEEPER, TOWNSFOLK } from '@fishly/content';
+import { HIDDEN_PLACES, placeNamed, QUESTS, SEA, SLEEPER, TOWNSFOLK } from '@fishly/content';
 import { turned } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { ROOM } from '@fishly/shared';
@@ -11,7 +11,7 @@ const pages = new TestPages();
 beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
-const place = SEA.places.find(({ id }) => id === 'emberjaw-caldera') ?? { x: 0, z: 0 };
+const place = placeNamed(SEA, 'emberjaw-caldera') ?? { x: 0, z: 0 };
 const at = (x: number, z: number) => {
   const [toX, toZ] = turned(x, z);
   return { x: place.x + toX, z: place.z + toZ };

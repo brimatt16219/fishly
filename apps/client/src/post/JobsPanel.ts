@@ -1,4 +1,4 @@
-import { JOBS, SEA, TOWNS, type TownId } from '@fishly/content';
+import { JOBS, placeNamed, SEA, TOWNS, type TownId } from '@fishly/content';
 import type { HungJob, Job, JobId, JobMessage, JobRequest } from '@fishly/shared';
 import { coinCount, type Kept, type TabLook } from '../ui/GameWindow';
 import { KEPT_SPACE, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
@@ -122,7 +122,7 @@ export class JobsPanel extends ListPanel {
   protected override draw(): ListPage {
     const { tab, at } = this;
     const tabs = this.tabsNow;
-    const place = SEA.places.find(({ id }) => id === at)?.name;
+    const place = placeNamed(SEA, at)?.name;
     return {
       title: tabs.find(({ id }) => id === tab)?.name ?? '',
       of: place,

@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { placeNamed } from './districts.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { at } from './maps/quayPlaces.ts';
@@ -50,7 +51,7 @@ interface Written {
 }
 
 const round = (town: TownId) => {
-  const place = SEA.places.find(({ id }) => id === town) ?? { x: 0, z: 0 };
+  const place = placeNamed(SEA, town) ?? { x: 0, z: 0 };
   return (x: number, z: number) => ({ x: place.x + x, z: place.z + z });
 };
 

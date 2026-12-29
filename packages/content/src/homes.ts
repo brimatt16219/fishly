@@ -1,9 +1,10 @@
+import { placeNamed } from './districts.ts';
 import type { HomeRules, LostHome, Stray } from './homeTypes.ts';
 import { MOSS, onMoss } from './maps/highMoss.ts';
 import { BANK, MOUND } from './maps/mistmereFen.ts';
 import { SEA } from './sea.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 const at = (x: number, z: number) => ({ x: round(fen.x + x), z: round(fen.z + z) });
 const moss = (x: number, z: number) => {

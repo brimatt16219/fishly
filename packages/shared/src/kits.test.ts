@@ -1,13 +1,13 @@
 import './proving.ts';
 
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { ISLETS, KIT_BLOCKING, kitDoor, kitShip } from '@fishly/content/lanternquay';
 import { CONTENT, validate } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { WalkMap } from './walk.ts';
 
 /** The kits of models, tried on the kit ground, which only tests and a developer's own game have. */
-const place = SEA.places.find(({ id }) => id === 'kit-ground');
+const place = placeNamed(SEA, 'kit-ground');
 if (!place) throw new Error('No kit ground');
 const walk = new WalkMap(SEA_MAP);
 const at = (x: number, z: number) => ({ x: place.x + x, z: place.z + z });

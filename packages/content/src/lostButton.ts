@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { SEA } from './sea.ts';
 
 /**
@@ -29,7 +30,7 @@ export interface LostButtonRules {
 }
 
 const on = (place: string, spots: readonly (readonly [number, number])[]): ButtonSpot[] => {
-  const { x, z } = SEA.places.find(({ id }) => id === place) ?? { x: 0, z: 0 };
+  const { x, z } = placeNamed(SEA, place) ?? { x: 0, z: 0 };
   return spots.map(([dx, dz], i) => ({ id: `${place}-${i}`, place, x: x + dx, z: z + dz }));
 };
 

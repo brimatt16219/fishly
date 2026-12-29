@@ -1,4 +1,5 @@
 import { storesAt } from './camps.ts';
+import { placeNamed } from './districts.ts';
 import type { KeyThing } from './gearTypes.ts';
 import type { GearShop, HazardGround, HazardRules, HazardZone, SafeGear } from './hazardTypes.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
@@ -176,7 +177,7 @@ export const HAZARDS: HazardRules = {
     ...SMALL_PLACES.flatMap(({ sea, hazards }) => lies(sea, hazards)),
     ...LARGE_PLACES.flatMap(({ sea, parts }) => parts.flatMap(({ hazards }) => lies(sea, hazards))),
     ...INSIDE_ROOMS.flatMap(({ sea, inside, room }) => {
-      const over = SEA.places.find(({ id }) => id === inside.of);
+      const over = placeNamed(SEA, inside.of);
       return lies(sea, room.hazards).map((zone) => ({
         ...zone,
         place: inside.of,

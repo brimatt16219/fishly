@@ -1,4 +1,4 @@
-import type { SeaPlace, SeaRules, Season, Weather } from '@fishly/content';
+import type { District, SeaPlace, SeaRules, Season, Weather } from '@fishly/content';
 import { rainAt } from './rain.ts';
 
 /**
@@ -31,6 +31,22 @@ export function placeAt(sea: SeaRules, x: number, z: number): SeaPlace | undefin
   return sea.places.find((place) => toPlace(place, x, z) <= 0);
 }
 
+/** The district a spot of a big island belongs to: the one whose middle is nearest, of those that hold it. */
+export function districtAt(
+  { districts }: Pick<SeaRules, 'districts'>,
+  x: number,
+  z: number,
+): District | undefined {
+  const far = (one: District): number => Math.hypot(x - one.x, z - one.z);
+  return districts
+    .filter((one) => far(one) <= one.radius)
+    .reduce<District | undefined>((a, b) => (a && far(a) <= far(b) ? a : b), undefined);
+}
+
+/** How many places a player has found, home left out. An island counts by its districts, if it has any. */
+export const placesFound = ({ places, districts }: SeaRules, visited: readonly string[]): number =>
+  visited.filter((id) => id !== places[0]?.id && !districts.some(({ of }) => of === id)).length;
+
 /** The weather and the season that a place keeps for itself at a spot, whatever the real sky does. */
 export function placeSky(
   sea: SeaRules,
@@ -39,7 +55,8 @@ export function placeSky(
   /** The hour and the real weather, for a place where it rains by the clock. */
   now?: { hour: number; weather: Weather },
 ): { weather?: Weather; season?: Season } {
-  const place = sea.places.find(
+  // A corner of an island may have a sky of its own.
+  const place = [...sea.districts, ...sea.places].find(
     ({ x: atX, z: atZ, radius, sky }) =>
       sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
   );
@@ -65,12 +82,18 @@ export function placeSky(
   return { ...(lent && { weather: lent }), ...(here && { season: here }) };
 }
 
-/** What a player's chart shows from what was saved: known places only, home always, in the sea's order. */
+/**
+ * What a player's chart shows from what was saved: known places only, home always, in the sea's
+ * order. Whoever has found a place that is a district now has found the island it is on.
+ */
 export function chartOf(sea: SeaRules, saved: readonly string[]): string[] {
-  const places = sea.places
-    .filter((place, index) => index === 0 || saved.includes(place.id))
-    .map((place) => place.id);
-  return [...places, ...sea.wanderers.filter((id) => saved.includes(id))];
+  const districts = sea.districts.filter(({ id }) => saved.includes(id));
+  const has = (id: string): boolean => saved.includes(id) || districts.some(({ of }) => of === id);
+  return [
+    ...sea.places.filter(({ id }, index) => index === 0 || has(id)).map(({ id }) => id),
+    ...sea.wanderers.filter((id) => saved.includes(id)),
+    ...districts.map(({ id }) => id),
+  ];
 }
 
 /** A place seen from a boat: how far its shore is, and the way there, 0 to +z and a quarter turn to +x. */

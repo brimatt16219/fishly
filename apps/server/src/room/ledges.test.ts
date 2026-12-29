@@ -1,4 +1,4 @@
-import { ARCHES, inRoom, LEDGE_RULES, ROPE_ROUND, SEA } from '@fishly/content';
+import { ARCHES, inRoom, LEDGE_RULES, placeNamed, ROPE_ROUND, SEA } from '@fishly/content';
 import {
   type CourseMessage,
   gateAt,
@@ -119,7 +119,7 @@ describe('the round of Soundings', () => {
     const id = await pages.player('rope-sailor');
     await pages.store.give(id, [{ kind: 'boat', id: 'rowboat' }]);
     const page = await pages.join('rope-sailor');
-    const place = SEA.places.find((one) => one.id === ARCHES.place);
+    const place = placeNamed(SEA, ARCHES.place);
     page.stand((place?.x ?? 0) - 5.8, (place?.z ?? 0) + 11.4);
     await page.ask(ROOM.boat, { type: 'call', boatId: 'rowboat' }, 'called');
     page.room.send(ROOM.boat, { type: 'board', ownerId: page.id });

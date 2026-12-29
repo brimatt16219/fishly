@@ -1,4 +1,4 @@
-import { type Present, ROUND, SEA, type TownId } from '@fishly/content';
+import { type Present, placeNamed, ROUND, SEA, type TownId } from '@fishly/content';
 import {
   type LetterView,
   letterWaits,
@@ -146,7 +146,7 @@ export class PostPanel extends ListPanel {
     const hands = handRows(round, press);
     return {
       title: 'Parcels',
-      of: SEA.places.find(({ id }) => id === at)?.name,
+      of: placeNamed(SEA, at)?.name,
       tabs: this.tabsNow(),
       line: `${round.hands.length} of ${ROUND.hands} in hand`,
       body: [

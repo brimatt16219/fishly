@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, SEA } from '@fishly/content';
+import { LOOKS, placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type BellMessage,
@@ -45,7 +45,7 @@ async function until(test: () => boolean, ms = 8000): Promise<void> {
   }
 }
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen');
+const fen = placeNamed(SEA, 'mistmere-fen');
 if (!fen) throw new Error('No Fen');
 const at = (x: number, z: number) => ({ x: x + fen.x, z: z + fen.z });
 const STAGE = at(16.4, 11.9);

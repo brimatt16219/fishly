@@ -89,6 +89,7 @@ import {
   PUNTS,
   PUZZLES,
   pageOf,
+  placeNamed,
   QUAY_SPAWN,
   QUESTS,
   type QuestSight,
@@ -1404,7 +1405,7 @@ async function start(): Promise<void> {
     say: (words) => say(words, HELM_NOTE_SECONDS),
     sayAtStall: (words) => bagPanel.say(words),
     changed: () => bagPanel.refresh(),
-    placeName: (id) => SEA.places.find((place) => place.id === id)?.name,
+    placeName: (id) => placeNamed(SEA, id)?.name,
     play: (effect) => sound.play(effect),
     wakes: () => {
       fade.classList.add('dark');
@@ -1642,7 +1643,7 @@ async function start(): Promise<void> {
   const bells = world ? roundOf(BELLS, BELLS_RUN_STORE) : undefined;
   const rope = world ? roundOf(ROPE, ROPE_RUN_STORE) : undefined;
   if (ring && bells && rope) scene.add(ring.group, bells.group, rope.group);
-  const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
+  const ARCHES_AT = placeNamed(SEA, ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   /** The clock of Stopclock and the scales of the Weighhouse, as they stand for this player. */
@@ -6167,8 +6168,7 @@ async function start(): Promise<void> {
     bait.count > 0
       ? `${bait.count} ${BAITS.find((entry) => entry.id === bait.id)?.name ?? 'bait'}`
       : undefined;
-  const placeName = (id: string): string =>
-    SEA.places.find((place) => place.id === id)?.name ?? 'an islet';
+  const placeName = (id: string): string => placeNamed(SEA, id)?.name ?? 'an islet';
   const foundAtSea = (message: FindsMessage): void => {
     if (message.type === 'finds') {
       const mapped = message.map !== null && map === null && bottleTaken;
@@ -6227,7 +6227,7 @@ async function start(): Promise<void> {
   };
   /** The place on the player's map, once they are on or by it. */
   const mapHere = (): boolean => {
-    const place = SEA.places.find((entry) => entry.id === map?.place);
+    const place = placeNamed(SEA, map?.place);
     if (!place) return false;
     const away = Math.hypot(place.x - player.position.x, place.z - player.position.z);
     return away <= place.radius + BY_PLACE;
@@ -7823,7 +7823,9 @@ async function start(): Promise<void> {
         if (visited.length === 1 && guideAt === 0) views.arrived();
         return;
       }
-      views.found(found);
+      const district = SEA.districts.find(({ id }) => id === found);
+      if (district) banner.announce('You have found', district.name, [district.note]);
+      else views.found(found);
       sound.play('stamp');
       topBar.setLook('chart', { alert: true });
     },

@@ -1,4 +1,4 @@
-import { SEA, type SeaPlace } from '@fishly/content';
+import { placeNamed, SEA, type SeaPlace } from '@fishly/content';
 import { Boss } from '../room/Boss.ts';
 import { Guilds } from '../room/Guilds.ts';
 import { IslandRoom } from '../room/IslandRoom.ts';
@@ -86,7 +86,7 @@ interface Placed {
 /** Stands a few players at each of the places where something goes on only while somebody is near. */
 export function scatter(): void {
   const spots = ['skyglass-flats', 'mothwick-wood', 'slagwater-cut', 'emberjaw-caldera']
-    .map((id) => SEA.places.find((place) => place.id === id))
+    .map((id) => placeNamed(SEA, id))
     .filter((place): place is SeaPlace => place !== undefined);
   for (const room of rooms) {
     [...(room as unknown as Placed).seats.values()].forEach((seat, i) => {

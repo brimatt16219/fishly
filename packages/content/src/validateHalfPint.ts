@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import { PINT_PIECES } from './halfPintTypes.ts';
 import type { Content } from './types.ts';
@@ -8,7 +9,7 @@ export function checkHalfPint(content: Content, problems: string[]): void {
   const entry = new Entry(pint.name, problems);
   if (boats.some(({ id }) => id === pint.id)) entry.fail('a boat has her id.');
   if (!quests.some(({ id }) => id === pint.errand)) entry.fail('nobody lends her.');
-  if (!sea.places.some(({ id }) => id === pint.yard.place)) entry.fail('she has no yard.');
+  if (!placeNamed(sea, pint.yard.place)) entry.fail('she has no yard.');
   if (pint.pieces.map(({ id }) => id).join() !== PINT_PIECES.join()) {
     entry.fail(`her parts must be, in order: ${PINT_PIECES.join(', ')}.`);
   }

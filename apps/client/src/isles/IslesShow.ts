@@ -1,5 +1,5 @@
 import type { SeaPlace } from '@fishly/content';
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
 import { Sleeper } from '../caldera/Sleeper';
@@ -84,7 +84,7 @@ export class IslesShow {
   ) {
     this.group.name = 'isles';
     const at = (id: string, make: (place: SeaPlace) => IsleShow) => {
-      const place = SEA.places.find((one) => one.id === id);
+      const place = placeNamed(SEA, id);
       return place ? [{ place, make: () => make(place) }] : [];
     };
     this.waiting = [

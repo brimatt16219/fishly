@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { Hunt } from './huntTypes.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { SEA } from './sea.ts';
@@ -9,7 +10,7 @@ import type { Corner } from './types.ts';
  * sea, and Bergback with the wind.
  */
 
-const caldera = SEA.places.find(({ id }) => id === 'emberjaw-caldera') ?? { x: 0, z: 0 };
+const caldera = placeNamed(SEA, 'emberjaw-caldera') ?? { x: 0, z: 0 };
 const offJaw = (x: number, z: number): Corner => [caldera.x + x, caldera.z + z];
 
 export const ASH_FLIGHT: Hunt = {

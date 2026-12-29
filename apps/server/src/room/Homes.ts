@@ -1,4 +1,5 @@
 import type { AreaId, HomeRules, LostHome, Stray } from '@fishly/content';
+import { placeNamed } from '@fishly/content';
 import {
   drawStray,
   HOMES_RECORD,
@@ -124,7 +125,7 @@ export class Homes {
 
   private isThere({ placed, inside }: Seat): boolean {
     const { place, within } = this.rules;
-    const at = this.room.content.sea.places.find(({ id }) => id === place);
+    const at = placeNamed(this.room.content.sea, place);
     return !inside && !!at && Math.hypot(at.x - placed.x, at.z - placed.z) <= within;
   }
 

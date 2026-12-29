@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -107,7 +108,7 @@ function checkLarder({ caves, rods, insides, dreams }: Content, entry: Entry, wa
 /** The boat of Turnturtle. */
 function checkTurtle({ caves, sea, hidden }: Content, entry: Entry, waters: string[]): void {
   const { turtle } = caves;
-  if (!sea.places.some(({ id }) => id === turtle.place)) {
+  if (!placeNamed(sea, turtle.place)) {
     entry.fail(`${show(turtle.place)} is no place.`);
   }
   if (!waters.includes(turtle.habitat)) {

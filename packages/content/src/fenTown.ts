@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { SEA } from './sea.ts';
 import type { Knower } from './townTypes.ts';
 import type { Townsperson } from './types.ts';
@@ -10,7 +11,7 @@ import type { Townsperson } from './types.ts';
  * for in `farTownErrands.ts`.
  */
 
-const FEN = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const FEN = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 /** A spot by its place round the island's own middle. */
 export const onFen = (x: number, z: number): { x: number; z: number } => ({
   x: Math.round((FEN.x + x) * 100) / 100,

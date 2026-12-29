@@ -1,6 +1,14 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { BOAT_DOCKS, HAZARDS, INSIDE_ROOMS, ITHMERE, SEA, SHRINE } from '@fishly/content';
+import {
+  BOAT_DOCKS,
+  HAZARDS,
+  INSIDE_ROOMS,
+  ITHMERE,
+  placeNamed,
+  SEA,
+  SHRINE,
+} from '@fishly/content';
 import { type BoatMessage, type Move, outAlong, ROOM } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -20,7 +28,7 @@ afterAll(() => pages.close());
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const placeOf = (id: string) => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`No place ${id}`);
   return place;
 };

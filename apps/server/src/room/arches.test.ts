@@ -1,4 +1,4 @@
-import { ARCHES, SEA } from '@fishly/content';
+import { ARCHES, placeNamed, SEA } from '@fishly/content';
 import { COURSE_RECORD, type CourseMessage, type QuestMessage, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -8,7 +8,7 @@ const pages = new TestPages();
 beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
-const place = SEA.places.find(({ id }) => id === ARCHES.place);
+const place = placeNamed(SEA, ARCHES.place);
 if (!place) throw new Error('No arches');
 
 type Finished = Extract<CourseMessage, { type: 'finished' }>;

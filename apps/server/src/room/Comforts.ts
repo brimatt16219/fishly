@@ -1,4 +1,4 @@
-import { type ComfortRules, isWonder, RARITY_IDS } from '@fishly/content';
+import { type ComfortRules, isWonder, placeNamed, RARITY_IDS } from '@fishly/content';
 import type { Plenty } from '@fishly/content/secret';
 import {
   breakOff,
@@ -240,7 +240,7 @@ export class Comforts {
     if (!falls) this.star = undefined;
     else {
       const spot = star.spots[Math.floor(Math.random() * star.spots.length)];
-      const place = this.room.content.sea.places.find(({ id }) => id === spot?.place);
+      const place = placeNamed(this.room.content.sea, spot?.place);
       if (!spot || !place) return;
       this.star = { x: place.x + spot.x, z: place.z + spot.z, place: place.id };
     }
@@ -302,7 +302,7 @@ export class Comforts {
     const { shore } = this.rules;
     const find = kept.shore.lies.find(({ spot }) => spot === asked);
     const spot = shore.spots[asked];
-    const place = this.room.content.sea.places.find(({ id }) => id === spot?.place);
+    const place = placeNamed(this.room.content.sea, spot?.place);
     if (!find || !spot || !place) return 'gone';
     const at = { x: place.x + spot.x, z: place.z + spot.z };
     if (!this.room.stands(seat, at, shore.reach + SLACK)) return 'away';

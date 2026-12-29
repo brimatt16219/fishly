@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { ROSE_DEED } from './choirTale.ts';
 import { SKYHOOK_DEED } from './danglesTale.ts';
 import { AMBERLINE_DEED } from './daylightTale.ts';
+import { placeNamed } from './districts.ts';
 import { NIGHT_DEED } from './godsdeepTale.ts';
 import { JURY_RIG_DEED } from './lashingsGear.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -16,7 +17,7 @@ import { PRONG_DEED } from './stormTale.ts';
 import { RAINSTICK_DEED } from './swelterTale.ts';
 import type { Quest } from './types.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 /** A spot in Mistmere Fen, by its place round the island's own middle. */
 const inFen = (x: number, z: number) => ({ x: round(fen.x + x), z: round(fen.z + z) });

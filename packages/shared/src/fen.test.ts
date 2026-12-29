@@ -1,11 +1,11 @@
-import { SEA, SEA_MAP, SHOPS, TOWNSFOLK } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP, SHOPS, TOWNSFOLK } from '@fishly/content';
 import { MISTMERE_FEN } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { WalkMap } from './walk.ts';
 
 /** Walking about Mistmere Fen, and what may be reached there while the bell is silent and the gate shut. */
 const walk = new WalkMap(SEA_MAP);
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen');
+const fen = placeNamed(SEA, 'mistmere-fen');
 if (!fen) throw new Error('No Fen');
 const at = (x: number, z: number) => ({ x: x + fen.x, z: z + fen.z });
 const DOCK = at(33.2, 27);

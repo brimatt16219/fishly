@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 
 /**
@@ -169,7 +169,7 @@ export function fenLookAt(hour: number): PlaceLook {
   };
 }
 
-const FEN = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const FEN = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 /** The island's middle in the sea. */
 export const FEN_AT = { x: FEN.x, z: FEN.z } as const;
 /** The look comes in between these distances from the middle, as a boat passes the mist. */

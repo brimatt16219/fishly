@@ -1,4 +1,4 @@
-import { POUR, SEA, SEA_MAP } from '@fishly/content';
+import { POUR, placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { bookEntry } from './book.ts';
@@ -61,7 +61,7 @@ describe('the jugs of Swelter', () => {
   });
 
   it('can be carried down by one player on foot', () => {
-    const place = SEA.places.find(({ id }) => id === POUR.place);
+    const place = placeNamed(SEA, POUR.place);
     if (!place) throw new Error('No Swelter');
     const walk = new WalkMap(SEA_MAP);
     const near = (i: number) => {

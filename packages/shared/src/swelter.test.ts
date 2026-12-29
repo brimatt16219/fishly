@@ -2,6 +2,7 @@ import {
   BOAT_DOCKS,
   CAST_RULES,
   HIDDEN_PLACES,
+  placeNamed,
   SEA,
   SEA_MAP,
   SHOPS,
@@ -15,7 +16,7 @@ import { castLanding } from './cast.ts';
 import { WalkMap } from './walk.ts';
 
 /** Swelter (task 5.66.1): everybody can walk everywhere they should, and nobody is shut in. */
-const place = SEA.places.find(({ id }) => id === SWELTER.place);
+const place = placeNamed(SEA, SWELTER.place);
 if (!place) throw new Error('No Swelter');
 const walk = new WalkMap(SEA_MAP);
 const at = (x: number, z: number) => ({ x: place.x + x, z: place.z + z });

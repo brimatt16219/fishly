@@ -1,4 +1,4 @@
-import { FIRST_BOTTLE, LOST_BUTTON, ROOF_CRABS, SEA } from '@fishly/content';
+import { FIRST_BOTTLE, LOST_BUTTON, placeNamed, ROOF_CRABS, SEA } from '@fishly/content';
 import { byButton, type MidwayMessage, type QuestRecord } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { RestEffect } from '../audio/restRecipes';
@@ -78,7 +78,7 @@ export class FindShow {
       return;
     }
     if (message.over) say(words.over, 5);
-    const place = SEA.places.find(({ id }) => id === spotOf(message.spot)?.place);
+    const place = placeNamed(SEA, spotOf(message.spot)?.place);
     if (message.fell && place && !this.options.learning())
       say(words.fell.replace('{place}', place.name), 9);
   }

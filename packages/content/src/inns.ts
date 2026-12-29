@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { CAMPS } from './camps.ts';
+import { placeNamed } from './districts.ts';
 import { CABINS } from './insides/choirInsides.ts';
 import { STANDS } from './insides/danglesInsides.ts';
 import { BUNKS } from './insides/godsdeepLater.ts';
@@ -27,7 +28,7 @@ import type { Inn } from './townTypes.ts';
 type Spot = (x: number, z: number) => { x: number; z: number };
 
 const round = (id: string): Spot => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`${id} is no place in the sea`);
   return (x, z) => ({ x: place.x + x, z: place.z + z });
 };

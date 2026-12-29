@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import {
   DOOR_KINDS,
@@ -49,7 +50,7 @@ export function checkInsides(content: Content, problems: string[]): void {
   for (const inside of insides) {
     const entry = new Entry(`Inside ${show(inside.id)}`, problems);
     entry.id('id', inside.id);
-    if (!sea.places.some(({ id }) => id === inside.of) && inside.noWayOut !== inside.of) {
+    if (!placeNamed(sea, inside.of) && inside.noWayOut !== inside.of) {
       entry.fail(`${show(inside.of)} is no place in the sea.`);
     }
     for (const room of inside.rooms) checkRoom(content, room, problems);

@@ -1,4 +1,4 @@
-import { GODSDEEP, SEA } from '@fishly/content';
+import { GODSDEEP, placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -81,7 +81,7 @@ function blend(from: PlaceLook, to: PlaceLook, t: number): PlaceLook {
   return out as unknown as PlaceLook;
 }
 
-const AT = SEA.places.find(({ id }) => id === GODSDEEP.place) ?? { x: 0, z: 0, radius: 120 };
+const AT = placeNamed(SEA, GODSDEEP.place) ?? { x: 0, z: 0, radius: 120 };
 const FROM = AT.radius + 40;
 const WHOLE = AT.radius - 10;
 

@@ -1,4 +1,4 @@
-import { FROST, SEA } from '@fishly/content';
+import { FROST, placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { type FrostMessage, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,7 +13,7 @@ afterAll(() => pages.close());
 
 type Spot = { x: number; z: number };
 const { lake, lantern, slide, hatch } = FROST;
-const place = SEA.places.find(({ id }) => id === FROST.place);
+const place = placeNamed(SEA, FROST.place);
 if (!place) throw new Error('No Reach');
 const onIce = { x: lake.x + 6, z: lake.z + 6 };
 

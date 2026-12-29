@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { Content } from './types.ts';
 
 /** The checks of the Whistling Arches (`arches.ts`) and the Dawdler (`dawdler.ts`). */
@@ -10,7 +11,7 @@ export function checkWander(content: Content, problems: string[]): void {
     areas.find((area) => area.id === id)?.habitats.map((habitat) => habitat.id) ?? [];
 
   const course = 'The Whistling Arches';
-  if (!sea.places.some(({ id }) => id === arches.place)) fail(course, 'their place is not there.');
+  if (!placeNamed(sea, arches.place)) fail(course, 'their place is not there.');
   if (!townsfolk.people.some(({ id }) => id === arches.keeper)) fail(course, 'nobody keeps them.');
   if (!areas.some(({ id }) => habitats(id).includes(arches.humming))) {
     fail(course, `${arches.humming} is no water of any area.`);
@@ -36,8 +37,7 @@ export function checkWander(content: Content, problems: string[]): void {
 
   const { name, id, round, body, pond, hitches, people } = dawdler;
   if (!sea.wanderers.includes(id)) fail(name, 'it is not among the sea’s wanderers.');
-  if (sea.places.some((place) => place.id === id))
-    fail(name, 'a place that stands still has its id.');
+  if (placeNamed(sea, id) !== undefined) fail(name, 'a place that stands still has its id.');
   if (boats.some((boat) => boat.id === id)) fail(name, 'a boat has its id.');
   for (const water of [dawdler.pondWater, dawdler.stirredWater]) {
     if (!habitats(dawdler.area).includes(water)) fail(name, `${water} is no water of its area.`);

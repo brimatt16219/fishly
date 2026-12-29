@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -108,7 +108,7 @@ function blend(from: PlaceLook, to: Partial<PlaceLook>, t: number): PlaceLook {
   return out as unknown as PlaceLook;
 }
 
-const AT = SEA.places.find(({ id }) => id === 'old-daylight') ?? { x: 0, z: 0, radius: 130 };
+const AT = placeNamed(SEA, 'old-daylight') ?? { x: 0, z: 0, radius: 130 };
 const FROM = 175;
 const WHOLE = 122;
 

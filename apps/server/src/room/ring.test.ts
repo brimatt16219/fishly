@@ -1,4 +1,4 @@
-import { ARCHES, RING, SEA } from '@fishly/content';
+import { ARCHES, placeNamed, RING, SEA } from '@fishly/content';
 import { type CourseMessage, gateAt, RING_RECORD, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -39,7 +39,7 @@ describe('the round of the crown', () => {
     await pages.store.give(id, [{ kind: 'boat', id: 'rowboat' }]);
     const page = await pages.join('ring-sailor');
     // From the dock of the Whistling Arches, as the test of the arches does.
-    const place = SEA.places.find((one) => one.id === ARCHES.place);
+    const place = placeNamed(SEA, ARCHES.place);
     page.stand((place?.x ?? 0) - 5.8, (place?.z ?? 0) + 11.4);
     await page.ask(ROOM.boat, { type: 'call', boatId: 'rowboat' }, 'called');
     page.room.send(ROOM.boat, { type: 'board', ownerId: page.id });

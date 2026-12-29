@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { aheadOf, chestWithKey, HOLD_AT, insideOf, ROOM, shadowKind } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
 const { hold, shadows: rules, shadowOdds: odds } = CONTENT;
-const flats = SEA.places.find(({ id }) => id === rules.place) ?? { x: 0, z: 0 };
+const flats = placeNamed(SEA, rules.place) ?? { x: 0, z: 0 };
 const rest = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const now = (): number => performance.now() / 1000;
 const shadowsOf = (page: Page): Shadows => (page.server as unknown as { shadows: Shadows }).shadows;

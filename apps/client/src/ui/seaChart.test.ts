@@ -1,4 +1,4 @@
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { PLANNED } from '../../../../packages/content/src/planned.ts';
@@ -31,13 +31,18 @@ describe('the sea chart', () => {
     ...SEA,
     places: [
       ...SEA.places,
-      ...PLANNED.filter(({ id }) => !SEA.places.some((place) => place.id === id)).map(
-        ({ id, name, x, z, radius }) => ({ id, name, note: name, x, z, radius }),
-      ),
+      ...PLANNED.filter(({ id }) => !placeNamed(SEA, id)).map(({ id, name, x, z, radius }) => ({
+        id,
+        name,
+        note: name,
+        x,
+        z,
+        radius,
+      })),
     ],
   };
   const drawnAs = (known: Known, id: string, metres = 8) => {
-    const place = SEA.places.find((one) => one.id === id);
+    const place = placeNamed(SEA, id);
     if (!place) throw new Error(`No ${id}`);
     return placePicture(place, landAt, metres, known);
   };
@@ -117,7 +122,7 @@ describe('the sea chart', () => {
   });
 
   it('moves what stands on a small place outwards with it, and leaves the open sea', () => {
-    const place = SEA.places.find(({ id }) => id === 'stopclock');
+    const place = placeNamed(SEA, 'stopclock');
     if (!place) throw new Error('No Stopclock');
     const middle = onChart(SEA, 8, place);
     const shore = onChart(SEA, 8, { x: place.x + place.radius, z: place.z });

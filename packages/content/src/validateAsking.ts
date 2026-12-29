@@ -56,7 +56,7 @@ export function checkAsking(content: Content, problems: string[]): void {
     if (needs.quest !== undefined && !quests.some((quest) => quest.id === needs.quest)) {
       entry.fail(`${show(needs.quest)} is not a quest.`);
     }
-    const places = [...sea.places.map((place) => place.id), ...sea.wanderers];
+    const places = [...[...sea.places, ...sea.districts].map(({ id }) => id), ...sea.wanderers];
     if (needs.visited !== undefined && !places.includes(needs.visited)) {
       entry.fail(`${show(needs.visited)} is no place.`);
     }

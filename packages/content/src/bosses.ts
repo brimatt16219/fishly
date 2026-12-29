@@ -1,5 +1,6 @@
 import type { Boss, RingBoss } from './bossTypes.ts';
 import { CLAMORNE } from './clamorne.ts';
+import { placeNamed } from './districts.ts';
 import { ORROWEN } from './orrowen.ts';
 import { SEA } from './sea.ts';
 import { STILL_ON_LINE } from './stillOnLine.ts';
@@ -28,7 +29,7 @@ export {
  * with stand-in players by `pnpm boss`.
  */
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 
 export const ITHMERE: RingBoss = {
   id: 'ithmere',

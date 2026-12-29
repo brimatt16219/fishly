@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { GuestStop, Hunt } from './huntTypes.ts';
 import shape from './maps/coralSteps.json' with { type: 'json' };
 import { POOL_WATER, STEPS } from './maps/coralSteps.ts';
@@ -14,8 +15,7 @@ import type { Corner } from './types.ts';
  * Ship comes with the fog.
  */
 
-const at = (id: string): { x: number; z: number } =>
-  SEA.places.find((place) => place.id === id) ?? { x: 0, z: 0 };
+const at = (id: string): { x: number; z: number } => placeNamed(SEA, id) ?? { x: 0, z: 0 };
 
 /**
  * It keeps to the water between the old quay and the harbour, so that the end of the dock and all

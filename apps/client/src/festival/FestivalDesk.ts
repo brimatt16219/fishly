@@ -2,6 +2,7 @@ import {
   type DailyRules,
   type Festival,
   type Placement,
+  placeNamed,
   SEA,
   type Season,
   TOY_TRAIN,
@@ -303,7 +304,7 @@ export class FestivalDesk {
   }
 
   private spotAt(spot: DailyRules['treats']['spots'][number]): { x: number; z: number } {
-    const place = SEA.places.find(({ id }) => id === spot.place);
+    const place = placeNamed(SEA, spot.place);
     return { x: (place?.x ?? Number.NaN) + spot.x, z: (place?.z ?? Number.NaN) + spot.z };
   }
 

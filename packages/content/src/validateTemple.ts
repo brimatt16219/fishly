@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import { RAIN_IDS } from './templeTypes.ts';
 import type { Content } from './types.ts';
@@ -8,7 +9,7 @@ const LONGEST_READ = 110;
 export function checkTemple(content: Content, problems: string[]): void {
   const { temple, areas, insides, sea, quests } = content;
   const list = new Entry('Temple', problems);
-  if (!sea.places.some(({ id }) => id === temple.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, temple.place)) list.fail('there is no such place.');
   if (temple.rains.map(({ id }) => id).join() !== RAIN_IDS.join()) {
     list.fail('its rains must be all five, in the order of their doors.');
   }

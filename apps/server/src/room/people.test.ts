@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   CLOSE_REPLACED,
@@ -156,7 +156,7 @@ describe('joining a friend', () => {
     const id = await befriend(a, b);
     expect(people(a)?.friends[0]).toMatchObject({ where: 'elsewhere', joins: true });
     // The friend is on an islet that is on the player's chart, and by another that is not.
-    const isle = SEA.places.find((place) => place.id === 'pedlars-stack');
+    const isle = placeNamed(SEA, 'pedlars-stack');
     if (!isle) throw new Error('No such islet');
     b.stand(isle.x, isle.z);
     a.seat.visited = [...a.seat.visited, isle.id];

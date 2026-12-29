@@ -1,4 +1,4 @@
-import { BOATS, DAWDLER, OFF_CHART, RAFTMARKET, SEA } from '@fishly/content';
+import { BOATS, DAWDLER, OFF_CHART, placeNamed, RAFTMARKET, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { INSIDE_ROOMS } from '../../content/src/insides/index.ts';
 import { BELLOWS_PLACE } from '../../content/src/places/bellows.ts';
@@ -32,7 +32,7 @@ interface Round {
   radius: number;
 }
 
-const toCome = PLANNED.filter(({ id }) => !SEA.places.some((place) => place.id === id));
+const toCome = PLANNED.filter(({ id }) => !placeNamed(SEA, id));
 const built: readonly Round[] = SEA.places;
 const every: readonly Round[] = [...built, ...toCome];
 const between = (a: Round, b: Round): number =>
@@ -56,7 +56,7 @@ const roomBeside = (x: number, z: number, radius: number): number => {
     ...DOUBTFUL_SPOTS.map(([sx, sz]) => from({ x: sx, z: sz }) - DOUBTFUL_RADIUS),
     ...drift.map((spot) => from(spot) - DRIFT_HALF),
     ...SEA.mists.map((mist) => {
-      const place = SEA.places.find((one) => one.id === mist.place);
+      const place = placeNamed(SEA, mist.place);
       return place ? from(place) - mist.edge : Number.POSITIVE_INFINITY;
     }),
   );
@@ -80,7 +80,7 @@ describe('the places still to be built', () => {
 
   it('lie where they were planned once they are built', () => {
     for (const { id, x, z, radius } of PLANNED) {
-      const place = SEA.places.find((one) => one.id === id);
+      const place = placeNamed(SEA, id);
       if (!place) continue;
       expect({ x: place.x, z: place.z }, id).toEqual({ x, z });
       expect(place.radius, id).toBeLessThanOrEqual(radius);
@@ -96,7 +96,7 @@ describe('the places still to be built', () => {
         expect(from(berth), `${id} ${berth.id}`).toBeGreaterThan(RAFTMARKET.radius + 25);
       }
       for (const mist of SEA.mists) {
-        const place = SEA.places.find((one) => one.id === mist.place);
+        const place = placeNamed(SEA, mist.place);
         if (place) expect(from(place), id).toBeGreaterThan(mist.edge + 40);
       }
     }

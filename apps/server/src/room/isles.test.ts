@@ -1,4 +1,4 @@
-import { onQuay, SEA, TOWNSFOLK } from '@fishly/content';
+import { onQuay, placeNamed, SEA, TOWNSFOLK } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { type QuestRequest, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ afterAll(() => pages.close());
 
 /** A spot by a place's own metres. */
 const on = (id: string, x: number, z: number) => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`No ${id}`);
   return { x: place.x + x, z: place.z + z };
 };

@@ -1,4 +1,4 @@
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { castDistance } from './cast.ts';
@@ -114,7 +114,7 @@ describe('what a shadow may turn out to be', () => {
 });
 
 describe('the ground of Skyglass Flats', () => {
-  const place = SEA.places.find(({ id }) => id === rules.place) ?? { x: 0, z: 0, radius: 0 };
+  const place = placeNamed(SEA, rules.place) ?? { x: 0, z: 0, radius: 0 };
   const walk = new WalkMap(SEA_MAP);
 
   it('is water that can be waded in, fished from the boards and walked to from the dock', () => {

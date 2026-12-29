@@ -1,6 +1,6 @@
 import './proving.ts';
 
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { ISLETS } from '@fishly/content/lanternquay';
 import { CONTENT, validate } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { placeAt, toPlace } from './chart.ts';
 import { WalkMap } from './walk.ts';
 
 /** Large places, tried on the proving ground, which only this file and a developer's own game have. */
-const place = SEA.places.find(({ id }) => id === 'proving-ground');
+const place = placeNamed(SEA, 'proving-ground');
 if (!place) throw new Error('No proving ground');
 const parts = ISLETS.filter(({ part }) => part?.of === place.id);
 const walk = new WalkMap(SEA_MAP);

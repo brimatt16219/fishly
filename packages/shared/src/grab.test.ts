@@ -1,4 +1,4 @@
-import { SEA, SEA_MAP } from '@fishly/content';
+import { placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { anHour } from './crews.ts';
@@ -218,7 +218,7 @@ describe('the places of it', () => {
     }
     for (const { id, island, x, z } of RULES.marks) {
       if (island === undefined) continue;
-      const place = SEA.places.find((one) => one.id === island);
+      const place = placeNamed(SEA, island);
       const out = Math.hypot(x - (place?.x ?? 0), z - (place?.z ?? 0));
       expect(out, id).toBeLessThan(place?.radius ?? 0);
       for (const spot of round(x, z, 1.2)) expect(walk.fits(spot.x, spot.z), id).toBe(true);

@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { Part, Recipe } from './gearTypes.ts';
 import { CORAL_STEPS } from './maps/coralSteps.ts';
 import { SEA } from './sea.ts';
@@ -41,7 +42,7 @@ export interface ClamRules {
   words: { shut: string; had: string; first: string };
 }
 
-const HERE = SEA.places.find(({ id }) => id === 'coral-steps') ?? { x: 0, z: 0 };
+const HERE = placeNamed(SEA, 'coral-steps') ?? { x: 0, z: 0 };
 /** Half under water, on the rim of the pool of that number. */
 const clam = (id: string, pool: number, x: number, z: number, turn: number): Clam => ({
   id,

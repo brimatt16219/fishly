@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -8,7 +9,7 @@ export function checkDangles(
 ): void {
   const list = new Entry('The Dangles', problems);
   const { isles, bridges, falls, ride, warns, met, through } = dangles;
-  if (!sea.places.some(({ id }) => id === dangles.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, dangles.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === dangles.area)?.habitats.map(({ id }) => id) ?? [];
   const ponds = isles.flatMap(({ pond }) => (pond ? [pond.habitat] : []));
   list.choices('waters', [met.habitat, through.habitat, punts.habitat, ...ponds], waters);

@@ -1,4 +1,4 @@
-import { BOATS, CAST_RULES, DAWDLER, SEA } from '@fishly/content';
+import { BOATS, CAST_RULES, DAWDLER, placeNamed, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   carriedOn,
@@ -54,7 +54,7 @@ describe('the round of the Dawdler', () => {
       expect(near, id).toBeGreaterThan(berth);
     }
     for (const mist of SEA.mists) {
-      const place = SEA.places.find(({ id }) => id === mist.place);
+      const place = placeNamed(SEA, mist.place);
       if (!place) throw new Error('No place in the mist');
       const near = Math.min(...steps.map((at) => Math.hypot(at.x - place.x, at.z - place.z)));
       expect(near - mist.edge, mist.place).toBeGreaterThan(berth);

@@ -8,6 +8,7 @@ import {
   LOOKS,
   PARTS,
   type Present,
+  placeNamed,
   RELICS,
   SEA,
   TOWNS,
@@ -27,7 +28,7 @@ import {
 /** What the page says of the boards of jobs, of favours and of letters. */
 
 const number = (count: number): string => count.toLocaleString('en-GB');
-const townName = (id: string): string => SEA.places.find((one) => one.id === id)?.name ?? id;
+const townName = (id: string): string => placeNamed(SEA, id)?.name ?? id;
 const personName = (id: string): string =>
   TOWNSFOLK.people.find((one) => one.id === id)?.name ?? id;
 

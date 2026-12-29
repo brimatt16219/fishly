@@ -1,3 +1,4 @@
+import { placeNamed } from '@fishly/content';
 import {
   calendarDay,
   type DailyMessage,
@@ -174,7 +175,7 @@ export class Daily {
   private treat(seat: Seat, kept: Kept, id: string): DailyProblem | undefined {
     const { treats } = this.rules;
     const spot = treats.spots.find((one) => one.id === id);
-    const place = this.room.content.sea.places.find((one) => one.id === spot?.place);
+    const place = placeNamed(this.room.content.sea, spot?.place);
     if (!spot || !place) return 'unknown';
     if (!isDue(kept.treat, this.today)) return 'had';
     const at = { x: place.x + spot.x, z: place.z + spot.z };

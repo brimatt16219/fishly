@@ -1,4 +1,4 @@
-import { SEA, TOWNSFOLK } from '@fishly/content';
+import { placeNamed, SEA, TOWNSFOLK } from '@fishly/content';
 import { type QuestRequest, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
@@ -10,7 +10,7 @@ beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
 type Spot = { x: number; z: number };
-const place = SEA.places.find(({ id }) => id === 'swelter');
+const place = placeNamed(SEA, 'swelter');
 if (!place) throw new Error('No Swelter');
 const on = (x: number, z: number): Spot => ({ x: place.x + x, z: place.z + z });
 const water = (page: Page, spot: Spot, from: Spot): Water | undefined => {

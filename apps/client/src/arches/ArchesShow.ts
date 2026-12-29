@@ -1,4 +1,4 @@
-import { ARCHES, SEA, type Weather } from '@fishly/content';
+import { ARCHES, placeNamed, SEA, type Weather } from '@fishly/content';
 import { type CourseMessage, courseTime, hummingArch, type Pose } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { Effect, EffectOptions } from '../audio/recipes';
@@ -10,7 +10,7 @@ import { GhostBoat, readTrack, type Track, Tracker, trackAt } from './GhostBoat'
 import { finishLines, gateLine } from './slate';
 
 const PACK = 'islet-whistling-arches';
-const PLACE = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0, radius: 0 };
+const PLACE = placeNamed(SEA, ARCHES.place) ?? { x: 0, z: 0, radius: 0 };
 /** The foot of the vane's arm, round the middle of the place, and how high it turns. */
 const VANE = { x: -10.6, y: 3.9, z: 0.2 };
 /** Nearer than this to the place, it is all kept going. */

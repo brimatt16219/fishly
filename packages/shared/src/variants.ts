@@ -205,7 +205,8 @@ export function coatPlace(
 ): { place?: string } {
   if (habitat === RAFTS.habitat) return { place: RAFTS.place };
   let nearest: { place: string; far: number } | undefined;
-  for (const one of sea.places) {
+  // A district keeps the coat it had as a place of its own.
+  for (const one of [...sea.districts, ...sea.places]) {
     const far = toPlace(one, x, z);
     if (far <= OFF_ITS_SHORE && far < (nearest?.far ?? Number.POSITIVE_INFINITY)) {
       nearest = { place: one.id, far };

@@ -9,6 +9,7 @@ import { PUNT_HIDDEN, PUNT_TITLES } from './danglesPunts.ts';
 import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
+import { placeNamed } from './districts.ts';
 import { DRIFT_HIDDEN, DRIFT_TITLES } from './drift.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FIRST_TITLES } from './firsts.ts';
@@ -87,7 +88,7 @@ import type { HiddenPlace, Title } from './types.ts';
 import { UNDERTOW_HIDDEN, UNDERTOW_TITLES } from './undertowFolk.ts';
 import { WEATHERBACK_TITLES } from './weatherbackGear.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 const at = (x: number, y: number, z: number, reach: number) => ({
   x: round(fen.x + x),

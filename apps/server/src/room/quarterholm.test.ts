@@ -1,4 +1,4 @@
-import { QUARTERS, SEA, type Season } from '@fishly/content';
+import { placeNamed, QUARTERS, SEA, type Season } from '@fishly/content';
 import { ODD_DAY_WAIT } from '@fishly/content/secret';
 import { type QuestRequest, ROOM, type YearMessage } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -10,7 +10,7 @@ const pages = new TestPages();
 beforeAll(() => pages.open(), 60_000);
 afterAll(() => pages.close());
 
-const middle = SEA.places.find(({ id }) => id === QUARTERS.place) ?? { x: 0, z: 0 };
+const middle = placeNamed(SEA, QUARTERS.place) ?? { x: 0, z: 0 };
 const on = (x: number, z: number) => ({ x: middle.x + x, z: middle.z + z });
 const STAND: Record<Season, { x: number; z: number }> = {
   summer: on(5.2, 6.2),

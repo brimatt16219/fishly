@@ -238,6 +238,7 @@ export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
+export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
 export type * from './driftTypes.ts';
 export { ENOUGH } from './enough.ts';
@@ -592,6 +593,7 @@ export type {
   DeckPost,
   Decor,
   DecorKind,
+  District,
   Earn,
   ExtraPart,
   FindingRules,

@@ -1,3 +1,4 @@
+import { placeNamed } from '../districts.ts';
 import type { Inside, RoomShape } from '../insideTypes.ts';
 import { SEA } from '../sea.ts';
 import type { HiddenPlace } from '../types.ts';
@@ -22,7 +23,7 @@ export const HAT_STAND = { x: -3.9, z: 1.7 } as const;
 const DESK = { x: 3.7, z: -1.9 } as const;
 const CLOCKS = { x: -0.7, z: -2.9 } as const;
 
-const bar = SEA.places.find(({ id }) => id === 'gullwing-bar') ?? { x: 0, z: 0 };
+const bar = placeNamed(SEA, 'gullwing-bar') ?? { x: 0, z: 0 };
 /** The door, round the middle of the bar. */
 export const BAR_DOOR = { x: 2.4, z: -3.4 } as const;
 

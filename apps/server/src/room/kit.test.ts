@@ -1,4 +1,13 @@
-import { ARCHES, ASIDE, CLOTHES, RACES, SAIL_COATS, SEA, VARIANTS } from '@fishly/content';
+import {
+  ARCHES,
+  ASIDE,
+  CLOTHES,
+  placeNamed,
+  RACES,
+  SAIL_COATS,
+  SEA,
+  VARIANTS,
+} from '@fishly/content';
 import { type KitMessage, type PlayMessage, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BoatPlay } from './BoatPlay.ts';
@@ -10,7 +19,7 @@ const pages = new TestPages();
 beforeAll(() => pages.open(), 30_000);
 afterAll(() => pages.close());
 
-const place = SEA.places.find(({ id }) => id === ARCHES.place);
+const place = placeNamed(SEA, ARCHES.place);
 if (!place) throw new Error('No arches');
 
 type Said<T extends KitMessage['type']> = Extract<KitMessage, { type: T }>;

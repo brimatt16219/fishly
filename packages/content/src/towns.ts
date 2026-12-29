@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { placeNamed } from './districts.ts';
 import { POST_SPOTS } from './maps/postThings.ts';
 import { onSpire } from './places/choir/at.ts';
 import { onDangles } from './places/dangles/at.ts';
@@ -26,7 +27,7 @@ interface Lies {
 
 /** A town that is written round its own middle and not turned. */
 const round = (id: string): Lies => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`${id} is no place in the sea`);
   return { at: (x, z) => ({ x: place.x + x, z: place.z + z }) };
 };

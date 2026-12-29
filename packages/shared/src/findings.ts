@@ -2,6 +2,7 @@ import {
   type FindingRules,
   type FishSpecies,
   pageOf,
+  placeNamed,
   type Rod,
   type SeaRules,
 } from '@fishly/content';
@@ -32,7 +33,7 @@ export interface HasFound {
 
 interface FindingContent {
   levels: { found: FindingRules };
-  sea: Pick<SeaRules, 'places'>;
+  sea: Pick<SeaRules, 'places' | 'districts'>;
   rods: readonly Rod[];
   areas: readonly { id: string; baseXp: number }[];
   fish: readonly FishSpecies[];
@@ -45,9 +46,10 @@ export function findingsOf(content: FindingContent, has: HasFound): Finding[] {
   const { place, rod, page } = content.levels.found;
   const [home] = content.sea.places;
   const places = has.visited
-    .filter((id) => id !== home?.id)
+    // There is XP in the districts of an island, and none twice in the island itself.
+    .filter((id) => id !== home?.id && !content.sea.districts.some(({ of }) => of === id))
     .map((id): Finding => {
-      const at = content.sea.places.find((one) => one.id === id);
+      const at = placeNamed(content.sea, id);
       // One that goes about is as far off as any other, on the whole.
       const away = at && home ? Math.hypot(at.x - home.x, at.z - home.z) : place.wanders;
       return { kind: 'place', id, xp: Math.round(place.least + place.perMetre * away) };

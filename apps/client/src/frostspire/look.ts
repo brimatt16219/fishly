@@ -1,4 +1,4 @@
-import { type Corner, SEA } from '@fishly/content';
+import { type Corner, placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -192,7 +192,7 @@ function toLine(along: readonly Corner[], x: number, z: number): number {
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 }
 
-const REACH = SEA.places.find(({ id }) => id === 'frostspire-reach') ?? { x: 0, z: 0 };
+const REACH = placeNamed(SEA, 'frostspire-reach') ?? { x: 0, z: 0 };
 /** Its middle in the sea. */
 export const REACH_AT = { x: REACH.x, z: REACH.z } as const;
 const HALF = [160, 100] as const;

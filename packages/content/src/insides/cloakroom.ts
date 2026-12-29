@@ -1,3 +1,4 @@
+import { placeNamed } from '../districts.ts';
 /**
  * The Cloakroom (task 5.73.8): a door in the shrine's foot on Tidelight Knoll, across
  * from the way down to the altar. What a rod gives up when it is enchanted anew hangs
@@ -14,7 +15,7 @@ import shapes from './cloakroom.json' with { type: 'json' };
 const shape = shapes.rooms.cloakroom as unknown as RoomShape;
 export const CLOAK_FLOOR = shape.floor;
 
-const knoll = SEA.places.find(({ id }) => id === 'tidelight-knoll') ?? { x: 0, z: 0 };
+const knoll = placeNamed(SEA, 'tidelight-knoll') ?? { x: 0, z: 0 };
 /** The door, round the middle of the knoll. */
 export const CLOAK_DOOR = { x: -2.05, z: -3.2 } as const;
 

@@ -1,3 +1,4 @@
+import { DISTRICTS } from './districts.ts';
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { BELLOWS_PLACE } from './places/bellows.ts';
 import { SMALL_PLACES } from './places/index.ts';
@@ -27,6 +28,7 @@ export const SEA: SeaRules = {
   wanderers: ['dawdler', 'raftmarket', 'swallow', 'lantern-drift'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
+  districts: DISTRICTS,
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
   keptClear: [{ ...FEN_AT, radius: 122 }],
   mists: [

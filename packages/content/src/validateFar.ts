@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -11,7 +12,7 @@ const LONGEST_TALK_LINE = 120;
 
 function checkShadows({ shadows, shadowOdds: odds, sea, areas }: Content, problems: string[]) {
   const entry = new Entry('Shadows', problems);
-  const place = sea.places.find(({ id }) => id === shadows.place);
+  const place = placeNamed(sea, shadows.place);
   if (!place) entry.fail(`${shadows.place} is no place in the sea.`);
   entry.range('within', shadows.within, 5, (place?.radius ?? 100) - 5);
   const waters = areas.find(({ id }) => id === shadows.area)?.habitats.map(({ id }) => id) ?? [];

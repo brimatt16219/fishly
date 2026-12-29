@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -6,7 +7,7 @@ const LONGEST_NOTE = 120;
 /** The checks of the crust and the drips of Slagwater Cut. `validate.ts` runs them with the rest. */
 export function checkSlagwater({ crust, areas, sea, cast }: Content, problems: string[]): void {
   const entry = new Entry('The crust', problems);
-  const place = sea.places.find(({ id }) => id === crust.place);
+  const place = placeNamed(sea, crust.place);
   if (!place) entry.fail(`${crust.place} is no place in the sea.`);
   const waters = areas.find(({ id }) => id === crust.area)?.habitats ?? [];
   const molten = waters.filter(({ liquid }) => liquid === 'lava').map(({ id }) => id);

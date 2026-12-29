@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { placeNamed } from './districts.ts';
 import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, pageOf, RODS, SUNK_LAMPS } from './index.ts';
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
@@ -289,7 +290,7 @@ describe('the sea', () => {
     );
     expect(
       changed((content) => {
-        const bar = content.sea.places.find((place) => place.id === 'gullwing-bar');
+        const bar = placeNamed(content.sea, 'gullwing-bar');
         if (bar) bar.z = 1240;
       }),
     ).toContain('Place "gullwing-bar": it is too near the edge of the sea to sail round.');

@@ -9,6 +9,7 @@ import {
   LOOKS,
   NOTICES,
   NUISANCE,
+  placeNamed,
   SEA,
   SEA_MAP,
   SHOPS,
@@ -412,7 +413,7 @@ describe('the islets', () => {
 });
 
 describe('Coral Steps', () => {
-  const place = SEA.places.find((one) => one.id === 'coral-steps');
+  const place = placeNamed(SEA, 'coral-steps');
   if (!place) throw new Error('No Coral Steps');
   const landing = startFor(place);
 

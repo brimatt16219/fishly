@@ -101,7 +101,7 @@ export function checkWhen(
     if (done.length === 0) entry.fail('`days` are counted from a quest, and none is named.');
   }
   if (when.been !== undefined) {
-    const places = [...sea.places, ...hidden].map(({ id }) => id);
+    const places = [...sea.places, ...sea.districts, ...hidden].map(({ id }) => id);
     if (![...places, ...sea.wanderers].includes(when.been)) {
       entry.fail(`${show(when.been)} is neither an island nor a hidden place.`);
     }
@@ -113,7 +113,7 @@ export function checkWhen(
     if (most !== undefined && most < least) entry.fail('number.most is less than number.least.');
     const can: Partial<Record<typeof of, number>> = {
       kinds: content.fish.length,
-      places: sea.places.length + sea.wanderers.length,
+      places: sea.places.length + sea.districts.length + sea.wanderers.length,
       quests: quests.length,
       level: content.levels.cap,
       rods: rods.length,

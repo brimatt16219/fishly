@@ -1,4 +1,4 @@
-import { type LateRules, SEA } from '@fishly/content';
+import { type LateRules, placeNamed, SEA } from '@fishly/content';
 import {
   type BagView,
   biteHookAt,
@@ -76,7 +76,7 @@ export class LateDesk {
   constructor(private readonly options: LateDeskOptions) {
     const { rules, models, seconds, ask, picture, say, ripple, splash, playAt } = options;
     const { state } = this;
-    this.rock = SEA.places.find(({ id }) => id === rules.toll.place) ?? { x: 0, z: 0 };
+    this.rock = placeNamed(SEA, rules.toll.place) ?? { x: 0, z: 0 };
     this.moons = new MoonPanel(rules, state);
     this.toll = new TollPanel({
       rules,

@@ -1,4 +1,5 @@
 import { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import type { Content, QuestTask } from './types.ts';
 
@@ -71,7 +72,7 @@ export function checkCrews(content: Content, problems: string[], checkTask: Chec
     for (const line of quest.ask) entry.text('ask', line, LONGEST_LINE);
     entry.range('minutes', minutes.fishing + minutes.away, 1, 60);
     if (needs?.level !== undefined) entry.whole('needs.level', needs.level, 2, levels.cap);
-    if (needs?.visited !== undefined && !sea.places.some(({ id }) => id === needs.visited)) {
+    if (needs?.visited !== undefined && !placeNamed(sea, needs.visited)) {
       entry.fail(`${show(needs.visited)} is no place in the sea.`);
     }
     if (quest.steps.length === 0) entry.fail('there is nothing to do.');

@@ -1,4 +1,4 @@
-import { BAITS, type ComfortRules, FISH, PARTS, SEA } from '@fishly/content';
+import { BAITS, type ComfortRules, FISH, PARTS, placeNamed, SEA } from '@fishly/content';
 import {
   type BagFish,
   type ComfortMessage,
@@ -55,7 +55,7 @@ const BEAM = [
 const BEAM_HIGH = 16;
 const BEAM_COLOR = 0xffe9a0;
 
-const placeOf = (id: string) => SEA.places.find((place) => place.id === id);
+const placeOf = (id: string) => placeNamed(SEA, id);
 const partName = (id: string): string => PARTS.find((part) => part.id === id)?.name ?? 'something';
 
 /** Something to be used where the player stands. */
