@@ -225,6 +225,37 @@ A quarter past sunset at every hour. Four hundred years ago the sun sat down in 
 - **The secret,** Past Bedtime: a riddle with no mark on any map, about a bed, a very small note and five wooden owls. It gives an owlet asleep on one's shoulder, for the eye only.
 - **Mungo Eiderdown** buys fish and sells night things that were never used: the Owlhood (14,000), the sleep mask (6,000) and the quilt cape (11,000). A turned-down bed, an owl lamp and a spotted stool are in the usual list of furniture.
 - **Made way for it:** the Dawdler goes round the wood and Stopclock on their far side, and one spot of Doubtful Isle was moved.
+#### Ankledeep, the water city (theme decided 2026-12-28; the name and everything below it proposed)
+
+The grandest city of the sea has been sinking for nine hundred years, and has never once admitted it. Ask anybody: it is only ankle-deep, and it has always been like this. When a front door goes under, one moves the front door up a floor and says that one always wanted a view. Levels 20 to 100, as its three old places were and a little past them. It lies between Simmerdown and Kitehook Bluff, its middle at (-10, -566), and reaches 110 m.
+
+```
+              N            Upstairs: a quarter of which only
+      .--------------.     the roofs are left
+      | ^ ^  ^  ^  ^ |      .-----------.
+      '--=-------=---'      |    The    |
+      .--------------.  ~~  |  Lowering |
+      |[T]  The Dry  |==~~==|__quay_____|
+      |      Square  |  ~~~~~~~~~~~~~~~~~~~~~~~  the High Street,
+ Long '--=-------=--' ~~~ .------.  .---------.  which is a canal
+ Legs .--------. ~~~~~~~  | Trades|~| Ebb     |
+ ##===| Front  |==/\\==== | men's |=| Street  |
+ ##   | Steps  | ~~~~~~~  | Side  | '---------'
+      '---||---' ~~~~~~~  '--||--'
+          dock  boats in        S      T the Latest Floor   /\\ the Unnecessary Bridge
+```
+
+- **The landmark** is the Latest Floor: a tower that has had a floor put on it whenever its front door went under. Every floor is in the taste of its own century, every floor has a front door with a step and a knocker, the lowest of them are far below the water, and there is a crane on the roof, because the next one has been ordered. It is as high as the Perch.
+- **The Grand Canal is called the High Street.** It comes in from the south, bends round the square and goes out to the east, wide enough for every boat of the game. **The Unnecessary Bridge** goes over it on foot, so high that a mast passes under it: the first bridge of the game that a boat sails beneath. The other canals are narrow, with bridges of many heights.
+- **The Dry Square** lies a hand's breadth under water. One wades it, or goes by planks. The fountain in the middle still plays.
+- **Its parts:** the Front Steps (landing and homes, washing from house to house), the Dry Square with the tower, Tradesmen's Side (an arcade of shops), Upstairs (a quarter of roofs with planks between them), and the three old places as districts. Long Legs stands in the open water on the west side: its people moved out of the city when it got wet, and are thought eccentric. Ebb Street is the one quarter that dries out twice a day, which the city finds embarrassing. The Lowering is where the stone of the city was cut. All that they do is as it was.
+- **Two waters,** the High Street and the Back Canals. Five fish, one of them mythic.
+- **The tale,** in seven steps, is about a man who has measured the water every day for thirty years and was told not to mention it.
+- **The secret** is behind the oldest front door of the tower.
+- **Four rods,** by the table in "Rods with a moment": the Gurgle (a whirlpool), Finders Keepers (treasure), Help Yourself (a gift) and Return to Sender (fires a fish).
+- **What it costs a frame** may not be more than Lanternquay does. The canals are the one sea, no water of their own, and nothing is mirrored that is not mirrored elsewhere.
+- **Makes way for it:** the way of the stray snow, and one spot of Doubtful Isle.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
