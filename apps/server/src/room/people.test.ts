@@ -156,7 +156,7 @@ describe('joining a friend', () => {
     const id = await befriend(a, b);
     expect(people(a)?.friends[0]).toMatchObject({ where: 'elsewhere', joins: true });
     // The friend is on an islet that is on the player's chart, and by another that is not.
-    const isle = placeNamed(SEA, 'tidelight-knoll');
+    const isle = placeNamed(SEA, 'open-palm');
     if (!isle) throw new Error('No such islet');
     b.stand(isle.x, isle.z);
     a.seat.visited = [...a.seat.visited, isle.id];
