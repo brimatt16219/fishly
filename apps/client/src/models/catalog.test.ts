@@ -321,6 +321,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(3);
             }
+          } else if (model.name === 'gable-skylight-leaf') {
+            // A window two metres wide, hung at its upper edge.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(1.4);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).

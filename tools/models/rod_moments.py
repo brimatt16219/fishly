@@ -3,6 +3,10 @@ What rods do at the reel that one can see on the water (task 5.136): the wave of
 Compromise, the shot of the Last Round, the dumplings of the Long Dipper, a floating lantern,
 the Old Hand and the ship that comes up for it, and the lid of the kettle.
 
+Those of Crookgable and Owlight after them: a crumb of the sun, a conker, two slippers, a
+second fish and the pocket it goes into, a grapnel, five owls with their notes and their
+moon, and six dreams.
+
 They are drawn on the water by `apps/client/src/effects/moments`, which moves them. Each
 stands on the water at its own middle, so that y = 0 is the surface. What is a ghost is of
 the pale greens and has `glow`, so that it is seen by night as well.
@@ -186,6 +190,275 @@ def lid(m, v):
     m.lathe([(0.0, 1.14), (0.36, 1.2), (0.42, 1.36), (0.28, 1.52), (0.0, 1.56)], 9).paint("wetCopper")
     # Glowing under the rim, where it has come off the fire.
     m.lathe([(1.7, -0.1), (1.86, -0.06), (1.7, 0.02)], 14).paint("emberMid").use("glow")
+
+
+@moment("crumb")
+def crumb(m, v):
+    """A crumb of daylight, as large as a loaf: a lump with corners, and points all round it."""
+    m.box(0.36, 0.36, 0.36).tilt(x=45, z=35).at(0, -0.1, 0).paint("lampYellow").use("lamp")
+    m.box(0.3, 0.3, 0.3).at(0, -0.04, 0).paint("sparkWhite").use("glow")
+    for i in range(6):
+        a = i / 6 * math.tau
+        with m.group() as ray:
+            m.cone(0.07, 0.2, 4).tilt(x=90).at(0, 0, 0.3).paint("sunGold").use("glow")
+        ray.turn(math.degrees(a)).at(0, 0.1, 0)
+    m.light(0, 0.2, 0)
+
+
+@moment("conker")
+def conker(m, v):
+    """A conker in its husk, open along one side, with spines."""
+    m.ball(0.3).at(0, -0.3, 0).paint("glassGreen")
+    m.ball(0.2).at(0, -0.17, 0.15).paint("foundryBrickDark")
+    m.box(0.1, 0.08, 0.05).at(0.05, 0.03, 0.32).paint("ivoryLight")
+    for i in range(14):
+        up = math.radians(-60 + 24 * (i % 6))
+        a = i * 2.4
+        if math.cos(a) * math.cos(up) > 0.72:
+            continue
+        with m.group() as spine:
+            m.cone(0.05, 0.2, 4).tilt(x=90).at(0, 0, 0.26).paint("leavesLight")
+        spine.tilt(x=-math.degrees(up)).turn(math.degrees(a))
+
+
+@moment("slipper", 2)
+def slipper(m, v):
+    """A slipper of felt, the left and then the right, toe towards +z, with a tassel."""
+    s = -1 if v == 0 else 1
+    m.loft([[(x * w + s * lean, y, z) for x, z in ((-1, -0.34), (1, -0.34), (1.05, 0.1), (0.7, 0.38), (-0.7, 0.38), (-1.05, 0.1))] for w, y, lean in ((0.15, 0.0, 0), (0.17, 0.06, 0))]).paint("ivoryShade")
+    m.loft([[(x * w, y, z) for x, z in ((-1, -0.02), (1, -0.02), (1, 0.14), (0.66, 0.36), (-0.66, 0.36), (-1, 0.14))] for w, y in ((0.16, 0.06), (0.13, 0.2))]).paint("feltRed")
+    m.box(0.3, 0.12, 0.08).at(0, 0.06, -0.3).paint("feltRed")
+    m.box(0.24, 0.03, 0.26).at(0, 0.06, -0.14).paint("clothPurple")
+    m.ball(0.07).at(s * 0.03, 0.2, 0.24).paint("lampYellow").use("glow")
+
+
+@moment("second")
+def second(m, v):
+    """The second fish: only a shadow with a rim of light, 1.2 m long, head towards +z. Nobody knows its kind."""
+    body = [(-0.42, 0.05), (-0.2, 0.2), (0.12, 0.26), (0.4, 0.18), (0.58, 0.0)]
+    def shape(grow, y):
+        right = [(x * grow, y, z * (1 + (grow - 1) * 0.5)) for z, x in body]
+        return right + [(-x, y, z) for x, y, z in right[::-1][1:]]
+    m.loft([shape(1.22, -0.06), shape(1.22, 0.0)]).paint("paneRose").use("glow")
+    m.loft([shape(1.0, 0.0), shape(0.82, 0.12)]).paint("inkIndigo")
+    for grow, y0, y1, colour in ((1.2, -0.05, 0.0, "paneRose"), (0.92, 0.0, 0.09, "inkIndigo")):
+        tail = [(0, -0.34), (0.26 * grow, -0.72 * grow), (0, -0.58), (-0.26 * grow, -0.72 * grow)]
+        part = m.loft([[(x, y, z) for x, z in tail] for y in (y0, y1)]).paint(colour)
+        if colour == "paneRose":
+            part.use("glow")
+    for x in (-0.1, 0.1):
+        m.box(0.06, 0.04, 0.06).at(x, 0.11, 0.34).paint("sparkWhite").use("glow")
+
+
+@moment("pocket")
+def pocket(m, v):
+    """A pocket with nothing round it, 1.3 m wide and open at the top, sewn with gold. Its face is towards +z."""
+    front = [(-0.62, 0.42), (-0.6, -0.36), (-0.36, -0.62), (0.36, -0.62), (0.6, -0.36), (0.62, 0.42)]
+    m.loft([[(x, y + 0.1, -0.16) for x, y in front], [(x, y + 0.1, -0.1) for x, y in front]]).paint("inkIndigo")
+    m.loft([[(x, y, -0.1) for x, y in front], [(x * 0.94, y * 0.96, 0.2) for x, y in front]]).paint("clothPurple")
+    m.box(1.34, 0.16, 0.42).at(0, 0.34, 0.03).paint("oddRose")
+    m.box(1.0, 0.03, 0.22).at(0, 0.5, 0.02).paint("voidBlack")
+    # The stitches, and a button that does not match.
+    for i in range(6):
+        m.box(0.12, 0.04, 0.03).at(-0.4 + i * 0.16, 0.24, 0.215).paint("crownGold").use("glow")
+    for i in range(4):
+        for x in (-0.5, 0.5):
+            m.box(0.04, 0.12, 0.03).at(x, -0.36 + i * 0.15, 0.2).paint("crownGold").use("glow")
+        m.box(0.12, 0.04, 0.03).at(-0.27 + i * 0.18, -0.52, 0.2).paint("crownGold").use("glow")
+    m.cylinder(0.13, 0.07, 8).tilt(x=90).at(0, -0.06, 0.2).paint("crownGoldLight").use("glow")
+    for x in (-0.04, 0.04):
+        m.box(0.03, 0.03, 0.02).at(x, -0.075, 0.28).paint("eye")
+
+
+@moment("grapnel")
+def grapnel(m, v):
+    """A grapnel of four hooks, points up, 1.3 m across, on a rope that goes up out of sight."""
+    m.cylinder(0.1, 0.62, 6).at(0, -0.1, 0).paint("iron")
+    m.cylinder(0.15, 0.1, 8).at(0, 0.36, 0).paint("crownGold")
+    m.cylinder(0.15, 0.1, 8).at(0, -0.12, 0).paint("crownGold")
+    for i in range(4):
+        with m.group() as hook:
+            for (z0, y0), (z1, y1), wide in (((0.04, 0.0), (0.34, -0.24), 0.12), ((0.34, -0.24), (0.58, -0.1), 0.11), ((0.58, -0.1), (0.62, 0.2), 0.1)):
+                m.loft([[(x, y0 + dy, z0) for x, dy in ((-wide / 2, -wide / 2), (wide / 2, -wide / 2), (wide / 2, wide / 2), (-wide / 2, wide / 2))], [(x, y1 + dy, z1 + 0.01) for x, dy in ((-wide / 2, -wide / 2), (wide / 2, -wide / 2), (wide / 2, wide / 2), (-wide / 2, wide / 2))]]).paint("stormSlateTop")
+            m.pyramid(0.2, 0.34, 0.14).at(0, 0.16, 0.62).paint("cloudWhite").use("glow")
+        hook.turn(45 + 90 * i)
+    m.box(0.12, 0.12, 0.12).tilt(x=45, z=45).at(0, 0.56, 0).paint("paneViolet").use("lamp")
+    for i in range(7):
+        m.box(0.07, 0.3, 0.07).at(0.02 * (-1) ** i, 0.6 + i * 0.28, 0).paint(("rope", "woodPale")[i % 2])
+
+
+@moment("owl", 2)
+def owl(m, v):
+    """A wooden owl, 0.8 m tall, face towards +z. The second has both eyes shut, and leans."""
+    m.lathe([(0.17, 0), (0.27, 0.14), (0.26, 0.4), (0.18, 0.58), (0.0, 0.64)], 9).paint("boxWood")
+    m.box(0.34, 0.26, 0.06).at(0, 0.12, 0.23).paint("ivoryLight").use("glow")
+    for s in (-1, 1):
+        m.pyramid(0.12, 0.18, 0.1).tilt(z=-s * 14).at(s * 0.13, 0.54, 0).paint("boxWoodLight")
+        m.box(0.08, 0.3, 0.26).at(s * 0.26, 0.12, -0.02).paint("boxWoodDark")
+        m.cylinder(0.105, 0.06, 8).tilt(x=90).at(s * 0.11, 0.47, 0.2).paint("ivoryShade" if v else "lampYellow").use("glow")
+        if v:
+            m.box(0.15, 0.03, 0.03).at(s * 0.11, 0.45, 0.27).paint("eye")
+            m.box(0.03, 0.05, 0.03).at(s * 0.18, 0.47, 0.27).paint("eye")
+        else:
+            m.box(0.08, 0.09, 0.03).at(s * 0.11, 0.425, 0.27).paint("eye")
+    m.pyramid(0.07, 0.11, 0.07).tilt(x=165).at(0, 0.43, 0.26).paint("crownGold")
+    if v:
+        # A nightcap.
+        m.cone(0.2, 0.3, 7).tilt(z=-24).at(0.02, 0.58, 0).paint("blanketBlue")
+        m.ball(0.07).at(0.18, 0.8, 0).paint("pillowWhite").use("glow")
+
+
+@moment("note", 2)
+def note(m, v):
+    """A note, alight, 0.6 m tall, with its face towards +z: one with a flag, and two on one beam."""
+    if v == 0:
+        m.ball(0.14).scale(1.2, 0.8, 0.7).at(-0.08, -0.3, 0).paint("moonWhite").use("lamp")
+        m.box(0.06, 0.52, 0.06).at(0.05, -0.2, 0).paint("moonWhite").use("glow")
+        m.box(0.2, 0.12, 0.06).tilt(z=-28).at(0.14, 0.18, 0).paint("moonWhite").use("glow")
+        return
+    for x in (-0.2, 0.16):
+        m.ball(0.12).scale(1.2, 0.8, 0.7).at(x - 0.06, -0.3, 0).paint("lampYellow").use("lamp")
+        m.box(0.06, 0.48, 0.06).at(x + 0.05, -0.22, 0).paint("lampYellow").use("glow")
+    m.box(0.42, 0.11, 0.06).at(0.03, 0.2, 0).paint("lampYellow").use("glow")
+
+
+@moment("moon")
+def cradle_moon(m, v):
+    """A crescent that lies on its back as a cradle does, 2.4 m from horn to horn, with a pillow in it."""
+    def ring(count, r, cy, a0, a1):
+        return [(r * math.cos(math.radians(a0 + (a1 - a0) * i / count)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / count))) for i in range(count + 1)]
+    outer, inner = ring(10, 1.2, 0.9, 170, 370), ring(10, 1.14, 1.32, 194, 346)
+    for i in range(10):
+        a, b, c, d = outer[i], outer[i + 1], inner[i + 1], inner[i]
+        m.loft([[(x, y, z) for x, y in (a, b, c, d)] for z in (-0.18, 0.18)]).paint(("moonWhite", "ivoryLight")[i % 2]).use("lamp")
+    m.box(0.62, 0.14, 0.44).at(0, 0.18, 0).paint("pillowWhite").use("glow")
+    m.box(0.8, 0.09, 0.5).tilt(z=4).at(0.24, 0.29, 0).paint("blanketBlueLight").use("glow")
+    # Two shut eyes and a small mouth, on its face.
+    for x in (-0.24, 0.24):
+        m.box(0.2, 0.04, 0.03).at(x, 0.0, 0.18).paint("slateViolet")
+        m.box(0.04, 0.07, 0.03).at(x + (0.1 if x > 0 else -0.1), 0.02, 0.18).paint("slateViolet")
+    m.box(0.12, 0.04, 0.03).at(0, -0.14, 0.18).paint("slateViolet")
+    # Stars on strings from its horns.
+    for x, y in ((-1.04, 0.62), (1.04, 0.5)):
+        m.box(0.02, 0.4, 0.02).at(x, y, 0).paint("ivoryLight").use("glow")
+        m.box(0.16, 0.16, 0.08).tilt(z=45).at(x, y - 0.1, 0).paint("lampYellow").use("lamp")
+
+
+@moment("dream", 6)
+def dream(m, v):
+    """
+    A dream: a cloud with two small ones under it, 1.9 m wide, and before it what it is of. A
+    feather that falls, a great fish, a bed, the moon in a pond, a clover with four leaves, and
+    a school bell. Its face is towards +z.
+    """
+    for x, y, r in ((0.0, 0.26, 0.56), (-0.52, 0.16, 0.4), (0.54, 0.18, 0.42), (-0.28, 0.52, 0.4), (0.3, 0.54, 0.4)):
+        m.ball(r).scale(1, 0.84, 0.34).at(x, y - r * 0.84, 0).paint("cloudWhite").use("glow")
+    for x, y, r in ((-0.36, -0.62, 0.13), (-0.26, -0.9, 0.08)):
+        m.ball(r).at(x, y, 0).paint("cloudWhite").use("glow")
+
+    def flat(points, colour, z=0.2, thick=0.12, glow=False):
+        part = m.loft([[(x, y, z) for x, y in points], [(x, y, z + thick) for x, y in points]]).paint(colour)
+        return part.use("glow") if glow else part
+
+    def disc(x, y, r, colour, z=0.2, sides=9, tall=1.0):
+        return flat([(x + r * math.cos(i / sides * math.tau), y + r * tall * math.sin(i / sides * math.tau)) for i in range(sides)], colour, z)
+
+    if v == 0:
+        flat([(-0.34, -0.12), (-0.12, -0.08), (0.24, 0.2), (0.4, 0.56), (0.08, 0.46), (-0.18, 0.18)], "feltBlue")
+        flat([(-0.46, -0.24), (-0.38, -0.26), (0.36, 0.5), (0.3, 0.52)], "ivoryLight", 0.32, 0.04)
+        for x, y in ((-0.5, 0.42), (-0.36, 0.56), (0.5, 0.06)):
+            m.box(0.05, 0.2, 0.05).at(x, y - 0.1, 0.26).paint("inkIndigo")
+    elif v == 1:
+        flat([(-0.42, 0.18), (-0.2, 0.42), (0.16, 0.48), (0.48, 0.24), (0.42, 0.04), (0.1, -0.1), (-0.22, -0.04)], "paintBlue")
+        flat([(-0.36, 0.16), (-0.66, 0.42), (-0.58, 0.16), (-0.68, -0.08)], "paintBlue")
+        flat([(-0.1, -0.02), (0.44, 0.06), (0.1, -0.1)], "ivoryLight", 0.3, 0.04)
+        m.box(0.08, 0.08, 0.04).at(0.28, 0.24, 0.31).paint("eye")
+    elif v == 2:
+        m.box(1.0, 0.16, 0.14).at(0, 0.0, 0.24).paint("boxWoodDark")
+        m.box(0.12, 0.6, 0.16).at(-0.5, -0.12, 0.24).paint("boxWood")
+        m.box(0.12, 0.36, 0.16).at(0.5, -0.12, 0.24).paint("boxWood")
+        m.box(0.62, 0.18, 0.18).at(0.12, 0.14, 0.26).paint("blanketBlue")
+        m.box(0.26, 0.14, 0.18).at(-0.3, 0.16, 0.26).paint("pillowShade")
+    elif v == 3:
+        disc(0, 0.04, 0.58, "feltBlue", 0.18, 11, 0.42)
+        disc(0, 0.42, 0.24, "lampYellow", 0.22).use("lamp")
+        disc(0.1, 0.48, 0.17, "cloudWhite", 0.32).use("glow")
+        for y, wide in ((0.1, 0.4), (0.0, 0.26), (-0.08, 0.36)):
+            m.box(wide, 0.05, 0.05).at(0, y, 0.31).paint("lampYellow").use("glow")
+    elif v == 4:
+        for x, y in ((-0.17, 0.42), (0.17, 0.42), (-0.17, 0.1), (0.17, 0.1)):
+            disc(x, y, 0.19, "leaves")
+            disc(x * 0.9, 0.26 + (y - 0.26) * 0.9, 0.08, "leavesLight", 0.3)
+        flat([(-0.04, 0.02), (0.05, 0.02), (0.16, -0.32), (0.07, -0.34)], "leaves")
+    else:
+        flat([(-0.36, -0.02), (0.36, -0.02), (0.26, 0.16), (0.2, 0.46), (0.0, 0.58), (-0.2, 0.46), (-0.26, 0.16)], "crownGoldDark")
+        m.box(0.84, 0.09, 0.16).at(0, -0.08, 0.26).paint("crownGold")
+        m.ball(0.09).at(0, -0.24, 0.26).paint("iron")
+        m.box(0.1, 0.2, 0.1).at(0, 0.54, 0.26).paint("boxWoodDark")
+        for s in (-1, 1):
+            m.box(0.05, 0.24, 0.05).tilt(z=-s * 24).at(s * 0.52, 0.26, 0.26).paint("inkIndigo")
+
+
+@model("gable-skylight", "islet-crookgable-slates")
+def skylight(m, v):
+    """
+    The box of a skylight on the roofs, 1.9 m wide, higher at its back, with violet light in it
+    and a card. Its window (`gable-skylight-leaf`) is hung by the page. Faces +z.
+    """
+    dark, trim_ = "stormSlateDeep", "stormSlateTop"
+    m.box(1.96, 1.06, 0.14).at(0, 0, -0.66).paint(dark)
+    m.box(1.96, 0.5, 0.14).at(0, 0, 0.62).paint(dark)
+    for s in (-1, 1):
+        x0, x1 = s * 0.84, s * 0.98
+        side = [(-0.6, 0.0), (0.62, 0.0), (0.62, 0.5), (-0.6, 1.06)]
+        m.loft([[(x, y, z) for z, y in side] for x in (min(x0, x1), max(x0, x1))]).paint(dark)
+        m.box(0.2, 0.16, 0.2).at(s * 0.92, 0.48, 0.62).paint(trim_)
+    m.box(1.7, 0.06, 1.16).at(0, 0.06, 0).paint("nightDeep")
+    m.box(1.3, 0.05, 0.8).at(0, 0.11, 0).paint("paneViolet").use("glow")
+    # Slates laid up against it, and the card.
+    for i in range(6):
+        m.box(0.32, 0.1, 0.24).at(-0.84 + i * 0.34, 0, 0.8).tilt(x=16).paint(("slateViolet", "stormSlateLight")[i % 2])
+    m.box(0.42, 0.24, 0.04).at(-0.5, 0.16, 0.72).tilt(z=4).paint("ivoryLight")
+    m.box(0.28, 0.03, 0.02).at(-0.5, 0.3, 0.745).tilt(z=4).paint("inkRed")
+    m.box(0.2, 0.03, 0.02).at(-0.5, 0.22, 0.745).tilt(z=4).paint("inkIndigo")
+    # A chimney pot beside it, with a cat's worth of warmth, and a small lamp.
+    m.lathe([(0.2, 0), (0.17, 0.6), (0.24, 0.68), (0.22, 0.86), (0.14, 0.86)], 8).at(1.28, 0, -0.44).paint("foundryBrickDark")
+    m.box(0.14, 0.18, 0.14).at(-0.92, 0.66, 0.62).paint("lampYellow").use("lamp")
+    m.light(-0.92, 0.8, 0.7)
+    m.stands(2.1, 1.5)
+
+
+SLOPE = 24.6
+
+
+@model("gable-skylight-leaf", "islet-crookgable-slates", sits="joint")
+def skylight_leaf(m, v):
+    """The window, hung at its upper edge (the origin) and leaning down towards +z: four panes and a lower rail of brass."""
+    with m.group() as leaf:
+        for x in (-0.94, 0.0, 0.94):
+            m.box(0.12, 0.1, 1.4).at(x, 0, 0.68).paint("iron")
+        for z in (0.05, 0.62):
+            m.box(1.98, 0.1, 0.12).at(0, 0, z).paint("iron")
+        m.box(1.98, 0.12, 0.36).at(0, 0, 1.22).paint("brass")
+        for x in (-0.47, 0.47):
+            for z, colour in ((0.34, "paneViolet"), (0.86, "clothPurple")):
+                m.box(0.82, 0.05, 0.46).at(x, 0.02, z).paint(colour).use("glow" if colour == "paneViolet" else "solid")
+    leaf.tilt(x=SLOPE)
+    m.stands()
+
+
+@model("gable-skylight-key", "islet-crookgable-slates", variants=2, sits="joint")
+def skylight_key(m, v):
+    """A keyhole in a round plate, face up (+y). The second has been turned, by a key in the shape of a fish, and is alight."""
+    m.cylinder(0.115, 0.05, 8).at(0, 0.02, 0).paint("lampYellow" if v else "iron").use("lamp" if v else "solid")
+    if v == 0:
+        m.cylinder(0.04, 0.02, 6).at(0, 0.07, -0.02).paint("sparkWhite")
+        m.box(0.035, 0.02, 0.09).at(0, 0.07, 0.03).paint("sparkWhite")
+    else:
+        m.box(0.05, 0.16, 0.05).at(0, 0.05, 0).paint("crownGoldLight")
+        m.box(0.24, 0.12, 0.05).at(0, 0.2, 0).paint("crownGoldLight").use("glow")
+        m.box(0.07, 0.2, 0.05).at(0.14, 0.16, 0).paint("crownGoldLight").use("glow")
+    m.stands()
 
 
 @model("kettle-pipe-base", "islet-simmerdown-kettle")

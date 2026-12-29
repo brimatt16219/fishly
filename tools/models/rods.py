@@ -40,8 +40,9 @@ TIP = 1.9
 BUTT = -0.28
 
 
-def rod(name):
-    return model(name, "rods", sits="joint")
+def rod(name, variants=1):
+    """`variants`: one for each form of a rod that has more than one (`GearGives.forms`)."""
+    return model(name, "rods", variants=variants, sits="joint")
 
 
 def length(m, near, far, z0, z1, color, sides=6, x0=0.0, y0=0.0, x1=0.0, y1=0.0):

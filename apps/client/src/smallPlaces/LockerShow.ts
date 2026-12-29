@@ -55,7 +55,7 @@ const LOOKS: Readonly<Record<string, Look>> = {
     opens: -1.45,
     mark: 'gable-skylight-key',
     marks: [-0.6, -0.3, 0, 0.3, 0.6].map((x) => ({ x, y: -0.44, z: 1.14, rx: LEANS })),
-    rod: { id: 'day-job-rod', at: [0.1, 0.1, 0.05], turn: [-0.14, 0, 0.1] },
+    rod: { id: 'day-job-rod', at: [0, 0.4, 0.1], turn: [-1.42, Math.PI / 2, 0] },
     sound: 'momentGrapnel',
   },
 };

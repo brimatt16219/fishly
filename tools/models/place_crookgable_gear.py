@@ -11,7 +11,7 @@ from bobbers import bobber
 from character import back, neck, straps
 from furniture import dyed, piece
 from kit import model
-from rods import TIP, grip, length, reel, ring_on, rod, stick
+from rods import TIP, bent, grip, length, plate, reel, ring_on, rod, stick
 from townsfolk import FRONT
 from wear_more import mask, tint, trim
 
@@ -39,6 +39,102 @@ def softshoe_rod(m, v):
     grip(m, "wreckTar", 0.07)
     ring_on(m, 0.1, "brass", 0.086, 0.04)
     reel(m, "stormSlateDeep", "paneViolet", 0.11, 0.24, -0.15)
+
+
+@rod("second-pocket-rod")
+def second_pocket_rod(m, v):
+    """
+    A coat with a rod in it. It hangs from the shaft, one sleeve up, and shows its lining: one
+    pocket with a button, as on any coat, and the other, with a tail that looks out of it.
+    """
+    length(m, 0.058, 0.046, 0.12, 0.96, "wreckTar", 6)
+    length(m, 0.046, 0.026, 0.96, TIP, "clothPurple", 6)
+    # A hanger, with a hook that goes round the shaft.
+    bent(m, [(0.44, -0.16), (0.96, -0.08), (1.5, -0.16)], "brass", 0.03)
+    # The back of it, then the lining, and a lapel to each side that has fallen open.
+    plate(m, [(0.42, -0.13), (0.96, -0.05), (1.52, -0.13), (1.44, -0.46), (0.96, -0.49), (0.5, -0.46)], INK, 0.05)
+    for side in (-1, 1):
+        plate(m, [(0.5, -0.15), (0.96, -0.08), (1.44, -0.15), (1.38, -0.44), (0.96, -0.47), (0.56, -0.44)], "clothPurple", 0.03, side * 0.045)
+        plate(m, [(0.42, -0.13), (0.7, -0.09), (0.62, -0.46), (0.48, -0.5)], INK, 0.05, side * 0.085)
+        plate(m, [(1.24, -0.09), (1.52, -0.13), (1.46, -0.5), (1.32, -0.46)], INK, 0.05, side * 0.085)
+        # The pocket that is on the bill.
+        plate(m, [(0.72, -0.26), (0.92, -0.26), (0.92, -0.42), (0.72, -0.42)], "glimCapDark", 0.03, side * 0.07)
+        m.box(0.02, 0.045, 0.045).at(side * 0.09, -0.32, 0.82).paint("crownGold")
+        # And the second one, which bulges, with a gold thread along its edge and a tail out of it.
+        plate(m, [(0.98, -0.26), (1.22, -0.26), (1.2, -0.44), (1.0, -0.44)], "oddRose", 0.05, side * 0.08)
+        plate(m, [(0.97, -0.24), (1.23, -0.24), (1.23, -0.27), (0.97, -0.27)], "crownGold", 0.06, side * 0.08)
+        plate(m, [(1.08, -0.25), (1.13, -0.25), (1.2, -0.12), (1.12, -0.15), (1.04, -0.1)], "paneRose", 0.04, side * 0.07).use("glow")
+    # One sleeve up over the shaft, as if it had a question, with a cuff and nobody's hand.
+    plate(m, [(1.26, 0.02), (1.5, 0.02), (1.36, 0.42), (1.14, 0.36)], INK, 0.12)
+    plate(m, [(1.15, 0.33), (1.36, 0.39), (1.33, 0.48), (1.12, 0.42)], "crownGold", 0.14)
+    # And one that hangs down behind.
+    plate(m, [(0.42, -0.14), (0.56, -0.12), (0.4, -0.48), (0.24, -0.46)], INK, 0.12)
+    # A bill on a string, for a coat with one pocket.
+    stick(m, (1.6, -0.03), (1.66, -0.16), "rope", 0.012)
+    plate(m, [(1.6, -0.16), (1.72, -0.18), (1.7, -0.32), (1.58, -0.3)], "ivoryLight", 0.03)
+    for z in (0.96, 1.3, 1.62):
+        ring_on(m, z, "brass", 0.066 - (z - 0.96) * 0.022, 0.04)
+    grip(m, INK, 0.066)
+    ring_on(m, 0.1, "crownGold", 0.082, 0.04)
+    reel(m, "clothPurple", "crownGold", 0.115, 0.26, -0.16)
+
+
+@rod("day-job-rod", 2)
+def day_job_rod(m, v):
+    """
+    By day a plain cane: a crook, a rubber foot and a name on a small brass plate, all of it
+    respectable. By night the crook lies back, and out of the cane comes a grapnel with three
+    great hooks, a rope wound about the shaft and a violet light that is no lamp.
+    """
+    if v == 0:
+        for i, (a, b, r) in enumerate(((0.12, 0.7, 0.052), (0.7, 1.3, 0.044), (1.3, TIP - 0.08, 0.036))):
+            length(m, r, r * 0.88, a, b, ("boxWood", "boxWoodDark")[i % 2], 6)
+        ring_on(m, 0.7, "brass", 0.066, 0.07)
+        ring_on(m, 1.3, "brass", 0.056, 0.05)
+        length(m, 0.045, 0.03, TIP - 0.1, TIP, "wreckTar", 6)
+        # The crook, under the hand as on any umbrella, and the plate.
+        bent(m, [(-0.24, 0.0), (-0.36, -0.06), (-0.42, -0.2), (-0.34, -0.34), (-0.2, -0.34)], "boxWoodDark", 0.055, 0.05, 6)
+        ring_on(m, -0.18, "brass", 0.07, 0.05)
+        m.box(0.03, 0.09, 0.26).at(0.05, -0.04, 0.44).paint("brass")
+        m.box(0.02, 0.02, 0.16).at(0.07, 0.0, 0.44).paint("boxWoodDark")
+        # A bowler that somebody hung on it, with a sandwich in the band.
+        with m.group() as hat:
+            m.lathe([(0.21, 0.0), (0.21, 0.03), (0.13, 0.04), (0.13, 0.12), (0.08, 0.18), (0.0, 0.19)], 9).paint("wreckTar")
+            m.lathe([(0.136, 0.045), (0.136, 0.075)], 9).paint("clothGrey")
+        hat.tilt(x=8).scale(1.35, 1.5, 1.35).at(0, 0.03, 1.06)
+        # And the case that goes with it, hung by its handle. There is nothing in it.
+        bent(m, [(0.62, -0.05), (0.64, -0.13), (0.86, -0.13), (0.88, -0.05)], "bootLeatherDark", 0.02)
+        plate(m, [(0.52, -0.13), (0.98, -0.13), (0.98, -0.44), (0.52, -0.44)], "bootLeather", 0.13)
+        plate(m, [(0.52, -0.21), (0.98, -0.21), (0.98, -0.25), (0.52, -0.25)], "bootLeatherDark", 0.15)
+        for z in (0.62, 0.88):
+            m.box(0.17, 0.07, 0.05).at(0, -0.27, z).paint("brass")
+        grip(m, "bootLeather", 0.062)
+        reel(m, "brass", "ivoryLight", 0.1, 0.24, -0.15)
+        return
+    for i, (a, b, r) in enumerate(((0.12, 0.7, 0.058), (0.7, 1.3, 0.05), (1.3, TIP, 0.036))):
+        length(m, r, r * 0.88, a, b, (INK, "stormSlateDeep")[i % 2], 6)
+    bent(m, [(-0.24, 0.0), (-0.36, -0.06), (-0.42, -0.2), (-0.34, -0.34), (-0.2, -0.34)], INK, 0.055, 0.05)
+    # A rope in four turns, and its loose end.
+    for i in range(4):
+        ring_on(m, 0.52 + i * 0.12, ("rope", "woodPale")[i % 2], 0.092, 0.1)
+    bent(m, [(0.92, -0.08), (0.98, -0.3), (1.12, -0.36), (1.3, -0.26), (1.44, -0.06)], "rope", 0.024)
+    # The grapnel: three hooks out of one collar, bent back and sharp, and a fourth to the side.
+    length(m, 0.09, 0.075, 1.36, 1.56, "iron", 6)
+    ring_on(m, 1.38, "crownGold", 0.105, 0.05)
+    for up in (1, -1):
+        bent(m, [(1.5, up * 0.04), (1.72, up * 0.14), (1.78, up * 0.28), (1.64, up * 0.4), (1.42, up * 0.42)], "stormSlateTop", 0.048, 0.036)
+        plate(m, [(1.44, up * 0.34), (1.5, up * 0.42), (1.44, up * 0.5), (1.18, up * 0.41)], "cloudWhite", 0.06)
+    for side in (-1, 1):
+        stick(m, (1.5, 0.0), (1.66, 0.0), "stormSlateTop", 0.04, 0.036, 4, side * 0.04, side * 0.2)
+        stick(m, (1.66, 0.0), (1.44, 0.0), "cloudWhite", 0.036, 0.01, 4, side * 0.2, side * 0.27)
+    # Where the name was: a slit that somebody looks out of.
+    for side in (-1, 1):
+        m.box(0.03, 0.06, 0.24).at(side * 0.055, -0.03, 1.12).paint("paneViolet").use("lamp")
+    # Smoke that has caught on it.
+    plate(m, [(0.2, 0.06), (0.52, 0.09), (0.36, 0.22), (0.16, 0.26), (0.0, 0.4), (0.06, 0.2)], "clothPurple", 0.05)
+    grip(m, "wreckTar", 0.068)
+    ring_on(m, 0.1, "crownGold", 0.084, 0.04)
+    reel(m, INK, "paneViolet", 0.12, 0.28, -0.17)
 
 
 # --- What Seraphine Veil has ---------------------------------------------------------------
