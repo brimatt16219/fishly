@@ -377,6 +377,22 @@ def owl_line(m, v):
     m.stands(3.4, 0.3)
 
 
+@wood("owl-pole")
+def owl_pole(m, v):
+    """A curtain pole on two posts, before no window, with rings for a pair. All that hangs there is a cord."""
+    for x in (-1.3, 1.3):
+        limb(m, [(x, 0, 0, 0.1), (x * 1.01, 2.05, 0, 0.07)], "bogWood", 5)
+        m.ball(0.13).at(x * 1.18, 1.9, 0).paint("crownGold")
+    m.box(3.0, 0.07, 0.07).at(0, 1.99, 0).paint("crownGold")
+    for i in range(10):
+        # Pushed to both sides, as if for two.
+        x = (-1 if i < 5 else 1) * (1.1 - (i % 5) * 0.13)
+        m.box(0.045, 0.2, 0.18).at(x, 1.88, 0).paint(("crownGoldLight", "crownGoldDark")[i % 2])
+    m.box(0.03, 0.7, 0.03).at(1.1, 1.2, 0.06).paint("crownGoldLight")
+    m.lathe([(0.03, 0), (0.07, 0.03), (0.05, 0.16), (0.0, 0.2)], 5).at(1.1, 1.04, 0.06).paint("crownGoldLight")
+    m.stands(2.9, 0.3)
+
+
 @wood("owl-cocoa")
 def owl_cocoa(m, v):
     """A pot of cocoa on a small fire, with nine cups about it."""

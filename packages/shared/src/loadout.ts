@@ -241,6 +241,12 @@ export function earnProgress(
         some((record) => earn.fish.includes(record.fishId) && record.catches > 0),
         earn.fish.length,
       );
+    case 'species': {
+      const caught = records.find(({ fishId }) => fishId === earn.fish)?.catches ?? 0;
+      // The last of them is kept back until they have the level for it.
+      const isOld = (deeds.level ?? 1) >= earn.level;
+      return out(isOld ? caught : Math.min(caught, earn.catches - 1), earn.catches);
+    }
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);
     case 'cup':

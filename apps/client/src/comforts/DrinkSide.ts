@@ -1,4 +1,4 @@
-import { DRINKS, type Drink, drinkPrice, PARTS, POURERS } from '@fishly/content';
+import { DRINKS, type Drink, drinkPrice, FROM_THE_STRAW, PARTS, POURERS } from '@fishly/content';
 import type { DrinkMessage, DrinkProblem, DrinkRequest } from '@fishly/shared';
 import type { TalkExtra } from '../quests/QuestTalk';
 
@@ -20,9 +20,14 @@ export interface DrinkSideOptions {
   coins: () => number;
   /** What parts the player has, by id. */
   parts: () => Readonly<Record<string, number>>;
+  /** One came up with a catch: which of them it is. */
+  came: (n: number) => void;
   /** What helps now is another than before. */
   changed: () => void;
 }
+
+/** What one can order. The others only ever come up with a fish. */
+const POURED = DRINKS.filter(({ byRod }) => !byRod);
 
 const drinkOf = (id: string): Drink | undefined => DRINKS.find((one) => one.id === id);
 
@@ -59,7 +64,7 @@ export class DrinkSide {
     return [
       {
         label: 'Something to drink?',
-        say: () => ({ lines: [OFFERED], choices: DRINKS.map((drink) => this.offer(drink)) }),
+        say: () => ({ lines: [OFFERED], choices: POURED.map((drink) => this.offer(drink)) }),
       },
     ];
   }
@@ -105,7 +110,8 @@ export class DrinkSide {
       case 'drank': {
         const drink = drinkOf(message.drink);
         if (!drink) break;
-        this.options.play('fightGives');
+        if (drink.byRod) this.options.came(FROM_THE_STRAW.indexOf(drink.id));
+        else this.options.play('fightGives');
         this.options.say(`${drink.name}. ${drink.words}`, 5);
         break;
       }

@@ -544,6 +544,57 @@ const UNDER_PRESSURE: Quest = {
   prize: { coins: 4_000, xp: 9_000, rod: 'kettle-lid-rod' },
 };
 
+/** Gerda's own: what beats eleven hundred towels, and has nothing to do now that it leaks. */
+const UP_AND_DOWN: Quest = {
+  id: 'up-and-down',
+  name: 'Up and Down',
+  kind: 'errand',
+  giver: 'gerda',
+  needs: { level: 34, quests: [TOWELS] },
+  soon: 'You have good towels in you, I can tell. Come back when you have the arms for it as well.',
+  ask: [
+    'You found my three towels, so I will ask you. The posser has gone dull. The bell on it, the copper one.',
+    'Nothing shines copper like a Scrubstone Puffer. Three, and clean ones! I do not want slime on it.',
+  ],
+  replies: [
+    {
+      say: 'What is a posser?',
+      answer: 'Up, down, up, down. That is a posser. You are holding it wrong.',
+    },
+    {
+      say: 'Does it take long?',
+      answer: 'It takes as long as it takes. Do not HURRY it. It hates that.',
+    },
+  ],
+  no: 'Then it is up and down by hand. I have two of those.',
+  steps: [
+    {
+      goal: 'Land 3 Scrubstone Puffers without a slip',
+      waiting: 'Any of the pools with fish in. They like the day, as I do. And not one slip, mind.',
+      hints: [
+        'They live in the steeping pools of Simmerdown.',
+        'They bite best by day, on a shore shrimp.',
+        'It has to be a clean catch: the fish never out of the bar for long.',
+      ],
+      task: { by: 'catch', count: 3, fish: 'scrubstone-puffer', clean: true },
+    },
+    {
+      goal: 'Show Gerda Wringe how they shine it',
+      waiting: 'Well? Is there a shine on you?',
+      task: {
+        by: 'talk',
+        person: 'gerda',
+        lines: [
+          'Look at that. I can see my face in it. I had wondered what became of it.',
+          'Now take it. No, take it! I bought a new one, with a handle that turns. I am ashamed, a little.',
+          'Up and down, and never in a hurry. A towel knows when it is being rushed, and so does a fish.',
+        ],
+      },
+    },
+  ],
+  prize: { coins: 1_800, xp: 3_600, rod: 'elbow-grease-rod' },
+};
+
 export const SIMMER_QUESTS: readonly Quest[] = [
   OFF_THE_BOIL,
   ONE_SHORT,
@@ -551,6 +602,7 @@ export const SIMMER_QUESTS: readonly Quest[] = [
   HEELS_FIRST,
   AFTER_HOURS,
   UNDER_PRESSURE,
+  UP_AND_DOWN,
 ];
 
 /** Five pipes round the foot of the kettle. Each has to blow into the next, and the last under the kettle. */
@@ -622,6 +674,21 @@ export const SIMMER_RODS: readonly Rod[] = [
       leaves: { every: 1, seconds: 45, radius: 3.5, wait: 0.85 },
     },
     effect: { kind: 'embers', colors: [0xffffff, 0xe6f6ff, 0xe2a060], rate: 4, burst: 16 },
+  },
+  // What has beaten eleven hundred towels, once a week, since Gerda was a girl (`UP_AND_DOWN`).
+  {
+    id: 'elbow-grease-rod',
+    name: 'Elbow Grease',
+    description: "Gerda's old posser. Up and down, up and down, and whatever it is comes clean.",
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 42_000,
+    level: 34,
+    // Heavy, and slow to call anything. All of it is in the arm.
+    stats: { lure: 30, luck: 82, control: 20, calm: 26, strength: 3_600 },
+    gives: { moments: [{ kind: 'taps', apart: 0.4, seconds: 0.15, round: 12, stops: 0.8 }] },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xe6f6ff, 0x8fc4de], rate: 3, burst: 10 },
   },
 ];
 

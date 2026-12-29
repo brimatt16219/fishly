@@ -236,6 +236,26 @@ export interface GearGives {
   risk?: { times: readonly TimeOfDay[]; most: number; each: StatChange; heavier: number };
   /** It dreams: at each cast the room picks one of these, and that is what it gives besides. */
   dreams?: readonly RodDream[];
+  /** Now and then a catch comes with one of these drinks (`DRINKS`, by id). One at a time helps. */
+  drinks?: { chance: number; of: readonly string[] };
+  /**
+   * After `every` catches it copies the next fish that somebody lands within `radius` metres, in the
+   * same water, and no rarer than `rarest`. They lose nothing. A copy is plain: no coat, not Shiny.
+   */
+  copies?: { every: number; radius: number; rarest: RarityId };
+  /** One half of a pair. */
+  half?: RodHalf;
+}
+
+/** One half of a pair: it gives a little beside anybody who fishes near, and much beside the other half. */
+export interface RodHalf {
+  /** What they are together, by a word, and which of the two this is. */
+  pair: string;
+  of: 'night' | 'day';
+  /** In metres. */
+  radius: number;
+  near: Pick<GearGives, 'stats'>;
+  whole: Pick<GearGives, 'stats' | 'heavier'>;
 }
 
 /** What a rod is at some hours of the day, in the order of the model's versions. */
@@ -260,7 +280,10 @@ export const allMoments = ({ moments, forms }: GearGives = {}): RodMoment[] => [
 ];
 /** Whether there is anything of it to see at all, in a fight or before one. */
 export const isShowy = (gives: GearGives = {}): boolean =>
-  allMoments(gives).length > 0 || gives.dreams !== undefined;
+  allMoments(gives).length > 0 ||
+  gives.dreams !== undefined ||
+  gives.drinks !== undefined ||
+  gives.copies !== undefined;
 
 /** One piece of a rod that is made of several. */
 export interface RodPiece {
@@ -294,7 +317,7 @@ export interface RodKept {
   falls: number;
   /** Fish it has eaten. For one that is a cup, since it was last empty; for a hand, those it holds. */
   meals: number;
-  /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, the piece of a rod whose turn it is, or how far a risk has grown. */
+  /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, the piece of a rod whose turn it is, how far a risk has grown, or the catches since one that copies last did. */
   turns: number;
   /**
    * The last kinds of fish landed on it, none of them twice, by id: for one that sprouts, or has a

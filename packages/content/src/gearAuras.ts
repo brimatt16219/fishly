@@ -230,6 +230,103 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['note', 'notes'], inks: [[0xffd070, WHITE]] },
   },
+  // It fizzes, all the way up the straw.
+  'last-straw-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['bubble', 'smallBubble', 'dot', 'smallBubble'],
+        inks: [
+          [0xffb0c8, WHITE],
+          [0x8fe3cf, WHITE],
+        ],
+        count: 4,
+        from: 0.3,
+        to: 1,
+        reach: 7,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['bubble', 'smallBubble'], inks: [[0xffb0c8, WHITE]] },
+  },
+  // Suds, which fall off it again.
+  'elbow-grease-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['bubble', 'smallBubble', 'steam'],
+        inks: [[WHITE, 0xe6f6ff]],
+        count: 4,
+        from: 0.75,
+        to: 1,
+        reach: 10,
+        seconds: 2.6,
+        sway: 4,
+      },
+    ],
+    throws: { shapes: ['bubble', 'drop'], inks: [[WHITE, 0x8fc4de]] },
+  },
+  // Paper, seen from the front and then from the side, and each sheet the same as the last.
+  'likewise-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['letter', 'pane', 'letter', 'paneTurned'],
+        inks: [[0xcfdcf6, WHITE]],
+        count: 4,
+        from: 0.7,
+        to: 0.7,
+        reach: 13,
+        seconds: 6,
+        tilt: 0.5,
+      },
+      {
+        motion: 'flash',
+        shapes: ['streak', 'dot'],
+        inks: [[0x6f7c8a, 0xcfdcf6]],
+        count: 2,
+        from: 0.4,
+        to: 1,
+        reach: 5,
+        seconds: 1.2,
+      },
+    ],
+    throws: { shapes: ['letter', 'dot'], inks: [[0xcfdcf6, WHITE]] },
+  },
+  // The stars that are sewn on, and some that have come undone.
+  'curtains-drawn-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['star', 'plus', 'dot'],
+        inks: [
+          [0xffe9a0, WHITE],
+          [0x8fa4e8, 0xcfdcf6],
+        ],
+        count: 4,
+        from: 0.45,
+        to: 0.95,
+        reach: 14,
+        seconds: 3.2,
+        sway: 2,
+      },
+      {
+        motion: 'stay',
+        shapes: ['crescent'],
+        inks: [[0xffe9a0, WHITE]],
+        count: 1,
+        from: 1,
+        to: 1,
+        reach: 6,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['star', 'crescent'], inks: [[0xffe9a0, WHITE]] },
+  },
   // What falls off a broom that has swept up daylight.
   'crumbs-rod': {
     power: 1,

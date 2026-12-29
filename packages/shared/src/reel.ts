@@ -514,7 +514,8 @@ export function stepReel(
   state.bar = bar;
   state.barSpeed = speed;
 
-  if (holding !== state.holding) {
+  const tapped = holding !== state.holding;
+  if (tapped) {
     state.holding = holding;
     state.still = 0;
   }
@@ -586,6 +587,7 @@ export function stepReel(
     const given = playMoments(setup.moments, state.moments, {
       ...about,
       inTheAir: isInTheAir(fish),
+      tapped,
       progress: state.progress,
     });
     state.progress += given.brings;

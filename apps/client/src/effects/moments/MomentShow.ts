@@ -34,6 +34,8 @@ export interface MomentShowOptions {
   sound: (name: MomentEffect, x: number, z: number, options: EffectOptions, isOwn: boolean) => void;
   /** Where somebody's line is, by their id. Nothing if it is in. */
   where: (who: string) => AtTheReel | undefined;
+  /** Over somebody's head, by their id, whether they fish or not. */
+  over: (who: string) => THREE.Vector3 | undefined;
   isWater: (x: number, z: number) => boolean;
   /** How high the water stands at a spot. */
   heightAt: (x: number, z: number) => number;
@@ -52,6 +54,8 @@ interface Live {
   lasts: number;
   /** Where the bobber was last, for what outlives the line. */
   at: AtTheReel;
+  /** It belongs to whoever fishes and not to the line, which is in by now. */
+  isOver?: true;
   move: (live: Live, delta: number) => void;
   /** Once, as its time is over. */
   ends?: () => void;
@@ -93,6 +97,10 @@ const SECOND = { stays: 90, radius: 1.5, jumps: 0.7 };
 const GRAPNEL = { over: 2.6, waits: 4, flies: 0.2, hauls: 0.9 };
 const OWLS = { count: 5, stays: 6, radius: 2.1, over: 1.9 };
 const DREAM = { stays: 90, over: 2.7 };
+const POSSER = { over: 0.75, stays: 1.6, dips: 0.2 };
+const DRAPES = { waits: 5, wide: 1.9, stays: 1.7 };
+const GLASS = { over: 0.75, stays: 5.5 };
+const HALF = { stays: 8, over: 2.9 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
 export class MomentShow {
@@ -126,10 +134,14 @@ export class MomentShow {
 
   show(who: string, kind: ShownMoment, n: number, isOwn: boolean): void {
     this.prepare();
+    if (kind === 'drink' || kind === 'copy') {
+      this.overhead(who, kind, n, isOwn);
+      return;
+    }
     const at = this.options.where(who);
     if (!at) {
       // These are told of while the bobber is still on its way through the air.
-      if (kind === 'ship' || kind === 'dream') {
+      if (kind === 'ship' || kind === 'dream' || kind === 'half') {
         this.awaited.set(who, { kind, n, isOwn, until: this.seconds + 3 });
       }
       return;
@@ -175,6 +187,15 @@ export class MomentShow {
       case 'dream':
         this.dream(who, n, here, isOwn);
         break;
+      case 'taps':
+        this.taps(who, n, here, isOwn);
+        break;
+      case 'drapes':
+        this.drapes(who, n, here, isOwn);
+        break;
+      case 'half':
+        this.half(who, here, isOwn);
+        break;
     }
   }
 
@@ -190,11 +211,11 @@ export class MomentShow {
     for (let i = this.live.length - 1; i >= 0; i--) {
       const one = this.live[i];
       if (!one) continue;
-      const now = this.options.where(one.who);
+      const now = one.isOver ? undefined : this.options.where(one.who);
       if (now) {
         one.at.bobber.copy(now.bobber);
         one.at.tip.copy(now.tip);
-      } else if (one.kind !== 'ship') {
+      } else if (one.kind !== 'ship' && !one.isOver) {
         // The line is in: what waited there for something goes under.
         one.lasts = Math.min(one.lasts, one.age + 0.5);
       }
@@ -804,6 +825,129 @@ export class MomentShow {
         this.puff(bobber.x + 0.1, this.level(bobber) + 0.5, bobber.z);
       }
     });
+  }
+
+  /** The copper bell of the posser goes up and down over the fish, and at the last it wrings it. */
+  private taps(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const isWrung = n === 0;
+    const { x, y, z } = at.bobber;
+    this.sound(isWrung ? 'momentWrung' : 'momentTap', at, isOwn, { note: n });
+    this.flash(at, STEAM, isWrung ? 18 : 3);
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.15, z, isWrung ? 26 : 5, FOAM, {
+      up: isWrung ? 3 : 1.2,
+      out: isWrung ? 2.4 : 0.9,
+    });
+    if (isWrung) {
+      this.options.splash(x, z, 26, 2);
+      if (isOwn) this.options.shake(2, 0.14);
+    }
+    for (let i = 0; i < (isWrung ? 9 : 2); i++) {
+      this.puff(x + between(-0.7, 0.7), y + 0.2, z + between(-0.7, 0.7));
+    }
+    const works = this.live.find((one) => one.who === who && one.kind === 'taps');
+    const struck = `${who} posser`;
+    this.hops.set(struck, this.seconds + POSSER.dips * (isWrung ? 2 : 1));
+    if (works) {
+      works.lasts = works.age + POSSER.stays;
+      return;
+    }
+    this.add(who, 'taps', 'moment-posser', 0, POSSER.stays, at, (live) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 0.2), share((live.lasts - live.age) / 0.35));
+      const down = share(((this.hops.get(struck) ?? 0) - this.seconds) / POSSER.dips);
+      const high = POSSER.over * (1 - Math.sin(down * Math.PI));
+      live.object.position.set(bobber.x, this.level(bobber) + 0.05 + high, bobber.z);
+      // It is turned a little with each stroke, as one does.
+      live.object.rotation.y = Math.sin(this.seconds * 1.6) * 0.7;
+      live.object.scale.setScalar(Math.max(0.01, up * 1.3));
+    });
+  }
+
+  /** Two curtains run in from both sides on their rings, and shut on the fish. */
+  private drapes(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hang = this.live.filter((one) => one.who === who && one.kind === 'drapes');
+    const isShut = n === 1;
+    if (!isShut && hang.length > 0) return;
+    for (const one of hang) this.drop(one);
+    this.sound(isShut ? 'momentDrawn' : 'momentRings', at, isOwn);
+    if (isShut) {
+      const { x, y, z } = at.bobber;
+      this.flash(at, NIGHT, 16);
+      this.options.splash(x, z, 14, 1.4);
+      this.options.ripple(x, z);
+      this.spray(x, y + 1.6, z, 24, NIGHT, { up: 1.6, out: 2.6 });
+    }
+    for (const side of [-1, 1]) {
+      const lasts = isShut ? DRAPES.stays : DRAPES.waits;
+      this.add(who, 'drapes', 'moment-curtain', side < 0 ? 0 : 1, lasts, at, (live, delta) => {
+        const { bobber } = live.at;
+        const right = this.options.right().clone().setY(0).normalize();
+        // Before the bobber, as seen from here, so that the fish is behind them.
+        const [fx, fz] = [-right.z * 0.5, right.x * 0.5];
+        const goes = share((live.lasts - live.age) / 0.4);
+        const come = isShut ? out(live.age / 0.18) : out(live.age / 0.7);
+        const apart = isShut ? 1 - come * 0.62 : 1.5 - come * 0.5;
+        const off = side * (apart * DRAPES.wide * 0.8 + (1 - goes) * 1.2);
+        const drop = isShut ? 0 : (1 - come) * 0.8;
+        live.object.position.set(
+          bobber.x + right.x * off + fx,
+          this.level(bobber) - drop,
+          bobber.z + right.z * off + fz,
+        );
+        this.faces(live.object);
+        live.object.rotation.z = Math.sin(live.age * 5 + side) * 0.03;
+        const wide = isShut ? 1.12 : 0.6 + share(live.age / 4) * 0.3;
+        live.object.scale.set(Math.max(0.01, wide * goes), Math.max(0.01, come), 1);
+        if (isShut && random() < delta * 8 * this.options.sparks.share)
+          this.mote(live.object, NIGHT);
+      });
+    }
+  }
+
+  /** Both halves of the pair fish side by side: a moon over the bobber, and the light of both. */
+  private half(who: string, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentHalf', at, isOwn);
+    this.flash(at, NIGHT, 14);
+    this.flash(at, SUNNY, 14);
+    this.add(who, 'half', 'moment-moon', 0, HALF.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 1), share((live.lasts - live.age) / 0.6));
+      live.object.position.set(bobber.x, this.level(bobber) + up * HALF.over, bobber.z);
+      this.faces(live.object);
+      live.object.scale.setScalar(Math.max(0.01, up * 0.7));
+      if (random() < delta * 8 * this.options.sparks.share) {
+        this.mote(live.object, random() < 0.5 ? NIGHT : SUNNY);
+      }
+    });
+  }
+
+  /** What stands over somebody's head after a catch: a drink with a straw in it, or a fish on paper. */
+  private overhead(who: string, kind: 'drink' | 'copy', n: number, isOwn: boolean): void {
+    const head = this.options.over(who)?.clone();
+    if (!head) return;
+    const at = { bobber: head, tip: head.clone() };
+    const isDrink = kind === 'drink';
+    this.sound(isDrink ? 'momentDrink' : 'momentCopy', at, isOwn);
+    this.spray(head.x, head.y + 0.3, head.z, 12, isDrink ? FOAM : STEAM, { up: 1.6, out: 1.1 });
+    for (const one of this.live.filter((live) => live.who === who && live.isOver)) this.drop(one);
+    const model = isDrink ? 'moment-drink' : 'moment-copy';
+    this.add(who, kind, model, isDrink ? n : 0, GLASS.stays, at, (live, delta) => {
+      const over = this.options.over(who);
+      if (over) live.at.bobber.copy(over);
+      const { x, y, z } = live.at.bobber;
+      const up = Math.min(out(live.age / 0.4), share((live.lasts - live.age) / 0.4));
+      live.object.position.set(x, y + up * GLASS.over + Math.sin(live.age * 2.4) * 0.04, z);
+      this.faces(live.object);
+      // A glass that is drunk from, and a drawing that is held up to be admired.
+      live.object.rotation.z = Math.sin(live.age * (isDrink ? 3 : 1.6)) * 0.12;
+      live.object.scale.setScalar(Math.max(0.01, up * (isDrink ? 1.8 : 1.4)));
+      if (isDrink && random() < delta * 3 * this.options.sparks.share) {
+        this.puff(x + between(-0.15, 0.15), y + GLASS.over + 1.6, z);
+      }
+    });
+    const shown = this.live.at(-1);
+    if (shown?.who === who && shown.kind === kind) shown.isOver = true;
   }
 
   // ---------------------------------------------------------------- what they are made of

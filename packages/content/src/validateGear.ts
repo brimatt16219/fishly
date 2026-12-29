@@ -1,5 +1,6 @@
 import { BONES } from './bones.ts';
 import { CLAMS } from './clams.ts';
+import { DRINKS } from './drinks.ts';
 import { Entry, repeated } from './entry.ts';
 import { FEN_OPEN } from './fenGear.ts';
 import { allMoments, type GearGives } from './gearTypes.ts';
@@ -175,6 +176,9 @@ function checkAbility(
     moments,
     forms,
     hand,
+    copies,
+    drinks,
+    half,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
@@ -311,6 +315,26 @@ function checkAbility(
     if (helper || seventh || leaves || chill || chord || cup || grows)
       entry.fail('counts for a hand and for something else.');
   }
+  if (drinks) {
+    entry.range('gives.drinks.chance', drinks.chance, 0.05, 0.25);
+    entry.whole('gives.drinks.of.length', drinks.of.length, 2, 8);
+    for (const id of drinks.of) {
+      if (!DRINKS.some((one) => one.id === id && one.byRod)) entry.fail(`pours ${id}, no drink.`);
+    }
+  }
+  if (copies) {
+    entry.whole('gives.copies.every', copies.every, 3, 12);
+    entry.range('gives.copies.radius', copies.radius, 3, 40);
+    if (helper || seventh || leaves || chill || chord || hand)
+      entry.fail('counts for a copy and for something else.');
+  }
+  if (half) {
+    entry.range('gives.half.radius', half.radius, 3, 40);
+    for (const gives of [half.near, half.whole]) {
+      if (Object.values(gives.stats ?? {}).some((by) => by <= 0)) entry.fail('company harms it.');
+      checkGives(entry, gives, content);
+    }
+  }
   const seen = allMoments({ ...(moments && { moments }), ...(forms && { forms }) });
   for (const [i, moment] of seen.entries()) checkMoment(entry, moment, `gives.moments.${i}`);
   if (new Set(seen.map(({ kind }) => kind)).size !== seen.length) {
@@ -392,6 +416,14 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     }
     if (moment.seconds * notes.length > round * beat * MOST_BROUGHT)
       entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'taps') {
+    // Three a second at most: what a thumb can do without a thought, and for as long as it likes.
+    entry.range(`${name}.apart`, moment.apart, 0.33, 1);
+    entry.whole(`${name}.round`, moment.round, 5, 20);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 1.5);
+    if (moment.seconds > moment.apart * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
     return;
   }
   const takes =

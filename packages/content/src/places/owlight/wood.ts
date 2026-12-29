@@ -17,6 +17,8 @@ const [shopX = 0, shopZ = 0, shopTurn = 0] = SHAPE.shop;
 export const SHOP = { x: shopX, z: shopZ, turn: shopTurn } as const;
 const [bedX = 0, bedZ = 0, bedTurn = 0] = SHAPE.bed;
 export const BED = { x: bedX, z: bedZ, turn: bedTurn } as const;
+/** Two posts and a pole deep among the trees, far from any way, with rings for a pair of curtains (`ONE_OF_TWO`). */
+export const CURTAIN_POLE = { x: 24, z: 35 } as const;
 /** The owls who are awake, the smallest first. */
 export const OWLS = (SHAPE.owls as unknown as [number, number, keyof typeof LEVEL, number][]).map(
   ([x, z, level, turn]) => ({ x, z, y: LEVEL[level], turn }),
@@ -54,6 +56,7 @@ export const WOOD_THINGS: readonly Row[] = [
   ['perch-crown', perch.x, T, perch.z, 45],
   ['owl-bench', -28.6, T, -52.6, -40, 0],
   ['owl-bench', chair.x - 4.4, T, chair.z + 4.4, 160, 0],
+  ['owl-pole', CURTAIN_POLE.x, Y, CURTAIN_POLE.z, 0],
   // Nightcap Row: what is hung out, and never taken in, since it is not morning.
   ['owl-line', -23.6, Y, 46.4, 24, 0],
   ['owl-line', 6.6, Y, 38.6, 80, 1],

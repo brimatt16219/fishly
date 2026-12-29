@@ -8,6 +8,7 @@ import {
   type Quest,
   RAFTMARKET,
   REQUESTS,
+  RODS,
   SEA,
   TOWNSFOLK,
   type Townsperson,
@@ -27,7 +28,7 @@ import { describe, expect, it } from 'vitest';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
 import { Noticing } from './Noticing';
 import { QuestLog } from './QuestLog';
-import { offerLines, plural, QuestTalk, questThing, someFish } from './QuestTalk';
+import { offerLines, plural, QuestTalk, questPays, questThing, someFish } from './QuestTalk';
 
 const never = (what: string): never => {
   throw new Error(`No ${what}`);
@@ -862,5 +863,14 @@ describe('hints, questions and what is given once', () => {
     expect(panel.lines.at(-1)).toContain('25 coins');
     panel.press('Thank you, Cuthbert.');
     expect(panel.buttons).not.toContain(ask);
+  });
+
+  it('names the rod that a quest gives with the coins, wherever the quest ends', () => {
+    const paid = { coins: 1800, xp: 3600 };
+    expect(questPays('up-and-down', paid)).toEqual(['1,800 coins', '3,600 XP', 'Elbow Grease']);
+    for (const { id, prize } of QUESTS.filter((quest) => quest.prize.rod)) {
+      const rod = RODS.find((one) => one.id === prize.rod)?.name;
+      expect(questPays(id, prize), id).toContain(rod);
+    }
   });
 });

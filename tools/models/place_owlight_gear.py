@@ -10,7 +10,7 @@ from character import back, straps
 from furniture import dyed, piece
 from kit import model
 from kit_glim import cap
-from rods import TIP, bent, grip, length, plate, reel, ring_on, rod, stick
+from rods import TIP, bent, crescent, grip, length, plate, reel, ring_on, rod, star, stick
 from townsfolk import FRONT
 from wear_more import mask, tint, trim
 
@@ -105,6 +105,43 @@ def lullaby_rod(m, v):
     grip(m, "blanketBlue", 0.07)
     ring_on(m, 0.08, "pillowWhite", 0.082, 0.04)
     reel(m, "nightDeep", "moonWhite", 0.12, 0.3, -0.17)
+
+
+@rod("curtains-drawn-rod")
+def curtains_drawn_rod(m, v):
+    """
+    A curtain pole with one curtain of the two: heavy, dark blue, on gold rings, gathered in the
+    middle by a cord, and stars sewn on it that give a little light.
+    """
+    length(m, 0.052, 0.044, 0.12, 0.62, "crownGoldDark", 6)
+    length(m, 0.044, 0.028, 0.62, TIP, "crownGold", 6)
+    # The folds, one before and one behind the other.
+    top, tie, foot, wide = -0.07, -0.27, -0.5, 1.1 / 6
+    for i in range(6):
+        z0, z1 = 0.58 + i * wide, 0.58 + (i + 1) * wide
+        # Drawn together at the cord, as a sheaf is, and wide again under it.
+        a0, a1 = (1.13 + (z - 1.13) * 0.3 for z in (z0, z1))
+        b0, b1 = (1.13 + (z - 1.13) * 0.78 for z in (z0, z1))
+        x = 0.05 if i % 2 else -0.05
+        colour = ("nightDeep", "blanketBlueDark")[i % 2]
+        plate(m, [(z0, top), (z1, top), (a1, tie), (a0, tie)], colour, 0.12, x)
+        plate(m, [(a0, tie), (a1, tie), (b1, foot), (b0, foot)], colour, 0.12, x)
+        if i % 2 == 0:
+            m.box(0.12, 0.13, 0.035).at(0, -0.075, z0 + 0.09).paint("crownGoldLight")
+    plate(m, [(0.71, foot + 0.04), (1.55, foot + 0.04), (1.56, foot), (0.7, foot)], "crownGoldLight", 0.25)
+    # The cord, and its tassel.
+    m.box(0.26, 0.06, 0.38).at(0, tie - 0.03, 1.13).paint("crownGoldLight")
+    m.box(0.29, 0.16, 0.06).at(0, tie - 0.17, 1.2).paint("crownGoldLight")
+    # Stars, on both sides of the cloth.
+    for z, y, r in ((0.8, -0.14, 0.07), (1.12, -0.14, 0.055), (1.43, -0.14, 0.075), (0.95, -0.4, 0.06), (1.36, -0.41, 0.05)):
+        star(m, z, y, 4, r, r * 0.42, "lampYellow", 0.27).use("lamp")
+    # A new moon for a knob, over the end of the cloth.
+    for piece_ in crescent(m, 0.44, 0.19, 0.15, "moonWhite", 0.09, 0.45, 110, 5, 40):
+        piece_.use("lamp")
+    stick(m, (0.44, 0.04), (0.42, 0.08), "crownGold", 0.03)
+    grip(m, "blanketBlueDark", 0.068)
+    ring_on(m, 0.1, "crownGoldLight", 0.082, 0.04)
+    reel(m, "nightDeep", "lampYellow", 0.115, 0.27, -0.16)
 
 
 @mask("owlhood")

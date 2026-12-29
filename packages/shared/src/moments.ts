@@ -31,6 +31,8 @@ export type MomentStep =
   | { kind: 'slam'; holds: number; rests: number; brings: number; stops: number }
   | { kind: 'hand'; holds: number; brings: number; stops: number }
   | { kind: 'grapnel'; holds: number; brings: number; stops: number }
+  | { kind: 'drapes'; holds: number; brings: number; stops: number }
+  | { kind: 'taps'; apart: number; round: number; brings: number; stops: number }
   | { kind: 'dodge'; every: number; drops: number; brings: number; near: number; far: number }
   | { kind: 'tiptoe'; from: number; brings: number }
   | { kind: 'pair'; holds: number; strays: number; swims: number; brings: number }
@@ -126,7 +128,16 @@ export function momentSteps(
         };
       case 'hand':
       case 'grapnel':
+      case 'drapes':
         return { kind: one.kind, holds: steps(one.holds), brings, stops: steps(one.stops) };
+      case 'taps':
+        return {
+          kind: 'taps',
+          apart: steps(one.apart),
+          round: one.round,
+          brings,
+          stops: steps(one.stops),
+        };
       case 'dodge': {
         const { near, far } = one;
         const [every, drops] = [steps(one.every), steps(one.drops)];
@@ -246,9 +257,13 @@ export const isDrowsy = (
     }) ??
       false));
 
+/** How many of the taps that wring a fish out have counted. */
+export const tapsIn = ({ round }: Of<'taps'>, { done }: Pick<MomentKept, 'done'>): number =>
+  done % round;
+
 /** How near a charge, a lid or a hand is to its moment, or a second fish to the pocket, from 0 to 1. */
 export const readyOf = (
-  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'pair'>,
+  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair'>,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
@@ -299,6 +314,8 @@ export interface MomentNow {
   inTheAir: boolean;
   /** The second button went down. */
   pressed: boolean;
+  /** The reel itself was pressed or let go on this step. */
+  tapped: boolean;
   /** How much of the catch is done. */
   progress: number;
 }
@@ -317,7 +334,9 @@ export function playMoments(
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += moment.brings;
-    if ('stops' in moment) given.stops = Math.max(given.stops, moment.stops);
+    // Taps add up to one good wring.
+    const stops = 'stops' in moment && (moment.kind !== 'taps' || tapsIn(moment, own) === 0);
+    if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
   const wave = moments.find((one) => one.kind === 'wave');
   if (wave) carry(wave, kept, now);
@@ -417,8 +436,14 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.held = 0;
       own.done++;
       return true;
+    case 'taps':
+      // Whatever comes sooner than that is only steering, however quick the finger.
+      if (!now.tapped || !holds || step - own.at < moment.apart) return false;
+      own.done++;
+      return true;
     case 'hand':
     case 'grapnel':
+    case 'drapes':
       if (!holds || ++own.held < moment.holds) return false;
       own.held = 0;
       own.done++;

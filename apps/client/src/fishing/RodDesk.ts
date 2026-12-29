@@ -26,6 +26,8 @@ export interface RodDeskOptions {
   did: (message: Extract<RodMessage, { type: 'did' }>) => void;
   /** A door that asks for something says how it stands. */
   door: (message: Extract<RodMessage, { type: 'door' }>) => void;
+  /** The rod has copied a fish that somebody near landed. */
+  copied: (message: Extract<RodMessage, { type: 'copied' }>) => void;
   /** Nothing in the bag is what the door by the player asks for. Whether there is such a door. */
   offered: (problem: RodProblem) => boolean;
   /** How high the water stands at a spot. */
@@ -65,6 +67,9 @@ export class RodDesk {
         break;
       case 'door':
         this.options.door(message);
+        break;
+      case 'copied':
+        this.options.copied(message);
         break;
       case 'left':
         this.lay(message.all);

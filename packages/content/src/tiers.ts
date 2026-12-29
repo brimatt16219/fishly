@@ -265,6 +265,7 @@ export function tiersOf(content: TierContent): Tiers {
       case 'hunts':
         return { level: byHours(earn.kinds * HOURS.hunt), steps: 1 };
       case 'level':
+      case 'species':
         return { level: earn.level };
       // Whoever loses many is seldom far on.
       case 'lost':

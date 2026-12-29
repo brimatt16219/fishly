@@ -7,6 +7,7 @@ import type {
   GearGives,
   OutlineId,
   Rod,
+  RodHalf,
   RodKept,
   RodMoment,
   Season,
@@ -16,6 +17,7 @@ import type {
 import { isWonder, NOTHING_KEPT, seaAnimalOf } from '@fishly/content';
 import type { Content, Plenty } from '@fishly/content/secret';
 import {
+  type Beside,
   biteRarity,
   borrowing,
   type Catch,
@@ -211,6 +213,8 @@ export type Sight =
   | { type: 'ship' }
   /** What the rod dreams of on this cast, by its place among its dreams. */
   | { type: 'dream'; n: number }
+  /** The two halves of a pair fish side by side. */
+  | { type: 'half' }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
   /** `level`: the level the catch took the player to, when it raised it. */
@@ -317,6 +321,8 @@ export interface HostOptions {
   /** What a rod remembers of the player, and where to keep it. Without these, nothing. */
   kept?: (rodId: string) => RodKept;
   keep?: (rodId: string, kept: RodKept) => void;
+  /** Who fishes near a rod that is one half of a pair. Without this, nobody. */
+  beside?: (half: RodHalf) => Beside | undefined;
   /** The rod whose gift another borrows, by id. Without this, none does. */
   lent?: () => string | undefined;
   /** The flower on the rod that takes one, by id. */
@@ -734,6 +740,7 @@ export class FishingHost {
       ...(water.gift && { left: true }),
       ...(calls && { ship: true }),
       ...(dream !== undefined && { dream }),
+      ...(worn.beside && { beside: worn.beside }),
       ...(isPerfect && { perfect: true }),
     });
     // The wait starts when the bobber lands.
@@ -747,6 +754,7 @@ export class FishingHost {
     });
     if (calls) this.options.show?.({ type: 'ship' });
     if (dream !== undefined) this.options.show?.({ type: 'dream', n: dream });
+    if (worn.beside === 'whole') this.options.show?.({ type: 'half' });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -1424,7 +1432,8 @@ export class FishingHost {
     const pet = this.options.pet?.();
     const clothes = this.options.clothes?.() ?? [];
     const { working } = this;
-    const { rings } = working.gives ?? {};
+    const { rings, half } = working.gives ?? {};
+    const beside = half && this.options.beside?.(half);
     const caught = (id: string): boolean => this.caught.has(id);
     return {
       ...(pet && { pet }),
@@ -1434,6 +1443,7 @@ export class FishingHost {
       enchants: enchants?.(this.rod.id) ?? [],
       ...(loadout?.() ?? { charms: [] }),
       ...(this.options.kept && { kept: this.options.kept(working.id) }),
+      ...(beside && { beside }),
     };
   }
 

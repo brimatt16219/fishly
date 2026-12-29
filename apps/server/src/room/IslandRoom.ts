@@ -321,11 +321,12 @@ import { Caves } from './Caves.ts';
 import { CHOIR_TICK_MS, Choir } from './Choir.ts';
 import { Cloakroom } from './Cloakroom.ts';
 import { Comforts } from './Comforts.ts';
+import { Copies } from './Copies.ts';
 import { Copper } from './Copper.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
-import { bandAt, companyAt, watersNear } from './company.ts';
+import { bandAt, besideAt, companyAt, watersNear } from './company.ts';
 import { Daily } from './Daily.ts';
 import { DANGLES_TICK_MS, Dangles } from './Dangles.ts';
 import { Daylight } from './Daylight.ts';
@@ -1158,6 +1159,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     played: (seat) => this.firsts.did(seat, 'draughts'),
   });
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  private readonly copies = new Copies(this.around, this.rodWorks, seconds, (seat, fish) =>
+    this.keepCopy(seat, fish),
+  );
   private readonly offerings = new Offerings(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
     saveGear: (seat) => this.saveGear(seat),
@@ -2599,6 +2603,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       enchants: (rodId) => altar.on(rodId),
       kept: (rodId) => this.rodWorks.of(id, rodId),
       keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
+      beside: (half) => besideAt(this.seats.values(), id, half, (a, b) => this.apart(a, b)),
       lent: () => this.tackle.lent(id),
       head: () => this.tackle.head(id),
       asked: () => this.seats.get(id)?.quests.wanted ?? [],
@@ -3092,6 +3097,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  /** A copy of somebody's fish goes into the bag, and into nothing else. It was on no line of theirs. */
+  private keepCopy(seat: Seat, fish: Pick<CaughtFish, 'fishId' | 'grams' | 'size'>): void {
+    const itemId = randomUUID();
+    const copy = { ...fish, clean: false, value: 0, xp: 0, isNew: false };
+    seat.bag.add(itemId, copy, false);
+    this.write(seat, (store, who) => store.keepCopy(who, copy, itemId));
+    this.sendBag(seat);
+  }
+
   /** Puts a caught fish into the bag and the book. The browser is sent both after the reveal. */
   private keepFish(seat: Seat, fish: CaughtFish, onLine = true): Landed {
     const itemId = randomUUID();
@@ -3492,6 +3506,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.firsts.gone(seat);
       this.swallow.left(seat);
       this.rodWorks.gone(seat);
+      this.copies.gone(seat);
       this.tackle.gone(seat);
       this.hunts.left(seat);
       this.night.left(seat, seconds());
@@ -8140,6 +8155,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'dream':
         this.rodWorks.showMoment(id, 'dream', sight.n);
         break;
+      case 'half':
+        this.rodWorks.showMoment(id, 'half');
+        break;
       case 'fight':
         player.line = 'fight';
         break;
@@ -8248,6 +8266,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             const { calls } = baits.find((bait) => bait.id === water.bait) ?? {};
             this.hunts.caught(seat, water.area, calls?.counts);
           }
+          if (water) this.copies.landed(seat, fish, water);
+          const drank = this.drinks.landed(seat, seat.host.working.gives);
+          if (drank !== undefined) this.rodWorks.showMoment(id, 'drink', drank);
           this.hunts.revealed(seat);
           const { landing } = seat;
           delete seat.landing;

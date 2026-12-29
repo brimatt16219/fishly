@@ -1,5 +1,5 @@
-import { BAND } from '@fishly/content';
-import type { WalkMap } from '@fishly/shared';
+import { BAND, type RodHalf } from '@fishly/content';
+import type { Beside, WalkMap } from '@fishly/shared';
 import type { Seat } from './IslandRoom.ts';
 
 /** What two of the late rods ask of the room (task 5.31): who fishes beside whom, and which other water is near. */
@@ -35,6 +35,35 @@ export function companyAt(seats: Iterable<Angler>, id: string, cold = false): nu
       })
     : [];
   return 1 - Math.max(0, ...sooner, ...warm);
+}
+
+/**
+ * Who fishes beside a rod that is one half of a pair: the other half, or else anybody. Only
+ * those with a line out count, and nobody between whom and its player there is a block.
+ */
+export function besideAt<S extends Angler>(
+  seats: Iterable<S>,
+  id: string,
+  half: RodHalf,
+  apart: (a: S, b: S) => boolean,
+): Beside | undefined {
+  const all = [...seats];
+  const me = all.find((seat) => seat.id === id);
+  if (!me || me.inside) return undefined;
+  const near = all.filter(
+    (one) =>
+      one !== me &&
+      !one.inside &&
+      !one.host.idle &&
+      Math.hypot(one.placed.x - me.placed.x, one.placed.z - me.placed.z) <= half.radius &&
+      !apart(me, one),
+  );
+  if (near.length === 0) return undefined;
+  const isOther = ({ host }: S): boolean => {
+    const other = host.working.gives?.half;
+    return other !== undefined && other.pair === half.pair && other.of !== half.of;
+  };
+  return near.some(isOther) ? 'whole' : 'near';
 }
 
 /** What XP is multiplied by for a player of an instrument, by who plays along with a line out. */

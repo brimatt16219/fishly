@@ -5,7 +5,8 @@ the Old Hand and the ship that comes up for it, and the lid of the kettle.
 
 Those of Crookgable and Owlight after them: a crumb of the sun, a conker, two slippers, a
 second fish and the pocket it goes into, a grapnel, five owls with their notes and their
-moon, and six dreams.
+moon, and six dreams. And of the fourth rods: four drinks, the bell of a posser, two
+curtains and a drawing of a fish.
 
 They are drawn on the water by `apps/client/src/effects/moments`, which moves them. Each
 stands on the water at its own middle, so that y = 0 is the surface. What is a ghost is of
@@ -539,3 +540,118 @@ def locker_finger(m, v):
         m.box(0.1, 0.2, 0.1).at(0, 0.25, 0).paint("woodPale")
         m.box(0.12, 0.05, 0.13).at(0, 0.22, 0).paint("fenWood")
     m.stands()
+
+
+@moment("drink", 4)
+def drink(m, v):
+    """
+    What comes up with a catch on the Last Straw, 0.9 m tall, with its face towards +z: a float
+    with a foghorn in it, a glass with barnacles, cocoa with somebody in it, and a green shake.
+    """
+    glass, fill = (("paneBlue", "pillowWhite"), ("ivoryShade", "coralPink"), ("feltRed", "bootLeather"), ("glassPale", "leavesLight"))[v]
+    if v == 2:
+        # A mug, with an ear.
+        m.lathe([(0.24, 0), (0.29, 0.06), (0.29, 0.4), (0.25, 0.42)], 9).paint(glass)
+        m.cylinder(0.25, 0.04, 9).at(0, 0.4, 0).paint(fill)
+        for y in (0.1, 0.28):
+            m.box(0.16, 0.07, 0.08).at(0.34, y, 0).paint(glass)
+        m.box(0.07, 0.25, 0.08).at(0.42, 0.1, 0).paint(glass)
+        for x, z, tall, lean in ((-0.12, 0.06, 0.3, 14), (0.06, -0.08, 0.42, -8), (0.15, 0.08, 0.24, -24)):
+            with m.group() as arm:
+                m.cylinder(0.055, tall, 5).paint("coralMagenta")
+                m.box(0.18, 0.08, 0.09).at(-0.05, tall - 0.02, 0).paint("coralMagenta")
+                m.ball(0.035).at(-0.1, tall - 0.06, 0.05).paint("coralPink").use("glow")
+            arm.tilt(z=lean).at(x, 0.42, z)
+        for x in (-0.09, 0.09):
+            m.box(0.1, 0.12, 0.04).at(x, 0.18, 0.28).paint("pillowWhite")
+            m.box(0.05, 0.06, 0.04).at(x, 0.19, 0.3).paint("eye")
+        return
+    # The glass above and below, and between them what is in it.
+    m.lathe([(0.13, 0), (0.17, 0.03), (0.185, 0.12)], 9).paint(glass)
+    m.lathe([(0.175, 0.12), (0.215, 0.4)], 9).paint(fill).use("glow")
+    m.lathe([(0.23, 0.4), (0.245, 0.52)], 9).paint(glass)
+    # A bendy straw, as on the rod.
+    for i in range(4):
+        m.box(0.06, 0.12, 0.06).at(0.13 + i * 0.012, 0.42 + i * 0.12, 0).paint(("coralPink", "pillowWhite")[i % 2])
+    m.box(0.2, 0.06, 0.06).at(0.25, 0.86, 0).paint("coralPink")
+    if v == 0:
+        for x, y, r in ((-0.09, 0.46, 0.15), (0.07, 0.48, 0.13)):
+            m.ball(r).at(x, y, 0).paint("cloudWhite").use("glow")
+        # The horn, which is a wafer.
+        with m.group() as horn:
+            m.cone(0.16, 0.34, 7).paint("sunGold")
+            m.cylinder(0.17, 0.05, 7).at(0, -0.05, 0).paint("bronze")
+        horn.tilt(z=-140).at(-0.24, 0.88, 0)
+    elif v == 1:
+        for x, y, r in ((-0.2, 0.08, 0.08), (0.2, 0.16, 0.09), (-0.22, 0.28, 0.07), (0.1, 0.02, 0.08), (-0.05, 0.1, 0.06)):
+            m.cone(r, r * 1.3, 6).tilt(x=60).at(x, y, 0.14).paint("ivoryLight")
+            m.box(0.04, 0.04, 0.04).at(x, y + 0.03, 0.14 + r).paint("eye")
+        for x, y, r in ((-0.1, 0.56, 0.06), (0.02, 0.64, 0.04), (-0.05, 0.74, 0.05)):
+            m.ball(r).at(x, y, 0).paint("sparkAqua").use("glow")
+    else:
+        m.ball(0.2).scale(1, 0.55, 1).at(0, 0.46, 0).paint("leaves")
+        for x, tall, lean in ((-0.13, 0.32, 18), (-0.04, 0.42, 4), (-0.2, 0.22, 34)):
+            m.box(0.08, tall, 0.04).tilt(z=lean).at(x, 0.52, 0.02).paint("shoreLeafDark")
+        m.cylinder(0.14, 0.05, 9).tilt(x=90).at(0.14, 0.42, 0.2).paint("lampYellow").use("glow")
+    # A lemon on the rim of what has none yet.
+    if v == 1:
+        m.cylinder(0.13, 0.05, 9).tilt(x=90).at(-0.2, 0.46, 0.05).paint("lampYellow").use("glow")
+
+
+@moment("posser")
+def posser(m, v):
+    """The bell of the posser, 1.1 m across, mouth down, and enough of its stick to see that somebody has it."""
+    m.lathe([(0.12, 0.62), (0.2, 0.56), (0.44, 0.4), (0.5, 0.08)], 12).paint("wetCopper")
+    m.lathe([(0.5, 0.0), (0.56, 0.0), (0.56, 0.1), (0.5, 0.1)], 12).paint("crownGoldLight")
+    for i in range(8):
+        a = i / 8 * math.tau
+        m.box(0.13, 0.13, 0.05).turn(math.degrees(a)).at(0.475 * math.sin(a), 0.2, 0.475 * math.cos(a)).paint("wetCopperDark")
+    m.cylinder(0.15, 0.1, 8).at(0, 0.6, 0).paint("crownGold")
+    m.cylinder(0.075, 1.1, 6).at(0, 0.68, 0).paint("woodPale")
+    m.box(0.66, 0.1, 0.1).at(0, 1.6, 0).paint("boxWood")
+    for x in (-0.33, 0.33):
+        m.box(0.08, 0.13, 0.13).at(x, 1.585, 0).paint("crownGold")
+    for i in range(7):
+        a = i / 7 * math.tau + 0.2
+        m.ball(0.1 + 0.03 * (i % 3)).at(0.55 * math.sin(a), -0.04, 0.55 * math.cos(a)).paint("sparkWhite").use("glow")
+
+
+@moment("curtain", 2)
+def curtain(m, v):
+    """One curtain of a pair, 1.5 m wide and 2.4 tall, with its face towards +z: the left and the right."""
+    side = -1 if v == 0 else 1
+    m.box(1.7, 0.07, 0.07).at(0, 2.38, 0).paint("crownGold").use("glow")
+    m.ball(0.12).at(side * 0.88, 2.29, 0).paint("crownGoldLight").use("glow")
+    for i in range(7):
+        x0, x1 = -0.75 + i * 0.214, -0.75 + (i + 1) * 0.214
+        z = 0.07 if i % 2 else -0.04
+        m.box(0.225, 2.2, 0.1).at((x0 + x1) / 2, 0.1, z).paint(("nightDeep", "blanketBlueDark")[i % 2])
+        m.box(0.23, 0.09, 0.12).at((x0 + x1) / 2, 0.04, z).paint("crownGoldLight").use("glow")
+        if i % 2 == 0:
+            m.box(0.05, 0.2, 0.18).at((x0 + x1) / 2, 2.27, 0).paint("crownGoldLight").use("glow")
+    for x, y, r in ((-0.5, 1.7, 0.13), (0.1, 1.95, 0.09), (0.45, 1.45, 0.15), (-0.15, 1.15, 0.1), (-0.55, 0.7, 0.14), (0.3, 0.65, 0.09)):
+        corners = [((r if i % 2 == 0 else r * 0.4) * math.sin(i * math.pi / 4) + x * side, (r if i % 2 == 0 else r * 0.4) * math.cos(i * math.pi / 4) + y) for i in range(8)]
+        m.loft([[(px, py, z) for px, py in corners] for z in (0.1, 0.16)]).paint("lampYellow").use("lamp")
+
+
+@moment("copy")
+def copy(m, v):
+    """A sheet of paper, 1.1 m wide, with a fish on it in pencil, and the pencil, face towards +z."""
+    m.box(1.1, 0.74, 0.04).at(0, 0.0, 0).paint("pillowWhite").use("glow")
+    m.box(1.02, 0.66, 0.02).at(0, 0.04, 0.025).paint("cloudWhite").use("glow")
+    # Drawn round the edge alone, and shaded on one side.
+    body = [(-0.2, 0.36), (-0.02, 0.52), (0.2, 0.52), (0.38, 0.37), (0.2, 0.22), (-0.02, 0.22)]
+    tail = [(-0.2, 0.37), (-0.42, 0.54), (-0.36, 0.37), (-0.42, 0.2)]
+    for shape in (body, tail):
+        m.loft([[(x, y, z) for x, y in shape] for z in (0.045, 0.06)]).paint("iron")
+        cx, cy = (0.09, 0.37) if shape is body else (-0.34, 0.37)
+        m.loft([[(cx + (x - cx) * 0.82, cy + (y - cy) * 0.76, z) for x, y in shape] for z in (0.06, 0.07)]).paint("cloudShade")
+    m.box(0.05, 0.05, 0.02).at(0.24, 0.4, 0.07).paint("eye")
+    for i in range(3):
+        m.box(0.03, 0.14, 0.02).tilt(z=20).at(-0.02 + i * 0.08, 0.3, 0.07).paint("clothGrey")
+    with m.group() as pencil:
+        m.cylinder(0.05, 0.6, 6).at(0, 0.14, 0).paint("sunGold")
+        m.cylinder(0.055, 0.09, 6).at(0, 0.74, 0).paint("coralPink")
+        m.cone(0.05, 0.14, 6).tilt(x=180).at(0, 0.14, 0).paint("woodPale")
+        m.box(0.03, 0.05, 0.03).paint("eye")
+    pencil.tilt(z=-32).at(0.4, 0.22, 0.12)

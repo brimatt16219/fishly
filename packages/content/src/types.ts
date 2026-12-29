@@ -766,6 +766,8 @@ export type Earn =
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
   | { by: 'fish'; name: string; fish: readonly string[] }
+  /** So many of one species landed, by somebody of this level. */
+  | { by: 'species'; fish: string; catches: number; level: number }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** So many pieces broken off stars that came down (`comforts.ts`). */

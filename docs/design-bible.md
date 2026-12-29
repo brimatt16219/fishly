@@ -1837,7 +1837,7 @@ Nobody lands more by not playing: a player who never touches the reel, or never 
 
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
 
-### Rods with a moment (decided 2026-12-29; the six of Hollowkeel and Simmerdown are built)
+### Rods with a moment (decided 2026-12-29; the twelve and the four fourth rods of the first four islands are built)
 
 The owner found our rods dull beside Fisch's. All 293 of theirs were read and looked at beside our 95: `docs/research/rods.md`. Ours have the ideas and hide them: a rod that pulls at the fish makes a small sound and little else, and 18 do nothing at all.
 
@@ -1927,6 +1927,21 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | The scholars' island | Falling stars, and now and then a relic                               | XP: much of it, and few coins                   | It remembers: now and then a rare fish caught before comes back   | Three places flash, and one is safe                                        |
 | The high cliffs      | The northern lights                                                   | A trap that bars the fish's way                 | Good spells and cursed ones                                       | Second wind: a slip makes it angry, with a smaller bar and faster progress |
 | The late island      | A black hole that pulls the fish                                      | The joke: rocks, hats and fish upside down      | Seams that burst and are sewn up, and a rag doll made of them     | The rainbow: seven colours, seven small bonuses                            |
+
+**Built, the four fourth rods** (task 5.136; names, levels, ways and numbers proposed), in coins an hour of the same stand-in, the first, second and fourth on the Near Isles and Likewise on the Midway Isles:
+
+| Rod                                 | Level | Luck / lure / Control / Calm / kg | Coins an hour                                                     | Its way                                                                             |
+| ----------------------------------- | ----- | --------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| The Last Straw (Hollowkeel)         | 30    | 78 / 44 / 24 / 20 / 3,000         | 7,470 dry, 7,580 to 8,200 with a drink                            | A rare fish brings it: the third Grogbelly, at level 30 or later                    |
+| Elbow Grease (Simmerdown)           | 34    | 82 / 30 / 20 / 26 / 3,600         | 7,350 (6,780 without its taps)                                    | Up and Down, an errand of Gerda Wringe's: three clean Scrubstone Puffers            |
+| Likewise (Crookgable)               | 92    | 150 / 48 / 27 / 27 / 48,000       | 9,220 alone, about 10,400 beside somebody, never more than 12,000 | The Same, in Grey, an errand of Isaura Madder's: show her three fish, and keep them |
+| Curtains Drawn, the night (Owlight) | 42    | 124 / 52 / 24 / 28 / 6,000        | 9,720 alone, 10,190 beside anybody, 11,330 beside its other half  | One of Two: a pole deep in the wood that shows itself at dusk and by night          |
+
+- **The drinks:** one catch in seven brings one of four for three minutes: Foghorn Float (bites an eighth sooner), Barnacle Fizz (a fifth more luck), Kraken Cocoa (giants two fifths more often), Sour Seaweed Shake (a little of the first two). A new one takes the place of the last. Beside a poured drink of the same help only the better one counts, and all of it stays inside the ceiling of 2 times. They cannot be ordered at a bar.
+- **Taps:** a press or a release on the fish is worth 0.15 s, and only one in every 0.4 s counts, so no more than two and a half a second. Steady steering gets most of it by itself. The twelfth wrings the fish out: it stops for 0.8 s. The room counts them from the presses it is sent anyway.
+- **Copies:** after five catches of its own it copies the next fish that somebody lands within 25 m in the same water, up to rare. Its player must have landed one there in the last two minutes. Left out: a first catch or a record, one of a kind, what an errand of either asks for, what came back or was let go, anything heavier than the rod holds, and whoever is blocked. The copy is plain, goes into the bag alone (no XP, book, record, errand or guild point) and is never landed, so nothing can copy it.
+- **Two accounts of one person** side by side: Likewise makes at most some 37 copies an hour. Of ordinary catches that is about 1,200 coins. If the other lets all but rares go it is about 2,800, 12,000 in all, less than Second Pocket of level 85 brings alone (12,260). Up to epic it would have been 13,600, so rare is the limit. The other account earns no more than anywhere else.
+- **The other half,** the day, is only waited for: a rod with `half: { pair: 'curtains', of: 'day' }` on the windy heights is all that is needed.
 
 - **Dark at Noon (idea decided, the rest proposed):** a dull old sundial on a stick. In an eclipse it opens into a black sun with a ring of fire and is awake for about twelve minutes, also if the eclipse was wished for at a shrine: bites come much sooner, fish are heavier, it gives a coat of its own and now and then a second fish, and its bar is very small.
 - **Not on an island:** the boss rod, made at the workbench of what great bosses leave; and the crown, the best rod of the game, for a finished book and every rod found.

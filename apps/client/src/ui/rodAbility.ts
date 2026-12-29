@@ -42,7 +42,8 @@ export type PipKind =
   | 'post'
   | 'bell'
   | 'ship'
-  | 'hook';
+  | 'hook'
+  | 'page';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -71,6 +72,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   bell: { rows: ['..#..', '.###.', '.###.', '#####', '..#..'], lit: GOLD },
   ship: { rows: ['..#..', '..##.', '..###', '#####', '.###.'], lit: GREEN },
   hook: { rows: ['..#..', '..#..', '#.#.#', '#.#.#', '.###.'], lit: GOLD },
+  page: { rows: ['####.', '#..##', '#.#.#', '#...#', '#####'], lit: CREAM },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -103,6 +105,7 @@ export function pipsOf(
   // It is only at stake while the rod is the one of the night.
   if (gives.risk && setup.moments) return { kind: 'hook', lit: kept.turns, of: gives.risk.most };
   if (gives.hand) return { kind: 'ship', lit: kept.turns, of: gives.hand.ship.clean };
+  if (gives.copies) return { kind: 'page', lit: kept.turns, of: gives.copies.every };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };
@@ -245,6 +248,14 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
     const stakes = statWords({ control: control * now, luck: luck * now });
     words.push(
       `Clean at ${risk.times.join(' and ')}: ${now} of ${risk.most}${now > 0 ? `. ${stakes}` : ''}`,
+    );
+  }
+  if (gives.copies) {
+    const { every } = gives.copies;
+    words.push(
+      kept.turns >= every
+        ? 'It copies the next fish that somebody near lands'
+        : `Catches until it copies again: ${every - kept.turns}`,
     );
   }
   if (hand) {

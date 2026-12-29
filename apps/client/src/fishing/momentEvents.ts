@@ -6,6 +6,7 @@ import {
   type MomentsKept,
   readyOf,
   sleepyOf,
+  tapsIn,
   waveOn,
 } from '@fishly/shared';
 
@@ -20,7 +21,8 @@ import {
  * - `tiptoe`: 0, the fish hears nothing any more.
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
- * - `slam`, `hand` and `grapnel`: 0, it comes up; 1, it strikes.
+ * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
+ * - `taps`: how many have counted since the fish was last wrung out; 0, it is wrung out now.
  * - `tune`: 0 to 9, the note that was hit; 12, the fish has fallen asleep.
  */
 export interface MomentEvent {
@@ -74,12 +76,15 @@ function eventOf(
       return sleepyOf(moment, after) >= 1 && sleepyOf(moment, before) < 1
         ? ASLEEP
         : (after.done - 1) % TUNE_NOTES;
+    case 'taps':
+      return struck ? tapsIn(moment, after) : undefined;
     case 'lamps':
       if (struck) return moment.count;
       return after.near === step ? lampsLit(moment, after) : undefined;
     case 'slam':
     case 'hand':
     case 'grapnel':
+    case 'drapes':
       if (struck) return 1;
       return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
         ? 0

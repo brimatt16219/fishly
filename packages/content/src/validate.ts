@@ -595,6 +595,11 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
           entry.fail(`earn names no fish ${show(id)}.`);
       }
       break;
+    case 'species':
+      if (!content.fish.some(({ id }) => id === earn.fish)) entry.fail('earn names no fish.');
+      entry.whole('earn.catches', earn.catches, 1, 20);
+      entry.whole('earn.level', earn.level, 1, 200);
+      break;
     // That a stall gives it is checked with the stalls (`validateWander.ts`).
     case 'swap':
       break;

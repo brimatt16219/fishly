@@ -7,6 +7,7 @@ import {
   type ReelState,
   readyOf,
   sleepyOf,
+  tapsIn,
   waveOn,
 } from '@fishly/shared';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE } from './palette';
@@ -36,11 +37,16 @@ export interface MomentPicture {
   /** Lamps along the track, and how many burn. */
   lamps?: { lit: number; of: number };
   /** How near a charge, a lid or a hand is, in steps of a share, and what it is. */
-  ready?: { kind: 'charge' | 'slam' | 'hand' | 'grapnel'; share: number };
+  ready?: { kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes'; share: number };
+  /** Suds: how many taps have counted, whether the next would, and whether one just has. */
+  taps?: { done: number; of: number; isReady: boolean; isHit: boolean };
   /** The fish smoulders: which of two pictures of it. */
   burns?: 0 | 1;
   /** Just struck: how far the ring round the fish has gone, 0 to 1. */
-  burst?: { share: number; by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' };
+  burst?: {
+    share: number;
+    by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'taps';
+  };
 }
 
 /** Seconds that a burst is seen. */
@@ -99,6 +105,19 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
         isNow: coming.some((note) => Math.abs(note.in) <= moment.window),
         sleepy: Math.floor(sleepyOf(moment, own) * FINE) / FINE,
         isHit: step - own.at < HIT * stepsPerSecond,
+      };
+      return;
+    }
+    if (moment.kind === 'taps') {
+      const done = tapsIn(moment, own);
+      // The suds stand all along the track for as long as the wringing is seen.
+      const isWrung = own.done > 0 && done === 0 && since < 1;
+      if (isWrung) picture.burst = { share: Math.floor(since * 8) / 8, by: 'taps' };
+      picture.taps = {
+        done: isWrung ? moment.round : done,
+        of: moment.round,
+        isReady: step - own.at >= moment.apart,
+        isHit: own.done > 0 && step - own.at < HIT * stepsPerSecond,
       };
       return;
     }
@@ -184,6 +203,10 @@ const HOOKS = [
 /** The head of a note, as a pillow with a feather on it. */
 const NOTE = ['.###.', '#####', '#####', '#####', '.###.'];
 const ZED = ['###', '..#', '.#.', '#..', '###'];
+const SUD = ['.##.', '#..#', '#..#', '.##.'];
+const STAR = ['..#..', '..#..', '#####', '.###.', '.#.#.'];
+/** Up and down: where a tap would count now. */
+const TAP = ['..#..', '.###.', '.....', '.###.', '..#..'];
 const LID = ['.....#.....', '....###....', '..#######..', '.#########.', '###########'];
 
 function put(
@@ -219,7 +242,7 @@ function edged(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit }: MomentPicture,
+  { wave, lamps, second, isHit, taps, ready }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (lamps) {
@@ -232,6 +255,14 @@ export function drawMomentsUnder(
       fill(sprite, x, top + 1, 3, 3, isLit ? GOLD : LIFT);
       if (isLit) fill(sprite, x + 1, top + 1, 1, 3, CREAM);
       else fill(sprite, x + 1, top + 2, 1, 1, DARK);
+    }
+  }
+  if (ready?.kind === 'drapes') drawCurtains(sprite, ready.share, { left, top, room, tall });
+  if (taps) {
+    // Suds along the upper edge, one for each tap.
+    const step = room / taps.of;
+    for (let i = 0; i < taps.done; i++) {
+      edged(sprite, SUD, CREAM, [left + Math.round((i + 0.5) * step) - 2, top + (i % 2)]);
     }
   }
   if (isHit) {
@@ -267,7 +298,7 @@ export function drawMomentsUnder(
 /** Over the fish. `lies` is where the track is, `fish` where its marker. */
 export function drawMomentsOver(
   sprite: Sprite,
-  { fall, ready, burns, burst, conker, tiptoe, tune }: MomentPicture,
+  { fall, ready, burns, burst, conker, tiptoe, tune, taps }: MomentPicture,
   lies: Track,
   fish: Box,
 ): void {
@@ -290,6 +321,15 @@ export function drawMomentsOver(
     const y = Math.round(ready.share * (top - HOOKS.length + 1));
     if (ready.share >= 0.4) edged(sprite, HOOKS, CREAM, [middle - 4, y]);
     drawGauge(sprite, ready.share, lies);
+  }
+  if (ready?.kind === 'drapes') drawGauge(sprite, ready.share, lies);
+  if (taps && !burst) {
+    // Beside the fish, and gone while it is too soon for another.
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? fish.left - 7 : fish.left + fish.width + 2;
+      if (x < left || x + 5 > left + room || !(taps.isReady || taps.isHit)) continue;
+      edged(sprite, TAP, taps.isHit ? GREEN : CREAM, [x, top + Math.floor((tall - 5) / 2)]);
+    }
   }
   if (tune) drawTune(sprite, tune, lies, fish);
   if (tiptoe !== undefined) {
@@ -382,6 +422,23 @@ function drawGauge(sprite: Sprite, share: number, { left, top, room, tall }: Tra
   fill(sprite, left, top + tall - 2, room, 1, GOLD);
 }
 
+/** Two halves of a curtain that come in from the ends, on rings, with a few stars sewn on. */
+function drawCurtains(sprite: Sprite, share: number, { left, top, room }: Track): void {
+  const wide = Math.round((share * room) / 2);
+  if (wide < 3) return;
+  fill(sprite, left, top, room, 1, GOLD);
+  for (const side of [0, 1]) {
+    for (let i = 0; i < wide; i++) {
+      const x = side === 0 ? left + i : left + room - 1 - i;
+      const isHem = i === wide - 1;
+      // Folds, by their length and their shade, so that it is cloth without colour as well. Short, so that the bar is seen under them.
+      const long = 3 + (i % 6 < 3 ? 1 : 0);
+      fill(sprite, x, top + 1, 1, long, isHem ? CREAM : i % 6 < 3 ? BLUE : DARK);
+      if (i % 12 === 7) fill(sprite, x, top + 2, 1, 1, GOLD);
+    }
+  }
+}
+
 /** Three fingers to each side of the fish, which close as the hand makes ready. */
 function drawFingers(sprite: Sprite, share: number, { left, room, top, tall }: Track, fish: Box) {
   if (share < 0.15) return;
@@ -405,7 +462,14 @@ function drawBurst(
   { left, top, room, tall }: Track,
   fish: Box,
 ): void {
-  const colour = by === 'hand' ? GREEN : by === 'charge' ? ORANGE : by === 'grapnel' ? BLUE : GOLD;
+  const colour =
+    by === 'hand'
+      ? GREEN
+      : by === 'charge'
+        ? ORANGE
+        : by === 'grapnel' || by === 'taps'
+          ? BLUE
+          : GOLD;
   // The whole track rings.
   if (share < 0.5) {
     for (const y of [top, top + tall - 1]) fill(sprite, left, y, room, 1, colour);
@@ -424,6 +488,10 @@ function drawBurst(
   }
   if (by === 'grapnel') {
     edged(sprite, HOOKS, CREAM, [fish.left + Math.floor(fish.width / 2) - 4, top - 1]);
+  }
+  if (by === 'drapes') {
+    // It is night, all along.
+    for (let x = left + 6; x < left + room - 6; x += 18) edged(sprite, STAR, CREAM, [x, top + 1]);
   }
   // The lid is down on it.
   if (by === 'slam')

@@ -43,6 +43,8 @@ const ROD_IDS = [
   'day-job-rod',
   'crumbs-rod',
   'lullaby-rod',
+  'elbow-grease-rod',
+  'curtains-drawn-rod',
 ];
 /** Those that may do something with the bar off the fish. */
 const REACHES = ['long-dipper', 'compromise-rod', 'crumbs-rod'];
