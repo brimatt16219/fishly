@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { GUILDS } from '@fishly/content';
-import { guildNameKey, monthOf } from '@fishly/shared';
+import { guildNameKey, monthOf, PRIVACY } from '@fishly/shared';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from './audit.ts';
 import { type OpenDatabase, openDatabase, openPostgres } from './database.ts';
+import { setPrivacy } from './friends.ts';
 import {
   askGuild,
   chooseHeir,
@@ -228,10 +229,7 @@ describe.each([
       const { founder } = await found();
       expect(await to(founder)).toBe(false);
       const shut = await newPlayer();
-      await database.db
-        .update(players)
-        .set({ privacy: { guilds: 'nobody' } })
-        .where(eq(players.id, shut));
+      await setPrivacy(database.db, shut, { ...PRIVACY, guilds: 'nobody' });
       expect(await to(shut)).toBe(false);
       const [apart, barred] = [await newPlayer(), await newPlayer()];
       await store.block(apart, ask.by, randomUUID());

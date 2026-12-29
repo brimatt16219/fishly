@@ -1,13 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { accountOf } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
-import { players } from './schema.ts';
+import { accounts, players } from './schema.ts';
 
 /**
  * One player, one place, also when two servers run at once: for some seconds
  * each time a new version goes up, or always once there are several. A page
  * that sits down leaves a key of its own on the player's row, and a write that
  * comes with another key changes nothing.
+ *
+ * Of an account's characters only one is played (task 5.130): the page that sits
+ * down also takes the key off every other of them, in the same transaction.
  */
 
 /** Another page has this player now: the one that wrote must let go of them. */
@@ -61,6 +65,10 @@ const ASK_AGAIN_MS = 1_000;
  * A page told to go while it waits (`gone`) must not take the seat from the newer one that
  * told it: this throws `LostSeat`. `forced` hears that the player was taken from a page that
  * never let go, which may not know it yet.
+ *
+ * With `plays` it is a page: it waits for pages of the account's other characters
+ * too, and takes their keys. `ask` and `forced` hear which characters are meant. If the
+ * player has chosen another character meanwhile, this throws `LostSeat`.
  */
 export async function claim(
   db: Database,
@@ -70,7 +78,14 @@ export async function claim(
     ask,
     gone,
     forced,
-  }: { patience?: number; ask?: () => void; gone?: () => boolean; forced?: () => void } = {},
+    plays = false,
+  }: {
+    patience?: number;
+    ask?: (playerIds: readonly string[]) => void;
+    gone?: () => boolean;
+    forced?: (playerIds: readonly string[]) => void;
+    plays?: boolean;
+  } = {},
 ): Promise<SeatKey> {
   const key = randomUUID();
   const until = performance.now() + patience;
@@ -78,22 +93,58 @@ export async function claim(
   for (;;) {
     if (gone?.()) throw new LostSeat(playerId);
     const late = performance.now() >= until;
-    const [taken] = await db
-      .update(players)
-      .set({ seatKey: key })
-      .where(and(eq(players.id, playerId), late ? undefined : isNull(players.seatKey)))
-      .returning({ id: players.id });
+    const { taken, held } = await tryToTake(db, playerId, key, plays, late);
     if (taken) {
-      if (late) forced?.();
+      if (late) forced?.(held);
       return { playerId, key };
     }
     if (late) throw new Error(`There is no player ${playerId}`);
     if (ask && performance.now() - asked >= ASK_AGAIN_MS) {
       asked = performance.now();
-      ask();
+      ask(held);
     }
     await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS));
   }
+}
+
+/** Takes a player if nobody has them, or whoever does if it is `late`. `held`: the characters that a page has. */
+function tryToTake(
+  db: Database,
+  playerId: string,
+  key: string,
+  plays: boolean,
+  late: boolean,
+): Promise<{ taken: boolean; held: string[] }> {
+  return db.transaction(async (tx) => {
+    // In the order of their ids, as every write that holds more than one.
+    const rows = await tx
+      .select({ id: players.id, key: players.seatKey })
+      .from(players)
+      .where(plays ? eq(players.accountId, accountOf(playerId)) : eq(players.id, playerId))
+      .orderBy(asc(players.id))
+      .for('update');
+    const held = rows.flatMap((row) => (row.key === null ? [] : [row.id]));
+    if (rows.length === 0) return { taken: false, held };
+    if (plays) {
+      // Read only now, with the rows held: whoever chose last is right.
+      const [account] = await tx
+        .select({ playing: accounts.playing })
+        .from(accounts)
+        .where(eq(accounts.id, accountOf(playerId)));
+      if (account?.playing && account.playing !== playerId) throw new LostSeat(playerId);
+    }
+    if (held.length > 0 && !late) return { taken: false, held };
+    await tx
+      .update(players)
+      .set({ seatKey: sql`case when ${players.id} = ${playerId} then ${key}::uuid end` })
+      .where(
+        inArray(
+          players.id,
+          rows.map(({ id }) => id),
+        ),
+      );
+    return { taken: true, held };
+  });
 }
 
 /**

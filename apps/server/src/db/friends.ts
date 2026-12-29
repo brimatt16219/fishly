@@ -1,12 +1,15 @@
 import type { FriendRules } from '@fishly/content';
 import { type Privacy, readPrivacy } from '@fishly/shared';
-import { and, eq, ne, or, type SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, or, type SQL, sql } from 'drizzle-orm';
+import { accountOf, faceOf, idsOf } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
 import { idOf, moving, type Who } from './moving.ts';
-import { blocks, friends, players } from './schema.ts';
+import { accounts, blocks, friends, players } from './schema.ts';
 
 /**
- * Friendships. Two players have one row, whoever asked, so two asks that
+ * Friendships. They are between accounts, whichever of their characters is
+ * played: everything here is asked with the id of a character, and stands for
+ * all of that account. Two have one row, whoever asked, so two asks that
  * cross can only meet in it. A no is never told to the one who asked, and
  * whoever said it is the only one of the two who may ask again at once.
  */
@@ -15,7 +18,11 @@ import { blocks, friends, players } from './schema.ts';
 export interface FriendRow {
   /** Of the row, not the player. */
   id: string;
+  /** Their character: the one they play, or played last. */
   playerId: string;
+  /** Whose it is, and all their characters. */
+  accountId: string;
+  playerIds: string[];
   name: string | null;
   privacy: Privacy;
   /** 'sent' also stands for an ask that got a no: that is not told. */
@@ -23,9 +30,15 @@ export interface FriendRow {
 }
 
 const older = (days: number): SQL => sql`${friends.since} < now() - make_interval(days => ${days})`;
-const has = (playerId: string): SQL => sql`${playerId} in (${friends.lowId}, ${friends.highId})`;
+const has = (playerId: string): SQL =>
+  sql`${accountOf(playerId)} in (${friends.lowId}, ${friends.highId})`;
+const askedBy = (playerId: string): SQL => sql`${friends.askedBy} = ${accountOf(playerId)}`;
+const notAskedBy = (playerId: string): SQL => sql`${friends.askedBy} <> ${accountOf(playerId)}`;
+/** The account at the other end of a row. */
+const otherThan = (playerId: string): SQL =>
+  sql`case when ${friends.lowId} = ${accountOf(playerId)} then ${friends.highId} else ${friends.lowId} end`;
 const friendsOf = (id: string): SQL => sql`(select count(*)::int from friends f
-  where f.state = 'friends' and ${id} in (f.low_id, f.high_id))`;
+  where f.state = 'friends' and ${accountOf(id)} in (f.low_id, f.high_id))`;
 
 /**
  * Asks somebody to be friends. If they had asked first, the two are friends
@@ -39,19 +52,20 @@ export async function askFriend(
   to: string,
   { most, lapseDays, restDays }: FriendRules,
 ): Promise<'friends' | 'sent' | 'quiet'> {
-  const [lowId, highId] = from < to ? [from, to] : [to, from];
-  const crossing = sql`${friends.state} = 'asked' and ${friends.askedBy} <> ${from}
+  const crossing = sql`${friends.state} = 'asked' and ${notAskedBy(from)}
     and not (${older(lapseDays)}) and ${friendsOf(from)} < ${most} and ${friendsOf(to)} < ${most}`;
   const over = sql`(${friends.state} = 'asked' and ${older(lapseDays)})
-    or (${friends.state} in ('declined', 'ended') and (${friends.askedBy} <> ${from} or ${older(restDays)}))`;
+    or (${friends.state} in ('declined', 'ended') and (${notAskedBy(from)} or ${older(restDays)}))`;
+  const pair = await pairOf(db, from, to);
+  if (!pair) return 'quiet';
   const [row] = await db
     .insert(friends)
-    .values({ lowId, highId, askedBy: from })
+    .values({ lowId: pair.lowId, highId: pair.highId, askedBy: pair.first })
     .onConflictDoUpdate({
       target: [friends.lowId, friends.highId],
       set: {
         state: sql`case when ${crossing} then 'friends' else 'asked' end`,
-        askedBy: from,
+        askedBy: pair.first,
         since: sql`now()`,
       },
       setWhere: sql`(${crossing}) or (${over})`,
@@ -59,6 +73,23 @@ export async function askFriend(
     .returning({ state: friends.state });
   if (!row) return 'quiet';
   return row.state === 'friends' ? 'friends' : 'sent';
+}
+
+/** The two accounts of a row, in its order, and that of the first player. Nothing if one is gone, or both are one person's. */
+export async function pairOf(
+  db: Database | Transaction,
+  a: string,
+  b: string,
+): Promise<{ lowId: string; highId: string; first: string; second: string } | undefined> {
+  const rows = await db
+    .select({ id: players.id, accountId: players.accountId })
+    .from(players)
+    .where(inArray(players.id, [a, b]));
+  const first = rows.find(({ id }) => id === a)?.accountId;
+  const second = rows.find(({ id }) => id === b)?.accountId;
+  if (!first || !second || first === second) return undefined;
+  const [lowId, highId] = first < second ? [first, second] : [second, first];
+  return { lowId, highId, first, second };
 }
 
 /** Says yes to an ask, if it still stands and both have room for one more. */
@@ -72,7 +103,7 @@ export async function acceptFriend(
     eq(friends.id, id),
     has(by),
     eq(friends.state, 'asked'),
-    ne(friends.askedBy, by),
+    notAskedBy(by),
     sql`not (${older(lapseDays)})`,
   );
   const [made] = await db
@@ -86,7 +117,7 @@ export async function acceptFriend(
           and ${friends.askedBy} in (f.low_id, f.high_id)) < ${most}`,
       ),
     )
-    .returning({ playerId: friends.askedBy });
+    .returning({ playerId: faceOf(sql`${friends.askedBy}`) });
   if (made) return made;
   const [still] = await db.select({ id: friends.id }).from(friends).where(open);
   return still ? 'most' : 'gone';
@@ -103,11 +134,11 @@ export async function endFriend(
   by: string,
 ): Promise<string | undefined> {
   const mine = and('id' in where ? eq(friends.id, where.id) : has(where.with), has(by));
-  const other = sql<string>`case when ${friends.lowId} = ${by} then ${friends.highId} else ${friends.lowId} end`;
+  const other = otherThan(by);
   const [back] = await db
     .delete(friends)
-    .where(and(mine, eq(friends.state, 'asked'), eq(friends.askedBy, by)))
-    .returning({ other });
+    .where(and(mine, eq(friends.state, 'asked'), askedBy(by)))
+    .returning({ other: faceOf(other) });
   if (back) return back.other;
   // An ask that got a no, taken back by who asked, only leaves their list: the no still rests.
   const [ended] = await db
@@ -122,12 +153,12 @@ export async function endFriend(
         mine,
         or(
           eq(friends.state, 'friends'),
-          and(eq(friends.state, 'asked'), ne(friends.askedBy, by)),
-          and(eq(friends.state, 'declined'), eq(friends.askedBy, by)),
+          and(eq(friends.state, 'asked'), notAskedBy(by)),
+          and(eq(friends.state, 'declined'), askedBy(by)),
         ),
       ),
     )
-    .returning({ other });
+    .returning({ other: faceOf(other) });
   return ended?.other;
 }
 
@@ -138,11 +169,11 @@ export async function friendSince(
   by: string,
 ): Promise<{ playerId: string; since: number } | undefined> {
   const [row] = await db
-    .select({ lowId: friends.lowId, highId: friends.highId, since: friends.since })
+    .select({ playerId: faceOf(otherThan(by)), since: friends.since })
     .from(friends)
     .where(and(eq(friends.id, id), has(by), eq(friends.state, 'friends')));
-  if (!row) return undefined;
-  return { playerId: row.lowId === by ? row.highId : row.lowId, since: row.since.getTime() };
+  // Somebody may be between two characters, with none at the moment.
+  return row?.playerId ? { playerId: row.playerId, since: row.since.getTime() } : undefined;
 }
 
 /** A player's friends, the asks waiting for them, and those they sent. */
@@ -155,36 +186,33 @@ export async function listFriends(
     .select({
       id: friends.id,
       playerId: players.id,
+      accountId: accounts.id,
+      playerIds: idsOf(sql`${accounts.id}`),
       name: players.name,
-      privacy: players.privacy,
+      privacy: accounts.privacy,
       state: friends.state,
-      askedBy: friends.askedBy,
+      mine: sql<boolean>`${askedBy(playerId)}`,
     })
     .from(friends)
-    .innerJoin(
-      players,
-      sql`${players.id} = case when ${friends.lowId} = ${playerId} then ${friends.highId} else ${friends.lowId} end`,
-    )
+    .innerJoin(accounts, sql`${accounts.id} = ${otherThan(playerId)}`)
+    .innerJoin(players, sql`${players.id} = ${faceOf(sql`${accounts.id}`)}`)
     .where(
       and(
         has(playerId),
         or(
           eq(friends.state, 'friends'),
           and(
-            or(
-              eq(friends.state, 'asked'),
-              and(eq(friends.state, 'declined'), eq(friends.askedBy, playerId)),
-            ),
+            or(eq(friends.state, 'asked'), and(eq(friends.state, 'declined'), askedBy(playerId))),
             sql`not (${older(lapseDays)})`,
           ),
         ),
       ),
     )
     .orderBy(sql`lower(${players.name})`, friends.id);
-  return rows.map(({ state, askedBy, privacy, ...row }) => ({
+  return rows.map(({ state, mine, privacy, ...row }) => ({
     ...row,
     privacy: readPrivacy(privacy),
-    state: state === 'friends' ? 'friends' : askedBy === playerId ? 'sent' : 'asked',
+    state: state === 'friends' ? 'friends' : mine ? 'sent' : 'asked',
   }));
 }
 
@@ -199,9 +227,9 @@ export async function askCounts(
       friends: sql<number>`count(*) filter (where ${friends.state} = 'friends')::int`,
       // One that got a no counts on, or the count would tell of it.
       out: sql<number>`count(*) filter (where ${friends.state} in ('asked', 'declined')
-        and ${friends.askedBy} = ${playerId} and not (${older(lapseDays)}))::int`,
+        and ${askedBy(playerId)} and not (${older(lapseDays)}))::int`,
       today: sql<number>`count(*) filter (where ${friends.state} in ('asked', 'declined')
-        and ${friends.askedBy} = ${playerId} and not (${older(1)}))::int`,
+        and ${askedBy(playerId)} and not (${older(1)}))::int`,
     })
     .from(friends)
     .where(has(playerId));
@@ -220,19 +248,20 @@ export async function takesAsk(
 ): Promise<boolean> {
   const [them] = await db
     .select({
-      privacy: players.privacy,
+      privacy: accounts.privacy,
       waiting: sql<number>`(select count(*)::int from ${friends}
-        where ${has(to)} and ${friends.state} = 'asked' and ${friends.askedBy} <> ${to}
+        where ${has(to)} and ${friends.state} = 'asked' and ${notAskedBy(to)}
           and not (${older(lapseDays)}))`,
     })
     .from(players)
+    .innerJoin(accounts, eq(accounts.id, players.accountId))
     .where(eq(players.id, to));
   if (!them || them.waiting >= waiting || (await areBlocked(db, from, to))) return false;
   const { asks } = readPrivacy(them.privacy);
   return asks === 'anyone' || (asks === 'here' && here);
 }
 
-/** Whether one of two players has blocked the other. */
+/** Whether whoever has one of two characters has blocked whoever has the other. */
 export async function areBlocked(
   db: Database | Transaction,
   a: string,
@@ -243,12 +272,29 @@ export async function areBlocked(
     .from(blocks)
     .where(
       or(
-        and(eq(blocks.blockerId, a), eq(blocks.blockedId, b)),
-        and(eq(blocks.blockerId, b), eq(blocks.blockedId, a)),
+        and(eq(blocks.blockerId, accountOf(a)), eq(blocks.blockedId, accountOf(b))),
+        and(eq(blocks.blockerId, accountOf(b)), eq(blocks.blockedId, accountOf(a))),
       ),
     )
     .limit(1);
   return found.length > 0;
+}
+
+/** Every character of whoever a player has blocked, or who has blocked them. */
+export async function blockedEitherWay(
+  db: Database,
+  playerId: string,
+): Promise<ReadonlySet<string>> {
+  const me = accountOf(playerId);
+  const rows = await db
+    .select({ id: players.id })
+    .from(blocks)
+    .innerJoin(
+      players,
+      sql`${players.accountId} = case when ${blocks.blockerId} = ${me} then ${blocks.blockedId} else ${blocks.blockerId} end`,
+    )
+    .where(or(eq(blocks.blockerId, me), eq(blocks.blockedId, me)));
+  return new Set(rows.map(({ id }) => id));
 }
 
 /** The player with a name, whatever the capitals. */
@@ -263,9 +309,9 @@ export async function playerNamed(db: Database, name: string): Promise<string | 
 export async function setPrivacy(db: Database, who: Who, privacy: Privacy): Promise<void> {
   await moving(db, [who], async (tx) => {
     await tx
-      .update(players)
+      .update(accounts)
       .set({ privacy })
-      .where(eq(players.id, idOf(who)));
+      .where(eq(accounts.id, accountOf(idOf(who))));
   });
 }
 

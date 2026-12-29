@@ -259,6 +259,7 @@ import {
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
+import { charactersBeside } from '../db/characters.ts';
 import { openCrate } from '../db/crates.ts';
 import { lastWinners, statueText } from '../db/guildMonth.ts';
 import { loadJobs, type SavedJobs } from '../db/jobs.ts';
@@ -279,7 +280,7 @@ import { heldBy, standingOf } from '../db/sanctions.ts';
 import { loadSocial, type SavedSocial } from '../db/social.ts';
 import { jokeCalled, switchedOff } from '../db/switches.ts';
 import type { Tallies } from '../db/tallies.ts';
-import { saveWatch, standings } from '../db/watch.ts';
+import { limitedBeside, saveWatch, standings } from '../db/watch.ts';
 import type { Whereabouts } from '../db/whereabouts.ts';
 import { Allowance, Budget } from '../edge/Allowance.ts';
 import { shutsCrates } from '../edge/country.ts';
@@ -614,7 +615,7 @@ export interface Deed<P extends Price> {
 /** Turns away a player who is suspended or banned, with all their page needs to say why, or who is leaving for good. */
 async function refuseHeld(store: PlayerStore, playerId: string): Promise<void> {
   const standing = (await standingOf(store.db, [playerId])).get(playerId);
-  if (standing?.leaving) throw new ServerError(403, 'This account is being deleted');
+  if (standing?.leaving) throw new ServerError(403, 'This player is being deleted');
   const word = standing && heldBy(standing.words);
   if (!word) return;
   const { appeals } = islandSettings;
@@ -669,8 +670,9 @@ export interface Seat {
   lookingUp?: true;
   /** When the page was last told where the player is, on the room's clock. */
   toldAt: number;
-  /** The saved player, when there is one. */
+  /** The saved player, when there is one, and the account whose character that is. */
   playerId?: string;
+  accountId?: string;
   /** The last write for this player: each waits for the one before, so they land in order. */
   saving: Promise<void>;
   /** The last deed asked for (`deed`): one waits for the one before it. */
@@ -685,6 +687,8 @@ export interface Seat {
   canRemake: boolean;
   /** The players this one has blocked. Neither sees the other's chat. */
   blocks: SavedBlock[];
+  /** The watch limits another of their characters, which holds for this one too. */
+  alsoLimited?: boolean;
   /** Where the player is in the guided first catch. */
   guideStep: number;
   /** The places in the sea they have landed on, by id, home first. */
@@ -2245,18 +2249,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (origin !== null && !signIn.trusts(origin)) throw new ServerError(403, 'Not from here');
     const session = await signIn.auth.api.getSession({ headers: context.headers });
     if (session) {
-      const standing = await store.signedIn(session.user.id);
+      const standing = await store.signedIn(session.user.id, true);
       if (standing.state === 'ready') {
         if (!savedLook(standing.player.look, islandSettings.content.looks)) {
           throw new ServerError(403, 'Make your character first');
         }
         // A seat that is booked and not taken still fills a room, and a full one opens another.
-        if (!bookings.take(standing.player.id)) throw new ServerError(429, 'Wait a moment');
+        if (!bookings.take(standing.accountId)) throw new ServerError(429, 'Wait a moment');
         await refuseHeld(store, standing.player.id);
         const noCrates = shutsCrates(islandSettings.noCratesIn, context.headers);
         return { playerId: standing.player.id, noCrates };
       }
-      throw new ServerError(403, 'Finish setting up your player first');
+      throw new ServerError(
+        403,
+        standing.state === 'none'
+          ? 'Choose who you play first'
+          : 'Finish setting up your player first',
+      );
     }
     if (islandSettings.devTools) {
       return { noCrates: shutsCrates(islandSettings.noCratesIn, context.headers) };
@@ -2609,6 +2618,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       standIn,
       canRemake: saved?.canRemake ?? false,
       blocks: saved ? [...saved.blocks] : [],
+      alsoLimited: saved?.social.alsoLimited ?? false,
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
       visited,
@@ -2625,7 +2635,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bed: new Bed(content, saved?.bed),
       altar,
       week,
-      ...(saved && { playerId: saved.id }),
+      ...(saved && { playerId: saved.id, accountId: saved.accountId }),
     };
     this.seats.set(id, seat);
     // Before the quests are told: the jobs among them are the crews' to say.
@@ -2818,7 +2828,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       write: (seat, run) => this.write(seat, run),
       apart: (a, b) => this.apart(a, b),
       isTrading: (seat) => this.trades.isTrading(seat),
-      isLimited: (seat) => seat.watch.limited && !this.off.has('limits'),
+      isLimited: (seat) =>
+        (seat.watch.limited || seat.alsoLimited === true) && !this.off.has('limits'),
       isAtHelm: ({ id, aboard }) => {
         const helm = aboard?.ownerId === id ? this.fleet.of(id)?.boat.helm : undefined;
         if (!aboard || !helm) return false;
@@ -2840,7 +2851,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       stands: (seat, spot, reach) => this.stands(seat, spot, reach),
       standsBy: (seat, person) => this.standsBy(seat, person),
       isFriend: (seat, playerId) => this.people.isFriend(seat, playerId),
-      hasBlocked: (seat, playerId) => seat.blocks.some((block) => block.playerId === playerId),
+      hasBlocked: (seat, playerId) => this.hasBlocked(seat, playerId),
       screen: (seat, text) =>
         this.words.muted(seat) ? { problem: 'muted' } : this.chat.screen(seat, text),
       rarenessOf: (fish) => rarenessOf(fish, islandSettings.content, coatsOf()),
@@ -2858,7 +2869,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         sayFault(`Failed ${what}:`, error);
         islandSettings.reportError?.(error, what);
       },
-      mayReport: ({ playerId }) => playerId !== undefined && this.chat.mayReport(playerId),
+      mayReport: ({ accountId }) => accountId !== undefined && this.chat.mayReport(accountId),
       run: (what, task) => {
         const done = task().catch((error: unknown) => {
           sayFault(`Failed ${what}:`, error);
@@ -2892,7 +2903,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
    *
    * One player has one page. If they have another open, in this room or the
    * next, from a second tab or a page since reloaded, that one goes first and
-   * its writes finish, so two never write one player's progress.
+   * its writes finish, so two never write one player's progress. The same goes for a
+   * page that plays another character of the same account.
    */
   private async seatPlayer(
     client: Client,
@@ -2914,14 +2926,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const turn = { at: Date.now(), by: client.sessionId };
     const page = this.openPage(client.sessionId, playerId, turn);
     // Another server may still have a page of theirs, when there are several or while a new version goes up.
+    const tellPages = (held: readonly string[]): void => {
+      for (const id of held) this.social.tell(id, { kind: 'taken', turn });
+    };
     page.key = await store.claim(playerId, {
-      ask: () => this.social.tell(playerId, { kind: 'taken', turn }),
+      plays: true,
+      ask: tellPages,
       gone: () => page.replaced,
       // Whoever still has them did not make way, since it sat down later than this page
       // asked. Now this one is the later.
-      forced: () => {
+      forced: (held) => {
         turn.at = Date.now();
-        this.social.tell(playerId, { kind: 'taken', turn });
+        tellPages(held);
       },
     });
     // Read only now, when nothing they did elsewhere is still to be written.
@@ -3203,11 +3219,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.off = await switchedOff(store.db);
     this.seaEvents.setJoke(await jokeCalled(store.db));
     const here = [...this.seats.values()].filter(({ playerId }) => playerId !== undefined);
-    const said = await standings(
-      store.db,
-      here.map(({ playerId }) => playerId ?? ''),
-    );
+    const ids = here.map(({ playerId }) => playerId ?? '');
+    const said = await standings(store.db, ids);
+    const beside = await limitedBeside(store.db, ids);
     for (const seat of here) {
+      seat.alsoLimited = beside.has(seat.playerId ?? '');
       const now = seat.playerId && said.get(seat.playerId);
       if (now && now.since > seat.watch.standing.since) seat.watch.told(now);
       if (seat.watch.due) this.takeStock(seat);
@@ -5639,7 +5655,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const mine = inside.hall === seat.hall;
     if (mine) inside.hall.settle(Date.now());
     const { playerId } = seat;
-    const blocked = (id: string): boolean => seat.blocks.some((block) => block.playerId === id);
+    const blocked = (id: string): boolean => this.hasBlocked(seat, id);
     const view = inside.hall.view(inside.owner, mine, (fish) => seat.bag.valueOf(fish));
     const { content } = islandSettings;
     const whose = inside.playerId ?? inside.hall.key;
@@ -5750,8 +5766,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (!saved) return refuse('shut');
     const blocked =
-      saved.blocks.some((block) => block.playerId === seat.playerId) ||
-      seat.blocks.some((block) => block.playerId === ownerId);
+      saved.blocks.some((block) => block.accountId === seat.accountId) ||
+      seat.blocks.some((block) => block.accountId === saved.accountId);
     if (!saved.hall.open || saved.hall.tanks.length === 0 || blocked) return refuse('shut');
     const caught = new Map(saved.book.map((record) => [record.fishId, record.catches]));
     const inside = this.halls.of(ownerId) ?? {
@@ -6292,7 +6308,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
       case 'report': {
         if (!seat.playerId || !islandSettings.store) return 'unsaved';
-        const found = this.chat.report(seat.playerId, request.lineId);
+        const by = seat.accountId ?? seat.playerId;
+        const found = this.chat.report(seat.playerId, request.lineId, () =>
+          this.chat.mayReport(by),
+        );
         if ('problem' in found) return found.problem;
         const { line, around } = found;
         const reportedId = line.playerId;
@@ -6319,15 +6338,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!seat.playerId || !islandSettings.store) return 'unsaved';
         const other = this.seats.get(request.playerId);
         if (!other) return 'gone';
-        const blockedId = other.playerId;
-        if (blockedId === seat.playerId) return 'self';
-        if (!blockedId) return 'unsaved';
-        if (!seat.blocks.some((block) => block.playerId === blockedId)) {
+        const { playerId: blockedId, accountId } = other;
+        if (accountId === seat.accountId) return 'self';
+        if (!blockedId || !accountId) return 'unsaved';
+        if (!seat.blocks.some((block) => block.accountId === accountId)) {
           const blockId = randomUUID();
           const name = this.state.players.get(other.id)?.name ?? null;
-          seat.blocks.push({ id: blockId, playerId: blockedId, name });
+          const block: SavedBlock = { id: blockId, accountId, playerIds: [blockedId], name };
+          seat.blocks.push(block);
           this.write(seat, async (store, who) => {
             await store.block(who.playerId, blockedId, blockId);
+            // With all their other characters, who may be in a guild with this one or have a hall.
+            block.playerIds = await charactersBeside(store.db, blockedId);
             await this.people.blocked(store, who.playerId, blockedId);
             await this.guilds.blocked(store, who.playerId, blockedId);
           });
@@ -6369,8 +6391,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Whether one of two players has blocked the other. */
   private apart(a: Seat, b: Seat): boolean {
     const blocked = (by: Seat, who: Seat): boolean =>
-      who.playerId !== undefined && by.blocks.some((block) => block.playerId === who.playerId);
+      who.accountId !== undefined && by.blocks.some(({ accountId }) => accountId === who.accountId);
     return blocked(a, b) || blocked(b, a);
+  }
+
+  /** Whether a player has blocked whoever has this character, who need not be here. */
+  private hasBlocked(seat: Seat, playerId: string): boolean {
+    return seat.blocks.some(({ playerIds }) => playerIds.includes(playerId));
   }
 
   private sendBlocked(seat: Seat): void {

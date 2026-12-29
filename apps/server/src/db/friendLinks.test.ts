@@ -1,9 +1,10 @@
 import { SOCIAL } from '@fishly/content';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { accountOf } from './characters.ts';
 import { type OpenDatabase, openDatabase } from './database.ts';
 import { followLink, linkOf, makeLink, pruneLinks } from './friendLinks.ts';
-import { endFriend } from './friends.ts';
+import { endFriend, pairOf } from './friends.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import { friendLinks, friends } from './schema.ts';
 
@@ -34,7 +35,7 @@ describe('a link for friends', () => {
     await database.db
       .update(friendLinks)
       .set({ madeAt: sql`now() - make_interval(days => ${RULES.link.days})` })
-      .where(eq(friendLinks.playerId, a));
+      .where(eq(friendLinks.accountId, accountOf(a)));
     expect(await linkOf(database.db, a, RULES)).toBeUndefined();
     expect(await follow(token, b)).toBe('lapsed');
     expect(await link(a)).not.toBe(token);
@@ -54,8 +55,10 @@ describe('a link for friends', () => {
   it('is a yes to an ask that waits, but not to somebody whose friendship was just ended', async () => {
     const [a, b] = [await player(), await player()];
     const token = await link(a);
-    const [lowId, highId] = a < b ? [a, b] : [b, a];
-    await database.db.insert(friends).values({ lowId, highId, askedBy: b });
+    const pair = await pairOf(database.db, b, a);
+    if (!pair) throw new Error('They are one');
+    const { lowId, highId, first: askedBy } = pair;
+    await database.db.insert(friends).values({ lowId, highId, askedBy });
     expect(await follow(token, b)).toEqual({ playerId: a });
     await endFriend(database.db, { with: b }, a);
     expect(await follow(token, b)).toBe('lapsed');

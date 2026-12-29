@@ -9,10 +9,12 @@ import {
   type TradeThing,
 } from '@fishly/shared';
 import { and, asc, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
+import { accountOf, areOneAccount, charactersBeside } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
+import { areBlocked, blockedEitherWay } from './friends.ts';
 import { databaseCode, idOf, moving, Refused, type SeatKey, type Who } from './moving.ts';
 import { addBait, coinsChange, NOBODY_NAMED, type SavedFish } from './PlayerStore.ts';
-import { bait, blocks, items, players, stallGoods, stallSales, stock, trades } from './schema.ts';
+import { bait, items, players, stallGoods, stallSales, stock, trades } from './schema.ts';
 import { addStock, takeStock } from './stock.ts';
 import { notLimited } from './watch.ts';
 
@@ -279,8 +281,9 @@ async function nameOf(db: Database | Transaction, id: string | null): Promise<st
 
 /** Whether a stall may stand open: its owner is neither held, nor limited, nor about to leave for good. */
 const standsOpen = (seller: SQL): SQL => sql`(${notLimited(seller)}
-  and exists (select 1 from players p where p.id = ${seller} and p.leaves_at is null)
-  and not exists (select 1 from sanctions s where s.player_id = ${seller}
+  and exists (select 1 from players p join accounts o on o.id = p.account_id
+    where p.id = ${seller} and p.leaves_at is null and o.leaves_at is null)
+  and not exists (select 1 from sanctions s where s.account_id = ${accountOf(seller)}
     and s.kind in ('suspension', 'ban') and s.lifted_at is null and (s.until is null or s.until > now())))`;
 const hangs = (days: number): SQL =>
   sql`${stallGoods.createdAt} > now() - make_interval(days => ${days})`;
@@ -314,7 +317,7 @@ export async function buyOff(
     .where(eq(stallGoods.id, id));
   if (!found) throw new Refused('gone');
   const { sellerId } = found;
-  if (sellerId === buyerId) throw new Refused('own');
+  if (await areOneAccount(db, sellerId, buyerId)) throw new Refused('own');
   const run = async (tx: Transaction): Promise<Bought> => {
     // Both players' rows are held from here: nothing else about either changes meanwhile.
     const [good] = await tx
@@ -335,14 +338,7 @@ export async function buyOff(
         .where(eq(stallGoods.id, id));
       throw new Refused(there && there.price !== price ? 'changed' : 'gone');
     }
-    const apart = await tx.$count(
-      blocks,
-      or(
-        and(eq(blocks.blockerId, buyerId), eq(blocks.blockedId, sellerId)),
-        and(eq(blocks.blockerId, sellerId), eq(blocks.blockedId, buyerId)),
-      ),
-    );
-    if (apart > 0) throw new Refused('gone');
+    if (await areBlocked(tx, buyerId, sellerId)) throw new Refused('gone');
     const now = Date.now();
     const left = dealsLeft(await dealsPast(tx, buyerId), now, stalls, trading);
     if (left.buys < 1) throw new Refused('day');
@@ -456,13 +452,10 @@ export async function openStalls(db: Database, rules: StallRules): Promise<OpenG
   return rows.map(({ good, name, catcher }) => ({ ...good, name: name ?? NOBODY_NAMED, catcher }));
 }
 
-/** Everybody a player has blocked, or who has blocked them. */
+/** Whose stalls a player does not see: those of everybody blocked either way, and of their own other characters. */
 export async function apartFrom(db: Database, playerId: string): Promise<ReadonlySet<string>> {
-  const rows = await db
-    .select()
-    .from(blocks)
-    .where(or(eq(blocks.blockerId, playerId), eq(blocks.blockedId, playerId)));
-  return new Set(rows.flatMap(({ blockerId, blockedId }) => [blockerId, blockedId]));
+  const own = await charactersBeside(db, playerId);
+  return new Set([...(await blockedEitherWay(db, playerId)), ...own]);
 }
 
 /** What is on a player's own stall, also what has hung there too long for others to see. */

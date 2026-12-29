@@ -33,7 +33,7 @@ export class Notes {
     const { store } = this.room;
     if (!request || !store) return;
     const { text, device } = request;
-    const who = seat.playerId ?? seat.id;
+    const who = seat.accountId ?? seat.id;
     // Counted before it is kept, or many at once would all find room.
     if (!sent.did(who)) {
       this.tell(seat, { type: 'refused', problem: 'many' });

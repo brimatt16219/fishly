@@ -126,6 +126,8 @@ function faultsOf(pages) {
   // A page with no buttons along its foot gives their room to the list, so it is held against its like.
   const like = (is) => pages.find((page) => Boolean(page.is.foot) === Boolean(is.foot)).is;
   for (const { name, is } of pages) {
+    // Somebody has to be chosen there: an X would leave the player with nothing.
+    if (is.cross && name.startsWith('characters')) faults.push(`${name}: it can be shut by an X`);
     if (is.cross && Math.min(is.cross.w, is.cross.h) < 44) {
       faults.push(`${name}: its X is only ${told(is.cross)}`);
     }

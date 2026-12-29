@@ -44,6 +44,7 @@ import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { SavedTrap } from '../room/Traps.ts';
 import { carryOver } from './bars.ts';
 import { standBook } from './boards.ts';
+import { accountOf, areOneAccount, faceOf, idsOf, newCharacter, ofSignIn } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
 import {
   claim,
@@ -93,6 +94,8 @@ import { keepWhereabouts, type Whereabouts } from './whereabouts.ts';
 /** What the game needs of a saved player when they join. */
 export interface SavedPlayer {
   id: string;
+  /** Whose character it is. */
+  accountId: string;
   /** The name they had last time, if any. */
   name: string | null;
   xp: number;
@@ -311,7 +314,9 @@ export interface SavedFinds {
 /** A player someone has blocked: the block's id, and who. */
 export interface SavedBlock {
   id: string;
-  playerId: string;
+  /** Whose characters are blocked, all of them, and which those are. */
+  accountId: string;
+  playerIds: string[];
   name: string | null;
 }
 
@@ -358,12 +363,18 @@ export class NotEnoughCoins extends Refused {
 
 /** A player as sign-in knows them: enough to greet them, without all they own. */
 export type KnownPlayer = Pick<SavedPlayer, 'id' | 'name' | 'look' | 'canRemake'> & {
-  /** When their account is deleted, if they have asked for it. */
+  /** When the whole account is deleted, if they have asked for it. */
   leavesAt: Date | null;
 };
 
-/** Where a signed-in person stands: not set up yet, or a player. */
-export type SignedIn = { state: 'new' } | { state: 'ready'; player: KnownPlayer };
+/**
+ * Where a signed-in person stands: not set up yet; known, with no character
+ * chosen that can be played; or with the one they play.
+ */
+export type SignedIn =
+  | { state: 'new' }
+  | { state: 'none'; accountId: string; leavesAt: Date | null }
+  | { state: 'ready'; accountId: string; player: KnownPlayer };
 
 /** The result of changing a name. */
 export type NameChange =
@@ -434,23 +445,29 @@ export class PlayerStore {
         })
         .returning({ id: accounts.id });
       if (!account) throw new Error('No account was made or found');
-      await tx
-        .insert(players)
-        .values({ accountId: account.id, rodId: firstRodId })
-        .onConflictDoNothing({ target: players.accountId });
+      // The account's row is held from here, so two pages at once make one player between them.
       const [player] = await tx
         .update(players)
         .set({ lastSeenAt: sql`now()` })
         .where(eq(players.accountId, account.id))
         .returning({ id: players.id });
-      if (!player) throw new Error('No player was made or found');
-      return player.id;
+      if (player) return player.id;
+      const [made] = await tx
+        .insert(players)
+        .values({ accountId: account.id, rodId: firstRodId })
+        .returning({ id: players.id });
+      if (!made) throw new Error('No player was made or found');
+      return made.id;
     });
     return this.load(id);
   }
 
   async load(playerId: string): Promise<SavedPlayer> {
-    const [player] = await this.db.select().from(players).where(eq(players.id, playerId));
+    const [player] = await this.db
+      .select({ ...getTableColumns(players), accountLeavesAt: accounts.leavesAt })
+      .from(players)
+      .innerJoin(accounts, eq(accounts.id, players.accountId))
+      .where(eq(players.id, playerId));
     if (!player) throw new Error(`No player ${playerId}`);
     const caught = await this.db
       .select({
@@ -487,10 +504,16 @@ export class PlayerStore {
     const ownedOf = (kind: string): string[] =>
       owned.filter((item) => item.kind === kind).map((item) => item.contentId);
     const blocked = await this.db
-      .select({ id: blocks.id, playerId: blocks.blockedId, name: players.name })
+      .select({
+        id: blocks.id,
+        accountId: accounts.id,
+        playerIds: idsOf(sql`${accounts.id}`),
+        name: players.name,
+      })
       .from(blocks)
-      .innerJoin(players, eq(players.id, blocks.blockedId))
-      .where(eq(blocks.blockerId, playerId))
+      .innerJoin(accounts, eq(accounts.id, blocks.blockedId))
+      .leftJoin(players, sql`${players.id} = ${faceOf(sql`${accounts.id}`)}`)
+      .where(eq(blocks.blockerId, player.accountId))
       .orderBy(asc(blocks.createdAt), asc(blocks.id));
     const hallTanks = await this.db
       .select({
@@ -591,7 +614,7 @@ export class PlayerStore {
           ...variantOf(item),
           ...(item.tradedAt && {
             tradedAt: item.tradedAt.getTime(),
-            catcher: blocked.some((block) => block.playerId === item.caughtBy)
+            catcher: blocked.some(({ playerIds }) => playerIds.includes(item.caughtBy ?? ''))
               ? NOBODY_NAMED
               : (item.catcher ?? NOBODY_NAMED),
           }),
@@ -599,6 +622,7 @@ export class PlayerStore {
       }));
     return {
       id: player.id,
+      accountId: player.accountId,
       name: player.name,
       xp: player.xp,
       coins: player.coins,
@@ -680,7 +704,7 @@ export class PlayerStore {
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),
-        open: (hall?.open ?? true) && player.leavesAt === null,
+        open: (hall?.open ?? true) && !player.leavesAt && !player.accountLeavesAt,
         store: hall
           ? {
               coins: hall.coins,
@@ -762,28 +786,45 @@ export class PlayerStore {
     });
   }
 
-  /** Where a signed-in person, by their sign-in id, stands. */
-  async signedIn(userId: string): Promise<SignedIn> {
-    const [found] = await this.db
+  /**
+   * Where a signed-in person, by their sign-in id, stands, and which of their
+   * characters they play. An account that never chose plays the one seen last. `plays`:
+   * they are about to, and are seen now.
+   */
+  async signedIn(userId: string, plays = false): Promise<SignedIn> {
+    const [account] = await this.db.select().from(accounts).where(ofSignIn(userId));
+    if (!account?.ageCheckedAt) return { state: 'new' };
+    const { id: accountId, playing, leavesAt } = account;
+    const [player] = await this.db
       .select({
         id: players.id,
         name: players.name,
         look: players.look,
         canRemake: players.canRemake,
-        leavesAt: players.leavesAt,
-        checked: accounts.ageCheckedAt,
       })
-      .from(accounts)
-      .innerJoin(players, eq(players.accountId, accounts.id))
-      .where(and(eq(accounts.provider, 'auth'), eq(accounts.subject, userId)));
-    if (!found || found.checked === null || found.name === null) return { state: 'new' };
-    const { checked: _, ...player } = found;
-    await this.db.update(players).set({ lastSeenAt: sql`now()` }).where(eq(players.id, found.id));
-    return { state: 'ready', player };
+      .from(players)
+      .where(
+        and(
+          eq(players.accountId, accountId),
+          isNotNull(players.name),
+          isNull(players.leavesAt),
+          playing === null ? undefined : eq(players.id, playing),
+        ),
+      )
+      .orderBy(desc(players.lastSeenAt))
+      .limit(1);
+    if (!player) return { state: 'none', accountId, leavesAt };
+    if (plays) {
+      await this.db
+        .update(players)
+        .set({ lastSeenAt: sql`now()` })
+        .where(eq(players.id, player.id));
+    }
+    return { state: 'ready', accountId, player: { ...player, leavesAt } };
   }
 
   /**
-   * Makes the player for someone who has signed in, passed the age check and
+   * Makes the first character for someone who has signed in, passed the age check and
    * picked a free name. Only now is anything about them kept besides sign-in.
    * The name must already have passed `checkName`. With `barKey`, what held of
    * somebody who signed in the same way and deleted their account holds again.
@@ -805,18 +846,16 @@ export class PlayerStore {
           })
           .returning({ id: accounts.id });
         if (!account) throw new Error('No account was made or found');
-        const [player] = await tx
-          .insert(players)
-          .values({ accountId: account.id, rodId: firstRodId, name })
-          // Asked for twice at once, the first name stands.
-          .onConflictDoUpdate({
-            target: players.accountId,
-            set: { name: sql`coalesce(${players.name}, ${name})` },
-          })
-          .returning({ id: players.id });
-        if (!player) throw new Error('No player was made or found');
-        if (barKey) await carryOver(tx, { playerId: player.id, userId }, barKey);
-        return player.id;
+        // Asked for twice at once, the second waited for the account's row, and the first name stands.
+        const [there] = await tx
+          .select({ id: players.id })
+          .from(players)
+          .where(eq(players.accountId, account.id))
+          .limit(1);
+        if (there) return there.id;
+        const playerId = await newCharacter(tx, account.id, firstRodId, name);
+        if (barKey) await carryOver(tx, { accountId: account.id, playerId, userId }, barKey);
+        return playerId;
       });
       return { ok: true, player: await this.load(id) };
     } catch (error) {
@@ -1788,6 +1827,7 @@ export class PlayerStore {
     const found = await this.db
       .select({ playerId: players.id, name: players.name, fish })
       .from(players)
+      .innerJoin(accounts, eq(accounts.id, players.accountId))
       .leftJoin(halls, eq(halls.playerId, players.id))
       .where(
         and(
@@ -1795,6 +1835,7 @@ export class PlayerStore {
           isNotNull(players.name),
           // Nobody visits somebody who is about to be deleted.
           isNull(players.leavesAt),
+          isNull(accounts.leavesAt),
           sql`coalesce(${halls.open}, true)`,
           sql`exists (
             select 1 from ${items}
@@ -1803,8 +1844,8 @@ export class PlayerStore {
           )`,
           sql`not exists (
             select 1 from ${blocks}
-            where (${blocks.blockerId} = ${players.id} and ${blocks.blockedId} = ${viewerId})
-              or (${blocks.blockerId} = ${viewerId} and ${blocks.blockedId} = ${players.id})
+            where (${blocks.blockerId} = ${players.accountId} and ${blocks.blockedId} = ${accountOf(viewerId)})
+              or (${blocks.blockerId} = ${accountOf(viewerId)} and ${blocks.blockedId} = ${players.accountId})
           )`,
           name === undefined ? undefined : sql`starts_with(lower(${players.name}), lower(${name}))`,
         ),
@@ -1824,11 +1865,16 @@ export class PlayerStore {
     return left.length > 0;
   }
 
-  /** Blocks a player, under the given id. Blocking them again changes nothing. */
+  /** Blocks whoever has a character, with all their others, under the given id. Blocking them again changes nothing. */
   async block(blockerId: string, blockedId: string, blockId: string): Promise<void> {
+    if (await areOneAccount(this.db, blockerId, blockedId)) return;
     await this.db
       .insert(blocks)
-      .values({ id: blockId, blockerId, blockedId })
+      .values({
+        id: blockId,
+        blockerId: accountOf(blockerId),
+        blockedId: accountOf(blockedId),
+      })
       .onConflictDoNothing();
   }
 
@@ -1836,12 +1882,15 @@ export class PlayerStore {
   async unblock(blockerId: string, blockId: string): Promise<void> {
     await this.db
       .delete(blocks)
-      .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
+      .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, accountOf(blockerId))));
   }
 
   /** Whether one player has blocked another. */
   async hasBlocked(blockerId: string, blockedId: string): Promise<boolean> {
-    const both = and(eq(blocks.blockerId, blockerId), eq(blocks.blockedId, blockedId));
+    const both = and(
+      eq(blocks.blockerId, accountOf(blockerId)),
+      eq(blocks.blockedId, accountOf(blockedId)),
+    );
     return (await this.db.$count(blocks, both)) > 0;
   }
 

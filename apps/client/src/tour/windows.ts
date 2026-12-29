@@ -51,6 +51,7 @@ import { keyWords } from '../access/keyWords';
 import { IndexPanel } from '../asks/IndexPanel';
 import { WindowPanel } from '../asks/WindowPanel';
 import { LampPanel } from '../candle/LampPanel';
+import { STANDING } from '../character/LookPortraits';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
@@ -73,6 +74,7 @@ import { newLate } from '../late/state';
 import { MapSide } from '../map/MapSide';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
+import { accountApi, type CharacterView } from '../online/account';
 import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
@@ -89,6 +91,7 @@ import { BenchPanel } from '../ui/BenchPanel';
 import { BirdPanel } from '../ui/BirdPanel';
 import { BoardPanel } from '../ui/BoardPanel';
 import { BookPanel } from '../ui/BookPanel';
+import { CharacterList } from '../ui/CharacterList';
 import { GuildHallPanel } from '../ui/GuildHallPanel';
 import { GuildPanel } from '../ui/GuildPanel';
 import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
@@ -1091,6 +1094,21 @@ export function makeWindows(player: MadeUp): Opening[] {
       open: () => Promise.resolve({ problem: 'You do not have the coins for that.' }),
     }),
   );
+  const characters = add(
+    new CharacterList({
+      api: accountApi,
+      picture: () => oval(STANDING.width, STANDING.height),
+      shape: STANDING,
+    }),
+  );
+  const played = (i: number, more: Partial<CharacterView> = {}): CharacterView => ({
+    ...{ id: `${i}`, name: LONG_NAME, look: LOOKS.starting, level: 10 ** i, leaves: null },
+    ...{ seen: '2026-11-28T12:00:00Z', ...more },
+  });
+  const openCharacters = (): void => {
+    const all = [played(1), played(2, { leaves: '2027-12-28T12:00:00Z' }), played(3)];
+    void characters.open({ characters: isFull ? all : [played(0, { look: null })], playing: '1' });
+  };
   const picture = add(new PicturePanel(nothing));
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
@@ -1124,6 +1142,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       open: () => bagPanel.open('bag', undefined, { tab: 'rods', id: 'any-old-rod' }),
       presses: ['Borrow'],
     },
+    { name: 'characters', open: openCharacters, presses: ['Delete', 'New character'] },
     { name: 'now', open: () => now.open() },
     {
       name: 'glide',

@@ -104,6 +104,8 @@ export interface PlayerFile {
   /** When their account is deleted, if they have asked for it: with it go the reports about them. */
   leavesAt?: number;
   playing: boolean;
+  /** The other characters of the same account. What is said of one of them holds for all. */
+  others: { playerId: string; name: string; level: number }[];
   guild?: { id: string; name: string; tag: string };
   given: Given[];
   reports: ReportView[];

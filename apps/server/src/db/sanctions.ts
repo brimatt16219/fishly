@@ -1,10 +1,12 @@
 import type { WhyReason, Word, WordKind } from '@fishly/shared';
-import { and, eq, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, notInArray, or, type SQL, sql } from 'drizzle-orm';
+import { accountOf } from './characters.ts';
 import type { Database } from './database.ts';
-import { players, sanctions } from './schema.ts';
+import { accounts, players, sanctions } from './schema.ts';
 
 /**
- * What the owner has said of players, as the rooms need it. What holds is
+ * What the owner has said of players, as the rooms need it. It holds for the
+ * account: nobody gets round it as another of their characters. What holds is
  * worked out from the rows each time: undone, or past its end, a word is over
  * by itself, on every server alike.
  */
@@ -47,7 +49,7 @@ export function wordOf(row: SanctionRow): Word {
 /** What a room knows of one player: their name now, and each word that holds, with whether they have read it. */
 export interface Standing {
   name: string | null;
-  /** They have asked for their account to be deleted, and are signed out until they take it back. */
+  /** They, or this character, are to be deleted, and nobody plays until that is taken back. */
   leaving?: true;
   words: { word: Word; read: boolean }[];
 }
@@ -58,10 +60,20 @@ export async function standingOf(
   playerIds: readonly string[],
 ): Promise<Map<string, Standing>> {
   if (playerIds.length === 0) return new Map();
+  const leavesAt = sql<string | null>`coalesce(${accounts.leavesAt}, ${players.leavesAt})`;
   const rows = await db
-    .select({ id: players.id, name: players.name, leavesAt: players.leavesAt, row: sanctions })
+    .select({ id: players.id, name: players.name, leavesAt, row: sanctions })
     .from(players)
-    .leftJoin(sanctions, and(eq(sanctions.playerId, players.id), standing))
+    .innerJoin(accounts, eq(accounts.id, players.accountId))
+    .leftJoin(
+      sanctions,
+      and(
+        eq(sanctions.accountId, players.accountId),
+        standing,
+        // A name or things that were taken off one character say nothing to the others.
+        or(notInArray(sanctions.kind, ['name', 'gains']), eq(sanctions.playerId, players.id)),
+      ),
+    )
     .where(inArray(players.id, [...playerIds]))
     .orderBy(sanctions.givenAt);
   const found = new Map<string, Standing>();
@@ -87,10 +99,16 @@ export async function readWord(db: Database, playerId: string, id: string): Prom
   await db
     .update(sanctions)
     .set({ readAt: sql`now()` })
-    .where(and(eq(sanctions.id, id), eq(sanctions.playerId, playerId), isNull(sanctions.readAt)));
+    .where(
+      and(
+        eq(sanctions.id, id),
+        eq(sanctions.accountId, accountOf(playerId)),
+        isNull(sanctions.readAt),
+      ),
+    );
 }
 
 /** True of a row whose player has not been put off the boards by the owner. `player` is the column with their id. */
 export const keepsBoards = (player: SQL): SQL => sql`not exists (
-  select 1 from sanctions w where w.player_id = ${player}
+  select 1 from sanctions w where w.account_id = ${accountOf(player)}
     and w.kind in ('boards', 'ban') and w.lifted_at is null)`;

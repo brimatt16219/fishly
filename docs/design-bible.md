@@ -120,6 +120,56 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Server budget        | 25 to 100 US dollars a month before the game earns anything                                                                                                                                                   |
 | First builds         | A visual demo, then one polished island online                                                                                                                                                                |
 
+### Fewer and bigger islands, and three characters (decided 2026-12-28)
+
+- **Quality before number.** The 46 small places of the sea become 13 islands, each as big as the other big ones (a radius of about 110 m or more). With the 13 big ones of today that makes 26 places instead of 59. Every small place keeps its idea, its fish, its people and its quests, as a district of the new island. What players have done, caught and found stays theirs.
+- **The owner is asked about each island before it is built:** how it looks, what is new on it, what its tale is.
+
+| Island (names to be chosen) | Made of                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| Shipwreck coast             | Brokenback Reef, The Snuffed Light, Drizzle End, Gullwing Bar      |
+| The kettle hill             | Kettle Rock, Fort Pretend, Tidelight Knoll, The Long Way Down      |
+| The fair                    | The Open Palm, Pedlar's Stack, Everybody's Evening                 |
+| The great wood              | Windfall Orchard, Mothwick Wood, The Overnight Wood, Toadstools    |
+| The drowned town            | Long Legs, Ebb Street, The Lowering                                |
+| The builders' island        | The Half-Made Island, The Ninepenny Line, The Half-Pint            |
+| The windy heights           | The Whistling Arches, Kitehook Bluff, The Upbeat                   |
+| The stones that listen      | Seven Alone, The Unmoved, Dullstone, Turnturtle                    |
+| The island of hours         | Stopclock, The Upturned Glass, The Weighhouse, Quarterholm         |
+| Fire and lightning          | Slagwater Cut, Cinderbloom Beds, Glasswrack, Copperwood            |
+| The scholars' island        | The Lending Rocks, Brushwork Cove, Skyglass Flats, Lodestone Rock  |
+| The high cliffs             | Candlemouth, The Overlock                                          |
+| The late island             | Hush, The Moon Basin, The Toll Rock, and something new for The Toe |
+
+**The theme of each island (decided 2026-12-29).** The theme comes first, and everything on the island is built in it: houses, plants, ground, light, people, clothes for sale. The small places are fitted into the theme, and not the other way round.
+
+| Island                 | Theme                                                                                                                                                           | Landmark                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Shipwreck coast        | Haunted pirate cove: mist, broken galleons, green lanterns, buried chests, a tavern in a hull. The dead and their ships, where Lashings is a town of the living | A galleon as big as a hill, broken in two, to walk through            |
+| The kettle hill        | Hot-spring mountain village: steaming pools, bath houses, paper lanterns, maples, stone stairs to the shrine                                                    | The kettle on the summit; its warm river is the raft ride             |
+| The fair               | **A thieves' city of dark alleys,** no fair: crooked houses, lanes, ways over the roofs, coloured smoke, hooded traders                                         | Follows from the theme                                                |
+| The great wood         | A magical twilight forest, all of it                                                                                                                            | Follows from the theme                                                |
+| The drowned town       | A water city with canals for streets, in the manner of Venice, always half under water                                                                          | Follows from the theme                                                |
+| The builders' island   | A harbour of machines, steampunk: brass, steam, cogs, cranes, rails                                                                                             | Follows from the theme                                                |
+| The windy heights      | High cliffs above the clouds, great arches to sail through, kites, the stormy podium at the top                                                                 | The arches and the cliffs                                             |
+| The stones that listen | A ruined palace with hedges, long water and statues that walk. **The stone hand of the Open Palm moves here,** with its quest and its fish                      | The ruined palace                                                     |
+| The island of hours    | Four seasons at once, a quarter each, with clocks and sundials between them                                                                                     | Follows from the theme                                                |
+| Fire and lightning     | Volcanic storm land: black sand, lava, burning flowers, trees of glass and copper under a purple storm                                                          | The volcano                                                           |
+| The scholars' island   | A school of magic, a lost overgrown library and an observatory, all three in one                                                                                | A library as big as a cliff                                           |
+| The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky |
+| The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                            |
+
+- **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, a rod as good as others of its level and no better, clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
+- **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
+- **Order:** nearest to home first.
+- **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools.
+
+- **The Toe goes** and an asteroid takes its place (decided 2026-12-29). The owner does not like it.
+- **Lanternquay is laid out anew as a whole.** Much was added to it over time that its first plan did not know of. Everything on it stays; where it stands may change.
+- **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
+- **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there.
+- **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
+
 ## 3. Pillars
 
 Use these to settle arguments about features.
@@ -3487,7 +3537,7 @@ Minimum to ship with chat:
 **Built (task 5.39, 2026-12-23), leaving for good and getting one's data. Proposed: the owner and the legal review have the last word on it.**
 
 - **Get my data,** under Account in Settings: a file of text that a person can read, with a part for everything that is held about them. It leaves out what would harm somebody else or the game, and says so: reports about them, who has blocked them, what the watch over scripts made of them, and the seeds of their traps. Six times a day at the most.
-- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type their name. They are signed out everywhere at once.
+- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type the name of any of their characters. All of them go, and they are signed out everywhere at once.
 - **Seven days with a way back.** Until then signing in shows nothing but the day, "Keep my account", "Get my data" and "Sign out". To others the player is away, and their aquarium is shut; their name still stands with friends, in their guild and on the boards. After it everything goes in one step, and nobody can bring it back.
 - **What stays, without anybody's name:** a trade, for the other player keeps what they got and the record of it, under an id that is nobody's; a fish they caught that somebody else has, as caught by "another angler"; their guild, which passes to its longest officer or member, or ends if nobody is left; places on closed boards of guilds; and reports they sent about others, without who sent them and without their own lines.
 - **A ban is not washed off.** If the player is banned, suspended or muted when they go, a hash of the address and of the Google or Discord id they signed in with is kept, made with a key that is not in the database. Whoever signs up the same way has the same word standing against them, is told so, and can write about it. A ban is remembered for a year, the others until they would have ended.
@@ -3730,6 +3780,15 @@ Full detail is in `docs/rendering.md`.
 
 ### Onboarding
 
+**Decided (2026-12-28), not built yet:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+
+**Who will you play? (decided 2026-12-28, built in task 5.130.)** After Play and signing in stand the three characters of the account, each with its name, its level and the day it was last played, and an empty place offers a new one. Somebody new does not see it: age check, name and creator come as before. Settings has "Change character", which leads back there.
+
+- **Each character** has its own name, look, level, coins, fish, rods, boats, quests, book and guild. **The account** has the friends, the blocks, who may ask what, and whatever the owner gives out: a mute, a suspension or a ban holds for all three, and for one made later. A friend is one friend, shown by the character that plays or played last.
+- **Nobody deals with themselves:** two characters of one account cannot be friends, trade, or buy at each other's stall. They never meet in the sea, since only one plays.
+- **Deleting one** asks for its name to be typed. It keeps its place for seven days, cannot be played meanwhile, and can be taken back. Where the last one goes, the account stays with three empty places, its age check, its friends and its sanctions. While a ban, an open report or a limit for cheating stands on it, it waits.
+- **Counted by character, so to be had three times** (to be looked at after the closed test): the gifts for coming by, the Tide Table, jobs and favours, letters to everybody with what is in them, the daily limits of trades, gifts and stalls, what quests and the guide give, and places on the boards.
+
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
 
 **Decided (2026-12-28):** until the first lesson is over, festivals, small events, rare weather and other players' rarest catches put no banner or note in the way.
@@ -3750,6 +3809,7 @@ Full detail is in `docs/rendering.md`.
 - **Parts.** Body: build, skin, face and eyes. Worn: hair, beard, hat, glasses, earrings, something round the neck, top, bottom, shoes, gloves and back item, each with a colour, and hats, tops and bottoms with a second one. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
 - **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
 - **The body is chosen once,** at sign-up: build, skin, face and eyes. The creator says so before the player confirms.
+- **To change (decided 2026-12-28, not built yet):** a clothes shop with a dressing room takes the place of the wardrobe in the lane, and a wardrobe can stand in a player's own house. Until then the next line holds.
 - **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
 - Looks are kept by the server and shown to everyone in the room.
 - **The full creator (decided 2026-12-22, for task 2.16):** several styles of top, bottom and shoes; about twice the faces, hair, hats and back items, and more builds; new places to wear things, such as glasses, beards, earrings, scarves and gloves; and a second colour on clothes for trims and patterns. All of it is modelled in Blender. Nearly everything is free, and a few showpieces are earned by finished pages, mastery and feats.
