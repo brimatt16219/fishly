@@ -104,7 +104,7 @@ const PLACED_NATURE = placements([
     ['tree-pine', -1.6, TERRACE, -2.9, 0, 0, 0.85],
     ['tree-pine', 2.7, TERRACE, -2.8, 0, 2, 0.9],
     ['tree-pine', 0.3, LAWN, -4.9, 0, 1, 0.9],
-    ['bush', -3.6, TERRACE, 1.3, 0, 0],
+    ['bush', 3.7, TERRACE, -2.3, 0, 0],
     ['flowers', -1.4, TERRACE, 2.7, 0, 2],
     ['flowers', 2.2, TERRACE, 2.7, 70, 0],
     ['flowers', -2.7, LAWN, 4.3, 0, 1],

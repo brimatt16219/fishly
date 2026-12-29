@@ -1,9 +1,12 @@
-import { BOATS, QUESTS, type RideTask } from '@fishly/content';
+import { BOATS, onQuay, QUESTS, type RideTask } from '@fishly/content';
 import { type QuestMessage, type QuestRecord, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Fleet } from './Fleet.ts';
 import type { Seat } from './IslandRoom.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** People taken along by boat, through real rooms and a database in memory. */
 const pages = new TestPages();
@@ -47,7 +50,7 @@ const host = async (key: string, ...boats: string[]): Promise<Page> => {
 const ride = (page: Page, quest = QUEST) =>
   inner(page).handleQuest(page.seat, { type: 'ride', quest });
 const call = (page: Page, boatId: string) => {
-  page.stand(21, 9);
+  page.stand(YARD_DOCK.x, YARD_DOCK.z);
   const problem = inner(page).handleBoat(page.seat, { type: 'call', boatId });
   page.stand(RIDE.from.x + 1, RIDE.from.z);
   return problem;

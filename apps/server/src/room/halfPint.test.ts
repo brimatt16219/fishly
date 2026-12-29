@@ -1,6 +1,6 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { HALF_PINT, inRoom } from '@fishly/content';
+import { HALF_PINT, inRoom, onQuay } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   HALF_PINT_RECORD,
@@ -21,6 +21,9 @@ import type { HalfPint } from './HalfPint.ts';
 import type { Insides } from './Insides.ts';
 import type { Seat } from './IslandRoom.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** The Half-Pint in a real room: who gets in, who steers, what is found, and what comes up again. */
 const pages = new TestPages();
@@ -133,7 +136,7 @@ describe('into her and under', () => {
     await pages.store.give(await pages.player(key), [{ kind: 'boat', id: 'rowboat' }]);
     const page = await join(key);
     pint(page).choose(page.seat, { go: 'yard' });
-    page.stand(21, 7.6);
+    page.stand(YARD_DOCK.x, YARD_DOCK.z);
     expect(inner(page).handleBoat(page.seat, { type: 'call', boatId: 'rowboat' })).toBeUndefined();
     const afloat = inner(page).fleet.of(page.id);
     if (!afloat) throw new Error('No boat');

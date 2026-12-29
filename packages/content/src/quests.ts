@@ -292,7 +292,7 @@ const ALL_QUESTS: readonly Quest[] = [
       {
         goal: 'Stand still by Gideon, as a tree would',
         waiting: 'Trees do not fidget. Stand quite still, and let me look at you.',
-        task: { by: 'still', ...at.woodcutter(2.8, 2.6), reach: 5, seconds: 8 },
+        task: { by: 'still', ...at.woodcutter(3.6, 5.6), reach: 5, seconds: 8 },
       },
       {
         goal: 'Ask Gideon how you were',

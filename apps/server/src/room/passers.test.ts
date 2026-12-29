@@ -239,12 +239,12 @@ describe('what hunts them, or calls them', () => {
 
   it('calls a school where there is room for one, of an outline that the water has', () => {
     const all = seaOf();
-    const id = all.call(0, 34, 0, { kind: 'fry', count: 8, lasts: 60 });
+    const id = all.call(0, 58, 0, { kind: 'fry', count: 8, lasts: 60 });
     expect(all.seen(0)).toMatchObject([{ id, kind: 'fry', count: 8 }]);
     // There is nothing long and thin in the harbour, and no water on the market street.
-    expect(all.call(0, 34, 0, { kind: 'ribbon' })).toBeUndefined();
+    expect(all.call(0, 58, 0, { kind: 'ribbon' })).toBeUndefined();
     expect(all.call(0, 0, 0)).toBeUndefined();
-    all.scare(0, 34, 10, 1);
+    all.scare(0, 58, 10, 1);
     expect(all.seen(1)).toHaveLength(0);
   });
 });

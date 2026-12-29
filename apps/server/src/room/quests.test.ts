@@ -1,6 +1,14 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, ONCE_GIFTS, QUESTS, type QuestTask, TOWNSFOLK, WORLD_RULES } from '@fishly/content';
+import {
+  LOOKS,
+  ONCE_GIFTS,
+  onQuay,
+  QUESTS,
+  type QuestTask,
+  TOWNSFOLK,
+  WORLD_RULES,
+} from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   averageGrams,
@@ -465,7 +473,7 @@ describe('steps to show, wait, gather and keep still, in the room', () => {
     page.room.send(ROOM.act, { type: 'emote', id: 'bow' });
     await pause(200);
     expect(page.record(quest)?.found).toEqual(['enid', 'alder']);
-    await page.walkTo(beside('ida'));
+    await page.walkTo(onQuay('guilds', 0, 0));
     page.room.send(ROOM.act, { type: 'emote', id: 'bow' });
     await until(() => page.record(quest)?.found.includes('bow') ?? false);
     expect(page.all('step').at(-1)).toMatchObject({ quest, part: 'bow' });

@@ -131,7 +131,7 @@ describe('the rods that went from the trials to the tales', () => {
     await game.store.setQuest(id, { ...newQuest('one-notch'), step: stepsOf('one-notch') - 1 });
     const before = await game.store.load(id);
     const page = await game.join('rod-had-player');
-    page.stand(34.4, 2);
+    page.stand(41.4, 3);
     await page.ask(ROOM.quest, { type: 'tell', quest: 'one-notch' }, 'quests');
     await page.seat.saving;
     const after = await game.store.load(id);

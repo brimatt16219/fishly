@@ -366,8 +366,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   // Before the aquarium's doors, and to both sides of the hall.
   ...laidOn<Row>('aquarium', [
     ['bench', 9.6, LAWN, 3.6, -90],
-    ['flower-tub', -3.2, LAWN, 5.3, 0, 2],
-    ['flower-tub', 3.2, LAWN, 5.3, 0, 2],
+    ['flower-tub', -2.6, LAWN, 4.2, 0, 2],
+    ['flower-tub', 2.6, LAWN, 4.2, 0, 2],
     ['crate', -6.4, LAWN, 4, 10, 1],
     ['barrel', -6.4, LAWN, 3],
     ['goods-heap', -6.6, LAWN, -0.6, 90, 1],

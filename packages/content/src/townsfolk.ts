@@ -396,7 +396,7 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Woodcutter',
     area: 'lanternquay',
     // Before his cottage at the edge of the wood, by the west road.
-    ...at.woodcutter(2.8, 2.6),
+    ...at.woodcutter(3.6, 5.6),
     y: LAWN,
     turn: 0,
     reach: 2.2,

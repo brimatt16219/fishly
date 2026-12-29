@@ -256,12 +256,12 @@ describe('traps', () => {
     const page = await join('traps-places', { xp: 0 });
     expect(await page.ask({ type: 'set', kindId: 'wicker-pot' })).toEqual(refused('places'));
     const grown = await join('traps-places-grown');
-    for (const z of [10, 13, 16, 19]) {
+    for (const z of [38, 41, 44, 47]) {
       grown.stand({ ...PIER, z });
       expect(await grown.ask({ type: 'set', kindId: 'wicker-pot' }), String(z)).toBe(undefined);
     }
     expect(grown.views().map(({ place }) => place)).toEqual([1, 2, 3, 4]);
-    grown.stand({ ...PIER, z: 22 });
+    grown.stand({ ...PIER, z: 50 });
     expect(await grown.ask({ type: 'set', kindId: 'wicker-pot' })).toEqual(refused('places'));
   });
 

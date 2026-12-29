@@ -230,7 +230,7 @@ describe('a bait on a kite at Kitehook Bluff', () => {
     const page = await pages.join('kite-bob');
     page.stand(226 - 1.6, -566 + 15.6);
     expect(await cast(page, Math.PI / 2, 0.6)).toBe('The bobber did not land in water.');
-    page.stand(2.6, 16);
+    page.stand(0.6, 44);
     expect(await cast(page, Math.PI / 2, 0.4)).toBe('harbour');
     expect(page.server.state.players.get(page.id)?.kite).toBe(0);
   });
