@@ -247,6 +247,14 @@ const WAYS: Readonly<Record<Kind, readonly Outline[]>> = {
   top: lines(shape.topWays),
   knoll: lines(shape.knollWays),
 };
+/** The middles of all of them, for the maps. */
+export const ROADS: readonly (readonly Corner[])[] = [
+  ...WAYS.lawn,
+  ...WAYS.garden,
+  ...WAYS.upper,
+  ...WAYS.top,
+  ...WAYS.knoll,
+];
 /** What lies over each shelf, where nothing of it is seen. */
 const OVER: Readonly<Record<Kind, readonly Outline[]>> = {
   sand: [],

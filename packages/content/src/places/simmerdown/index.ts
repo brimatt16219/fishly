@@ -30,6 +30,7 @@ import {
   landOf,
   type PartId,
   RIM_STEP_ROWS,
+  ROADS,
   type Row,
   riverIn,
   STAIR_ROWS,
@@ -250,5 +251,6 @@ export const SIMMERDOWN: LargePlaceData = {
     [84, -36.4],
     [87.6, -35],
   ],
+  roads: ROADS,
   parts: PARTS,
 };
