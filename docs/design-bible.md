@@ -169,7 +169,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 #### Crookgable, the thieves' city (theme decided 2026-12-29; the name and everything below it proposed)
 
-Levels 60 to 100. Its middle is at (-92, 398), south of home between Hollowkeel and Coral Steps, and it is 100 m in radius: with the 60 m of sea that every two places keep between them there is no room for more. It climbs from its harbour in the south to its highest house in the north, because the camera looks north: each row of houses is the wall of the next street up, and **its flat roofs are the edge of that street.** So nobody walks behind a tall house, no lane is hidden from a phone, and the ways over the roofs are real ways.
+Levels 60 to 100. Its middle is at (-92, 398), south of home between Hollowkeel and Coral Steps, and it is 100 m in radius: with the 60 m of sea that every two places keep between them there is no room for more. It climbs from its harbour in the south to its highest house in the north, and each row of houses is the wall of the next street up: **its flat roofs are the edge of that street,** and the ways over the roofs are real ways. The camera looks from the south-east at first and can be turned, so houses have windows on their sides too. **No street is straight** (proposed): the lanes bend, narrow and end blind, 114 houses stand crooked between them, some lean over the way or are joined above it, and flights of steps lead up between them. A house in front of the player opens in a circle, wider here than elsewhere, so that nobody is lost in a lane.
 
 ```text
                  N (up)

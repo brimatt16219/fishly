@@ -39,6 +39,9 @@ The first Hollowkeel was too empty: districts with nothing between them. What he
 
 ## What cost time
 
+- **The camera looks from the south-east at first,** and not from the south: the south and the east side of a house are both seen, so both need windows and lamps. Turned round, one sees the north sides.
+- **A room that borrows a model from another room** needs that room's pack: `packAround` in `scene/places.ts`.
+- **What is in a place's `lamps` must have a light** in the variant used, or `dockLayout.test.ts` fails: the rest goes into `things`.
 - **Rooms under an island that is cut into parts** have no pack of the island's name. `packAround` in `scene/places.ts` knows.
 - **A room open to the sky** has the light of the open sea, and not the island's, unless it says `lightOf`.
 - **The large map** paints an island in the colours of its own ground, and its ways, as soon as the place has `roads` (`places/<island>/index.ts`). The colours are read out of the ground models by `node tools/models/roofs.mjs`, which writes `apps/client/src/map/grounds.json`: run it after the ground is built. Lanternquay and Coral Steps have no `roads` and keep the green of the maps.
