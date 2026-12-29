@@ -1,7 +1,8 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
+import { inRoom } from './insides/index.ts';
+import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
-import { at } from './maps/quayPlaces.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -559,7 +560,7 @@ export const LOOKS: LookCatalogue = {
     wake: 'none',
     glider: 'sheet',
   },
-  // In the market street of Lanternquay, beside the door of the clothes shop.
-  wardrobes: [{ area: 'lanternquay', ...at.wardrobe() }],
+  // Before the great glass behind the curtain of the Last Peg, on the market street of Lanternquay.
+  wardrobes: [{ area: 'lanternquay', ...inRoom(FITTING.room, FITTING.x, FITTING.z) }],
   wardrobeReach: 2.5,
 };

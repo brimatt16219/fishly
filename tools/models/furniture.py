@@ -363,3 +363,31 @@ def last_page(m, v):
         for y in (1.18, 2.44):
             m.ball(0.085).at(sx * 0.8, y - 0.03, 0.02).paint("sunGold")
     m.box(0.46, 0.13, 0.05).at(0, 2.46, 0.02).paint("sunGold")
+
+
+@piece("clothes-press")
+def clothes_press(m, v):
+    """A wardrobe as tall as its owner, one door open on what hangs in it, with a long glass on the other."""
+    slab(m, -0.76, -0.28, 0.76, 0.22, 0.12, 2.16).paint("door")
+    for x in (-0.66, 0.66):
+        m.box(0.14, 0.12, 0.44).at(x, 0, -0.03).paint("trunk")
+    slab(m, -0.84, -0.3, 0.84, 0.28, 2.12, 2.24).paint("trunk")
+    slab(m, -0.8, -0.3, 0.8, 0.26, 0.1, 0.2).paint("trunk")
+    # The shut door, painted, with a long glass on it.
+    dyed(slab(m, 0.02, 0.22, 0.72, 0.28, 0.24, 2.08))
+    slab(m, 0.14, 0.28, 0.6, 0.3, 0.42, 1.92).paint("sunGold")
+    slab(m, 0.19, 0.3, 0.55, 0.31, 0.47, 1.87).paint("iceSheet")
+    m.ball(0.045).at(0.08, 1.12, 0.31).paint("brass")
+    # The open side: a rail, and clothes on it.
+    slab(m, -0.7, 0.215, -0.02, 0.23, 0.24, 2.08).paint("trunk")
+    slab(m, -0.68, 0.23, -0.04, 0.26, 1.84, 1.89).paint("brass")
+    for i, paint in enumerate(("clothTeal", "canvasRed", "clothMustard", "clothNavy", "canvas")):
+        m.box(0.105, (0.95, 1.15, 0.85, 1.25, 1.0)[i], 0.07).at(-0.61 + i * 0.125, 1.82 - (0.95, 1.15, 0.85, 1.25, 1.0)[i], 0.25).paint(paint)
+    for x, paint in ((-0.55, "coralRed"), (-0.32, "trunk"), (-0.16, "trunk")):
+        m.box(0.12, 0.1, 0.07).at(x, 0.26, 0.25).paint(paint)
+    # Its other door stands open against the side.
+    dyed(slab(m, -0.82, -0.24, -0.76, 0.24, 0.24, 2.08))
+    # Hat boxes on top.
+    m.cylinder(0.2, 0.22, 8).at(-0.42, 2.24, 0).paint("clothPurple")
+    m.cylinder(0.21, 0.05, 8).at(-0.42, 2.44, 0).paint("coralPink")
+    m.box(0.5, 0.2, 0.34).at(0.3, 2.24, -0.02).paint("crate")

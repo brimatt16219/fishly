@@ -28,6 +28,8 @@ export type LookMode = 'create' | 'wardrobe';
 export interface Standing {
   /** They may choose their build, skin and face again, once. */
   remake: boolean;
+  /** At home: only what is theirs is offered, and nothing is sold. */
+  home?: true;
   /** How near something to earn is. */
   progress: (earn: Earn) => { have: number; need: number };
 }
@@ -241,7 +243,8 @@ export class LookMaker extends GameWindow {
   /** The styles offered for a part. Someone still signing up is not shown what they cannot have yet. */
   private offered(part: LookStylePart): readonly LookStyle[] {
     const styles = this.looks.styles[part];
-    return this.mode === 'create' ? styles.filter((style) => !style.earn) : styles;
+    if (this.mode === 'create') return styles.filter((style) => !style.earn);
+    return this.standing.home ? styles.filter((style) => !this.wanting(style)) : styles;
   }
 
   /** The parts in a style that is still to be earned. */
@@ -258,7 +261,8 @@ export class LookMaker extends GameWindow {
     const tabs = TABS.map((tab) => ({ ...tab, parts: tab.parts.filter(isChoice) })).filter(
       (tab) => tab.parts.length > 0,
     );
-    const hasCrates = this.mode === 'wardrobe' && this.options.crates?.() !== undefined;
+    const hasCrates =
+      this.mode === 'wardrobe' && !this.standing.home && this.options.crates?.() !== undefined;
     return hasCrates ? [...tabs, CRATE_TAB] : tabs;
   }
 
@@ -343,7 +347,12 @@ export class LookMaker extends GameWindow {
     const ware = this.forSale(here?.parts ?? []);
     this.put({
       title: here?.title ?? '',
-      of: this.mode === 'create' ? 'Your character' : 'Wardrobe',
+      of:
+        this.mode === 'create'
+          ? 'Your character'
+          : this.standing.home
+            ? 'Your wardrobe'
+            : 'The Last Peg',
       tabs: row,
       cross: this.mode === 'create' ? false : { name: 'Leave everything as it was' },
       body,
@@ -504,7 +513,9 @@ export class LookMaker extends GameWindow {
       tabs,
       body: [
         this.text('Your build, skin, face and eyes stay as they are from now on.'),
-        this.text('Hair, hats, clothes and the rest can be changed at the wardrobe in town.'),
+        this.text(
+          'Hair, hats, clothes and the rest can be changed at the Last Peg, the clothes shop in town.',
+        ),
       ],
       news: this.problem,
       foot: [back, keep],

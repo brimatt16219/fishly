@@ -395,22 +395,23 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Gideon Burr',
     role: 'Woodcutter',
     area: 'lanternquay',
-    // Before his cottage at the edge of the wood, by the west road.
-    ...at.woodcutter(3.6, 5.6),
+    // In his yard, behind the rod that he is at work on.
+    ...at.yard(1.45, 0.85),
     y: LAWN,
     turn: 0,
     reach: 2.2,
-    pose: 'leans',
+    pose: 'works',
     greeting: 'Fine day for it.',
     lines: [
       'I cut what the storms bring down, and no more.',
-      'The bench by my door is for anybody. Bring your own wood.',
+      'The bench is for anybody. Bring your own wood. The roof is mine, and you may stand under it.',
+      'Corliss next door sells the rods. I make the part of them that breaks, and then I make it again.',
       'Cross by the footbridge. The stream is deeper than it looks.',
     ],
     says: [
       {
         when: { done: 'unclaimed', weather: ['wind', 'storm'] },
-        line: 'The cock on my roof says that it is blowing from the east. It has said so ever since you brought it back.',
+        line: 'The cock on my cottage says that it is blowing from the east. It has said so ever since you brought it back.',
       },
       {
         when: { weather: ['storm'] },

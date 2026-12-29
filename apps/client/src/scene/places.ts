@@ -59,7 +59,14 @@ const PLANT_FOOTPRINT = 0.4;
  * sees it. So it is drawn once, where all else is drawn again for the shadows
  * and for the mirrored picture. A village has hundreds of these stones.
  */
-const FLAT: ReadonlySet<string> = new Set(['flagstone', 'cobbles', 'district-paving']);
+const FLAT: ReadonlySet<string> = new Set([
+  'flagstone',
+  'cobbles',
+  'district-paving',
+  'yard-floor',
+]);
+/** Roofs on posts, with nothing under them but whoever walks in. */
+const OPEN_ROOFS: ReadonlySet<string> = new Set(['yard-roof']);
 
 /** What a place is made of. */
 export interface PlaceParts {
@@ -402,7 +409,17 @@ export function* buildPlace(
     group.add(paving.group);
     yield;
   }
-  const raised = stands.filter(({ model }) => !isGrowth(model) && !FLAT.has(model));
+  // A roof that one walks in under opens over whoever is there, also where the rest of the island does not.
+  const open = place.givesWay ? [] : stands.filter(({ model }) => OPEN_ROOFS.has(model));
+  if (open.length > 0) {
+    const roofs = yield* models.placeSlowly(open, true);
+    group.add(roofs.group);
+    cells.push({ group: roofs.group, box: new THREE.Box3().setFromObject(roofs.group) });
+    yield;
+  }
+  const raised = stands.filter(
+    (one) => !isGrowth(one.model) && !FLAT.has(one.model) && !open.includes(one),
+  );
   // Of a town most stands too far from any water to be mirrored in it: that is a shape of its own.
   const { unmirrored } = place;
   const isInland = ({ model, x, y, z, scale = 1 }: Placement): boolean =>

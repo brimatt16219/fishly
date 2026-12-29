@@ -1,5 +1,6 @@
 import { besideStores, storesAt } from './camps.ts';
 import { HAZARDS } from './hazards.ts';
+import { SHOWN, SHOWROOM } from './insides/quayShops.ts';
 import type { CampId } from './maps/campThings.ts';
 import { SHOPS } from './shops.ts';
 import { MARKET } from './undersold.ts';
@@ -29,7 +30,8 @@ export interface Ware {
 
 /** The things at one shop, by the spot where it is used. */
 export interface WareStand {
-  shop: 'shop' | 'bait' | 'weather' | 'market';
+  /** `show`: they are not for sale here, and their tags say where they are. */
+  shop: 'shop' | 'bait' | 'weather' | 'market' | 'show';
   /** What the shop sells: the `wares` of a tackle shop, a stall of Undersold by its id, and nothing for the others. */
   sells?: string;
   /** The nights its things lie there, at Undersold: the even ones or the odd. */
@@ -137,16 +139,45 @@ const MARKET_STANDS: readonly WareStand[] = MARKET.stalls.flatMap(
     }),
 );
 
+const SOLD_HERE = ['quayside-rod', 'lamplighter-rod'] as const;
+/** One from each shop that a player comes to next, the nearest first. */
+const SOLD_ELSEWHERE = [
+  'buttress-rod',
+  'derrick-rod',
+  'bogoak-rod',
+  'highflier-rod',
+  'toothpick-rod',
+  'sledge-runner-rod',
+] as const;
+
 export const WARES: readonly WareStand[] = [
   ...MARKET_STANDS,
-  // The crates and the barrel are the shop's own.
+  // In the showroom: what is sold here on the two plinths, the case of floats and the desk.
   ...rodShop('lanternquay', [
-    rod('quayside-rod', 1.3, -0.2),
-    bobber('striped-quill', -1.9, 1, 0.3),
-    bobber('bath-duck', -2.5, 1, 0.3),
-    bobber('little-buoy', 2.9, 1, -0.2),
-    bait('hour-biscuit', 2, -0.5, 'bit-jar'),
+    ...SOLD_HERE.map((id, i) => {
+      const [x, z] = SHOWN.plinths[i] ?? [0, 0];
+      return { ...rod(id, x - SHOWROOM.x, z - SHOWROOM.z, 4), y: 0.4, scale: 1.5 };
+    }),
+    ...['striped-quill', 'bath-duck', 'little-buoy'].map((id, i) =>
+      bobber(id, SHOWN.case.x - SHOWROOM.x, 0.82, SHOWN.case.z - SHOWROOM.z + (i - 1) * 0.65),
+    ),
+    bait('hour-biscuit', -2, -2, 'bit-jar'),
   ]),
+  // Along its back wall, rods of the other shops of this sea, for whoever wants something to sail for.
+  ...SHOPS.rodShops
+    .filter(({ wares }) => wares === 'lanternquay')
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'show',
+        x,
+        z,
+        reach,
+        wares: SOLD_ELSEWHERE.map((id, i) => {
+          const [dx, dz] = SHOWN.back[i] ?? [0, 0];
+          return { ...rod(id, dx - SHOWROOM.x, dz - SHOWROOM.z, 6), y: 0.24, scale: 1.2 };
+        }),
+      }),
+    ),
   ...rodShop('coral-steps', [
     rod('buttress-rod', -1.6, -0.95),
     rod('wishribbon-rod', -1.6, -1.45),

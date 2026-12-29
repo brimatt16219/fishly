@@ -156,6 +156,7 @@ import {
   crustWater,
   type Deeds,
   deckDistance,
+  dresserNear,
   earnProgress,
   type Findings,
   type FindsMessage,
@@ -418,6 +419,7 @@ import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { LateDesk } from './late/LateDesk';
 import { LineShow } from './lines/LineShow';
 import { LockShow } from './lines/LockShow';
+import { atDoor } from './map/atDoor';
 import { MapSide } from './map/MapSide';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
@@ -555,6 +557,7 @@ import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { beatMark, onTrack, pipsOf } from './ui/rodAbility';
+import { rodSource } from './ui/rodBook';
 import { ROD_SHELF_STORE, readRodShelf, rodShelfText } from './ui/rodShelf';
 import { SampleMenu } from './ui/SampleMenu';
 import {
@@ -576,7 +579,7 @@ import { TopBar } from './ui/TopBar';
 import { trialMarks } from './ui/trialMarks';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
-import { isShopWare, WARE_TABS, wareWords } from './ui/wareWords';
+import { isShopWare, shownWords, WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
 import { UnlandedDesk } from './unlanded/UnlandedDesk';
 import { createRandom } from './util/random';
@@ -3869,16 +3872,16 @@ async function start(): Promise<void> {
   });
   document.body.append(lookMaker.element);
   const WARDROBE_PROBLEMS: Record<Exclude<LookAnswer, { ok: true }>['problem'], string> = {
-    away: 'Stand by the wardrobe to change.',
+    away: 'Go up to the glass at the Last Peg to change, or to a wardrobe at home.',
     body: 'Your build, skin, face and eyes cannot change.',
     'not-a-look': 'That look is not one the game has.',
     unearned: 'You have not earned something you have on.',
   };
   const WARE_PROBLEMS: Record<WardrobeProblem, string> = {
-    away: 'Stand by the wardrobe to buy that.',
+    away: 'Go up to the glass at the Last Peg to buy that.',
     coins: 'You do not have the coins for that.',
     owned: 'That is yours already.',
-    unknown: 'The wardrobe does not sell that.',
+    unknown: 'The Last Peg does not sell that.',
     trading: 'Finish your trade first.',
     shut: 'Crates of looks are not sold here.',
     empty: 'You have all that was in it.',
@@ -3916,14 +3919,14 @@ async function start(): Promise<void> {
       };
       link.openCrate(crate, opened);
     });
-  const openWardrobe = (): void => {
-    link.askCrates();
+  /** The glass behind the curtain of the Last Peg; or a wardrobe at `home`, which has only what is theirs. */
+  const openWardrobe = (home?: { x: number; z: number }): void => {
+    if (!home) link.askCrates();
     dressTurn = 0;
-    const [wardrobe] = LOOKS.wardrobes;
-    if (wardrobe) {
+    if (home) {
       dressSteps = rig.turnClearOf({
-        x: wardrobe.x - player.position.x,
-        z: wardrobe.z - player.position.z,
+        x: home.x - player.position.x,
+        z: home.z - player.position.z,
       });
     }
     submitLook = (chosen) =>
@@ -3947,6 +3950,7 @@ async function start(): Promise<void> {
       });
     lookMaker.open('wardrobe', look, {
       remake: canRemake,
+      ...(home && { home: true as const }),
       progress: (earn) =>
         earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     });
@@ -4719,7 +4723,8 @@ async function start(): Promise<void> {
       case 'rodShop': {
         // Only once the rod can be paid for.
         const coins = bagPanel.view?.coins ?? 0;
-        return coins >= (guideRod?.price ?? 0) ? SHOPS.rodShops[0] : undefined;
+        const [shop] = SHOPS.rodShops;
+        return shop && coins >= (guideRod?.price ?? 0) ? atDoor(shop) : undefined;
       }
       default:
         return undefined;
@@ -6031,10 +6036,17 @@ async function start(): Promise<void> {
         other: (ware) => wareModel(models, ware),
         lies: (stand) => market?.lies(stand) !== false,
         words: (ware, stand) =>
-          isShopWare(ware.kind) && stand.shop !== 'market'
-            ? wareWords(ware.kind, ware.id, bagPanel.view)
-            : (market?.wareWords(ware, stand, bagPanel.view) ?? { name: '', price: '', key: '' }),
+          stand.shop === 'show'
+            ? shownWords(ware.id, bagPanel.view)
+            : isShopWare(ware.kind) && stand.shop !== 'market'
+              ? wareWords(ware.kind, ware.id, bagPanel.view)
+              : (market?.wareWords(ware, stand, bagPanel.view) ?? { name: '', price: '', key: '' }),
         open: (stand, { kind, id }) => {
+          if (stand.shop === 'show') {
+            const shown = RODS.find((one) => one.id === id);
+            if (shown) say(`${shown.name}: ${lowerFirst(rodSource(shown))}.`, HELM_NOTE_SECONDS);
+            return;
+          }
           if (stand.shop === 'market' || !isShopWare(kind)) {
             if (!loop.busy) market?.openStall(stand.sells ?? '', id);
             return;
@@ -6280,6 +6292,10 @@ async function start(): Promise<void> {
     if (person === NAMELESS_CARDS.person && questLog.hasTaken(NAMELESS_CARDS.quest)) {
       return { label: 'Card index', use: () => asks?.openCards() };
     }
+    if (person === 'corliss') {
+      const [shop] = SHOPS.rodShops;
+      return { label: 'Tackle shop', use: () => openBag('shop', shop, wareHere('shop')) };
+    }
     const more = crewSide.beside(person);
     return (
       more && {
@@ -6413,7 +6429,7 @@ async function start(): Promise<void> {
         if (anvil !== undefined) link.askIsle({ type: 'strike', anvil });
       },
     },
-    { label: 'Change clothes', places: wardrobes, use: openWardrobe },
+    { label: 'Change clothes', places: wardrobes, use: () => openWardrobe() },
     {
       label: 'Sell fish',
       places: SHOPS.merchants.filter(({ x, person }) => x !== MARKET.buyer.x && !person),
@@ -6986,6 +7002,26 @@ async function start(): Promise<void> {
         view.tanks.map(({ id }) => id),
       )) {
         add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper('tanks'));
+      }
+    }
+    if (view.mine) {
+      const at = { x: x - HALL_AT.x, z: z - HALL_AT.z };
+      const own = dresserNear(AQUARIUM, view.pieces, at);
+      const piece = own && view.pieces.find(({ id }) => id === own.id);
+      if (piece) {
+        const spot = { x: HALL_AT.x + piece.at.x, z: HALL_AT.z + piece.at.z };
+        uses.push({
+          label: 'Change clothes',
+          places: [],
+          use: () => {
+            if (loop.busy) return;
+            loop.walk();
+            shutPanels();
+            openWardrobe(spot);
+          },
+          also: { label: 'Move it', use: () => furnish.open(piece.id) },
+          away: Math.max(0, from(piece.at) - 0.5),
+        });
       }
     }
     // A seat to sit on comes after whatever else there is to do, and with it.

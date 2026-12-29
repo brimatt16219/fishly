@@ -14,7 +14,7 @@ import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { authAccount, authSession, authUser, players } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
-import { spotNear, walkSteps } from '../room/testWalk.ts';
+import { legsTo, spotNear } from '../room/testWalk.ts';
 import { ACCOUNT_PATH } from './accountRoutes.ts';
 import { AUTH_PATH, makeAuth } from './auth.ts';
 
@@ -302,9 +302,16 @@ async function walkTo(
   from: { x: number; z: number },
   to: { x: number; z: number },
 ): Promise<void> {
-  for (const { x, z } of walkSteps(from, to, WORLD_RULES.walkSpeed * 0.3)) {
-    room.send(ROOM.move, { x, z, facing: 0 });
-    await new Promise((r) => setTimeout(r, 100));
+  for (const leg of legsTo(from, to, WORLD_RULES.walkSpeed * 0.3)) {
+    if ('door' in leg) {
+      room.send(ROOM.door, { type: 'through', door: leg.door, side: leg.side });
+      await new Promise((r) => setTimeout(r, 150));
+      continue;
+    }
+    for (const { x, z } of leg.steps) {
+      room.send(ROOM.move, { x, z, facing: 0 });
+      await new Promise((r) => setTimeout(r, 100));
+    }
   }
   await new Promise((r) => setTimeout(r, 150));
 }

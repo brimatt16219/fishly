@@ -94,6 +94,15 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'clothes-press',
+      name: 'House Wardrobe',
+      description: 'All that you own to wear, at home. Its left door has never once stayed shut.',
+      price: 9_000,
+      size: [1.7, 0.65],
+      dresses: true,
+      paint: 4,
+    },
+    {
       id: 'settle',
       name: 'Three-Seat Settle',
       description: 'For three friends, or for one with a book.',
