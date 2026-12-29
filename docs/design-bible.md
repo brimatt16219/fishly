@@ -1910,7 +1910,7 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 
 **Decided (task 1.12):**
 
-- **Close-packed (decided 2026-12-21).** The owner first chose a large island of about 150 m and it was built at 135 m, but it felt too spread out. The owner chose something to look at every few steps instead, on about 80 m. Since 2026-12-28 it is 102 m by 80 m and packed the same.
+- **Close-packed (decided 2026-12-21).** The owner first chose a large island of about 150 m and it was built at 135 m, but it felt too spread out. The owner chose something to look at every few steps instead, on about 80 m. Since 2026-12-28 it is 103 m by 80 m and packed the same.
 - **Where players can walk.** Buildings, fences and large props block. A player can wade into the shallows up to the knees but stops before deep water and at the edges of docks and piers. The room checks the same map, so nobody stands on the sea or inside a wall.
 - **The waters follow how the water looks.** The harbour is around the docks and boats, the rocks under the lighthouse and on the reefs, and the shallows off the beaches. The map of waters is game data that the room and the page share.
 - **The work is split into four pull requests (task 1.12):** the walk map; the island and town; the aquarium hall, harbourmaster, boat dock and notice board; and the townsfolk.
