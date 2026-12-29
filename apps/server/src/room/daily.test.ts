@@ -4,6 +4,7 @@ import { type DailyMessage, ROOM, type TradeMessage, xpToReach } from '@fishly/s
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from '../db/audit.ts';
+import { pairOf } from '../db/friends.ts';
 import { friends } from '../db/schema.ts';
 import { islandSettings } from './IslandRoom.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -41,13 +42,14 @@ async function two(word: string, days: number, level = 20): Promise<[Page, Page,
     await game.store.buyBait(id, 'lugworm', 40, 1);
     ids.push(id);
   }
-  const [low = '', high = ''] = [...ids].sort();
+  const pair = await pairOf(game.database.db, ids[0] ?? '', ids[1] ?? '');
+  if (!pair) throw new Error('They are one');
   const [row] = await game.database.db
     .insert(friends)
     .values({
-      lowId: low,
-      highId: high,
-      askedBy: low,
+      lowId: pair.lowId,
+      highId: pair.highId,
+      askedBy: pair.first,
       state: 'friends',
       since: sql`now() - make_interval(days => ${days})`,
     })

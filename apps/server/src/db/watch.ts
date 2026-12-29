@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
 import type { Sign, Standing, WatchNumbers } from '../watching/signs.ts';
 import { FIGHT_DAYS, type KeptFight, type WatchRecord } from '../watching/Watch.ts';
+import { accountOf } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
 import { idOf, moving, type Who } from './moving.ts';
 import { keepsBoards } from './sanctions.ts';
@@ -22,11 +23,11 @@ const numbersOf = (value: unknown): WatchNumbers | undefined =>
 export const countsOnBoards = (player: SQL): SQL =>
   sql`(${notLimited(player)} and ${keepsBoards(player)})`;
 
-/** Only the first half of that: whether the watch lets them trade. */
+/** Only the first half of that: whether the watch lets them trade. A limit is on all characters of an account. */
 export const notLimited = (player: SQL): SQL => sql`
   (exists (select 1 from switches where name = 'limits' and off)
-  or not exists (select 1 from watch w where w.player_id = ${player}
-    and w.state = 'limited' and (w.until is null or w.until > now())))`;
+  or not exists (select 1 from watch w join players p on p.id = w.player_id
+    where p.account_id = ${accountOf(player)} and w.state = 'limited' and (w.until is null or w.until > now())))`;
 
 const standingOf = ({ state, since, until }: Pick<Row, 'state' | 'since' | 'until'>): Standing => ({
   state: state as Standing['state'],
@@ -96,6 +97,26 @@ export async function standings(
     .from(watch)
     .where(and(inArray(watch.playerId, [...playerIds]), ne(watch.state, 'none')));
   return new Map(rows.map((row) => [row.playerId, standingOf(row)]));
+}
+
+/** Which of these players have a limit on another of their characters. It holds for this one too. */
+export async function limitedBeside(
+  db: Database,
+  playerIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (playerIds.length === 0) return new Set();
+  const rows = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(
+      and(
+        inArray(players.id, [...playerIds]),
+        sql`exists (select 1 from watch w join players p on p.id = w.player_id
+          where p.account_id = ${players.accountId} and p.id <> ${players.id}
+            and w.state = 'limited' and (w.until is null or w.until > now()))`,
+      ),
+    );
+  return new Set(rows.map(({ id }) => id));
 }
 
 /** Everyone who is watched, limited or cleared, longest first. For `pnpm watch`. */

@@ -8,12 +8,14 @@ import {
   type Privacy,
   readPrivacy,
 } from '@fishly/shared';
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, or, type SQL, sql } from 'drizzle-orm';
+import { accountOf } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
+import { areBlocked } from './friends.ts';
 import { idOf, moving, type Who } from './moving.ts';
 import { coinsChange } from './PlayerStore.ts';
 import {
-  blocks,
+  accounts,
   guildAsks,
   guildMembers,
   guildNews,
@@ -305,21 +307,15 @@ export async function invite(
   { lapseDays }: GuildRules,
 ): Promise<boolean> {
   const [them] = await db
-    .select({ xp: players.xp, privacy: players.privacy, guildId: guildMembers.guildId })
+    .select({ xp: players.xp, privacy: accounts.privacy, guildId: guildMembers.guildId })
     .from(players)
+    .innerJoin(accounts, eq(accounts.id, players.accountId))
     .leftJoin(guildMembers, eq(guildMembers.playerId, players.id))
     .where(eq(players.id, playerId));
   if (!them || them.guildId !== null || them.xp < xpNeeded) return false;
   const reach = readPrivacy(them.privacy).guilds;
   if (reach === 'nobody' || (reach === 'friends' && !isFriend)) return false;
-  const blocked = await db.$count(
-    blocks,
-    or(
-      and(eq(blocks.blockerId, by), eq(blocks.blockedId, playerId)),
-      and(eq(blocks.blockerId, playerId), eq(blocks.blockedId, by)),
-    ),
-  );
-  if (blocked > 0) return false;
+  if (await areBlocked(db, by, playerId)) return false;
   const told = and(
     eq(guildAsks.guildId, guildId),
     eq(guildAsks.playerId, playerId),
@@ -363,13 +359,14 @@ export async function declineInvite(db: Database, id: string): Promise<void> {
 }
 
 /** Drops what two players have between them, once one has blocked the other: invitations either way. */
+const isOf = (id: SQL, playerId: string): SQL => sql`${accountOf(id)} = ${accountOf(playerId)}`;
 export async function dropInvitesBetween(db: Database, a: string, b: string): Promise<void> {
   await db
     .delete(guildAsks)
     .where(
       or(
-        and(eq(guildAsks.playerId, a), eq(guildAsks.byId, b)),
-        and(eq(guildAsks.playerId, b), eq(guildAsks.byId, a)),
+        and(isOf(sql`${guildAsks.playerId}`, a), isOf(sql`${guildAsks.byId}`, b)),
+        and(isOf(sql`${guildAsks.playerId}`, b), isOf(sql`${guildAsks.byId}`, a)),
       ),
     );
 }
@@ -644,7 +641,7 @@ export async function readGuild(
     .select({
       playerId: guildMembers.playerId,
       name: players.name,
-      privacy: players.privacy,
+      privacy: accounts.privacy,
       rank: guildMembers.rank,
       joinedAt: guildMembers.joinedAt,
       points: sql<number>`coalesce(${guildScores.points}, 0)::int`,
@@ -652,6 +649,7 @@ export async function readGuild(
     })
     .from(guildMembers)
     .innerJoin(players, eq(players.id, guildMembers.playerId))
+    .innerJoin(accounts, eq(accounts.id, players.accountId))
     .leftJoin(
       guildScores,
       and(

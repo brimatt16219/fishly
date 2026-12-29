@@ -393,7 +393,8 @@ export class Trades {
       return open !== undefined && !between;
     };
     if (isBusy(seat) || isBusy(other)) return 'busy';
-    if (this.room.apart(seat, other)) return 'asks';
+    // Nobody hands things to themselves by way of another of their characters.
+    if (this.room.apart(seat, other) || seat.accountId === other.accountId) return 'asks';
     const friend = this.room.areFriends(seat, other);
     return lets(this.room.privacyOf(other).trades, { here: true, friend }) ? undefined : 'asks';
   }

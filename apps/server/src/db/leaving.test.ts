@@ -7,9 +7,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from './audit.ts';
 import { barKeyOf, pruneBars } from './bars.ts';
 import { rowsOf } from './boards.ts';
+import { accountOf, makeCharacter } from './characters.ts';
 import { type Database, type OpenDatabase, openDatabase } from './database.ts';
 import { KEEPING } from './keeping.ts';
-import { askToLeave, deleteDue, deletePlayer, stay } from './leaving.ts';
+import {
+  askCharacterToLeave,
+  askToLeave,
+  deleteAccount,
+  deleteDue,
+  stay,
+  takeBack,
+} from './leaving.ts';
 import { pruneModeration, UNFINISHED_DAYS } from './moderation.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import { fileInWords, playersFile } from './playersFile.ts';
@@ -39,7 +47,7 @@ async function person(name: string, email = `${name}@example.test`) {
     .values({ id: `way-${made}`, accountId: `google-${name}`, providerId: 'google', userId });
   const set = await store.setUp(userId, name, 'driftwood-rod', KEY);
   if (!set.ok) throw new Error('The name is taken');
-  return { userId, playerId: set.player.id, name, email };
+  return { userId, playerId: set.player.id, accountId: set.player.accountId, name, email };
 }
 type Person = Awaited<ReturnType<typeof person>>;
 
@@ -189,29 +197,24 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
   ledger: ({ playerId }) => store.changeCoins(playerId, 40, 'sold 2 fish'),
   blocks: (me, other) =>
     db.insert(t.blocks).values([
-      { blockerId: me.playerId, blockedId: other.playerId },
-      { blockerId: other.playerId, blockedId: me.playerId },
+      { blockerId: me.accountId, blockedId: other.accountId },
+      { blockerId: other.accountId, blockedId: me.accountId },
     ]),
   friends: async (me, other) => {
     const third = await person(`Third_${made}`);
     const pair = (a: string, b: string) =>
       a < b ? { lowId: a, highId: b } : { lowId: b, highId: a };
-    const low = { playerId: '00000000-0000-4000-8000-000000000001' };
-    const [account] = await db
-      .insert(t.accounts)
-      .values({ provider: 'dev', subject: 'the-lowest' })
-      .returning({ id: t.accounts.id });
-    await db
-      .insert(t.players)
-      .values({ id: low.playerId, accountId: account?.id ?? '', rodId: 'driftwood-rod' });
+    const low = '00000000-0000-4000-8000-000000000001';
+    await db.insert(t.accounts).values({ id: low, provider: 'dev', subject: 'the-lowest' });
+    await db.insert(t.players).values({ accountId: low, rodId: 'driftwood-rod' });
     await db.insert(t.friends).values([
-      { ...pair(me.playerId, other.playerId), askedBy: me.playerId, state: 'friends' },
-      { ...pair(me.playerId, third.playerId), askedBy: third.playerId },
-      { ...pair(me.playerId, low.playerId), askedBy: low.playerId },
+      { ...pair(me.accountId, other.accountId), askedBy: me.accountId, state: 'friends' },
+      { ...pair(me.accountId, third.accountId), askedBy: third.accountId },
+      { ...pair(me.accountId, low), askedBy: low },
     ]);
   },
-  friend_links: ({ playerId }) =>
-    db.insert(t.friendLinks).values({ playerId, token: 'a-link-of-theirs-only1' }),
+  friend_links: ({ accountId }) =>
+    db.insert(t.friendLinks).values({ accountId, token: 'a-link-of-theirs-only1' }),
   stall_goods: async (me, other) => {
     const stood = { kind: 'fish', contentId: 'dock-sprat', count: 1, price: 40, worth: 2 };
     await db.insert(t.stallGoods).values([
@@ -322,8 +325,10 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       },
     ]);
   },
-  sanctions: ({ playerId }) =>
-    db.insert(t.sanctions).values({ id: randomUUID(), playerId, kind: 'warning', why: 'spam' }),
+  sanctions: ({ playerId, accountId }) =>
+    db
+      .insert(t.sanctions)
+      .values({ id: randomUUID(), accountId, playerId, kind: 'warning', why: 'spam' }),
   bars: async () => {},
   owner_log: (me) =>
     db.insert(t.ownerLog).values([
@@ -381,14 +386,10 @@ describe('deleting an account', () => {
     for (const name of [...first, ...TABLES.filter((one) => !first.includes(one))]) {
       await SEEDS[name]?.(me, other, guildId);
     }
-    const [account] = await db
-      .select({ id: t.accounts.id })
-      .from(t.accounts)
-      .where(eq(t.accounts.subject, me.userId));
     const traces = [
       me.playerId,
       me.userId,
-      account?.id ?? '',
+      me.accountId,
       me.name,
       me.email,
       `google-${me.name}`,
@@ -398,7 +399,7 @@ describe('deleting an account', () => {
       rows.filter((row) => traces.some((trace) => row.toLowerCase().includes(trace.toLowerCase())));
 
     // The test is worth something only if there was something to find, in every table and in every
-    // column that points to a player.
+    // column that points to a player or an account.
     for (const [name, { fate }] of Object.entries(KEEPING)) {
       const found = leads(await dump(name)).length;
       // A trophy leads to them only by the thing it is written on, and goes with that.
@@ -410,11 +411,12 @@ describe('deleting an account', () => {
       const { name, foreignKeys } = getTableConfig(table);
       for (const key of foreignKeys) {
         const { columns, foreignTable } = key.reference();
-        if (foreignTable !== t.players) continue;
+        if (foreignTable !== t.players && foreignTable !== t.accounts) continue;
+        const id = foreignTable === t.players ? me.playerId : me.accountId;
         const column = sql.identifier(columns[0]?.name ?? '');
         const [row] = await rowsOf<{ count: number }>(
           db,
-          sql`select count(*)::int as count from ${sql.identifier(name)} where ${column} = ${me.playerId}`,
+          sql`select count(*)::int as count from ${sql.identifier(name)} where ${column} = ${id}`,
         );
         // Whichever of two ids is lower is chance: one of them is theirs.
         if (name !== 'friends')
@@ -426,7 +428,7 @@ describe('deleting an account', () => {
     const before = new Map<string, number>();
     for (const name of TABLES) before.set(name, (await dump(name)).length);
 
-    expect(await deletePlayer(db, me.playerId, KEY)).toBe(true);
+    expect(await deleteAccount(db, me.accountId, KEY)).toBe(true);
 
     for (const name of TABLES) expect(leads(await dump(name)), name).toEqual([]);
     expect(await db.$count(t.trophies)).toBe(0);
@@ -475,7 +477,7 @@ describe('deleting an account', () => {
       { playerId: me.playerId, guildId: first, rank: 'founder' },
       { playerId: next.playerId, guildId: first },
     ]);
-    await deletePlayer(db, me.playerId, KEY);
+    await deleteAccount(db, me.accountId, KEY);
     const rankOf = async (playerId: string) =>
       (await db.select().from(t.guildMembers).where(eq(t.guildMembers.playerId, playerId)))[0]
         ?.rank;
@@ -484,7 +486,7 @@ describe('deleting an account', () => {
     await db
       .insert(t.guildMembers)
       .values({ playerId: next.playerId, guildId: second, rank: 'founder' });
-    await deletePlayer(db, next.playerId, KEY);
+    await deleteAccount(db, next.accountId, KEY);
     const [ended] = await db.select().from(t.guilds).where(eq(t.guilds.id, second));
     expect(ended?.endedAt).not.toBeNull();
     // Its places on past boards stand under its name; they are not left to rot without a founder.
@@ -525,9 +527,9 @@ describe('asking for it, and thinking better of it', () => {
 
     await askToLeave(db, me.userId, me.name);
     await db
-      .update(t.players)
+      .update(t.accounts)
       .set({ leavesAt: new Date(Date.now() - 1000) })
-      .where(eq(t.players.id, me.playerId));
+      .where(eq(t.accounts.id, me.accountId));
     expect(await run()).toBe(1);
     expect(failed).toEqual([]);
     expect((await store.signedIn(me.userId)).state).toBe('new');
@@ -571,7 +573,14 @@ describe('a ban', () => {
   const holds = async (playerId: string) =>
     (await standingOf(db, [playerId])).get(playerId)?.words.map(({ word }) => word.kind);
   const say = (playerId: string, kind: string, until: Date | null) =>
-    db.insert(t.sanctions).values({ id: randomUUID(), playerId, kind, why: 'cheating', until });
+    db.insert(t.sanctions).values({
+      id: randomUUID(),
+      accountId: accountOf(playerId),
+      playerId,
+      kind,
+      why: 'cheating',
+      until,
+    });
   const later = (days: number) => new Date(Date.now() + days * 24 * 60 * 60_000);
 
   it('is not washed off by leaving, and is kept as nothing that can be read', async () => {
@@ -579,7 +588,7 @@ describe('a ban', () => {
     await say(me.playerId, 'mute', later(3));
     await say(me.playerId, 'ban', null);
     await say(me.playerId, 'warning', null);
-    await deletePlayer(db, me.playerId, KEY);
+    await deleteAccount(db, me.accountId, KEY);
     const kept = (await dump('bars')).join();
     expect(kept).not.toMatch(/washed|google|Washed_Off/i);
     expect(await db.$count(t.bars)).toBe(4);
@@ -609,7 +618,7 @@ describe('a ban', () => {
     const me = await person('Short_While');
     await say(me.playerId, 'suspension', later(2));
     await say(me.playerId, 'ban', null);
-    await deletePlayer(db, me.playerId, KEY);
+    await deleteAccount(db, me.accountId, KEY);
     const before = await db.$count(t.bars);
     await pruneBars(db, later(3));
     expect(await db.$count(t.bars)).toBe(before - 2);

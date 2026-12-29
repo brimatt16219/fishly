@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ACCOUNT_PATH } from '../auth/accountRoutes.ts';
 import { audit } from '../db/audit.ts';
 import { readFirst } from '../db/boards.ts';
+import { accountOf } from '../db/characters.ts';
 import {
   accounts,
   guilds,
@@ -294,7 +295,13 @@ describe('what the owner does, for somebody who is playing', () => {
     const { page, playerId } = await angler();
     await db()
       .insert(sanctions)
-      .values({ id: randomUUID(), playerId, kind: 'ban', why: 'cheating' });
+      .values({
+        id: randomUUID(),
+        accountId: accountOf(playerId),
+        playerId,
+        kind: 'ban',
+        why: 'cheating',
+      });
     await until(() => page.closed === CLOSE_HELD, 'the room to look', 5000);
   });
 

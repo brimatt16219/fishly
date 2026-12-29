@@ -5,6 +5,7 @@ import type { Application, NextFunction, Request, Response } from 'express';
 import express from 'express';
 import { headersOf } from '../auth/accountRoutes.ts';
 import type { Auth } from '../auth/auth.ts';
+import { charactersBeside } from '../db/characters.ts';
 import {
   dismiss,
   gainsOf,
@@ -272,6 +273,13 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
     }
   }
 
+  /** What was said of one character holds for whichever of the account's is played. */
+  async function tellAll(playerId: string): Promise<void> {
+    for (const id of await charactersBeside(store.db, playerId)) {
+      social().tell(id, { kind: 'words' });
+    }
+  }
+
   /** Fish that went may have swum in the hall of their guild: whoever stands there sees them gone. */
   async function showHall(playerId: string): Promise<void> {
     const guildId = await guildOf(store.db, playerId);
@@ -297,12 +305,13 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
         break;
       case 'lift': {
         const word = await wordNamed(db, deed.id);
-        if (!word || word.liftedAt) throw new NotDone('gone');
+        // Of a character who is gone, with no other in the account, nothing can be undone until there is one.
+        if (!word?.playerId || word.liftedAt) throw new NotDone('gone');
         const { playerId, kind } = word;
         if (kind === 'gains') {
           await inTheirPlace(playerId, (seat) => lift(db, byId, seat, deed.id));
         } else await lift(db, byId, playerId, deed.id);
-        social().tell(playerId, { kind: 'words' });
+        await tellAll(playerId);
         break;
       }
       case 'close':
@@ -322,7 +331,7 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
         await joke(db, byId, deed.joke);
         break;
     }
-    if (about) social().tell(about, { kind: 'words' });
+    if (about) await tellAll(about);
     forgetBoards(db);
   }
 }

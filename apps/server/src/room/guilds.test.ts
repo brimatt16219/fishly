@@ -215,7 +215,8 @@ describe('guild chat', () => {
     const outside = await game.join('outside-page');
     open.push(outside);
     await game.store.block(a.playerId, c.playerId, crypto.randomUUID());
-    a.seat.blocks.push({ id: 'x', playerId: c.playerId, name: 'c' });
+    const { accountId = '' } = c.seat;
+    a.seat.blocks.push({ id: 'x', accountId, playerIds: [c.playerId], name: 'c' });
     a.room.send(ROOM.guild, { type: 'say', text: 'Anybody at the well?' });
     await until(() => lines(b).length === 1 && lines(a).length === 1, 'the line');
     expect(lines(a)[0]).toMatchObject({ text: 'Anybody at the well?', mine: true });

@@ -118,6 +118,17 @@ describe('signing in with an emailed code', () => {
     expect((await page.request(`${ACCOUNT_PATH}/me`)).data).toEqual({
       signedIn: true,
       setUp: true,
+      characters: [
+        {
+          id: expect.any(String),
+          name: 'Tide_Runner',
+          look: null,
+          level: 1,
+          seen: expect.any(String),
+          leaves: null,
+        },
+      ],
+      playing: expect.any(String),
       name: 'Tide_Runner',
       nextNameChange: null,
       look: null,

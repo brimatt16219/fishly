@@ -1,6 +1,7 @@
-import { type BoardsMessage, type BoardsRequest, monthOf, ROOM } from '@fishly/shared';
+import { type BoardsMessage, type BoardsRequest, monthOf, PRIVACY, ROOM } from '@fishly/shared';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { setPrivacy } from '../db/friends.ts';
 import { closeMonth } from '../db/guildMonth.ts';
 import { foundGuild } from '../db/guilds.ts';
 import { guildScores } from '../db/schema.ts';
@@ -40,10 +41,11 @@ describe('the boards', () => {
   it('name who may be named, and nobody by an id', async () => {
     const [me, quiet, apart, plain] = [
       await game.player('board-me-1', 'BoardMe'),
-      await game.player('board-quiet-1', 'BoardQuiet', { privacy: { boards: false } }),
+      await game.player('board-quiet-1', 'BoardQuiet'),
       await game.player('board-apart-1', 'BoardApart'),
       await game.player('board-plain-1', 'BoardPlain'),
     ];
+    await setPrivacy(game.database.db, quiet, { ...PRIVACY, boards: false });
     await landed(quiet, 90);
     await landed(apart, 80);
     await landed(plain, 70);
