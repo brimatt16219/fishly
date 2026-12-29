@@ -165,6 +165,17 @@
 .screen .own > .foot > .number {
   color: #86d67c;
 }
+/* One's own already. Where nothing more can be done with it, all of it is grey but for that. */
+.screen .own > .foot.owned > .number {
+  color: #ff7a6b;
+}
+.screen button.thing-cell.spent:not([aria-selected="true"]) {
+  background-color: #1b2733;
+}
+.screen .thing-cell.spent > .place > .picture,
+.screen .thing.spent > .place > .picture {
+  filter: grayscale(1) brightness(0.6);
+}
 /* Not one's own yet: only its shape shows well, under a lock. */
 .screen .thing-cell.locked > .place > .picture,
 .screen .thing.locked > .place > .picture {
