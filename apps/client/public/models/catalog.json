@@ -208,7 +208,8 @@
   "gliders": "gliders.glb",
   "shore": "shore.glb",
   "kit-landings": "kit-landings.glb",
-  "inside-quay-shops": "inside-quay-shops.glb"
+  "inside-quay-shops": "inside-quay-shops.glb",
+  "opening": "opening.glb"
  },
  "models": [
   {
@@ -186661,6 +186662,96 @@
       -3.5,
       1.15,
       3.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-bascombe",
+   "group": "opening",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-bascombe__0",
+     "triangles": 512,
+     "min": [
+      -0.91,
+      -0.24,
+      -2.47
+     ],
+     "max": [
+      0.91,
+      1.22,
+      2.6
+     ],
+     "lights": [
+      [
+       0.0,
+       0.96,
+       2.3
+      ]
+     ],
+     "feet": [
+      -0.91,
+      -2.47,
+      0.91,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rower-bascombe",
+   "group": "opening",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "rower-bascombe__0",
+     "triangles": 96,
+     "min": [
+      -0.42,
+      -0.02,
+      -0.16
+     ],
+     "max": [
+      0.42,
+      0.6,
+      0.509
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.16,
+      0.42,
+      0.509
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bascombe-oar",
+   "group": "opening",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bascombe-oar__0",
+     "triangles": 40,
+     "min": [
+      -0.55,
+      -0.04,
+      -0.1
+     ],
+     "max": [
+      2.16,
+      0.04,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.1,
+      2.16,
+      0.1
      ]
     }
    ]

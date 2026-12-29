@@ -452,6 +452,7 @@ export * from './glide.ts';
 export * from './grab.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
+  beginsAt,
   GUIDE_FINISHED,
   type GuideEvent,
   type GuideMessage,
@@ -459,8 +460,10 @@ export {
   goalLine,
   guideAfter,
   guideStep,
+  isTaught,
   readGuideRequest,
   settled as settledGuide,
+  stepOfId,
 } from './guide.ts';
 export {
   type Bounty,

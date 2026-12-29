@@ -1966,16 +1966,16 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **The work is split into four pull requests (task 1.12):** the walk map; the island and town; the aquarium hall, harbourmaster, boat dock and notice board; and the townsfolk.
 - **Laid out anew as a whole (decided and built 2026-12-28, task 5.131).** Much had been added that the first plan did not know of. Everything that was on the island is still there. The owner chose: a bit bigger, everything from the start (the old quay too), and clear districts, each with a look of its own; and accepted the plan from a drawing. From the pier one sees straight down the market street to the aquarium's doors. Two rings of paths join the districts: street, harbour, quiet quarter and back; street, wild side and back.
 
-  | District      | Where               | What stands there                                                                                                                                             | Its look                                         |
-  | ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-  | Arrival quay  | North coast, middle | The pier where Old Bascombe is and players arrive, the well, the fish stall, the tackle shop on its terrace, the notice board                                 | Cut stone, blue roof, nets and barrels           |
+  | District      | Where               | What stands there                                                                                                                                               | Its look                                         |
+  | ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+  | Arrival quay  | North coast, middle | The pier where Old Bascombe is and players arrive, the well, the fish stall, the tackle shop on its terrace, the notice board                                   | Cut stone, blue roof, nets and barrels           |
   | Market street | South from the quay | The Last Peg, the clothes shop; four stalls; Undersold's old boat                                                                                               | Red setts, awnings, strings of lanterns          |
-  | Guild square  | The street's end    | Ida Fairlead and the four statues; behind them the aquarium hall closes the street                                                                            | Pale slabs with a blue lozenge, clipped hedges   |
-  | Harbour       | North-east          | Two docks with berths, the shipwright and her slipway, the harbourmaster, the warehouse with Lost Property, the guest berth                                   | Planks, slate roofs, heaps of goods              |
-  | Cliff         | East                | The lighthouse, stairs, benches, a kitchen garden at its foot                                                                                                 | Rock and pines                                   |
-  | Quiet quarter | South-east          | The Spare Blanket, the inn; the post office with mailbox and job board; the bakery; homes; draughts on the green                                              | Roofs grown over with moss, garden beds, washing |
+  | Guild square  | The street's end    | Ida Fairlead and the four statues; behind them the aquarium hall closes the street                                                                              | Pale slabs with a blue lozenge, clipped hedges   |
+  | Harbour       | North-east          | Two docks with berths, the shipwright and her slipway, the harbourmaster, the warehouse with Lost Property, the guest berth                                     | Planks, slate roofs, heaps of goods              |
+  | Cliff         | East                | The lighthouse, stairs, benches, a kitchen garden at its foot                                                                                                   | Rock and pines                                   |
+  | Quiet quarter | South-east          | The Spare Blanket, the inn; the post office with mailbox and job board; the bakery; homes; draughts on the green                                                | Roofs grown over with moss, garden beds, washing |
   | Wild side     | West                | The workshop yard, Gideon's cottage, the footbridge, the door to the First Rods, the pond with its one red tree, the wood with the Lie-Down and a stone watcher | Thatch, stepping stones in moss, low lamps       |
-  | South beach   | The whole south     | Old boats, nets, traps, and room for the festivals                                                                                                            | Sand                                             |
+  | South beach   | The whole south     | Old boats, nets, traps, and room for the festivals                                                                                                              | Sand                                             |
 
   An arch with a sign and no words stands over the way into the harbour, the quiet quarter, the wild side and the beach. The stream runs from the pond north to the sea; only the pond is fished. The north water before the docks is harbour, the water round the cliff and down the east coast rocks, and the rest shallows. Every place has its position once, in `packages/content/src/maps/quayPlaces.ts`, and what stands by it is measured from there.
 - **The clothes shop is a tiny crammed boutique (decided 2026-12-28, built),** narrow and full of hats up to the ceiling, with a very proud owner and a dressing room far bigger than it could possibly be. It takes the place of the wardrobe.
@@ -3794,7 +3794,16 @@ Full detail is in `docs/rendering.md`.
 
 ### Onboarding
 
-**Decided (2026-12-28), not built yet:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+**Decided (2026-12-28), built in task 5.132:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+
+**The story opening, as built. Proposed until the owner has played it:**
+
+- **Who sees it:** every new character, also the second and third of an account. Whoever has played before never does. Several at once each have a boat of their own, and no page shows anybody who is still on the way in.
+- **The way in** takes about twenty-five seconds, close under the lighthouse, in a mist that lifts, and at dawn whatever the hour is ashore. Bascombe says three lines. He stops off the pier, and the player casts and reels by themselves.
+- **The first fish** is decided by the room as any other: always a Dock Sprat, which bites a little sooner than usual. If it gets away, the next cast has another.
+- **Ashore, one thing at a time,** each done by doing it: look into the bag, sell the fish, open the book, look at the Quayside Rod at the tackle shop, open the map, and then save for the rod. Selling before looking into the bag counts for both.
+- **Taken up again:** whoever leaves in the boat is in it again, most of the way in. Ashore they go on at the step they were on.
+- **"I know the way"** stands beside the goal and asks once. Whoever has another character that has begun is asked by Bascombe as soon as they sit in the boat.
 
 **Who will you play? (decided 2026-12-28, built in task 5.130.)** After Play and signing in stand the three characters of the account, each with its name, its level and the day it was last played, and an empty place offers a new one. Somebody new does not see it: age check, name and creator come as before. Settings has "Change character", which leads back there.
 
@@ -3812,7 +3821,7 @@ Full detail is in `docs/rendering.md`.
 - **The guide is Old Bascombe,** the old fisher on the old quay's pier, a few steps from where players arrive.
 - **Guide, then earn it.** The guided cast, catch and sale take about three minutes. Then a goal line counts the coins still needed for the Quayside Rod, about 17 more minutes of fishing, and leads the player to the tackle shop. The economy is not changed for it: no gift of coins and no cheaper rod. (The earlier wording had the rod bought within three minutes, which the prices in section 7 do not allow.)
 - **A goal line and a marker.** While guided, a short goal line shows at the top of the screen, and a marker bobs over the place to go next, or points to it from the edge of the screen when it is out of view. On a phone the goal line sits above the thumb controls instead. While saving for the rod the marker waits until the player has the coins, then leads to the tackle shop.
-- **Kept on the server, and skippable.** The room keeps which step each player is on, one small number and nothing personal, so it carries over between devices. A Skip button ends it for good. Players who existed before the guide start with it finished.
+- **Kept on the server, and skippable.** The room keeps which step each player is on, one small number and nothing personal, so it carries over between devices. A button, "I know the way", ends it for good. Players who existed before the guide start with it finished.
 - **Built** in task 1.13: the steps and what Bascombe says are game data in `packages/content/src/guide.ts`. Talking to him again repeats the advice for the step the player is on.
 
 ### The character creator

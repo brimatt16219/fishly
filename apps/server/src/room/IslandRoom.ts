@@ -67,6 +67,7 @@ import {
   type BookRecord,
   type BossMessage,
   bandOf,
+  beginsAt,
   bellHolds,
   bookEntry,
   bossDeeds,
@@ -219,6 +220,7 @@ import {
   startTrial,
   startWeather,
   staysNow,
+  guideStep as stepInGuide,
   strayOver,
   streamSeed,
   type Thing,
@@ -384,6 +386,7 @@ import { Night } from './Night.ts';
 import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
 import { OldPike } from './OldPike.ts';
+import { Opening } from './Opening.ts';
 import { Orchard } from './Orchard.ts';
 import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
@@ -630,6 +633,9 @@ async function refuseHeld(store: PlayerStore, playerId: string): Promise<void> {
   throw new ServerError(CLOSE_HELD, JSON.stringify(message));
 }
 
+/** What the shared state has as the floor of somebody who is still being rowed in (`Opening.ts`). */
+const ARRIVING = 'arriving';
+
 /** How much farther than its page thinks a player may be from a trap or a helm, in metres. */
 const REACH_SLACK = 0.5;
 /** The most of its own deck that a trap is let down over, in metres. */
@@ -693,6 +699,8 @@ export interface Seat {
   alsoLimited?: boolean;
   /** Where the player is in the guided first catch. */
   guideStep: number;
+  /** Of the boat they are rowed in with: whether they sat in it before, and whether another character of theirs did. */
+  rowed?: Pick<GuideMessage, 'again' | 'knows'>;
   /** The places in the sea they have landed on, by id, home first. */
   visited: string[];
   /** What is afloat for them, their map and their chests. */
@@ -852,6 +860,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (boat && boat.rider !== rider) boat.rider = rider;
     },
   });
+  /** Old Bascombe's boat, in which everybody new comes in. */
+  private readonly opening = new Opening();
   private readonly deep = new Deep(() => islandSettings.content.godsdeep);
   private readonly ember = new Ember({
     content: () => islandSettings.content,
@@ -1765,6 +1775,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...this.halfPint.backs,
       ...this.lines.backs,
       ...this.punts.backs,
+      this.opening.back,
     ];
     this.bell = new Bell(islandSettings.content.bell);
     this.shrine = new Shrine(islandSettings.content.shrine);
@@ -2277,7 +2288,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   override async onJoin(
     client: Client,
-    options?: { look?: unknown; devKey?: unknown },
+    options?: { look?: unknown; devKey?: unknown; opening?: unknown },
     joiner?: Joiner,
   ): Promise<void> {
     const saved = await this.seatPlayer(client, joiner?.playerId, options?.devKey);
@@ -2406,6 +2417,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const { weather, season } = this.state;
           return { ...cloud, time: timeOfDay(this.state.hour), weather, season };
         }
+        const { weather, season } = this.state;
+        const first = this.opening.water(this.seats.get(id), { x, z }, { weather, season });
+        if (first !== undefined) return first ?? undefined;
         const mapped = this.walk.waterAt(x, z);
         if (!mapped || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
         // The pool in the Swallow may hold a sea that she passed.
@@ -2607,6 +2621,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       watch: this.counts.beside(watch),
       ...(progress && { progress }),
     });
+    const wasAt = saved?.guideStep ?? 0;
+    const begins = beginsAt(content.guide, wasAt, {
+      isNew: this.opening.isNew(saved),
+      showsBoat: options?.opening === true,
+    });
+    const isRowed = stepInGuide(content.guide, begins)?.aboard === true;
     const seat: Seat = {
       id,
       host,
@@ -2621,7 +2641,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       canRemake: saved?.canRemake ?? false,
       blocks: saved ? [...saved.blocks] : [],
       alsoLimited: saved?.social.alsoLimited ?? false,
-      guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
+      guideStep: settledGuide(content.guide, begins, (rodId) => bag.owns(rodId)),
+      ...(isRowed && {
+        rowed: {
+          ...(begins === wasAt && { again: true as const }),
+          ...(saved?.knowsWay && { knows: true as const }),
+        },
+      }),
       book,
       visited,
       finds,
@@ -2725,10 +2751,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
     this.firsts.arrived(seat, saved?.quests);
-    const isBack = !joiner?.near && this.returning.back(seat, saved?.whereabouts);
-    if (joiner?.near) this.putNear(seat, joiner.near);
+    // Whoever is still being rowed in is nowhere else, whoever calls them.
+    const isBack = isRowed || (!joiner?.near && this.returning.back(seat, saved?.whereabouts));
+    if (joiner?.near && !isRowed) this.putNear(seat, joiner.near);
     this.rides.arrived(seat);
     this.inns.arrived(seat, saved?.inn, !joiner?.near && !isBack);
+    if (isRowed) this.boardAt(seat, this.opening.back.id, this.opening.sits);
     this.keepForFriends();
   }
 
@@ -3928,6 +3956,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.halfPint.outside(seat) !== undefined ||
       this.punts.isIn(seat) ||
       this.lines.outside(seat) !== undefined ||
+      this.opening.isIn(seat) ||
       this.lift.holds(seat.aboard?.ownerId),
     toHallDoor: (seat) => {
       if (!seat.inside) return false;
@@ -4125,7 +4154,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
-    player.inside = typeof seat.inside === 'string' ? seat.inside : (seat.inside?.hall.key ?? '');
+    // Nobody meets whoever is still on the way in: no page shows them, not even to each other.
+    player.inside = this.opening.isIn(seat)
+      ? ARRIVING
+      : typeof seat.inside === 'string'
+        ? seat.inside
+        : (seat.inside?.hall.key ?? '');
     player.dark = seat.inside === 'hold' && seat.lampOut === true;
     player.x = shown.x;
     player.z = shown.z;
@@ -7450,6 +7484,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.counts.guide(event.type === 'skip' ? 'skipped' : id);
     this.saveGuide(seat);
     this.sendGuide(seat);
+    if (this.opening.isIn(seat) && !islandSettings.content.guide.steps[step]?.aboard) {
+      const { x, z, facing } = this.opening.ashore;
+      this.putAshore(seat, { x, z }, 'You stepped ashore.', facing);
+    }
   }
 
   private saveGuide(seat: Seat): void {
@@ -7457,8 +7495,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.write(seat, (store, who) => store.setGuideStep(who, step));
   }
 
+  private isRowed({ guideStep }: Seat): boolean {
+    return stepInGuide(islandSettings.content.guide, guideStep)?.aboard === true;
+  }
+
   private sendGuide(seat: Seat): void {
-    const message: GuideMessage = { step: seat.guideStep };
+    const message: GuideMessage = {
+      step: seat.guideStep,
+      ...(this.isRowed(seat) && seat.rowed),
+    };
     this.clients.getById(seat.id)?.send(ROOM.guide, message);
   }
 

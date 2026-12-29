@@ -8,6 +8,7 @@ import {
   type FindCount,
   type Findings,
   type FishVariant,
+  GUIDE_FINISHED,
   type HallStore,
   type HuntRecord,
   type LostFish,
@@ -130,6 +131,8 @@ export interface SavedPlayer {
   blocks: SavedBlock[];
   /** Where they are in the guided first catch. */
   guideStep: number;
+  /** Whether another character of the account has begun: they need not be shown how. Asked only while this one is in the guide. */
+  knowsWay: boolean;
   /** The id of the title they wear, unchecked, if any. */
   title: string | null;
   /** The places in the sea they have landed on, unchecked. */
@@ -573,6 +576,20 @@ export class PlayerStore {
       .from(stockLog)
       .where(and(eq(stockLog.playerId, playerId), eq(stockLog.reason, FIRST_VISIT)))
       .limit(1);
+    const others =
+      player.guideStep === GUIDE_FINISHED
+        ? []
+        : await this.db
+            .select({ id: players.id })
+            .from(players)
+            .where(
+              and(
+                eq(players.accountId, player.accountId),
+                ne(players.id, playerId),
+                ne(players.guideStep, 0),
+              ),
+            )
+            .limit(1);
     const week = await this.lastWeek(playerId);
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
     const fought = await this.db
@@ -680,6 +697,7 @@ export class PlayerStore {
       worn: player.charms,
       blocks: blocked,
       guideStep: player.guideStep,
+      knowsWay: others.length > 0,
       title: player.title,
       visited: player.visited,
       whereabouts: player.whereabouts,

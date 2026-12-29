@@ -1,3 +1,4 @@
+import { OPENING } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import { Arrow, largeArrow, stepOf, wayOf } from './arrows';
 import { type Frame, toEdge, within } from './edge';
@@ -15,6 +16,9 @@ const EDGE = 28;
 const HOP = [0, 0, 1, 2, 2, 1];
 const HOP_SECONDS = 1.2;
 const HOP_ROOM = Math.max(...HOP);
+
+/** What skips it: also asked in so many words of whoever has another character. */
+const KNOWS = OPENING.knows.skip;
 
 export class GuideBar {
   readonly element = document.createElement('div');
@@ -35,17 +39,17 @@ export class GuideBar {
     this.text.className = 'text';
     this.skip.type = 'button';
     this.skip.className = 'skip';
-    this.skip.textContent = 'Skip';
+    this.skip.textContent = KNOWS;
     // Skipping ends the guide for good, so it asks once.
     const yes = document.createElement('button');
     yes.type = 'button';
-    yes.textContent = 'Skip';
+    yes.textContent = 'Yes';
     const no = document.createElement('button');
     no.type = 'button';
-    no.textContent = 'Keep';
+    no.textContent = 'No';
     this.sure.className = 'sure';
     this.sure.hidden = true;
-    this.sure.append('Skip the guide for good?', yes, no);
+    this.sure.append('Do without the guide?', yes, no);
     this.skip.addEventListener('click', () => this.asking(true));
     no.addEventListener('click', () => this.asking(false));
     yes.addEventListener('click', () => {
