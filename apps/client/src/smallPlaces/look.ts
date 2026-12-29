@@ -102,8 +102,8 @@ const OWL_DAY: PlaceLook = {
 };
 const OWL_DUSK: PlaceLook = {
   ...OWL_DAY,
-  light: 0.8,
-  ambient: 1.04,
+  light: 0.92,
+  ambient: 1.16,
   sun: hex(0xff9c6c),
   sky: hex(0x5a6ca8),
   mistColor: hex(0xb880a0),
@@ -112,8 +112,8 @@ const OWL_DUSK: PlaceLook = {
 /** At night the gold is only a memory of it, but the lamps, the caps and the great tree are at their best. */
 const OWL_NIGHT: PlaceLook = {
   ...OWL_DAY,
-  light: 0.96,
-  ambient: 1.24,
+  light: 1.08,
+  ambient: 1.38,
   tint: [1, 1, 1.05],
   sun: hex(0xb8b4f0),
   sunShare: 0.5,
