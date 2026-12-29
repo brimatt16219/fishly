@@ -1663,6 +1663,14 @@
         gap: 6px;
         pointer-events: auto;
       }
+      /* In Old Bascombe's boat a newcomer has nothing yet that these would show. */
+      body.rowed-in #top .icon:not([aria-label^='Settings']) {
+        display: none;
+      }
+      body.rowed-in :is(#player, #minimap),
+      body.rowed-dark :is(#top, #goal, #touch) {
+        visibility: hidden;
+      }
       #place[hidden],
       #helm[hidden] {
         display: none;

@@ -110,6 +110,14 @@ describe('the guided first catch in the room', () => {
 
     await page.walkTo(inFront(SHOPS.merchants[0]));
     page.room.send(ROOM.bag, { type: 'sellAll' });
+    for (const [step, look] of [
+      ['book', 'book'],
+      ['rod', 'shop'],
+      ['map', 'chart'],
+    ] as const) {
+      await until(() => page.step() === at(step));
+      page.room.send(ROOM.guide, { type: 'look', at: look });
+    }
     await until(() => page.step() === at('save'));
 
     await page.server.saved();
