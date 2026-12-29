@@ -4,6 +4,8 @@ import {
   type RodKept,
   type RodMomentKind,
   type RodPiece,
+  type RodSight,
+  type TimeOfDay,
 } from '@fishly/content';
 
 /**
@@ -60,6 +62,7 @@ export const remembers = ({
   returns,
   pieces,
   hand,
+  risk,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -77,6 +80,7 @@ export const remembers = ({
     returns,
     pieces,
     hand,
+    risk,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
@@ -112,7 +116,16 @@ export function keptAfterCatch(
     fish,
     caught = false,
     ship = false,
-  }: { clean: boolean; spent?: number; fish?: string; caught?: boolean; ship?: boolean },
+    time,
+  }: {
+    clean: boolean;
+    spent?: number;
+    fish?: string;
+    caught?: boolean;
+    ship?: boolean;
+    /** The hour it was cast in. */
+    time?: TimeOfDay;
+  },
 ): { kept: RodKept; due: boolean } {
   const { hearts, sprouts } = gives;
   const every = turnsNeeded(gives);
@@ -125,6 +138,12 @@ export function keptAfterCatch(
     const turns = ship || !clean ? 0 : Math.min(calls.clean, kept.turns + 1);
     const meals = Math.min(most, kept.meals + (caught ? 1 : 0));
     return { kept: { ...kept, hearts: saved, falls: 0, turns, meals }, due: kept.meals > 0 };
+  }
+  // What it has won stays with it over the day, and is at stake again in the evening.
+  if (gives.risk) {
+    const won = clean ? Math.min(gives.risk.most, kept.turns + 1) : 0;
+    const turns = isRisky(gives, time) ? won : kept.turns;
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // What the cold has done to a rod is not a matter of catches.
   if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
@@ -164,6 +183,9 @@ export function keptAfterCatch(
   return { kept: { ...after, kinds }, due: turns === every };
 }
 
+const isRisky = ({ risk }: GearGives, time: TimeOfDay | undefined): boolean =>
+  time !== undefined && risk?.times.includes(time) === true;
+
 /** Where the player of a rod is, as far as the cold goes: in it, out of doors but out of it, or in the warm. */
 export type Chill = 'cold' | 'mild' | 'indoors';
 
@@ -194,14 +216,20 @@ export const keptShown = (kept: RodKept, gives: GearGives = {}): RodKept =>
   gives.returns && kept.kinds?.length ? { ...kept, kinds: [UNSEEN] } : kept;
 
 /** After one got away in the fight. Every heart it had is gone, or it would have gone on. */
-export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0, fish?: string): RodKept {
+export function keptAfterLoss(
+  kept: RodKept,
+  gives: GearGives,
+  spent = 0,
+  fish?: string,
+  time?: TimeOfDay,
+): RodKept {
   const falls = gives.falls ? Math.min(gives.falls.most, kept.falls + 1) : 0;
   return {
     ...kept,
     hearts: Math.max(0, kept.hearts - spent),
     falls,
     // The clean ones in a row begin anew. What the hand holds it does not let go.
-    ...(gives.hand && { turns: 0 }),
+    ...((gives.hand || isRisky(gives, time)) && { turns: 0 }),
     ...(gives.returns && fish !== undefined && { kinds: [fish] }),
   };
 }
@@ -260,11 +288,23 @@ export type RodMessage =
   /** All that lies in the water now, on joining and whenever something is left. */
   | { type: 'left'; all: LeftView[] }
   /** Somebody else's rod did what one can see. `ship`: what clean catches called up is under their bobber. */
-  | { type: 'did'; by: string; moment: RodMomentKind | 'ship'; n: number }
+  | { type: 'did'; by: string; moment: RodSight; n: number }
   /** How a door stands that asks for something: which of its fish it has, by place, and for how many seconds more it is open. */
   | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
 
-const MOMENT_KINDS: readonly RodMomentKind[] = ['wave', 'charge', 'falls', 'lamps', 'slam', 'hand'];
+const MOMENT_KINDS: readonly RodMomentKind[] = [
+  'wave',
+  'charge',
+  'falls',
+  'lamps',
+  'slam',
+  'hand',
+  'dodge',
+  'tiptoe',
+  'pair',
+  'grapnel',
+  'tune',
+];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;

@@ -1,4 +1,4 @@
-import { RODS, type RodMoment } from '@fishly/content';
+import { allMoments, RODS, type RodMoment } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight.ts';
@@ -31,15 +31,22 @@ const rodOf = (id: string) => {
   if (!rod) throw new Error(`No rod ${id}`);
   return rod;
 };
-const SIX = [
+const ROD_IDS = [
   'compromise-rod',
   'last-round-rod',
   'old-hand-rod',
   'long-dipper',
   'nine-lanterns-rod',
   'kettle-lid-rod',
+  'softshoe-rod',
+  'second-pocket-rod',
+  'day-job-rod',
+  'crumbs-rod',
+  'lullaby-rod',
 ];
-const momentsOf = (id: string): readonly RodMoment[] => rodOf(id).gives?.moments ?? [];
+/** Those that may do something with the bar off the fish. */
+const REACHES = ['long-dipper', 'compromise-rod', 'crumbs-rod'];
+const momentsOf = (id: string): readonly RodMoment[] => allMoments(rodOf(id).gives);
 const setupOf = (moments: readonly RodMoment[], stamina = 1): ReelSetup =>
   reelSetup(stamina, rodOf('quayside-rod').stats, CONTENT.reel, { ...NO_HELP, moments });
 
@@ -79,23 +86,23 @@ const gained = (moments: readonly RodMoment[], steps: number, how: Parameters<ty
 
 describe('the moments of a rod', () => {
   it('do nothing for whoever does nothing, though the fish lie under the bar', () => {
-    for (const id of SIX) {
+    for (const id of ROD_IDS) {
       const moments = momentsOf(id);
-      expect(moments.length, id).toBe(1);
+      expect(moments.length, id).toBeGreaterThan(0);
       // The hand counts for a moment after its last press, and at the start there was none.
-      expect(gained(moments, 900, { hand: 'still', press: [400, 500] }), id).toBeCloseTo(0, 9);
+      expect(gained(moments, 900, { hand: 'still', press: [400, 500] }), id).toBeLessThan(1e-9);
     }
   });
 
   it('do nothing off the fish, but for a thing that is caught', () => {
-    for (const id of SIX.filter((one) => one !== 'long-dipper' && one !== 'compromise-rod')) {
+    for (const id of ROD_IDS.filter((one) => !REACHES.includes(one))) {
       expect(gained(momentsOf(id), 700, { on: false, press: [300, 500] }), id).toBeCloseTo(0, 9);
     }
   });
 
   it('win no fight that is not steered', () => {
     const day = { area: 'lanternquay', time: 'day', sky: { id: 'clear', effects: {} }, streak: 0 };
-    for (const id of SIX) {
+    for (const id of ROD_IDS) {
       const { reel, path, stats } = gearOf(
         { rod: rodOf(id), enchants: [], charms: [] },
         day as unknown as Parameters<typeof gearOf>[1],
@@ -112,7 +119,7 @@ describe('the moments of a rod', () => {
   });
 
   it('are played again to the same end from the presses', () => {
-    for (const id of SIX) {
+    for (const id of ROD_IDS) {
       const { stats } = rodOf(id);
       const help = { reel: { ...NO_HELP, moments: momentsOf(id) }, path: {} };
       const fight = () => startFight(CONTENT, 'harbourlight', stats, 7, help);

@@ -13,6 +13,7 @@ import {
   chargeAfter,
   type FightSign,
   hasSecond,
+  isDrowsy,
   isHeld,
   isInTheAir,
   isStruck,
@@ -113,6 +114,8 @@ export interface FishingEvents {
   moment?: (event: MomentEvent) => void;
   /** What clean catches in a row call up is under the bobber. */
   ship?: () => void;
+  /** The rod dreams: which of its dreams it is, for this cast. */
+  dream?: (n: number) => void;
   /** The bar fetched something bright, or the fish ran into the post. */
   gift?: (what: 'glint' | 'post') => void;
   /** The fish has grown calmer, and the bar wider. */
@@ -346,6 +349,7 @@ export class FishingLoop {
           this.events.note('You cast into what somebody left here. Fish bite sooner.');
         }
         if (message.ship) this.events.ship?.();
+        if (message.dream !== undefined) this.events.dream?.(message.dream);
         if (message.seen) this.events.beside?.(message.seen);
         break;
       case 'refused':
@@ -512,8 +516,8 @@ export class FishingLoop {
       if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);
       if (reel.state.ways && reel.state.ways.givenAt !== given) this.events.given?.();
       reel.inTheAir = isInTheAir(fish);
-      // One that smoulders waits every other step, and is not held still.
-      const isSlow = waited <= 1 && step <= (reel.state.moments?.burnsUntil ?? -1);
+      // One that smoulders or nods waits every other step, and is not held still.
+      const isSlow = waited <= 1 && isDrowsy(reel.setup.moments, reel.state.moments, step);
       reel.held = (isAsleep && !isSlow && !reel.state.listening) || isHeld(fish);
       if (isStruck(fish)) {
         reel.struckAt = reel.state.step;

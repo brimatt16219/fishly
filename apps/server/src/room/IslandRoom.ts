@@ -8137,6 +8137,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'ship':
         this.rodWorks.showMoment(id, 'ship');
         break;
+      case 'dream':
+        this.rodWorks.showMoment(id, 'dream', sight.n);
+        break;
       case 'fight':
         player.line = 'fight';
         break;
@@ -8721,6 +8724,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seams === true && seat) this.dullstone.refill(seat);
     if (typeof shore === 'string' && seat) this.shore.force(seat, shore);
     if (offering === true) this.offerings.force();
+    else if (typeof offering === 'string') this.offerings.force(offering);
     if (typeof cleans === 'number' && seat) this.rodWorks.force(seat, cleans);
     if (typeof button === 'string') this.lostButton.force(button);
     if (typeof bones === 'number' && seat) this.digs.force(seat, bones);

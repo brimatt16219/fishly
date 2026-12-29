@@ -4,10 +4,12 @@ import type {
   BaitClass,
   Charm,
   GearGives,
+  RodForm,
   RodKept,
   RodStats,
   Season,
   StatChange,
+  TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
 import { COLD } from '@fishly/content';
@@ -32,6 +34,8 @@ export interface Worn {
   kept?: RodKept;
   /** How many rings are on a rod that has them (`tackle.ts`). */
   rings?: number;
+  /** Which of its dreams a rod that dreams has on this cast. Awake, if left out. */
+  dream?: number;
 }
 
 /** What a bait is for, for a rod whose gift follows it. A coat of its own comes before any stat, and its best stat before the rest. */
@@ -45,7 +49,14 @@ export function baitClassOf({ coat, coats, stats }: Bait): BaitClass {
 }
 
 /** All that one piece gives with this bait on the hook and so many meals in it, its own first. */
-export function givesNow(gives: GearGives, bait?: Bait, meals = 0, cold = false): GearGives[] {
+export function givesNow(
+  gives: GearGives,
+  bait?: Bait,
+  meals = 0,
+  cold = false,
+  time?: TimeOfDay,
+  dream?: number,
+): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
   const { cup } = gives;
   return [
@@ -54,8 +65,21 @@ export function givesNow(gives: GearGives, bait?: Bait, meals = 0, cold = false)
     ...(gives.inCold && cold ? [gives.inCold] : []),
     ...grown.map((step) => step.gives),
     ...(cup && meals >= cup.fish ? [{ heavier: cup.heavier }] : []),
+    ...(formAt(gives, time) ? [formAt(gives, time)?.gives ?? {}] : []),
+    ...(dream === undefined ? [] : [gives.dreams?.[dream]?.gives ?? {}]),
   ];
 }
+
+/** What a rod of two forms is at an hour. */
+export const formAt = ({ forms }: GearGives = {}, time?: TimeOfDay): RodForm | undefined =>
+  time && forms?.find(({ times }) => times.includes(time));
+
+/** How far the risk of a rod has grown at an hour: nothing at those hours that are not its own. */
+export const riskAt = (
+  { risk }: GearGives,
+  kept: Pick<RodKept, 'turns'> | undefined,
+  time: TimeOfDay,
+): number => (risk?.times.includes(time) ? Math.min(risk.most, kept?.turns ?? 0) : 0);
 
 /** How many leaves are on a rod that sprouts. */
 export const leavesOn = (
@@ -89,6 +113,8 @@ export interface Gear {
   blessed: number;
   xp: number;
   heavier: number;
+  /** Times the luck of this cast, under the ceiling of all that is temporary. */
+  luckier: number;
   giants: number;
   second: number;
   /** The chance of it after a clean catch, over and above that. */
@@ -179,13 +205,15 @@ function counts({ when }: GearGives, { time, area, sky }: Moment): boolean {
   return when.area === undefined || when.area === area;
 }
 
+const timesOver = (each: StatChange, times: number): StatChange =>
+  Object.fromEntries(Object.entries(each).map(([stat, value]) => [stat, value * times]));
+
 /** What so many steps of cold give a rod that likes it. */
 export function chillStats(
   { most, each }: NonNullable<GearGives['chill']>,
   turns: number,
 ): StatChange {
-  const steps = Math.min(most, turns);
-  return Object.fromEntries(Object.entries(each).map(([stat, value]) => [stat, value * steps]));
+  return timesOver(each, Math.min(most, turns));
 }
 
 /** What a stronger bait adds to its stats. Only what is good about it grows. */
@@ -210,7 +238,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     gives,
   }));
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
-    gives ? givesNow(gives, bait, kept?.meals, at.cold) : [],
+    gives ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream) : [],
   );
   for (const { pieces } of [...all]) {
     const now = pieces && pieceNow({ pieces }, kept);
@@ -225,13 +253,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     const mood = gives.byWeather?.[at.sky.id];
     if (mood) more.push(mood);
     if (gives.rings) {
-      const { each } = gives.rings;
-      more.push(
-        Object.fromEntries(
-          Object.entries(each).map(([stat, by]) => [stat, by * (worn.rings ?? 0)]),
-        ),
-      );
+      more.push(timesOver(gives.rings.each, worn.rings ?? 0));
     }
+    if (gives.risk) more.push(timesOver(gives.risk.each, riskAt(gives, kept, at.time)));
     if (gives.sprouts) {
       more.push({ lure: gives.sprouts.lure * leavesOn(gives.sprouts, kept) });
     }
@@ -316,8 +340,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     xp: times(all, (gives) => gives.xp),
     heavier: Math.min(
       MOST_GEAR.heavier,
-      times(all, (gives) => gives.heavier),
+      times(all, (gives) => gives.heavier) *
+        times(all, (gives) => gives.risk && gives.risk.heavier ** riskAt(gives, kept, at.time)),
     ),
+    luckier: times(all, (gives) => gives.luckier),
     giants: Math.min(
       MOST_GEAR.giants,
       times(all, (gives) => gives.giants),

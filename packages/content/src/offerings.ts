@@ -1,3 +1,5 @@
+import { onCrookgable } from './places/crookgable/at.ts';
+import { SKYLIGHT } from './places/crookgable/slates.ts';
 import { onHollowkeel } from './places/hollowkeel/at.ts';
 import { HOLD_LOCKER } from './places/hollowkeel/ship.ts';
 
@@ -19,6 +21,8 @@ export interface Offering {
   fish: readonly string[];
   /** Seconds that it stands open. */
   stays: number;
+  /** A rod that opens it by itself, whoever has it in hand. No door asks for one yet: Day Job is to be the first. */
+  key?: string;
   words: { near: string; key: string; none: string; laid: string; open: string; shut: string };
 }
 
@@ -39,6 +43,24 @@ export const OFFERINGS: readonly Offering[] = [
       laid: 'A finger closes over it.',
       open: 'The hand is full. It turns, and the locker stands open for a minute.',
       shut: 'The locker shuts. The hand is empty again, and hungry.',
+    },
+  },
+  // The skylight on the roofs of Crookgable, with five keyholes. Only what comes out at night fits one.
+  {
+    id: 'skylight',
+    ...onCrookgable(SKYLIGHT.x, SKYLIGHT.z + 1.7),
+    y: SKYLIGHT.y,
+    reach: 1.9,
+    door: { ...onCrookgable(SKYLIGHT.x, SKYLIGHT.z), turn: 0 },
+    fish: ['false-bottom', 'moonscale-gar', 'knockernose', 'undertread', 'nobody-in-particular'],
+    stays: 60,
+    words: {
+      near: 'A window with five keyholes, and a card: "Closed by day." Each wants another fish of the night.',
+      key: 'Try a fish in the lock',
+      none: 'You carry no fish of the night that is still wanted.',
+      laid: 'It turns. A lock like that has never heard a key.',
+      open: 'All five have turned. The window stands open for a minute.',
+      shut: 'The window falls shut. Nobody was here.',
     },
   },
 ];

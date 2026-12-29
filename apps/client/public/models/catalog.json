@@ -192175,6 +192175,117 @@
    ]
   },
   {
+   "name": "gable-skylight",
+   "group": "islet-crookgable-slates",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-skylight__0",
+     "triangles": 292,
+     "min": [
+      -1.02,
+      -0.033,
+      -0.73
+     ],
+     "max": [
+      1.502,
+      1.06,
+      0.943
+     ],
+     "lights": [
+      [
+       -0.92,
+       0.8,
+       0.7
+      ]
+     ],
+     "feet": [
+      -1.05,
+      -0.75,
+      1.05,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-skylight-leaf",
+   "group": "islet-crookgable-slates",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gable-skylight-leaf__0",
+     "triangles": 120,
+     "min": [
+      -1.0,
+      -0.583,
+      -0.018
+     ],
+     "max": [
+      1.0,
+      0.099,
+      1.323
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-skylight-key",
+   "group": "islet-crookgable-slates",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gable-skylight-key__0",
+     "triangles": 60,
+     "min": [
+      -0.106,
+      0.02,
+      -0.106
+     ],
+     "max": [
+      0.106,
+      0.09,
+      0.106
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-skylight-key__1",
+     "triangles": 64,
+     "min": [
+      -0.12,
+      0.02,
+      -0.106
+     ],
+     "max": [
+      0.175,
+      0.36,
+      0.106
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-crookgable-vats",
    "group": "islet-crookgable-vats",
    "sits": "water",
@@ -195342,6 +195453,139 @@
    ]
   },
   {
+   "name": "second-pocket-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "second-pocket-rod__0",
+     "triangles": 520,
+     "min": [
+      -0.11,
+      -0.5,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.48,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-job-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "day-job-rod__0",
+     "triangles": 528,
+     "min": [
+      -0.283,
+      -0.44,
+      -0.468
+     ],
+     "max": [
+      0.266,
+      0.312,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.283,
+      -0.468,
+      0.266,
+      1.9
+     ]
+    },
+    {
+     "node": "day-job-rod__1",
+     "triangles": 588,
+     "min": [
+      -0.277,
+      -0.5,
+      -0.454
+     ],
+     "max": [
+      0.277,
+      0.5,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.277,
+      -0.454,
+      0.277,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crumbs-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "crumbs-rod__0",
+     "triangles": 540,
+     "min": [
+      -0.204,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.175,
+      0.324,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.204,
+      -0.28,
+      0.175,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lullaby-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lullaby-rod__0",
+     "triangles": 588,
+     "min": [
+      -0.1,
+      -0.436,
+      -0.28
+     ],
+     "max": [
+      0.09,
+      0.493,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.28,
+      0.09,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-owlight-landing",
    "group": "islet-owlight-landing",
    "sits": "water",
@@ -196948,6 +197192,460 @@
       -2.12,
       2.067,
       2.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-crumb",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-crumb__0",
+     "triangles": 60,
+     "min": [
+      -0.433,
+      -0.3,
+      -0.5
+     ],
+     "max": [
+      0.433,
+      0.309,
+      0.5
+     ],
+     "lights": [
+      [
+       0.0,
+       0.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.433,
+      -0.5,
+      0.433,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-conker",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-conker__0",
+     "triangles": 124,
+     "min": [
+      -0.448,
+      -0.398,
+      -0.416
+     ],
+     "max": [
+      0.357,
+      0.398,
+      0.345
+     ],
+     "lights": [],
+     "feet": [
+      -0.448,
+      -0.416,
+      0.357,
+      0.345
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-slipper",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-slipper__0",
+     "triangles": 84,
+     "min": [
+      -0.178,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.178,
+      0.34,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.178,
+      -0.34,
+      0.178,
+      0.38
+     ]
+    },
+    {
+     "node": "moment-slipper__1",
+     "triangles": 84,
+     "min": [
+      -0.178,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.178,
+      0.34,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.178,
+      -0.34,
+      0.178,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-second",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-second__0",
+     "triangles": 112,
+     "min": [
+      -0.317,
+      -0.06,
+      -0.864
+     ],
+     "max": [
+      0.317,
+      0.15,
+      0.644
+     ],
+     "lights": [],
+     "feet": [
+      -0.317,
+      -0.864,
+      0.317,
+      0.644
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-pocket",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-pocket__0",
+     "triangles": 332,
+     "min": [
+      -0.67,
+      -0.62,
+      -0.18
+     ],
+     "max": [
+      0.67,
+      0.53,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.67,
+      -0.18,
+      0.67,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-grapnel",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-grapnel__0",
+     "triangles": 340,
+     "min": [
+      -0.559,
+      -0.3,
+      -0.559
+     ],
+     "max": [
+      0.559,
+      2.58,
+      0.559
+     ],
+     "lights": [],
+     "feet": [
+      -0.559,
+      -0.559,
+      0.559,
+      0.559
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-owl",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-owl__0",
+     "triangles": 204,
+     "min": [
+      -0.3,
+      0.0,
+      -0.266
+     ],
+     "max": [
+      0.3,
+      0.715,
+      0.294
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.266,
+      0.3,
+      0.294
+     ]
+    },
+    {
+     "node": "moment-owl__1",
+     "triangles": 260,
+     "min": [
+      -0.3,
+      0.0,
+      -0.266
+     ],
+     "max": [
+      0.3,
+      0.94,
+      0.294
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.266,
+      0.3,
+      0.294
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-note",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-note__0",
+     "triangles": 44,
+     "min": [
+      -0.23,
+      -0.3,
+      -0.083
+     ],
+     "max": [
+      0.285,
+      0.333,
+      0.083
+     ],
+     "lights": [],
+     "feet": [
+      -0.23,
+      -0.083,
+      0.285,
+      0.083
+     ]
+    },
+    {
+     "node": "moment-note__1",
+     "triangles": 76,
+     "min": [
+      -0.389,
+      -0.3,
+      -0.071
+     ],
+     "max": [
+      0.24,
+      0.31,
+      0.071
+     ],
+     "lights": [],
+     "feet": [
+      -0.389,
+      -0.071,
+      0.24,
+      0.071
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-moon",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-moon__0",
+     "triangles": 252,
+     "min": [
+      -1.21,
+      -0.3,
+      -0.25
+     ],
+     "max": [
+      1.182,
+      1.108,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.21,
+      -0.25,
+      1.182,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-dream",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-dream__0",
+     "triangles": 208,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.36
+     ]
+    },
+    {
+     "node": "moment-dream__1",
+     "triangles": 196,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.34
+     ]
+    },
+    {
+     "node": "moment-dream__2",
+     "triangles": 200,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.35
+     ]
+    },
+    {
+     "node": "moment-dream__3",
+     "triangles": 280,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.44
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.44
+     ]
+    },
+    {
+     "node": "moment-dream__4",
+     "triangles": 408,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.42
+     ]
+    },
+    {
+     "node": "moment-dream__5",
+     "triangles": 232,
+     "min": [
+      -0.878,
+      -0.9,
+      -0.162
+     ],
+     "max": [
+      0.916,
+      0.876,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.878,
+      -0.162,
+      0.916,
+      0.34
      ]
     }
    ]

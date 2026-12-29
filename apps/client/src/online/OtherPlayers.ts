@@ -747,6 +747,11 @@ export class OtherPlayers {
     this.names.append(this.own.tag);
   }
 
+  /** The time of day, for rods that are another by night. */
+  setTime(time: TimeOfDay): void {
+    for (const { character } of this.others.values()) character.setTime(time);
+  }
+
   /** Where the player's own feet are, for their own bubble. */
   followOwn(position: THREE.Vector3): void {
     this.ownAt = position;

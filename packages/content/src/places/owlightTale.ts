@@ -22,6 +22,8 @@ const by = (who: keyof typeof SHAPE.people, person: Person): Townsperson => {
 
 const TALE = 'a-chair-for-the-night';
 const SECRET = 'past-bedtime';
+/** The five wooden owls, the smallest first. */
+const OWL_SPOTS = OWLS.map(({ x, z, y }, i) => ({ id: `owl-${i + 1}`, ...onOwlight(x, z), y }));
 
 export const OWL_FOLK: readonly Townsperson[] = [
   by('nodd', {
@@ -90,6 +92,7 @@ export const OWL_FOLK: readonly Townsperson[] = [
       'It came by one evening and sat down to get its breath. That was a long way to walk, every day, for anybody.',
       'It is not the whole of the sun. It is the bit that was tired. The rest got up again and went on.',
       'You may fish in the light. It runs down off the branches and has to go somewhere.',
+      'It eats in bed. I sweep up under it every evening, and by now the broom glows. I would sell you that one.',
     ],
     says: [
       {
@@ -388,7 +391,7 @@ const PAST_BEDTIME: Quest = {
         label: 'Say good night',
         reach: 1.9,
         inOrder: true,
-        spots: OWLS.map(({ x, z, y }, i) => ({ id: `owl-${i + 1}`, ...onOwlight(x, z), y })),
+        spots: OWL_SPOTS,
         reads: [
           'The largest one shuts its eyes, first the left and then the right. They are made of wood.',
           'All round the wood, one after another, something says "hoo". It is the sound of a door being shut softly.',
@@ -437,7 +440,80 @@ const PAST_BEDTIME: Quest = {
   prize: { coins: 2_500, xp: 3_000 },
 };
 
-export const OWL_QUESTS: readonly Quest[] = [A_CHAIR_FOR_THE_NIGHT, PAST_BEDTIME];
+/** What the five do once they have slept: each hums one note of a tune that nobody has written down. */
+const HUM_IT_BACK: Quest = {
+  id: 'hum-it-back',
+  name: 'Hum It Back',
+  kind: 'riddle',
+  giver: 'hoole',
+  needs: { level: 50, quests: [SECRET] },
+  soon: 'Hush. They are asleep, all five. If you sit up a few more nights, you will hear it too.',
+  ask: [
+    'They sleep! And now they hum. One note each, all night, and it is a tune. I am nearly sure that it is a tune.',
+    'I have forty-one others to see to. Would you go round and listen? And then hum it back to them?',
+  ],
+  no: 'Then I shall go on not knowing. It is a very small torment.',
+  steps: [
+    {
+      goal: 'Listen to the five who sleep',
+      waiting:
+        'One ear on the wood. The wooden owls, I mean. You know where they are, you put them to bed.',
+      hints: [
+        'They are the five to whom you said good night.',
+        'By the houses, above the orchard, the Perch, the Dark End, and the Yawning Bank.',
+        'Go to each of the wooden owls and listen. In any order.',
+      ],
+      task: {
+        by: 'find',
+        label: 'Listen',
+        reach: 1.9,
+        spots: OWL_SPOTS,
+        reads: [
+          'Five notes. The smaller the owl, the higher it hums, like any flute.',
+          'The tune goes down like a stair, and stops on the lowest step but one, and waits there.',
+          'Somebody would have to begin at the bottom and go back up.',
+        ],
+      },
+    },
+    {
+      goal: 'Hum it back, from the bottom to the top',
+      hidden: true,
+      waiting: 'From the bottom, you say? And who of them is at the bottom?',
+      hints: [
+        'The smaller the owl, the higher it hums. Begin with the lowest note.',
+        'The largest first and the smallest last.',
+        'The Yawning Bank, the Dark End, the Perch, above the orchard, by the houses.',
+      ],
+      task: {
+        by: 'find',
+        label: 'Hum its note',
+        reach: 1.9,
+        inOrder: true,
+        spots: OWL_SPOTS.map((spot, i) => ({ ...spot, id: `hum-${i + 1}` })).reverse(),
+        reads: [
+          'The smallest of them hums the last note with you, and holds it.',
+          'And then all five, over the whole wood, once through. Something is let down to you on a string.',
+        ],
+      },
+    },
+    {
+      goal: 'Show Josiah Hoole what came down',
+      waiting: 'What is that? What is that on the string?',
+      task: {
+        by: 'talk',
+        person: 'hoole',
+        lines: [
+          'That hung over the first cradle on this island. Nobody has seen it since the sun sat down.',
+          'They want you to have it, I think. It is no use to them. They ARE asleep.',
+          'It plays, if you keep time with it. Do not mind a wrong note. Nobody has ever stayed awake to complain.',
+        ],
+      },
+    },
+  ],
+  prize: { coins: 7_000, xp: 9_000, rod: 'lullaby-rod' },
+};
+
+export const OWL_QUESTS: readonly Quest[] = [A_CHAIR_FOR_THE_NIGHT, PAST_BEDTIME, HUM_IT_BACK];
 
 export const OWL_RODS: readonly Rod[] = [
   {
@@ -450,8 +526,82 @@ export const OWL_RODS: readonly Rod[] = [
     worth: 58_000,
     level: 35,
     stats: { lure: 40, luck: 78, control: 18, calm: 28, strength: 3_500 },
+    gives: {
+      dreams: [
+        { id: 'fall', of: 'falling, and never landing', gives: { stats: { lure: 26 } } },
+        { id: 'whale', of: 'a fish as big as a street', gives: { heavier: 1.45 } },
+        { id: 'bed', of: 'a bed with no edges', gives: { stats: { control: 12 } } },
+        { id: 'moon', of: 'a pond with the moon in it', gives: { stats: { calm: 18 } } },
+        { id: 'clover', of: 'a field of clover, all of it with four', gives: { luckier: 1.45 } },
+        { id: 'school', of: 'school, in a nightshirt', gives: { xp: 1.5 } },
+      ],
+    },
+  },
+  // What Amabel sweeps up under the Perch. It would be a pity to throw it away.
+  {
+    id: 'crumbs-rod',
+    name: 'Crumbs of the Sun',
+    description: 'A broom, more or less. The sun eats in bed, and somebody has to sweep.',
+    path: 'sidegrade',
+    soldIn: 'midway-isles',
+    price: 36_000,
+    level: 28,
+    stats: { lure: 40, luck: 82, control: 18, calm: 16, strength: 2_800 },
+    gives: {
+      moments: [
+        {
+          kind: 'falls',
+          of: 'crumb',
+          every: 2.8,
+          drops: 1.1,
+          stays: 1.5,
+          seconds: 1.5,
+          near: 0.05,
+          far: 0.26,
+        },
+        {
+          kind: 'dodge',
+          of: 'conker',
+          every: 4.6,
+          drops: 1.3,
+          seconds: 0.9,
+          near: 0.08,
+          far: 0.24,
+        },
+      ],
+    },
+    effect: { kind: 'embers', colors: [0xfff4c0, 0xffd84a, 0xf08a3c], rate: 3, burst: 12 },
+  },
+  // From the five who have slept at last, and hum in their sleep.
+  {
+    id: 'lullaby-rod',
+    name: 'Lullaby',
+    description: 'What hangs over a cradle, with five owls on it. No fish has heard the end of it.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 170_000,
+    level: 50,
+    stats: { lure: 67, luck: 196, control: 28, calm: 30, strength: 9_000 },
+    gives: {
+      moments: [
+        {
+          kind: 'tune',
+          beat: 0.5,
+          round: 8,
+          notes: [0, 2, 3, 4, 6],
+          window: 0.17,
+          seconds: 0.45,
+          sleeps: 9,
+        },
+      ],
+    },
+    effect: { kind: 'glint', colors: [0xffffff, 0xcfdcf6, 0x8fa4e8], rate: 4, burst: 16 },
   },
 ];
+
+/** Where Amabel's crumbs are for sale, beside her under the Perch. */
+export const AMABELS_CRUMBS = onOwlight(-34.6, -46.4);
 
 export const OWL_HIDDEN: readonly HiddenPlace[] = [
   {

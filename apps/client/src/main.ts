@@ -61,6 +61,7 @@ import {
   handActOf,
   ISLAND_PATHS,
   ISLES,
+  isShowy,
   JAR,
   KITE,
   LAMP_ROUND,
@@ -648,7 +649,7 @@ const GREAT_FISH = 14;
 const BANNER_ROOM = 100;
 /** Rods that do what one can see, for which models are sent for. */
 const SHOWY_RODS: ReadonlySet<string> = new Set(
-  RODS.filter(({ gives }) => gives?.moments).map(({ id }) => id),
+  RODS.filter(({ gives }) => isShowy(gives)).map(({ id }) => id),
 );
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
@@ -3482,7 +3483,7 @@ async function start(): Promise<void> {
     isCalm: () => settings.lessFlashing,
   });
   scene.add(rodMoments.group);
-  /** The door in the hold of the Compromise that asks for something. */
+  /** The doors that ask for something: in the hold of the Compromise, and on the roofs of Crookgable. */
   const lockers = new LockerShow({
     models,
     ask: (request) => link.askRod(request),
@@ -3496,7 +3497,7 @@ async function start(): Promise<void> {
     door: (message) => lockers.hear(message),
     offered: (problem) => {
       if (problem !== 'fish' || !lockers.isNear(player.position)) return false;
-      say(lockers.nothing, 5);
+      say(lockers.nothing(player.position), 5);
       return true;
     },
     auras: gearAuras,
@@ -8529,6 +8530,11 @@ async function start(): Promise<void> {
         rodMoments.show(link.id ?? '', 'ship', 0, true);
         say('A pale ship comes up under your line.', 4);
       },
+      dream: (n) => {
+        rodMoments.show(link.id ?? '', 'dream', n, true);
+        const dream = RODS.find(({ id }) => id === loop.rodId)?.gives?.dreams?.[n];
+        if (dream) say(`It dreams of ${dream.of}. ${givesWords(dream.gives).join(', ')}.`, 4);
+      },
       gift: (what) => sound.play(what === 'glint' ? 'tug' : 'stoneRight'),
       settled: () => sound.play('stoneRight'),
       saved: (left) => {
@@ -9264,6 +9270,9 @@ async function start(): Promise<void> {
           : 0;
     rodBend += (bendTo - rodBend) * Math.min(1, delta * 10);
     character.setRodBend(Math.round(rodBend * 100) / 100);
+    // A rod may be another by night, in every hand.
+    character.setTime(timeOfDay(sky.hour));
+    others.setTime(timeOfDay(sky.hour));
 
     // The cast meter, the mark at the bite and the reel bar.
     if (loop.stage === 'bite') {

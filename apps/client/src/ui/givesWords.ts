@@ -72,7 +72,7 @@ const WEATHER_WORDS: Record<Weather, string> = {
 
 /** What can be seen of a rod in a fight, and what the player does for it. */
 function momentWords(moment: RodMoment): string[] {
-  const worth = `worth ${moment.seconds} s on it`;
+  const worth = 'seconds' in moment ? `worth ${moment.seconds} s on it` : '';
   switch (moment.kind) {
     case 'wave':
       return [
@@ -87,7 +87,7 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'falls':
       return [
-        `Every ${moment.every} s a dumpling drops near the fish`,
+        `Every ${moment.every} s ${moment.of === 'crumb' ? 'a crumb of light' : 'a dumpling'} drops near the fish`,
         `Catch it with the bar, and it is ${worth}`,
       ];
     case 'lamps':
@@ -102,6 +102,33 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'hand':
       return [`${moment.holds} s on a fish, and a hand snatches it: ${worth}`];
+    case 'dodge':
+      return [
+        `Every ${moment.every} s a conker comes down near the fish`,
+        `Be out from under it with the bar, or lose ${moment.seconds} s of the catch`,
+      ];
+    case 'tiptoe':
+      return [
+        `From ${percent(moment.from)} of the catch on you go on tiptoe`,
+        'The fish hears nothing, and stands still while you hold it',
+      ];
+    case 'pair':
+      return [
+        'A second fish swims on the same track, with a meter of its own',
+        'Fill it, and both come up. The first counts alone if you like',
+      ];
+    case 'grapnel':
+      return [
+        `${moment.holds} s on a fish, and the grapnel flies: ${worth}`,
+        `The fish hangs on it for ${moment.stops} s`,
+      ];
+    case 'tune':
+      return [
+        'Notes run to the fish. Press the second key as one is there',
+        `Each hit is ${worth}, and makes it sleepier`,
+        `After ${moment.sleeps} it sleeps for as long as you hold it`,
+        'A note that is missed costs nothing',
+      ];
   }
 }
 
@@ -301,6 +328,20 @@ const WORDS: Words = {
     `${who} catches one too, ${percent(chance)} of the time. It holds ${most}`,
     'Each later catch brings you one of them',
     `${ship.clean} clean catches in a row call its ship, and a rarer fish`,
+  ],
+  luckier: (times) => [`Luck of the moment x${times}`],
+  forms: (forms) =>
+    forms.flatMap(({ name, times, gives }) => [
+      `${name}, at ${listed(times)}`,
+      ...givesWords(gives).map((words) => `${name}: ${words}`),
+    ]),
+  risk: ({ times, most, each, heavier }) => [
+    `Clean at ${listed(times)}: ${statWords(each)}, fish ${percent(heavier - 1)} heavier`,
+    `Up to ${most} times. One slip or one lost fish, and all of it is gone`,
+  ],
+  dreams: (dreams) => [
+    'Each cast it dreams another dream, seen over the bobber',
+    ...dreams.map(({ of, gives }) => `Of ${of}: ${givesWords(gives).join(', ')}`),
   ],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };

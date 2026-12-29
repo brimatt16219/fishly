@@ -8,6 +8,7 @@ import type {
   OutlineId,
   Rod,
   RodKept,
+  RodMoment,
   Season,
   TimeOfDay,
   Weather,
@@ -208,6 +209,8 @@ export type Sight =
   | { type: 'fight' }
   /** What clean catches call up is under the bobber. */
   | { type: 'ship' }
+  /** What the rod dreams of on this cast, by its place among its dreams. */
+  | { type: 'dream'; n: number }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
   /** `level`: the level the catch took the player to, when it raised it. */
@@ -368,6 +371,8 @@ interface Hooked {
   ship?: true;
   /** How often that hand snatched in the fight. */
   snatched?: number;
+  /** A second fish that swam beside it is in the pocket. */
+  pocketed?: true;
   /** Its line was spliced once, and is not again. */
   spliced?: true;
 }
@@ -402,9 +407,10 @@ function conditionsOf({
 }: Pick<Hooked, 'water' | 'worn' | 'gear'>): CatchConditions {
   const { depth, wait } = water;
   const { plumb, shoal, stats, lends, refrain } = gear;
-  const { heavier, giants, tinies, asked, outOfHours, baitStronger, xp } = gear;
+  const { heavier, giants, tinies, asked, outOfHours, baitStronger, xp, luckier } = gear;
   return {
     ...water,
+    ...(luckier !== 1 && { temporaryLuck: (water.temporaryLuck ?? 1) * luckier }),
     rod: stats,
     // In a shoal the shorter of the two waits.
     ...(wait !== undefined && { wait: Math.min(wait, shoal ?? wait) }),
@@ -426,6 +432,15 @@ function conditionsOf({
     },
   };
 }
+
+/** Which of its dreams a rod has on a cast, if it dreams: each as often as the others. */
+export function dreamOf({ gives }: Pick<Rod, 'gives'>, seed: number): number | undefined {
+  const many = gives?.dreams?.length ?? 0;
+  return many > 0 ? Math.min(many - 1, Math.floor(stream(seed, 'dream')() * many)) : undefined;
+}
+
+const withoutPair = (moments: readonly RodMoment[] = []): readonly RodMoment[] =>
+  moments.filter(({ kind }) => kind !== 'pair');
 
 const fightOf = (content: Content, { fish, seed, gear }: Hooked): Fight =>
   startFight(content, fish.fishId, gear.stats, seed, gear);
@@ -629,7 +644,9 @@ export class FishingHost {
     const water = this.withCall(asCast, seed);
     // A great fish takes any hook, and leaves the bait on it.
     const { hunt, told } = asCast;
-    const worn = hunt || told ? this.bare() : this.worn();
+    const dream = hunt || told ? undefined : dreamOf(this.working, seed);
+    const awake = hunt || told ? this.bare() : this.worn();
+    const worn = dream === undefined ? awake : { ...awake, dream };
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
     const gifted = water.gift
@@ -647,6 +664,8 @@ export class FishingHost {
       reel: {
         ...knocked.reel,
         start: knocked.reel.start - longer,
+        // Where nothing comes with anything, nothing swims beside it either.
+        ...((hunt || told || water.lone) && { moments: withoutPair(knocked.reel.moments) }),
         ...(water.bites && { bites: water.bites }),
         ...(water.calms && { calms: water.calms }),
       },
@@ -714,6 +733,7 @@ export class FishingHost {
       ...(seen && { seen }),
       ...(water.gift && { left: true }),
       ...(calls && { ship: true }),
+      ...(dream !== undefined && { dream }),
       ...(isPerfect && { perfect: true }),
     });
     // The wait starts when the bobber lands.
@@ -726,6 +746,7 @@ export class FishingHost {
       ...(flown && { flown: power }),
     });
     if (calls) this.options.show?.({ type: 'ship' });
+    if (dream !== undefined) this.options.show?.({ type: 'dream', n: dream });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -1076,6 +1097,7 @@ export class FishingHost {
     }
     this.cool(result.steps / setup.stepsPerSecond);
     if (this.hooked && result.snatched) this.hooked.snatched = result.snatched;
+    if (this.hooked && result.pocketed) this.hooked.pocketed = true;
     this.land(result.clean, false, result.frosted === true, result.hearts);
   }
 
@@ -1164,7 +1186,7 @@ export class FishingHost {
       ? (rollSecond(
           content,
           { ...conditionsOf(hooked), comes: [] },
-          helped ? 1 : gear.second + (clean ? gear.follows : 0),
+          helped || hooked.pocketed ? 1 : gear.second + (clean ? gear.follows : 0),
           seed,
         ) ??
         // Said again: the very same fish, but for what may be special about it.
@@ -1246,6 +1268,7 @@ export class FishingHost {
     clean: boolean,
     spent: number,
   ): { helped?: string; turn: () => void } {
+    const { time } = water;
     const { working: rod } = this;
     const { kept, keep, leave } = this.options;
     if (!kept || !remembers(rod.gives)) return NOT_REMEMBERED;
@@ -1255,7 +1278,7 @@ export class FishingHost {
       !water.lone &&
       snatched > 0 &&
       stream(seed, 'hand')() < gear.hand.chance;
-    const landed = { clean, spent, fish: fish.fishId, caught, ship: ship === true };
+    const landed = { clean, spent, fish: fish.fishId, caught, ship: ship === true, time };
     const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, landed);
     const put = (next: RodKept): void => {
       keep?.(rod.id, next);
@@ -1276,7 +1299,8 @@ export class FishingHost {
     const { working: rod } = this;
     const { kept, keep } = this.options;
     if (!kept || !remembers(rod.gives)) return;
-    keep?.(rod.id, keptAfterLoss(kept(rod.id), rod.gives ?? {}, spent, this.slipped()));
+    const [before, time] = [kept(rod.id), this.hooked?.water.time];
+    keep?.(rod.id, keptAfterLoss(before, rod.gives ?? {}, spent, this.slipped(), time));
     this.showKept();
   }
 

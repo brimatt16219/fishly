@@ -35,6 +35,7 @@ const newSums = () => ({
   landed: 0,
   clean: 0,
   frosted: 0,
+  pocketed: 0,
   seconds: 0,
   ls: 0,
   cs: 0,
@@ -51,7 +52,7 @@ function playSome({ fishId, first, stats, help, hands }, from, count) {
   const sums = newSums();
   for (let number = from; number < from + count; number++) {
     const { setup, path } = startFight(CONTENT, fishId, stats, first + number, help);
-    const { outcome, clean, seconds, frosted } =
+    const { outcome, clean, seconds, frosted, pocketed } =
       typeof hands === 'number'
         ? playReel(setup, path, hands)
         : playWithoutSteering(setup, path, hands === 'held');
@@ -63,6 +64,7 @@ function playSome({ fishId, first, stats, help, hands }, from, count) {
     if (landed) sums.ls += seconds;
     if (clean) sums.clean++;
     if (frosted) sums.frosted++;
+    if (pocketed) sums.pocketed++;
     if (clean) sums.cs += seconds;
   }
   return sums;
@@ -120,12 +122,13 @@ function add(kind, sums) {
 /** The averages of a kind of fight, playing it here if nobody has yet. */
 export function averagesOf(kind) {
   if (kind.sums.fights === 0) add(kind, playSome(kind, 0, LEAST));
-  const { fights, landed, clean, seconds, frosted } = kind.sums;
+  const { fights, landed, clean, seconds, frosted, pocketed } = kind.sums;
   return {
     landed: landed / fights,
     clean: clean / fights,
     seconds: seconds / fights,
     frosted: frosted / fights,
+    pocketed: pocketed / fights,
   };
 }
 

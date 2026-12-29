@@ -65,6 +65,25 @@ const ofKinds = (kinds: readonly string[], of = 'a'): Fish[] =>
   kinds.map((fishId, i) => ({ id: `${of}${i}`, fishId, value: 10 }));
 
 describe('a door that asks for something', () => {
+  it('opens at once for whoever has its key in hand, and costs them nothing', () => {
+    const locked = door as { key?: string };
+    locked.key = 'day-job-rod';
+    try {
+      const { offerings, seats, writes } = room(ofKinds(door.fish), []);
+      const [has, not] = seats;
+      if (!has || !not) throw new Error('nobody is here');
+      Object.assign(has.raw.host, { rodInHand: { id: 'day-job-rod' } });
+      Object.assign(not.raw.host, { rodInHand: { id: 'quayside-rod' } });
+      expect(offerings.lay(not.seat, door.id)).toBe('fish');
+      expect(offerings.lay(has.seat, door.id)).toBeUndefined();
+      expect(offerings.isOpen(door.id)).toBe(true);
+      expect(has.bag).toHaveLength(door.fish.length);
+      expect(writes).toHaveLength(0);
+    } finally {
+      delete locked.key;
+    }
+  });
+
   it('takes one plain fish of each kind, the cheapest, and no favourite or coat', () => {
     const [kind = ''] = door.fish;
     const { offerings, seats, writes } = room([

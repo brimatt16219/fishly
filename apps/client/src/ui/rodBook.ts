@@ -3,12 +3,27 @@
  * from and what it has landed. All of it is from what the bag says already.
  */
 
-import { AREAS, GUILDS, LARDER, QUESTS, RECIPES, type Rod, SEA, SHOPS } from '@fishly/content';
+import {
+  AREAS,
+  GUILDS,
+  LARDER,
+  MARKET,
+  QUESTS,
+  RECIPES,
+  type Rod,
+  SEA,
+  SHOPS,
+} from '@fishly/content';
 import { placeAt } from '@fishly/shared';
 import { earnWords } from './gear';
 
 /** Where it is sold: at a counter that has it alone, by the counter's name and island, and else by the island. */
 export function soldAt(rod: Pick<Rod, 'id' | 'soldIn'>): string {
+  // The markets of the night have towns of their own.
+  const stall = MARKET.stalls.find(({ wares }) =>
+    wares.some(({ kind, id }) => kind === 'rod' && id === rod.id),
+  );
+  if (stall?.town === 'crookgable') return 'at the Blind Market of Crookgable';
   const shop = SHOPS.rodShops.find(({ rods }) => rods?.includes(rod.id));
   if (shop) {
     const isle = placeAt(SEA, shop.x, shop.z);

@@ -6,21 +6,59 @@ import type { RestEffect } from '../audio/restRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 
 const DRAWN_WITHIN = 40;
-/** The door, by its hinge, and what lies in the locker, from the locker's own middle. */
-const HINGE = { x: -0.75, y: 0.14, z: 0.32 } as const;
-/** Where the fingers sit on the door, from its hinge: four, and the thumb. */
-const FINGERS = [
-  { x: 0.57, y: 1.04, lean: 0.12 },
-  { x: 0.69, y: 1.07, lean: 0.04 },
-  { x: 0.81, y: 1.07, lean: -0.04 },
-  { x: 0.93, y: 1.04, lean: -0.12 },
-  { x: 0.99, y: 0.78, lean: -0.95 },
-] as const;
-/** How far it swings, and seconds that it takes. */
-const OPENS = 1.95;
+/** Seconds that a door takes to swing. */
 const SWINGS = 1.4;
-/** The rod that hangs in it. */
-const INSIDE = 'old-hand-rod';
+
+/** How a door is put together. Places are from its own middle, and those on the leaf from its hinge. */
+interface Look {
+  leaf: string;
+  hinge: { x: number; y: number; z: number };
+  /** The axis it swings about, and how far. */
+  axis: 'x' | 'y';
+  opens: number;
+  /** What shows that one of the fish is in: its first version without, its second with it. */
+  mark: string;
+  marks: readonly { x: number; y: number; z: number; rx?: number; rz?: number }[];
+  /** The rod that is in there, and how it lies. */
+  rod: {
+    id: string;
+    at: readonly [number, number, number];
+    turn: readonly [number, number, number];
+  };
+  sound: MomentEffect;
+}
+/** How far the window of the skylight leans, and where its five keyholes are, along its lower rail. */
+const LEANS = 0.43;
+const LOOKS: Readonly<Record<string, Look>> = {
+  // A hand, whose four fingers and thumb shut over what is laid in it.
+  'hold-locker': {
+    leaf: 'compromise-locker-door',
+    hinge: { x: -0.75, y: 0.14, z: 0.32 },
+    axis: 'y',
+    opens: -1.95,
+    mark: 'compromise-locker-finger',
+    marks: [
+      { x: 0.57, y: 1.04, z: 0.16, rz: 0.12 },
+      { x: 0.69, y: 1.07, z: 0.16, rz: 0.04 },
+      { x: 0.81, y: 1.07, z: 0.16, rz: -0.04 },
+      { x: 0.93, y: 1.04, z: 0.16, rz: -0.12 },
+      { x: 0.99, y: 0.78, z: 0.16, rz: -0.95 },
+    ],
+    rod: { id: 'old-hand-rod', at: [0.05, 0.25, 0], turn: [-Math.PI / 2, Math.PI / 2, 0] },
+    sound: 'momentHand',
+  },
+  // A window with five keyholes. The rod stands up through it once it is open.
+  skylight: {
+    leaf: 'gable-skylight-leaf',
+    hinge: { x: 0, y: 1.08, z: -0.62 },
+    axis: 'x',
+    opens: -1.45,
+    mark: 'gable-skylight-key',
+    marks: [-0.6, -0.3, 0, 0.3, 0.6].map((x) => ({ x, y: -0.44, z: 1.14, rx: LEANS })),
+    rod: { id: 'day-job-rod', at: [0, 0.4, 0.1], turn: [-1.42, Math.PI / 2, 0] },
+    sound: 'momentGrapnel',
+  },
+};
 
 type DoorMessage = Extract<RodMessage, { type: 'door' }>;
 
@@ -36,14 +74,16 @@ interface Door {
   door: Offering;
   group: THREE.Group;
   leaf: THREE.Group;
-  /** Each finger twice, open and shut. */
-  fingers: { open: THREE.Object3D; shut: THREE.Object3D }[];
+  look: Look;
+  /** Each mark twice, without its fish and with it. */
+  marks: { open: THREE.Object3D; shut: THREE.Object3D }[];
   rod: THREE.Object3D;
 }
 
 /**
  * Doors that ask for something and then stand open for everybody near (`OFFERINGS`, task
- * 5.136): a wooden hand whose fingers shut one by one over what is laid in it.
+ * 5.136): a wooden hand whose fingers shut one by one over what is laid in it, and a window
+ * with five keyholes.
  */
 export class LockerShow {
   readonly group = new THREE.Group();
@@ -84,9 +124,10 @@ export class LockerShow {
     return OFFERINGS.some((door) => Math.hypot(x - door.x, z - door.z) <= door.reach + 0.5);
   }
 
-  /** What a refused offer means here. */
-  get nothing(): string {
-    return OFFERINGS[0]?.words.none ?? '';
+  /** What a refused offer means at the door that somebody stands at. */
+  nothing({ x, z }: { x: number; z: number }): string {
+    const off = (door: Offering): number => Math.hypot(x - door.x, z - door.z);
+    return [...OFFERINGS].sort((a, b) => off(a) - off(b))[0]?.words.none ?? '';
   }
 
   hear(message: DoorMessage): void {
@@ -103,11 +144,11 @@ export class LockerShow {
     const { x, z } = door.door;
     if (message.open !== undefined && !wasOpen) {
       this.options.say(door.words.open, 6);
-      this.options.sound('momentHand', x, z);
+      this.options.sound(LOOKS[door.id]?.sound ?? 'momentHand', x, z);
       this.options.sound('special', x, z);
     } else if (wasOpen && message.open === undefined) {
       this.options.say(door.words.shut, 5);
-      this.options.sound('momentHand', x, z);
+      this.options.sound(LOOKS[door.id]?.sound ?? 'momentHand', x, z);
     } else if (message.laid.length > before.laid.length) {
       const who = message.by === undefined ? '' : `${message.by}: `;
       this.options.say(
@@ -129,10 +170,10 @@ export class LockerShow {
       const was = this.swung.get(door.id) ?? goal;
       const now = was + Math.max(-delta / SWINGS, Math.min(delta / SWINGS, goal - was));
       this.swung.set(door.id, now);
-      stands.leaf.rotation.y = -OPENS * now * now * (3 - 2 * now);
+      stands.leaf.rotation[stands.look.axis] = stands.look.opens * now * now * (3 - 2 * now);
       stands.rod.visible = now > 0;
       const laid = this.told.get(door.id)?.laid ?? [];
-      stands.fingers.forEach(({ open, shut }, i) => {
+      stands.marks.forEach(({ open, shut }, i) => {
         shut.visible = goal === 1 || laid.includes(i);
         open.visible = !shut.visible;
       });
@@ -141,32 +182,31 @@ export class LockerShow {
 
   private build(door: Offering): Door | undefined {
     const { models } = this.options;
-    if (!models.has('compromise-locker-door') || !models.ready('compromise-locker-door')) return;
+    const look = LOOKS[door.id];
+    if (!look || !models.has(look.leaf) || !models.ready(look.leaf)) return undefined;
     const group = new THREE.Group();
     group.position.set(door.door.x, door.y, door.door.z);
     group.rotation.y = (door.door.turn * Math.PI) / 180;
     const leaf = new THREE.Group();
-    leaf.position.set(HINGE.x, HINGE.y, HINGE.z);
-    leaf.add(models.spawn('compromise-locker-door'));
-    const fingers = FINGERS.map(({ x, y, lean }) => {
+    leaf.position.set(look.hinge.x, look.hinge.y, look.hinge.z);
+    leaf.add(models.spawn(look.leaf));
+    const marks = look.marks.map(({ x, y, z, rx = 0, rz = 0 }) => {
       const both = [0, 1].map((version) => {
-        const finger = models.spawn('compromise-locker-finger', version);
-        finger.position.set(x, y, 0.16);
-        finger.rotation.z = lean;
-        leaf.add(finger);
-        return finger;
+        const mark = models.spawn(look.mark, version);
+        mark.position.set(x, y, z);
+        mark.rotation.set(rx, 0, rz);
+        leaf.add(mark);
+        return mark;
       });
       const [open = new THREE.Group(), shut = new THREE.Group()] = both;
       return { open, shut };
     });
-    const rod = models.spawn(INSIDE);
-    rod.position.set(0.05, 0.25, 0);
-    rod.rotation.set(-Math.PI / 2, 0, 0);
-    rod.rotation.order = 'YXZ';
-    rod.rotation.y = Math.PI / 2;
+    const rod = models.spawn(look.rod.id, look.rod.id === 'day-job-rod' ? 1 : 0);
+    rod.position.set(...look.rod.at);
+    rod.rotation.set(...look.rod.turn, 'YXZ');
     group.add(leaf, rod);
     this.group.add(group);
-    const built = { door, group, leaf, fingers, rod };
+    const built = { door, look, group, leaf, marks, rod };
     this.doors.set(door.id, built);
     return built;
   }

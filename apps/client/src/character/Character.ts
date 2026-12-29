@@ -1,4 +1,4 @@
-import { type GearAura, RODS, SOCIAL } from '@fishly/content';
+import { type GearAura, RODS, SOCIAL, type TimeOfDay } from '@fishly/content';
 import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { auraOfLook } from '../effects/auras/wearing';
@@ -109,6 +109,9 @@ export class Character {
   private sinceSwing = Number.POSITIVE_INFINITY;
   private rodId = '';
   private rodVersion = 0;
+  /** The flower on it, and the time of day: a rod may have another form by night. */
+  private rodHead = '';
+  private time: TimeOfDay = 'day';
   private isGilt = false;
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
@@ -407,13 +410,27 @@ export class Character {
     this.bendRod();
   }
 
+  /** The time of day. A rod with a form for the night changes in the hand. */
+  setTime(time: TimeOfDay): void {
+    if (time === this.time) return;
+    this.time = time;
+    this.setRod(this.rodId, this.isGilt, this.rodHead);
+  }
+
   /** Puts a rod in the hand, by its id, in gold leaf or as it is. An id this page does not know gives the first. */
   /** `head`: the flower on the rod that takes one, by id. */
   setRod(id: string, isGilt = false, head = ''): void {
     const known = RODS.find((rod) => rod.id === id) ?? RODS[0];
     if (!known) throw new Error('The game data has no rods');
-    // The model's first version is all buds, and one for each flower follows.
-    const version = 1 + (known.gives?.heads?.findIndex(({ flower }) => flower === head) ?? -1);
+    this.rodHead = head;
+    const { heads, forms } = known.gives ?? {};
+    // The model's first version is all buds, and one for each flower follows. Or one for each form.
+    const version = forms
+      ? Math.max(
+          0,
+          forms.findIndex(({ times }) => times.includes(this.time)),
+        )
+      : 1 + (heads?.findIndex(({ flower }) => flower === head) ?? -1);
     if (known.id === this.rodId && isGilt === this.isGilt && version === this.rodVersion) return;
     this.rodVersion = version;
     this.rodId = known.id;

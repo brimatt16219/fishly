@@ -2,7 +2,7 @@ import { BONES } from './bones.ts';
 import { CLAMS } from './clams.ts';
 import { Entry, repeated } from './entry.ts';
 import { FEN_OPEN } from './fenGear.ts';
-import type { GearGives } from './gearTypes.ts';
+import { allMoments, type GearGives } from './gearTypes.ts';
 import { GEMS } from './gems.ts';
 import type { RodMoment } from './momentTypes.ts';
 import type { Content, Earn } from './types.ts';
@@ -13,11 +13,16 @@ export function checkGear(content: Content, problems: string[]): void {
   checkRecipes(content, problems);
   checkTraps(content, problems);
   const giving = [
-    ...content.rods.map(({ id, gives }) => ({ name: `Rod "${id}"`, gives })),
-    ...content.charms.map(({ id, gives }) => ({ name: `Charm "${id}"`, gives })),
+    ...content.rods.map(({ id, gives, stats }) => ({
+      name: `Rod "${id}"`,
+      gives,
+      luck: stats.luck,
+    })),
+    ...content.charms.map(({ id, gives }) => ({ name: `Charm "${id}"`, gives, luck: 0 })),
   ];
-  for (const { name, gives } of giving) {
+  for (const { name, gives, luck } of giving) {
     if (gives) checkGives(new Entry(name, problems), gives, content);
+    if (gives) checkMoods(new Entry(name, problems), gives, luck);
   }
 }
 
@@ -168,6 +173,7 @@ function checkAbility(
     inCold,
     hearth,
     moments,
+    forms,
     hand,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
@@ -305,10 +311,9 @@ function checkAbility(
     if (helper || seventh || leaves || chill || chord || cup || grows)
       entry.fail('counts for a hand and for something else.');
   }
-  for (const [i, moment] of (moments ?? []).entries()) {
-    checkMoment(entry, moment, `gives.moments.${i}`);
-  }
-  if (new Set(moments?.map(({ kind }) => kind)).size !== (moments?.length ?? 0)) {
+  const seen = allMoments({ ...(moments && { moments }), ...(forms && { forms }) });
+  for (const [i, moment] of seen.entries()) checkMoment(entry, moment, `gives.moments.${i}`);
+  if (new Set(seen.map(({ kind }) => kind)).size !== seen.length) {
     entry.fail('has two moments of one kind.');
   }
   if (leaves) {
@@ -323,11 +328,72 @@ function checkAbility(
   }
 }
 
+/** What a rod of two forms is, what it stakes and what it dreams. */
+function checkMoods(entry: Entry, { forms, risk, dreams, luckier }: GearGives, luck: number): void {
+  if (forms) {
+    const hours = forms.flatMap(({ times }) => times);
+    if (forms.length !== 2 || hours.length !== 4 || new Set(hours).size !== 4) {
+      entry.fail('has forms that do not share out the hours of the day between two of them.');
+    }
+  }
+  if (risk) {
+    entry.whole('gives.risk.most', risk.most, 2, 8);
+    entry.range('gives.risk.heavier', risk.heavier, 1, 1.15);
+    const control = (risk.each.control ?? 0) * risk.most;
+    if (control >= 0 || control < -30) entry.fail('risks no bar, or all of it.');
+    // What it wins is the rod's own, and still never more than half as much again.
+    if ((risk.each.luck ?? 0) * risk.most > luck / 2) entry.fail('wins too much luck.');
+  }
+  if (dreams) {
+    entry.whole('gives.dreams.length', dreams.length, 3, 8);
+    for (const { id, of, gives } of dreams) {
+      entry.text(`gives.dreams.${id}`, of, 44);
+      const own = [...Object.values(gives.stats ?? {}), gives.nap ?? 0];
+      const more = [gives.heavier ?? 1, gives.luckier ?? 1, gives.xp ?? 1];
+      // A bad night is for people. A rod only ever dreams of more.
+      if (own.some((by) => by < 0) || more.some((by) => by < 1 || by > 1.6)) {
+        entry.fail(`dreams of too much or too little: ${id}.`);
+      }
+    }
+  }
+  if (luckier !== undefined) entry.range('gives.luckier', luckier, 1, 1.6);
+}
+
 /** Each brings no more than 0.62 of the seconds on the fish that it takes, or it would be the fight. */
 const MOST_BROUGHT = 0.62;
 
 function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
+  if (moment.kind === 'tiptoe') {
+    entry.range(`${name}.from`, moment.from, 0.6, 0.95);
+    return;
+  }
+  if (moment.kind === 'pair') {
+    entry.range(`${name}.share`, moment.share, 0.4, 1);
+    entry.range(`${name}.strays`, moment.strays, 0.15, 0.45);
+    return;
+  }
   entry.range(`${name}.seconds`, moment.seconds, 0.1, 5);
+  if (moment.kind === 'dodge') {
+    entry.range(`${name}.drops`, moment.drops, 1, moment.every);
+    entry.range(`${name}.near`, moment.near, 0.05, moment.far);
+    entry.range(`${name}.far`, moment.far, 0.1, 0.4);
+    // One can always see it coming, and it costs less than the time between two of them.
+    if (moment.seconds > moment.every * 0.3) entry.fail(`${name} costs too much.`);
+    return;
+  }
+  if (moment.kind === 'tune') {
+    const { beat, round, notes, window } = moment;
+    entry.whole(`${name}.round`, round, 3, 16);
+    entry.whole(`${name}.sleeps`, moment.sleeps, 4, 20);
+    const gaps = notes.map((at, i) => (notes[i + 1] ?? round + (notes[0] ?? 0)) - at);
+    // A thumb has to keep up with it, and two notes may never share a press.
+    if (notes.length === 0 || Math.min(...gaps) * beat < 0.45 || window * 2 >= beat) {
+      entry.fail(`${name} has notes that are too close together.`);
+    }
+    if (moment.seconds * notes.length > round * beat * MOST_BROUGHT)
+      entry.fail(`${name} brings too much.`);
+    return;
+  }
   const takes =
     moment.kind === 'wave' || moment.kind === 'falls'
       ? moment.every

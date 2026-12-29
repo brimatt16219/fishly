@@ -10,7 +10,7 @@ from character import back, straps
 from furniture import dyed, piece
 from kit import model
 from kit_glim import cap
-from rods import TIP, grip, length, reel, ring_on, rod
+from rods import TIP, bent, grip, length, plate, reel, ring_on, rod, stick
 from townsfolk import FRONT
 from wear_more import mask, tint, trim
 
@@ -37,6 +37,74 @@ def sit_up_late_rod(m, v):
     for z in (-0.02, 0.1):
         ring_on(m, z, "oddRose", 0.086, 0.035)
     reel(m, "nightDeep", "moonWhite", 0.11, 0.24, -0.15)
+
+
+@rod("crumbs-rod")
+def crumbs_rod(m, v):
+    """
+    A broom with its straw to the front, and all the light in it that it has swept up. A dustpan
+    hangs under it, full of sun.
+    """
+    length(m, 0.055, 0.046, 0.12, 1.16, "boxWoodLight", 6)
+    ring_on(m, 0.66, "blanketBlue", 0.068, 0.05)
+    # The straw, bound twice, and wider the farther it goes.
+    length(m, 0.075, 0.1, 1.1, 1.24, "boxWoodDark", 7)
+    for i, (up, colour) in enumerate(((0.3, "thatch"), (0.18, "sunGold"), (0.06, "lampYellow"), (-0.06, "sunGold"), (-0.18, "thatch"), (-0.3, "sunGold"))):
+        for x in (-0.05, 0.05):
+            stick(m, (1.2, up * 0.24), (1.72 - 0.1 * abs(up) - 0.04 * (i % 2), up), colour, 0.05, 0.035, 4, x, x * 2.4)
+    for z, wide in ((1.2, 0.115), (1.32, 0.14)):
+        ring_on(m, z, "feltRed", wide, 0.045, 8)
+    stick(m, (1.2, 0), (TIP, 0), "lampYellow", 0.05, 0.03).use("glow")
+    # Crumbs that are caught in it, alight.
+    for z, y, x, size in ((1.62, 0.16, 0.12, 0.1), (1.66, -0.1, -0.12, 0.09), (1.5, -0.17, 0.1, 0.08), (1.66, 0.24, -0.06, 0.07), (1.58, 0.02, 0.14, 0.08)):
+        m.box(size, size, size).tilt(x=45, z=30).at(x, y, z).paint("lampYellow").use("lamp")
+    # The dustpan, on a string, with what she did not get to.
+    stick(m, (0.78, -0.04), (0.8, -0.16), "rope", 0.014)
+    plate(m, [(0.62, -0.18), (0.98, -0.16), (1.06, -0.4), (0.62, -0.42)], "canvasBlue", 0.3)
+    m.box(0.24, 0.05, 0.3).at(0, -0.17, 0.82).paint("lampYellow").use("glow")
+    for z, x in ((0.72, 0.06), (0.86, -0.05), (0.92, 0.07)):
+        m.box(0.1, 0.1, 0.1).tilt(x=45, z=20).at(x, -0.14, z).paint("sunGold").use("glow")
+    # A conker on a string, that got her once.
+    stick(m, (0.46, -0.05), (0.46, -0.22), "rope", 0.012)
+    m.ball(0.075).at(0, -0.36, 0.46).paint("foundryBrickDark")
+    grip(m, "blanketBlueDark", 0.066)
+    ring_on(m, 0.1, "sunGold", 0.082, 0.04)
+    reel(m, "boxWoodDark", "lampYellow", 0.11, 0.24, -0.15)
+
+
+@rod("lullaby-rod")
+def lullaby_rod(m, v):
+    """
+    What hangs over a cradle. A crescent moon as tall as a child leans over the shaft, and from
+    it on five strings five wooden owls, the largest first, every one of them asleep.
+    """
+    length(m, 0.058, 0.046, 0.12, 0.9, "blanketBlueDark", 6)
+    length(m, 0.046, 0.026, 0.9, TIP, "boxWoodLight", 6)
+    for z in (0.9, 1.74):
+        ring_on(m, z, "crownGold", 0.074 - z * 0.018, 0.045)
+    # The moon, seen from the side, with its horns towards the tip: it stands behind the shaft.
+    outer = [(0.94 + 0.44 * math.cos(math.radians(a)), 0.06 + 0.44 * math.sin(math.radians(a))) for a in range(40, 321, 40)]
+    inner = [(1.1 + 0.34 * math.cos(math.radians(a)), 0.06 + 0.34 * math.sin(math.radians(a))) for a in (60 + i * 240 / 7 for i in range(8))]
+    for (a, b), (c, d) in zip(zip(outer, outer[1:]), zip(inner, inner[1:])):
+        plate(m, [a, b, d, c], "moonWhite", 0.1).use("lamp")
+    m.box(0.12, 0.03, 0.12).at(0, 0.2, 0.62).paint("slateViolet")
+    # The bow over the owls.
+    bent(m, [(0.56, -0.12), (1.0, -0.06), (1.7, -0.08)], "crownGold", 0.024)
+    for i in range(5):
+        z, size = 0.62 + i * 0.255, 1.0 - i * 0.11
+        drop = -0.19 - 0.05 * (i % 2)
+        plate(m, [(z - 0.01, -0.08), (z + 0.01, -0.08), (z + 0.01, drop), (z - 0.01, drop)], "ivoryLight", 0.02)
+        w = 0.1 * size
+        m.lathe([(w * 0.8, 0), (w, 0.14 * size), (0.0, 0.23 * size)], 5).at(0, drop - 0.22 * size, z).paint(("boxWood", "boxWoodDark")[i % 2])
+        # Asleep on both sides, whichever one looks at.
+        m.box(w * 1.8, 0.022, 0.11 * size).at(0, drop - 0.085 * size, z).paint("eye")
+        m.pyramid(0.06 * size, 0.08 * size, 0.15 * size).at(0, drop - 0.03, z).paint("boxWoodLight")
+    # Stars between them.
+    for z, y in ((0.75, -0.2), (1.26, -0.16), (1.52, -0.3), (1.74, -0.16)):
+        plate(m, [(z - 0.055, y), (z, y + 0.055), (z + 0.055, y), (z, y - 0.055)], "lampYellow", 0.06).use("lamp")
+    grip(m, "blanketBlue", 0.07)
+    ring_on(m, 0.08, "pillowWhite", 0.082, 0.04)
+    reel(m, "nightDeep", "moonWhite", 0.12, 0.3, -0.17)
 
 
 @mask("owlhood")

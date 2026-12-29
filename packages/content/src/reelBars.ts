@@ -825,6 +825,82 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // The lining of a coat, buttons down the side, and the pocket that is not on the bill.
+  'second-pocket-rod': {
+    rim: 'P',
+    track: 'x',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.qqqq./qVVVVq/qVggVq/qVVVVq/qVVVVq/qVggVq/qVVVVq/qVVVVq/qVggVq/qVVVVq/qVVVVq/qVggVq/qVVVVq/qVVVVq/qVVVVq/.qqqq.',
+    ),
+    crest: [
+      art(
+        '...qq.....qq.../..qVVq...qVVq../.qVVVVqqqVVVVq./.qVVVVVgVVVVVq./qSSSSSqqqSSSSSq/qSVVVSVVVSVVVSq/qqSSSqqqqqSSSqq',
+      ),
+    ],
+  },
+  // A cane by day, and three hooks that nobody has seen.
+  'day-job-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'R',
+    fill: 'i',
+    grain: 'M',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.cccc./cBBBBc/cBccBc/ccc.Bc/...cBc/..cBc./..cBc./..GGG./..cBc./..cBc./..cBc./..cBc./..GGG./..cBc./..cBc./..cBc./..EEE.',
+    ),
+    crest: [
+      art(
+        '.......G......./.......A......./.A.....A.....A./AA.....A.....AA/.AA...AAA...AA./..AAAAA.AAAAA../.......G.......',
+      ),
+    ],
+  },
+  // Straw, a string round it, and what was swept up.
+  'crumbs-rod': {
+    rim: 'O',
+    track: 'C',
+    rest: 'd',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..cc../..Bc../..Bc../..Bc../..Bc../..Bc../.rrrr./.YYYY./YGYYGY/YYGYYY/YYYGYY/YGYYYG/YYYGYY/YGYYGY/G.YG.Y/Y..Y.G',
+    ),
+    crest: [
+      art(
+        '.......g......./...g...g...g.../....g.ooo.g..../.....ooyoo...../.ggg.oyyyo.ggg./.....oyWyo...../...HoyyWyyoH...',
+      ),
+    ],
+  },
+  // What hangs over a cradle: a crescent, stars on strings, and an owl who has shut both eyes.
+  'lullaby-rod': {
+    rim: 'I',
+    track: 'N',
+    rest: 'J',
+    fill: 'M',
+    grain: 'W',
+    weave: WEAVE.plain,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '..II../..I.../..I.../.yyy../yyyyy./.yyy../..I.../..I.../..I.../.MM.../MM..../MM..../MMM.M./.MMM../..I.../..I.../.yy...',
+    ),
+    crest: [
+      art(
+        'IIIIIIIIIIIIIII/..I...b.b...I../..y..bbbbb..M../.yyy.bCbCb.MM../..y..bbobb.MM../.....bHHHb.MMM./......bbb...M..',
+      ),
+    ],
+  },
   'pothook-rod': {
     rim: 'A',
     track: 'E',
