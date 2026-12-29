@@ -70,6 +70,7 @@ import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
+import { SIMMERDOWN_FISH } from './fish/simmerdown.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { RESTS_FISH } from './fish/smallRests.ts';
@@ -813,6 +814,7 @@ export const FISH: readonly FishSpecies[] = [
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,
   ...KETTLE_ROCK_FISH,
+  ...SIMMERDOWN_FISH,
   ...SNUFFED_LIGHT_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,

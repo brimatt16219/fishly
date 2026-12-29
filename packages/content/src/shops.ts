@@ -11,6 +11,7 @@ import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
+import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
@@ -24,6 +25,8 @@ export const SHOPS: ShopRules = {
   // The fish stall on the arrival quay.
   merchants: [
     { area: 'lanternquay', ...at.fishStall(0, 1), reach: 2.5 },
+    // Sidony Clogg's counter in Slipper Street, on Simmerdown.
+    { area: 'lanternquay', ...CLOGGS_COUNTER, reach: 1.9 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',

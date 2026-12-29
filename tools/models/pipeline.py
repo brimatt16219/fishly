@@ -268,6 +268,8 @@ MODULES = (
     "big_ground",
     "place_simmerdown",
     "place_simmerdown_things",
+    "place_simmerdown_folk",
+    "place_simmerdown_gear",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

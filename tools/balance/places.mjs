@@ -84,6 +84,12 @@ export const PLACES = [
     levels: [8, 25],
     waters: { kettle: { open: quiet }, 'rolling-boil': { open: boiling } },
   },
+  {
+    name: 'The steeping pools',
+    area: 'near-isles',
+    levels: [8, 28],
+    waters: { 'steeping-pools': {} },
+  },
   // Whoever goes with the beam is in it for about two casts of three.
   {
     name: 'The Snuffed Light',

@@ -62,6 +62,7 @@ import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SEVEN_FOLK } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
+import { SIMMER_FOLK } from './places/simmerdownTale.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
@@ -1259,6 +1260,7 @@ const PEOPLE: readonly Townsperson[] = [
     ],
   },
   ...NEAR_FOLK,
+  ...SIMMER_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

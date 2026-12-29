@@ -673,6 +673,25 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
 
   // ------------------------------------------------ the Near Isles, Stopclock, Quarterholm, the Ember Isles
+  // A wooden ladle, and a drop that has been about to fall for some time.
+  'long-dipper': {
+    rim: 'B',
+    track: 'N',
+    rest: 'c',
+    fill: 't',
+    grain: 'T',
+    weave: WEAVE.plain,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      'cccccc/cbBbBc/cbbbbc/cBBBBc/cbbbbc/.cbbc./..cc../..bB../..bB../..bB../..bB../..bB../..bB../..cc../.cbbc./.cBBc./.cbbc./..cc..',
+    ),
+    crest: [
+      art(
+        '..cccccc...../.cttttttc..../cbbbbbbbccccc/cBBBBBBBbbbbb/cbbbbbbbccccc/..cBBBBc...../...cccc......',
+      ),
+    ],
+  },
   'pothook-rod': {
     rim: 'A',
     track: 'E',

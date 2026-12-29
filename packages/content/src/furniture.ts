@@ -94,6 +94,15 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'steaming-tub',
+      name: 'Steaming Tub',
+      description: 'From Simmerdown. It keeps itself warm. The duck comes with it.',
+      price: 6_500,
+      size: [1.6, 1.6],
+      seats: [{ x: 0, y: 0.34, z: 0 }],
+      paint: 0,
+    },
+    {
       id: 'settle',
       name: 'Three-Seat Settle',
       description: 'For three friends, or for one with a book.',

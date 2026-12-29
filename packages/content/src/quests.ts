@@ -63,6 +63,7 @@ import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
+import { SIMMER_QUESTS } from './places/simmerdownTale.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
@@ -1197,6 +1198,7 @@ const ALL_QUESTS: readonly Quest[] = [
     prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
   },
   ...NEAR_QUESTS,
+  ...SIMMER_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

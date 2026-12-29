@@ -2,6 +2,7 @@ import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import { at } from './maps/quayPlaces.ts';
+import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -13,6 +14,9 @@ const CLOTH = [
   0xe6d8b8, 0xb98a4e, 0x5e4230, 0x4a4038, 0xf2ece0, 0x8a909a, 0x26262e,
 ] as const;
 
+/** What only Sidony Clogg sells, in Slipper Street on Simmerdown. */
+const afterABath = (thing: string, price: number) =>
+  ({ by: 'wardrobe', at: 'sidony', thing, price }) as const;
 /** What the wardrobe itself sells, once and for good. */
 const buy = (thing: string, price: number) => ({ by: 'wardrobe', thing, price }) as const;
 
@@ -254,6 +258,18 @@ export const LOOKS: LookCatalogue = {
       },
       ...UNDERSOLD_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
+      {
+        id: 'foldedtowel',
+        name: 'Folded towel',
+        showsHair: true,
+        earn: afterABath('foldedtowel', 2_500),
+      },
+      {
+        id: 'bathduck',
+        name: 'Bath duck',
+        showsHair: true,
+        earn: { by: 'quest', quest: 'after-hours' },
+      },
       // Masks over the whole head. Whoever is in one is known by the name over it, as ever.
       { id: 'paperbag', name: 'Paper bag', whole: true, earn: buy('paperbag', 3_000) },
       { id: 'kettle', name: 'Kettle', whole: true, earn: buy('kettle', 12_000) },
@@ -311,6 +327,7 @@ export const LOOKS: LookCatalogue = {
         name: 'Tin whistle',
         earn: { by: 'page', area: 'sunken-choir', share: 0.5 },
       },
+      { id: 'bathtowel', name: 'Bath towel', earn: afterABath('bathtowel', 3_000) },
       { id: 'medal', name: 'Medal', earn: { by: 'catches', catches: 1000 } },
       ...UNDERSOLD_LOOKS.neck,
     ],
@@ -393,6 +410,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'net', name: 'Landing net' },
       { id: 'rodtube', name: 'Rod tube' },
       { id: 'cape', name: 'Cape' },
+      { id: 'washtub', name: 'Wash tub', earn: afterABath('washtub', 9_000) },
       { id: 'bedroll', name: 'Bedroll' },
       { id: 'guitar', name: 'Guitar' },
       { id: 'lamp', name: 'Lamp pole' },
@@ -437,6 +455,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'none', name: 'None' },
       { id: 'candlestub', name: 'Candle end', earn: buy('candlestub', 1_500) },
       { id: 'beltlantern', name: 'Belt lantern', earn: buy('beltlantern', 5_000) },
+      { id: 'paperlamp', name: 'Paper lamp', earn: afterABath('paperlamp', 6_000) },
       { id: 'sidelights', name: 'Side lights', earn: buy('sidelights', 18_000) },
       { id: 'glowjar', name: 'Jar of glow', earn: buy('glowjar', 30_000) },
       { id: 'pocketmoon', name: 'Pocket moon', earn: { by: 'lamps', swift: true } },
@@ -560,6 +579,14 @@ export const LOOKS: LookCatalogue = {
     glider: 'sheet',
   },
   // In the market street of Lanternquay, beside the door of the clothes shop.
-  wardrobes: [{ area: 'lanternquay', ...at.wardrobe() }],
+  wardrobes: [
+    { area: 'lanternquay', ...at.wardrobe() },
+    {
+      area: 'lanternquay',
+      ...CLOGGS_MIRROR,
+      of: 'sidony',
+      name: "Sidony Clogg's, on Simmerdown",
+    },
+  ],
   wardrobeReach: 2.5,
 };
