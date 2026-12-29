@@ -139,6 +139,7 @@ import {
   isFleetingWater,
   isLodeWater,
   isNews,
+  isOnPlace,
   isQuick,
   isUndertowFleeting,
   LAMPS_RECORD,
@@ -1032,7 +1033,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly grove = new Grove(this.around, islandSettings.content.fleeting.wood, {
     now: () => Date.now(),
     isIn: (x, z) =>
-      placeAt(islandSettings.content.sea, x, z)?.id === islandSettings.content.fleeting.wood.place,
+      isOnPlace(islandSettings.content.sea, islandSettings.content.fleeting.wood.place, x, z),
     hour: () => this.state.hour,
     gave: (seat, count) => this.quest(seat, { type: 'acted', act: 'let-go', count }),
     gotHat: (seat) => this.quest(seat, { type: 'acted', act: 'hat', count: 1 }),
@@ -4836,7 +4837,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The keeper's net goes round, and whatever is in it is the player's, one piece of bait a moth. */
   private swingNet(seat: Seat, facing: number): void {
     const { x, z } = seat.placed;
-    if (placeAt(islandSettings.content.sea, x, z)?.id !== MOTHS.place) {
+    if (!isOnPlace(islandSettings.content.sea, MOTHS.place, x, z)) {
       this.tellMidway(seat, { type: 'refused', problem: 'away' });
       return;
     }

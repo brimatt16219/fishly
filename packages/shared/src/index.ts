@@ -256,6 +256,7 @@ export {
   type ChartMessage,
   chartOf,
   districtAt,
+  isOnPlace,
   placeAt,
   placeSky,
   placesFound,

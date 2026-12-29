@@ -1,7 +1,16 @@
-import { HIDDEN_PLACES, TOWNSFOLK } from '@fishly/content';
+import {
+  FLEETING,
+  HIDDEN_PLACES,
+  MOTHS,
+  ORCHARD,
+  placeNamed,
+  SEA,
+  TOWNSFOLK,
+} from '@fishly/content';
 import { SEA_MAP } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { isOnPlace } from './chart.ts';
 import { WalkMap } from './walk.ts';
 
 const walk = new WalkMap(SEA_MAP);
@@ -15,6 +24,17 @@ const isReached = (x: number, z: number, reach: number): boolean =>
   })).some((spot) => walk.fits(spot.x, spot.z) && walk.route(ashore, spot, 0.5, 220));
 
 describe('Owlight', () => {
+  it('still knows its old places by their names, so that the net, the pond and the stream work', () => {
+    const wood = placeNamed(SEA, FLEETING.wood.place) ?? { x: 0, z: 0 };
+    for (const { x, z } of MOTHS.lamps) expect(isOnPlace(SEA, MOTHS.place, x, z)).toBe(true);
+    for (const { x, z } of ORCHARD.trees) expect(isOnPlace(SEA, ORCHARD.place, x, z)).toBe(true);
+    expect(isOnPlace(SEA, FLEETING.wood.place, wood.x, wood.z)).toBe(true);
+    for (const id of [MOTHS.place, ORCHARD.place, FLEETING.wood.place]) {
+      expect(isOnPlace(SEA, id, ashore.x, ashore.z), id).toBe(false);
+    }
+    expect(isOnPlace(SEA, 'owlight', ashore.x, ashore.z)).toBe(true);
+  });
+
   it('lets one walk to everybody that its tale and its secret ask for', () => {
     for (const id of ['nodd', 'eiderdown', 'amabel', 'hoole', 'mim', 'the-night', 'hollis']) {
       const person = TOWNSFOLK.people.find((one) => one.id === id);
