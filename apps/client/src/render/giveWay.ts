@@ -45,19 +45,23 @@ const bobber = uniform(new THREE.Vector3(0, NOWHERE, 0));
 const toCamera = uniform(new THREE.Vector3(0, 0.53, 0.85));
 /** 0 has everything whole, for pictures in which the player is not the point. */
 const open = uniform(1);
+/** How far it is clear round the player just now: farther between tall houses, where a small round shows no way. */
+const clear = uniform(PLAYER);
 
-/** Where the player, the camera and the bobber are. Call every frame. */
+/** Where the player, the camera and the bobber are, and how many times as wide as usual the round is. Call every frame. */
 export function giveWayTo(
   player: THREE.Vector3,
   camera: THREE.Camera,
   float?: THREE.Vector3 | undefined,
   isOpen = true,
+  wide = 1,
 ): void {
   feet.value.copy(player);
   toCamera.value.setFromMatrixColumn(camera.matrixWorld, 2);
   if (float) bobber.value.copy(float);
   else bobber.value.y = NOWHERE;
   open.value = isOpen ? 1 : 0;
+  clear.value = PLAYER * wide;
 }
 
 /**
@@ -97,7 +101,7 @@ export function opensAt<M extends THREE.NodeMaterial>(
 
 /** How far outside the rounds about the player and the bobber a pixel is. */
 const rounds = (): Float =>
-  outside(feet as unknown as Vec3, PLAYER)
+  outside(feet as unknown as Vec3, clear as unknown as Float)
     .min(outside(bobber as unknown as Vec3, BOBBER, 0, 0.3))
     .add(float(1).sub(open).mul(99)) as unknown as Float;
 

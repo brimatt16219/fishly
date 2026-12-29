@@ -36,6 +36,13 @@ def window(m, x, y, z, wide=0.7, high=0.9, lit=True, bars=True):
         m.box(wide, 0.07, 0.04).at(x, y + high * 0.5, z + 0.1).paint(DARK)
 
 
+def side_window(m, x, y, z, wide=0.7, high=0.9, lit=True):
+    """A window in a side wall. The game is looked at from a corner, so a side is as much seen as a front."""
+    with m.group() as pane:
+        window(m, 0, 0, 0, wide, high, lit)
+    pane.turn(90 if x > 0 else -90).at(x, y, z)
+
+
 def shutters(m, x, y, z, wide=0.7, high=0.9, colour="glimCapDark"):
     m.box(wide + 0.16, high + 0.1, 0.08).at(x, y - 0.05, z + 0.03).paint(colour)
     m.box(0.05, high + 0.1, 0.04).at(x, y - 0.05, z + 0.08).paint(DARK)
@@ -218,7 +225,7 @@ def chimney(m, v):
 def gate(m, v):
     """
     The front with no window in it. There is a door, if one knows where to put a thumb, and
-    one lamp over it that is never the same colour for two people.
+    one red lamp over it, by which a purple thumb can be seen.
     """
     high, wide, mid = UNDER[0], 7.5, 1.1
     m.box(wide, high, 0.34).at(mid, 0, 0.02).paint("stormSlateDark")
@@ -241,7 +248,7 @@ def gate(m, v):
     m.box(0.14, 0.18, 0.05).at(0.0, 1.28, 0.32).paint(PURPLE).use("lamp")
     m.box(1.7, 0.14, 0.5).at(0, 0, 0.4).paint("stormSlateLight")
     m.box(0.08, 0.08, 0.8).at(0, 2.86, 0.55).paint("iron")
-    glow(m, 0, 2.86, 0.86, PURPLE, 0.36)
+    glow(m, 0, 2.86, 0.86, RED, 0.36)
     m.box(wide, 0.16, 0.62).at(mid, high, 0.12).paint("stormSlateDark")
     m.stands()
 
@@ -274,7 +281,11 @@ def house(m, v):
             beams(m, -w, w, 0.02 if i else 0.5, high, d, (DARK, WOOD)[(v + i) % 2], 4, cross=i > 0)
             for side in (-1, 1):
                 m.box(0.1, 0.16, d * 2).at(side * w, high - 0.16, 0).paint(DARK)
-                m.box(0.12, high, 0.16).at(side * w, 0, 0.2).paint(DARK)
+                for z in (-d + 0.1, 0.0, d - 0.1):
+                    m.box(0.12, high, 0.16).at(side * w, 0, z).paint(DARK)
+                for z in (-d * 0.5, d * 0.5):
+                    if (v * 2 + i + (z > 0) + (side > 0)) % 3:
+                        side_window(m, side * w, high * 0.3 + (0.2 if i == 0 else 0), z, 0.7, 0.8, lit=(v + i + (z > 0)) % 4 > 0)
             if i == 0:
                 at = (-1.5, 0.9, 1.6, -0.6, -1.7)[v]
                 door(m, at, 0, d, ("inkRed", "clothNavy", "glimCapDark", "foundryBrickDark", "steamDark")[v])
@@ -318,6 +329,10 @@ def slim(m, v):
             beams(m, -w, w, 0.02 if i else 0.5, high, d, (WOOD, DARK)[(v + i) % 2], 2, cross=i == 1)
             for side in (-1, 1):
                 m.box(0.1, 0.16, d * 2).at(side * w, high - 0.16, 0).paint(DARK)
+                for z in (-d + 0.1, d - 0.1):
+                    m.box(0.1, high, 0.16).at(side * w, 0, z).paint(DARK)
+                if i or v == 1:
+                    side_window(m, side * w, high * 0.3 + (0.2 if i == 0 else 0), (0.4, -0.5)[(i + v) % 2], 0.7, 0.8)
             if i == 0:
                 door(m, (-0.7, 0.6, 0)[v], 0, d, ("clothPurple", "inkRed", "clothNavy")[v], 0.9)
             elif (v + i) % 3 == 2:
@@ -436,6 +451,11 @@ def tavern(m, v):
     m.box(12, 0.5, 8.6).paint("stormSlateDark")
     m.box(11.6, 2.9, 8.2).at(0, 0, 0).paint("foundryBrick")
     beams(m, -5.8, 5.8, 0.5, 2.9, 4.1, DARK, 7, cross=False)
+    for side in (-1, 1):
+        for z in (-2.4, 0.2, 2.6):
+            side_window(m, side * 5.8, 1.0, z, 1.0, 1.0)
+            side_window(m, side * 5.95, 3.6, z, 0.8, 0.9, lit=z != 0.2)
+            m.box(0.12, 5.0, 0.18).at(side * 5.9, 0.4, z - 1.3).paint(DARK)
     door(m, 0, 0, 4.1, "inkRed", 1.5, 2.1)
     for x in (-4.6, -2.6, 2.6, 4.6):
         window(m, x, 1.0, 4.1, 1.1, 1.1)
@@ -679,6 +699,11 @@ def tall_story(m, v):
             for side in (-1, 1):
                 m.box(0.12, high, 0.2).at(side * w, 0, d * 0.3).paint(DARK)
                 m.box(0.12, 0.18, deep).at(side * w, high - 0.18, 0).paint(DARK)
+                spots = max(1, round(deep / 2.8))
+                for k in range(spots + 1):
+                    m.box(0.12, high, 0.16).at(side * w, 0, -d + 0.1 + (deep - 0.2) * k / spots).paint(DARK)
+                    if k < spots and i < 8 and (i * 2 + k + (side > 0)) % 4 and not (i == 4 and side > 0 and k == 1):
+                        side_window(m, side * w, high * 0.28 + (0.3 if i == 0 else 0), -d + deep * (k + 0.5) / spots, 0.8, 1.0, lit=(i + k) % 5 != 3)
             # A skirt of tiles where the next one was put on without asking.
             m.loft([
                 [(-w - 0.5, high - 0.05, -d - 0.4), (w + 0.5, high - 0.05, -d - 0.4), (w + 0.5, high - 0.05, d + 0.5), (-w - 0.5, high - 0.05, d + 0.5)],
@@ -729,6 +754,10 @@ def tall_story(m, v):
         m.box(1.9, 1.7, 0.1).at(0, 0.5, 1.92).paint(DARK)
         m.box(1.6, 1.4, 0.1).at(0, 0.65, 1.98).paint(RED).use("lamp")
         m.box(0.1, 1.4, 0.05).at(0, 0.65, 2.04).paint(DARK)
+        # And out of its two sides, so that it burns towards every shore but one.
+        for side in (-1, 1):
+            m.box(0.1, 1.5, 1.7).at(side * 2.12, 0.55, 0).paint(DARK)
+            m.box(0.1, 1.2, 1.4).at(side * 2.17, 0.7, 0).paint(RED).use("lamp")
         roof(m, 4.4, 3.6, 4.0, "glimCapDark", 2.5, 0.5, "stormPlankPale")
         m.cylinder(0.05, 1.6, 5).at(0.3, 5.9, 0).paint("iron")
         m.ball(0.16).at(0.3, 7.3, 0).paint("brass")

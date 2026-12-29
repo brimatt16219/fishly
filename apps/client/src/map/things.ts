@@ -33,6 +33,10 @@ const TALL = 1.9;
 /** The ground a thing must cover that is neither house nor tree, in square metres, and the most of anything. */
 const LEAST = 5;
 const MOST = 160;
+/** What covers more than that and is on the map all the same, since everybody finds their way by it. */
+const LANDMARKS = /^gable-tall-story$/;
+/** The rim of a pool, whose water the ground has already, and what hangs over a way. */
+const OPEN = /^gable-(cistern|line|bridge)$/;
 /** The widest a crown is drawn, from its middle, in metres: larger ones hide the paths under them. */
 const CROWN = 2.6;
 /** Paving is drawn so much larger on each side, in metres, so that single stones make a path. */
@@ -56,7 +60,8 @@ export function onMapOf(
   const covers = wide * long;
   if (
     tall < TALL ||
-    (covers > MOST && !HULLS.test(name)) ||
+    (covers > MOST && !HULLS.test(name) && !LANDMARKS.test(name)) ||
+    OPEN.test(name) ||
     WAYS_IN.test(name) ||
     RIGGING.test(name)
   )

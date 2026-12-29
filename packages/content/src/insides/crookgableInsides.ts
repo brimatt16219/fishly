@@ -60,7 +60,7 @@ export const CROOKGABLE_INSIDE: Inside = {
       },
       things: [
         ['snug-bar', -1.6, FLOOR, -2.7, 0],
-        ['snug-hearth', 5.5, FLOOR, 1.2, -90],
+        ['snug-hearth', -5.7, FLOOR, -1.7, 90],
         ['snug-booth', THIRD_CHAIR.x - 0.6, FLOOR, THIRD_CHAIR.z, 90, 0],
         ['snug-booth', 3.2, FLOOR, -2.8, 0, 1],
         ['snug-table', -0.4, FLOOR, 1.4, 20],

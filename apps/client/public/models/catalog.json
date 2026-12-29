@@ -191334,1394 +191334,6 @@
    ]
   },
   {
-   "name": "isle-crookgable-quay",
-   "group": "islet-crookgable-quay",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-quay__0",
-     "triangles": 1879,
-     "min": [
-      -79.4,
-      -6.5,
-      18.6
-     ],
-     "max": [
-      61.4,
-      1.08,
-      101.101
-     ],
-     "lights": [],
-     "feet": [
-      -79.4,
-      18.6,
-      61.4,
-      101.101
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-house",
-   "group": "islet-crookgable-quay",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-house__0",
-     "triangles": 836,
-     "min": [
-      -3.917,
-      0.0,
-      -2.933
-     ],
-     "max": [
-      4.017,
-      9.53,
-      3.103
-     ],
-     "lights": [],
-     "feet": [
-      -3.4,
-      -2.6,
-      3.4,
-      2.6
-     ]
-    },
-    {
-     "node": "gable-house__1",
-     "triangles": 1056,
-     "min": [
-      -3.71,
-      0.0,
-      -2.726
-     ],
-     "max": [
-      3.81,
-      9.58,
-      2.875
-     ],
-     "lights": [],
-     "feet": [
-      -3.0,
-      -2.4,
-      3.0,
-      2.4
-     ]
-    },
-    {
-     "node": "gable-house__2",
-     "triangles": 756,
-     "min": [
-      -4.117,
-      0.0,
-      -2.94
-     ],
-     "max": [
-      4.217,
-      7.88,
-      3.104
-     ],
-     "lights": [],
-     "feet": [
-      -3.6,
-      -2.6,
-      3.6,
-      2.6
-     ]
-    },
-    {
-     "node": "gable-house__3",
-     "triangles": 1124,
-     "min": [
-      -3.724,
-      0.0,
-      -3.126
-     ],
-     "max": [
-      3.824,
-      11.13,
-      3.275
-     ],
-     "lights": [],
-     "feet": [
-      -3.0,
-      -2.8,
-      3.0,
-      2.8
-     ]
-    },
-    {
-     "node": "gable-house__4",
-     "triangles": 768,
-     "min": [
-      -3.91,
-      0.0,
-      -2.733
-     ],
-     "max": [
-      4.01,
-      7.58,
-      2.903
-     ],
-     "lights": [],
-     "feet": [
-      -3.4,
-      -2.4,
-      3.4,
-      2.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-slim",
-   "group": "islet-crookgable-quay",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-slim__0",
-     "triangles": 720,
-     "min": [
-      -2.95,
-      0.0,
-      -2.572
-     ],
-     "max": [
-      2.11,
-      9.98,
-      2.799
-     ],
-     "lights": [],
-     "feet": [
-      -1.9,
-      -2.2,
-      1.9,
-      2.2
-     ]
-    },
-    {
-     "node": "gable-slim__1",
-     "triangles": 868,
-     "min": [
-      -2.039,
-      0.0,
-      -2.611
-     ],
-     "max": [
-      3.132,
-      10.8,
-      2.828
-     ],
-     "lights": [],
-     "feet": [
-      -1.9,
-      -2.2,
-      1.9,
-      2.2
-     ]
-    },
-    {
-     "node": "gable-slim__2",
-     "triangles": 656,
-     "min": [
-      -2.768,
-      0.0,
-      -2.532
-     ],
-     "max": [
-      2.208,
-      9.73,
-      2.8
-     ],
-     "lights": [],
-     "feet": [
-      -1.9,
-      -2.2,
-      1.9,
-      2.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-watch-box",
-   "group": "islet-crookgable-quay",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-watch-box__0",
-     "triangles": 248,
-     "min": [
-      -1.6,
-      0.0,
-      -1.4
-     ],
-     "max": [
-      1.6,
-      4.38,
-      1.9
-     ],
-     "lights": [
-      [
-       1.0,
-       2.244,
-       1.66
-      ]
-     ],
-     "feet": [
-      -1.6,
-      -1.4,
-      1.6,
-      1.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-tavern",
-   "group": "islet-crookgable-quay",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-tavern__0",
-     "triangles": 1752,
-     "min": [
-      -6.2,
-      0.0,
-      -4.3
-     ],
-     "max": [
-      6.3,
-      10.13,
-      5.9
-     ],
-     "lights": [
-      [
-       -1.7,
-       2.364,
-       5.1
-      ],
-      [
-       5.5,
-       2.412,
-       5.1
-      ]
-     ],
-     "feet": [
-      -6.0,
-      -4.4,
-      6.0,
-      4.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-lanes",
-   "group": "islet-crookgable-lanes",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-lanes__0",
-     "triangles": 3280,
-     "min": [
-      -73.4,
-      -6.5,
-      -27.4
-     ],
-     "max": [
-      61.4,
-      7.63,
-      53.4
-     ],
-     "lights": [],
-     "feet": [
-      -73.4,
-      -27.4,
-      61.4,
-      53.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-front",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-front__0",
-     "triangles": 522,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.51,
-      0.83
-     ],
-     "lights": [
-      [
-       -0.95,
-       1.776,
-       0.62
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__1",
-     "triangles": 456,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.51,
-      0.95
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__2",
-     "triangles": 540,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.51,
-      0.48
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__3",
-     "triangles": 552,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.51,
-      0.58
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__4",
-     "triangles": 522,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.66,
-      0.83
-     ],
-     "lights": [
-      [
-       -0.95,
-       1.776,
-       0.62
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__5",
-     "triangles": 456,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.66,
-      0.95
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__6",
-     "triangles": 540,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.66,
-      0.48
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front__7",
-     "triangles": 552,
-     "min": [
-      -3.62,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      3.62,
-      3.66,
-      0.58
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-front-slim",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-front-slim__0",
-     "triangles": 288,
-     "min": [
-      -1.8,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      1.8,
-      3.41,
-      0.903
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front-slim__1",
-     "triangles": 288,
-     "min": [
-      -1.8,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      1.8,
-      3.41,
-      0.57
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front-slim__2",
-     "triangles": 288,
-     "min": [
-      -1.8,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      1.8,
-      3.56,
-      0.903
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-front-slim__3",
-     "triangles": 288,
-     "min": [
-      -1.8,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      1.8,
-      3.56,
-      0.57
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-chimney",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-chimney__0",
-     "triangles": 148,
-     "min": [
-      -0.501,
-      -0.05,
-      -0.461
-     ],
-     "max": [
-      1.701,
-      3.38,
-      0.581
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.5,
-      0.5,
-      0.5
-     ]
-    },
-    {
-     "node": "gable-chimney__1",
-     "triangles": 98,
-     "min": [
-      -0.501,
-      -0.05,
-      -0.461
-     ],
-     "max": [
-      0.628,
-      2.13,
-      0.581
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.5,
-      0.5,
-      0.5
-     ]
-    },
-    {
-     "node": "gable-chimney__2",
-     "triangles": 148,
-     "min": [
-      -0.501,
-      -0.05,
-      -0.461
-     ],
-     "max": [
-      1.701,
-      3.08,
-      0.581
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.5,
-      0.5,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-gate",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-gate__0",
-     "triangles": 474,
-     "min": [
-      -2.65,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      4.85,
-      3.41,
-      1.13
-     ],
-     "lights": [
-      [
-       0.0,
-       2.572,
-       0.86
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-bridge",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-bridge__0",
-     "triangles": 410,
-     "min": [
-      -3.4,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      3.4,
-      6.15,
-      1.5
-     ],
-     "lights": [
-      [
-       -0.9,
-       2.662,
-       0.9
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-bridge__1",
-     "triangles": 410,
-     "min": [
-      -3.4,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      3.4,
-      6.15,
-      1.5
-     ],
-     "lights": [
-      [
-       0.9,
-       2.662,
-       0.9
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-steps",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-steps__0",
-     "triangles": 306,
-     "min": [
-      -1.76,
-      -0.024,
-      -1.08
-     ],
-     "max": [
-      2.85,
-      5.16,
-      0.91
-     ],
-     "lights": [],
-     "feet": [
-      -1.8,
-      -0.9,
-      2.8,
-      0.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-line",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-line__0",
-     "triangles": 110,
-     "min": [
-      -2.85,
-      3.317,
-      -0.25
-     ],
-     "max": [
-      2.85,
-      4.6,
-      0.25
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "gable-line__1",
-     "triangles": 110,
-     "min": [
-      -2.85,
-      3.252,
-      -0.25
-     ],
-     "max": [
-      2.85,
-      4.6,
-      0.25
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-lamp",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-lamp__0",
-     "triangles": 132,
-     "min": [
-      -0.208,
-      -0.008,
-      -0.3
-     ],
-     "max": [
-      1.04,
-      3.25,
-      0.3
-     ],
-     "lights": [
-      [
-       0.74,
-       2.64,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    },
-    {
-     "node": "gable-lamp__1",
-     "triangles": 132,
-     "min": [
-      -0.213,
-      -0.011,
-      -0.3
-     ],
-     "max": [
-      1.04,
-      3.251,
-      0.3
-     ],
-     "lights": [
-      [
-       0.74,
-       2.64,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-washing",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-washing__0",
-     "triangles": 132,
-     "min": [
-      -2.7,
-      -0.003,
-      -0.06
-     ],
-     "max": [
-      2.7,
-      2.5,
-      0.06
-     ],
-     "lights": [],
-     "feet": [
-      -2.5,
-      -0.15,
-      2.5,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-plank",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-plank__0",
-     "triangles": 172,
-     "min": [
-      -1.01,
-      -0.9,
-      -2.652
-     ],
-     "max": [
-      1.01,
-      1.1,
-      2.652
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-weathercock",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-weathercock__0",
-     "triangles": 132,
-     "min": [
-      -0.66,
-      0.0,
-      -0.5
-     ],
-     "max": [
-      0.51,
-      3.24,
-      0.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-roof-garden",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-roof-garden__0",
-     "triangles": 496,
-     "min": [
-      -1.6,
-      0.0,
-      -0.62
-     ],
-     "max": [
-      1.6,
-      2.004,
-      0.62
-     ],
-     "lights": [],
-     "feet": [
-      -1.6,
-      -0.6,
-      1.6,
-      0.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-stall",
-   "group": "islet-crookgable-lanes",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-stall__0",
-     "triangles": 430,
-     "min": [
-      -1.45,
-      0.0,
-      -0.6
-     ],
-     "max": [
-      1.45,
-      2.48,
-      0.72
-     ],
-     "lights": [
-      [
-       -0.8,
-       1.772,
-       0.3
-      ]
-     ],
-     "feet": [
-      -1.4,
-      -0.6,
-      1.4,
-      0.6
-     ]
-    },
-    {
-     "node": "gable-stall__1",
-     "triangles": 450,
-     "min": [
-      -1.45,
-      0.0,
-      -0.6
-     ],
-     "max": [
-      1.45,
-      2.48,
-      0.72
-     ],
-     "lights": [
-      [
-       0.8,
-       1.772,
-       0.3
-      ]
-     ],
-     "feet": [
-      -1.4,
-      -0.6,
-      1.4,
-      0.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-story",
-   "group": "islet-crookgable-story",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-story__0",
-     "triangles": 2394,
-     "min": [
-      -73.4,
-      -6.5,
-      -115.454
-     ],
-     "max": [
-      61.4,
-      11.027,
-      -38.6
-     ],
-     "lights": [],
-     "feet": [
-      -73.4,
-      -115.454,
-      61.4,
-      -38.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-tall-story",
-   "group": "islet-crookgable-story",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-tall-story__0",
-     "triangles": 4748,
-     "min": [
-      -8.265,
-      -0.044,
-      -6.0
-     ],
-     "max": [
-      8.686,
-      30.022,
-      6.53
-     ],
-     "lights": [
-      [
-       -0.341,
-       23.797,
-       2.158
-      ],
-      [
-       1.6,
-       2.848,
-       6.2
-      ]
-     ],
-     "feet": [
-      -7.4,
-      -6.0,
-      7.4,
-      6.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-slates",
-   "group": "islet-crookgable-slates",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-slates__0",
-     "triangles": 4480,
-     "min": [
-      -73.4,
-      -6.5,
-      -73.4
-     ],
-     "max": [
-      61.4,
-      11.03,
-      7.4
-     ],
-     "lights": [],
-     "feet": [
-      -73.4,
-      -73.4,
-      61.4,
-      7.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-vats",
-   "group": "islet-crookgable-vats",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-vats__0",
-     "triangles": 1474,
-     "min": [
-      -115.544,
-      -6.5,
-      -101.877
-     ],
-     "max": [
-      -38.394,
-      1.01,
-      53.4
-     ],
-     "lights": [],
-     "feet": [
-      -115.544,
-      -101.877,
-      -38.394,
-      53.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-cistern",
-   "group": "islet-crookgable-slates",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-cistern__0",
-     "triangles": 224,
-     "min": [
-      -5.003,
-      -0.018,
-      -4.205
-     ],
-     "max": [
-      5.048,
-      2.029,
-      4.205
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-slates",
-   "group": "islet-crookgable-slates",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-slates__0",
-     "triangles": 276,
-     "min": [
-      -0.787,
-      0.0,
-      -0.467
-     ],
-     "max": [
-      0.881,
-      0.67,
-      0.641
-     ],
-     "lights": [],
-     "feet": [
-      -0.9,
-      -0.6,
-      0.9,
-      0.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gable-vat",
-   "group": "islet-crookgable-vats",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gable-vat__0",
-     "triangles": 404,
-     "min": [
-      -1.893,
-      0.0,
-      -1.893
-     ],
-     "max": [
-      1.893,
-      2.9,
-      1.9
-     ],
-     "lights": [
-      [
-       0.0,
-       1.9,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -2.0,
-      -2.0,
-      2.0,
-      2.0
-     ]
-    },
-    {
-     "node": "gable-vat__1",
-     "triangles": 404,
-     "min": [
-      -1.893,
-      0.0,
-      -1.893
-     ],
-     "max": [
-      1.893,
-      2.9,
-      1.9
-     ],
-     "lights": [
-      [
-       0.0,
-       1.9,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -2.0,
-      -2.0,
-      2.0,
-      2.0
-     ]
-    },
-    {
-     "node": "gable-vat__2",
-     "triangles": 404,
-     "min": [
-      -1.893,
-      0.0,
-      -1.893
-     ],
-     "max": [
-      1.893,
-      2.9,
-      1.9
-     ],
-     "lights": [
-      [
-       0.0,
-       1.9,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -2.0,
-      -2.0,
-      2.0,
-      2.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-evening",
-   "group": "islet-crookgable-evening",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-evening__0",
-     "triangles": 1893,
-     "min": [
-      26.6,
-      -6.5,
-      -19.4
-     ],
-     "max": [
-      118.496,
-      4.23,
-      104.1
-     ],
-     "lights": [],
-     "feet": [
-      26.6,
-      -19.4,
-      118.496,
-      104.1
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-crookgable-stack",
-   "group": "islet-crookgable-stack",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-crookgable-stack__0",
-     "triangles": 2616,
-     "min": [
-      26.41,
-      -6.5,
-      -117.949
-     ],
-     "max": [
-      115.751,
-      4.244,
-      15.4
-     ],
-     "lights": [],
-     "feet": [
-      26.41,
-      -117.949,
-      115.751,
-      15.4
-     ]
-    }
-   ]
-  },
-  {
    "name": "gable-parcel",
    "group": "quests",
    "sits": "ground",
@@ -194718,6 +193330,1394 @@
       -0.246,
       0.355,
       0.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-story",
+   "group": "islet-crookgable-story",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-story__0",
+     "triangles": 2458,
+     "min": [
+      -73.4,
+      -6.5,
+      -115.454
+     ],
+     "max": [
+      61.4,
+      11.027,
+      -38.6
+     ],
+     "lights": [],
+     "feet": [
+      -73.4,
+      -115.454,
+      61.4,
+      -38.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-tall-story",
+   "group": "islet-crookgable-story",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-tall-story__0",
+     "triangles": 7100,
+     "min": [
+      -8.265,
+      -0.044,
+      -6.0
+     ],
+     "max": [
+      8.686,
+      30.022,
+      6.53
+     ],
+     "lights": [
+      [
+       -0.341,
+       23.797,
+       2.158
+      ],
+      [
+       1.6,
+       2.848,
+       6.2
+      ]
+     ],
+     "feet": [
+      -7.4,
+      -6.0,
+      7.4,
+      6.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-quay",
+   "group": "islet-crookgable-quay",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-quay__0",
+     "triangles": 1879,
+     "min": [
+      -79.4,
+      -6.5,
+      18.6
+     ],
+     "max": [
+      61.4,
+      1.08,
+      101.101
+     ],
+     "lights": [],
+     "feet": [
+      -79.4,
+      18.6,
+      61.4,
+      101.101
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-house",
+   "group": "islet-crookgable-quay",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-house__0",
+     "triangles": 1220,
+     "min": [
+      -3.917,
+      0.0,
+      -2.933
+     ],
+     "max": [
+      4.017,
+      9.53,
+      3.103
+     ],
+     "lights": [],
+     "feet": [
+      -3.4,
+      -2.6,
+      3.4,
+      2.6
+     ]
+    },
+    {
+     "node": "gable-house__1",
+     "triangles": 1584,
+     "min": [
+      -3.71,
+      0.0,
+      -2.726
+     ],
+     "max": [
+      3.81,
+      9.58,
+      2.875
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -2.4,
+      3.0,
+      2.4
+     ]
+    },
+    {
+     "node": "gable-house__2",
+     "triangles": 1092,
+     "min": [
+      -4.117,
+      0.0,
+      -2.94
+     ],
+     "max": [
+      4.217,
+      7.88,
+      3.104
+     ],
+     "lights": [],
+     "feet": [
+      -3.6,
+      -2.6,
+      3.6,
+      2.6
+     ]
+    },
+    {
+     "node": "gable-house__3",
+     "triangles": 1652,
+     "min": [
+      -3.724,
+      0.0,
+      -3.126
+     ],
+     "max": [
+      3.824,
+      11.13,
+      3.275
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -2.8,
+      3.0,
+      2.8
+     ]
+    },
+    {
+     "node": "gable-house__4",
+     "triangles": 1104,
+     "min": [
+      -3.91,
+      0.0,
+      -2.733
+     ],
+     "max": [
+      4.01,
+      7.58,
+      2.903
+     ],
+     "lights": [],
+     "feet": [
+      -3.4,
+      -2.4,
+      3.4,
+      2.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-slim",
+   "group": "islet-crookgable-quay",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-slim__0",
+     "triangles": 1056,
+     "min": [
+      -2.95,
+      0.0,
+      -2.572
+     ],
+     "max": [
+      2.11,
+      9.98,
+      2.799
+     ],
+     "lights": [],
+     "feet": [
+      -1.9,
+      -2.2,
+      1.9,
+      2.2
+     ]
+    },
+    {
+     "node": "gable-slim__1",
+     "triangles": 1444,
+     "min": [
+      -2.039,
+      0.0,
+      -2.611
+     ],
+     "max": [
+      3.132,
+      10.8,
+      2.828
+     ],
+     "lights": [],
+     "feet": [
+      -1.9,
+      -2.2,
+      1.9,
+      2.2
+     ]
+    },
+    {
+     "node": "gable-slim__2",
+     "triangles": 848,
+     "min": [
+      -2.768,
+      0.0,
+      -2.532
+     ],
+     "max": [
+      2.208,
+      9.73,
+      2.8
+     ],
+     "lights": [],
+     "feet": [
+      -1.9,
+      -2.2,
+      1.9,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-watch-box",
+   "group": "islet-crookgable-quay",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-watch-box__0",
+     "triangles": 248,
+     "min": [
+      -1.6,
+      0.0,
+      -1.4
+     ],
+     "max": [
+      1.6,
+      4.38,
+      1.9
+     ],
+     "lights": [
+      [
+       1.0,
+       2.244,
+       1.66
+      ]
+     ],
+     "feet": [
+      -1.6,
+      -1.4,
+      1.6,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-tavern",
+   "group": "islet-crookgable-quay",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-tavern__0",
+     "triangles": 2400,
+     "min": [
+      -6.2,
+      0.0,
+      -4.3
+     ],
+     "max": [
+      6.3,
+      10.13,
+      5.9
+     ],
+     "lights": [
+      [
+       -1.7,
+       2.364,
+       5.1
+      ],
+      [
+       5.5,
+       2.412,
+       5.1
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -4.4,
+      6.0,
+      4.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-slates",
+   "group": "islet-crookgable-slates",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-slates__0",
+     "triangles": 4664,
+     "min": [
+      -73.4,
+      -6.5,
+      -73.4
+     ],
+     "max": [
+      61.4,
+      11.03,
+      7.4
+     ],
+     "lights": [],
+     "feet": [
+      -73.4,
+      -73.4,
+      61.4,
+      7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-cistern",
+   "group": "islet-crookgable-slates",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-cistern__0",
+     "triangles": 224,
+     "min": [
+      -5.003,
+      -0.018,
+      -4.205
+     ],
+     "max": [
+      5.048,
+      2.029,
+      4.205
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-slates",
+   "group": "islet-crookgable-slates",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-slates__0",
+     "triangles": 276,
+     "min": [
+      -0.787,
+      0.0,
+      -0.467
+     ],
+     "max": [
+      0.881,
+      0.67,
+      0.641
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -0.6,
+      0.9,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-vats",
+   "group": "islet-crookgable-vats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-vats__0",
+     "triangles": 1474,
+     "min": [
+      -115.544,
+      -6.5,
+      -101.877
+     ],
+     "max": [
+      -38.394,
+      1.01,
+      53.4
+     ],
+     "lights": [],
+     "feet": [
+      -115.544,
+      -101.877,
+      -38.394,
+      53.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-vat",
+   "group": "islet-crookgable-vats",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-vat__0",
+     "triangles": 404,
+     "min": [
+      -1.893,
+      0.0,
+      -1.893
+     ],
+     "max": [
+      1.893,
+      2.9,
+      1.9
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.0,
+      -2.0,
+      2.0,
+      2.0
+     ]
+    },
+    {
+     "node": "gable-vat__1",
+     "triangles": 404,
+     "min": [
+      -1.893,
+      0.0,
+      -1.893
+     ],
+     "max": [
+      1.893,
+      2.9,
+      1.9
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.0,
+      -2.0,
+      2.0,
+      2.0
+     ]
+    },
+    {
+     "node": "gable-vat__2",
+     "triangles": 404,
+     "min": [
+      -1.893,
+      0.0,
+      -1.893
+     ],
+     "max": [
+      1.893,
+      2.9,
+      1.9
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.0,
+      -2.0,
+      2.0,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-evening",
+   "group": "islet-crookgable-evening",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-evening__0",
+     "triangles": 1901,
+     "min": [
+      26.6,
+      -6.5,
+      -19.4
+     ],
+     "max": [
+      118.496,
+      4.23,
+      104.1
+     ],
+     "lights": [],
+     "feet": [
+      26.6,
+      -19.4,
+      118.496,
+      104.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-stack",
+   "group": "islet-crookgable-stack",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-stack__0",
+     "triangles": 2672,
+     "min": [
+      26.41,
+      -6.5,
+      -117.949
+     ],
+     "max": [
+      115.751,
+      4.244,
+      15.4
+     ],
+     "lights": [],
+     "feet": [
+      26.41,
+      -117.949,
+      115.751,
+      15.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-crookgable-lanes",
+   "group": "islet-crookgable-lanes",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-crookgable-lanes__0",
+     "triangles": 3360,
+     "min": [
+      -73.4,
+      -6.5,
+      -27.4
+     ],
+     "max": [
+      61.4,
+      7.63,
+      53.4
+     ],
+     "lights": [],
+     "feet": [
+      -73.4,
+      -27.4,
+      61.4,
+      53.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-front",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-front__0",
+     "triangles": 522,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.51,
+      0.83
+     ],
+     "lights": [
+      [
+       -0.95,
+       1.776,
+       0.62
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__1",
+     "triangles": 456,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.51,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__2",
+     "triangles": 540,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.51,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__3",
+     "triangles": 552,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.51,
+      0.58
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__4",
+     "triangles": 522,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.66,
+      0.83
+     ],
+     "lights": [
+      [
+       -0.95,
+       1.776,
+       0.62
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__5",
+     "triangles": 456,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.66,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__6",
+     "triangles": 540,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.66,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front__7",
+     "triangles": 552,
+     "min": [
+      -3.62,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      3.62,
+      3.66,
+      0.58
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-front-slim",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-front-slim__0",
+     "triangles": 288,
+     "min": [
+      -1.8,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.8,
+      3.41,
+      0.903
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front-slim__1",
+     "triangles": 288,
+     "min": [
+      -1.8,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.8,
+      3.41,
+      0.57
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front-slim__2",
+     "triangles": 288,
+     "min": [
+      -1.8,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.8,
+      3.56,
+      0.903
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-front-slim__3",
+     "triangles": 288,
+     "min": [
+      -1.8,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.8,
+      3.56,
+      0.57
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-chimney",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-chimney__0",
+     "triangles": 148,
+     "min": [
+      -0.501,
+      -0.05,
+      -0.461
+     ],
+     "max": [
+      1.701,
+      3.38,
+      0.581
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "node": "gable-chimney__1",
+     "triangles": 98,
+     "min": [
+      -0.501,
+      -0.05,
+      -0.461
+     ],
+     "max": [
+      0.628,
+      2.13,
+      0.581
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "node": "gable-chimney__2",
+     "triangles": 148,
+     "min": [
+      -0.501,
+      -0.05,
+      -0.461
+     ],
+     "max": [
+      1.701,
+      3.08,
+      0.581
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-gate",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-gate__0",
+     "triangles": 474,
+     "min": [
+      -2.65,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      4.85,
+      3.41,
+      1.13
+     ],
+     "lights": [
+      [
+       0.0,
+       2.572,
+       0.86
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-bridge",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-bridge__0",
+     "triangles": 410,
+     "min": [
+      -3.4,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      3.4,
+      6.15,
+      1.5
+     ],
+     "lights": [
+      [
+       -0.9,
+       2.662,
+       0.9
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-bridge__1",
+     "triangles": 410,
+     "min": [
+      -3.4,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      3.4,
+      6.15,
+      1.5
+     ],
+     "lights": [
+      [
+       0.9,
+       2.662,
+       0.9
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-steps",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-steps__0",
+     "triangles": 306,
+     "min": [
+      -1.76,
+      -0.024,
+      -1.08
+     ],
+     "max": [
+      2.85,
+      5.16,
+      0.91
+     ],
+     "lights": [],
+     "feet": [
+      -1.8,
+      -0.9,
+      2.8,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-line",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-line__0",
+     "triangles": 110,
+     "min": [
+      -2.85,
+      3.317,
+      -0.25
+     ],
+     "max": [
+      2.85,
+      4.6,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "gable-line__1",
+     "triangles": 110,
+     "min": [
+      -2.85,
+      3.252,
+      -0.25
+     ],
+     "max": [
+      2.85,
+      4.6,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-lamp",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-lamp__0",
+     "triangles": 132,
+     "min": [
+      -0.208,
+      -0.008,
+      -0.3
+     ],
+     "max": [
+      1.04,
+      3.25,
+      0.3
+     ],
+     "lights": [
+      [
+       0.74,
+       2.64,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    },
+    {
+     "node": "gable-lamp__1",
+     "triangles": 132,
+     "min": [
+      -0.213,
+      -0.011,
+      -0.3
+     ],
+     "max": [
+      1.04,
+      3.251,
+      0.3
+     ],
+     "lights": [
+      [
+       0.74,
+       2.64,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-washing",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-washing__0",
+     "triangles": 132,
+     "min": [
+      -2.7,
+      -0.003,
+      -0.06
+     ],
+     "max": [
+      2.7,
+      2.5,
+      0.06
+     ],
+     "lights": [],
+     "feet": [
+      -2.5,
+      -0.15,
+      2.5,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-plank",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-plank__0",
+     "triangles": 172,
+     "min": [
+      -1.01,
+      -0.9,
+      -2.652
+     ],
+     "max": [
+      1.01,
+      1.1,
+      2.652
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-weathercock",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-weathercock__0",
+     "triangles": 132,
+     "min": [
+      -0.66,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.51,
+      3.24,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-roof-garden",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-roof-garden__0",
+     "triangles": 496,
+     "min": [
+      -1.6,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      1.6,
+      2.004,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -1.6,
+      -0.6,
+      1.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gable-stall",
+   "group": "islet-crookgable-lanes",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gable-stall__0",
+     "triangles": 430,
+     "min": [
+      -1.45,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.45,
+      2.48,
+      0.72
+     ],
+     "lights": [
+      [
+       -0.8,
+       1.772,
+       0.3
+      ]
+     ],
+     "feet": [
+      -1.4,
+      -0.6,
+      1.4,
+      0.6
+     ]
+    },
+    {
+     "node": "gable-stall__1",
+     "triangles": 450,
+     "min": [
+      -1.45,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.45,
+      2.48,
+      0.72
+     ],
+     "lights": [
+      [
+       0.8,
+       1.772,
+       0.3
+      ]
+     ],
+     "feet": [
+      -1.4,
+      -0.6,
+      1.4,
+      0.6
      ]
     }
    ]

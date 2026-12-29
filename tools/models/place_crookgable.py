@@ -87,6 +87,28 @@ def roofs(m, part):
                 flat(m, [(x - w, sz - 0.1), (x - w, sz), (x + w, sz), (x + w, sz - 0.1)], y + 0.03).paint(seam)
 
 
+def side_roofs(m, part):
+    """The same along the east and the west edges, a hair lower, so that the corners belong to the south."""
+    for name in BELOW:
+        corners = outline(SHAPE["streets"][name])
+        for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
+            long = abs(bz - az)
+            if ax != bx or long < FRONT - 0.8:
+                continue
+            into = -1 if az > bz else 1
+            for k in range(max(1, round(long / FRONT))):
+                each = long / max(1, round(long / FRONT))
+                z = min(az, bz) + each * (k + 0.5)
+                if not box_has(SHAPE["boxes"][part], ax + into * 0.01, z):
+                    continue
+                main, seam = ROOFS[(k * 3 + round(abs(ax))) % len(ROOFS)]
+                low, high = sorted((ax + into * 0.1, ax + into * 3.4))
+                flat(m, [(low, z - each / 2 + 0.12), (low, z + each / 2 - 0.12), (high, z + each / 2 - 0.12), (high, z - each / 2 + 0.12)], Y[name] + 0.012).paint(main)
+                for j in range(1, 4):
+                    x = low + (high - low) * j / 4
+                    flat(m, [(x, z - each / 2 + 0.12), (x, z + each / 2 - 0.12), (x + 0.1, z + each / 2 - 0.12), (x + 0.1, z - each / 2 + 0.12)], Y[name] + 0.017).paint(seam)
+
+
 def flight(m, name, seen=True):
     """One stair between two streets: worn treads on a block of stone, with a kerb down each side."""
     one = SHAPE["flights"][name]
@@ -143,6 +165,7 @@ def city(m, part, many=(10, 34)):
             rim(m, corners, Y[name], foot, 0.3 if name == "lawn" else 0).paint("stormSlateDeep" if name == "lawn" else WALL[i % 2])
             blotches(m, corners, Y[name], odd, many[1] if name == "lawn" else many[1] * 2 // 3, (0.8, 2.6), avoid=[*above, *holes, *(tiled if name != "lawn" else [])])
     lay_ways(m, SHAPE, part, WAYS)
+    side_roofs(m, part)
     roofs(m, part)
     for name, one in SHAPE["flights"].items():
         x, z = (one["at"], one["top"]) if one["along"] == "z" else (one["top"], one["at"])

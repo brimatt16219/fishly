@@ -98,8 +98,8 @@ const SLIM = 3.6;
 const ROOFS: Readonly<Record<StreetId, number>> = { upper: 0, slates: 1, crown: 1 };
 
 /**
- * The rows of houses that the streets stand on: their fronts, along every edge that looks at
- * the camera, and the chimneys on their roofs. A stair takes the place of a front.
+ * The rows of houses that the streets stand on: their fronts, along the edges to the
+ * south, the east and the west, and the chimneys on their roofs. A stair takes the place of a front.
  */
 export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
   const fronts: Row[] = [];
@@ -110,39 +110,51 @@ export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
     const below = { upper: LEVEL.lawn, slates: LEVEL.upper, crown: LEVEL.slates }[id];
     outline.forEach(([ax, az], i) => {
       const [bx, bz] = outline[(i + 1) % outline.length] ?? [ax, az];
-      // West to east along the south side of it.
-      if (az !== bz || bx - ax < 4) return;
+      // Along the south side from west to east, up the east side, and down the west one.
+      const south = az === bz && bx > ax;
+      if (!south && ax !== bx) return;
+      if (az === bz && !south) return;
+      const turn = south ? 0 : az > bz ? 90 : -90;
+      const [low, high] = south ? [ax, bx] : [Math.min(az, bz), Math.max(az, bz)];
+      const edge = south ? az : ax;
+      const at = (along: number): Corner => (south ? [round(along), edge] : [edge, round(along)]);
+      const mine = (along: number, back: number): boolean => {
+        const [x, z] = at(along);
+        const into = turn === -90 ? back : -back;
+        return south ? inBox(box, x, z - back) : inBox(box, x + into, z);
+      };
+      const put = (model: string, along: number, which: number): void => {
+        const [x, z] = at(along);
+        if (mine(along, 0.01)) fronts.push([model, x, below, z, turn, which, 1]);
+      };
       const stairs = Object.values(FLIGHTS)
-        .filter(({ along, top }) => along === 'z' && top === az)
+        .filter(({ along, top }) => (along === 'z') === south && top === edge)
         .map(({ at, half }) => [at - half, at + half] as const)
-        .filter(([from, to]) => from >= ax && to <= bx)
+        .filter(([from, to]) => from >= low && to <= high)
         .sort((a, b) => a[0] - b[0]);
-      let from = ax;
-      for (const [start, end] of [...stairs, [bx, bx] as const]) {
+      let from = low;
+      for (const [start, end] of [...stairs, [high, high] as const]) {
         const long = start - from;
         const count = Math.max(1, Math.round(long / FRONT));
         if (long >= SLIM && long < WHOLE) {
-          const x = round((from + start) / 2);
-          if (inBox(box, x, az - 0.01)) {
-            const which = Math.abs(Math.round(x + az)) % 2;
-            fronts.push(['gable-front-slim', x, below, az, 0, ROOFS[id] * 2 + which, 1]);
-          }
+          const middle = (from + start) / 2;
+          put(
+            'gable-front-slim',
+            middle,
+            ROOFS[id] * 2 + (Math.abs(Math.round(middle + edge)) % 2),
+          );
         }
         for (let k = 0; long >= WHOLE && k < count; k++) {
-          const x = round(from + (long * (k + 0.5)) / count);
-          if (inBox(box, x, az - 0.01)) {
-            const which = Math.abs(Math.round(x * 3 + az)) % 4;
-            fronts.push(['gable-front', x, below, az, 0, ROOFS[id] * 4 + which, 1]);
-          }
-          const chimneyZ = az - 2.6;
-          if ((k + Math.abs(Math.round(ax))) % 2 === 0 && inBox(box, x, chimneyZ)) {
+          const along = round(from + (long * (k + 0.5)) / count);
+          put('gable-front', along, ROOFS[id] * 4 + (Math.abs(Math.round(along * 3 + edge)) % 4));
+          if (south && (k + Math.abs(Math.round(low))) % 2 === 0 && mine(along, 2.6)) {
             chimneys.push([
               'gable-chimney',
-              round(x + 1.6),
+              round(along + 1.6),
               LEVEL[id],
-              chimneyZ,
+              edge - 2.6,
               (k * 37) % 30,
-              Math.abs(Math.round(x)) % 3,
+              Math.abs(Math.round(along)) % 3,
             ]);
           }
         }

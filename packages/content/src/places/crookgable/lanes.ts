@@ -13,7 +13,7 @@ const GATE = SPOTS.market;
 
 const LAMPS: readonly Row[] = [
   // The front that the market is behind has no window and one lamp.
-  ...fronts.filter(([, x]) => Math.abs(x - GATE.x) > 4),
+  ...fronts.filter(([, x, , z]) => z !== GATE.z || Math.abs(x - GATE.x) > 4),
   ['gable-gate', GATE.x, Y, GATE.z, 0],
   ['gable-lamp', GATE.x + 3.4, Y, GATE.z + 2.4, 0, 1],
   ['gable-lamp', -19.4, Y, 27.6, 0, 0],

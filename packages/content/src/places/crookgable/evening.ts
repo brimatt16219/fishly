@@ -5,7 +5,7 @@ import pierShape from '../everybodysEvening.json' with { type: 'json' };
 import type { PlacePart } from '../types.ts';
 import { LEVEL, moved, placed, SPOTS } from './at.ts';
 import { housesIn } from './houses.ts';
-import { boxOf, edgesIn, landOf, type Row, terracesOf } from './shape.ts';
+import { boxOf, edgesIn, landOf, type Row, rowsIn, terracesOf } from './shape.ts';
 
 /**
  * Everybody's Evening (task 5.18), the tavern of Crookgable: its terrace over the water is the
@@ -20,6 +20,8 @@ const WAY_IN = { x: SPOTS.evening.x - 11.2, z: SPOTS.evening.z + 2.1, width: 2, 
 const { lawn: Y } = LEVEL;
 
 const LAMPS: readonly Row[] = [
+  // The backs of the high streets, which are the fronts of the houses that carry them.
+  ...rowsIn('evening').fronts,
   ...placed('evening', [
     ['lantern-post', 1.2, DECK, 13],
     ['evening-lamp', -7.2, LAWN, -4.2],

@@ -22,6 +22,8 @@ interface SmallLook {
   water: PlaceWater;
   /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
   lamps?: number;
+  /** How many times as wide as usual what stands before a player opens, for a place of tall houses and narrow lanes. */
+  opens?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -333,8 +335,8 @@ const CROOK_DUSK: PlaceLook = {
 };
 const CROOK_NIGHT: PlaceLook = {
   ...CROOK_DAY,
-  light: 0.84,
-  ambient: 1.04,
+  light: 0.92,
+  ambient: 1.2,
   saturation: 0.96,
   tint: [0.98, 0.92, 1.12],
   sun: hex(0xb8a4ec),
@@ -362,6 +364,7 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       lively: 0.45,
     },
     lamps: 0xff7a7c,
+    opens: 1.7,
     from: 150,
     whole: 94,
   },
@@ -575,4 +578,15 @@ export function smallPlace(
     };
   }
   return undefined;
+}
+
+/** How many times as wide as usual what stands before a player at a spot opens: more in the middle of some places than elsewhere. */
+export function opensAt(x: number, z: number): number {
+  for (const { x: atX, z: atZ, look } of PLACED) {
+    if (look.opens === undefined) continue;
+    const far = Math.hypot(x - atX, z - atZ);
+    // It is as wide as it gets some way within the shore, and as ever at the water.
+    if (far < look.whole) return mix(1, look.opens, Math.min(1, (look.whole - far) / 24));
+  }
+  return 1;
 }

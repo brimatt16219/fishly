@@ -2,7 +2,7 @@ import { DECK, ROCK } from '../../maps/rows.ts';
 import type { PlacePart } from '../types.ts';
 import { LEVEL, placed } from './at.ts';
 import { housesIn } from './houses.ts';
-import { boxOf, edgesIn, landOf, type Row, terracesOf } from './shape.ts';
+import { boxOf, edgesIn, landOf, type Row, rowsIn, terracesOf } from './shape.ts';
 
 /**
  * Pedlar's Stack, where Tamsin Rook buys fish and sells bait to anybody at all: the corner of
@@ -15,6 +15,8 @@ export const JETTY = { x: 53.4, z: -71.4 } as const;
 const onGround = (y: number): number => Math.round((y - ROCK + Y) * 100) / 100;
 
 const LAMPS: readonly Row[] = [
+  // The backs of the high streets, which are the fronts of the houses that carry them.
+  ...rowsIn('stack').fronts,
   ['lantern-post', JETTY.x + 1.1, DECK, JETTY.z - 3],
   ['lantern-post', JETTY.x - 1.2, DECK, JETTY.z - 9.4],
   ...placed('stack', [['lantern-post', -5.6, ROCK, 3.6]], onGround),
