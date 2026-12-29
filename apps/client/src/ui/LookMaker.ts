@@ -181,7 +181,7 @@ export class LookMaker extends GameWindow {
     return { tabs: true, news: 2 };
   }
 
-  /** Escape does nothing here: a look that was not kept would be lost by it. */
+  /** Escape does nothing here: a look that was not kept would be lost by it. The X says so. */
   protected override key(): void {}
 
   get current(): CharacterLook {
@@ -207,6 +207,13 @@ export class LookMaker extends GameWindow {
   /** Draws it again, as when the room has said what crates there are. */
   refresh(): void {
     if (this.isOpen && !this.busy) this.render();
+  }
+
+  /** Leaves everything as it was. */
+  protected override shut(): void {
+    this.options.preview(this.started);
+    this.close();
+    this.options.cancel?.();
   }
 
   close(): void {
@@ -324,15 +331,6 @@ export class LookMaker extends GameWindow {
         this.render();
       }),
     ];
-    if (this.mode === 'wardrobe') {
-      foot.push(
-        this.button('Leave', () => {
-          this.options.preview(this.started);
-          this.close();
-          this.options.cancel?.();
-        }),
-      );
-    }
     const done = this.goButton(this.mode === 'create' ? 'Done' : 'Save', () => {
       if (this.mode === 'create' || this.bodyChanged) {
         this.confirming = true;
@@ -347,6 +345,7 @@ export class LookMaker extends GameWindow {
       title: here?.title ?? '',
       of: this.mode === 'create' ? 'Your character' : 'Wardrobe',
       tabs: row,
+      cross: this.mode === 'create' ? false : { name: 'Leave everything as it was' },
       body,
       news:
         this.problem ||
@@ -501,6 +500,7 @@ export class LookMaker extends GameWindow {
     const keep = this.goButton('Keep', () => void this.keep());
     this.put({
       title: 'Keep this character?',
+      cross: false,
       tabs,
       body: [
         this.text('Your build, skin, face and eyes stay as they are from now on.'),

@@ -18,7 +18,7 @@ import {
 } from '@fishly/shared';
 import { lookPartOf, MARKET_PROBLEMS } from '../market/words';
 import { levelWords } from '../ui/BagPanel';
-import { shortWeight } from '../ui/cellWords';
+import { OWNED, shortWeight } from '../ui/cellWords';
 import { coinCount, type Kept, spriteCanvas, type TabLook } from '../ui/GameWindow';
 import { drawnWith, GEAR_COLORS } from '../ui/gearIcons';
 import { coin } from '../ui/icons';
@@ -470,7 +470,8 @@ export class TodayPanel extends ListPanel {
       thing: { kind, id: part ? lookId(part, id) : id },
       name,
       picture: this.options.ware(ware, false),
-      count: isOwn ? 'Yours' : coinCount(price),
+      count: isOwn ? OWNED : coinCount(price),
+      spent: isOwn,
       details: [
         ...(problem === 'level' ? [levelWords(ware.level ?? 0)] : []),
         ...(isAtStall && problem === 'coins'

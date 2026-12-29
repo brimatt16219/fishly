@@ -831,13 +831,16 @@ export class OtherPlayers {
     id: string;
     name: string;
     inside: string;
+    /** Whose boat they are aboard, or empty. */
+    aboard: string;
     at: THREE.Vector3;
     facing: number;
   }[] {
-    return [...this.others].map(([id, { name, inside, character }]) => ({
+    return [...this.others].map(([id, { name, inside, aboard, character }]) => ({
       id,
       name,
       inside,
+      aboard,
       at: character.root.position,
       facing: character.root.rotation.y,
     }));

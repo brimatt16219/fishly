@@ -8,6 +8,7 @@
  */
 .screen {
   --row-line: calc(var(--text) * 1.2);
+  --top: max(44px, calc(var(--title) * 1.2));
   position: fixed;
   z-index: 30;
   top: 50%;
@@ -25,13 +26,20 @@
   transform: translate(50%, -50%);
   width: min(calc(var(--text) * 42), 100vw - 24px);
 }
+.screen[data-size="whole"] {
+  right: 50%;
+  transform: translate(50%, -50%);
+  width: calc(100vw - 48px);
+  height: calc(100dvh - 40px);
+}
 .screen[hidden] {
   display: none;
 }
 /* On a phone held upright: all of the screen, or its lower half. */
 @media (max-aspect-ratio: 1 / 1) {
   .screen,
-  .screen[data-size="wide"] {
+  .screen[data-size="wide"],
+  .screen[data-size="whole"] {
     top: 0;
     right: 0;
     bottom: 0;
@@ -111,7 +119,38 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: max(40px, calc(var(--title) * 1.2));
+  height: var(--top);
+  /* The X stands beside it. */
+  margin-right: 50px;
+}
+.icon-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.icon-button canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.screen .cross {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.screen .cross[hidden] {
+  display: none;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .screen:not([data-size="half"]) .cross {
+    top: calc(6px + env(safe-area-inset-top));
+  }
 }
 .screen .top h1 {
   flex: 0 1 auto;
@@ -152,7 +191,7 @@
   align-items: center;
   justify-content: center;
   width: 64px;
-  height: calc(max(40px, var(--title) * 1.2) + var(--text) * 1.3);
+  height: calc(var(--top) + var(--text) * 1.3);
 }
 .screen .face:not([hidden]) ~ :is(.top, .line) {
   margin-left: 72px;
@@ -538,8 +577,17 @@
 }
 
 .screen .locked .words,
-.screen .locked .count {
+.screen .locked .count,
+.screen .spent .words {
   color: #93a7b8;
+}
+/* Had already, on what is for sale or to be made. */
+.screen .count.owned,
+.screen .lines > .owned {
+  color: #ff7a6b;
+}
+.screen .item.spent .place {
+  filter: grayscale(1) brightness(0.6);
 }
 .screen .locked .place {
   opacity: 0.45;

@@ -3,7 +3,7 @@ import { Leaving } from './leaving';
 import type { Entry } from './SignIn';
 
 /**
- * The account part of the Settings screen: change the name, sign out, get what
+ * The account part of the Settings screen: play another character, change the name, sign out, get what
  * is held about one, and delete the account. A
  * development stand-in can go to the sign-in screens from here.
  */
@@ -15,11 +15,14 @@ export class AccountPanel {
   onRenamed: ((name: string) => void) | undefined;
   /** Leaves the game for the start: the page reloads. */
   private readonly restart: () => void;
+  /** Goes to the list of characters: the page reloads. */
+  private readonly change: () => void;
 
-  constructor(api: AccountApi, entry: Entry, restart: () => void) {
+  constructor(api: AccountApi, entry: Entry, restart: () => void, change: () => void) {
     this.api = api;
     this.entry = entry;
     this.restart = restart;
+    this.change = change;
     this.element = document.createElement('div');
     this.element.className = 'account';
     this.render();
@@ -84,7 +87,8 @@ export class AccountPanel {
         restart: this.restart,
       });
       parts.push(
-        text(`Signed in as ${entry.name}.`),
+        text(`You are playing ${entry.name}.`),
+        action('Change character', this.change),
         form,
         action('Sign out', async () => {
           await this.api.signOut();

@@ -47,7 +47,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 
 The colours are in `apps/client/src/models/palette.json`, which the game reads too. The built models go to `apps/client/public/models`: one `.glb` file per group and `catalog.json`, which lists every model with its size and triangle count. Those files are kept in git, so the game runs on a computer without Blender.
 
-The catalogue also gives, for each model, the ground covered by its parts below head height (`feet`), and `footprints.mjs`, which `pnpm models` runs last, copies that into `packages/content/src/maps/footprints.json` for the walk map. The ground itself is built from the outlines in `packages/content/src/maps/lanternquay.json`, so change the shape of the land there, not in `terrain.py`.
+The catalogue also gives, for each model, the ground covered by its parts below head height (`feet`), and `footprints.mjs`, which `pnpm models` runs last, copies that into `packages/content/src/maps/footprints.json` for the walk map. It then runs `roofs.mjs`, which reads the colour of every tall model from above into `apps/client/src/map/roofs.json`: the maps in the game draw a house in it. The ground itself is built from the outlines in `packages/content/src/maps/lanternquay.json`, so change the shape of the land there, not in `terrain.py`.
 
 ## Building
 
@@ -75,7 +75,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 result = {"summary": summary, "log": lines[-4:]}
 ```
 
-Then run `node tools/models/footprints.mjs`, which copies what each model covers into the game data; the build in the window does not do that.
+Then run `node tools/models/footprints.mjs`, which copies what each model covers, and the colour of its roof, into the game; the build in the window does not do that.
 
 ## Placing models in the game
 

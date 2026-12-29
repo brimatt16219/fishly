@@ -105,7 +105,7 @@ import {
 import { drawsLabel, drawsOf, drawsWords, shapeSprite } from './baitDraws';
 import { trapWords } from './benchWords';
 import { type CellPicture, cellMark, cellSprite, isCellPicture } from './cellPictures';
-import { shareWords, shortNumber, shortWeight } from './cellWords';
+import { OWNED, shareWords, shortNumber, shortWeight } from './cellWords';
 import { Fresh } from './Fresh';
 import { coinCount, type Kept, tabCanvas } from './GameWindow';
 import {
@@ -556,7 +556,6 @@ export class BagPanel extends ListPanel {
         ...(this.mode === 'bag' && this.tab === 'fish' && !choosing && this.options.bucket
           ? [this.button('Call a shoal', () => this.callShoal(bag))]
           : []),
-        this.closing(),
       ],
     };
   }
@@ -910,7 +909,7 @@ export class BagPanel extends ListPanel {
   /** The foot of what one has: in a shop that it is one's own, and elsewhere what is given. */
   private ownFoot(foot?: string): Pick<Cell, 'foot' | 'own'> {
     return this.isShop || this.mode === 'boatyard' || this.mode === 'weather'
-      ? { foot: 'Yours', own: true }
+      ? { foot: OWNED, own: true }
       : { foot };
   }
 
@@ -1513,7 +1512,7 @@ export class BagPanel extends ListPanel {
           ? {
               name: size.name,
               details: [`Holds ${size.holds} fish`, 'In use'],
-              cell: { ...this.drawnIcon(size.id), foot: 'Yours', own: true, on: true },
+              cell: { ...this.drawnIcon(size.id), foot: OWNED, own: true, on: true },
             }
           : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
       ),

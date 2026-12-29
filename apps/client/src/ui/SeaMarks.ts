@@ -151,7 +151,7 @@ export class SeaMarks {
   /**
    * Shows the places given, kept inside `frame`, or none. One whose shore is
    * in view, seen `from` the player, has no arrow: it would only lie over it.
-   * No more than `most` of them, and none over the player or the guide's `marker`.
+   * No more than `most` of them, and none over the player or what is `taken`: the guide's marker and the small map.
    */
   update(
     places: readonly SeaMark[],
@@ -160,7 +160,7 @@ export class SeaMarks {
     canvas: DOMRect,
     frame: Frame,
     most = Number.POSITIVE_INFINITY,
-    marker?: Frame,
+    taken: readonly Frame[] = [],
   ): void {
     const picture = {
       left: canvas.left,
@@ -173,7 +173,7 @@ export class SeaMarks {
     const centre = (canvas.top + canvas.bottom) / 2;
     // The player's own boat counts as a mark that is there already.
     const player = roundPlayer(middle, centre);
-    const placed: Frame[] = marker ? [player, marker] : [player];
+    const placed: Frame[] = [player, ...taken];
     let used = 0;
     for (const { name, x: seaX, z: seaZ, away } of most < places.length
       ? inOrder(places)

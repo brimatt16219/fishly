@@ -5,9 +5,10 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from './audit.ts';
 import { barKeyOf } from './bars.ts';
+import { accountOf } from './characters.ts';
 import { cratesOpened, openCrate } from './crates.ts';
 import { type OpenDatabase, openDatabase, openPostgres } from './database.ts';
-import { deletePlayer } from './leaving.ts';
+import { deleteAccount } from './leaving.ts';
 import { LostSeat, Refused, type SeatKey } from './moving.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import {
@@ -283,9 +284,11 @@ describe.each([
       [seller.playerId, buyer.playerId],
       [buyer.playerId, seller.playerId],
     ] as const) {
-      await database.db.insert(blocks).values({ blockerId, blockedId });
+      await database.db
+        .insert(blocks)
+        .values({ blockerId: accountOf(blockerId), blockedId: accountOf(blockedId) });
       expect(await buy(buyer, id)).toBe('gone');
-      await database.db.delete(blocks).where(eq(blocks.blockerId, blockerId));
+      await database.db.delete(blocks).where(eq(blocks.blockerId, accountOf(blockerId)));
     }
     const { playerId } = seller;
     await flip(database.db, 'limits', false);
@@ -295,6 +298,7 @@ describe.each([
     await flip(database.db, 'limits', true);
     await database.db.insert(sanctions).values({
       id: randomUUID(),
+      accountId: accountOf(playerId),
       playerId,
       kind: 'suspension',
       why: 'cheating',
@@ -315,7 +319,8 @@ describe.each([
     for (let i = 0; i < 4; i++) {
       const [seller, buyer] = [await trader(), await trader({ fish: 0 })];
       const id = await up(seller);
-      const leave = (): Promise<string> => outcome(deletePlayer(database.db, seller.playerId, KEY));
+      const { accountId } = await store.load(seller.playerId);
+      const leave = (): Promise<string> => outcome(deleteAccount(database.db, accountId, KEY));
       const both =
         i % 2 === 0 ? [buy(buyer, id, 400, ROOM, there.db), leave()] : [leave(), buy(buyer, id)];
       const said = await Promise.all(both);

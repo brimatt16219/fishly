@@ -100,7 +100,7 @@ export class IndexPanel extends ListPanel {
         line,
         body: card.lines.map((words, i) => this.text(`${i + 1}. ${words}`)),
         hint: `${words.hint} It goes back after ${more} wrong name${more === 1 ? '' : 's'}.`,
-        foot: [this.closing(), look],
+        foot: [look],
       };
     }
     const says =
@@ -122,7 +122,7 @@ export class IndexPanel extends ListPanel {
       title,
       line,
       body: [this.text(says)],
-      foot: isMore ? [this.closing(), next] : [this.closing()],
+      foot: isMore ? [next] : [],
     };
   }
 

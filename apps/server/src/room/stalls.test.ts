@@ -10,6 +10,7 @@ import {
 } from '@fishly/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from '../db/audit.ts';
+import { accountOf } from '../db/characters.ts';
 import { blocks } from '../db/schema.ts';
 import { readCountries, shutsCrates } from '../edge/country.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -169,7 +170,7 @@ describe('a stall in the room', () => {
     const id = await putFish(seller);
     await game.database.db
       .insert(blocks)
-      .values({ blockerId: seller.playerId, blockedId: buyer.playerId });
+      .values({ blockerId: accountOf(seller.playerId), blockedId: accountOf(buyer.playerId) });
     const { stalls } = await look(buyer);
     expect(stalls.flatMap(({ goods }) => goods).some((good) => good.id === id)).toBe(false);
     expect(await refusal(buyer, { type: 'buy', id, price: 40 })).toBe('gone');

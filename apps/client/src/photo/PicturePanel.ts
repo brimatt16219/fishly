@@ -136,7 +136,12 @@ export class PicturePanel extends GameWindow {
       body: [canvas],
       news: this.note,
       hint: 'It is kept nowhere but where you save it.',
-      foot: [this.closing('Back'), mark, ...(canShare(probe) ? [share] : []), save],
+      foot: [
+        this.button('Back', () => this.close()),
+        mark,
+        ...(canShare(probe) ? [share] : []),
+        save,
+      ],
     });
     this.show(canvas, whole, taken.scale * times);
   }

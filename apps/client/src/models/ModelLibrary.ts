@@ -422,6 +422,11 @@ export class ModelLibrary {
     return library;
   }
 
+  /** The same as `entry`, or nothing for a model that is not in the catalogue. */
+  known(name: string): ModelEntry | undefined {
+    return this.entries.get(name);
+  }
+
   /** What the catalogue says about a model. */
   entry(name: string): ModelEntry {
     const entry = this.entries.get(name);

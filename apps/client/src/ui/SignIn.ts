@@ -1,5 +1,6 @@
 import { type CharacterLook, RULES } from '@fishly/content';
 import { type AccountApi, explain, type Me, type Problem } from '../online/account';
+import type { CharacterList } from './CharacterList';
 import { dataButton, dayOf, justLeft, Leaving } from './leaving';
 
 /** How the player comes into the game. */
@@ -18,18 +19,22 @@ export type Entry =
 
 export interface SignInOptions {
   api: AccountApi;
+  /** "Who will you play?" */
+  characters: CharacterList;
   /** A development server: offers playing as a stand-in, without signing in. */
   devTools: boolean;
   /** How long to wait before asking an unreachable server again. */
   retryMs?: number;
 }
 
+type SetUp = Extract<Me, { setUp: true }>;
+
 /** A panel's title, its lines and what is typed or pressed in it. */
 type Part = HTMLElement | string;
 
 /**
  * The screens before play: sign in with Google, Discord or an emailed code;
- * then, the first time, the age check and a name. It resolves once there is
+ * then, the first time, the age check and a name, and later who is played. It resolves once there is
  * a player to join with. The island is drawn behind it.
  */
 export class SignIn {
@@ -76,16 +81,18 @@ export class SignIn {
   }
 
   /** Asks the server where this browser stands, and shows the matching screen. */
-  private async next(): Promise<void> {
+  private async next(hasChosen = false): Promise<void> {
     const me = await this.options.api.me();
     if (me === undefined) return this.unreachable();
-    this.follow(me);
+    this.follow(me, hasChosen);
   }
 
-  private follow(me: Me): void {
+  private follow(me: Me, hasChosen: boolean): void {
     if (!me.signedIn) this.start(me.methods);
     else if (!me.setUp) this.setUp();
     else if (me.leaves) this.leaving(me.leaves);
+    // Somebody new goes straight on to make their first.
+    else if (me.playing === null || !(hasChosen || isNew(me))) void this.choose(me);
     else {
       this.finish({
         mode: 'signed-in',
@@ -95,6 +102,21 @@ export class SignIn {
         canRemake: me.canRemake,
       });
     }
+  }
+
+  /** Which character it is to be, over an empty screen. */
+  private async choose(me: SetUp): Promise<void> {
+    this.element.replaceChildren();
+    this.element.hidden = false;
+    const chosen = await this.options.characters.open(me);
+    if (chosen !== 'account') return this.next(chosen === 'play');
+    // The word stands in where no character is left to name.
+    const name = me.name || me.characters[0]?.name || 'delete';
+    this.account(
+      name,
+      () => void this.next(),
+      () => void this.next(),
+    );
   }
 
   /** They asked for their account to be deleted, and the day has not come. */
@@ -267,6 +289,10 @@ export class SignIn {
     this.element.hidden = false;
   }
 }
+
+/** Whether they have only the character of their sign-up, which is not made yet. */
+const isNew = ({ characters: [first, second] }: SetUp): boolean =>
+  first?.look === null && first.leaves === null && second === undefined;
 
 function line(text: string): HTMLElement {
   const element = document.createElement('p');

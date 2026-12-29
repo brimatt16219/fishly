@@ -4,6 +4,7 @@ import type { GainsView, OwnerDeed, OwnerProblem } from '@fishly/shared/owner';
 import { and, eq, gte, inArray, isNull, lt, type SQL, sql } from 'drizzle-orm';
 import { WATCH } from '../watching/signs.ts';
 import { pruneBars } from './bars.ts';
+import { accountOf } from './characters.ts';
 import type { Database, Transaction } from './database.ts';
 import { databaseCode, idOf, moving, type Who } from './moving.ts';
 import { coinsChange } from './PlayerStore.ts';
@@ -120,6 +121,7 @@ export async function give(db: Database, byId: string, deed: Of<'give'>): Promis
       .insert(sanctions)
       .values({
         id,
+        accountId: accountOf(playerId),
         playerId,
         kind,
         why,
@@ -209,7 +211,7 @@ export async function takeGains(
   const since = new Date(deed.since);
   return onPlayer(db, who, async (tx) => {
     await named(tx, playerId, deed.typed);
-    const row = { playerId, why: 'cheating', said: deed.said };
+    const row = { accountId: accountOf(playerId), playerId, why: 'cheating', said: deed.said };
     const made = await tx
       .insert(sanctions)
       .values({ id: deed.id, kind: 'gains', ...row })
@@ -225,7 +227,7 @@ export async function takeGains(
     const off = await tx.$count(
       sanctions,
       and(
-        eq(sanctions.playerId, playerId),
+        eq(sanctions.accountId, accountOf(playerId)),
         eq(sanctions.kind, 'boards'),
         isNull(sanctions.liftedAt),
       ),
@@ -270,7 +272,15 @@ export async function resetName(
         };
         const made = await tx
           .insert(sanctions)
-          .values({ id, playerId, kind: 'name', why: 'name', said, taken })
+          .values({
+            id,
+            accountId: accountOf(playerId),
+            playerId,
+            kind: 'name',
+            why: 'name',
+            said,
+            taken,
+          })
           .onConflictDoNothing()
           .returning({ id: sanctions.id });
         if (made.length === 0) return false;

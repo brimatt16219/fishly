@@ -73,14 +73,31 @@ const VIEWS: Record<WornPart, View> = {
 /** Pixels across and down each. */
 export const LOOK_PICTURE = { width: 32, height: 32 } as const;
 
+/** Somebody standing, from head to foot, on the list of characters. */
+export const STANDING: PortraitShape = {
+  width: 40,
+  height: 60,
+  scale: 26,
+  from: [2.4, 2.4, 8],
+  middle: 1,
+};
+
 /** The player with something else on: how the wardrobe shows each thing in it. */
 export class LookPortraits {
+  private readonly standing: ModelPortraits;
   private readonly makers = new Map<WornPart, ModelPortraits>();
 
   constructor(
     private readonly renderer: THREE.WebGPURenderer,
     private readonly library: PartLibrary,
-  ) {}
+  ) {
+    this.standing = new ModelPortraits(renderer, (json) => this.dressed(json), STANDING);
+  }
+
+  /** All of somebody. */
+  whole(look: CharacterLook): Promise<ImageData> {
+    return this.standing.get(JSON.stringify(look));
+  }
 
   /** What a picture is known by: the same for two looks that look the same in it. */
   static key(part: WornPart, look: CharacterLook): string {

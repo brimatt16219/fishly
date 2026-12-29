@@ -36,8 +36,8 @@ const player = (name: string) =>
     .references(() => players.id, { onDelete: 'cascade' });
 
 /**
- * Who someone is to the game. One account has one player. A signed-in
- * person's account is made only once they pass the age check.
+ * Who someone is to the game. One account has up to three characters
+ * (`players`). A signed-in person's account is made only once they pass the age check.
  */
 export const accounts = pgTable(
   'accounts',
@@ -54,19 +54,30 @@ export const accounts = pgTable(
      * that the check passed. Empty for the development stand-in.
      */
     ageCheckedAt: timestamp('age_checked_at', { withTimezone: true }),
+    /**
+     * The character that is played, or was last (`characters.ts`). Empty for a stand-in,
+     * who has only one, and it may name one who has been deleted since: then none is chosen.
+     */
+    playing: uuid('playing'),
+    /** Who may ask them things, join them and see them, as `Privacy`. Empty is the usual choices. */
+    privacy: jsonb('privacy').notNull().default({}),
+    /** When everything about them is deleted, if they have asked for it (`leaving.ts`). */
+    leavesAt: when('leaves_at'),
     createdAt: created(),
   },
-  (table) => [unique('accounts_provider_subject').on(table.provider, table.subject)],
+  (table) => [
+    unique('accounts_provider_subject').on(table.provider, table.subject),
+    index('accounts_leaving').on(table.leavesAt).where(sql`${table.leavesAt} is not null`),
+  ],
 );
 
-/** A player's standing in the game. */
+/** A character in the game: an account has up to three (`characters.ts`), each with all of this for itself. */
 export const players = pgTable(
   'players',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     accountId: uuid('account_id')
       .notNull()
-      .unique()
       .references(() => accounts.id, { onDelete: 'cascade' }),
     /**
      * The display name, chosen at sign-up and unique whatever the capitals.
@@ -118,12 +129,10 @@ export const players = pgTable(
     title: text('title'),
     /** Made afresh by the page the player sits down on, and emptied as it goes (`moving.ts`). */
     seatKey: uuid('seat_key'),
-    /** Who may ask them things, join them and see them, as `Privacy`. Empty is the usual choices. */
-    privacy: jsonb('privacy').notNull().default({}),
     /** Points earned for guilds over all months, for titles; and when they last left a guild by choice. */
     guildPoints: integer('guild_points').notNull().default(0),
     guildLeftAt: when('guild_left_at'),
-    /** When everything about them is deleted, if they have asked for it (`leaving.ts`). */
+    /** When this character is deleted, if that was asked for. The account has a day of its own. */
     leavesAt: when('leaves_at'),
     /** Where in the sea they last were, as `Whereabouts`: for a quarter of an hour the way back there. */
     whereabouts: jsonb('whereabouts'),
@@ -133,6 +142,7 @@ export const players = pgTable(
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('players_account').on(table.accountId),
     uniqueIndex('players_name_unique').on(sql`lower(${table.name})`),
     // For the list of halls to visit, those played most lately first.
     index('players_last_seen').on(table.lastSeenAt),
@@ -862,8 +872,9 @@ export const authVerification = pgTable(
 );
 
 /**
- * Who has blocked whom (task 1.11). Neither sees the other's chat. Kept until
- * the blocker undoes it.
+ * Who has blocked whom (task 1.11), account by account, so that nobody comes back
+ * as another of their characters. Neither sees the other's chat. Kept until the
+ * blocker undoes it.
  */
 export const blocks = pgTable(
   'blocks',
@@ -871,10 +882,10 @@ export const blocks = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     blockerId: uuid('blocker_id')
       .notNull()
-      .references(() => players.id, { onDelete: 'cascade' }),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
     blockedId: uuid('blocked_id')
       .notNull()
-      .references(() => players.id, { onDelete: 'cascade' }),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
     createdAt: created(),
   },
   (table) => [
@@ -1013,7 +1024,7 @@ export const watch = pgTable(
   ],
 );
 
-/** One row for two players, whoever asked: an ask, a friendship, or a no that has to rest. */
+/** One row for two accounts, whoever asked: an ask, a friendship, or a no that has to rest. */
 export const friends = pgTable(
   'friends',
   {
@@ -1021,10 +1032,10 @@ export const friends = pgTable(
     /** The two, the lower id first, so that a pair has one row. */
     lowId: uuid('low_id')
       .notNull()
-      .references(() => players.id, { onDelete: 'cascade' }),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
     highId: uuid('high_id')
       .notNull()
-      .references(() => players.id, { onDelete: 'cascade' }),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
     askedBy: uuid('asked_by').notNull(),
     /** 'asked' or 'friends'; or 'declined' for an ask that got a no, and 'ended', which both rest. */
     state: text('state').notNull().default('asked'),
@@ -1041,13 +1052,13 @@ export const friends = pgTable(
 );
 
 /**
- * The link by which a player brings friends: one each, and a new one takes its
+ * The link by which a player brings friends: one for each account, and a new one takes its
  * place. It lapses by its age (`FriendRules.link`) and says nothing of anybody.
  */
 export const friendLinks = pgTable('friend_links', {
-  playerId: uuid('player_id')
+  accountId: uuid('account_id')
     .primaryKey()
-    .references(() => players.id, { onDelete: 'cascade' }),
+    .references(() => accounts.id, { onDelete: 'cascade' }),
   /** Made at random by the server, in letters that stand in an address. */
   token: text('token').notNull().unique(),
   madeAt: when('made_at').notNull().defaultNow(),
@@ -1437,7 +1448,12 @@ export const sanctions = pgTable(
   {
     /** Made up by the owner's page, so that the same press sent twice counts once. */
     id: uuid('id').primaryKey(),
-    playerId: player('player_id'),
+    /** Whom it holds for: whoever plays, with all their characters. */
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    /** The character it was said of. Empty once that one is deleted and there is no other. */
+    playerId: uuid('player_id').references(() => players.id, { onDelete: 'set null' }),
     /** `WordKind` in packages/shared. */
     kind: text('kind').notNull(),
     /** Why, as `WhyReason`. The player is told, in words of the game's own. */
@@ -1456,6 +1472,7 @@ export const sanctions = pgTable(
   },
   (table) => [
     index('sanctions_player').on(table.playerId),
+    index('sanctions_account').on(table.accountId),
     check(
       'sanctions_kinds',
       sql`${table.kind} in ('warning', 'mute', 'boards', 'gains', 'name', 'suspension', 'ban')`,

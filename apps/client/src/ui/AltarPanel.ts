@@ -15,6 +15,7 @@ import {
   warningLines,
   wornLines,
 } from './altarWords';
+import { OWNED } from './cellWords';
 import { coinCount, type Kept } from './GameWindow';
 import { gearIcon } from './gearIcons';
 import { coins, KEPT_SPACE, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
@@ -258,7 +259,7 @@ export class AltarPanel extends ListPanel {
           ? [this.text('It helps a hand that works the reel. It will not do the work.', 'label')]
           : []),
       ],
-      foot: [this.closing(), this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
+      foot: [this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
     };
   }
 
@@ -308,7 +309,7 @@ export class AltarPanel extends ListPanel {
     const picture = this.iconPicture(gearIcon(id));
     const does = [lantern?.description ?? ''];
     if (bag.keys.includes(id)) {
-      return { key: id, picture, name, count: 'Yours', details: does, locked: true };
+      return { key: id, picture, name, count: OWNED, details: does, spent: true };
     }
     return {
       key: id,

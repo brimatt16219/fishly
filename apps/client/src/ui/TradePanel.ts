@@ -167,11 +167,9 @@ export class TradePanel extends ListPanel {
   protected override draw(): ListPage {
     const { trade } = this;
     if (!trade) return { title: 'Trade', body: [] };
-    const cross = this.button('X', () => this.close());
-    cross.setAttribute('aria-label', 'Call the trade off');
-    cross.disabled = trade.stage === 'closing';
+    const cross = { name: 'Call the trade off', disabled: trade.stage === 'closing' };
     const page = trade.stage === 'offering' ? this.drawOffers(trade) : this.drawReview(trade);
-    return { ...page, title: 'Trade', of: `with ${trade.name}`, beside: cross };
+    return { ...page, title: 'Trade', of: `with ${trade.name}`, cross };
   }
 
   // ------------------------------------------------------------ the offers

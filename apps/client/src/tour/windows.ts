@@ -51,6 +51,7 @@ import { keyWords } from '../access/keyWords';
 import { IndexPanel } from '../asks/IndexPanel';
 import { WindowPanel } from '../asks/WindowPanel';
 import { LampPanel } from '../candle/LampPanel';
+import { STANDING } from '../character/LookPortraits';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
@@ -70,11 +71,14 @@ import { HagglePanel } from '../lashings/HagglePanel';
 import { MapTable } from '../lashings/MapTable';
 import { MoonPanel, TollPanel } from '../late/panels';
 import { newLate } from '../late/state';
+import { MapSide } from '../map/MapSide';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
+import { accountApi, type CharacterView } from '../online/account';
 import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
+import { PLACES } from '../scene/places';
 import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
@@ -87,7 +91,7 @@ import { BenchPanel } from '../ui/BenchPanel';
 import { BirdPanel } from '../ui/BirdPanel';
 import { BoardPanel } from '../ui/BoardPanel';
 import { BookPanel } from '../ui/BookPanel';
-import { ChartPanel } from '../ui/ChartPanel';
+import { CharacterList } from '../ui/CharacterList';
 import { GuildHallPanel } from '../ui/GuildHallPanel';
 import { GuildPanel } from '../ui/GuildPanel';
 import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
@@ -1057,22 +1061,27 @@ export function makeWindows(player: MadeUp): Opening[] {
   // ------------------------------------------------------- the chart, looks, settings, words
 
   const walk = new WalkMap(SEA_MAP);
-  const chart = add(
-    new ChartPanel({
-      sea: SEA,
-      landAt: (x, z) => walk.landAt(x, z),
-      visitors: () => [],
-      own: {
-        all: () => tackle.view.marks,
-        open: () => tackle.marksOpen,
-        put: nothing,
-        take: nothing,
-      },
-    }),
-  );
+  const maps = new MapSide({
+    sea: SEA,
+    landAt: (x, z) => walk.landAt(x, z),
+    parts: PLACES,
+    // Without the models the island is only its land: the tour is about the window.
+    entryOf: () => undefined,
+    stored: () => null,
+    keep: nothing,
+    say: nothing,
+    open: nothing,
+    own: {
+      all: () => tackle.view.marks,
+      open: () => tackle.marksOpen,
+      put: nothing,
+      take: nothing,
+    },
+  });
+  const chart = add(maps.panel);
   const ratio = window.devicePixelRatio;
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
-  chart.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
+  maps.marks.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
   const looks = add(
     new LookMaker({
       picture: { key: (part, look) => String(look[part]), draw: () => oval(32, 32) },
@@ -1085,6 +1094,21 @@ export function makeWindows(player: MadeUp): Opening[] {
       open: () => Promise.resolve({ problem: 'You do not have the coins for that.' }),
     }),
   );
+  const characters = add(
+    new CharacterList({
+      api: accountApi,
+      picture: () => oval(STANDING.width, STANDING.height),
+      shape: STANDING,
+    }),
+  );
+  const played = (i: number, more: Partial<CharacterView> = {}): CharacterView => ({
+    ...{ id: `${i}`, name: LONG_NAME, look: LOOKS.starting, level: 10 ** i, leaves: null },
+    ...{ seen: '2026-11-28T12:00:00Z', ...more },
+  });
+  const openCharacters = (): void => {
+    const all = [played(1), played(2, { leaves: '2027-12-28T12:00:00Z' }), played(3)];
+    void characters.open({ characters: isFull ? all : [played(0, { look: null })], playing: '1' });
+  };
   const picture = add(new PicturePanel(nothing));
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
@@ -1118,6 +1142,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       open: () => bagPanel.open('bag', undefined, { tab: 'rods', id: 'any-old-rod' }),
       presses: ['Borrow'],
     },
+    { name: 'characters', open: openCharacters, presses: ['Delete', 'New character'] },
     { name: 'now', open: () => now.open() },
     {
       name: 'glide',
@@ -1322,6 +1347,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     },
     { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
     { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
+    { name: 'chart-sea', open: () => chart.open({ x: 0, z: 1200, facing: 1 }) },
     { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },
     {
       name: 'wardrobe',

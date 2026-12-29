@@ -84,7 +84,7 @@ export class KeysPanel extends GameWindow {
       title: 'The keys',
       body: [...rows, ...this.lines().map((words) => this.text(words, 'hint'))],
       news: this.said,
-      foot: [reset, this.closing()],
+      foot: [reset],
     });
     this.scroller.scrollTop = scrollTop;
   }

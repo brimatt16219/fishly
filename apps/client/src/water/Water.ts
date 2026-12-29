@@ -29,6 +29,7 @@ import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import { upbeatShade } from '../isles/upbeatShade';
 import { glows } from '../render/glow';
+import { settledView, TURN_SLIDES } from '../render/settledView';
 import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
 
@@ -140,6 +141,9 @@ export class Water {
   readonly rain = uniform(0);
   /** How strongly the northern lights show in the sea, 0 to 1. */
   readonly aurora = uniform(0);
+  /** What a turn of the camera takes back, and how far the sky has gone by with it (`settledView.ts`). */
+  private readonly settled = uniform(settledView.shift);
+  private readonly turned = uniform(0);
 
   /** Metres deep at which the shallow colour gives way to the next, and that to the next. */
   private readonly limits = uniform(new THREE.Vector3(...OPEN.limits));
@@ -286,6 +290,7 @@ export class Water {
   /** Keeps the water under the camera. Call every frame with the game clock. */
   update(focus: THREE.Vector3, seconds: number): void {
     this.seconds.value = seconds;
+    this.turned.value = settledView.turned * TURN_SLIDES;
     // Move in whole cells so the surface's corners always sit on the same
     // world positions and the waves do not swim when the camera moves.
     const x = Math.round(focus.x / CELL) * CELL;
@@ -453,8 +458,8 @@ export class Water {
       // Where this spot is across and up the screen, in metres. Measured from
       // the world, not the camera, so the ripples stay put as the camera moves.
       const onScreen = cameraViewMatrix.mul(vec4(xz.x, 0, xz.y, 0));
-      const across = onScreen.x;
-      const upward = onScreen.y;
+      const across = onScreen.x.add(this.settled.x);
+      const upward = onScreen.y.add(this.settled.y);
       // Ripples push each row of the reflection sideways by whole game pixels.
       const push = REFLECTION_WOBBLE_WIND - REFLECTION_WOBBLE;
       const wobble = floor(
@@ -488,11 +493,15 @@ export class Water {
   /**
    * The northern lights as the sea mirrors them. The camera never sees the
    * sky, so this is where they are seen. The pattern belongs to the world, as
-   * the ripples do, and stays put as the player walks.
+   * the ripples do, and stays put as the player walks. As the camera turns it
+   * goes by, as something far off does.
    */
   private buildAurora(xz: Vec2Node): THREE.Node<'vec3'> {
     const t = this.seconds;
-    const place = cameraViewMatrix.mul(vec4(xz.x, 0, xz.y, 0));
+    const place = cameraViewMatrix
+      .mul(vec4(xz.x, 0, xz.y, 0))
+      .xy.add(this.settled)
+      .sub(vec2(this.turned, 0));
     // Ripples push each row sideways, as they do the rest of a reflection.
     const row = floor(place.y.mul(8)).div(8);
     const shake = mx_noise_float(vec3(place.x.mul(0.4), row.mul(2.6), t.mul(0.7)));

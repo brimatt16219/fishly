@@ -286,7 +286,7 @@ import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
 import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
-import { LOOK_PICTURE, LookPortraits } from './character/LookPortraits';
+import { LOOK_PICTURE, LookPortraits, STANDING } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -418,6 +418,7 @@ import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { LateDesk } from './late/LateDesk';
 import { LineShow } from './lines/LineShow';
 import { LockShow } from './lines/LockShow';
+import { MapSide } from './map/MapSide';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
@@ -462,12 +463,13 @@ import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
+import { settledView } from './render/settledView';
 import { RideShow } from './rides/RideShow';
 import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
 import { PlaceSounds } from './scene/PlaceSounds';
-import { grassAt } from './scene/places';
+import { grassAt, PLACES } from './scene/places';
 import { QuestThings, SOLVED_AFTER, TURN_SECONDS } from './scene/QuestThings';
 import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
@@ -527,7 +529,7 @@ import { readSort, SORT_STORE } from './ui/bagList';
 import { areaNear } from './ui/baitDraws';
 import { recipeGoal } from './ui/benchWords';
 import { CatchCard } from './ui/CatchCard';
-import { ChartPanel } from './ui/ChartPanel';
+import { CharacterList } from './ui/CharacterList';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
@@ -2652,8 +2654,30 @@ async function start(): Promise<void> {
   const feel = new Feel(flashElement);
   document.body.append(hud.element, hud.mark, hud.words, others.names);
   // Along the top: the player panel, and buttons for the bag, the book, chat and settings.
-  const chartPanel = new ChartPanel({
+  /** Where the arrow points for the guide or a map, and the line of the goal that says so. */
+  let ledTo: { x: number; z: number; words: string } | undefined;
+  /** Gulls that the player is told of in this frame. */
+  let gullsSeen: { x: number; z: number } | undefined;
+  const maps = new MapSide({
     sea: SEA,
+    parts: PLACES,
+    entryOf: (name) => models.known(name),
+    stored: readStored,
+    keep: writeStored,
+    say: (words) => say(words, 4),
+    open: () => toggleChart(),
+    people: () => questGivers(),
+    friends: () => {
+      const own = carrierUnder(crew.aboard?.ownerId) ? undefined : crew.aboard?.ownerId;
+      return others.all
+        .filter(
+          ({ id, inside: room, aboard }) =>
+            room === '' &&
+            (socialMade?.people.isFriend(id) || (own !== undefined && aboard === own)),
+        )
+        .map(({ name, at }) => ({ name, x: at.x, z: at.z }));
+    },
+    gulls: () => gullsSeen,
     landAt: (x, z) => (walk?.inLava(x, z) ? ['lava'] : (walk?.landAt(x, z) ?? [])),
     ...(dawdler && {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
@@ -2700,8 +2724,10 @@ async function start(): Promise<void> {
     quest: () =>
       questLead && Math.hypot(questLead.x, questLead.z) < SEA.reach
         ? { x: questLead.x, z: questLead.z, words: questGoal ?? 'Your quest' }
-        : undefined,
+        : ledTo,
   });
+  const chartPanel = maps.panel;
+  maps.mini.way = settings.minimap;
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
   /** Drawers, the player's marks, the small jobs of the rods and the bell of the almanac. */
@@ -2905,6 +2931,15 @@ async function start(): Promise<void> {
       chooseInterfacePixel(window.devicePixelRatio, TEXT_POINTS),
       window.devicePixelRatio,
     );
+    // Where the screen is held upright, or is small, half as large.
+    const isSmall = Math.min(window.innerWidth, window.innerHeight) < 560;
+    maps.mini.setPixel(
+      isSmall,
+      isSmall
+        ? Math.max(1, Math.round(window.devicePixelRatio))
+        : chooseInterfacePixel(window.devicePixelRatio, TEXT_POINTS),
+      window.devicePixelRatio,
+    );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     for (const one of [bossShow, hunts?.hud, lineShow?.chase?.hud]) {
       one?.setScreen(
@@ -3013,6 +3048,7 @@ async function start(): Promise<void> {
       weatherShow.wanted = AIR_SHARES[settings.air];
       applyAccess();
       chatPanel.setNews(settings.chatNews);
+      maps.mini.way = settings.minimap;
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -3195,6 +3231,7 @@ async function start(): Promise<void> {
       ['End test', () => link.changeClock({ boxes: false })],
     ],
   );
+  topBar.addUnder('buttons', maps.mini.element);
   topBar.addUnder('buttons', demoMenu.element);
   /** Made further down, once all that stands in it is. */
   let lowStack: LowStack | undefined;
@@ -3236,6 +3273,7 @@ async function start(): Promise<void> {
         character,
         line,
         rig,
+        maps,
         pipeline,
         water,
         sky,
@@ -3771,8 +3809,18 @@ async function start(): Promise<void> {
   const pageSeconds = (): number => performance.now() / 1000;
   // Signing in comes first; the island is drawn behind it meanwhile.
   await fontReady;
-  const signIn = new SignIn({ api: accountApi, devTools: import.meta.env.DEV });
-  document.body.append(signIn.element);
+  const lookPortraits = new LookPortraits(pipeline.renderer, models);
+  const characterList = new CharacterList({
+    api: accountApi,
+    picture: (shown) => lookPortraits.whole(shown),
+    shape: STANDING,
+  });
+  const signIn = new SignIn({
+    api: accountApi,
+    characters: characterList,
+    devTools: import.meta.env.DEV,
+  });
+  document.body.append(signIn.element, characterList.element);
 
   // --- The character creator and the wardrobe ---
   // While either is open the camera comes in close and the character faces
@@ -3791,7 +3839,6 @@ async function start(): Promise<void> {
   let tried: CharacterLook | undefined;
   /** The crates of looks opened so far, by kind, or nothing where they are not to be had. */
   let cratesOpened: Record<string, number> | undefined;
-  const lookPortraits = new LookPortraits(pipeline.renderer, models);
   const lookMaker = new LookMaker({
     picture: {
       key: (part, shown) => (isEffect(part) ? shown[part] : LookPortraits.key(part, shown)),
@@ -4540,7 +4587,7 @@ async function start(): Promise<void> {
     stopFishing: () => loop.walk(),
     beforeCard: () => shutPanels(),
     changed: (traps) => {
-      chartPanel.setTraps(traps);
+      maps.marks.setTraps(traps);
       bagPanel.refresh();
     },
   });
@@ -4793,7 +4840,7 @@ async function start(): Promise<void> {
       loop.walk();
       shutPanels();
     },
-    mapped: (at) => chartPanel.setChest(at),
+    mapped: (at) => maps.marks.setDig('Your map of four corners', at),
   });
   for (const panel of grabSide.panels) document.body.append(panel.element);
   /** What people can notice about the player, all of which this page has been told anyway. */
@@ -5241,12 +5288,29 @@ async function start(): Promise<void> {
     const found = mistAt(crewMists, { x, z });
     return found !== undefined && !seaHeardOf.places.some(({ id }) => id === found.mist.place);
   };
+  /** Those with a new quest for the player, on places they have been to and not where nobody has found the way. */
+  const questGivers = (): { x: number; z: number; name: string }[] => {
+    if (!island || guided()) return [];
+    const isFound = (x: number, z: number): boolean => {
+      const place = placeAt(SEA, x, z);
+      return (
+        place !== undefined &&
+        placesSeen.includes(place.id) &&
+        !HIDDEN_PLACES.some(
+          (one) => !questLog.places.includes(one.id) && Math.hypot(one.x - x, one.z - z) < 4,
+        )
+      );
+    };
+    return TOWNSFOLK.people.flatMap(({ id, name, x, z }) =>
+      questLog.mark(id) === 'offer' && isFound(x, z) ? [{ x, z, name }] : [],
+    );
+  };
   const showChart = (): void => {
     const hidden = SEA.mists
       .filter((mist) => !placesSeen.includes(mist.place) && !hasLight(mist))
       .map(({ place }) => place);
     seaHeardOf = { ...SEA, places: SEA.places.filter(({ id }) => !hidden.includes(id)) };
-    chartPanel.setVisited(placesSeen, hidden);
+    maps.marks.setVisited(placesSeen, hidden);
   };
 
   /** The map the player walks by now, with the ways open to them, by the rule the room keeps (`walkOf`). */
@@ -6034,6 +6098,14 @@ async function start(): Promise<void> {
     topBar.setLook('chart', { alert: false });
     chartPanel.open(onSea());
   };
+  /** The way to what is followed from the map: on another floor, first to the door that goes there. */
+  const leadFromMap = (out: THREE.Vector3): string | undefined => {
+    const line = maps.lead(player.position, seconds, out);
+    const door = line === undefined ? undefined : insides?.wayTo(player.position, out);
+    if (door) out.set(door.x, 0, door.z);
+    out.y = (footing?.landAt(out.x, out.z) ?? 0) + OVER_PLACE;
+    return line;
+  };
   /** Where the player is out of doors: from inside a hall or the grotto, before its way in. */
   const outOfDoors = (): { x: number; z: number } => {
     const { x, z } = player.position;
@@ -6104,7 +6176,7 @@ async function start(): Promise<void> {
       chestsDug = message.chests;
       seaFinds.set(message.afloat);
       seaFinds.setMap(map ?? undefined);
-      chartPanel.setMap(map);
+      maps.marks.setDig('Your map: dig here', map ?? undefined);
       if (bagPanel.isOpen) bagPanel.refresh();
       if (mapped && map) {
         say(`A map in a bottle! A chest is buried on ${placeName(map.place)}.`, HELM_NOTE_SECONDS);
@@ -7169,6 +7241,11 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** The same page afresh, past the title: to signing in, and to who is played. */
+  const enterAgain = (): void => {
+    window.sessionStorage.setItem(PAST_TITLE, 'yes');
+    window.location.reload();
+  };
   /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
   let isSetDown = false;
   let topDueAt = 0;
@@ -7244,7 +7321,7 @@ async function start(): Promise<void> {
     questUses = [];
     questsDue = true;
     map = null;
-    chartPanel.setMap(null);
+    maps.marks.setDig('Your map: dig here', undefined);
     leaveHall();
     altarDesk.left();
     works.left();
@@ -7830,10 +7907,7 @@ async function start(): Promise<void> {
       others.clear();
       abandonShip();
       showInfo();
-      signIn.stopped('You are playing in another window', 'Play here', () => {
-        window.sessionStorage.setItem(PAST_TITLE, 'yes');
-        window.location.reload();
-      });
+      signIn.stopped('You are playing in another window', 'Play here', enterAgain);
     },
     refused: () => restart(),
   };
@@ -7850,7 +7924,7 @@ async function start(): Promise<void> {
     (params.has('player') || window.sessionStorage.getItem(STAND_IN) === 'yes');
   if (!standIn && title.isShown) {
     void accountApi.me().then((me) => {
-      if (me?.signedIn && me.setUp) title.welcome(me.name);
+      if (me?.signedIn && me.setUp && me.name) title.welcome(me.name);
     });
   }
   void title.played
@@ -7872,12 +7946,12 @@ async function start(): Promise<void> {
         }
         signedIn = true;
         canRemake = entry.canRemake;
-        settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
+        settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart, enterAgain).element);
         topBar.name(entry.name);
         link.start();
         return;
       }
-      settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
+      settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart, enterAgain).element);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
     });
@@ -9865,10 +9939,14 @@ async function start(): Promise<void> {
         hour: sky.hour,
         dark: sky.dark,
         player: player.position,
-        camera: rig.camera,
+        magnified: rig.magnified,
         weather: weatherShow.look,
         others: others.ashore(),
-        picture: { ...pipeline.internal, mirrored: pipeline.reflections },
+        picture: {
+          ...pipeline.internal,
+          mirrored: pipeline.reflections,
+          nearer: pipeline.nearer,
+        },
       });
       pipeline.reflection.level = skyglass.level;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
@@ -10552,6 +10630,7 @@ async function start(): Promise<void> {
     photo.lead(rig.focus);
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    settledView.update(rig.camera);
     giveWayTo(
       player.position,
       rig.camera,
@@ -10756,7 +10835,10 @@ async function start(): Promise<void> {
     // A great fish tells of itself where the goal's line stands.
     const atHunt = hunts?.hud.top.hidden === false || !night.top.hidden;
     // Before all of them comes the friend the player has just asked to be led to.
-    const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
+    const toFriend =
+      inHall || holdHere || bellowsHere
+        ? undefined
+        : (social.lead(friendTarget) ?? leadFromMap(friendTarget));
     // And before that, a run through the arches: it is over in half a minute.
     const running =
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
@@ -10851,10 +10933,17 @@ async function start(): Promise<void> {
       pipeline.canvas,
       topBar.bottom,
       lowTop,
+      maps.mini.box,
     );
+    // Kept while a window is open, for the large map is one.
+    if (!panelOpen) {
+      ledTo =
+        pointed && !toFriend && questAt === undefined && goal !== undefined
+          ? { x: guideTarget.x, z: guideTarget.z, words: goal }
+          : undefined;
+    }
     // Aboard, arrows at the edge of the screen point to the places near, and always to the
     // one where the quest or the map leads.
-    chartPanel.update(onSea());
     // Alongside a carrier, or on it, as alongside any place, they would only hide it.
     const { x: seaX, z: seaZ } = player.position;
     const beside = carriers.some((one) => one.away(seaX, seaZ) < one.rules.radius + 15);
@@ -10880,7 +10969,26 @@ async function start(): Promise<void> {
       !panelOpen &&
       !card.visible &&
       loop.stage !== 'fighting';
+    const open = outOfDoors();
+    const isOutside =
+      open.x === player.position.x && open.z === player.position.z && !isIndoors(player.position.z);
+    // In a fight, behind a window or a glass, and in a room there is no small map.
+    const isInTheWay =
+      inFight ||
+      panelOpen ||
+      glass.on ||
+      card.visible ||
+      hunts?.isReeling ||
+      loop.stage === 'fighting';
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
+    gullsSeen = gulls;
+    maps.update(
+      onSea(),
+      island && walk && isOutside && !isInTheWay
+        ? { ...onSea(), yaw: rig.yawAngle, isAboard: crew.aboard !== undefined }
+        : undefined,
+      seconds,
+    );
     seaMarks.update(
       playtest?.isOn
         ? playtest.ahead()
@@ -10949,7 +11057,7 @@ async function start(): Promise<void> {
           : window.innerHeight - 8,
       },
       touch.visible ? SMALL_SCREEN_MARKS : undefined,
-      guideBar.lies,
+      [guideBar.lies, maps.mini.box].filter((box) => box !== undefined),
     );
     sun.update(rig.focus);
     // In the hold they are carried about, and go with whoever carries them.

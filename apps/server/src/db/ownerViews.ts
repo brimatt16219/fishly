@@ -12,7 +12,7 @@ import type {
   ReportLine,
   ReportView,
 } from '@fishly/shared/owner';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { fishName, givenInWords, placeName } from '../owner/words.ts';
 import { fightInWords, signInWords } from '../watching/words.ts';
 import { rowsOf } from './boards.ts';
@@ -20,6 +20,7 @@ import type { Database } from './database.ts';
 import { byWeight, nextForCheating, nextForRules, urgency } from './ladder.ts';
 import { type SanctionRow, takenOf, wordOf } from './sanctions.ts';
 import {
+  accounts,
   guildMembers,
   guilds,
   notes,
@@ -129,10 +130,12 @@ export async function openCases(
   );
   const nothing = await nothingBy(db, reporterIds);
   const about = [...new Set(open.map(({ row }) => row.reportedId))];
+  // What was said of one of their characters counts for all.
   const given = await db
-    .select()
+    .select({ row: sanctions, of: players.id })
     .from(sanctions)
-    .where(and(inArray(sanctions.playerId, about), isNull(sanctions.liftedAt)))
+    .innerJoin(players, eq(players.accountId, sanctions.accountId))
+    .where(and(inArray(players.id, about), isNull(sanctions.liftedAt)))
     .orderBy(desc(sanctions.givenAt));
   const cases: (Case & { score: number })[] = [];
   for (const playerId of about) {
@@ -143,7 +146,7 @@ export async function openCases(
       )
       .sort(byWeight);
     const isAll = (test: (view: ReportView) => boolean): boolean => views.every(test);
-    const before = given.filter((row) => row.playerId === playerId).map((row) => givenOf(row));
+    const before = given.filter(({ of }) => of === playerId).map(({ row }) => givenOf(row));
     const reporters = new Set(views.map(({ byId }) => byId)).size;
     const playing = await isPlaying(playerId);
     cases.push({
@@ -201,7 +204,7 @@ export async function heldNow(db: Database) {
     .orderBy(asc(sanctions.until))
     .limit(100);
   return rows.map(({ row, name }) => ({
-    playerId: row.playerId,
+    playerId: row.playerId ?? '',
     name: name ?? NO_NAME,
     kind: wordOf(row).kind,
     ...(row.until && { until: row.until.getTime() }),
@@ -232,6 +235,13 @@ export async function playerFile(
 ): Promise<Omit<PlayerFile, 'playing' | 'owner'> | undefined> {
   const [player] = await db.select().from(players).where(eq(players.id, id));
   if (!player) return undefined;
+  const [account] = await db.select().from(accounts).where(eq(accounts.id, player.accountId));
+  const others = await db
+    .select({ playerId: players.id, name: players.name, xp: players.xp })
+    .from(players)
+    .where(and(eq(players.accountId, player.accountId), ne(players.id, id)))
+    .orderBy(asc(players.createdAt));
+  const leavesAt = account?.leavesAt ?? player.leavesAt;
   const [guild] = await db
     .select({ id: guilds.id, name: guilds.name, tag: guilds.tag })
     .from(guildMembers)
@@ -241,7 +251,7 @@ export async function playerFile(
     await db
       .select()
       .from(sanctions)
-      .where(eq(sanctions.playerId, id))
+      .where(eq(sanctions.accountId, player.accountId))
       .orderBy(desc(sanctions.givenAt))
   ).map((row) => givenOf(row));
   const about = await db
@@ -276,7 +286,12 @@ export async function playerFile(
     coins: player.coins,
     madeAt: player.createdAt.getTime(),
     seenAt: player.lastSeenAt.getTime(),
-    ...(player.leavesAt && { leavesAt: player.leavesAt.getTime() }),
+    ...(leavesAt && { leavesAt: leavesAt.getTime() }),
+    others: others.map(({ playerId, name, xp }) => ({
+      playerId,
+      name: name ?? NO_NAME,
+      level: levelOf(xp),
+    })),
     ...(guild && { guild }),
     given,
     reports: about.map(({ row, by }) => reportOf(row, by, nothing.get(row.reporterId) ?? 0)),

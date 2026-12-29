@@ -52,6 +52,7 @@ describe('settings', () => {
       fireworks: 'all',
       air: 'few',
       chatNews: 'apart',
+      minimap: 'north',
     } as const;
     expect(readSettings(settingsText(chosen))).toEqual(chosen);
   });

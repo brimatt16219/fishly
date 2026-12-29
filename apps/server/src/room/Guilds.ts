@@ -317,7 +317,7 @@ export class Guilds {
         const { waiting, today } = await guildAskCounts(db, { playerId: me }, rules);
         if (waiting >= rules.requests.waiting) return 'waiting';
         // Counted here as well: an ask that was taken back has no row.
-        if (today >= rules.requests.aDay || !asks.did(me)) return 'day';
+        if (today >= rules.requests.aDay || !asks.did(seat.accountId ?? me)) return 'day';
         await askGuild(db, me, guildId);
         this.changed(guildId);
         await this.done(seat, request);
@@ -839,7 +839,7 @@ export class Guilds {
       said: text,
       text: screened.text,
       not: seat.blocks
-        .map((block) => block.playerId)
+        .flatMap(({ playerIds }) => playerIds)
         .filter((id) => house.row?.members.some((member) => member.playerId === id)),
     });
   }

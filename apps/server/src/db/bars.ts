@@ -42,10 +42,10 @@ async function hashesOf(tx: Transaction, userId: string, key: Buffer): Promise<s
   );
 }
 
-/** Keeps what holds of a player now, as they go. */
+/** Keeps what holds of an account now, as it goes, whichever character it was said of. */
 export async function keepBars(
   tx: Transaction,
-  { playerId, userId }: { playerId: string; userId: string },
+  { accountId, userId }: { accountId: string; userId: string },
   key: Buffer,
 ): Promise<void> {
   const holding = await tx
@@ -53,7 +53,7 @@ export async function keepBars(
     .from(sanctions)
     .where(
       and(
-        eq(sanctions.playerId, playerId),
+        eq(sanctions.accountId, accountId),
         inArray(sanctions.kind, [...CARRIED]),
         sql`${sanctions.liftedAt} is null and (${sanctions.until} is null or ${sanctions.until} > now())`,
       ),
@@ -83,7 +83,7 @@ export async function keepBars(
  */
 export async function carryOver(
   tx: Transaction,
-  { playerId, userId }: { playerId: string; userId: string },
+  { accountId, playerId, userId }: { accountId: string; playerId: string; userId: string },
   key: Buffer,
 ): Promise<void> {
   const hashes = await hashesOf(tx, userId, key);
@@ -96,7 +96,7 @@ export async function carryOver(
     given.add(kind);
     await tx
       .insert(sanctions)
-      .values({ id: randomUUID(), playerId, kind, why: why as WhyReason, until });
+      .values({ id: randomUUID(), accountId, playerId, kind, why: why as WhyReason, until });
   }
 }
 

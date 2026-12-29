@@ -249,6 +249,7 @@ export {
   rollWait,
 } from './catch.ts';
 export * from './caves.ts';
+export * from './characters.ts';
 export {
   type Bearing,
   bearings,

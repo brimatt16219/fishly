@@ -1,6 +1,6 @@
-import { eq, inArray, or, type SQL, sql } from 'drizzle-orm';
+import { eq, inArray, type SQL, sql } from 'drizzle-orm';
 import type { Database, Transaction } from './database.ts';
-import { blocks, guildMembers, guilds } from './schema.ts';
+import { guildMembers, guilds } from './schema.ts';
 import { countsOnBoards } from './watch.ts';
 
 /**
@@ -29,9 +29,9 @@ const fair = countsOnBoards(sql`s.player_id`);
  * players: a plain join would read every one of them.
  */
 export const firstFifty = (board: PlayerBoard): SQL => sql`
-  select s.player_id, p.name, p.privacy, s.a, s.b
+  select s.player_id, p.name, o.privacy, s.a, s.b
   from (select * from ${standing(board)} r order by a desc, b desc, at limit 200) s
-  join players p on p.id = s.player_id
+  join players p on p.id = s.player_id join accounts o on o.id = p.account_id
   where ${fair} order by s.a desc, s.b desc, s.at limit 50`;
 
 /** How many stand above a player, counted to ten thousand, or no row for one who is not on it. */
@@ -48,13 +48,13 @@ export const nextTo = (board: PlayerBoard, playerId: string, side: 'above' | 'be
     side === 'above' ? [sql`>`, sql`asc`, sql`desc`] : [sql`<`, sql`desc`, sql`asc`];
   return sql`
     with me as materialized (select a, b, at from ${standing(board)} m where player_id = ${playerId})
-    select s.player_id, p.name, p.privacy, s.a, s.b
+    select s.player_id, p.name, o.privacy, s.a, s.b
     from me cross join lateral (
       select * from ${standing(board)} r
       where r.player_id <> ${playerId} and (r.a ${than} me.a or (r.a = me.a and (r.b ${than} me.b
         or (r.b = me.b and me.at ${than} r.at))))
       order by a ${a}, b ${a}, at ${at} limit 6) s
-    join players p on p.id = s.player_id
+    join players p on p.id = s.player_id join accounts o on o.id = p.account_id
     where ${fair} order by s.a ${a}, s.b ${a}, s.at ${at} limit 2`;
 };
 
@@ -162,16 +162,4 @@ export async function tagsOf(
       ),
     );
   return new Map(rows.map(({ playerId, tag }) => [playerId, tag]));
-}
-
-/** Everybody a player has blocked, or who has blocked them. */
-export async function blockedEitherWay(
-  db: Database,
-  playerId: string,
-): Promise<ReadonlySet<string>> {
-  const rows = await db
-    .select({ blocker: blocks.blockerId, blocked: blocks.blockedId })
-    .from(blocks)
-    .where(or(eq(blocks.blockerId, playerId), eq(blocks.blockedId, playerId)));
-  return new Set(rows.map(({ blocker, blocked }) => (blocker === playerId ? blocked : blocker)));
 }

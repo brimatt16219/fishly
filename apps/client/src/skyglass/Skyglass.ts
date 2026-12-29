@@ -18,11 +18,13 @@ export interface SkyglassFrame {
   hour: number;
   dark: number;
   player: THREE.Vector3;
-  camera: THREE.OrthographicCamera;
+  /** How many whole times nearer the camera itself has come. */
+  magnified: number;
   weather: MirrorWeather;
   /** Everybody else on their feet. */
   others: Iterable<{ x: number; z: number }>;
-  picture: { width: number; height: number; mirrored: boolean };
+  /** The small picture, and how large its pixels are against those of the usual view. */
+  picture: { width: number; height: number; mirrored: boolean; nearer: number };
 }
 
 /**

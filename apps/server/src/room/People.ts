@@ -88,16 +88,19 @@ export class People {
 
   /** Whether two players here are friends. */
   areFriends(seat: Seat, other: Seat): boolean {
-    return other.playerId !== undefined && this.isFriend(seat, other.playerId);
+    return (this.known.get(seat)?.rows ?? []).some(
+      ({ state, accountId }) => state === 'friends' && accountId === other.accountId,
+    );
   }
 
   friendsOf(seat: Seat): number {
     return (this.known.get(seat)?.rows ?? []).filter(({ state }) => state === 'friends').length;
   }
 
+  /** Whether they are friends with whoever has this character, who need not be here. */
   isFriend(seat: Seat, id: string): boolean {
     return (this.known.get(seat)?.rows ?? []).some(
-      ({ state, playerId }) => state === 'friends' && playerId === id,
+      ({ state, playerIds }) => state === 'friends' && playerIds.includes(id),
     );
   }
 
@@ -240,7 +243,7 @@ export class People {
         return this.join(seat, me, store, request.id);
       case 'link':
       case 'unlink': {
-        if (!linked.did(me)) return 'links';
+        if (!linked.did(seat.accountId ?? me)) return 'links';
         if (request.type === 'link') await makeLink(store.db, me, this.rules);
         else await dropLink(store.db, me);
         await this.read(seat);
@@ -259,7 +262,7 @@ export class People {
         const other = this.room.seat(request.playerId);
         const reportedId = other?.playerId;
         if (!other || !reportedId) return 'left';
-        if (reportedId === me) return 'self';
+        if (other.accountId === seat.accountId) return 'self';
         if (!this.room.mayReport(seat)) return 'reports';
         const name = this.room.player(other.id)?.name ?? NO_NAME;
         await store.report({
@@ -293,7 +296,7 @@ export class People {
     if (mine.friends >= rules.most) return 'most';
     if (mine.out >= rules.sent) return 'waiting';
     // Counted here too, since an ask that was taken back leaves no row.
-    if (mine.today >= rules.aDay || !asks.did(me)) return 'day';
+    if (mine.today >= rules.aDay || !asks.did(seat.accountId ?? me)) return 'day';
     this.tell(seat, { type: 'sent' });
     const other = await find();
     if (!other || other === me) return undefined;
@@ -312,7 +315,7 @@ export class People {
     store: PlayerStore,
     token: string,
   ): Promise<PeopleProblem | undefined> {
-    if (!opened.did(me)) return 'links';
+    if (!opened.did(seat.accountId ?? me)) return 'links';
     const made = await followLink(store.db, token, me, this.rules);
     if (typeof made === 'string') return made;
     this.nudge(made.playerId);
@@ -425,9 +428,9 @@ export class People {
     this.tell(seat, message);
   }
 
-  private async viewOf({ id, playerId, name, privacy }: FriendRow): Promise<FriendView> {
+  private async viewOf({ id, playerId, accountId, name, privacy }: FriendRow): Promise<FriendView> {
     const joins = privacy.joins === 'friends';
-    const here = [...this.room.seats()].find((seat) => seat.playerId === playerId);
+    const here = [...this.room.seats()].find((seat) => seat.accountId === accountId);
     const shown = (here && this.room.player(here.id)?.name) ?? name ?? NO_NAME;
     if (here) {
       return { id, name: shown, where: 'here', joins: false, ...(joins && { playerId: here.id }) };
