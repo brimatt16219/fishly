@@ -10970,7 +10970,9 @@ async function start(): Promise<void> {
     gullsSeen = gulls;
     maps.update(
       onSea(),
-      island && walk && isOutside && !isInTheWay ? { ...onSea(), yaw: rig.yawAngle } : undefined,
+      island && walk && isOutside && !isInTheWay
+        ? { ...onSea(), yaw: rig.yawAngle, isAboard: crew.aboard !== undefined }
+        : undefined,
       seconds,
     );
     seaMarks.update(

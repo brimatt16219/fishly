@@ -7,10 +7,10 @@ import type { MapMark, MapMarks } from './MapMarks';
 import { ARROW_WAYS, putArrow, putMark, putNorth } from './signs';
 import { facingOn, type MapView, northOn, onMap, type Spot, toRim, turnStep, viewOn } from './view';
 
-/** How many pixels it has each way, and to a metre. On a phone a pixel is smaller, and so is the map. */
+/** How many pixels it has each way, and to a metre ashore and aboard, where one looks farther. On a phone a pixel is smaller, and so is the map. */
 const SIZES = {
-  desktop: { across: 105, scale: 3 },
-  phone: { across: 77, scale: 2.2 },
+  desktop: { across: 105, ashore: 3, aboard: 1.2 },
+  phone: { across: 77, ashore: 2.2, aboard: 0.9 },
 } as const;
 /** The ground is drawn so many pixels beyond its rim, so that a few steps draw nothing anew. */
 const MARGIN = 24;
@@ -30,6 +30,7 @@ export interface MiniMapNow extends Spot {
   facing: number;
   /** How far the camera has gone round, in radians. */
   yaw: number;
+  isAboard: boolean;
 }
 
 /**
@@ -108,7 +109,8 @@ export class MiniMap {
       this.ground.clear();
       this.shown = '';
     }
-    const { across, scale } = this.size;
+    const { across } = this.size;
+    const scale = this.size[now.isAboard ? 'aboard' : 'ashore'];
     if (seconds - this.marksAt >= MARKS_EVERY || seconds < this.marksAt) {
       this.marksAt = seconds;
       this.marks = all

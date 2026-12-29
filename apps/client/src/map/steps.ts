@@ -12,7 +12,7 @@ export interface MapStep {
   isNear: boolean;
 }
 
-const NEAR = [0.75, 1.1, 1.6, 2.4, 3.4, 5, 7] as const;
+const NEAR = [0.75, 1.1, 1.6, 2, 2.6, 3.4, 5, 7] as const;
 /** So much of the window an island may fill when the map opens on it, across and down. */
 const ACROSS = 0.92;
 const DOWN = 0.86;

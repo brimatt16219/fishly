@@ -1062,8 +1062,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     sea: SEA,
     landAt: (x, z) => walk.landAt(x, z),
     parts: PLACES,
-    entryOf: // Without the models the island is only its land: the tour is about the window.
-      () => undefined,
+    // Without the models the island is only its land: the tour is about the window.
+    entryOf: () => undefined,
     stored: () => null,
     keep: nothing,
     say: nothing,
