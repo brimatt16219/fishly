@@ -143,6 +143,199 @@ describe('the rooms of the temple', () => {
   });
 });
 
+describe('two players in the same rooms at once', () => {
+  /** Two stand-ins who are asked for something else in every room: who somebody is, is drawn too. */
+  const pair = async (): Promise<[Page, Page]> => {
+    const first = templeAnswers(TEMPLE, await pages.player('twin-0'));
+    for (let i = 1; i < 60; i++) {
+      const other = templeAnswers(TEMPLE, await pages.player(`twin-${i}`));
+      const isApart = (['rings', 'marks', 'plates', 'hangs'] as const).every(
+        (what) => `${first[what]}` !== `${other[what]}`,
+      );
+      if (isApart) return [await pages.join('twin-0'), await pages.join(`twin-${i}`)];
+    }
+    throw new Error('Nobody is asked for anything else');
+  };
+  const { drizzle, downpour, steam, dew, dry } = TEMPLE;
+  const heard = (page: Page) => page.heard[ROOM.temple] ?? [];
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 60));
+  /** Whatever one does, the other is told nothing on the temple's channel, and stands where they stood. */
+  const alone = async (other: Page, act: () => Promise<void> | void) => {
+    await pause();
+    const [before, at] = [heard(other).length, { ...other.seat.placed }];
+    await act();
+    await pause();
+    expect(heard(other).slice(before)).toEqual([]);
+    expect(other.seat.placed).toMatchObject({ x: at.x, z: at.z });
+  };
+  const middle = (stone: number) => ({
+    x: drizzle.first.x + (stone % drizzle.columns) * drizzle.size,
+    z: drizzle.first.z - Math.floor(stone / drizzle.columns) * drizzle.size,
+  });
+  /** Every list in something, however deep it lies. */
+  const listsIn = (thing: unknown): unknown[][] => {
+    if (typeof thing !== 'object' || thing === null) return [];
+    const inner = Object.values(thing).flatMap(listsIn);
+    return Array.isArray(thing) ? [thing, ...inner] : inner;
+  };
+
+  it('has an answer for each, which the other can neither change nor hear', async () => {
+    const [one, two] = await pair();
+    expect(one.room.roomId).toBe(two.room.roomId);
+    const both = [
+      [one, two],
+      [two, one],
+    ] as const;
+    const back = (page: Page) => inside(page).temple.back(page.seat);
+
+    // The stones: each hears their own ring, and one who is set back sets nobody else back.
+    for (const page of [one, two]) {
+      step(page, drizzle.back);
+      await until(() => told(page, 'drizzle') !== undefined, 'the stones');
+      expect(told(page, 'drizzle')?.rings).toEqual(answersOf(page).rings);
+    }
+    const quiet = (page: Page, row: number) =>
+      middle(answersOf(page).rings.indexOf(false, row * drizzle.columns));
+    step(two, quiet(two, 0));
+    await until(() => told(two, 'drizzle')?.rows === 1, 'a row');
+    await alone(two, () => step(one, middle(answersOf(one).rings.indexOf(true))));
+    expect(told(one, 'drizzle')).toMatchObject({ rang: true, rows: 0 });
+    // A stone that rings for one of them only.
+    const apart = answersOf(one).rings.findIndex(
+      (rings, i) => rings && answersOf(two).rings[i] === false,
+    );
+    expect(apart).toBeGreaterThanOrEqual(0);
+    await alone(one, () => step(two, middle(apart)));
+    expect(two.seat.placed).toMatchObject(middle(apart));
+    await alone(two, () => step(one, middle(apart)));
+    expect(one.seat.placed).toMatchObject({ x: drizzle.back.x, z: drizzle.back.z });
+    const over = { x: drizzle.back.x, z: drizzle.over - 0.5 };
+    await alone(two, async () => {
+      for (let row = 0; row < drizzle.rows; row++) step(one, quiet(one, row));
+      step(one, over);
+      await isBack(one, 'drizzle');
+    });
+    expect(back(two)).toEqual([]);
+    for (let row = 0; row < drizzle.rows; row++) step(two, quiet(two, row));
+    step(two, over);
+    await isBack(two, 'drizzle');
+
+    // The downpour: each floats at a height of their own, and reads their own figures.
+    for (const page of [one, two]) step(page, downpour.chain);
+    for (let level = 1; level <= downpour.marks; level++) {
+      for (const [page, other] of both) {
+        step(page, { x: downpour.chain.x + 0.7, z: downpour.chain.z });
+        await alone(other, () => touch(page, downpour.chain, { type: 'chain', up: true }));
+        const mark = answersOf(page).marks[level - 1];
+        expect(told(page, 'downpour')).toMatchObject({ level, mark });
+      }
+    }
+    const strike = (page: Page, figure: number) =>
+      touch(page, at(downpour.stones, figure), { type: 'stone', at: figure });
+    // One has three right as the other gets one wrong.
+    for (const mark of answersOf(two).marks.slice(0, -1)) await strike(two, mark);
+    const struck = answersOf(two).marks.slice(0, -1);
+    expect(told(two, 'downpour')?.struck).toEqual(struck);
+    const wrong = TEMPLE.figures.findIndex((_, i) => !answersOf(one).marks.includes(i));
+    await alone(two, () => strike(one, wrong));
+    expect(told(one, 'downpour')?.wrong).toBe(true);
+    await alone(two, async () => {
+      for (const mark of answersOf(one).marks) await strike(one, mark);
+      await isBack(one, 'downpour');
+    });
+    expect(back(two)).toEqual(['drizzle']);
+    // What they had right still stands, and the last of theirs opens it for them.
+    await strike(two, at(answersOf(two).marks, downpour.marks - 1));
+    await isBack(two, 'downpour');
+
+    // The steam: a vent that one opens leaves the other's shut, and so with the dials.
+    for (const page of [one, two]) {
+      step(page, { x: at(steam.dials, 0).x + 0.7, z: at(steam.dials, 0).z });
+      await until(() => told(page, 'steam') !== undefined, 'the vents');
+    }
+    await alone(two, () => touch(one, at(steam.vents, 0), { type: 'vent', at: 0 }));
+    expect(told(one, 'steam')?.open[0]).toBe(true);
+    await touch(two, at(steam.vents, 1), { type: 'vent', at: 1 });
+    expect(told(two, 'steam')?.open.slice(0, 2)).toEqual([false, true]);
+    for (const page of [one, two]) {
+      for (const [i, figure] of (told(page, 'steam')?.reads ?? []).entries()) {
+        if (figure !== null) expect(figure).toBe(answersOf(page).plates[i]);
+      }
+    }
+    const dial = async (page: Page) => {
+      for (const [i, figure] of answersOf(page).plates.entries()) {
+        for (let turn = 0; turn < figure; turn++) {
+          await touch(page, at(steam.dials, i), { type: 'dial', at: i });
+        }
+      }
+      await isBack(page, 'steam');
+    };
+    await alone(two, () => dial(one));
+    expect(told(two, 'steam')?.dials.every((shows) => shows === 0)).toBe(true);
+    expect(back(two)).toEqual(['drizzle', 'downpour']);
+    await dial(two);
+
+    // The threads, which hang for each as they are drawn for them.
+    for (const page of [one, two]) {
+      step(page, { x: at(dew.pegs, 0).x, z: at(dew.pegs, 0).z - 0.7 });
+      await until(() => told(page, 'dew') !== undefined, 'the threads');
+      const { hangs, tilts } = answersOf(page);
+      expect(told(page, 'dew')).toMatchObject({ hangs, tilts });
+    }
+    const thread = async (page: Page) => {
+      for (const [i, end] of answersOf(page).hangs.entries()) {
+        step(page, { x: at(dew.pegs, i).x, z: at(dew.pegs, i).z - 0.7 });
+        await pause();
+        const now = told(page, 'dew')?.tilts[i];
+        if (now === end) continue;
+        page.room.send(ROOM.temple, { type: 'thread', at: i });
+        await until(
+          () => told(page, 'dew')?.tilts[i] !== now || back(page).includes('dew'),
+          'a thread',
+        );
+      }
+      await isBack(page, 'dew');
+    };
+    await alone(two, () => thread(one));
+    expect(told(two, 'dew')?.tilts).toEqual(answersOf(two).tilts);
+    expect(back(two)).not.toContain('dew');
+    await thread(two);
+
+    // The dry room: only who kept still has it back, with the other beside them.
+    for (const page of [one, two]) step(page, dry);
+    one.seat.stillSince = performance.now() - (dry.seconds + 1) * 1000;
+    two.seat.stillSince = performance.now();
+    await alone(two, async () => {
+      for (const page of [one, two]) inside(page).temple.moved(page.seat);
+      await isBack(one, 'dry');
+    });
+    expect(back(two)).not.toContain('dry');
+
+    // Nothing that the room ever sent to one, on any channel or for all to see, has an answer of the other's.
+    for (const [page, other] of both) {
+      const { rings, marks, plates, hangs } = answersOf(other);
+      const lists = listsIn([page.heard, page.room.state.toJSON()]).map((list) => `${list}`);
+      expect(lists).toContain(`${answersOf(page).rings}`);
+      for (const theirs of [rings, marks, plates, hangs]) expect(lists).not.toContain(`${theirs}`);
+      for (const message of heard(page) as unknown as TempleMessage[]) {
+        const own = answersOf(page);
+        if (message.type === 'drizzle') expect(message.rings).toEqual(own.rings);
+        if (message.type === 'dew') expect(message.hangs).toEqual(own.hangs);
+        if (message.type === 'downpour' && message.mark !== null) {
+          expect(message.mark).toBe(own.marks[message.level - 1]);
+        }
+        if (message.type === 'steam') {
+          for (const [i, figure] of message.reads.entries()) {
+            if (figure !== null) expect(figure).toBe(own.plates[i]);
+          }
+        }
+      }
+    }
+    await one.leave();
+    await two.leave();
+  }, 60_000);
+});
+
 describe('the wheel of the rains', () => {
   it('turns for whoever has all five back, for them alone, and stays as it was left', async () => {
     const page = await pages.join('wheel-turner');
