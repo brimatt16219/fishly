@@ -99,10 +99,11 @@ const ROOFS: Readonly<Record<StreetId, number>> = { upper: 0, slates: 1, crown: 
 
 /**
  * The rows of houses that the streets stand on: their fronts, along the edges to the
- * south, the east and the west, and the chimneys on their roofs. A stair takes the place of a front.
+ * south, the east and the west, with those that have a lamp apart, and the chimneys on their roofs. A stair takes the place of a front.
  */
-export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
-  const fronts: Row[] = [];
+export function rowsIn(part: PartId): { lit: Row[]; dark: Row[]; chimneys: Row[] } {
+  const lit: Row[] = [];
+  const dark: Row[] = [];
   const chimneys: Row[] = [];
   const box = boxOf(part);
   for (const [id, corners] of Object.entries(shape.streets) as [StreetId, number[][]][]) {
@@ -125,7 +126,10 @@ export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
       };
       const put = (model: string, along: number, which: number): void => {
         const [x, z] = at(along);
-        if (mine(along, 0.01)) fronts.push([model, x, below, z, turn, which, 1]);
+        if (!mine(along, 0.01)) return;
+        // Every fourth front has a lamp over its door, and a slim one has none.
+        const isLit = model === 'gable-front' && which % 4 === 0;
+        (isLit ? lit : dark).push([model, x, below, z, turn, which, 1]);
       };
       const stairs = Object.values(FLIGHTS)
         .filter(({ along, top }) => (along === 'z') === south && top === edge)
@@ -162,5 +166,5 @@ export function rowsIn(part: PartId): { fronts: Row[]; chimneys: Row[] } {
       }
     });
   }
-  return { fronts, chimneys };
+  return { lit, dark, chimneys };
 }

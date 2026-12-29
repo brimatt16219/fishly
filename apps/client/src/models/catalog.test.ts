@@ -66,6 +66,13 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'simmer-house': 1150,
   // The upturned hulls of Flotsam Row, which people live in: three of them, and no more.
   'keel-house': 1100,
+  // Crookgable: the houses of which every street is made, each drawn many times at once,
+  'gable-house': 1700,
+  'gable-slim': 1500,
+  // its tavern,
+  'gable-tavern': 2400,
+  // and the landmark, nine houses in one model as high as a lighthouse, of which there is one.
+  'gable-tall-story': 7100,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);

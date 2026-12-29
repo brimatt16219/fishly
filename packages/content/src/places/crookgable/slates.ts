@@ -8,14 +8,14 @@ import { boxOf, edgesIn, landOf, line, type Row, rowsIn, SHAPE, terracesOf } fro
  * it, and a slater who mends what people walk through at night.
  */
 const { upper: LOW, slates: Y } = LEVEL;
-const { fronts, chimneys } = rowsIn('slates');
+const { lit, dark, chimneys } = rowsIn('slates');
 export const CISTERN = { x: -38, z: -37, y: SHAPE.cistern.y } as const;
 
 /** Corvin Slatter's boards, for whoever looks up. */
 export const ROOF_STALL = { x: 14.6, z: -26.6 } as const;
 
 const LAMPS: readonly Row[] = [
-  ...fronts,
+  ...lit,
   ['gable-lamp', 18.4, LOW, -10.4, 0, 1],
   ['gable-lamp', -20, LOW, -13, 0, 0],
   ['gable-lamp', 43, LOW, -30, 0, 0],
@@ -24,6 +24,7 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 33, Y, -40, 0, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...dark,
   ...housesIn('slates'),
   ...clearOf(chimneys, 'slates').filter(
     ([, x, , z]) => Math.hypot(x - CISTERN.x, z - CISTERN.z) > 6,

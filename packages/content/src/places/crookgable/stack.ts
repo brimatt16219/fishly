@@ -16,7 +16,7 @@ const onGround = (y: number): number => Math.round((y - ROCK + Y) * 100) / 100;
 
 const LAMPS: readonly Row[] = [
   // The backs of the high streets, which are the fronts of the houses that carry them.
-  ...rowsIn('stack').fronts,
+  ...rowsIn('stack').lit,
   ['lantern-post', JETTY.x + 1.1, DECK, JETTY.z - 3],
   ['lantern-post', JETTY.x - 1.2, DECK, JETTY.z - 9.4],
   ...placed('stack', [['lantern-post', -5.6, ROCK, 3.6]], onGround),
@@ -25,6 +25,7 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 84, Y, -22, 0, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...rowsIn('stack').dark,
   ...housesIn('stack'),
   ['gable-bridge', 64, Y, -9.8, 12, 0],
   ['gable-line', 63.4, Y, -27, -6, 1],

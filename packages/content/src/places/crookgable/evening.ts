@@ -21,7 +21,7 @@ const { lawn: Y } = LEVEL;
 
 const LAMPS: readonly Row[] = [
   // The backs of the high streets, which are the fronts of the houses that carry them.
-  ...rowsIn('evening').fronts,
+  ...rowsIn('evening').lit,
   ...placed('evening', [
     ['lantern-post', 1.2, DECK, 13],
     ['evening-lamp', -7.2, LAWN, -4.2],
@@ -33,6 +33,7 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', 80, Y, 21, 0, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...rowsIn('evening').dark,
   ...housesIn('evening'),
   ['gable-bridge', 62.4, Y, 30.6, -8, 1],
   ['gable-line', 64.6, Y, 16, 8, 0],

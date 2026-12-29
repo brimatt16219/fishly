@@ -9,17 +9,18 @@ import { boxOf, edgesIn, landOf, type Row, rowsIn, terracesOf } from './shape.ts
  * the top house has no door, and that is all that will ever be said about it.
  */
 const { crown: Y } = LEVEL;
-const { fronts, chimneys } = rowsIn('story');
+const { lit, dark, chimneys } = rowsIn('story');
 /** Its foot on the ground, and the lamp, over the sea. */
 export const TOWER = { ...SPOTS.story, half: { x: 7.4, z: 6 }, lamp: 38 } as const;
 
 const LAMPS: readonly Row[] = [
-  ...fronts,
+  ...lit,
   ['gable-tall-story', TOWER.x, Y, TOWER.z, 0],
   ['gable-lamp', -14.6, Y, -58.4, 0, 1],
   ['gable-lamp', 8.4, Y, -58.4, 0, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...dark,
   ...housesIn('story'),
   ...clearOf(chimneys, 'story'),
   ['bench', -11, Y, -60, 20],

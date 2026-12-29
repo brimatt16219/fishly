@@ -26,11 +26,15 @@ def softshoe_rod(m, v):
     for z in (0.52, 0.96, 1.42):
         for k in range(3):
             ring_on(m, z - 0.05 + k * 0.05, ("clothPurple", "glimCapDark")[k % 2], 0.078 - z * 0.014, 0.045)
-    # A sole of felt under it, where another rod would have a foot.
-    m.box(0.11, 0.05, 0.42).at(0, -0.14, 0.44).paint("feltRed")
-    m.box(0.09, 0.04, 0.1).at(0, -0.1, 0.62).paint("wreckTar")
+    # A slipper hung under it, sole down and toe up, where another rod would have a foot.
+    m.box(0.13, 0.05, 0.5).at(0, -0.27, 0.62).paint("feltRed")
+    m.box(0.12, 0.13, 0.22).at(0, -0.22, 0.5).paint(INK)
+    m.box(0.12, 0.08, 0.2).at(0, -0.22, 0.74).paint("clothPurple")
+    m.box(0.09, 0.09, 0.07).at(0, -0.17, 0.88).paint("feltRed")
+    for z in (0.44, 0.76):
+        m.box(0.03, 0.14, 0.04).at(0, -0.16, z).paint("glimCapDark")
     # The end of a scarf, which moves when nothing else does.
-    stick(m, (1.3, -0.03), (1.12, -0.2), "clothPurple", 0.05, 0.015)
+    stick(m, (1.36, -0.03), (1.1, -0.3), "clothPurple", 0.07, 0.03)
     m.box(0.09, 0.11, 0.09).at(0, -0.12, 1.66).paint("paneViolet").use("lamp")
     grip(m, "wreckTar", 0.07)
     ring_on(m, 0.1, "brass", 0.086, 0.04)

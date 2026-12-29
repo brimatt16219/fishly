@@ -8,12 +8,14 @@ import { boxOf, edgesIn, landOf, type Row, rowsIn, terracesOf } from './shape.ts
  * end, in the middle of everything, and everybody in town will tell you that there is no door.
  */
 const { lawn: Y, upper: ROOF } = LEVEL;
-const { fronts, chimneys } = rowsIn('lanes');
+const { lit, dark, chimneys } = rowsIn('lanes');
+/** Not where the Blind Gate stands, which has a front of its own. */
+const besideGate = ([, x, , z]: Row): boolean => z !== GATE.z || Math.abs(x - GATE.x) > 4;
 const GATE = SPOTS.market;
 
 const LAMPS: readonly Row[] = [
   // The front that the market is behind has no window and one lamp.
-  ...fronts.filter(([, x, , z]) => z !== GATE.z || Math.abs(x - GATE.x) > 4),
+  ...lit.filter(besideGate),
   ['gable-gate', GATE.x, Y, GATE.z, 0],
   ['gable-lamp', GATE.x + 3.4, Y, GATE.z + 2.4, 0, 1],
   ['gable-lamp', -19.4, Y, 27.6, 0, 0],
@@ -23,6 +25,7 @@ const LAMPS: readonly Row[] = [
   ['gable-lamp', -44, ROOF, -3, 0, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...dark.filter(besideGate),
   ...housesIn('lanes'),
   ...clearOf(chimneys, 'lanes'),
   // Rooms and washing over the lanes, and two stairs that lead to nobody's door.

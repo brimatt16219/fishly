@@ -402,7 +402,7 @@ def steps(m, v):
     m.stands(4.6, 1.6, 0.5, -0.1)
 
 
-@of("lanes", "line", 2)
+@of("lanes", "line", 2, sits="air")
 def line_over(m, v):
     """A line of washing from window to window, over a lane. Nobody has ever been seen to take it in."""
     long = 5.6
@@ -517,7 +517,7 @@ def washing(m, v):
     m.stands(5.0, 0.3)
 
 
-@of("lanes", "plank")
+@of("lanes", "plank", sits="free")
 def plank(m, v):
     """Four boards over five metres of nothing, with a rope to hold that comes away in the hand."""
     for i in range(4):

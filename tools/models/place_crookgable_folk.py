@@ -95,7 +95,7 @@ def rudge_head(m, v):
 @townsperson("shade")
 def shade(m, v):
     """Lavinia Shade, who keeps the quiet: tall, grey, straight as a rule, with nine keys at her belt."""
-    m.lathe([(0.34, 0.02), (0.27, 0.4), (0.24, HIP + 0.1)], 8).paint("giantHairDark")
+    m.lathe([(0.34, 0), (0.27, 0.4), (0.24, HIP + 0.1)], 8).paint("giantHairDark")
     body(m, "giantHairDark", width=0.46, depth=0.28, belt="stormSlateLight")
     m.box(0.3, 0.14, 0.32).at(0, HIP + 0.5, 0).paint("ivoryLight")
     m.box(0.09, 0.09, 0.03).at(0, HIP + 0.44, 0.16).paint("paneViolet")
@@ -146,7 +146,7 @@ def madder_head(m, v):
 @townsperson("nettle")
 def nettle(m, v):
     """Aunt Nettle, who buys fish: small, wide, in three shawls, with scales in one hand and no opinion."""
-    m.lathe([(0.42, 0.02), (0.4, 0.4), (0.3, HIP + 0.1)], 9).paint("steamDark")
+    m.lathe([(0.42, 0), (0.4, 0.4), (0.3, HIP + 0.1)], 9).paint("steamDark")
     body(m, "shoreLeafDark", width=0.58, depth=0.38, height=0.5)
     for y, wide, colour in ((0.12, 0.72, "steamGreen"), (0.26, 0.68, "clothMustard"), (0.4, 0.6, "shoreLeafDark")):
         m.box(wide, 0.17, 0.48).at(0, HIP + y, 0).paint(colour)
@@ -260,7 +260,7 @@ def fallow_head(m, v):
 @townsperson("veil")
 def veil(m, v):
     """Seraphine Veil, who dresses other people: long, narrow, ink and rose, a tape round her neck."""
-    m.lathe([(0.42, 0.02), (0.24, 0.42), (0.21, HIP + 0.1)], 9).paint(INK)
+    m.lathe([(0.42, 0), (0.24, 0.42), (0.21, HIP + 0.1)], 9).paint(INK)
     m.lathe([(0.43, 0.04), (0.38, 0.14)], 9).paint("oddRose")
     body(m, INK, width=0.44, depth=0.27, belt="oddRose")
     for x in (-0.12, 0.12):

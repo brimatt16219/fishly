@@ -87,7 +87,7 @@ def snug_bar(m, v):
         m.lathe([(0.08, 0), (0.1, 0.18)], 7).at(x, 1.12, 0.06 + 0.1 * (i % 2)).paint(("brass", "wreckHullTop")[i % 2])
     m.lathe([(0.2, 0), (0.26, 0.14), (0.24, 0.16)], 8).at(0.2, 1.12, 0.06).paint("porcelainShade")
     candle(m, 1.9, 1.12, 0.1)
-    m.light(1.9, 1.5, 0.2)
+    m.light(1.9, 1.36, 0.2)
     m.stands(4.8, 0.9)
 
 
@@ -150,7 +150,7 @@ def snug_table(m, v):
         m.box(0.12, 0.01, 0.04).at(x, 0.79, z).turn(40 * x * 10).paint(DARK)
     candle(m, 0.02, 0.79, 0)
     m.lathe([(0.08, 0), (0.1, 0.18)], 7).at(0.3, 0.79, -0.16).paint("brass")
-    m.light(0.02, 1.2, 0)
+    m.light(0.02, 1.04, 0)
     m.stands(1.2)
 
 
