@@ -177,6 +177,7 @@ import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { REHEARSAL_SECRETS } from './secret/rehearsal.ts';
 import { RIDDLES } from './secret/riddles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
+import { ROSEWATER_SECRETS } from './secret/rosewater.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
 import { SEA_ANIMAL_CHANCE, SEA_ANIMAL_SECRETS } from './secret/seaAnimals.ts';
@@ -372,6 +373,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...HOLLOWKEEL_SECRETS,
   ...CROOKGABLE_SECRETS,
   ...OWLIGHT_SECRETS,
+  ...ROSEWATER_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

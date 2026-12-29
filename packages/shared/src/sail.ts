@@ -113,6 +113,8 @@ interface Block {
   minZ: number;
   maxX: number;
   maxZ: number;
+  /** The boats that go under it, if any do. */
+  lets?: 'all' | readonly string[];
 }
 
 /** How far a spot is outside a block, or, below nothing, how deep inside. */
@@ -228,7 +230,10 @@ export class SeaMap {
       !isNothing(map.footprints[spot.model]?.[spot.variant ?? 0] ?? [0, 0, 1, 1]);
     const inWater = (spot: Spot) => !walk.onLand(spot.x, spot.z) && !walk.onWalkway(spot.x, spot.z);
     this.blocks = [
-      ...map.walkways.map((spot) => block(spot, 1)),
+      ...map.walkways.map((spot) => {
+        const lets = map.spans?.[spot.model];
+        return { ...block(spot, 1), ...(lets && { lets }) };
+      }),
       ...map.obstacles
         .filter((spot) => stands(spot) && inWater(spot))
         .map((spot) => block(spot, map.blocking[spot.model] ?? 1)),
@@ -240,12 +245,12 @@ export class SeaMap {
   /** At least how much clear water is round a hull, in metres; below nothing when it is aground, and by how much. */
   clearance(boat: Boat, at: Pose): number {
     // Well out from everything, which is most of the time, one look is enough.
-    const out = this.water(at.x, at.z) - (boat.length + boat.beam) / 2;
+    const out = this.water(at.x, at.z, boat.id) - (boat.length + boat.beam) / 2;
     if (out > 0) return out;
     let least = Number.POSITIVE_INFINITY;
     for (const { z, r } of hull(boat)) {
       const spot = toSea(at, 0, z);
-      least = Math.min(least, this.water(spot.x, spot.z) - r);
+      least = Math.min(least, this.water(spot.x, spot.z, boat.id) - r);
     }
     return least;
   }
@@ -255,7 +260,7 @@ export class SeaMap {
    * inside it. Out on open water, which most of the sea is, it is at least
    * that far, and no square is worked out or kept.
    */
-  private water(x: number, z: number): number {
+  private water(x: number, z: number, boat: string): number {
     const i = Math.floor(x / WIDE);
     const j = Math.floor(z / WIDE);
     const midX = (i + 0.5) * WIDE;
@@ -272,7 +277,10 @@ export class SeaMap {
     const { shores, blocks } = this.square(Math.floor(x / SQUARE), Math.floor(z / SQUARE));
     let least = Number.POSITIVE_INFINITY;
     for (const shore of shores) least = Math.min(least, fromShore(shore, x, z));
-    for (const block of blocks) least = Math.min(least, fromBlock(block, x, z));
+    for (const block of blocks) {
+      if (block.lets === 'all' || block.lets?.includes(boat)) continue;
+      least = Math.min(least, fromBlock(block, x, z));
+    }
     return least;
   }
 
@@ -554,7 +562,9 @@ export function ashoreFrom(at: Pose, deck: Spot, walk: WalkMap): Spot | undefine
       const angle = at.facing + (i * Math.PI) / 12;
       const x = from.x + Math.sin(angle) * away;
       const z = from.z + Math.cos(angle) * away;
-      if (walk.fits(x, z) && !walk.crossesWall(from.x, from.z, x, z)) return { x, z };
+      if (walk.fits(x, z) && !walk.underSpan(x, z) && !walk.crossesWall(from.x, from.z, x, z)) {
+        return { x, z };
+      }
     }
   }
   return undefined;

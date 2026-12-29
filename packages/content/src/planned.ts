@@ -55,6 +55,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'hollowkeel', name: 'Hollowkeel', x: -200, z: 143, radius: 112, levels: [1, 40] },
   { id: 'crookgable', name: 'Crookgable', x: -92, z: 398, radius: 100, levels: [60, 100] },
   { id: 'owlight', name: 'Owlight', x: 318, z: 105, radius: 106, levels: [10, 50] },
+  { id: 'rosewater', name: 'Rosewater', x: -10, z: -566, radius: 110, levels: [20, 100] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
@@ -76,7 +77,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
-  { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
   { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
@@ -125,14 +125,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [12, 30],
   },
   {
-    id: 'the-lowering',
-    name: 'The Lowering',
-    x: 72,
-    z: -656,
-    radius: 36,
-    levels: [30, 70],
-  },
-  {
     id: 'half-pint-yard',
     name: "The Half-Pint's yard",
     x: 496,
@@ -167,7 +159,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-600, 120],
   [520, -240],
   [230, 570],
-  [-80, -610],
+  [-170, -670],
   [-560, -260],
   [650, 270],
   [-390, 480],
@@ -203,7 +195,7 @@ export const DRIFT_HALF = 15;
  * for breath, one after another in this order. Between them she is under water.
  */
 export const SWALLOW_SPOTS: readonly Corner[] = [
-  [-32, -488],
+  [-100, -350],
   [656, 64],
   [120, 1120],
   [-1065, 440],
@@ -225,7 +217,7 @@ export const SEA_MARKS: readonly Corner[] = [
   [960, -420],
   [-600, 860],
   // Signs (task 5.55): each a while before a late area, on the way there from home.
-  [-40, -680],
+  [60, -730],
   [930, -126],
   [378, -774],
   [394, 850],

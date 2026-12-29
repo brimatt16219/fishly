@@ -14,8 +14,10 @@ import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
+import { onLegs } from './places/longLegs.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { AMABELS_CRUMBS, EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
+import { ROSE_COUNTER, ROSE_STAND } from './places/rosewaterTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
@@ -38,6 +40,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...NETTLES_BOARDS, reach: 1.9 },
     // Mungo Eiderdown's counter in Nightcap Row, on Owlight.
     { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9 },
+    // Corisande Blow's counter under the arcade of Rosewater.
+    { area: 'lanternquay', ...ROSE_COUNTER, reach: 1.9 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -54,7 +58,7 @@ export const SHOPS: ShopRules = {
     // The blue stall in the village on Coral Steps.
     { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
     // Una's stall on the floor of Long Legs.
-    { area: 'lanternquay', x: -388.4, z: 59.9, reach: 1.7 },
+    { area: 'lanternquay', ...onLegs(3.6, 5.9), reach: 1.7 },
     // Tobit's crates, at the edge of the ice on Quarterholm.
     { area: 'lanternquay', x: -481, z: -482.3, reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
@@ -134,6 +138,16 @@ export const SHOPS: ShopRules = {
       rods: ['crumbs-rod'],
       bags: false,
     },
+    // Under the arcade of Rosewater, two steps from the glass.
+    {
+      area: 'lanternquay',
+      ...ROSE_STAND,
+      reach: 1.8,
+      name: 'Under the arcade',
+      wares: 'midway-isles',
+      rods: ['finders-keepers-rod'],
+      bags: false,
+    },
     // Under the skylight on the roofs of Crookgable, while it stands open.
     ...OFFERINGS.filter(({ id }) => id === 'skylight').map(
       ({ id, x, z, reach }): RodShop => ({
@@ -161,8 +175,7 @@ export const SHOPS: ShopRules = {
     // The rack at the other end of Una's stall.
     {
       area: 'lanternquay',
-      x: -384.1,
-      z: 59.8,
+      ...onLegs(7.9, 5.8),
       reach: 1.7,
       name: "Una's rods",
       wares: 'midway-isles',
@@ -276,7 +289,7 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...onReach(118.8, 86.4), reach: 1.7 },
     { area: 'lanternquay', x: -34.6, z: 342.4, reach: 1.7 },
     // The barrel with the cat on it, beside Una's stall.
-    { area: 'lanternquay', x: -389.4, z: 57.4, reach: 1.6 },
+    { area: 'lanternquay', ...onLegs(2.6, 3.4), reach: 1.6 },
     // The barrel past the paper umbrella on the quay of Mistmere Fen.
     { area: 'lanternquay', x: -276.6, z: -218.4, reach: 1.6 },
     // The stores of the second hut and of the last camp on the way up Frostspire.

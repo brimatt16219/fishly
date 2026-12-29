@@ -104,10 +104,13 @@ export const STRAYS: StrayRules = {
       lends: { season: 'winter' },
       way: [
         [-173, -365],
-        [-169, -579],
-        [213, -591],
-        [110, -775],
-        [-173, -649],
+        // Round Rosewater on its far side, between it and the cold.
+        [-165, -540],
+        [-158, -650],
+        [-60, -722],
+        [10, -735],
+        [-90, -745],
+        [-190, -660],
         [-275, -773],
         [-236, -588],
         [-319, -596],

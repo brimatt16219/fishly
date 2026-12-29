@@ -1867,6 +1867,11 @@ export interface IslandMap {
   stillWaters: readonly (readonly Corner[])[];
   /** Built things that can be walked on, off the land: docks, quays, steps. */
   walkways: readonly Placement[];
+  /**
+   * Models of walkways that boats go under: every boat, or those with these ids. Nobody steps up
+   * onto one from a deck.
+   */
+  spans?: Readonly<Record<string, 'all' | readonly string[]>>;
   /** Things that may stand in the way. Only models in `blocking` do. */
   obstacles: readonly Placement[];
   /** Things afloat that a boat sails round, such as buoys. */

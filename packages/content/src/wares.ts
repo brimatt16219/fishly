@@ -196,6 +196,22 @@ export const WARES: readonly WareStand[] = [
     bobber('little-keg', -0.5, 0.95, 1.2),
     bait('treacle-toffee', 1, -0.8, 'bit-jar'),
   ]),
+  // Under the arcade of Rosewater: the rod that finds things, and something that shines.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('finders-keepers-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'midway-isles',
+        x,
+        z,
+        reach,
+        wares: [
+          rod('finders-keepers-rod', -1.1, -0.9),
+          bait('daylight-button', 1.2, -0.9, 'bit-jar'),
+        ],
+      }),
+    ),
   // Beside Amabel Wick, who sells the one rod, and something that sticks.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('crumbs-rod'))

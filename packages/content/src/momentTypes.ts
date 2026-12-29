@@ -155,6 +155,31 @@ export interface DrapeMoment {
   stops: number;
 }
 
+/**
+ * A whirlpool. After so many seconds on the fish it opens where the bar is, and for as long as it
+ * `turns` the fish is drawn to the eye of it, however it means to swim, up to `pulls` of the track
+ * from its way. With the bar on the fish as it closes it has gone down with it: `seconds`.
+ */
+export interface WhirlMoment {
+  kind: 'whirl';
+  holds: number;
+  turns: number;
+  seconds: number;
+  pulls: number;
+}
+
+/**
+ * Small fish out of the bag, shot at the big one. The room loads up to `most` before each fight.
+ * After `aims` seconds on the fish a press of the second button fires the next of them. It is gone.
+ */
+export interface ShotMoment {
+  kind: 'shots';
+  aims: number;
+  most: number;
+  seconds: number;
+  stops: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -168,13 +193,16 @@ export type RodMoment =
   | GrapnelMoment
   | TuneMoment
   | TapMoment
-  | DrapeMoment;
+  | DrapeMoment
+  | WhirlMoment
+  | ShotMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
  * that came with a catch, a copy of a neighbour's fish, and two halves of a pair side by side.
  */
-export type RodSight = RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half';
+export type RodSight =
+  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

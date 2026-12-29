@@ -177,6 +177,8 @@ function checkAbility(
     forms,
     hand,
     copies,
+    gifts,
+    finds,
     drinks,
     half,
   }: GearGives,
@@ -328,6 +330,23 @@ function checkAbility(
     if (helper || seventh || leaves || chill || chord || hand)
       entry.fail('counts for a copy and for something else.');
   }
+  if (gifts) {
+    entry.whole('gives.gifts.every', gifts.every, 4, 12);
+    entry.range('gives.gifts.radius', gifts.radius, 3, 40);
+    entry.whole('gives.gifts.most', gifts.most, 1, 6);
+  }
+  if (finds) {
+    entry.whole('gives.finds.every', finds.every, 5, 20);
+    entry.range('gives.finds.bottle', finds.bottle, 0, 0.4);
+    entry.range('gives.finds.chest', finds.chest, 0, 0.15);
+    for (const [from, { least, most }] of Object.entries(finds.coins)) {
+      entry.whole(`gives.finds.coins.${from}.least`, least, 1, most);
+      entry.whole(`gives.finds.coins.${from}.most`, most, 1, 3_000);
+    }
+  }
+  if ([copies, gifts, finds].filter(Boolean).length > 1) {
+    entry.fail('counts its catches for more than one thing.');
+  }
   if (half) {
     entry.range('gives.half.radius', half.radius, 3, 40);
     for (const gives of [half.near, half.whole]) {
@@ -425,6 +444,18 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     entry.range(`${name}.stops`, moment.stops, 0.2, 1.5);
     if (moment.seconds > moment.apart * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
     return;
+  }
+  if (moment.kind === 'shots') {
+    entry.whole(`${name}.most`, moment.most, 1, 5);
+    entry.range(`${name}.aims`, moment.aims, 1, 6);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 1.5);
+    // Each costs a fish, and there are only so many of them: they may bring more than they take.
+    if (moment.seconds > 2.5) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'whirl') {
+    entry.range(`${name}.turns`, moment.turns, 1, 5);
+    entry.range(`${name}.pulls`, moment.pulls, 0.1, 0.45);
   }
   const takes =
     moment.kind === 'wave' || moment.kind === 'falls'
