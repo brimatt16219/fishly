@@ -22,7 +22,8 @@ export type BoatRequest =
  * Why a request was turned down. `away`: not at a dock, or too far from the
  * boat or the shore. `full`: no place left aboard. `aboard`: step ashore
  * first. `fishing`: someone aboard has a fish on. `apart`: one of the two has
- * blocked the other. `gone`: no such boat out. `unknown`: not the player's.
+ * blocked the other. `friends`, `alone`: the owner takes only friends aboard,
+ * or nobody. `gone`: no such boat out. `unknown`: not the player's.
  */
 export type BoatProblem =
   | 'away'
@@ -30,6 +31,8 @@ export type BoatProblem =
   | 'aboard'
   | 'fishing'
   | 'apart'
+  | 'friends'
+  | 'alone'
   | 'gone'
   | 'unknown'
   /** It would not go through the slit of Candlemouth, where the dock is. */

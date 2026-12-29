@@ -12,8 +12,11 @@ import {
 } from '@fishly/shared';
 import { tabCanvas } from './GameWindow';
 import { rate } from './rarity';
+import type { ChatNews } from './settings';
 
 export interface ChatPanelOptions {
+  /** Where news stands to begin with. */
+  news: ChatNews;
   /** Sends a request to the room, which decides it. */
   send: (request: ChatRequest) => void;
   /** The same for the guild's chat: something to say, or a line of it to report. */
@@ -57,8 +60,8 @@ const REASONS: Record<ReportReason, string> = {
 /** Lines kept on the page. Older ones scroll away. */
 const MOST_LINES_KEPT = 60;
 
-/** Whose chat is on show: everybody's on this sea, or the player's guild's, wherever its members are. */
-export type ChatTab = 'sea' | 'guild';
+/** Whose chat is on show: everybody's on this sea, or the player's guild's, wherever its members are. Or news alone. */
+export type ChatTab = 'sea' | 'guild' | 'news';
 
 /** What a note names: a fish or a thing, and its tier. */
 export interface Named {
@@ -67,7 +70,7 @@ export interface Named {
 }
 
 /** One entry in the log: a line someone said, or a note only this player sees. */
-type Entry = { line: ChatLine } | { note: string; about?: Named };
+type Entry = { line: ChatLine } | { note: string; about?: Named; isNews?: true };
 
 /** Stands for a speaker of guild chat, who has no id here: they may be on another sea. */
 const byName = (name: string): string => `guild ${name}`;
@@ -88,8 +91,10 @@ export class ChatPanel {
   private readonly tools = document.createElement('div');
   private readonly tabs = document.createElement('div');
   private readonly options: ChatPanelOptions;
-  private readonly entries: Record<ChatTab, Entry[]> = { sea: [], guild: [] };
+  private readonly entries: Record<ChatTab, Entry[]> = { sea: [], guild: [], news: [] };
   private tab: ChatTab = 'sea';
+  /** News has a tab of its own, and is kept out of the sea's. */
+  private newsApart: boolean;
   /** The tag of the player's guild, which has a tab of its own. */
   private guildTag: string | undefined;
   /** Players this page has muted, by room id: forgotten when the page leaves. */
@@ -104,10 +109,11 @@ export class ChatPanel {
   private open = false;
   /** While the player's chat is paused: until when, in words. */
   paused: (() => string) | undefined;
-  private readonly unread: Record<ChatTab, number> = { sea: 0, guild: 0 };
+  private readonly unread: Record<ChatTab, number> = { sea: 0, guild: 0, news: 0 };
 
   constructor(options: ChatPanelOptions) {
     this.options = options;
+    this.newsApart = options.news === 'apart';
     this.element.id = 'chat';
     this.log.className = 'log';
     this.log.setAttribute('role', 'log');
@@ -154,12 +160,15 @@ export class ChatPanel {
   /** Opens the box to type in, and on a phone the whole log. */
   show(tab: ChatTab = this.tab): void {
     this.open = true;
-    this.tab = this.guildTag === undefined ? 'sea' : tab;
+    this.tab = this.has(tab) ? tab : 'sea';
     this.unread[this.tab] = 0;
     this.element.classList.add('open');
     this.options.opened?.(true);
     this.render();
-    this.input.focus();
+    // Nothing is said among the news: its tab has the keys, so that Escape still shuts all this.
+    if (this.tab === 'news')
+      this.tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    else this.input.focus();
   }
 
   close(): void {
@@ -167,6 +176,8 @@ export class ChatPanel {
     this.open = false;
     this.choosing = undefined;
     this.showingBlocked = false;
+    // Shut, it shows what people say, and opens to say something.
+    if (this.tab === 'news') this.tab = 'sea';
     this.element.classList.remove('open');
     this.input.blur();
     this.options.opened?.(false);
@@ -216,9 +227,23 @@ export class ChatPanel {
     if (tag === undefined) {
       this.entries.guild.length = 0;
       this.unread.guild = 0;
-      this.tab = 'sea';
+      if (this.tab === 'guild') this.tab = 'sea';
     }
     this.render();
+  }
+
+  /** Whether news stands between what people say or on a tab of its own. What came before moves with it. */
+  setNews(where: ChatNews): void {
+    const apart = where === 'apart';
+    if (apart === this.newsApart) return;
+    this.newsApart = apart;
+    if (this.tab === 'news') this.tab = 'sea';
+    this.render();
+  }
+
+  private has(tab: ChatTab): boolean {
+    if (tab === 'guild') return this.guildTag !== undefined;
+    return tab === 'sea' || this.newsApart;
   }
 
   refuse(problem: ChatProblem, tab: ChatTab): void {
@@ -244,7 +269,10 @@ export class ChatPanel {
    */
   news(words: string, from?: string, about?: Named): void {
     if (from !== undefined && (this.muted.has(from) || this.hidden.has(from))) return;
-    this.add({ note: words, ...(about && { about }) });
+    const entry: Entry = { note: words, isNews: true, ...(about && { about }) };
+    this.add(entry, 'news');
+    // Not among the talk even unseen: it would push out what people said.
+    if (!this.newsApart) this.add(entry);
     this.render();
   }
 
@@ -252,6 +280,7 @@ export class ChatPanel {
   clear(): void {
     // Guild chat goes on from sea to sea, but who was muted in it is forgotten with the rest.
     this.entries.sea.length = 0;
+    this.entries.news.length = 0;
     this.muted.clear();
     this.hidden.clear();
     this.choosing = undefined;
@@ -300,15 +329,17 @@ export class ChatPanel {
     if (entries.length > MOST_LINES_KEPT) entries.shift();
   }
 
-  /** The two tabs, for whoever is in a guild, with how many lines wait on the other. */
+  /** The tabs, for whoever is in a guild or has news apart, with how many lines wait on the others. */
   private renderTabs(): void {
     this.tabs.replaceChildren();
-    this.tabs.hidden = !this.open || this.guildTag === undefined;
+    this.tabs.hidden = !this.open || !(this.has('guild') || this.has('news'));
     if (this.tabs.hidden) return;
     for (const [tab, name, picture] of [
       ['sea', 'Everybody in this sea', 'here'],
       ['guild', `Your guild, ${this.guildTag}`, 'guild'],
+      ['news', 'News of catches and events', 'news'],
     ] as const) {
+      if (!this.has(tab)) continue;
       const waiting = this.unread[tab];
       const button = this.button('', () => {
         this.choosing = undefined;
@@ -334,10 +365,12 @@ export class ChatPanel {
   private render(): void {
     this.options.unread?.(this.unread.sea + this.unread.guild);
     this.renderTabs();
+    this.form.hidden = this.tab === 'news';
     this.input.placeholder = this.tab === 'guild' ? 'Say something to your guild' : 'Say something';
     const own = this.options.ownId();
     this.log.replaceChildren();
     for (const entry of this.entries[this.tab]) {
+      if ('note' in entry && entry.isNews && this.newsApart && this.tab === 'sea') continue;
       const row = document.createElement('p');
       if ('note' in entry) {
         row.className = 'note';

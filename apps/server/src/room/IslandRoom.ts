@@ -139,6 +139,7 @@ import {
   LAMPS_RECORD,
   type LandedIn,
   type LookAnswer,
+  lets,
   levelAt,
   lightAt,
   liquidOf,
@@ -5344,6 +5345,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const owner = this.seats.get(request.ownerId);
         if (!afloat || !owner) return 'gone';
         if (owner !== seat && this.apart(owner, seat)) return 'apart';
+        if (owner !== seat) {
+          const { boat } = this.people.privacyOf(owner);
+          if (!lets(boat, { here: true, friend: this.people.areFriends(owner, seat) }))
+            return boat === 'friends' ? 'friends' : 'alone';
+        }
         const { x, z } = seat.placed;
         // A boat tied up is boarded from either ledge, wherever along its side it lies.
         const tied = under !== undefined && afloat.hitch?.to === under;

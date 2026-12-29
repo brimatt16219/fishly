@@ -785,8 +785,10 @@ export {
 } from './passers.ts';
 export {
   type ActRequest,
+  type FriendLink,
   type FriendView,
   hallSeats,
+  isLinkToken,
   lets,
   type Nudged,
   type PeopleMessage,

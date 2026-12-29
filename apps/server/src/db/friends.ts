@@ -1,7 +1,7 @@
 import type { FriendRules } from '@fishly/content';
 import { type Privacy, readPrivacy } from '@fishly/shared';
 import { and, eq, ne, or, type SQL, sql } from 'drizzle-orm';
-import type { Database } from './database.ts';
+import type { Database, Transaction } from './database.ts';
 import { idOf, moving, type Who } from './moving.ts';
 import { blocks, friends, players } from './schema.ts';
 
@@ -233,7 +233,11 @@ export async function takesAsk(
 }
 
 /** Whether one of two players has blocked the other. */
-export async function areBlocked(db: Database, a: string, b: string): Promise<boolean> {
+export async function areBlocked(
+  db: Database | Transaction,
+  a: string,
+  b: string,
+): Promise<boolean> {
   const found = await db
     .select({ id: blocks.id })
     .from(blocks)

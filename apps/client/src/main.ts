@@ -489,6 +489,7 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
+import { keepLink } from './social/friendLink';
 import { SocialSide } from './social/SocialSide';
 import { OwnStallPanel } from './stalls/OwnStallPanel';
 import { StallShow } from './stalls/StallShow';
@@ -788,6 +789,8 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   aboard: 'Step ashore first.',
   fishing: 'Someone aboard has a fish on.',
   apart: 'You cannot board that boat.',
+  friends: 'Only their friends come aboard.',
+  alone: 'They are sailing alone just now.',
   gone: 'That boat has gone.',
   unknown: 'That is not your boat.',
   large: 'She would never get through the slit. Call a smaller one.',
@@ -896,6 +899,8 @@ async function start(): Promise<void> {
     console.error('The interface font could not be built', error);
   });
   void fontReady.then(() => title.speak());
+  // Before signing in, which leads away from this page: a friend's link waits until there is a sea.
+  keepLink();
 
   const wind = new Wind();
   const lampLevel = createLampLevel();
@@ -3005,6 +3010,7 @@ async function start(): Promise<void> {
       weatherShow.calm = settings.lessFlashing;
       weatherShow.wanted = AIR_SHARES[settings.air];
       applyAccess();
+      chatPanel.setNews(settings.chatNews);
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -5581,6 +5587,7 @@ async function start(): Promise<void> {
   // --- Chat ---
   // The room filters and delivers every line; muting is this page's alone.
   const chatPanel = new ChatPanel({
+    news: settings.chatNews,
     send: (request) => link.askChat(request),
     sendGuild: (request) =>
       link.askGuild(
@@ -7341,6 +7348,7 @@ async function start(): Promise<void> {
       // sea it is the room that says.
       if (!crew.aboard && !link.moving)
         link.move({ x: player.position.x, z: player.position.z, facing });
+      social.followLink();
       showInfo();
     },
     dropped: () => {
@@ -7828,6 +7836,10 @@ async function start(): Promise<void> {
     refused: () => restart(),
   };
   const link = new Connection(look, roomEvents, `${window.location.origin}${GAME_PATH}`);
+  // Opened in the tab the game runs in, a friend's link changes the address and loads nothing.
+  window.addEventListener('hashchange', () => {
+    if (keepLink() && link.available) social.followLink();
+  });
   // Development: a stand-in plays without signing in, saved under a key this
   // browser keeps. `?player=` in the address, or the button on the sign-in
   // screen (remembered for this tab), chooses one.

@@ -290,6 +290,107 @@ describe('joining a friend', () => {
   });
 });
 
+describe('a link that brings friends', () => {
+  const link = async (page: Page) => {
+    page.room.send(ROOM.people, { type: 'link' });
+    await until(() => people(page)?.link !== undefined, 'a link');
+    return people(page)?.link?.token ?? '';
+  };
+  const openLink = (page: Page, token: string) =>
+    page.ask<{ type: string; problem?: string; stays?: string; reservation: never }>(
+      ROOM.people,
+      { type: 'follow', token },
+      'seat',
+      'linked',
+      'refused',
+    );
+
+  it('makes friends of two at once, and gives a place in the sea of whoever made it', async () => {
+    const [a, b] = await two(true);
+    const token = await link(a);
+    expect(token).toMatch(/^[\w-]{22}$/);
+    // Asked for again, it is the same: the first may be on its way to somebody.
+    a.room.send(ROOM.people, { type: 'link' });
+    a.room.send(ROOM.people, { type: 'look' });
+    await until(() => a.count(ROOM.people, 'people') > 2);
+    expect(people(a)?.link?.token).toBe(token);
+    const seat = await openLink(b, token);
+    expect(seat.type).toBe('seat');
+    await until(() => people(a)?.friends.length === 1, 'the friend');
+    expect(a.last(ROOM.people, 'friends')).toMatchObject({ name: `Birch${made}` });
+    await b.room.leave();
+    b.listen(await new Client(game.endpoint).consumeSeatReservation(seat.reservation));
+    await until(() => a.count(ROOM.people, 'came') === 1, 'them to come');
+    expect(b.room.roomId).toBe(a.room.roomId);
+  });
+
+  it('makes friends also when they cannot go there, and says why', async () => {
+    const [a, b] = await two();
+    const token = await link(a);
+    expect(await openLink(b, token)).toMatchObject({ type: 'linked', stays: 'here' });
+    // Once more it makes nothing new.
+    expect(await openLink(b, token)).toMatchObject({ type: 'linked', stays: 'here' });
+    const [row] = await game.database.db.query.friendLinks.findMany({
+      where: (links, { eq }) => eq(links.token, token),
+    });
+    expect(row?.used).toBe(1);
+    expect(await openLink(a, token)).toMatchObject({ problem: 'own' });
+  });
+
+  it('is no good once taken back, and says the same to somebody who is blocked', async () => {
+    const [a, b] = await two();
+    const token = await link(a);
+    const never = await openLink(b, 'A'.repeat(22));
+    expect(never).toEqual({ type: 'refused', problem: 'lapsed' });
+    a.room.send(ROOM.chat, { type: 'block', playerId: b.id });
+    await until(() => a.seat.blocks.length === 1);
+    await a.server.saved();
+    expect(await openLink(b, token)).toEqual(never);
+    expect(people(a)?.friends).toEqual([]);
+    a.room.send(ROOM.people, { type: 'unlink' });
+    await until(() => people(a)?.link === undefined);
+    expect(await openLink(b, token)).toEqual(never);
+  });
+
+  it('may be tried only so often in an hour', async () => {
+    const [, b] = await two();
+    const { tries } = CONTENT.social.friends.link;
+    for (let i = 0; i < tries; i++)
+      expect((await openLink(b, 'B'.repeat(22))).problem).toBe('lapsed');
+    expect((await openLink(b, 'B'.repeat(22))).problem).toBe('links');
+  });
+});
+
+describe('who may board a boat', () => {
+  it('is for its owner to say, and nobody aboard is put off', async () => {
+    const [a, b] = await two();
+    a.room.send(ROOM.clock, { afloat: { x: 8, z: 40, boat: 'fishing-boat' } });
+    await until(() => a.seat.aboard?.ownerId === a.id, 'the boat');
+    const board = () => {
+      b.stand(8, 40);
+      return b.ask<{ problem?: string; aboard?: string }>(
+        ROOM.boat,
+        { type: 'board', ownerId: a.id },
+        'refused',
+      );
+    };
+    const choose = async (boat: string) => {
+      a.room.send(ROOM.people, { type: 'privacy', privacy: { boat } });
+      await until(() => people(a)?.privacy.boat === boat);
+    };
+    await choose('nobody');
+    expect((await board()).problem).toBe('alone');
+    await choose('friends');
+    expect((await board()).problem).toBe('friends');
+    await befriend(a, b);
+    b.stand(8, 40);
+    b.room.send(ROOM.boat, { type: 'board', ownerId: a.id });
+    await until(() => b.seat.aboard?.ownerId === a.id, 'a friend aboard');
+    await choose('nobody');
+    expect(b.seat.aboard?.ownerId).toBe(a.id);
+  });
+});
+
 describe('emotes, seats and holding up a catch', () => {
   const pose = (page: Page) => page.server.state.players.get(page.id)?.pose;
 

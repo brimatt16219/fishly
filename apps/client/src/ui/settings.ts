@@ -27,6 +27,10 @@ export type FirstLandingChoice = (typeof FIRST_LANDINGS)[number];
 export const SIGHTINGS = ['all', 'near', 'none'] as const;
 export type SightingChoice = (typeof SIGHTINGS)[number];
 
+/** Where news of catches and events stands in the chat: between what people say, or on a tab of its own. */
+export const CHAT_NEWS = ['talk', 'apart'] as const;
+export type ChatNews = (typeof CHAT_NEWS)[number];
+
 /** How much of the light and sparks about other players is drawn. */
 export const OTHERS_SPARKS = ['all', 'few', 'none'] as const;
 export type OthersSparks = (typeof OTHERS_SPARKS)[number];
@@ -60,6 +64,7 @@ export interface Settings {
   wideHelm: boolean;
   firstLanding: FirstLandingChoice;
   sightings: SightingChoice;
+  chatNews: ChatNews;
   /** The reel bar is dressed as the rod in hand dresses it, and not plain. */
   rodBar: boolean;
   /** Volumes in whole steps. */
@@ -85,6 +90,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   wideHelm: true,
   firstLanding: 'glide',
   sightings: 'all',
+  chatNews: 'talk',
   rodBar: true,
   master: 8,
   effects: 10,
@@ -137,6 +143,7 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     wideHelm: typeof found.wideHelm === 'boolean' ? found.wideHelm : DEFAULT_SETTINGS.wideHelm,
     firstLanding: firstLanding ?? DEFAULT_SETTINGS.firstLanding,
     sightings: sightings ?? DEFAULT_SETTINGS.sightings,
+    chatNews: CHAT_NEWS.find((way) => way === found.chatNews) ?? DEFAULT_SETTINGS.chatNews,
     rodBar: typeof found.rodBar === 'boolean' ? found.rodBar : DEFAULT_SETTINGS.rodBar,
     master: volumeOf(found.master, DEFAULT_SETTINGS.master),
     effects: volumeOf(found.effects, DEFAULT_SETTINGS.effects),

@@ -106,6 +106,10 @@ describe('what a page may send', () => {
 
   it('is taken in its exact shape and nothing else', () => {
     expect(readPeopleRequest({ type: 'look', more: 1 })).toEqual({ type: 'look' });
+    const token = 'abcDEF_-0123456789abcd';
+    expect(readPeopleRequest({ type: 'follow', token })).toEqual({ type: 'follow', token });
+    expect(readPeopleRequest({ type: 'follow', token: `${token}e` })).toBeUndefined();
+    expect(readPeopleRequest({ type: 'follow', token: 'abc.EF_-0123456789abcd' })).toBeUndefined();
     expect(readPeopleRequest({ type: 'askName', name: '  Reedling ' })).toEqual({
       type: 'askName',
       name: 'Reedling',
