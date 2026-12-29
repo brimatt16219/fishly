@@ -589,9 +589,9 @@ Taken 2026-12-28 after the owner found the larger islands slow: high quality, 12
 
 Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns six times. The computer did other work, so all of the numbers are high and only the comparison counts.
 
-| Place                              | Least | Middle | Most |
-| ---------------------------------- | ----- | ------ | ---- |
-| Lanternquay, the old quay          | 4.1   | 5.7    | 5.8  |
-| Hollowkeel, the stern of the ship  | 4.5   | 4.8    | 6.7  |
-| Hollowkeel, Flotsam Row            | 3.6   | 4.7    | 6.8  |
-| Hollowkeel, Sexton's Hill          | 4.0   | 4.9    | 5.3  |
+| Place                             | Least | Middle | Most |
+| --------------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay         | 4.1   | 5.7    | 5.8  |
+| Hollowkeel, the stern of the ship | 4.5   | 4.8    | 6.7  |
+| Hollowkeel, Flotsam Row           | 3.6   | 4.7    | 6.8  |
+| Hollowkeel, Sexton's Hill         | 4.0   | 4.9    | 5.3  |

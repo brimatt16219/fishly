@@ -7,6 +7,7 @@ import { GRAVEYARD } from './graves.ts';
 import { LIGHT } from './light.ts';
 import { ROW } from './row.ts';
 import { SANDS } from './sands.ts';
+import { line, SHAPE } from './shape.ts';
 import { SHIP } from './ship.ts';
 
 /** A landing with a jetty of three pieces: a small boat along its side, a large one off its end. */
@@ -61,5 +62,6 @@ export const HOLLOWKEEL: LargePlaceData = {
     [-45, 63],
     [-46, 68],
   ],
+  roads: Object.values(SHAPE.ways).map(line),
   parts: [ROW, SHIP, BAR, DRIZZLE, SANDS, GRAVEYARD, LIGHT],
 };

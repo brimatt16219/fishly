@@ -166,6 +166,8 @@ export interface Islet {
   lifts?: readonly { id: string; ground: string; outline: readonly Corner[] }[];
   /** It is a hall that boats sail about in: its walls hold them (`candlemouth.ts`). */
   basin?: { x: number; z: number; radius: number; outline: readonly Corner[] };
+  /** The middles of the ways of a big island, for the maps: with its first part. */
+  roads?: readonly (readonly Corner[])[];
   /** Outlines round it where there is no water, whatever else lies about. */
   dry?: IslandMap['stillWaters'];
   /** What stands on it gives way to a player behind it or under it (`apps/client/src/render/giveWay.ts`). */
@@ -321,13 +323,18 @@ const smallPlace = (place: Omit<PlaceData, 'dock'>): Islet =>
   bigIsland(groundOf(place, place.sea.id, place.area));
 
 /** The parts of a large place as they stand in the sea, each by itself. */
-const largePlace = ({ sea, area, parts }: LargePlaceData): Islet[] =>
-  parts.map((part) => {
+const largePlace = ({ sea, area, parts, roads }: LargePlaceData): Islet[] =>
+  parts.map((part, i) => {
     const [minX, minZ, maxX, maxZ] = part.box;
     return {
       ...bigIsland(groundOf(part, `${sea.id}/${part.id}`, area), sea),
       pack: `islet-${sea.id}-${part.id}`,
       part: { of: sea.id, box: [minX + sea.x, minZ + sea.z, maxX + sea.x, maxZ + sea.z] },
+      // They run through all of its parts, and a map needs them once.
+      ...(roads &&
+        i === 0 && {
+          roads: roads.map((road) => road.map(([x, z]): Corner => [x + sea.x, z + sea.z])),
+        }),
       ...(part.sounds && {
         sounds: part.sounds.map((one) => ({ ...one, x: one.x + sea.x, z: one.z + sea.z })),
       }),

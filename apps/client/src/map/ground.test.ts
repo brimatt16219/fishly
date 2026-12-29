@@ -3,8 +3,18 @@ import { SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
 import { PLACES } from '../scene/places';
-import { INK, type Known, LAVA, MIST, UNKNOWN, SEA as WATER, WAVE } from '../ui/seaChart';
-import { colour } from './colours';
+import {
+  GRASS,
+  INK,
+  type Known,
+  LAVA,
+  MIST,
+  SAND,
+  UNKNOWN,
+  SEA as WATER,
+  WAVE,
+} from '../ui/seaChart';
+import { colour, groundColour, MAP_COLORS } from './colours';
 import { GroundSheet, Grounds } from './ground';
 import { mapSteps, stepFor } from './steps';
 import { onMapOf } from './things';
@@ -52,6 +62,28 @@ describe('the ground of the maps', () => {
     const unheard = inks('unheard');
     expect([...unheard].every((cell) => [WATER, WAVE, MIST].includes(cell))).toBe(true);
     expect(unheard.has(LAVA) || unheard.has(INK)).toBe(false);
+  });
+
+  it('has a colour for every number that fits into a cell', () => {
+    expect(MAP_COLORS.length).toBeLessThanOrEqual(255);
+  });
+
+  it('gives a big island the colours of its own ground, and its ways', () => {
+    const roaded = new Set(
+      PLACES.flatMap(({ roads, part, id }) => (roads ? [part?.of ?? id] : [])),
+    );
+    const own = SEA.places.filter(({ id }) => roaded.has(id));
+    expect(own.map(({ id }) => id)).toContain('hollowkeel');
+    for (const place of own) {
+      const scale = 90 / place.radius;
+      const { cells } = groundsWith('landed').draw(viewOn(place, { ...SIZE, scale }));
+      expect(share(cells, colour('path')), place.id).toBeGreaterThan(0.005);
+      expect(share(cells, GRASS), place.id).toBe(0);
+      expect(share(cells, SAND), place.id).toBe(0);
+    }
+    // Sand and grey turf, as the ground is painted (`tools/models/place_hollowkeel.py`).
+    const at = (y: number) => MAP_COLORS[groundColour('isle-hollowkeel-graves', { y }) ?? -1];
+    expect([at(0.42), at(0.87)]).toEqual(['#b9a585', '#5f7a68']);
   });
 
   it('moves the picture it has while the player walks, and draws anew at its edge and at a turn', () => {

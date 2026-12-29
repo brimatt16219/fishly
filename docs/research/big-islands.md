@@ -27,10 +27,21 @@ How the 46 small places become 13 big islands (task 5.133), one island at a time
 
 A wardrobe may be somebody's (`of` and `name` in `LOOKS.wardrobes`), and a look sold `at` them is sold nowhere else, which the server checks. Everything else is sold there too. A stall that buys fish is one line in `SHOPS.merchants`.
 
+## Filling it
+
+The first Hollowkeel was too empty: districts with nothing between them. What helped, with models that were there (`places/hollowkeel/scenes.ts`):
+
+- **Small scenes and not single things.** Three to nine models each, with a joke in them (the figureheads of seven ships at an inquiry, an empty chair at a grave), then open ground of ten metres or so.
+- **Big things to walk between** first: hulls, masts, a ruined church. They are what one sees from afar.
+- **A row of lanterns** wherever there is a way. The eye follows them at night.
+- Masts and hulls with a lantern of their own throw warm light. Take the unlit variant where the island's light has another colour.
+- Things of one kind are drawn together, so a hundred more of ten kinds cost little and one more of ten new kinds costs more.
+
 ## What cost time
 
 - **Rooms under an island that is cut into parts** have no pack of the island's name. `packAround` in `scene/places.ts` knows.
 - **A room open to the sky** has the light of the open sea, and not the island's, unless it says `lightOf`.
+- **The large map** paints an island in the colours of its own ground, and its ways, as soon as the place has `roads` (`places/<island>/index.ts`). The colours are read out of the ground models by `node tools/models/roofs.mjs`, which writes `apps/client/src/map/grounds.json`: run it after the ground is built. Lanternquay and Coral Steps have no `roads` and keep the green of the maps.
 - **The large map** leaves out what covers more than 160 square metres. Halves of a ship are let through by name (`map/things.ts`); another landmark will need its own word there.
 - **Building only some packs in Blender changes the order of `catalog.json`**, 200,000 lines of difference with nothing in it. Put the models back into the order of `main` before a commit.
 - **After `node tools/models/footprints.mjs`** run Biome over `packages/content/src/maps`, or the footprints differ in every line.

@@ -293,9 +293,11 @@ export class ChartPanel extends GameWindow {
       this.near.into(picture, this.view);
       return picture;
     }
-    const { landAt, marks } = this.options;
+    const { landAt, marks, grounds } = this.options;
     const metres = 1 / scale;
-    const sheet = this.sheets.get(scale) ?? new ChartSheet(this.sea, landAt, marks.known, metres);
+    const sheet =
+      this.sheets.get(scale) ??
+      new ChartSheet(this.sea, landAt, marks.known, metres, grounds.ownColour);
     this.sheets.set(scale, sheet);
     return sheet.draw({ left, top, width, height, metres });
   }

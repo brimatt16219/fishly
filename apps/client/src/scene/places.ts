@@ -98,6 +98,9 @@ export interface PlaceParts {
   things: readonly Placement[];
   afloat: readonly Placement[];
   land: Readonly<Record<string, readonly Corner[]>>;
+  /** Its raised ground, and the ways of a big island with its first part: for the maps. */
+  terraces?: Islet['terraces'];
+  roads?: Islet['roads'];
   /** Water lying on the land, and falling from one level to the next. */
   pools?: readonly Pool[];
   falls?: readonly Fall[];
@@ -177,6 +180,8 @@ const partsOf = (islet: Islet): PlaceParts => ({
   things: [...islet.lamps, ...islet.things],
   afloat: islet.afloat,
   land: islet.land,
+  ...(islet.terraces && { terraces: islet.terraces }),
+  ...(islet.roads && { roads: islet.roads }),
   ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
   ...(islet.sides && { sides: islet.sides, ...packAround(islet.id) }),
