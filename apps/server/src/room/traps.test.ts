@@ -328,7 +328,7 @@ describe('nets', () => {
     const { room, inside, seat } = page;
     const boat = CONTENT.boats[0];
     if (!boat) throw new Error('No boat');
-    const start = { x: 330, z: 40, facing: 0 };
+    const start = { x: 210, z: -60, facing: 0 };
     const now = performance.now();
     inside.fleet.boats.set(room.sessionId, {
       boat,

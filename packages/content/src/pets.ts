@@ -120,7 +120,7 @@ export const PETS: PetRules = {
       tells: 'Its ears can hear a moth land. It is too polite to say what else they hear.',
       clue: 'It shows itself in Mothwick Wood from dusk to dawn, and likes to be followed.',
       meets: {
-        spots: [inMothwick(-11.5, 6, 200), inMothwick(12, 12, 250), inMothwick(18, -11, 300)],
+        spots: [inMothwick(-11.5, 6, 200), inMothwick(12, 12, 250), inMothwick(17, -13, 300)],
         time: ['dusk', 'night', 'dawn'],
         reach: 3,
         asks: { by: 'leads' },
