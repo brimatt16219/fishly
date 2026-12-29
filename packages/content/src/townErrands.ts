@@ -1,6 +1,7 @@
 import { onCoral } from './coralTown.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { SHORT_TABLE } from './maps/coralTownThings.ts';
+import { at } from './maps/quayPlaces.ts';
 import { SAND } from './maps/rows.ts';
 import type { Quest, Title } from './types.ts';
 
@@ -57,8 +58,7 @@ const LANTERNQUAY_ERRANDS: readonly Quest[] = [
           'Nobody yet? Try after dark. By day a person who has no bed looks like anybody else.',
         task: {
           by: 'visit',
-          x: 14.6,
-          z: 5.8,
+          ...at.harbourmaster(-1.6, 2.6),
           reach: 2.2,
           time: ['night'],
           reads: [

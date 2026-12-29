@@ -1,4 +1,5 @@
 import type { Inside, RoomShape } from '../insideTypes.ts';
+import { at } from '../maps/quayPlaces.ts';
 import shapes from './lieDown.json' with { type: 'json' };
 
 /**
@@ -12,7 +13,7 @@ const shape = shapes.rooms['lie-down'] as unknown as RoomShape;
 const FLOOR = shape.floor;
 
 /** Where the shed stands in the wood, and which way its door looks. */
-export const LIE_DOWN_AT = { x: -36.2, z: -7.6, turn: 0 } as const;
+export const LIE_DOWN_AT = { ...at.lieDown(), turn: 0 } as const;
 /** The front of it, where its door is. */
 const FRONT = LIE_DOWN_AT.z + 1.75;
 

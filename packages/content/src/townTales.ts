@@ -3,6 +3,7 @@ import { onCoral } from './coralTown.ts';
 import { inRoom } from './insides/index.ts';
 import { QUAY_FLOOR } from './insides/quayInsides.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN, SAND } from './maps/rows.ts';
 import type { GatherPart, Puzzle, Quest, Title } from './types.ts';
 
@@ -19,7 +20,7 @@ import type { GatherPart, Puzzle, Quest, Title } from './types.ts';
 export const LONG_BEAM_QUEST = 'one-notch';
 
 /** Cuthbert's window, before the hut. */
-const WINDOW = { x: 15.7, z: 5.75 } as const;
+const WINDOW = at.harbourmaster(-0.5, 2.55);
 
 /** What is scratched beside some of the eleven notches, by their number. */
 const SCRATCHED: Readonly<Record<number, string>> = {
@@ -775,7 +776,15 @@ const STILL_UP: Quest = {
     },
   ],
   prize: { coins: 6_000, xp: 6_500 },
-  leaves: [{ id: 'stamped-parcel', model: 'stamped-parcel', x: 17.9, y: LAWN, z: 7.4, turn: 20 }],
+  leaves: [
+    {
+      id: 'stamped-parcel',
+      model: 'stamped-parcel',
+      ...at.postOffice(-1.2, 2.8),
+      y: LAWN,
+      turn: 100,
+    },
+  ],
 };
 
 export const TOWN_TALES: readonly Quest[] = [ONE_NOTCH, IT_ROLLS_TO_THE_LEFT, THE_TICK, STILL_UP];

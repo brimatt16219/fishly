@@ -1,6 +1,7 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
+import { at } from './maps/quayPlaces.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -558,7 +559,7 @@ export const LOOKS: LookCatalogue = {
     wake: 'none',
     glider: 'sheet',
   },
-  // Among the market stalls on the lane south of the old quay's green.
-  wardrobes: [{ area: 'lanternquay', x: 7, z: -15.6 }],
+  // In the market street of Lanternquay, beside the door of the clothes shop.
+  wardrobes: [{ area: 'lanternquay', ...at.wardrobe() }],
   wardrobeReach: 2.5,
 };

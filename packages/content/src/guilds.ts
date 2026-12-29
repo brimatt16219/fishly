@@ -1,4 +1,5 @@
 import type { GuildRules } from './guildTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 
 /** The ground of the square, as in `maps/rows.ts`. */
 const LAWN = 0.95;
@@ -202,25 +203,25 @@ export const GUILDS: GuildRules = {
       id: 'rating',
       name: 'The Shared Oar',
       words: 'Highest rating',
-      place: { area: 'lanternquay', x: 15.3, y: LAWN, z: -12.4, turn: 90, reach: 2 },
+      place: { area: 'lanternquay', ...at.guilds(-4.6, 2.8), y: LAWN, turn: 0, reach: 2 },
     },
     {
       id: 'catches',
       name: 'The Full Creel',
       words: 'Most fish landed',
-      place: { area: 'lanternquay', x: 17.9, y: LAWN, z: -12.4, turn: 90, reach: 2 },
+      place: { area: 'lanternquay', ...at.guilds(4.6, 2.8), y: LAWN, turn: 0, reach: 2 },
     },
     {
       id: 'rarest',
       name: 'The Strange Fish',
       words: 'Rarest catch',
-      place: { area: 'lanternquay', x: 15.3, y: LAWN, z: -17.4, turn: 90, reach: 2 },
+      place: { area: 'lanternquay', ...at.guilds(-4.6, -2.8), y: LAWN, turn: 0, reach: 2 },
     },
     {
       id: 'heaviest',
       name: 'The Heavy Line',
       words: 'Heaviest fish',
-      place: { area: 'lanternquay', x: 17.9, y: LAWN, z: -17.4, turn: 90, reach: 2 },
+      place: { area: 'lanternquay', ...at.guilds(4.6, -2.8), y: LAWN, turn: 0, reach: 2 },
     },
   ],
   trophies: [

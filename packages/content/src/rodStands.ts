@@ -1,3 +1,5 @@
+import { at } from './maps/quayPlaces.ts';
+
 /**
  * Rods that stand somewhere in the world, seen long before one can have them (task 5.46).
  * Whoever comes near reads the name and what it wants, and nothing else: they cannot be
@@ -21,9 +23,9 @@ export interface RodStand {
 
 export const ROD_STANDS: readonly RodStand[] = [
   // Among the crates where the quay begins. Everybody walks past it on the first day.
-  { rod: 'same-old-stick-rod', x: -1.35, z: 7.35, turn: 20, lean: 16 },
+  { rod: 'same-old-stick-rod', ...at.pier(-3.35, -0.05), turn: 20, lean: 16 },
   // Beside the board of jobs on Lanternquay.
-  { rod: 'errand-pole-rod', x: 26.9, z: 6.1, turn: 0, lean: 13, on: 'rod-rest-stand' },
+  { rod: 'errand-pole-rod', ...at.postOffice(4.9, 2.7), turn: 90, lean: 13, on: 'rod-rest-stand' },
   // At the foot of a finger of the Open Palm.
   { rod: 'bare-hook-rod', x: 150.4, z: 28.9, turn: 0, lean: 8, on: 'rod-rest-stones' },
   // By the door of Eudora's house in Mothwick Wood.

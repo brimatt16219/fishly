@@ -28,6 +28,7 @@ MODULES = (
     "post",
     "nature",
     "buildings",
+    "quay_districts",
     "boats",
     "fleet",
     "terrain",

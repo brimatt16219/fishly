@@ -1,4 +1,5 @@
 import type { ComfortRules, ComfortSpot } from './comfortTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 
 /**
  * Comforts (task 5.60 and the last of 5.101): a star that comes down, three
@@ -12,12 +13,12 @@ const SHORES: readonly (readonly [string, readonly (readonly [number, number])[]
   [
     'lanternquay',
     [
-      [-22, -50],
-      [37, -37],
-      [-41, -7],
-      [41.5, 3.5],
-      [9.5, -52.5],
-      [-39, -32],
+      [-22, -43.8],
+      [41, -35],
+      [-51.4, -6],
+      [46, 21],
+      [9.5, -46.4],
+      [-46.4, -27],
     ],
   ],
   [
@@ -187,7 +188,7 @@ export const COMFORTS: ComfortRules = {
     weather: 'stars',
     // Near home, so that a first boat gets there before dawn from most of the sea.
     spots: [
-      { place: 'lanternquay', x: -21, z: -48 },
+      { place: 'lanternquay', ...at.beach(-21, -48) },
       { place: 'pedlars-stack', x: -10.9, z: -0.4 },
       { place: 'brokenback-reef', x: -13.6, z: 0 },
       { place: 'tidelight-knoll', x: -11.8, z: -7.7 },
@@ -248,6 +249,6 @@ export const COMFORTS: ComfortRules = {
     goodHours: 24,
     thanks: { bait: { id: 'shore-shrimp', count: 20 }, parts: { 'star-iron': 1, 'lamp-glass': 2 } },
   },
-  // Where the lane from the fish stall meets the market. Not on the green: the cat sits there at noon.
-  heaviest: { x: 7, z: -3.4, reach: 2.2 },
+  // Where the ways cross in the market street.
+  heaviest: { ...at.market(5.4, -2.8), reach: 2.2 },
 };

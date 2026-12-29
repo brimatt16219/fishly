@@ -1,4 +1,5 @@
 import type { DailyRules } from './dailyTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 
 /**
  * Something small for coming by (task 5.81): seven gifts that grow and begin again, one
@@ -26,8 +27,7 @@ export const DAILY: DailyRules = {
         id: 'cliff-bench',
         name: 'The bench on the cliff',
         place: 'lanternquay',
-        x: 33.6,
-        z: 7.6,
+        ...at.lighthouse(-3.4, 8.6),
         says: 'Somebody left a flask here, and two cups. It was still warm.',
       },
       {

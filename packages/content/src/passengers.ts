@@ -2,6 +2,7 @@ import { FERRY_WAIT } from './deeds.ts';
 import { onFen } from './fenTown.ts';
 import { inRoom } from './insides/index.ts';
 import { HAT_STAND } from './insides/tidyFlat.ts';
+import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import { LONG_BEAM_QUEST } from './townTales.ts';
 import type { Quest, Townsperson } from './types.ts';
@@ -15,9 +16,9 @@ import type { Quest, Townsperson } from './types.ts';
  */
 
 /** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign and the mailbox. */
-export const QUAY_WAIT = { x: 20.2, y: DECK, z: 12.1, turn: 160 } as const;
+export const QUAY_WAIT = { ...at.boatDock(-0.8, 3.7), y: DECK, turn: 160 } as const;
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
-export const QUAY_WATER = { x: 14, z: 21, reach: 16 } as const;
+export const QUAY_WATER = { ...at.pier(11, 13.6), reach: 16 } as const;
 /** The bar where the door stands without a house. */
 const BAR_WATER = { x: -281, z: 411, reach: 16 } as const;
 
@@ -221,7 +222,7 @@ const IN_PERSON: Quest = {
 };
 
 /** Where Wren comes to lie, at the very end of the old quay. */
-const QUAY_END = { x: 0.9, y: 0.8, z: 26.6, turn: 160 } as const;
+const QUAY_END = { ...at.pier(-1.1, 19.2), y: 0.8, turn: 160 } as const;
 
 const KEEPS_STILL: Quest = {
   id: 'it-keeps-still',
@@ -280,7 +281,7 @@ const KEEPS_STILL: Quest = {
     {
       goal: 'Ask Bettany Cope for a bed for Wren',
       waiting: 'I shall stay lying here a little. It is easier if I do not look at it.',
-      stands: [{ person: 'wren', x: 18.2, y: LAWN, z: 5.7, turn: 10 }],
+      stands: [{ person: 'wren', ...at.boatDock(-2.8, -3), y: LAWN, turn: 10 }],
       task: {
         by: 'talk',
         person: 'bettany',

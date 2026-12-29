@@ -1,4 +1,5 @@
 import type { YearDay } from './festivalTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import type { Quest, Townsperson } from './types.ts';
 
@@ -36,8 +37,8 @@ const VISITORS = {
 export const BERTH_VISITORS: readonly Visitor[] = Object.values(VISITORS);
 
 /** Where whoever is there stands, and where their boat lies: beside Mr Boat and his. */
-const STANDS = { x: 12.4, y: LAWN, z: 5.3, turn: 0, reach: 2.2 } as const;
-export const VISITOR_BOAT = { x: 13, z: 9.7, turn: 80 } as const;
+const STANDS = { ...at.guests(3, -0.6), y: LAWN, turn: 0, reach: 2.2 } as const;
+export const VISITOR_BOAT = { ...at.guests(3.8, 5.4), turn: 80 } as const;
 
 const visitor = (
   { id, stays }: Visitor,

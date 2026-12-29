@@ -1,3 +1,4 @@
+import { at } from './maps/quayPlaces.ts';
 import type { NoticeRules } from './types.ts';
 
 /**
@@ -6,7 +7,7 @@ import type { NoticeRules } from './types.ts';
  */
 export const NOTICES: NoticeRules = {
   // In front of the board among the stalls on the lane's east side, which faces west.
-  boards: [{ area: 'lanternquay', x: 12.6, z: -10.8, reach: 2.5 }],
+  boards: [{ area: 'lanternquay', ...at.notices(0, 1), reach: 2.5 }],
   tips: [
     "Hold to charge a cast and let go to throw it. A full second's hold throws furthest.",
     'Wait for the bobber to go right under. Pressing early, or walking off, pulls the line in.',

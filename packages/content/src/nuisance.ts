@@ -1,4 +1,5 @@
 import type { DaftRules } from './askTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import type { Quest, Title, Townsperson } from './types.ts';
 
@@ -16,13 +17,13 @@ export const NUISANCE: DaftRules = {
   every: 480,
   stays: 300,
   spots: [
-    { place: 'Lanternquay', x: 34.9, z: -6.3, turn: 0 },
+    { place: 'Lanternquay', ...at.lighthouse(-2.1, -5.3), turn: 0 },
     { place: 'Coral Steps', x: 160.5, z: 385, turn: 0 },
     { place: 'Mistmere Fen', x: -318.2, z: -212.8, turn: 0 },
-    { place: 'Lanternquay', x: -32.4, z: -12.6, turn: 90 },
+    { place: 'Lanternquay', ...at.clearing(2.8, 0.4), turn: 90 },
     { place: 'Emberjaw Caldera', x: 518.5, z: -433.1, turn: 0 },
     { place: 'Gullwing Bar', x: -260.8, z: 402.5, turn: 0 },
-    { place: 'Lanternquay', x: -1, z: -36.4, turn: 0 },
+    { place: 'Lanternquay', x: -4.4, z: -34.8, turn: 0 },
     { place: 'Coral Steps', x: 118.7, z: 364.5, turn: 0 },
   ],
   reach: 4,
@@ -152,8 +153,8 @@ export const DOORMAN: readonly Townsperson[] = [
     name: 'Barnaby Latch',
     role: 'Doorman',
     area: 'lanternquay',
-    x: -9.5,
-    z: 2.9,
+    x: -15.2,
+    z: 23.6,
     y: LAWN,
     turn: 30,
     reach: 2.4,

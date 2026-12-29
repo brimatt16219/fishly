@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { BOATS, CAST_RULES, LOOKS, SEA_MAP, WORLD_RULES } from '@fishly/content';
+import { BOATS, CAST_RULES, LOOKS, onQuay, SEA_MAP, WORLD_RULES } from '@fishly/content';
 import {
   type BoatMessage,
   type ClientMessage,
@@ -67,8 +67,8 @@ const FRAME_MS = 1000 / 30;
 const MOVE_EVERY_MS = 100;
 const CHAT_LINES = ['Anything biting?', 'Nice one!', 'The tide is good today', 'Off to sell soon'];
 
-/** Where a bot calls its boat: the end of the old quay. */
-const QUAY = { x: 2, z: 24.4 };
+/** Where a bot calls its boat: the end of the pier. */
+const QUAY = onQuay('pier', 0, 17);
 const sea = new SeaMap(SEA_MAP, new WalkMap(SEA_MAP));
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -77,7 +77,7 @@ const between = (low: number, high: number) => low + Math.random() * (high - low
 /** The bot's spot: along both sides of the pier's long arm, facing out over the water. */
 function spotFor(index: number): { x: number; z: number; facing: number } {
   const side = index % 2 === 0 ? 1 : -1;
-  const wanted = { x: 2 + side * 0.6, z: 13 + Math.floor(index / 2) * 1.1 };
+  const wanted = onQuay('pier', side * 0.6, 2.4 + Math.floor(index / 2) * 1.1);
   // The nearest place a player can really stand.
   return { ...spotNear(wanted, 1.5), facing: (side * Math.PI) / 2 };
 }

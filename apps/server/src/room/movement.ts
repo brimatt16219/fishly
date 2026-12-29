@@ -1,4 +1,4 @@
-import type { Boat } from '@fishly/content';
+import { type Boat, QUAY_SPAWN } from '@fishly/content';
 import { BODY, fitsDeck, type Move, ROOM_SLACK, type WalkMap } from '@fishly/shared';
 
 /**
@@ -21,8 +21,8 @@ export const MOST_GAP_SECONDS = 1;
 export const MOST_SAVED_SECONDS = 3;
 /** How much is saved in this process. Tests that walk faster than time passes set it higher. */
 export const walking = { mostSaved: MOST_SAVED_SECONDS };
-/** Where a player arrives. */
-export const SPAWN: Move = { x: 2, z: 12, facing: 0 };
+/** Where a player arrives: on the pier of Lanternquay. */
+export const SPAWN: Move = QUAY_SPAWN;
 
 export interface Placed {
   x: number;

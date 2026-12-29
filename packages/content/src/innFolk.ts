@@ -1,4 +1,5 @@
 import { keeperAt } from './inns.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import type { Townsperson } from './types.ts';
 
@@ -12,11 +13,10 @@ export const INN_FOLK: readonly Townsperson[] = [
     name: 'Bettany Cope',
     role: 'Innkeeper',
     area: 'lanternquay',
-    // Beside the door of the Spare Blanket, on the path to the beach, with an armful of blankets.
-    x: -0.8,
+    // Beside the door of the Spare Blanket, on the green of the quiet quarter, with an armful of blankets.
+    ...at.inn(1.9, 4),
     y: LAWN,
-    z: -28.5,
-    turn: 90,
+    turn: 0,
     reach: 2.2,
     greeting: 'There is always a bed.',
     lines: [

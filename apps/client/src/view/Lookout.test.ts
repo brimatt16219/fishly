@@ -32,7 +32,7 @@ describe('the spyglass on the lighthouse', () => {
       glass.far = far;
       glass.open();
       for (let i = 0; i < 400; i++) glass.turn(1, 0, 0.1);
-      return (glass.focus?.x ?? 0) - 2;
+      return glass.focus?.x ?? 0;
     };
     expect(reachOf(true)).toBeCloseTo(reachOf(false) * 2, 0);
   });

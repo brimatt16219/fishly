@@ -1,3 +1,4 @@
+import { at } from '../maps/quayPlaces.ts';
 import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { MARKET_FLOOR, SMALL_DOOR, STALL_SPOTS } from './undersoldInsides.ts';
@@ -316,8 +317,7 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
           'The very end of the old quay, at night. Look up. You need not say anything. I never did.',
         task: {
           by: 'still',
-          x: 2,
-          z: 25.6,
+          ...at.pier(0, 18.2),
           reach: 2.6,
           seconds: 12,
           time: ['night'],

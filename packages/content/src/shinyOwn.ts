@@ -91,7 +91,7 @@ const twin = (size: number, at: number, up: number, rest: Partial<Companion> = {
 });
 const GOLDEN = colors(0xd89828, 0xffd860, 0xfff4c8);
 const ROSY = colors(0xc05a78, 0xf49ab0, 0xffe4e8);
-const SEA = colors(0x2a7a8a, 0x5ac8c8, 0xe4fff4);
+const _SEA = colors(0x2a7a8a, 0x5ac8c8, 0xe4fff4);
 const SNOW = colors(0x9ab8d8, 0xe4f0fc, 0xffffff);
 
 const own = (book: string, look: ShinyOwn['look']): ShinyOwn => ({ book, look });

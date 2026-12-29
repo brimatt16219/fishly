@@ -1,7 +1,8 @@
 import { block, LINES } from './festivalDress.ts';
 import type { DoorsDeed, Festival } from './festivalTypes.ts';
-import { LIE_DOWN_AT } from './insides/lieDown.ts';
-import { LAWN, placements, type Row, TERRACE } from './maps/rows.ts';
+import { BUILDINGS, NATURE, PROPS } from './maps/lanternquayLayout.ts';
+import { at } from './maps/quayPlaces.ts';
+import { LAWN, placements, type Row } from './maps/rows.ts';
 
 /**
  * Little Muffling (task 5.124.2): Lanternquay in the snow, over the turn of the year.
@@ -10,9 +11,9 @@ import { LAWN, placements, type Row, TERRACE } from './maps/rows.ts';
  * `tools/models/festival_winter.py`.
  */
 
-const STALL = { x: -6.9, z: -43.1 } as const;
-const MUFFLER = { x: -14.5, z: -43.8 } as const;
-const DOORS = { x: 7.4, z: -43.4 } as const;
+const STALL = at.beach(-6.9, -43.1);
+const MUFFLER = at.beach(-14.5, -43.8);
+const DOORS = at.beach(7.4, -43.4);
 
 /** The train of toys on the ring of rails round the muffler, which is half as wide and half as deep as this. */
 export const TOY_TRAIN = {
@@ -30,34 +31,35 @@ export const TOY_TRAIN = {
   round: 17,
 } as const;
 
-/** The roofs with snow on them: the building, the version of the snow for it, and where it stands. A test sees that it still does. */
-export const SNOWED: readonly (readonly [
-  building: string,
-  version: number,
-  x: number,
-  y: number,
-  z: number,
-  turn: number,
-])[] = [
-  ['tackle-shop', 0, -3.9, TERRACE, -4, 0],
-  ['hut', 1, 4.6, LAWN, -4.4, -35],
-  ['shack', 2, 2.2, LAWN, -7.2, 8],
-  ['house-tall', 3, 25.6, LAWN, -15.4, -90],
-  ['house-tall', 3, -3.8, LAWN, -27.6, 90],
-  ['house-narrow', 4, 25.2, LAWN, -22.6, -90],
-  ['house-narrow', 4, 4.8, LAWN, -34.6, -90],
-  ['cottage', 5, 14.2, LAWN, -34.8, 90],
-  ['cottage', 5, -13.4, LAWN, -3.2, 0],
-  ['warehouse', 6, 25.6, LAWN, -2.2, 0],
-  ['harbourmaster', 7, 16.2, LAWN, 3.2, 0],
-  ['aquarium-hall', 8, 10.5, LAWN, -24.6, 0],
-  ['market-stall', 9, 7.2, LAWN, -8.2, 90],
-  ['market-stall', 9, 7.2, LAWN, -11.8, 90],
-  ['market-stall', 9, 13.2, LAWN, -7.4, -90],
-  ['market-stall', 9, 13.2, LAWN, -14.4, -90],
-  ['well', 10, 1.1, LAWN, 0.9, 20],
-  ['lie-down-shed', 11, LIE_DOWN_AT.x, LAWN, LIE_DOWN_AT.z, LIE_DOWN_AT.turn],
-];
+/** Which version of the snow lies on the roof of what. */
+const SNOW: Readonly<Record<string, number>> = {
+  'tackle-shop': 0,
+  hut: 1,
+  shack: 2,
+  'house-tall': 3,
+  'house-narrow': 4,
+  cottage: 5,
+  warehouse: 6,
+  harbourmaster: 7,
+  'aquarium-hall': 8,
+  'market-stall': 9,
+  well: 10,
+  'lie-down-shed': 11,
+  boutique: 12,
+  'spare-blanket': 13,
+};
+
+/** The roofs with snow on them, wherever they stand on the island: each with the version of the snow for it. */
+export const SNOWED = [...BUILDINGS, ...PROPS].flatMap((spot) => {
+  const variant = SNOW[spot.model];
+  return variant === undefined ? [] : [{ ...spot, model: 'muffling-roof', variant }];
+});
+
+/** The pines behind the tackle shop, whose tops are seen over its roof. */
+const CAPPED = NATURE.filter(
+  ({ model, x, z }) =>
+    model === 'tree-pine' && Math.hypot(x - at.tackle().x, z - at.tackle().z) < 7,
+).map((spot) => ({ ...spot, model: 'muffling-cap' }));
 
 /** Snow lying on the grass between the lanes, which somebody sweeps. */
 const LYING: readonly (readonly [x: number, z: number, turn: number, version: number])[] = [
@@ -117,45 +119,43 @@ const FIRS: readonly (readonly [x: number, z: number, version: number])[] = [
   [23.4, -10.6, 0],
 ];
 
-const DRESS = placements([
-  ...SNOWED.map(([, version, x, y, z, turn]): Row => ['muffling-roof', x, y, z, turn, version]),
-  ...LYING.map(([x, z, turn, version]): Row => ['muffling-snow', x, LAWN, z, turn, version]),
-  // One fewer than hang in June: the snow costs triangles too.
-  ...LINES.filter(([, , z]) => z > -42 && z !== -31.4).map((at): Row => ['muffling-line', ...at]),
-  ...FIRS.map(([x, z, version]): Row => ['muffling-fir', x, LAWN, z, 0, version]),
-  // The pines behind the shop, with the versions and sizes that they have in the layout.
-  ['muffling-cap', -7.3, TERRACE, -5, 0, 1],
-  ['muffling-cap', -5.5, TERRACE, -6.9, 0, 0],
-  ['muffling-cap', -1.2, TERRACE, -6.8, 0, 2],
-  ['muffling-cap', -0.3, TERRACE, -4, 0, 0, 0.85],
-  ['muffling-cap', -3.6, LAWN, -8.9, 0, 1, 0.9],
-  ['muffling-cap', 4.4, LAWN, -8.4, 0, 2],
-  // Scarves for the lantern posts along the way.
-  ['muffling-scarf', 2.9, LAWN, 2.2, 20, 0],
-  ['muffling-scarf', 3.3, LAWN, -1.7, 0, 1],
-  ['muffling-scarf', 7.6, LAWN, -18.8, 0, 2],
-  ['muffling-scarf', 18.6, LAWN, 4.6, 10, 2],
-  ['muffling-scarf', 22.8, LAWN, -19, 0, 0],
-  ['muffling-scarf', 21.6, LAWN, -29, 0, 1],
-  ['muffling-scarf', 15.8, LAWN, -41.6, 0, 2],
-  ['muffling-scarf', -1, LAWN, -40.4, 0, 0],
-  ['muffling-scarf', -8.4, LAWN, 1.2, 0, 2],
-  // What was swept off the lanes.
-  ['muffling-drift', 6.6, LAWN, -6.2, 80, 1],
-  ['muffling-drift', 8.2, LAWN, -13.8, 90, 0],
-  ['muffling-drift', 3.4, LAWN, -22.4, 60, 1],
-  ['muffling-drift', 22.6, LAWN, -13.6, 85, 0],
-  ['muffling-drift', 18, LAWN, -32.2, 80, 2],
-  ['muffling-drift', 2.4, LAWN, -30.6, 90, 0],
-  ['muffling-drift', 4.4, LAWN, 6, 10, 0],
-  ['muffling-drift', -2.6, LAWN, 3.4, 40, 2],
-  ['muffling-drift', 14.6, LAWN, -4.9, 0, 0],
-  // The middle of it, on the south lawn.
-  ['muffling-stall', STALL.x, LAWN, STALL.z, 0],
-  ['muffling-knitter', STALL.x + 1.5, LAWN, STALL.z + 0.1, -10],
-  ['muffling-doors', DOORS.x, LAWN, DOORS.z, 0],
-  ['muffling-rails', MUFFLER.x, LAWN, MUFFLER.z, 0],
-]);
+const DRESS = [
+  ...SNOWED,
+  ...CAPPED,
+  ...placements([
+    ...LYING.map(([x, z, turn, version]): Row => ['muffling-snow', x, LAWN, z, turn, version]),
+    // Fewer than hang in June: the snow costs triangles too.
+    ...LINES.filter(([, , z]) => z > -38 && z !== -26.4).map(
+      (line): Row => ['muffling-line', ...line],
+    ),
+    ...FIRS.map(([x, z, version]): Row => ['muffling-fir', x, LAWN, z, 0, version]),
+    // Scarves for the lamps along the way.
+    ['muffling-scarf', 3.9, LAWN, 18.7, 20, 0],
+    ['muffling-scarf', -2.7, LAWN, 17.4, 0, 1],
+    ['muffling-scarf', 6.6, LAWN, -15, 0, 2],
+    ['muffling-scarf', 17, LAWN, 25.6, 10, 2],
+    ['muffling-scarf', 18.6, LAWN, -11.6, 0, 0],
+    ['muffling-scarf', 23.4, LAWN, -31.8, 0, 1],
+    ['muffling-scarf', 16.6, LAWN, -36, 0, 2],
+    ['muffling-scarf', 3.4, LAWN, -33.4, 0, 0],
+    ['muffling-scarf', -15, LAWN, 21, 0, 2],
+    // What was swept off the lanes.
+    ['muffling-drift', -5.6, LAWN, -7, 80, 1],
+    ['muffling-drift', 5.8, LAWN, -6.4, 90, 0],
+    ['muffling-drift', 6.8, LAWN, -24.6, 60, 1],
+    ['muffling-drift', 23, LAWN, -9, 85, 0],
+    ['muffling-drift', 19.4, LAWN, -33.6, 80, 2],
+    ['muffling-drift', -0.4, LAWN, -32.4, 90, 0],
+    ['muffling-drift', 3.6, LAWN, 27, 10, 0],
+    ['muffling-drift', -6.8, LAWN, 24.6, 40, 2],
+    ['muffling-drift', 10.6, LAWN, 3.6, 0, 0],
+    // The middle of it, on the south lawn.
+    ['muffling-stall', STALL.x, LAWN, STALL.z, 0],
+    ['muffling-knitter', STALL.x + 1.5, LAWN, STALL.z + 0.1, -10],
+    ['muffling-doors', DOORS.x, LAWN, DOORS.z, 0],
+    ['muffling-rails', MUFFLER.x, LAWN, MUFFLER.z, 0],
+  ]),
+];
 
 const SAYS: readonly string[] = [
   'A sock. The other one is behind a door that was never made.',

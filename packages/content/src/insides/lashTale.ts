@@ -1,3 +1,4 @@
+import { at } from '../maps/quayPlaces.ts';
 import { aboard } from '../places/crews/steps.ts';
 import { onShip } from '../places/lashings/at.ts';
 import { wreckAngle } from '../places/lashings/ships.ts';
@@ -402,9 +403,8 @@ const DEBTS: readonly QuestSpot[] = [
   },
   {
     id: 'debt-cock',
-    x: 7.2,
+    ...at.netYard(3.2, 9.6),
     y: 0.95,
-    z: 2.5,
     turn: 0,
     leaves: 'debt-cock',
     tells: [

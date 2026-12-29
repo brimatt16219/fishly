@@ -8,6 +8,7 @@
  */
 
 import type { Inside, RoomShape } from '../insideTypes.ts';
+import { at } from '../maps/quayPlaces.ts';
 import type { Row } from '../maps/rows.ts';
 import shapes from './quayInsides.json' with { type: 'json' };
 
@@ -36,7 +37,7 @@ const FOOT = { x: 0, z: 0 } as const;
 export const WINDOW_AT = { x: -2.9, z: 2.9, turn: 45 } as const;
 
 /** What keeps the door of the old harbour shut: three lamps over it, from left to right. */
-export const LOW_DOOR = { x: 16.7, z: -7.8, turn: 0 } as const;
+export const LOW_DOOR = { ...at.lowDoor(), turn: 0 } as const;
 export const LOW_LIGHTS = 'three-lights-down';
 /** The step of the tale from which it is open. */
 export const LOW_OPENS_FROM = 4;
@@ -191,11 +192,10 @@ export const QUAY_INSIDES: readonly Inside[] = [
         id: 'lighthouse-door',
         kind: 'door',
         a: {
-          x: 37.5,
-          z: 0.55,
+          ...at.lighthouse(0.5, 1.55),
           reach: 1.7,
           label: 'Go in',
-          stand: { x: 38, z: 1.9, facing: 0 },
+          stand: { ...at.lighthouse(1, 2.9), facing: 0 },
         },
         b: {
           room: 'keepers-room',
@@ -309,11 +309,10 @@ export const QUAY_INSIDES: readonly Inside[] = [
         id: 'warehouse-door',
         kind: 'door',
         a: {
-          x: 25.6,
-          z: 2.9,
+          ...at.warehouse(0, 5.1),
           reach: 1.6,
           label: 'Go in',
-          stand: { x: 25.6, z: 3.5, facing: 0 },
+          stand: { ...at.warehouse(0, 5.7), facing: 0 },
         },
         b: {
           room: 'lost-property',

@@ -8,7 +8,8 @@
  */
 
 import type { Inside, RoomShape } from '../insideTypes.ts';
-import { SAND } from '../maps/rows.ts';
+import { at, QUAY_PLACES } from '../maps/quayPlaces.ts';
+import { LAWN } from '../maps/rows.ts';
 import shapes from './undersoldInsides.json' with { type: 'json' };
 
 const rooms = shapes.rooms as unknown as Record<string, RoomShape>;
@@ -23,8 +24,8 @@ export const MARKET_FLOOR = 1;
 const FLOOR = MARKET_FLOOR;
 const LANDING = 2.6;
 export const MARKET_DOOR = 'under-the-boat';
-/** The old boat, on the sand between the old quay and the boat dock. */
-export const OLD_BOAT = { x: 10, y: SAND, z: 5.7, turn: 80 } as const;
+/** The old boat, on the east side of the market street. */
+export const OLD_BOAT = { ...at.oldBoat(), y: LAWN, turn: QUAY_PLACES.oldBoat[2] } as const;
 
 /** Where each stall stands in its row, and which way it faces. */
 export const STALL_SPOTS = {

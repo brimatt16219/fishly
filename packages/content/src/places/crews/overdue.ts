@@ -1,11 +1,12 @@
 import type { CrewJobPlan, CrewRank } from '../../crewTypes.ts';
+import { at as quay } from '../../maps/quayPlaces.ts';
 import type { GatherPart } from '../../types.ts';
 import { inSea, KEEL, LEVEL, SHAPE } from '../lashings/at.ts';
 import { aboard, at, land, parts, see, some, spot, tell, word } from './steps.ts';
 
 /** Four islands where one lifts a glass to somebody. One's hands are empty, which is about right. */
 const TOASTS: readonly { id: string; goal: string; x: number; z: number }[] = [
-  { id: 'home', goal: 'On the end of the old quay, Lanternquay', x: 2, z: 25 },
+  { id: 'home', goal: 'On the end of the pier, Lanternquay', ...quay.pier(0, 17) },
   { id: 'reef', goal: 'At the wreck of Brokenback Reef', x: -218.5, z: 141.9 },
   { id: 'bar', goal: 'On Gullwing Bar', x: -275.1, z: 398.3 },
   { id: 'light', goal: 'By the Snuffed Light', x: -77.5, z: 206.9 },

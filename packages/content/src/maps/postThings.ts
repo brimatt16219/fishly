@@ -17,8 +17,8 @@ interface Pair {
 }
 
 export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
-  // By the boat dock: the first thing on land.
-  lanternquay: { mailbox: [18.4, 0.95, 6.7, 10], board: [25.4, 0.95, 5.9, 0] },
+  // On both sides of the door of the post office, by the lane.
+  lanternquay: { mailbox: [18.4, 0.95, -14.1, 80], board: [17.9, 0.95, -19.8, 90] },
   // Between Corin's stall and the townhouse.
   'coral-steps': { mailbox: [-0.4, 2.2, 7.2, 10], board: [2.2, 2.2, 7, 0] },
   // On the quay of Mistmere, on both sides of the way up from the pier.

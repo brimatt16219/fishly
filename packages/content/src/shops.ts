@@ -3,6 +3,7 @@ import { storesAt } from './camps.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
 import { STANDS } from './insides/danglesInsides.ts';
 import { inRoom } from './insides/index.ts';
+import { at } from './maps/quayPlaces.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
@@ -20,9 +21,9 @@ import { MARKET } from './undersold.ts';
  * the server checks that, so a player cannot sell or buy from afar.
  */
 export const SHOPS: ShopRules = {
-  // The fish stall on the green behind the quay.
+  // The fish stall on the arrival quay.
   merchants: [
-    { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
+    { area: 'lanternquay', ...at.fishStall(0, 1), reach: 2.5 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -69,8 +70,7 @@ export const SHOPS: ShopRules = {
   rodShops: [
     {
       area: 'lanternquay',
-      x: -3.9,
-      z: -1.6,
+      ...at.tackle(0, 2.4),
       reach: 2.5,
       name: 'Tackle shop',
       wares: 'lanternquay',

@@ -1,3 +1,4 @@
+import { at } from './maps/quayPlaces.ts';
 import { SAND } from './maps/rows.ts';
 import { SEA } from './sea.ts';
 import type { Quest } from './types.ts';
@@ -15,10 +16,9 @@ export const FIRST_BOTTLE: Quest & Required<Pick<Quest, 'starts'>> = {
   kind: 'errand',
   giver: 'corin',
   starts: {
-    x: -5.6,
-    z: 8.7,
+    ...at.pier(-5.6, -2.1),
     reach: 1.7,
-    sight: { kind: 'bottle', x: -5.6, y: SAND, z: 9 },
+    sight: { kind: 'bottle', ...at.pier(-5.4, -1.6), y: SAND },
   },
   ask: [
     'A letter in a bottle. "To whoever finds this. I make rods. I have too many, and too few people."',

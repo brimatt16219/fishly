@@ -1,10 +1,11 @@
+import { at } from './maps/quayPlaces.ts';
 import type { Quest, Title } from './types.ts';
 
 /** The first errands with something to show, to wait for, to ask of several people and to keep still for. */
 
-const STATUES = { x: 17.5, z: -14.9 } as const;
+const STATUES = at.guilds();
 /** The last boards of the old quay, over open water. */
-const QUAY_END = { x: 1.9, z: 26 } as const;
+const QUAY_END = at.pier(-0.1, 18.6);
 
 export const NOTICING_QUESTS: readonly Quest[] = [
   {
