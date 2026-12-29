@@ -1,6 +1,7 @@
 import { matchMaker } from '@colyseus/core';
 import { SOCIAL } from '@fishly/content';
 import {
+  type FriendLink,
   type FriendView,
   type PeopleMessage,
   type PeopleProblem,
@@ -10,6 +11,7 @@ import {
   ROOM,
   readPeopleRequest,
 } from '@fishly/shared';
+import { dropLink, followLink, linkOf, makeLink } from '../db/friendLinks.ts';
 import {
   acceptFriend,
   areBlocked,
@@ -29,6 +31,7 @@ import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
 const DAY_MS = 24 * 60 * 60_000;
+const HOUR_MS = 60 * 60_000;
 /** While the panel is open, how often it is looked where friends are, in milliseconds. */
 const LOOK_AGAIN_MS = 5000;
 /** A name for a stand-in who has none that is saved. */
@@ -47,6 +50,8 @@ export interface Ticket {
 interface Known {
   privacy: Privacy;
   rows: FriendRow[];
+  /** Their own link, while it works. */
+  link: FriendLink | undefined;
   /** The panel is open. */
   looking: boolean;
   /** The list as last sent, so the same is not sent twice. */
@@ -59,6 +64,9 @@ interface Known {
 /** How often a player asked and moved, in whichever room of the game. */
 const asks = new Often(SOCIAL.friends.aDay, DAY_MS).shared('friends asked');
 const moves = new Often(1, SOCIAL.friends.moveSeconds * 1000).shared('moves');
+/** Links opened, and links of one's own made and taken back. */
+const opened = new Often(SOCIAL.friends.link.tries, HOUR_MS).shared('links opened');
+const linked = new Often(SOCIAL.friends.link.tries, HOUR_MS).shared('links made');
 
 /** Friends: asking, the list, and joining one who is in another sea. */
 export class People {
@@ -98,7 +106,15 @@ export class People {
     const { playerId } = seat;
     const { social, roomId } = this.room;
     const turns = new Turns();
-    const known: Known = { privacy, rows: [], looking: false, sent: '', deaf: () => {}, turns };
+    const known: Known = {
+      privacy,
+      rows: [],
+      link: undefined,
+      looking: false,
+      sent: '',
+      deaf: () => {},
+      turns,
+    };
     this.known.set(seat, known);
     if (!playerId) {
       this.send(seat);
@@ -222,6 +238,16 @@ export class People {
       }
       case 'join':
         return this.join(seat, me, store, request.id);
+      case 'link':
+      case 'unlink': {
+        if (!linked.did(me)) return 'links';
+        if (request.type === 'link') await makeLink(store.db, me, this.rules);
+        else await dropLink(store.db, me);
+        await this.read(seat);
+        return undefined;
+      }
+      case 'follow':
+        return this.follow(seat, me, store, request.token);
       case 'privacy': {
         const known = this.known.get(seat);
         if (known) known.privacy = request.privacy;
@@ -279,6 +305,25 @@ export class People {
     return undefined;
   }
 
+  /** Somebody came by a link: the two are friends, and they go to the sea of whoever made it if they can. */
+  private async follow(
+    seat: Seat,
+    me: string,
+    store: PlayerStore,
+    token: string,
+  ): Promise<PeopleProblem | undefined> {
+    if (!opened.did(me)) return 'links';
+    const made = await followLink(store.db, token, me, this.rules);
+    if (typeof made === 'string') return made;
+    this.nudge(made.playerId);
+    await this.read(seat);
+    const friend = this.known.get(seat)?.rows.find(({ playerId }) => playerId === made.playerId);
+    if (!friend) return undefined;
+    const stays = await this.join(seat, me, store, friend.id);
+    if (stays) this.tell(seat, { type: 'linked', name: friend.name ?? NO_NAME, stays });
+    return undefined;
+  }
+
   /** Holds a place in a friend's sea, and gives the page its ticket. */
   private async join(
     seat: Seat,
@@ -332,11 +377,13 @@ export class People {
     const { store } = this.room;
     if (!store || !seat.playerId) return;
     const rows = await listFriends(store.db, seat.playerId, this.rules);
+    const link = await linkOf(store.db, seat.playerId, this.rules);
     const known = this.known.get(seat);
     // They may have left while it was read.
     if (!known) return;
     const before = new Map(known.rows.map((row) => [row.id, row.state]));
     known.rows = rows;
+    known.link = link;
     if (!first) {
       for (const { id, name, state } of rows) {
         const was = before.get(id);
@@ -370,6 +417,7 @@ export class People {
       asks: named('asked'),
       sent: named('sent'),
       privacy: known.privacy,
+      ...(known.link && { link: known.link }),
     };
     const text = JSON.stringify(message);
     if (text === known.sent) return;

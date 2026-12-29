@@ -60,6 +60,9 @@ export function checkSocial(content: Content, entry: (where: string) => Entry): 
   for (const key of ['most', 'waiting', 'sent', 'aDay', 'lapseDays', 'restDays'] as const) {
     people.whole(key, friends[key], 1, 1000);
   }
+  for (const key of ['days', 'most', 'tries'] as const) {
+    people.whole(`link.${key}`, friends.link[key], 1, 100);
+  }
   people.whole('strangers', friends.strangers, 1, 20);
   people.range('moveSeconds', friends.moveSeconds, 1, 600);
   for (const [label, value] of Object.entries({ ...friends.show, ...friends.emotes })) {

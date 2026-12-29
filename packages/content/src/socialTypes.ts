@@ -54,6 +54,11 @@ export interface FriendRules {
   restDays: number;
   /** Seconds between two moves to a friend. */
   moveSeconds: number;
+  /**
+   * The link that brings friends: days it works, how many may come by one, and how often in
+   * an hour a player may open links, and make or take back their own.
+   */
+  link: { days: number; most: number; tries: number };
   /** New players are sent elsewhere once this many are in a room: the rest is for friends. */
   strangers: number;
   /** Showing a catch: seconds it is held up, and seconds before the next. */

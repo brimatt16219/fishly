@@ -20,6 +20,8 @@ export interface Privacy {
   guilds: 'anyone' | 'friends' | 'nobody';
   /** Who may come to the sea they are in, and be led to them there. */
   joins: 'friends' | 'nobody';
+  /** Who may step aboard their boat. Whoever is aboard already stays. */
+  boat: 'anyone' | 'friends' | 'nobody';
   /** Whether friends see that they are playing. */
   online: boolean;
   /** Whether their name may stand on boards. */
@@ -33,6 +35,7 @@ export const PRIVACY: Privacy = {
   trades: 'anyone',
   guilds: 'anyone',
   joins: 'friends',
+  boat: 'anyone',
   online: true,
   boards: true,
   pennants: true,
@@ -43,6 +46,7 @@ const CHOICES = {
   trades: ['anyone', 'friends', 'nobody'],
   guilds: ['anyone', 'friends', 'nobody'],
   joins: ['friends', 'nobody'],
+  boat: ['anyone', 'friends', 'nobody'],
 } as const;
 
 /** What was saved or sent, with the usual choice for anything missing or not known. */
@@ -60,6 +64,7 @@ export function readPrivacy(value: unknown): Privacy {
     trades: choice('trades'),
     guilds: choice('guilds'),
     joins: choice('joins'),
+    boat: choice('boat'),
     online: typeof given.online === 'boolean' ? given.online : PRIVACY.online,
     boards: typeof given.boards === 'boolean' ? given.boards : PRIVACY.boards,
     pennants: typeof given.pennants === 'boolean' ? given.pennants : PRIVACY.pennants,
@@ -154,6 +159,11 @@ export type PeopleRequest =
   | { type: 'end'; id: string }
   | { type: 'join'; id: string }
   | { type: 'privacy'; privacy: Privacy }
+  /** Makes a link that brings a friend, or gives the one that still stands; and takes it back. */
+  | { type: 'link' }
+  | { type: 'unlink' }
+  /** Their page was opened by somebody's link: a yes to being friends, and to going to their sea. */
+  | { type: 'follow'; token: string }
   /** Reports a player by the name they carry, or how they play. Lines of chat have their own. */
   | { type: 'report'; playerId: string; kind: 'name' | 'play'; reason: ReportReason };
 
@@ -162,6 +172,8 @@ export type PeopleRequest =
  * - `left`: they have gone from this room, or are no longer playing.
  * - `shut`: they let nobody join them. `full`: their room has no place. `here`: they are in this one.
  * - `busy`: put the line, the trade or the boat away first. `wait`: moved a moment ago.
+ * - `lapsed`: a link that is no good, for whatever reason: a block is never told apart from the rest.
+ * - `own`: the player's own link. `links`: too many links opened or made lately.
  * - `reports`: too many reports lately. `unsaved`: a development stand-in that is not saved.
  */
 export type PeopleProblem =
@@ -175,6 +187,9 @@ export type PeopleProblem =
   | 'here'
   | 'busy'
   | 'wait'
+  | 'lapsed'
+  | 'own'
+  | 'links'
   | 'reports'
   | 'unsaved';
 
@@ -189,6 +204,12 @@ export interface FriendView {
   joins: boolean;
 }
 
+/** A link that brings friends, as whoever made it sees it: until when it works, in milliseconds. */
+export interface FriendLink {
+  token: string;
+  until: number;
+}
+
 export type PeopleMessage =
   | {
       type: 'people';
@@ -196,6 +217,8 @@ export type PeopleMessage =
       asks: { id: string; name: string }[];
       sent: { id: string; name: string }[];
       privacy: Privacy;
+      /** The player's own link, while it works. */
+      link?: FriendLink;
     }
   /** One word each, whatever became of the ask: it never says whether a name exists or said no before. */
   | { type: 'sent' }
@@ -205,6 +228,8 @@ export type PeopleMessage =
   | { type: 'came'; name: string }
   /** A place is held in a friend's room for a few seconds: take it with `consumeSeatReservation`. */
   | { type: 'seat'; name: string; reservation: unknown }
+  /** By a link the two are friends now, but the player stays in the sea they are in, and why. */
+  | { type: 'linked'; name: string; stays: PeopleProblem }
   | { type: 'reported' }
   /** Trading and the boards are paused until somebody has looked at how their line is fished, or no longer. */
   | { type: 'paused'; on: boolean }
@@ -231,16 +256,26 @@ export interface Nudged {
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
+const LINK_TOKEN = /^[A-Za-z0-9_-]{22}$/;
 /** As long as a display name can be, with room for one typed wrong. */
 const LONGEST_TYPED = 24;
+
+/** Whether something has the shape of a link's token: 128 bits, as the server makes them. */
+export const isLinkToken = (value: unknown): value is string =>
+  typeof value === 'string' && LINK_TOKEN.test(value);
 
 /** A request from a browser, checked, or nothing if it is not one. */
 export function readPeopleRequest(value: unknown): PeopleRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, id, playerId, name, yes, privacy, kind, reason } = value as Record<string, unknown>;
+  const { type, id, playerId, name, yes, privacy, kind, reason, token } = value as Record<
+    string,
+    unknown
+  >;
   switch (type) {
     case 'look':
     case 'close':
+    case 'link':
+    case 'unlink':
       return { type };
     case 'ask':
       return typeof playerId === 'string' && ROOM_ID.test(playerId)
@@ -257,6 +292,8 @@ export function readPeopleRequest(value: unknown): PeopleRequest | undefined {
     case 'end':
     case 'join':
       return typeof id === 'string' && ROW_ID.test(id) ? { type, id } : undefined;
+    case 'follow':
+      return isLinkToken(token) ? { type, token } : undefined;
     case 'privacy':
       return typeof privacy === 'object' && privacy !== null
         ? { type, privacy: readPrivacy(privacy) }

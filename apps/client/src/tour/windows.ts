@@ -195,6 +195,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     trades: 'anyone',
     guilds: 'friends',
     joins: 'friends',
+    boat: 'friends',
     online: true,
     boards: true,
     pennants: true,
@@ -479,6 +480,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     asks: isFull ? [{ id: 'a', name: LONG_NAME }] : [],
     sent: isFull ? [{ id: 's', name: 'Marigold' }] : [],
     privacy: { ...privacy },
+    ...(isFull && { link: { token: 'abcDEF_-0123456789abcd', until: Date.now() + 500_000_000 } }),
   });
 
   const guild: GuildPanel = add(
@@ -1202,6 +1204,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       },
     },
     { name: 'people', open: () => people.open('here'), presses: ['Past trades'] },
+    { name: 'friends', open: () => people.open('friends'), presses: ['Bring a friend by a link'] },
     {
       name: 'person',
       open: () => people.openAt(crowd[0] ?? { id: 'gone', name: 'Bo', away: 0 }),

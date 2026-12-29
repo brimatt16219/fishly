@@ -257,6 +257,7 @@ const FRIENDS: FriendRules = {
   lapseDays: 14,
   restDays: 30,
   moveSeconds: 10,
+  link: { days: 7, most: 20, tries: 10 },
   strangers: 18,
   show: { seconds: 8, rest: 10 },
   emotes: { most: 4, seconds: 5 },

@@ -7,6 +7,7 @@ import { audit } from './db/audit.ts';
 import { standEverybody } from './db/boards.ts';
 import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
+import { pruneLinks } from './db/friendLinks.ts';
 import { pruneFriends } from './db/friends.ts';
 import { tendGuilds } from './db/guildMonth.ts';
 import { deleteDue } from './db/leaving.ts';
@@ -110,6 +111,7 @@ const prune = (): void => {
     ['error reports', () => errors.prune()],
     ['what the watch noticed', () => pruneWatch(database.db)],
     ['asks between players', () => pruneFriends(database.db, SOCIAL.friends)],
+    ['links for friends', () => pruneLinks(database.db, SOCIAL.friends)],
     ['old reports, notes and counts', () => pruneModeration(database.db)],
   ] as const) {
     run().catch((error: unknown) => {

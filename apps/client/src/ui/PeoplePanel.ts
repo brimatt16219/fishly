@@ -7,6 +7,7 @@ import type {
   Privacy,
   ReportReason,
 } from '@fishly/shared';
+import { linkAddress } from '../social/friendLink';
 import type { Kept, TabLook } from './GameWindow';
 import { type ListPage, ListPanel, type Row } from './ListPanel';
 import type { PeopleTab as AnyTab } from './peopleTabs';
@@ -23,8 +24,19 @@ export const PEOPLE_PROBLEMS: Record<PeopleProblem, string> = {
   here: 'They are in this sea already.',
   busy: 'Bring your line in and stop your boat first.',
   wait: 'Wait a moment before you move again.',
+  lapsed: 'That link does not work any more. Ask for a new one.',
+  own: 'That is your own link. Send it to a friend.',
+  links: 'That is enough links for now. Try again later.',
   reports: 'You have sent a lot of reports. Try again later.',
   unsaved: 'Sign in to have friends.',
+};
+
+/** Why somebody who came by a link stays where they are, after "You and Reed are friends." */
+export const STAYS_WORDS: Partial<Record<PeopleProblem, string>> = {
+  here: 'They are in this sea.',
+  left: 'They are not playing just now.',
+  shut: 'They let nobody join them just now.',
+  full: 'Their sea is full. Try Join under People in a while.',
 };
 
 /** Somebody else in this sea. */
@@ -86,7 +98,11 @@ export class PeoplePanel extends ListPanel {
   /** The one that is being reported. */
   private wrong: string | undefined;
   private reporting = false;
+  /** The page of the link that brings a friend is open. */
+  private linking = false;
   private readonly name = document.createElement('input');
+  /** The player's own link, to copy by hand where the browser does not let the button. */
+  private readonly link = document.createElement('input');
 
   constructor(private readonly options: PeoplePanelOptions) {
     super('people');
@@ -99,10 +115,15 @@ export class PeoplePanel extends ListPanel {
     this.name.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') this.askByName();
     });
+    this.link.type = 'text';
+    this.link.readOnly = true;
+    this.link.setAttribute('aria-label', 'Your link for friends');
+    this.link.addEventListener('focus', () => this.link.select());
   }
 
   protected override get page(): string {
     if (this.past) return 'past';
+    if (this.linking) return 'link';
     return this.chosen ? `player ${this.chosen.id}` : this.tab;
   }
 
@@ -127,6 +148,7 @@ export class PeoplePanel extends ListPanel {
     this.tab = tab ?? (this.waiting > 0 ? 'friends' : this.tab);
     this.chosen = undefined;
     this.past = undefined;
+    this.linking = false;
     this.reporting = false;
     this.rows.clear();
     this.friendRows.length = 0;
@@ -170,12 +192,14 @@ export class PeoplePanel extends ListPanel {
   protected override draw(): ListPage {
     const tabs = this.turns(this.options.tabs(), this.tab, (tab) => {
       this.past = undefined;
+      this.linking = false;
       this.chosen = undefined;
       this.reporting = false;
       if (tab === 'here' || tab === 'friends') this.tab = tab;
       else this.options.guild(tab);
     });
     if (this.past) return { ...this.drawPast(this.past), tabs };
+    if (this.linking) return { ...this.drawLink(), tabs };
     if (this.chosen) return { ...this.drawPlayer(this.chosen), tabs };
     const past = this.button('Past trades', () => {
       this.past = 'looking';
@@ -337,6 +361,65 @@ export class PeoplePanel extends ListPanel {
     this.options.request({ type: 'askName', name });
   }
 
+  /** The link that brings friends: made here, copied and taken back. */
+  private drawLink(): ListPage {
+    const { request } = this.options;
+    const page = {
+      title: 'Bring a friend',
+      foot: [this.button('Back', () => this.showLink(false)), this.closing()],
+    };
+    const says = this.text(
+      'Whoever opens your link becomes your friend and lands in your sea, if it has room.',
+    );
+    const link = this.people?.link;
+    if (!link) {
+      const make = this.goButton('Make a link', () => request({ type: 'link' }));
+      return { ...page, body: [says, this.choicesOf(make)] };
+    }
+    this.link.value = linkAddress(link.token);
+    const copy = this.goButton('Copy', () => this.copyLink());
+    copy.setAttribute('aria-label', 'Copy your link');
+    const bar = document.createElement('div');
+    bar.className = 'search';
+    bar.append(this.link, copy);
+    const day = new Date(link.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    const back = this.button('Take it back', () =>
+      this.ask('Take your link back? It will work for nobody then.', () =>
+        request({ type: 'unlink' }),
+      ),
+    );
+    return {
+      ...page,
+      body: [
+        says,
+        bar,
+        this.text(`It works until ${day}. Send it only to people you know.`),
+        this.choicesOf(back),
+      ],
+    };
+  }
+
+  private showLink(open: boolean): void {
+    this.linking = open;
+    this.note = '';
+    this.render();
+  }
+
+  private copyLink(): void {
+    const byHand = (): void => {
+      this.link.focus();
+      this.say('Copy the link out of the field.');
+    };
+    // Only on a safe address: a phone on the home network has no clipboard to write to.
+    if (!navigator.clipboard) {
+      byHand();
+      return;
+    }
+    void navigator.clipboard
+      .writeText(this.link.value)
+      .then(() => this.say('Copied. Send it to a friend.'), byHand);
+  }
+
   private drawFriends(): (Row | HTMLElement)[] {
     const { people } = this;
     if (!people) return [this.text('Looking...')];
@@ -347,7 +430,8 @@ export class PeoplePanel extends ListPanel {
       this.name,
       this.button('Ask', () => this.askByName()),
     );
-    const body: (Row | HTMLElement)[] = [bar];
+    const bring = this.button('Bring a friend by a link', () => this.showLink(true));
+    const body: (Row | HTMLElement)[] = [bar, this.choicesOf(bring)];
     for (const { id, name } of asks) {
       const answer = (yes: boolean) => (): void => {
         this.options.request({ type: 'answer', id, yes });

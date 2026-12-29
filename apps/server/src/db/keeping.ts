@@ -253,6 +253,10 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
         .where(or(eq(t.friends.lowId, playerId), eq(t.friends.highId, playerId))),
     ),
   },
+  friend_links: {
+    ...goes('Your link for friends', t.friendLinks, t.friendLinks.playerId),
+    note: 'It works for seven days, or until you take it back.',
+  },
   blocks: {
     fate: 'goes',
     title: 'Players you have blocked',

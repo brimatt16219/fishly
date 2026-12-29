@@ -1041,6 +1041,21 @@ export const friends = pgTable(
 );
 
 /**
+ * The link by which a player brings friends: one each, and a new one takes its
+ * place. It lapses by its age (`FriendRules.link`) and says nothing of anybody.
+ */
+export const friendLinks = pgTable('friend_links', {
+  playerId: uuid('player_id')
+    .primaryKey()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  /** Made at random by the server, in letters that stand in an address. */
+  token: text('token').notNull().unique(),
+  madeAt: when('made_at').notNull().defaultNow(),
+  /** How many became friends by it. */
+  used: integer('used').notNull().default(0),
+});
+
+/**
  * Every trade ever made. Never changed and never deleted. It holds ids and
  * not names, and no foreign keys, so that it outlives an account and a
  * deleted player is only a number in it.
