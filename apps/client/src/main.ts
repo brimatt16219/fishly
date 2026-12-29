@@ -9367,6 +9367,9 @@ async function start(): Promise<void> {
     }
     lockShow?.update(performance.now() / 1000, player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
+    // The way in is looked at, not worked: what is of no use yet comes with the shore.
+    document.body.classList.toggle('rowed-in', opening.isOn);
+    document.body.classList.toggle('rowed-dark', opening.isOn && fade.classList.contains('dark'));
     if (opening.isOn || opening.root.visible) {
       opening.update({
         delta,
