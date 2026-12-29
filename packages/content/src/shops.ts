@@ -33,11 +33,11 @@ export const SHOPS: ShopRules = {
     // Sidony Clogg's counter in Slipper Street, on Simmerdown.
     { area: 'lanternquay', ...CLOGGS_COUNTER, reach: 1.9 },
     // Dabney Wrackley's counter in Flotsam Row, on Hollowkeel.
-    { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9 },
+    { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9, person: 'dabney' },
     // Before Aunt Nettle's boards, on the street of the first roofs of Crookgable.
     { area: 'lanternquay', ...NETTLES_BOARDS, reach: 1.9 },
     // Mungo Eiderdown's counter in Nightcap Row, on Owlight.
-    { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9 },
+    { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9, person: 'eiderdown' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -62,7 +62,7 @@ export const SHOPS: ShopRules = {
     // Before Dorcas's scale on Kitehook Bluff.
     { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
     // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
-    { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9 },
+    { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9, person: 'maud' },
     // Before the Purser's counter on the red ship of Lashings.
     { area: 'lanternquay', ...inSea(onShip(wreckAngle('buyer')).at(-1.3, -3.4)), reach: 1.9 },
     // Runa Fennick's slab of ice, under the tongue of the Boot.
