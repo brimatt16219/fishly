@@ -120,6 +120,33 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Server budget        | 25 to 100 US dollars a month before the game earns anything                                                                                                                                                   |
 | First builds         | A visual demo, then one polished island online                                                                                                                                                                |
 
+### Fewer and bigger islands, and three characters (decided 2026-12-28)
+
+- **Quality before number.** The 46 small places of the sea become 13 islands, each as big as the other big ones (a radius of about 110 m or more). With the 13 big ones of today that makes 26 places instead of 59. Every small place keeps its idea, its fish, its people and its quests, as a district of the new island. What players have done, caught and found stays theirs.
+- **The owner is asked about each island before it is built:** how it looks, what is new on it, what its tale is.
+
+| Island (names to be chosen) | Made of                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| Shipwreck coast             | Brokenback Reef, The Snuffed Light, Drizzle End, Gullwing Bar      |
+| The kettle hill             | Kettle Rock, Fort Pretend, Tidelight Knoll, The Long Way Down      |
+| The fair                    | The Open Palm, Pedlar's Stack, Everybody's Evening                 |
+| The great wood              | Windfall Orchard, Mothwick Wood, The Overnight Wood, Toadstools    |
+| The drowned town            | Long Legs, Ebb Street, The Lowering                                |
+| The builders' island        | The Half-Made Island, The Ninepenny Line, The Half-Pint            |
+| The windy heights           | The Whistling Arches, Kitehook Bluff, The Upbeat                   |
+| The stones that listen      | Seven Alone, The Unmoved, Dullstone, Turnturtle                    |
+| The island of hours         | Stopclock, The Upturned Glass, The Weighhouse, Quarterholm         |
+| Fire and lightning          | Slagwater Cut, Cinderbloom Beds, Glasswrack, Copperwood            |
+| The scholars' island        | The Lending Rocks, Brushwork Cove, Skyglass Flats, Lodestone Rock  |
+| The high cliffs             | Candlemouth, The Overlock                                          |
+| The late island             | Hush, The Moon Basin, The Toll Rock, and something new for The Toe |
+
+- **The Toe goes.** The owner does not like it. Something else takes its place; what that is, is asked when its island is built.
+- **Lanternquay is laid out anew as a whole.** Much was added to it over time that its first plan did not know of. Everything on it stays; where it stands may change.
+- **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time.
+- **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there.
+- **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
+
 ## 3. Pillars
 
 Use these to settle arguments about features.
@@ -3727,6 +3754,8 @@ Full detail is in `docs/rendering.md`.
 
 ### Onboarding
 
+**Decided (2026-12-28), not built yet:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
 
 **Decided (2026-12-28):** until the first lesson is over, festivals, small events, rare weather and other players' rarest catches put no banner or note in the way.
@@ -3747,6 +3776,7 @@ Full detail is in `docs/rendering.md`.
 - **Parts.** Body: build, skin, face and eyes. Worn: hair, beard, hat, glasses, earrings, something round the neck, top, bottom, shoes, gloves and back item, each with a colour, and hats, tops and bottoms with a second one. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
 - **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
 - **The body is chosen once,** at sign-up: build, skin, face and eyes. The creator says so before the player confirms.
+- **To change (decided 2026-12-28, not built yet):** a clothes shop with a dressing room takes the place of the wardrobe in the lane, and a wardrobe can stand in a player's own house. Until then the next line holds.
 - **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
 - Looks are kept by the server and shown to everyone in the room.
 - **The full creator (decided 2026-12-22, for task 2.16):** several styles of top, bottom and shoes; about twice the faces, hair, hats and back items, and more builds; new places to wear things, such as glasses, beards, earrings, scarves and gloves; and a second colour on clothes for trims and patterns. All of it is modelled in Blender. Nearly everything is free, and a few showpieces are earned by finished pages, mastery and feats.

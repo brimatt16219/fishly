@@ -787,6 +787,17 @@ Two things in what was planned before change with this: the last stage of the Ov
 | 5.41 | Cosmetics system: owning, equipping, previewing                              | L    |
 | 5.42 | Full balance pass over all areas and places, and phones with a sea this full | L    |
 
+### Asked for on 2026-12-28
+
+The decisions are in section 2 of the design bible, under "Fewer and bigger islands, and three characters". In this order, because the first changes what is saved and the second everything that stands at home.
+
+| #     | Task                                                                                                                                  | Size |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 5.130 | Three characters to an account, chosen after signing in                                                                               | M    |
+| 5.131 | Lanternquay laid out anew, with everything that is on it, and the clothes shop with its dressing room; a wardrobe for one's own house | L    |
+| 5.132 | The story opening: in with Old Bascombe at dawn, and the first fish from his boat                                                     | M    |
+| 5.133 | The 46 small places as 13 big islands, one island at a time, each asked about first                                                   | L    |
+
 **Only the owner can:** have the legal texts reviewed; check that the name Fishly is free and buy an address; play each late area, the whirlpool's pull and the three boats before the next step; and say when it opens.
 
 **What this costs.** Where 5 points is Coral Steps with everything in it, the study of the late game counts about 44 for the four areas, 11 for two of their bosses and 36 for the late small places. Claude's own estimate adds about 8 for two more bosses, 40 for the new kinds of places and 15 for the pass over the old ones. Together that is about thirty times Coral Steps. The places of 5.65 to 5.73 add about sixteen more, and about 190 fish, which makes about 790 (decided 2026-12-23). The places of 5.14 to 5.18 and the last of 5.20 to 5.28 can follow the opening one by one if the owner wants players in sooner.
