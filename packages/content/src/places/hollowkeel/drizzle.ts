@@ -1,5 +1,5 @@
 import type { PlacePart } from '../types.ts';
-import { LEVEL } from './at.ts';
+import { JETTIES, jettyLamp, jettyWalk, LEVEL } from './at.ts';
 import { boxOf, grown, landOf, line, placed, type Row, SHAPE } from './shape.ts';
 
 /** How high the big puddle stands: a finger's breadth over the grass, as it always has. */
@@ -12,10 +12,13 @@ const { sand: SAND, lawn: LAWN } = LEVEL;
  * grass and a puddle deep enough to fish. Win Puddock and Alder Gamp argue at the table
  * about when it will stop.
  */
-const LAMPS: readonly Row[] = placed('drizzle', [
-  ['drizzle-shed', -7.4, LAWN, -3.8, 45],
-  ['great-brolly', 5.4, LAWN, -3.6],
-]);
+const LAMPS: readonly Row[] = [
+  ...placed('drizzle', [
+    ['drizzle-shed', -7.4, LAWN, -3.8, 45],
+    ['great-brolly', 5.4, LAWN, -3.6],
+  ]),
+  jettyLamp(JETTIES.drizzle),
+];
 const THINGS: readonly Row[] = [
   ...placed('drizzle', [
     ['touch-rain-glass', 10, LAWN, -1.6, 0],
@@ -53,6 +56,7 @@ export const DRIZZLE: PlacePart = {
   id: 'drizzle',
   box: boxOf('drizzle'),
   shore: [['isle-hollowkeel-drizzle', 0, 0, 0]],
+  walkways: jettyWalk(JETTIES.drizzle),
   lamps: LAMPS,
   things: [
     ...THINGS,
@@ -70,7 +74,7 @@ export const DRIZZLE: PlacePart = {
       ],
     }),
   ],
-  afloat: [['rock', -101, -0.3, 6.6, 0, 3, 1.8]],
+  afloat: [['rock', -100, -0.3, -15, 0, 3, 1.8]],
   land: landOf('drizzle'),
   waters: [{ habitat: 'drizzle-water', outline: line(SHAPE.waters['drizzle-water']) }],
   pools: [{ habitat: 'drizzle-water', y: PUDDLE, outline: line(SHAPE.puddle) }],

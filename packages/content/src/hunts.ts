@@ -142,8 +142,8 @@ export const HUM_BELOW: Hunt = {
   begins: { by: 'clock' },
   way: {
     corners: [
-      [-150, 72],
-      [-80, 122],
+      [-72, 74],
+      [-44, 116],
       [-8, 158],
       [18, 224],
       [54, 284],

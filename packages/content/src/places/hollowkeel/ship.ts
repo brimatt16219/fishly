@@ -28,8 +28,8 @@ const LAMPS: readonly Row[] = [
   ['keel-lamp', 14, SAND, 9.6, 0, 0],
   ['keel-lamp', 30.4, SAND, 4.4, 40, 1],
   ['keel-lamp', 46, SAND, 11, 180, 0],
-  ['bit-lantern', -20.4, HOLD, -17.6, 0, 0],
-  ['bit-lantern', 14.4, HOLD, -17.4, 40, 0],
+  ['keel-lamp', -20.4, HOLD, -17.6, 0, 0],
+  ['keel-lamp', 14.4, HOLD, -17.4, 40, 0],
 ];
 
 const THINGS: readonly Row[] = [
@@ -41,8 +41,8 @@ const THINGS: readonly Row[] = [
   ['compromise-cannon', -28, HOLD, -16.8, 180, 0],
   ['compromise-cannon', -17.4, HOLD, -16.9, 180, 0],
   ['compromise-cannon', -12.6, HOLD, -8, 60, 1],
-  ['bit-barrel', -30.4, HOLD, -17.4, 0, 0],
-  ['bit-barrel', -30.6, HOLD, -16.2, 40, 0],
+  ['barrel', -30.4, HOLD, -17.4, 0],
+  ['barrel', -30.6, HOLD, -16.2, 40],
   ['bit-crate', -23, HOLD, -17.2, 10, 1],
   ['bit-crate', -21.8, HOLD, -17, 40, 0],
   ['bit-coil', -14.8, HOLD, -15.6],

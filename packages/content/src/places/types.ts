@@ -105,6 +105,8 @@ export interface LargePlaceData {
   /** Whose fish its waters hold. */
   area: AreaId;
   dock: Omit<BoatDock, 'area'>;
+  /** Its other landings, for an island that is long to walk. */
+  more?: readonly Omit<BoatDock, 'area'>[];
   /** By its shrine: where whoever is knocked out near here wakes. */
   wakes?: readonly Corner[];
   /** Where its gear against cold, storm or depth is sold. */

@@ -280,9 +280,10 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.waterAt(0, -130)).toEqual({ area: 'open-sea', habitat: 'channels' });
     expect(walk.waterAt(-20, -378)).toEqual({ area: 'open-sea', habitat: 'channels' });
     expect(walk.waterAt(-20, -381)).toEqual({ area: 'open-sea', habitat: 'deep' });
-    // The reef lies round the wreck, and shallower water round the farthest islet.
-    expect(walk.waterAt(-216 + 24, 142 + 4)).toEqual({ area: 'open-sea', habitat: 'reef' });
-    expect(walk.waterAt(-282, 398 + 40)).toEqual({ area: 'open-sea', habitat: 'channels' });
+    // The reef lies in the gap of the ship, off the cove of Hollowkeel.
+    const reef = placeNamed(SEA, 'brokenback-reef');
+    if (!reef) throw new Error('No reef');
+    expect(walk.waterAt(reef.x + 25, reef.z + 24)).toEqual({ area: 'open-sea', habitat: 'reef' });
     expect(walk.waterAt(-282, 398 + 90)).toEqual({ area: 'open-sea', habitat: 'deep' });
   });
 
@@ -400,12 +401,9 @@ describe('the islets', () => {
     }
   });
 
-  it('let a player climb onto the wreck by its plank, and up to the shrine', () => {
-    const [reef, knoll] = ['brokenback-reef', 'tidelight-knoll'].map((id) =>
-      islets.find((place) => place.id === id),
-    );
-    if (!reef || !knoll) throw new Error('No reef or knoll');
-    expect(canReach(reef.x, reef.z - 5.5, 0.6)).toBe(true);
+  it('let a player climb up to the shrine', () => {
+    const knoll = islets.find((place) => place.id === 'tidelight-knoll');
+    if (!knoll) throw new Error('No knoll');
     expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
     // And round it to the arch in its side.
     expect(canReach(ALTAR.way.x, ALTAR.way.z, 0.8)).toBe(true);

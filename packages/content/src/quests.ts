@@ -569,7 +569,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Measure the footprint',
           reach: 4.5,
-          spots: [{ id: 'foot', x: -160, y: SAND, z: 220.1, turn: -80 }],
+          spots: [{ id: 'foot', x: -165, y: SAND, z: 223.1, turn: -80 }],
         },
       },
       {
@@ -928,7 +928,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Dig in the wet sand',
           reach: 2.4,
           time: ['dawn'],
-          spots: [{ id: 'bar', x: -143, y: SAND, z: 219 }],
+          spots: [{ id: 'bar', x: -148, y: SAND, z: 222 }],
           reads: [
             'A tin lamp with no wick. Scratched into its foot is half a name: "...LING".',
             '"She broke her back on a reef, and never let go of the other half."',
@@ -944,7 +944,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Read the name',
           reach: 2,
-          spots: [{ id: 'stern', x: -222.4, y: SAND, z: 135.6 }],
+          spots: [{ id: 'stern', x: -227.4, y: SAND, z: 138.6 }],
           reads: [
             '"STAR", and there the wood stops. The Starling. She carried lamps for a trader on a rock.',
             '"He kept one thing back. It has been under a counter ever since, for one coin."',

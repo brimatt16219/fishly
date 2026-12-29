@@ -444,7 +444,11 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
     ],
   },
   CANDLE_DOCK,
-  ...[...SMALL_PLACES, ...LARGE_PLACES].map(
+  ...[
+    ...SMALL_PLACES,
+    ...LARGE_PLACES,
+    ...LARGE_PLACES.flatMap(({ sea, more = [] }) => more.map((dock) => ({ sea, dock }))),
+  ].map(
     ({ sea, dock }): BoatDock => ({
       ...dock,
       area: 'lanternquay',

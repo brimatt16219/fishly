@@ -33,7 +33,8 @@ const GAP = 4;
 /**
  * The places a boat's crew are pointed to: the nearest `count` of them,
  * nearest first. Home is always among them, however far it is, and so is the
- * place the player's map leads to, by its id. Alongside a place there are none.
+ * place the player's map leads to, by its id: of an island with several, that one
+ * of them. Alongside a place there are none.
  */
 export function placesAhead(
   sea: SeaRules,
@@ -46,17 +47,23 @@ export function placesAhead(
   // The place a boat is right at is left out of the bearings, so one fewer means arrived.
   if (all.length < sea.places.length || all.some(({ away }) => away <= IN_VIEW)) return [];
   const [home] = sea.places;
-  const musts = all.filter(({ place }) => place === home || place.id === wanted);
+  const district = sea.districts.find(({ id }) => id === wanted);
+  const led = district?.of ?? wanted;
+  const musts = all.filter(({ place }) => place === home || place.id === led);
   const others = all.filter((entry) => !musts.includes(entry) && entry.away <= MOST_AWAY);
   const shown = [...musts, ...others.slice(0, Math.max(0, count - musts.length))];
   return shown
     .sort((a, b) => a.away - b.away)
     .map(({ place, away }) => ({
-      name: place.name,
-      x: place.x,
-      z: place.z,
-      away,
-      ...(place.id === wanted && { first: true }),
+      ...(district && place.id === led
+        ? {
+            name: district.name,
+            x: district.x,
+            z: district.z,
+            away: Math.hypot(district.x - x, district.z - z) - district.radius,
+          }
+        : { name: place.name, x: place.x, z: place.z, away }),
+      ...(place.id === led && { first: true }),
     }));
 }
 

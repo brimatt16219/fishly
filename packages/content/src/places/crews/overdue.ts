@@ -7,9 +7,9 @@ import { aboard, at, land, parts, see, some, spot, tell, word } from './steps.ts
 /** Four islands where one lifts a glass to somebody. One's hands are empty, which is about right. */
 const TOASTS: readonly { id: string; goal: string; x: number; z: number }[] = [
   { id: 'home', goal: 'On the end of the pier, Lanternquay', ...quay.pier(0, 17) },
-  { id: 'reef', goal: 'At the wreck of Brokenback Reef', x: -222.5, z: 135.9 },
-  { id: 'bar', goal: 'On Gullwing Bar', x: -142.1, z: 217.9 },
-  { id: 'light', goal: 'By the Snuffed Light', x: -138.5, z: 68.9 },
+  { id: 'reef', goal: 'At the wreck of Brokenback Reef', x: -227.5, z: 138.9 },
+  { id: 'bar', goal: 'On Gullwing Bar', x: -147.1, z: 220.9 },
+  { id: 'light', goal: 'By the Snuffed Light', x: -137, z: 85.4 },
 ];
 const toasts = (count: number): GatherPart[] =>
   TOASTS.slice(0, count).map(({ id, goal, x, z }) => ({
@@ -20,7 +20,7 @@ const toasts = (count: number): GatherPart[] =>
 
 const STONES = [
   spot('tidelight', 186.1, -164.4),
-  spot('drizzle', -273.9, 134.7),
+  spot('drizzle', -278.9, 137.7),
   spot('kettle', 65.1, -171.3),
 ];
 /** Where the dead of the town used to sit. */

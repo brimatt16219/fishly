@@ -7,7 +7,7 @@ export const HOLLOWKEEL_SECRETS: Readonly<Record<string, FishSecret>> = {
   bilgewink: {
     habitats,
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.35, stamina: 0.2 },
   },
   'dead-reckoner': {

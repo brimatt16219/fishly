@@ -23,7 +23,7 @@ describe('the Low Hold', () => {
     expect(isIndoors(entrance.z)).toBe(false);
     expect(placeAt(SEA, entrance.x, entrance.z)).toBeUndefined();
     expect(insideOf(out.x, out.z)).toBeUndefined();
-    expect(placeAt(SEA, out.x, out.z)?.id).toBe('brokenback-reef');
+    expect(placeAt(SEA, out.x, out.z)?.id).toBe('hollowkeel');
   });
 
   it('can be stood in, fished in and left, and nobody walks out of it', () => {
@@ -50,7 +50,7 @@ describe('the Low Hold', () => {
 
   it('has a hatch that can be walked to and come out by', () => {
     const hatch = CONTENT.hidden.find(({ id }) => id === hold.hidden);
-    const dock = CONTENT.boatDocks.find(({ name }) => name === 'Brokenback Reef');
+    const dock = CONTENT.boatDocks.find(({ name }) => name === 'Flotsam Row');
     if (!hatch || !dock) throw new Error('No hatch or no dock');
     expect(walk.fits(hold.out.x, hold.out.z)).toBe(true);
     expect(walk.route(dock, hold.out)).toBeDefined();

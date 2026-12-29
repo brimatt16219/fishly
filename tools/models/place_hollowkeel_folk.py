@@ -16,6 +16,8 @@ def bone_legs(m, boots=True):
         if boots:
             m.box(0.2, 0.3, 0.2).at(x, 0, 0).paint("wreckTar")
             m.box(0.2, 0.1, 0.3).at(x, 0, 0.05).paint("wreckTar")
+        else:
+            m.box(0.12, 0.08, 0.28).at(x, 0, 0.06).paint(SHADE)
 
 
 def bare_skull(m):
@@ -91,7 +93,7 @@ def crake_head(m, v):
 @townsperson("nessa")
 def nessa(m, v):
     """Nessa Grout, landlady: broad, pale to the hem, where she stops. A cloth over one shoulder."""
-    m.lathe([(0.12, 0.06), (0.34, 0.22), (0.42, 0.42), (0.33, HIP + 0.1)], 9).paint("spiritPale")
+    m.lathe([(0.12, 0.0), (0.34, 0.2), (0.42, 0.42), (0.33, HIP + 0.1)], 9).paint("spiritPale")
     m.lathe([(0.35, 0.24), (0.43, 0.4), (0.4, 0.48)], 9).paint("ghostPath")
     body(m, "ghostPath", width=0.62, depth=0.38, belt="ghostWall")
     m.box(0.4, 0.62, 0.05).at(0, HIP - 0.2, 0.21).paint("moonlight")
@@ -119,7 +121,7 @@ def nessa_head(m, v):
 @townsperson("wilmot")
 def wilmot(m, v):
     """Wilmot Peek, lookout, fifteen for ninety years: thin, pale, and a spyglass longer than his arm."""
-    m.lathe([(0.08, 0.04), (0.2, 0.2), (0.26, 0.4), (0.22, HIP + 0.05)], 8).paint("spiritPale")
+    m.lathe([(0.08, 0.0), (0.2, 0.18), (0.26, 0.4), (0.22, HIP + 0.05)], 8).paint("spiritPale")
     body(m, "ghostPath", width=0.42, depth=0.26, belt="rope")
     m.box(0.14, 0.4, 0.03).at(0, HIP + 0.12, 0.13).paint("moonlight")
     arm(m, 1, "ghostPath", "spiritPale", width=0.42, thick=0.13, forward=12, bend=30)
@@ -151,9 +153,9 @@ def harrow(m, v):
     arm(m, 1, "clothGrey", "riverTeaDeep", width=0.5, forward=16, bend=30)
     hand = arm(m, -1, "clothGrey", "riverTeaDeep", width=0.5, forward=44, bend=30)
     with hand, m.group() as spade:
-        m.box(0.06, 1.2, 0.06).at(0, -0.9, 0).paint("woodPale")
+        m.box(0.06, 0.98, 0.06).at(0, -0.68, 0).paint("woodPale")
         m.box(0.26, 0.06, 0.06).at(0, 0.28, 0).paint("woodPale")
-        m.box(0.28, 0.36, 0.05).at(0, -1.16, 0).paint("iron")
+        m.box(0.28, 0.36, 0.05).at(0, -0.92, 0).paint("iron")
     spade.at(0, -0.28, 0).tilt(x=74)
 
 

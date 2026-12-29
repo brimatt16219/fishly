@@ -1,6 +1,6 @@
 import { checkClothes } from './clothesPowers.ts';
 import { checkCrates } from './crates.ts';
-import { placeNamed } from './districts.ts';
+import { OLD_PLACES, placeNamed } from './districts.ts';
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
@@ -1815,7 +1815,8 @@ function checkSea(content: Content, problems: string[]): void {
       if (Math.hypot(x - island.x, z - island.z) + radius > island.radius + 10) {
         entry.fail(`it reaches past ${island.name}.`);
       }
-      if (Math.hypot(trap[0], trap[1]) > island.radius)
+      if (OLD_PLACES[id] && !trap) entry.fail('it was a place, and has no water for its traps.');
+      if (trap && Math.hypot(trap[0], trap[1]) > island.radius)
         entry.fail('its water for traps is far off.');
     }
   }

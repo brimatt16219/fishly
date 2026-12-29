@@ -3,7 +3,7 @@ import { ROCK } from '../../maps/rows.ts';
 import type { Corner } from '../../types.ts';
 import rocks from '../snuffedLight.json' with { type: 'json' };
 import type { PlacePart } from '../types.ts';
-import { LEVEL, SPOTS } from './at.ts';
+import { JETTIES, jettyLamp, jettyWalk, LEVEL, SPOTS } from './at.ts';
 import { boxOf, grown, landOf, line, type Outline, placed, type Row, SHAPE } from './shape.ts';
 
 /** The tower: how wide a player finds it, and how high over the sea its flame stands. */
@@ -26,6 +26,7 @@ const moved = (corners: Outline): Corner[] =>
  * (`isles.ts`).
  */
 const LAMPS: readonly Row[] = [
+  jettyLamp(JETTIES.light),
   ['keel-lamp', 56.4, Y, -42, 0, 1],
   ['keel-lamp', 34, Y, -37, 180, 0],
   ['keel-lamp', 77.6, Y, -31, 60, 0],
@@ -67,12 +68,13 @@ export const LIGHT: PlacePart = {
     ['isle-hollowkeel-light', 0, 0, 0],
     ['isle-snuffed-light', SPOTS.light.x, 0, SPOTS.light.z],
   ],
+  walkways: jettyWalk(JETTIES.light),
   lamps: LAMPS,
   things: [...THINGS, ...grown('light', [...LAMPS, ...THINGS], { moor: 66, sand: 34, seed: 5135 })],
   afloat: placed('light', [
     ['rock', 17, -0.3, 9, 20, 3, 1.6],
     ['rock', -16, -0.3, -7.4, 70, 1, 1.9],
-    ['rock', 4.4, -0.3, -16.4, 0, 0, 1.6],
+    ['rock', 13, -0.3, -16.4, 0, 0, 1.6],
     ['buoy', 22, 0, -12],
   ]),
   land: {

@@ -57,7 +57,7 @@ export const PETS: PetRules = {
       tells: 'It is fond of water, but feels that this can be overdone.',
       clue: 'It lives on an islet where it always rains, and nobody has ever sat down with it.',
       meets: {
-        spots: [at(-273, 152, 60)],
+        spots: [at(-278, 155, 60)],
         reach: 3.2,
         asks: { by: 'sits' },
         shy: 'A very wet duck. It would like some company, sitting down.',
@@ -80,7 +80,7 @@ export const PETS: PetRules = {
       tells: 'A seal that swims beside boats in no hurry. It has waited long for one of those.',
       clue: 'It puts its head up off Gullwing Bar, beside boats that lie still.',
       meets: {
-        spots: [at(-149, 240.6, 180)],
+        spots: [at(-174, 236, 180)],
         reach: 11,
         asks: { by: 'boat' },
         shy: 'A round grey head in the water. It would come closer to a boat that lies still.',

@@ -21,9 +21,7 @@ const boatOf = (id: string) => {
 /** Where each place still to be built goes, from section 8 of `docs/build-plan.md`. */
 const PLANNED: readonly (readonly [string, number, number, number])[] = [
   ['open-palm', 146, 34, 18],
-  ['drizzle-end', -156, -26, 18],
   ['kettle-rock', 62, -186, 20],
-  ['snuffed-light', -74, 214, 22],
   ['windfall-orchard', 276, 96, 36],
   ['long-legs', -392, 54, 36],
   ['whistling-arches', 336, -100, 30],

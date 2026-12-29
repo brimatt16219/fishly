@@ -62,9 +62,9 @@ export const RAFTMARKET: RaftmarketRules = {
   berths: [
     { id: 'harbour', words: 'off the harbour of Lanternquay', x: 64, z: 74 },
     { id: 'coral', words: 'off Coral Steps', x: 113, z: 463 },
-    { id: 'reef', words: 'north of Hollowkeel', x: -160, z: -8 },
+    { id: 'reef', words: 'north of Hollowkeel', x: -192, z: -18 },
     { id: 'arches', words: 'off the Whistling Arches', x: 371, z: -59 },
-    { id: 'light', words: 'between Lanternquay and Hollowkeel', x: -56, z: 112 },
+    { id: 'light', words: 'west of Hollowkeel', x: -347, z: 192 },
     { id: 'scales', words: 'off the Weighhouse', x: -431, z: 245 },
     { id: 'palm', words: 'off the Open Palm', x: 153, z: -7 },
     { id: 'bar', words: 'off Gullwing Bar', x: -130, z: 278 },

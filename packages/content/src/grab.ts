@@ -89,10 +89,10 @@ export const GRAB: GrabRules = {
   hoist: 9,
   // Known islands and open water. None is where a bottle leads, nor where a quest does.
   marks: [
-    { id: 'reef', name: 'Brokenback Reef', island: 'brokenback-reef', x: -216.1, z: 128 },
+    { id: 'reef', name: 'Brokenback Reef', island: 'brokenback-reef', x: -221.1, z: 131 },
     { id: 'knoll', name: 'Tidelight Knoll', island: 'tidelight-knoll', x: 195.7, z: -175.7 },
-    { id: 'bar', name: 'Gullwing Bar', island: 'gullwing-bar', x: -139, z: 214.3 },
-    { id: 'drizzle', name: 'Drizzle End', island: 'drizzle-end', x: -264, z: 136.1 },
+    { id: 'bar', name: 'Gullwing Bar', island: 'gullwing-bar', x: -144, z: 217.3 },
+    { id: 'drizzle', name: 'Drizzle End', island: 'drizzle-end', x: -269, z: 139.1 },
     { id: 'kettle', name: 'Kettle Rock', island: 'kettle-rock', x: 53.4, z: -191.7 },
     { id: 'kitehook', name: 'Kitehook Bluff', island: 'kitehook-bluff', x: 244.6, z: -586.4 },
     { id: 'quarterholm', name: 'Quarterholm', island: 'quarterholm', x: -450.4, z: -486.6 },

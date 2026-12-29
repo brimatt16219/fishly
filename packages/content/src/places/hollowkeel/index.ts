@@ -1,5 +1,6 @@
+import type { BoatDock } from '../../types.ts';
 import type { LargePlaceData } from '../types.ts';
-import { HOLLOWKEEL_AT } from './at.ts';
+import { HOLLOWKEEL_AT, JETTIES, offJetty } from './at.ts';
 import { BAR } from './bar.ts';
 import { DRIZZLE } from './drizzle.ts';
 import { GRAVEYARD } from './graves.ts';
@@ -7,6 +8,20 @@ import { LIGHT } from './light.ts';
 import { ROW } from './row.ts';
 import { SANDS } from './sands.ts';
 import { SHIP } from './ship.ts';
+
+/** A landing with a jetty of three pieces: a small boat along its side, a large one off its end. */
+const landing = (name: string, jetty: (typeof JETTIES)[keyof typeof JETTIES]) =>
+  ({
+    ...offJetty(jetty, 0, -2.4),
+    reach: 2.6,
+    name,
+    sells: false,
+    ferry: true,
+    moorings: [
+      { ...offJetty(jetty, 4.5, 5.8), turn: jetty.turn, length: 6.3, beam: 2.4 },
+      { ...offJetty(jetty, 0, 10.6), turn: jetty.turn - 90, length: 15, beam: 4.7 },
+    ],
+  }) satisfies Omit<BoatDock, 'area'>;
 
 /**
  * Hollowkeel (task 5.133), the shipwreck coast and the first of the thirteen big islands:
@@ -32,10 +47,16 @@ export const HOLLOWKEEL: LargePlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -31, z: 69.6, turn: 90, length: 6.3, beam: 2.4 },
-      { x: -21, z: 66, turn: 0, length: 15, beam: 4.7 },
+      { x: -26.7, z: 70.5, turn: 90, length: 6.3, beam: 2.4 },
+      { x: -22.2, z: 65, turn: 0, length: 15, beam: 4.7 },
     ],
   },
+  // Each of the old places keeps its landing: it is most of a minute from one end to the other.
+  more: [
+    landing('Gullwing Bar', JETTIES.bar),
+    landing('Drizzle End', JETTIES.drizzle),
+    landing('The Snuffed Light', JETTIES.light),
+  ],
   wakes: [
     [-45, 63],
     [-46, 68],

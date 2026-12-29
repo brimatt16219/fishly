@@ -51,7 +51,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   },
   { id: 'godsdeep', name: 'Soundings', x: -985, z: 130, radius: 120, levels: [235, 300] },
   // The big islands that small ones grew into (task 5.133).
-  { id: 'hollowkeel', name: 'Hollowkeel', x: -195, z: 140, radius: 112, levels: [1, 40] },
+  { id: 'hollowkeel', name: 'Hollowkeel', x: -200, z: 143, radius: 112, levels: [1, 40] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
@@ -235,7 +235,7 @@ export const SWALLOW_SECONDS = { up: 180, under: 420 } as const;
 
 /** Eight single things that stand in the open sea, each with one fish in plenty. A mark is a model, not a place. */
 export const SEA_MARKS: readonly Corner[] = [
-  [-125, -60],
+  [-225, -75],
   [-312, -40],
   [176, 248],
   [-152, 464],

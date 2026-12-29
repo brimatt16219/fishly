@@ -174,9 +174,9 @@ const STOPS: readonly GuestStop[] = [
   {
     as: 'hops',
     spots: [
-      [drizzle.x - 2.5, drizzle.z + 10.5],
-      [drizzle.x + 9, drizzle.z + 11],
-      [drizzle.x + 3, drizzle.z + 19.5],
+      [drizzle.x - 24.5, drizzle.z + 3],
+      [drizzle.x - 26, drizzle.z - 5],
+      [drizzle.x - 25, drizzle.z - 12],
     ],
     y: 0,
     where: 'Drizzle End',

@@ -26,7 +26,7 @@ const G = DOUBTFUL_GROUND;
 const B = BRIGHT_GROUND;
 const bow = shapes.rooms.brightfoot.isles.bow.outline as unknown as readonly Corner[];
 /** Where whoever goes home without a boat comes out: at Drizzle End, on the grass. */
-const HOME = { x: -264, z: 145 } as const;
+const HOME = { x: -269, z: 148 } as const;
 
 export const DOUBTFUL_INSIDE: Inside = {
   id: 'doubtful-isle',

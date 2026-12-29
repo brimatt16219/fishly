@@ -2035,8 +2035,8 @@ export interface SeaPlace {
 export interface District extends SeaPlace {
   /** The island it is on now. */
   of: string;
-  /** Water of its own, from its middle: where a trap lies now that was set round it before. */
-  trap: Corner;
+  /** Water of its own, from its middle: where a trap lies now that was set round it before. Only what was a place needs it. */
+  trap?: Corner;
 }
 
 /**

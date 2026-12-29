@@ -118,7 +118,7 @@ describe('the ways', () => {
     expect(round.at(-3).x).toBeCloseTo(round.at(round.length - 3).x, 5);
     const across = wayOf(hunt('hum-below'));
     expect(across.at(across.length + 50)).toMatchObject({ x: -88, z: 322 });
-    expect(across.at(-50)).toMatchObject({ x: -150, z: 72 });
+    expect(across.at(-50)).toMatchObject({ x: -72, z: 74 });
   });
 
   it('bring the lights within a throw of the shore all round, and the shell of two places to stand', () => {

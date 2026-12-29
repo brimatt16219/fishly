@@ -62,7 +62,7 @@ export const OLD_PLACES: Readonly<Record<string, readonly [x: number, z: number,
     'the-toe': [960, -760, 21],
   };
 
-/** The old places that lie on a big island now. */
+/** The old places that lie on a big island now, and what else an island has names for. */
 export const DISTRICTS: readonly District[] = [
   {
     id: 'brokenback-reef',
@@ -100,6 +100,30 @@ export const DISTRICTS: readonly District[] = [
     ...onHollowkeel(SPOTS.bar.x, SPOTS.bar.z),
     radius: 30,
     trap: [0, 16],
+  },
+  {
+    id: 'flotsam-row',
+    of: 'hollowkeel',
+    name: 'Flotsam Row',
+    note: 'Houses that were boats, for the few here who are alive.',
+    ...onHollowkeel(-60, 57),
+    radius: 26,
+  },
+  {
+    id: 'sextons-hill',
+    of: 'hollowkeel',
+    name: "Sexton's Hill",
+    note: 'A grave for each of the crew, and not one of them in use.',
+    ...onHollowkeel(-43, -54),
+    radius: 26,
+  },
+  {
+    id: 'the-diggings',
+    of: 'hollowkeel',
+    name: 'The Diggings',
+    note: 'Eleven maps, one beach, no treasure so far.',
+    ...onHollowkeel(80, 2),
+    radius: 24,
   },
 ];
 
