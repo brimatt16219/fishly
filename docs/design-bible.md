@@ -3700,6 +3700,10 @@ Rules:
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
 
+### Balancing the quests (decided 2026-12-29, not built)
+
+The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Proposed: each asks for the level of its place, with a line that says to come back later; what they pay stays. `pnpm economy` pays them out without the time they take, so its hours up to level 95 are far too few.
+
 ### What the economy script shows (task 2.17, taken again in 4.13)
 
 `pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. It was rebuilt in task 4.13 and knows every place of the sea now: a collector goes to each place of their level in turn and buys one of everything, and a fisher goes wherever coins and XP together are most and buys the main path, bags, tanks and a boat. Both master the fish they catch as they go. Ithmere, the errands, the week, traps, nets and the people who ask for a fish are counted. Areas with no fish yet bring the target of section 7, with fish like those of Coral Steps, **at the price that their rarity has everywhere.** Until 4.13 the script gave them prices that rose with the targets, which made their aquariums earn millions an hour that no fish could bring.
