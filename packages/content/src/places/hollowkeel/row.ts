@@ -1,6 +1,7 @@
 import { DECK } from '../../maps/rows.ts';
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
+import { ROW_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, type Row } from './shape.ts';
 
 /**
@@ -13,6 +14,7 @@ const { sand: SAND, lawn: Y } = LEVEL;
 export const SHOP_AT = { x: -73.4, z: 38.6, turn: 62 } as const;
 
 const LAMPS: readonly Row[] = [
+  ...ROW_SCENES.lamps,
   ['lantern-post', -33.4, DECK, 67.2],
   ['lantern-post', -25.4, DECK, 64.6],
   ['keel-house', SHOP_AT.x, Y, SHOP_AT.z, SHOP_AT.turn, 2],
@@ -25,6 +27,7 @@ const LAMPS: readonly Row[] = [
   ['keel-lamp', -43.4, SAND, 71.4, 180, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...ROW_SCENES.things,
   ['landing-bell', -41, SAND, 62.4, 60],
   ['keel-washing', -78.6, Y, 45.8, 40],
   ['keel-coffin-boat', -45.6, SAND, 77.4, 30, 0],

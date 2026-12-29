@@ -1,7 +1,7 @@
-import { LAWN, ROCK } from '../maps/rows.ts';
+import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
 import { DRIZZLE_END_AT } from './hollowkeel/at.ts';
-import { KETTLE_ROCK } from './kettleRock.ts';
+import { LEVEL, SMITH_AT } from './simmerdown/at.ts';
 
 /** Somebody at a spot round a place's own middle. */
 const at = (
@@ -86,11 +86,11 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  at(KETTLE_ROCK, -6, 3.4, {
+  at({ sea: SMITH_AT }, -6, 3.4, {
     id: 'berrin',
     name: 'Berrin Hobday',
     role: 'Retired smith',
-    y: ROCK,
+    y: LEVEL.garden,
     turn: 45,
     reach: 2.2,
     greeting: 'Mind the steam.',

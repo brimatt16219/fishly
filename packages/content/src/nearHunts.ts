@@ -2,7 +2,7 @@ import { placeNamed } from './districts.ts';
 import type { GuestStop, Hunt } from './huntTypes.ts';
 import shape from './maps/coralSteps.json' with { type: 'json' };
 import { POOL_WATER, STEPS } from './maps/coralSteps.ts';
-import { KETTLE } from './places/kettleRock.ts';
+import { KETTLE } from './places/simmerdown/at.ts';
 import { FLATS } from './places/skyglassFlats.ts';
 import { STREAM_WATER } from './places/windfallOrchard.ts';
 import { SEA } from './sea.ts';

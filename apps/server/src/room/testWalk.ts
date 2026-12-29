@@ -1,5 +1,6 @@
+import { INSIDE_ROOMS, INSIDES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
-import { WalkMap } from '@fishly/shared';
+import { type Threshold, thresholdsOf, WalkMap } from '@fishly/shared';
 import { walking } from './movement.ts';
 
 let made: WalkMap | undefined;
@@ -58,4 +59,40 @@ export function walkSteps(
     }
   }
   return steps;
+}
+
+type Spot = { x: number; z: number };
+/** So far a player walks, or a door they go through. */
+export type Leg = { steps: Spot[] } | { door: string; side: 'a' | 'b'; out: Spot };
+
+const roomAt = ({ x, z }: Spot): string | undefined =>
+  INSIDE_ROOMS.find(({ sea }) => Math.hypot(sea.x - x, sea.z - z) <= sea.radius)?.room.id;
+
+/** For tests: the way from one place to another through every door between them, for doors that anybody may go in by. */
+export function legsTo(from: Spot, to: Spot, step: number): Leg[] {
+  const goal = roomAt(to);
+  const ways: { room: string | undefined; doors: Threshold[] }[] = [
+    { room: roomAt(from), doors: [] },
+  ];
+  const seen = new Set(ways.map(({ room }) => room));
+  for (const { room, doors } of ways) {
+    if (room === goal) {
+      const legs: Leg[] = [];
+      let at = from;
+      for (const { x, z, reach, door, side, to: out } of doors) {
+        legs.push({ steps: walkSteps(at, spotNear({ x, z }, reach + 0.3), step) });
+        legs.push({ door: door.id, side, out });
+        at = out;
+      }
+      return [...legs, { steps: walkSteps(at, to, step) }];
+    }
+    for (const way of thresholdsOf(INSIDES, INSIDE_ROOMS)) {
+      if (way.room !== room || way.door.opens || seen.has(way.to.room)) continue;
+      // Out of doors there are many: only those of the inside that is looked for.
+      if (!room && !way.inside.rooms.some(({ id }) => id === goal)) continue;
+      seen.add(way.to.room);
+      ways.push({ room: way.to.room, doors: [...doors, way] });
+    }
+  }
+  throw new Error(`No door leads to ${to.x}, ${to.z}`);
 }

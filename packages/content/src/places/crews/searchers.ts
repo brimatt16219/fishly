@@ -1,5 +1,6 @@
 import type { CrewJobPlan, CrewRank } from '../../crewTypes.ts';
 import type { GatherPart, QuestSpot } from '../../types.ts';
+import { LEVEL as SIMMER } from '../simmerdown/at.ts';
 import { aboard, at, land, onQuay, parts, see, some, spot, tell, word } from './steps.ts';
 
 /** Crosses, on islands that everybody knows. None is a buried chest: those are somebody else's. */
@@ -16,7 +17,11 @@ const REEF = [
   spot('lee', -214.8, 143),
 ];
 const PEDLARS = [spot('rock', -38.8, 346), spot('steps', -26.1, 337.5), spot('back', -25.4, 328.4)];
-const KNOLL = [spot('hem', 178.7, -162), spot('crown', 174.6, -170), spot('lee', 195.4, -171.8)];
+const KNOLL = [
+  spot('hem', 168.7, -278, SIMMER.knoll),
+  spot('crown', 164.6, -286.6, SIMMER.garden),
+  spot('lee', 183, -291, SIMMER.knoll),
+];
 
 /** Chests about the town that somebody has looked in before. */
 const CHESTS = [

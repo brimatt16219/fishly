@@ -402,7 +402,7 @@ describe('the islets', () => {
   });
 
   it('let a player climb up to the shrine', () => {
-    const knoll = islets.find((place) => place.id === 'tidelight-knoll');
+    const knoll = placeNamed(SEA, 'tidelight-knoll');
     if (!knoll) throw new Error('No knoll');
     expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
     // And round it to the arch in its side.

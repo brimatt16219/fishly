@@ -67,6 +67,7 @@ import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
+import { SIMMER_HIDDEN } from './places/simmerdownTale.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { UNMOVED_HIDDEN } from './places/unmovedFolk.ts';
@@ -202,6 +203,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   },
   ...FEN_WITHIN_HIDDEN,
   ...NEAR_HIDDEN,
+  ...SIMMER_HIDDEN,
   ...KEEL_HIDDEN,
   ...CITY_HIDDEN,
   ...QUARTERHOLM_HIDDEN,

@@ -182,6 +182,7 @@ import { SEA_ANIMAL_CHANCE, SEA_ANIMAL_SECRETS } from './secret/seaAnimals.ts';
 import { SEVEN_ALONE_SECRETS } from './secret/sevenAlone.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
+import { SIMMERDOWN_SECRETS } from './secret/simmerdown.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { RESTS_SECRETS } from './secret/smallRests.ts';
@@ -365,6 +366,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,
   ...KETTLE_ROCK_SECRETS,
+  ...SIMMERDOWN_SECRETS,
   ...SNUFFED_LIGHT_SECRETS,
   ...HOLLOWKEEL_SECRETS,
   ...CROOKGABLE_SECRETS,

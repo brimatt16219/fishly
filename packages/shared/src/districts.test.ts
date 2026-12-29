@@ -48,13 +48,16 @@ describe('the 46 small places', () => {
   });
 
   it('that are districts are found by walking there, from dry land by their middle', () => {
-    for (const { id, of, x, z } of DISTRICTS) {
+    for (const { id, of, x, z, radius } of DISTRICTS) {
       expect(placeAt(SEA, x, z)?.id, id).toBe(of);
       expect(districtAt(SEA, x, z)?.id, id).toBe(id);
-      const spots = Array.from({ length: 24 }, (_, i) => ({
-        x: x + Math.sin((i * Math.PI) / 12) * 5,
-        z: z + Math.cos((i * Math.PI) / 12) * 5,
-      }));
+      // Two rings round the middle, which may be a pool or the water between two forts.
+      const spots = [5, radius / 2].flatMap((away) =>
+        Array.from({ length: 24 }, (_, i) => ({
+          x: x + Math.sin((i * Math.PI) / 12) * away,
+          z: z + Math.cos((i * Math.PI) / 12) * away,
+        })),
+      );
       expect(
         spots.some((spot) => walk.fits(spot.x, spot.z)),
         id,

@@ -25,7 +25,7 @@ export const onQuay = (id: string, x: number, z: number, turn = 0): QuestSpot =>
   turn,
 });
 /** Anywhere else, where nothing is put down that would need the height of the ground. */
-export const spot = (id: string, x: number, z: number): QuestSpot => ({ id, x, y: 1, z });
+export const spot = (id: string, x: number, z: number, y = 1): QuestSpot => ({ id, x, y, z });
 
 /** Of a spot, only where it is. */
 export const at = ({ x, z }: { x: number; z: number }): { x: number; z: number } => ({ x, z });

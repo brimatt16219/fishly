@@ -548,8 +548,27 @@ export const ISLAND_PROPS: readonly Row[] = [
     ['fence', -2.2, LAWN, 2.6, 20],
     ['flowers', 1.4, LAWN, 2.4, 0, 1],
     ['bucket', -1.4, LAWN, 2.3, 0],
-    // The workbench by his door, which is for anybody (`BENCH`).
-    ['workbench', 0.8, LAWN, 4.1, 0],
+  ]),
+  // His yard, where rods are made: a great roof on six posts, open to the road, with the
+  // workbench that is for anybody (`BENCH`) right inside it.
+  ...laidOn<Row>('yard', [
+    ['yard-floor', 0, LAWN, 0],
+    ...[-2.7, 2.7].flatMap((x) =>
+      [-2.45, 2.45].map((z): Row => ['yard-post', x, LAWN, z, z < 0 ? 180 : 0]),
+    ),
+    ['yard-roof', 0, LAWN, 0],
+    ['yard-sign', 0, LAWN + 2.36, 2.62],
+    ['workbench', -0.9, LAWN, 0.1, 0],
+    ['yard-forge', 1.75, LAWN, -1.95, 0],
+    ['yard-anvil', 0.55, LAWN, -0.85, 0],
+    ['yard-tub', 2.15, LAWN, -0.75, 0],
+    ['yard-timber', -1.35, LAWN, -2.35, 0],
+    ['yard-rods', -2.6, LAWN, 0.2, 90],
+    ['yard-tools', 2.72, LAWN, 0.75, -90],
+    ['yard-trestle', 1.45, LAWN, 1.75, 0],
+    ['log-pile', 3.4, LAWN, -1.9, 0],
+    ['barrel', -3.3, LAWN, 2.1],
+    ['bucket', -3.2, LAWN, 1.3, 30],
   ]),
   // The footbridge: a sign at each end.
   ['signpost', -22.6, LAWN, 21.8, 120],
@@ -793,7 +812,7 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
     [-17.6, -37],
     [-10, -40.2],
   ],
-  // From the crossing over the meadow to the pond, along it, and up to the woodcutter's.
+  // From the crossing over the meadow to the pond, along it, and up past the woodcutter's.
   [
     [0, 2],
     [-9, 1],
@@ -803,9 +822,14 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
   [
     [-21.4, -3.4],
     [-21, 4],
-    [-20.8, 10.4],
-    [-21.4, 15.4],
-    [-21.4, 20.2],
+    [-21.6, 10.4],
+    [-22, 15.4],
+    [-21.8, 20.2],
+  ],
+  // From the west road into the yard.
+  [
+    [-17.4, 22],
+    [-17.9, 18.8],
   ],
   // From the guild square to the pond, and south of it, by the red tree, to the wood.
   [

@@ -257,7 +257,7 @@ describe('whoever was where nobody can simply come back to', () => {
 
   it('is not back in the middle of a trade, also when the line broke first', async () => {
     const page = await sailor('back-from-a-trade', 'kettle-rock');
-    page.stand(KETTLE.x + 1, KETTLE.z - 4);
+    page.stand(KETTLE.x, KETTLE.z + 4);
     const { returning, trades } = inner(page);
     const { isTrading } = trades;
     trades.isTrading = () => true;

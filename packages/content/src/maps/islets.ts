@@ -1,8 +1,7 @@
 /**
  * The islets between the big islands, and the big ones themselves (`coralSteps.ts`,
  * `mistmereFen.ts`): what stands on each, the shape of its
- * land and its waters (`islets.json`, which Blender also reads to build the
- * ground). Each is written round its own middle and moved to its place in the
+ * land and its waters. Each is written round its own middle and moved to its place in the
  * sea (`sea.ts`), so it can be moved without rewriting it.
  *
  * +z is the side a boat lands on: each has a landing bell there, which calls a
@@ -28,65 +27,11 @@ import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../typ
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import { type RoomSide, roomPlace } from './insideRooms.ts';
-import shapes from './islets.json' with { type: 'json' };
 import { KIT_BLOCKING } from './kits.ts';
 import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
-import { LAWN, placements, type Row, SAND, TERRACE } from './rows.ts';
-
-/** What stands on an islet, round its own middle. */
-interface IsletRows {
-  walkways: readonly Row[];
-  lamps: readonly Row[];
-  /** Buildings, people's things, rocks and plants: everything else on land. */
-  things: readonly Row[];
-  afloat: readonly Row[];
-}
-
-type IsletId = keyof typeof shapes;
-
-const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
-  // A grassy knoll with a shrine on top.
-  'tidelight-knoll': {
-    walkways: [],
-    lamps: [
-      ['tide-shrine', 0, TERRACE, -3.2],
-      // The way down to the altar (`altar.ts`), in the side of the shrine's foot.
-      ['shrine-way', 2.05, TERRACE, -3.2, 90],
-      // Across from it, the way into the Cloakroom (`insides/cloakroom.ts`).
-      ['cloak-door', -2.05, TERRACE, -3.2, -90],
-      ['lantern-post', -2.6, LAWN, 4.6],
-      ['lantern-post', 2.6, LAWN, 4.6],
-    ],
-    things: [
-      ['landing-bell', 5.4, SAND, 8.4, -15],
-      ['flagstone', 0.1, LAWN, 5.6, 10],
-      ['flagstone', -0.1, LAWN, 4.5, 40],
-      ['flagstone', 0.1, LAWN, 3.4, -20],
-      ['flagstone', 0, LAWN, 2.4, 70],
-      ['flagstone', 0, TERRACE, 0.9, 25],
-      ['tree-pine', -8.4, LAWN, -3.0, 0, 1],
-      ['tree-pine', -6.8, LAWN, -6.0, 0, 0],
-      ['tree-round', 8.6, LAWN, -2.2, 0, 2],
-      ['tree-round', 6.6, LAWN, -6.8, 0, 0],
-      ['bush', -9.4, LAWN, 1.2, 0, 1],
-      ['bush', 9.0, LAWN, 1.8, 0, 2],
-      ['bush', 3.0, LAWN, -8.4, 0, 0],
-      ['flowers', -4.4, LAWN, 3.2, 0, 0],
-      ['flowers', -7.4, LAWN, 3.6, 0, 1],
-      ['flowers', -3.6, TERRACE, -0.6, 0, 2],
-      ['flowers', 3.7, TERRACE, -0.6, 0, 0],
-      ['rock', -13.0, SAND, 2.0, 0, 1],
-      ['rock', 13.6, SAND, -3.0, 90, 3],
-      ['bench', -4.8, LAWN, 5.0, 160],
-      ['driftwood', -9.6, SAND, 7.0, 15, 1],
-      ['shells', 9.6, SAND, 7.6, 0],
-      ['gull', 12.4, SAND, 4.6, 200],
-    ],
-    afloat: [['rock', -18.4, -0.3, -6, 0, 1, 1.7]],
-  },
-};
+import { placements, type Row } from './rows.ts';
 
 const placeOf = (id: string): SeaPlace => {
   const place = [...SEA.places, ...OFF_CHART].find((one) => one.id === id);
@@ -127,6 +72,8 @@ export interface Islet {
   lifts?: readonly { id: string; ground: string; outline: readonly Corner[] }[];
   /** It is a hall that boats sail about in: its walls hold them (`candlemouth.ts`). */
   basin?: { x: number; z: number; radius: number; outline: readonly Corner[] };
+  /** The middles of the ways of a big island, for the maps: with its first part. */
+  roads?: readonly (readonly Corner[])[];
   /** Outlines round it where there is no water, whatever else lies about. */
   dry?: IslandMap['stillWaters'];
   /** What stands on it gives way to a player behind it or under it (`apps/client/src/render/giveWay.ts`). */
@@ -165,38 +112,6 @@ export interface Pool {
   dusk?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
-}
-
-function islet(id: IsletId): Islet {
-  const { x, z } = placeOf(id);
-  const rows = ISLET_ROWS[id];
-  const shape = shapes[id] as unknown as {
-    land: Record<string, Corner[]>;
-    walls: Corner[][];
-    waters: { habitat: string; outline: Corner[] }[];
-  };
-  const placed = (list: readonly Row[]): Placement[] =>
-    placements(list).map((spot) => ({ ...spot, x: spot.x + x, z: spot.z + z }));
-  const line = (corners: readonly Corner[]): Corner[] =>
-    corners.map(([cx, cz]) => [cx + x, cz + z] as const);
-  return {
-    id,
-    pack: `islet-${id}`,
-    ground: placed([[`isle-${id}`, 0, 0, 0]]),
-    walkways: placed(rows.walkways),
-    lamps: placed(rows.lamps),
-    things: placed(rows.things),
-    afloat: placed(rows.afloat),
-    land: Object.fromEntries(
-      Object.entries(shape.land).map(([name, outline]) => [name, line(outline)]),
-    ),
-    walls: shape.walls.map(line),
-    waters: shape.waters.map(({ habitat, outline }) => ({
-      habitat,
-      area: 'open-sea',
-      outline: line(outline),
-    })),
-  };
 }
 
 /** What is in a pool, if not water: its habitat says so. */
@@ -282,13 +197,18 @@ const smallPlace = (place: Omit<PlaceData, 'dock'>): Islet =>
   bigIsland(groundOf(place, place.sea.id, place.area));
 
 /** The parts of a large place as they stand in the sea, each by itself. */
-const largePlace = ({ sea, area, parts }: LargePlaceData): Islet[] =>
-  parts.map((part) => {
+const largePlace = ({ sea, area, parts, roads }: LargePlaceData): Islet[] =>
+  parts.map((part, i) => {
     const [minX, minZ, maxX, maxZ] = part.box;
     return {
       ...bigIsland(groundOf(part, `${sea.id}/${part.id}`, area), sea),
       pack: `islet-${sea.id}-${part.id}`,
       part: { of: sea.id, box: [minX + sea.x, minZ + sea.z, maxX + sea.x, maxZ + sea.z] },
+      // They run through all of its parts, and a map needs them once.
+      ...(roads &&
+        i === 0 && {
+          roads: roads.map((road) => road.map(([x, z]): Corner => [x + sea.x, z + sea.z])),
+        }),
       ...(part.sounds && {
         sounds: part.sounds.map((one) => ({ ...one, x: one.x + sea.x, z: one.z + sea.z })),
       }),
@@ -356,7 +276,6 @@ function withBowls(islet: Islet): Islet {
 }
 
 const EVERY: readonly Islet[] = [
-  ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
   bigIsland(EMBERJAW_CALDERA),

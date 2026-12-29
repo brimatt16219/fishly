@@ -20,6 +20,8 @@ export const QUAY_PLACES = {
   well: [-4.4, 25.2, 20],
   /** The tackle shop on its terrace, west on the arrival quay, looking out to sea. */
   tackle: [-10.5, 17],
+  /** The workshop yard west of it, under a roof of its own and open to the road: the workbench. */
+  yard: [-17.9, 15.5],
   /** The fish stall, east on the arrival quay, looking out to sea. */
   fishStall: [6.6, 20.2],
   /** The notice board, between the two, where the market street begins. */
@@ -33,8 +35,6 @@ export const QUAY_PLACES = {
   market: [0, 2],
   /** The clothes shop, narrow and crooked, on the west side of the street. */
   boutique: [-5.7, 11.4, 90],
-  /** The wardrobe, beside its door until the shop opens. */
-  wardrobe: [-4, 8.4, 90],
   /** The upturned boat over the way down to Undersold, on the east side. */
   oldBoat: [6.2, 5.2, 80],
   /** The low iron door, on the road from the crossing to the harbour lane. */
@@ -70,8 +70,8 @@ export const QUAY_PLACES = {
   /** The tall house east of the green. */
   eastHouse: [42, -26, -90],
 
-  /** The woodcutter's cottage, with the workbench before it. */
-  woodcutter: [-17.4, 14.4],
+  /** The woodcutter's cottage, behind his yard. */
+  woodcutter: [-17, 6],
   /** The footbridge over the stream, which it crosses from east to west. */
   bridge: [-28.05, 20],
   /** The door of the First Rods. */

@@ -4,8 +4,8 @@ import { BOW_WITHIN, ICE_BLOCK } from './insides/larderInside.ts';
 import { CINDERBLOOM_AT } from './places/cinderbloomBeds.ts';
 import { GLASSWRACK, KILN_MOUTH } from './places/glasswrack.ts';
 import { SNUFFED_LIGHT_AT } from './places/hollowkeel/at.ts';
-import { KETTLE_ROCK } from './places/kettleRock.ts';
 import { LONG_LEGS } from './places/longLegs.ts';
+import { SMITH_AT } from './places/simmerdown/at.ts';
 import type { HiddenPlace, SeaPlace } from './types.ts';
 
 /** The floor of every cave. */
@@ -31,7 +31,7 @@ export const LARDER: LarderRules = {
       id: 'kettle',
       name: 'kettle lid',
       hint: 'Kettle Rock: the lid of a tea kettle, by the cold forge',
-      ...on(KETTLE_ROCK, -9.9, 4),
+      ...on({ sea: SMITH_AT }, -9.9, 4),
       reach: 1.7,
       label: 'Borrow the kettle lid',
       takes:

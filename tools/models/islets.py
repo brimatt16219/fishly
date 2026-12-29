@@ -148,15 +148,6 @@ def wreck_ribs(m, v):
 # --- Tidelight Knoll --------------------------------------------------------------
 
 
-@model("isle-tidelight-knoll", "islet-tidelight-knoll", sits="water")
-def isle_tidelight_knoll(m, v):
-    sand = m.uneven(_land("tidelight-knoll", "sand"), 2.4, 0.3)
-    m.land(sand, SAND_TOP, -1.1, 2.2).paint("sand")
-    m.land(m.uneven(_land("tidelight-knoll", "lawn"), 2.2, 0.2), 0.95, SAND_TOP, 0.45).paint("grass")
-    m.land(m.uneven(_land("tidelight-knoll", "terrace"), 2.0, 0.15), 1.65, 0.9, 0.6).paint("grassDark")
-    _sea_floor(m, sand)
-
-
 @model("tide-shrine", "islet-tidelight-knoll")
 def tide_shrine(m, v):
     """

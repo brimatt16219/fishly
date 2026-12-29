@@ -128,7 +128,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Island (names to be chosen) | Made of                                                            |
 | --------------------------- | ------------------------------------------------------------------ |
 | Shipwreck coast             | Brokenback Reef, The Snuffed Light, Drizzle End, Gullwing Bar      |
-| The kettle hill             | Kettle Rock, Fort Pretend, Tidelight Knoll, The Long Way Down      |
+| Simmerdown, the kettle hill | Kettle Rock, Fort Pretend, Tidelight Knoll, The Long Way Down      |
 | The fair                    | The Open Palm, Pedlar's Stack, Everybody's Evening                 |
 | The great wood              | Windfall Orchard, Mothwick Wood, The Overnight Wood, Toadstools    |
 | The drowned town            | Long Legs, Ebb Street, The Lowering                                |
@@ -162,7 +162,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 - **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, a rod as good as others of its level and no better, clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
 - **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
 - **Order:** nearest to home first.
-- **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools.
+- **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools. **Both built** in task 5.131: see "What one goes into" under Lanternquay's districts.
 
 - **The Toe goes** and an asteroid takes its place (decided 2026-12-29). The owner does not like it.
 - **Lanternquay is laid out anew as a whole.** Much was added to it over time that its first plan did not know of. Everything on it stays; where it stands may change.
@@ -213,7 +213,7 @@ Levels 60 to 100. Its middle is at (-92, 398), south of home between Hollowkeel 
 - **The secret,** The Tenth Floor: a riddle with no mark on any map, about the lamp that nobody lights. It gives smoke to walk in, for the eye only, and does not explain the lamp.
 - **Made way for it:** Hum Below keeps to the water north-east of the city, the Dawdler goes round the far side of Windfall Orchard, the Lantern Drift passes south of the island, and one sea mark and one berth of Raftmarket were moved.
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
-- **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there.
+- **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
 
 ## 3. Pillars
@@ -2012,19 +2012,24 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **The work is split into four pull requests (task 1.12):** the walk map; the island and town; the aquarium hall, harbourmaster, boat dock and notice board; and the townsfolk.
 - **Laid out anew as a whole (decided and built 2026-12-28, task 5.131).** Much had been added that the first plan did not know of. Everything that was on the island is still there. The owner chose: a bit bigger, everything from the start (the old quay too), and clear districts, each with a look of its own; and accepted the plan from a drawing. From the pier one sees straight down the market street to the aquarium's doors. Two rings of paths join the districts: street, harbour, quiet quarter and back; street, wild side and back.
 
-  | District      | Where               | What stands there                                                                                                                                             | Its look                                         |
-  | ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-  | Arrival quay  | North coast, middle | The pier where Old Bascombe is and players arrive, the well, the fish stall, the tackle shop on its terrace, the notice board                                 | Cut stone, blue roof, nets and barrels           |
-  | Market street | South from the quay | The boutique, for now with its door shut, and the wardrobe beside it; four stalls; Undersold's old boat                                                       | Red setts, awnings, strings of lanterns          |
-  | Guild square  | The street's end    | Ida Fairlead and the four statues; behind them the aquarium hall closes the street                                                                            | Pale slabs with a blue lozenge, clipped hedges   |
-  | Harbour       | North-east          | Two docks with berths, the shipwright and her slipway, the harbourmaster, the warehouse with Lost Property, the guest berth                                   | Planks, slate roofs, heaps of goods              |
-  | Cliff         | East                | The lighthouse, stairs, benches, a kitchen garden at its foot                                                                                                 | Rock and pines                                   |
-  | Quiet quarter | South-east          | The Spare Blanket, the inn; the post office with mailbox and job board; the bakery; homes; draughts on the green                                              | Roofs grown over with moss, garden beds, washing |
-  | Wild side     | West                | The woodcutter with the workbench, the footbridge, the door to the First Rods, the pond with its one red tree, the wood with the Lie-Down and a stone watcher | Thatch, stepping stones in moss, low lamps       |
-  | South beach   | The whole south     | Old boats, nets, traps, and room for the festivals                                                                                                            | Sand                                             |
+  | District      | Where               | What stands there                                                                                                                                               | Its look                                         |
+  | ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+  | Arrival quay  | North coast, middle | The pier where Old Bascombe is and players arrive, the well, the fish stall, the tackle shop on its terrace, the notice board                                   | Cut stone, blue roof, nets and barrels           |
+  | Market street | South from the quay | The Last Peg, the clothes shop; four stalls; Undersold's old boat                                                                                               | Red setts, awnings, strings of lanterns          |
+  | Guild square  | The street's end    | Ida Fairlead and the four statues; behind them the aquarium hall closes the street                                                                              | Pale slabs with a blue lozenge, clipped hedges   |
+  | Harbour       | North-east          | Two docks with berths, the shipwright and her slipway, the harbourmaster, the warehouse with Lost Property, the guest berth                                     | Planks, slate roofs, heaps of goods              |
+  | Cliff         | East                | The lighthouse, stairs, benches, a kitchen garden at its foot                                                                                                   | Rock and pines                                   |
+  | Quiet quarter | South-east          | The Spare Blanket, the inn; the post office with mailbox and job board; the bakery; homes; draughts on the green                                                | Roofs grown over with moss, garden beds, washing |
+  | Wild side     | West                | The workshop yard, Gideon's cottage, the footbridge, the door to the First Rods, the pond with its one red tree, the wood with the Lie-Down and a stone watcher | Thatch, stepping stones in moss, low lamps       |
+  | South beach   | The whole south     | Old boats, nets, traps, and room for the festivals                                                                                                              | Sand                                             |
 
   An arch with a sign and no words stands over the way into the harbour, the quiet quarter, the wild side and the beach. The stream runs from the pond north to the sea; only the pond is fished. The north water before the docks is harbour, the water round the cliff and down the east coast rocks, and the rest shallows. Every place has its position once, in `packages/content/src/maps/quayPlaces.ts`, and what stands by it is measured from there.
-- **The clothes shop is a tiny crammed boutique (decided 2026-12-28; its building stands, its inside comes next),** narrow and full of hats up to the ceiling, with a very proud owner and a dressing room far bigger than it could possibly be. It takes the place of the wardrobe.
+- **The clothes shop is a tiny crammed boutique (decided 2026-12-28, built),** narrow and full of hats up to the ceiling, with a very proud owner and a dressing room far bigger than it could possibly be. It takes the place of the wardrobe.
+- **What one goes into (built, task 5.131; names, price and lines proposed).**
+  - **The Last Peg,** the clothes shop, kept by Odette Selvedge. The shop is one crammed room; the fitting room behind its curtain is far larger than the house it is in. Before the great glass one sees oneself large, tries on everything, buys and changes; what is owned is changed for free. The glass does not really mirror: the camera comes close instead.
+  - **The tackle shop is a showroom,** kept by Corliss Ferrule. Rods that are sold stand on plinths; walking up to one shows its name and price, and a press opens the shop on it. Six rods of other islands hang on the racks, not for sale, with the place that sells them. A button at the counter opens the whole shop, so it is one door farther away than before. Fish are sold at the fish stall, as ever.
+  - **The workshop yard,** west of the tackle shop, open to the road: Gideon Burr keeps it and works there, with a forge, an anvil, timber and half-built rods. His cottage stands behind it.
+  - **The House Wardrobe,** a furnishing for one's own hall, 9,000 coins. It shows only what its owner has and sells nothing, and only the owner can change at it.
 - **Townsfolk (decided 2026-12-21, task 1.12, part 4):** about eight, each standing in one spot like the quest givers of classic role-playing games, with no walking. Each has a model of their own built in Blender, not the players' parts. A short speech bubble shows when a player comes near; Talk (E, or a button on a phone) opens a panel with a few lines. Their places and lines are game data. One is the shipwright, by the boat dock: when boats come (milestone 2), players talk to the shipwright to bring out their boat. Built as: Hattie Oakum, shipwright, at the root of the boat dock; Old Bascombe, an old fisher, on the old quay's pier, who greets players as they arrive; Petra Sallow, stallholder, on the market street; Ambrose Tenley, who is to keep the aquarium, by its shut doors; Morwen Hale, lighthouse keeper, on the cliff; Gideon Burr, woodcutter, by his cottage; Nell Tidewell, beachcomber, on the south beach; and Pip, a child fishing the pond. Names and lines are proposals the owner can change. The head turns to look at a player within 6 m; the greeting shows for 8 seconds. Every line must be true of the game as it is, so their lines give tips and say what is coming, and their quests come in milestone 3. **Since 2026-12-23** somebody may also sit on a player's deck to be taken home, be walked home, or stand elsewhere once a quest is done, as Fisch does (tasks 5.43 and 5.52).
 - **People who go about their day (decided 2026-12-24, built for Lanternquay with task 5.115.1):** only those walk. Whoever speaks stays in one place. Walkers follow the clock, say nothing, nod to whoever comes close, block nobody and go home at dusk; on low quality two of the eight stay in. A baker, a sweeper whom the leaves follow, two who mend one net from both ends, a child who runs after a gull and is run after by it at noon, a porter, a laundress, and one who fishes all night. With them the town has about twenty people.
 - **Coral Steps has its people (built 2026-12-24, task 5.115.2):** twelve who speak and eight who go about their day. All of them know that things roll to the left there, each has another reason for it, and none is right until the tale of the town is told (5.117.1). Marisol gives a bobber, a decoration and a hat for 10, 25 and 50 fish, as Petra does.
@@ -2114,7 +2119,7 @@ Balance (2026-12-28), an hour in coins and XP, without the gift and with it: Bol
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                             |
 | Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                   |
-| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story              |
+| Tidelight Knoll | A shrine on a green knoll whose flame never goes out. Since task 5.133 a district of Simmerdown                     |
 | Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water |
 
 - **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) is only the map, by the owner's choice (2026-12-23, task 5.87): the sea in its depths, each place landed on as it is, and one not landed on yet as a dark shape. Small places are drawn larger than they are, so that each keeps an outline of its own. Signs stand for the player, their boat, home, their traps, and where the followed quest and a map lead. It is dragged about and has three steps of nearness, and a press says the name of what is there and how far it is, at the place itself. The room keeps which places have been landed on.
@@ -2200,7 +2205,7 @@ Balance (2026-12-28), an hour in coins and XP, without the gift and with it: Bol
 
 - **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
 - **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
-- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil, in half the usual time. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **Kettle Rock,** to the north (since task 5.133 the summit of Simmerdown), a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil, in half the usual time. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
 - **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
@@ -2214,6 +2219,65 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Mothwick Wood.** Birches with paper lamps, two dark pools and a house that is a lamp itself. **Bait is caught here and not bought:** Eudora Wane lends a hand net, for good, to whoever takes _A Borrowed Net_. Moths of five colours go round the lamps, ten at night and three by day, when only the two palest are up; the rarer ones come after dark. A ring shows which one the net would go for and grows when it would reach it. The body turns to the moth by itself, so that one thumb is enough. A miss sends those nearby to another lamp. Each caught is one piece of a bait that no shop sells, and each colour is the favourite of one fish. They bring no coins, and a trade counts one at 3 to 9. _Five Colours_ gives the Mothwing Rod, and one lamp is left dark for somebody to find.
 
 What an hour brings at each is in section 7. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
+
+### Hollowkeel, the shipwreck coast
+
+**Decided (2026-12-29):** a haunted pirate cove, with a galleon as large as a hill broken in two as its landmark, out of Brokenback Reef, the Snuffed Light, Drizzle End and Gullwing Bar. **Proposed, and built as a first version (task 5.133):** all the rest here, its name too.
+
+**The idea.** Ninety years ago the captain of the galleon Compromise said port and her mate said starboard. The helmsman was a peaceable man and steered between them, onto the reef. Both have held one half of the ship ever since and have not spoken. Lashings is a town of living pirates who will not pay; this is an island of drowned ones who will not say sorry. It is spooky and kind: nobody chases anybody, and the dead are mostly lonely.
+
+North is up. About 200 m across, for levels 5 to 28, close to home in the south-west.
+
+```text
+                          ..........
+                   ........,,,,,,,,......          D
+               .....,,,,,,,,,,,,,,,,,,,,...
+             ....,,,,,,,,,,,,,,,,,,,,,,,,..      oooooo
+           ...,,^^^^^^^^,,,,,,,,,,,,,,,,,...    ooo3oooo
+         ....,^^^^^^^^^^^^,,,,,,,,,,,,,,,,..    oooooooo
+        ...,,,^^^^2^^^^^^^,,,,,,,,,,,,,,,,...    ooooo
+       ...,,,,^^^^^^^^^^^^,,,,,,,,,,,,,,,,,....    ..
+      ...,,,,,,^^^^^^^^^^,,,,,,,,,,,,,,,,,,,,,...............
+      ..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...
+     ...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...
+     ...,,,,,,,,,,,############....############...,,,,,,,,,......
+     ..,,,,,,,,,,,,######1#####.  .######1#####..................
+    ...,,,,,,,,,,,..............   ..............................
+    ...,,,,,,,,,,,.............    ..............................
+    ..,,,,4,,,,,,,............b    ..............................
+    ...,,,,,,,,,,,............      ......................6......
+  D ...,,,,,,,,,,....                          .................
+    ...,,,,,,,,,...                              ..............
+    ...,,,,,,,,,...                               .............
+    ...,,,,,,,,,...                                 ..........
+     ..,,,,,,,,,,...                                 ........
+     ...,,,5,,,,,,...                                ........
+      ...,,,,,,,,,....                                .....
+       ...,,,,,,,,.... D                             .....
+         ...,,,,,,....                            ........
+           ...........                 .......7..........
+             .......                    .      .......
+                                                D
+
+1 Brokenback Reef and the Compromise   2 Sexton's Hill   3 The Snuffed Light   4 Drizzle End
+5 Flotsam Row   6 The Diggings   7 Gullwing Bar   b the ship's bell   D a landing
+# the ship   ^ the hill   , turf   . sand   o the ring of rocks round the light
+```
+
+- **The Compromise.** One walks into either half between her ribs, and over her fallen mainmast from one to the other. In the stern is a tavern, **the Last Orders,** with a bar in two colours and a table laid for two. Up the foremast is the **crow's nest,** from which the whole island lies below, small.
+- **The old places are whole.** The reef keeps its hatch and its Low Hold, the light its lamp and its beam, Drizzle End its cloud, the bar its door without a house. Each keeps its landing.
+- **New places.** Flotsam Row, houses that were boats, for the few who are alive. Sexton's Hill, with thirteen graves and nobody in them. The Diggings, where eleven people dig with the same map.
+- **Between them, small scenes** (proposed, 2026-12-29): on the hill, older graves in rows, from before Moll Harrow's time, a ruined gate and a church that fell down, and a table for tea beside the open grave; under it dead trees in stands, and stumps of masts that somebody planted like an orchard. The figureheads of seven ships stand in a ring under a lantern, holding the inquiry into the wreck. On the sands, holes that found nothing, each fenced off, half-sunk hulls to walk between, and a battery of guns by the way to the lighthouse. Along the shore lie tide pools, bones and anchors.
+- **The light** is grey-green by day with mist on the ground, and by night her lanterns throw green light. They are green by day too.
+- **People:** Captain Marguerite Stroud and mate Ignatius Crake; Nessa Grout, landlady; Wilmot Peek, lookout, who has been fifteen for ninety years; Moll Harrow, sexton; Dabney Wrackley, outfitter; Jonty Spile, who has a map. Win Puddock, Alder Gamp, Mr Stickley and Nan Loomey came along with their places.
+- **The tale, _Port or Starboard_** (level 14, eight steps): a page of a log on Gullwing Bar says that there was no light on the rock. The boy up the mast saw it go out, and shouted, and nobody looked up. So neither way was right. It ends with three fish out of the rain for a supper, and the ship's bell rung for "after you".
+- **Three errands:** _Nobody's In_ (8), _Eleven Maps_ (10), _Navigation by Fish_ (12). **A secret,** _The Thirteenth Grave,_ begins by itself at night on the hill, once Moll Harrow's errand is done, and gives a hat, Gravelight.
+- **Four hidden things:** two logs that disagree, a slate and a spyglass.
+- **Five fish** in the cove: Bilgewink, Dead Reckoner, Boarding Pike, Grogbelly and, very rare, Skelecanth. At level 10 an hour in the cove brings 4,210 coins and 5,010 XP with the Lamplighter Rod, 3% over the middle place and 7% under it; at level 20 with the Stairwright Rod 4,910 and 5,710, as much as the middle place and 12% under it.
+- **The Compromise Rod** (level 14, from the tale): lure 18, luck 24, control 12, calm 12, strength 700. Less luck and lure than the Mothwing Rod of level 15, the same control and strength, and a little more calm.
+- **Dabney's shop** buys fish and sells looks that no other wardrobe has: a drowned tricorn (4,000), Old Bones, a whole skull (14,000), and a sunk lantern (6,500). They give no power. A coffin settee (6,000) is with the other furniture.
+
+**Open for the owner:** the name; whether two skeletons and two ghosts are the right measure of spooky for 13; whether Dabney's wares should stay his alone.
 
 ### The Whistling Arches
 
@@ -2432,7 +2496,7 @@ Proposed (task 5.17). Every name and number is a placeholder.
 - **The Overlock** (levels 75 to 110, an isle of its own at 672, -120, on the page of the Far Isles). A green shelf in the sea with a lake on it. **A wooden tub on four ropes lifts a player's own boat to the lake, with whoever is aboard:** one puts the bow into it, and it takes 17 seconds up or down. It has one boat at a time and comes for whoever waits at the other end; nobody pays, and any of the boats fits. One fishes on the lake from the deck, and looks over the brink at the sea twelve metres below. While somebody aboard has a fish on, the tub waits. A stair inside the rock is for those without a boat. Whose boat goes away from under them up there stands on the ledge by the lake.
 - **Its people** are Patience and Constance Sill, twins, one at each end of the ropes. Each says that it is the other who does the work. The errand Halfway takes one up, to the fish of the lake, and to the post on which both have marked where halfway is.
 - **The Ninepenny Line** (40 to 75, a rock at 60, 584, on the page of the Midway Isles). Paint was dug here, a colour to a level. **A small railway goes round and through it:** out on a trestle over the sea, through the Blue, the Yellow and the Red Level, and back. A car takes four, leaves nine seconds after the first has got in, and is back in about two minutes. It stands still by itself while somebody aboard has a fish on, and anybody may pull the brake for a minute, so one can fish in each level. **In passing one may snatch a pot of paint from a hook,** one in each level and one outside; it counts only from a moving car. The errand Four Pots is about them: Bernard Points paints one wheel of each car in each colour.
-- **The Long Way Down** (15 to 45, an isle at 60, -376, on the page of the Near Isles). A river begins in a wood on a small isle and is much longer than the isle. One steps onto a raft and is carried down it in about three minutes, through six pieces of country. **At two places it parts, and the raft goes where its riders lean:** reeds or stones, then a hill with a dark in it or a meadow. It comes out of a gap in the rock on the same isle, twenty steps from where it began, so the way back is a short walk. The errand Who Brings Them Up asks how the rafts get back to the top.
+- **The Long Way Down** (15 to 45, first an isle of its own and since task 5.133 a district of Simmerdown, on the page of the Near Isles). A river begins in a wood on a small isle and is much longer than the isle. One steps onto a raft and is carried down it in about three minutes, through six pieces of country. **At two places it parts, and the raft goes where its riders lean:** reeds or stones, then a hill with a dark in it or a meadow. It comes out of a gap in the rock on the same isle, twenty steps from where it began, so the way back is a short walk. The errand Who Brings Them Up asks how the rafts get back to the top.
 - **The old pike of the Long Way Down** (task 5.123.4, proposed). When the river is high, in rain and for a while after it, a raft that sets out is a race. An old pike who has never once been first at the sea comes round the bend, and everything flees ahead of him. At each stone in the river one leans to the side where the small fish go: quick water puts him back, a stone lets him come nearer. Whoever is first is paid ten minutes of earning once a day, and one and a half after that. If he passes, he tips his fin, and one is only wet. The room decides by the leans; a page that stood still for three seconds loses nothing by it. Two titles go with it, and an errand of Winnow Reed's asks one to let him win, once, for a third.
 - **Nobody is stuck on a ride.** Whoever is carried can get off at any moment, and stands at the landing they set out from. A lost connection does the same. A car or raft goes on for whoever is still on it. A rider who is halfway up in somebody's boat when its owner leaves is set down on land.
 - **Saved** are only the errands, the fish and what was found.
@@ -2463,11 +2527,45 @@ Proposed (task 5.23). That there is a wood of copper trees which lightning goes 
 - **Saved** are only the errands and what was found.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: Copperwood +11% and +16 to +24% with the Slowfrost Rod, for somebody who says every other strike rightly, and without the walking about; Lodestone Rock 0% and +5% with the Hundredheat Rod and the Slowfrost Rod.
 
+### Simmerdown, the kettle hill (task 5.133, built 2026-12-29; everything below the theme is proposed)
+
+The second of the big islands, for levels 5 to 45: middle at 90, -240, a radius of 119 m, north of home. Its theme and its landmark are the owner's (section 2); the name, the districts, the people and the tale are proposed. **Where Lanternquay is a town at a feast, this is a village after a bath:** steam, wet dark stone, dark wood, red maples, and people in robes who are in no hurry.
+
+From above it is a teapot: the spout is the headland of the shrine in the north-east, the handle bends round the bay of the forts in the west, and the kettle itself stands on the summit.
+
+```
+                      N       the Back Step (cold tub, landing)
+                 . - ~~~ - .
+             .~   staff bath   ~.          Tidelight Knoll
+   river  .~   \   ( KETTLE )     ~. _ _ _ (shrine, altar, landing)
+  enters  | o   \__/ (summit)  high   . - '
+  the     |  thicket  | embers  bath  |
+  wood   /            v spout         |___ the gap: rafts come out
+ forts  ( strait )  rafts   Maple Walk  \   the Long Way's landing
+ landing \_   _.   plum bath  great bath  \__
+           `-'  \    stairs    |            Sand Beds (landing)
+        Drying   \   Slipper Street       _ /
+         Green     ~.  bath house, shop .~
+                       ~ - landing - ~
+                              S
+```
+
+- **Heights:** sand 0.5, village 0.95, the garden shelf 4.05, the upper shelf and the knoll 7.15, the summit 10.25 m, joined by stone stairs. The kettle is 22 m wide with a rim one walks on, and its handle goes over all of it. It boils every third hour as Kettle Rock always did, for everybody to see from the sea.
+- **Nine districts:** Kettle Rock (the summit and its smith), Fort Pretend, Tidelight Knoll and The Long Way Down keep their names, their play, their fish and their landings. New are Slipper Street (bath house, shop, houses), the Maple Walk (the great bath, which one may walk into), the Sand Beds (people buried to the chin, eggs), the Drying Green (eleven hundred towels) and the Back Step (the cold tub). Nothing is more than 43 seconds from the landing on foot, and there are five landings.
+- **The river of the Long Way Down begins where the kettle boils over.** The spout pours into it, the rafts set off under the spout, go into the thicket, and come out of a gap in the east, by the sea.
+- **New water, the Steeping Pools:** every bath but the great one. Five fish: the Slipper Loach, the Scrubstone Puffer, the Teabag Tench, the Towelback and, very rare, Old Lukewarm. They are `later`, so that nobody's finished page opens again.
+- **New people:** Bettina Dunk, who keeps the baths; Sidony Clogg, who sells robes, tubs and slippers and buys fish; Gerda Wringe, who has eleven hundred towels; and Wendell Tarry, who has been leaving tomorrow for eleven years.
+- **The tale, "Off the Boil"** (level 18, eight steps): the baths have gone lukewarm, because the kettle's cosy went down the river years ago. It leads past the smith, the raft keeper, both forts, the laundry and the flame on the knoll, and back up to the rim. It gives **the Long Dipper**, a rod of level 18 like others of its level.
+- **Three errands, three things to find, and one secret,** which begins at night by itself after the tale, and gives a wooden duck for the head.
+- **For coins at Sidony's mirror and nowhere else:** a folded towel for the head, a bath towel, a wash tub for the back and a paper lamp for the belt. A steaming tub for one's own house is sold with the other furniture.
+- **Measured.** The Steeping Pools beside the middle place of the same level (`pnpm places`), coins and XP an hour: +5% and -5% with the Lamplighter, +2% and -9% with the Stairwright. The Long Dipper brings 1 to 2% less than the Stairwright, a rod of level 15, in each of the three waters it was tried in.
+- **Left out on purpose:** the bath house has no inside. The island has two insides already, the Cloakroom and the seven rooms of the river.
+
 ### Fort Pretend, Everybody's Evening and Brushwork Cove
 
 Proposed (tasks 5.18 and 5.16; first version built, the owner has yet to play it). Three places to play together, none of which has a loser.
 
-- **Fort Pretend** (levels 8 to 30, at -70, -146, on the page of the Near Isles). Two forts of children at war over a kettle, and three rings that drift between them. Whoever stands by a cannon sees a mark go round on the water by itself, and presses as it comes to a ring: no aiming, so it plays the same with a thumb. A hit dazes the fish under the ring, which is a water of its own for 26 seconds, and warms the kettle. **A hit from each fort within 40 seconds counts double,** so the enemies are best off together. At eight it boils: tea for both sides, 70 seconds in which the whole strait has other fish and nobody shoots. The children shoot too, so one alone gets there as well.
+- **Fort Pretend** (levels 8 to 30, since task 5.133 a district of Simmerdown, on the page of the Near Isles). Two forts of children at war over a kettle, and three rings that drift between them. Whoever stands by a cannon sees a mark go round on the water by itself, and presses as it comes to a ring: no aiming, so it plays the same with a thumb. A hit dazes the fish under the ring, which is a water of its own for 26 seconds, and warms the kettle. **A hit from each fort within 40 seconds counts double,** so the enemies are best off together. At eight it boils: tea for both sides, 70 seconds in which the whole strait has other fish and nobody shoots. The children shoot too, so one alone gets there as well.
 - **Everybody's Evening** (any level, at -2, 304, on the page of the Midway Isles). A round pier with eight coloured stones, each a part of one tune for as long as somebody stands on it; one can cast from it. From dusk until an hour past midnight townsfolk get up, one every eight seconds, and take the stones that are free, so nobody needs a crowd; by day there are only the players. One part, four parts and all eight each bring other fish to listen. It reads without sound: a stone lights up on each of its notes, a note in its colour flies up from it, and heads come out of the water. One of three guests is there by the calendar, for a third of each month.
 - **Brushwork Cove** (levels 55 to 90, at -500, 400, on the page of the Far Isles). Three strokes in a square of string free a bone, which counts for everybody who brushed there. On a long table lies one animal of four parts, and at each part one lays the next bone that has been found: four animals, 256 ways. **At night what lies there swims in the cove, right or wrong.** Laid anew by night, it goes under and comes up changed; for a minute after it came up nobody can do so while somebody else fishes there. A right one and a wrong one bring other fish, and neither brings better ones. The table is the same for everybody in the room, and in the morning it lies mixed again.
 - **What an hour there brings**, beside the middle place of the same level (`pnpm places`). Fort Pretend: coins from 7% under to level, XP from 5% under to 10% over. Brushwork Cove: coins 3 to 16% under, XP 1 to 9% over. Everybody's Evening, for somebody who comes at dusk: coins within 8% and XP 10 to 27% over up to level 45; at 110 to 165 coins are 21% over, at less XP than the middle; from 200 on it falls behind, to 29% under.
@@ -3873,8 +3971,8 @@ Full detail is in `docs/rendering.md`.
 - **Parts.** Body: build, skin, face and eyes. Worn: hair, beard, hat, glasses, earrings, something round the neck, top, bottom, shoes, gloves and back item, each with a colour, and hats, tops and bottoms with a second one. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
 - **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
 - **The body is chosen once,** at sign-up: build, skin, face and eyes. The creator says so before the player confirms.
-- **To change (decided 2026-12-28, not built yet):** a clothes shop with a dressing room takes the place of the wardrobe in the lane, and a wardrobe can stand in a player's own house. Until then the next line holds.
-- **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
+- **To change (decided 2026-12-28, built in task 5.131):** a clothes shop with a dressing room takes the place of the wardrobe in the lane, and a wardrobe can stand in a player's own house. Where the lines below say wardrobe, it is the fitting room of that shop.
+- **Worn things change in town or at home,** free, as often as the player likes. The server accepts a change only from a player standing before the glass, or at their own House Wardrobe.
 - Looks are kept by the server and shown to everyone in the room.
 - **The full creator (decided 2026-12-22, for task 2.16):** several styles of top, bottom and shoes; about twice the faces, hair, hats and back items, and more builds; new places to wear things, such as glasses, beards, earrings, scarves and gloves; and a second colour on clothes for trims and patterns. All of it is modelled in Blender. Nearly everything is free, and a few showpieces are earned by finished pages, mastery and feats.
 - **Hair changes as freely as clothes (decided 2026-12-22, task 2.16).** Its style and colour, and beards, change at the wardrobe. Build, skin and face stay as chosen at sign-up. Players who already have a character get one free chance to choose again.

@@ -84,7 +84,7 @@ export const NOTICING_QUESTS: readonly Quest[] = [
     ask: [
       'All the guilds of this sea are in my books, and the same people keep not being in any of them.',
       'So I am founding one for them. It wants three members, and I know just who. Ask them nicely.',
-      'Gideon Burr, by the wood here. Enid Tallow, on Tidelight Knoll. Alder Gamp, out at Drizzle End.',
+      'Gideon Burr, in the yard by the tackle shop. Enid Tallow, on Tidelight Knoll. Alder Gamp, out at Drizzle End.',
     ],
     replies: [
       { say: 'They will all say no.', answer: 'That is how I know that they are right for it.' },

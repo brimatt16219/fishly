@@ -354,7 +354,7 @@ export const CREW_QUESTS: readonly Quest[] = [
               goal: 'Tidelight Knoll',
               task: {
                 by: 'visit',
-                x: 186.1,
+                x: 176.1,
                 z: -164.4,
                 reach: 9,
                 reads: [

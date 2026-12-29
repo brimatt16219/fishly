@@ -418,6 +418,8 @@ export {
   whiteAt,
 } from './frost.ts';
 export {
+  DRESSES_WITHIN,
+  dresserNear,
   kindOfPiece,
   onNet,
   type PieceSpot,

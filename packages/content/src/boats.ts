@@ -377,19 +377,6 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
   // The landing bells on the islets, each with one mooring for a small boat and one for any.
   {
     area: 'lanternquay',
-    x: 193.2,
-    z: -156.2,
-    reach: 2.4,
-    name: 'Tidelight Knoll',
-    sells: false,
-    ferry: true,
-    moorings: [
-      { x: 192, z: -152.4, turn: -90, length: 6.3, beam: 2.4 },
-      { x: 190, z: -150.8, turn: -90, length: 15, beam: 4.7 },
-    ],
-  },
-  {
-    area: 'lanternquay',
     x: 102.2,
     z: 409.8,
     reach: 2.4,

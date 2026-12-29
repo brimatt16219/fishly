@@ -4,6 +4,7 @@ import type { Corner } from '../../types.ts';
 import rocks from '../snuffedLight.json' with { type: 'json' };
 import type { PlacePart } from '../types.ts';
 import { JETTIES, jettyLamp, jettyWalk, LEVEL, SPOTS } from './at.ts';
+import { LIGHT_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, line, type Outline, placed, type Row, SHAPE } from './shape.ts';
 
 /** The tower: how wide a player finds it, and how high over the sea its flame stands. */
@@ -26,12 +27,14 @@ const moved = (corners: Outline): Corner[] =>
  * (`isles.ts`).
  */
 const LAMPS: readonly Row[] = [
+  ...LIGHT_SCENES.lamps,
   jettyLamp(JETTIES.light),
   ['keel-lamp', 56.4, Y, -42, 0, 1],
   ['keel-lamp', 34, Y, -37, 180, 0],
   ['keel-lamp', 77.6, Y, -31, 60, 0],
 ];
 const THINGS: readonly Row[] = [
+  ...LIGHT_SCENES.things,
   ...placed('light', [
     ['candle-tower', 0, ROCK, 0, 45],
     ['candle-wax', 0, ROCK, 0],

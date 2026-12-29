@@ -45,12 +45,12 @@ const SHORES: readonly (readonly [string, readonly (readonly [number, number])[]
   [
     'tidelight-knoll',
     [
-      [-12.8, -9.7],
-      [9.2, -11.7],
-      [-13.3, 8.3],
-      [17.7, 0.8],
-      [-1.8, -13.2],
-      [-17.3, -0.7],
+      [15, -9],
+      [17.4, -4],
+      [17.6, 3],
+      [15, 9],
+      [10, 15],
+      [4, 17.4],
     ],
   ],
   [
@@ -86,13 +86,13 @@ const SHORES: readonly (readonly [string, readonly (readonly [number, number])[]
     ],
   ],
   [
-    'kettle-rock',
+    'the-back-step',
     [
-      [-13.1, -4.7],
-      [3.9, -12.7],
-      [-8.6, 8.3],
-      [12.4, -3.7],
-      [-5.6, -10.7],
+      [-7, -9],
+      [4, -6],
+      [12, -4],
+      [-3, -4],
+      [-11, -3],
     ],
   ],
   [
@@ -191,7 +191,7 @@ export const COMFORTS: ComfortRules = {
       { place: 'lanternquay', ...at.beach(-21, -48) },
       { place: 'pedlars-stack', x: -8.6, z: 5.4 },
       { place: 'brokenback-reef', x: -13.6, z: 6 },
-      { place: 'tidelight-knoll', x: -11.8, z: -7.7 },
+      { place: 'tidelight-knoll', x: -3.4, z: -10.4 },
       { place: 'drizzle-end', x: -12, z: -0.4 },
       { place: 'open-palm', x: -0.8, z: -4.3 },
       { place: 'windfall-orchard', x: -15.6, z: -21 },

@@ -1,5 +1,6 @@
 import type { PlacePart } from '../types.ts';
 import { BAR_DOOR, JETTIES, jettyLamp, jettyWalk, LEVEL } from './at.ts';
+import { BAR_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, placed, type Row } from './shape.ts';
 
 /**
@@ -10,12 +11,14 @@ import { boxOf, grown, landOf, placed, type Row } from './shape.ts';
 const { sand: SAND } = LEVEL;
 
 const LAMPS: readonly Row[] = [
+  ...BAR_SCENES.lamps,
   ...placed('bar', [['lantern-post', 1.8, SAND, 0.6]]),
   jettyLamp(JETTIES.bar),
   ['keel-lamp', 71, SAND, 60, 0, 1],
   ['keel-lamp', 25, SAND, 77.4, 180, 0],
 ];
 const THINGS: readonly Row[] = [
+  ...BAR_SCENES.things,
   ...placed('bar', [
     ['touch-gull-vane', -9.4, SAND, -2.8, 25],
     ['driftwood', -9.4, SAND, 0.4, 20],
@@ -50,6 +53,7 @@ export const BAR: PlacePart = {
   lamps: LAMPS,
   things: [...THINGS, ...grown('bar', [...LAMPS, ...THINGS], { sand: 58, seed: 5137 })],
   afloat: [
+    ...BAR_SCENES.afloat,
     ['buoy', 8, 0, 92],
     ['wreck-bow', 88, 0, 82, 38],
     ['rock', 92, -0.3, 74, 0, 3, 1.5],

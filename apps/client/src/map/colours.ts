@@ -1,4 +1,5 @@
 import { CHART_COLORS } from '../ui/seaChart';
+import grounds from './grounds.json' with { type: 'json' };
 
 /**
  * The colours of the maps by number: those of the sea chart as they are, and after them what only
@@ -31,11 +32,45 @@ const MORE = {
 
 export type MoreColour = keyof typeof MORE;
 
-export const MAP_COLORS: readonly string[] = [...CHART_COLORS, ...Object.values(MORE)];
+/** The height, the colour and the square metres of each level of a model of ground (`tools/models/roofs.mjs`). */
+type Level = readonly [y: number, hex: string, covers: number];
+const GROUNDS = grounds as unknown as Readonly<Record<string, readonly Level[]>>;
+const GROUND_COLORS = [
+  ...new Set(
+    Object.values(GROUNDS)
+      .flat()
+      .map(([, hex]) => `#${hex}`),
+  ),
+];
+
+export const MAP_COLORS: readonly string[] = [
+  ...CHART_COLORS,
+  ...Object.values(MORE),
+  ...GROUND_COLORS,
+];
 
 const names = Object.keys(MORE) as MoreColour[];
 /** The number of a colour. */
 export const colour = (name: MoreColour): number => CHART_COLORS.length + names.indexOf(name);
+
+/** Ground counts for a height that is no farther from it than this, in metres: outlines lie a little over their models. */
+const NEAR = 0.2;
+
+/**
+ * The colour that a model of ground has at a height, if it has any ground there: of ways and
+ * patches that lie on it, and of what is a step lower, the largest counts. `not` are heights that
+ * it has other outlines for: without `y`, it is the largest ground at none of these.
+ */
+export function groundColour(
+  model: string,
+  { y, not = [] }: { y?: number; not?: readonly number[] },
+): number | undefined {
+  const isAt = ([level]: Level, height: number): boolean => Math.abs(level - height) <= NEAR;
+  const [best] = (GROUNDS[model] ?? [])
+    .filter((level) => (y === undefined ? !not.some((one) => isAt(level, one)) : isAt(level, y)))
+    .sort((one, other) => other[2] - one[2]);
+  return best && CHART_COLORS.length + names.length + GROUND_COLORS.indexOf(`#${best[1]}`);
+}
 
 const ROOFS = names.filter((name) => name.startsWith('roof'));
 const partsOf = (hex: string): [number, number, number] => {

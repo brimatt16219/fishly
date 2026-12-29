@@ -148,7 +148,7 @@ export const MARKET: MarketRules = {
       id: 'hats',
       person: 'verity',
       name: 'Worn once, by nobody',
-      line: 'To be put on at the wardrobe upstairs',
+      line: 'To be put on at the Last Peg upstairs',
       ...before('hats'),
       reach: 1.6,
       shelf: boards(3),

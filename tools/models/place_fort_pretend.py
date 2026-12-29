@@ -37,8 +37,8 @@ def isle_fort_pretend(m, v):
     m.land(m.uneven(grow(land, 3), 6, 0.6), -1.5, -6, 6).paint("seabedDeep")
     m.land(m.uneven(grow(land, 1.1), 4, 0.3), -0.2, -2.4, 1.4).paint("rockDark")
     slab(m, grow(land, 0.3), LAWN - 0.3, 1.6).paint("rock")
-    slab(m, land, LAWN, 0.4).paint("rockLight")
-    slab(m, grow(land, -0.7), LAWN + 0.05, 0.1).paint("bluffGrass")
+    slab(m, land, LAWN + 0.01, 0.4).paint("rockLight")
+    slab(m, grow(land, -0.7), LAWN + 0.05, 0.1).paint("fenMoss")
     # The track, in flat stones of trodden earth from one gun to the other.
     way = [(-9.4, -5.6), (-11, -0.5), (-11.4, 4.4), (-9.6, 8.6), (-5.6, 11), (0, 11.8), (5.6, 11), (9.6, 8.6), (11.4, 4.4), (11, -0.5), (9.4, -5.6)]
     for (ax, az), (bx, bz) in zip(way, way[1:]):
@@ -51,11 +51,12 @@ def isle_fort_pretend(m, v):
         m.cylinder(0.9, 0.03, 7).at(0, LAWN + 0.05, z - 0.7).paint("leafLitter")
     for x, z in ((-15.2, 1.6), (-14.8, 7.6), (-7.4, 12.6), (8.4, 12.8), (15, 7.2), (15.4, 0.6), (-10.4, -10), (10.2, -9.9), (-15, -7.4), (15, -7.2)):
         for k in range(3):
-            m.pyramid(0.16, m.between(0.3, 0.5), 0.12).turn(k * 50).at(x + (k - 1) * 0.2, LAWN + 0.04, z + (k % 2) * 0.2).paint(m.pick(("bluffGrassSun", "grass", "meadow")))
+            m.pyramid(0.16, m.between(0.3, 0.5), 0.12).turn(k * 50).at(x + (k - 1) * 0.2, LAWN + 0.04, z + (k % 2) * 0.2).paint(m.pick(("ruinMoss", "fenMossSun", "leaves")))
     for (ax, az), (bx, bz) in zip(land, land[1:] + land[:1]):
         for t in (0.2, 0.7):
             x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            if z > 13 and abs(x) < 5:
+            # Only along the strait: round its outside it has grown together with Simmerdown.
+            if z > 9 or math.hypot(x, z * 0.8) > 11.4:
                 continue
             m.rock(m.between(0.5, 0.95), 0.24).at(x * 1.02, -0.3, z * 1.02).paint(m.pick(("rock", "rockDark", "rockLight")))
 

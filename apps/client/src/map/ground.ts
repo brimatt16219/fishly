@@ -17,7 +17,7 @@ import {
   UNKNOWN_RIM,
   WAVE,
 } from '../ui/seaChart';
-import { colour } from './colours';
+import { colour, groundColour } from './colours';
 import { farFrom, fillRound, fillShape, lineRound } from './raster';
 import { onMapOf } from './things';
 import { type MapView, turnedSpot, turnOf } from './view';
@@ -34,6 +34,11 @@ export interface MapPart {
   land: Readonly<Record<string, readonly Corner[]>>;
   walkways: readonly Placement[];
   things: readonly Placement[];
+  /** The models its ground is made of, and its raised ground. */
+  shore?: readonly Placement[];
+  terraces?: readonly { y: number; outline: readonly Corner[] }[] | undefined;
+  /** The middles of its ways, with its first part, if it is a big island: its ground is painted as it is. */
+  roads?: readonly (readonly Corner[])[] | undefined;
   pools?: readonly {
     outline: readonly Corner[];
     liquid?: 'lava';
@@ -107,6 +112,74 @@ function outlined(corners: readonly Corner[], fill: number, rim?: number): Shape
   };
 }
 
+/** Half as wide as the ways of big islands are (`tools/models/big_ground.py`), in metres. */
+const WAY = 1.15;
+/** Ground so much higher than the lawn, in metres, has a line round it, as one cannot step up to it. */
+const A_WALL = 1.5;
+
+/** A way, from its middle: a strip for each stretch of it, and a round at each bend. */
+function roadShapes(road: readonly Corner[], fill: number): Shape[] {
+  return road.flatMap(([x, z], i): Shape[] => {
+    const bend: Shape = {
+      points: Float64Array.of(x, z),
+      colour: fill,
+      radius: WAY,
+      x,
+      z,
+      reach: WAY,
+    };
+    const next = road[i + 1];
+    if (!next) return [bend];
+    const [alongX, alongZ] = [next[0] - x, next[1] - z];
+    const long = Math.hypot(alongX, alongZ) || 1;
+    const [sideX, sideZ] = [(-alongZ / long) * WAY, (alongX / long) * WAY];
+    const strip: Corner[] = [
+      [x + sideX, z + sideZ],
+      [next[0] + sideX, next[1] + sideZ],
+      [next[0] - sideX, next[1] - sideZ],
+      [x - sideX, z - sideZ],
+    ];
+    return [bend, outlined(strip, fill)];
+  });
+}
+
+const isSame = (a: readonly Corner[], b: readonly Corner[]): boolean =>
+  a.length === b.length && a.every(([x, z], i) => x === b[i]?.[0] && z === b[i]?.[1]);
+/** The ground of a part of a big island: the model that is its shore, and what else is beside it. */
+const groundModel = ({ shore = [] }: MapPart): string => shore[0]?.model ?? '';
+
+const heightsOf = ({ terraces = [] }: MapPart): number[] => terraces.map(({ y }) => y);
+
+/**
+ * The land of a big island in the colours its own models have, whatever its theme: each outline by
+ * the height it lies at, the lowest first, then what is raised on it. What a map has a colour for by
+ * its name, such as bare rock, keeps that.
+ */
+function ownLand(parts: readonly MapPart[]): (Shape & { name?: string })[] {
+  const flat = parts.flatMap((part) =>
+    Object.entries(part.land).map(([name, outline]) => {
+      const level = part.terraces?.find((one) => isSame(one.outline, outline));
+      const named = landColour([`:${name}`]);
+      const fill =
+        (level || named === landColour([])) &&
+        groundColour(groundModel(part), level ? { y: level.y } : { not: heightsOf(part) });
+      return {
+        y: level?.y ?? 0,
+        shape: { ...outlined(outline, fill || named), name: `${part.id}:${name}` },
+      };
+    }),
+  );
+  const raised = parts.flatMap((part) =>
+    (part.terraces ?? [])
+      .filter(({ outline }) => !Object.values(part.land).some((land) => isSame(land, outline)))
+      .map(({ y, outline }) => {
+        const fill = groundColour(groundModel(part), { y }) ?? colour('boulder');
+        return { y, shape: outlined(outline, fill, y > A_WALL ? INK : undefined) };
+      }),
+  );
+  return [...flat, ...raised].sort((a, b) => a.y - b.y).map(({ shape }) => shape);
+}
+
 /** The corners of a box that stands somewhere, turned as models are. */
 function cornersOf(
   { x, z, turn = 0, scale = 1 }: Placement,
@@ -122,11 +195,15 @@ function cornersOf(
 
 /** All of a place that a map shows, from the parts it is made of. */
 export function placeShapes(place: SeaPlace, parts: readonly MapPart[], entryOf: EntryOf): Drawn {
-  const land = parts
-    .flatMap((part) => Object.entries(part.land))
+  const roads = parts.flatMap((part) => part.roads ?? []);
+  const isOwn = parts.some((part) => part.roads);
+  const own = isOwn ? ownLand(parts) : [];
+  const named = isOwn ? [] : parts.flatMap((part) => Object.entries(part.land));
+  const land = named
     .filter(([, outline]) => outline.length > 2)
     .sort(([a], [b]) => orderOf(a) - orderOf(b))
     .map(([name, outline]) => outlined(outline, landColour([name])));
+  const trodden = roads.flatMap((road) => roadShapes(road, colour('path')));
   const waters = parts
     .flatMap(({ pools = [] }) => pools)
     // What is there only for some, or only at times, is on no map.
@@ -169,12 +246,25 @@ export function placeShapes(place: SeaPlace, parts: readonly MapPart[], entryOf:
   }
   // A crown farther down the map lies over the one behind it.
   rounds.sort((a, b) => a.z - b.z);
-  return { place, land, on: [...waters, ...paths, ...ways, ...rounds, ...boxes] };
+  return {
+    place,
+    land: isOwn ? own.filter(({ name }) => name) : land,
+    on: [
+      ...own.filter(({ name }) => !name),
+      ...trodden,
+      ...waters,
+      ...paths,
+      ...ways,
+      ...rounds,
+      ...boxes,
+    ],
+  };
 }
 
 /** Everything a map near by is drawn from, each place made ready when it first comes into view. */
 export class Grounds {
   private readonly drawn = new Map<string, Drawn>();
+  private byName: Map<string, number> | undefined;
 
   constructor(
     private readonly places: readonly SeaPlace[],
@@ -185,14 +275,25 @@ export class Grounds {
 
   private shapesOf(place: SeaPlace): Drawn {
     const made =
-      this.drawn.get(place.id) ??
-      placeShapes(
-        place,
-        this.parts.filter(({ id, part }) => (part?.of ?? id) === place.id),
-        this.entryOf,
-      );
+      this.drawn.get(place.id) ?? placeShapes(place, this.partsOf(place.id), this.entryOf);
     this.drawn.set(place.id, made);
     return made;
+  }
+
+  /** The colour of a spot of a big island by the names of the outlines it is in, for the sea chart. */
+  readonly ownColour = (names: readonly string[]): number | undefined => {
+    this.byName ??= new Map(
+      this.parts
+        .filter(({ roads }) => roads)
+        .flatMap(({ part, id }) => ownLand(this.partsOf(part?.of ?? id)))
+        .flatMap(({ name, colour: fill }) => (name ? [[name, fill] as const] : [])),
+    );
+    const last = [...names].reverse().find((name) => this.byName?.has(name));
+    return last === undefined ? undefined : this.byName.get(last);
+  };
+
+  private partsOf(place: string): MapPart[] {
+    return this.parts.filter(({ id, part }) => (part?.of ?? id) === place);
   }
 
   /** The middle of a place's land and docks, and how far they reach, in metres. */

@@ -16,7 +16,7 @@ import { PlayerStore } from '../db/PlayerStore.ts';
 import type { Change, Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import { SPAWN } from './movement.ts';
-import { spotNear, walkSteps } from './testWalk.ts';
+import { legsTo, spotNear } from './testWalk.ts';
 
 /** Selling, buying and the bag, through a real room connection, into a database in memory. */
 let database: OpenDatabase;
@@ -90,10 +90,18 @@ async function join(devKey: string) {
   /** Walks to a spot round whatever is in the way, no faster than the room allows. */
   let at = { x: SPAWN.x, z: SPAWN.z };
   const walkTo = async (to: { x: number; z: number }): Promise<void> => {
-    for (const spot of walkSteps(at, to, WORLD_RULES.walkSpeed * 0.3)) {
-      at = spot;
-      room.send(ROOM.move, { ...at, facing: 0 });
-      await pause(100);
+    for (const leg of legsTo(at, to, WORLD_RULES.walkSpeed * 0.3)) {
+      if ('door' in leg) {
+        room.send(ROOM.door, { type: 'through', door: leg.door, side: leg.side });
+        at = { x: leg.out.x, z: leg.out.z };
+        await pause(150);
+        continue;
+      }
+      for (const spot of leg.steps) {
+        at = spot;
+        room.send(ROOM.move, { ...at, facing: 0 });
+        await pause(100);
+      }
     }
     await pause(150);
   };

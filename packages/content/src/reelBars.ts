@@ -673,6 +673,25 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
 
   // ------------------------------------------------ the Near Isles, Stopclock, Quarterholm, the Ember Isles
+  // A wooden ladle, and a drop that has been about to fall for some time.
+  'long-dipper': {
+    rim: 'B',
+    track: 'N',
+    rest: 'c',
+    fill: 't',
+    grain: 'T',
+    weave: WEAVE.plain,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      'cccccc/cbBbBc/cbbbbc/cBBBBc/cbbbbc/.cbbc./..cc../..bB../..bB../..bB../..bB../..bB../..bB../..cc../.cbbc./.cBBc./.cbbc./..cc..',
+    ),
+    crest: [
+      art(
+        '..cccccc...../.cttttttc..../cbbbbbbbccccc/cBBBBBBBbbbbb/cbbbbbbbccccc/..cBBBBc...../...cccc......',
+      ),
+    ],
+  },
   // The mate's green above and the captain's red below, and a knot between them.
   'compromise-rod': {
     rim: 'H',
@@ -694,9 +713,9 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // Felt, and a red lamp that burns at one end only.
   'softshoe-rod': {
-    rim: 'q',
+    rim: 'V',
     track: 'x',
-    rest: 'V',
+    rest: 'q',
     fill: 'v',
     grain: 'p',
     weave: WEAVE.plain,

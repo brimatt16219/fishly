@@ -250,6 +250,18 @@ export const CITY_FOLK: readonly Townsperson[] = [
       'It is all legal. That is the worst of it. I have to whisper for the sake of the others.',
       'Come again tomorrow. It is never the same worm twice, and never gone for good.',
     ],
+    says: [
+      {
+        when: { time: ['day'] },
+        greet: 'Shh. They are asleep.',
+        line: 'By day they only mutter. Buy now, and carry them out before they wake up and have opinions.',
+      },
+      {
+        when: { weather: ['rain'] },
+        greet: 'Hear that? Rain.',
+        line: 'They all want to go out in it. I have told them that it is a trick. It is always a trick.',
+      },
+    ],
   }),
   behind('clothes', {
     id: 'veil',
@@ -264,6 +276,18 @@ export const CITY_FOLK: readonly Townsperson[] = [
       'My cousin Verity sells hats under a harbour somewhere. We do not speak. We curtsy.',
       'It will fit. Everything here has been taken in, by somebody who was in a hurry.',
     ],
+    says: [
+      {
+        when: { time: ['day'] },
+        greet: 'You came by daylight. How brave.',
+        line: 'Nothing in here has ever been seen by day. If the colour is a surprise to you, it is one to me too.',
+      },
+      {
+        when: { weather: ['fog'] },
+        greet: 'Lovely weather for it.',
+        line: 'In a fog, everybody wears my work and nobody can prove it. I sell twice as much and am thanked half as often.',
+      },
+    ],
   }),
   behind('things', {
     id: 'loose',
@@ -277,6 +301,18 @@ export const CITY_FOLK: readonly Townsperson[] = [
       'All of it is bought and paid for. I keep the receipts on a string. Nobody has ever asked for one.',
       'For your tank at home. A fish likes to have something behind it that it can wonder about.',
       'If it is not out tonight, it is out another night. Five nights and we are round again.',
+    ],
+    says: [
+      {
+        when: { time: ['day'] },
+        greet: 'Early, are we?',
+        line: 'I am still putting things out. Or away. From here the two look very much the same.',
+      },
+      {
+        when: { weather: ['rain'] },
+        greet: 'Mind the bucket. It is for sale.',
+        line: 'The roof leaks over exactly one shelf. I move the dearest thing under it. People feel sorry for it, and buy.',
+      },
     ],
   }),
 ];

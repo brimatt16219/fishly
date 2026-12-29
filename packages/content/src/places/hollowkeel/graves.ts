@@ -1,6 +1,7 @@
 import { edgeWalls, sideWalls } from '../../maps/edges.ts';
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
+import { GRAVES_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, line, type Row, SHAPE } from './shape.ts';
 
 /**
@@ -13,6 +14,7 @@ const { ramp } = SHAPE;
 export const CHAPEL = { x: -47, z: -63 } as const;
 
 const LAMPS: readonly Row[] = [
+  ...GRAVES_SCENES.lamps,
   ['keel-chapel', CHAPEL.x, TOP, CHAPEL.z, 40],
   ['keel-lamp', -39.6, TOP, -40, 0, 0],
   ['keel-lamp', -30.6, TOP, -58, 160, 1],
@@ -36,6 +38,7 @@ const GRAVES: readonly Row[] = [
   [-27.4, -61],
 ].map(([x = 0, z = 0], i): Row => ['keel-grave', x, TOP, z, ((i * 37) % 24) - 12, i % 5]);
 const THINGS: readonly Row[] = [
+  ...GRAVES_SCENES.things,
   ...GRAVES,
   ['keel-open-grave', -44.8, TOP, -52.6, 6],
   ['bench', -40.8, TOP, -44.4, 200],

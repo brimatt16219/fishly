@@ -1,6 +1,7 @@
 import type { FleetingRules } from './fleetingTypes.ts';
 import { LAWN } from './maps/rows.ts';
 import { WOOD_AT, WOOD_ROOT, WOOD_TALLY } from './places/overnightWood.ts';
+import { LEVEL as SIMMER } from './places/simmerdown/at.ts';
 import { DOUBTFUL_SPOTS } from './planned.ts';
 
 /**
@@ -109,7 +110,7 @@ export const FLEETING: FleetingRules = {
     area: 'near-isles',
     habitat: 'rain-bowl',
     bowls: [
-      { id: 'knoll-bowl', place: 'tidelight-knoll', x: 193.8, z: -161.6, base: LAWN },
+      { id: 'knoll-bowl', place: 'simmerdown/knoll', x: 183.8, z: -277.6, base: SIMMER.knoll },
       { id: 'orchard-bowl', place: 'windfall-orchard', x: 271, z: 103, base: LAWN },
       { id: 'wood-bowl', place: 'mothwick-wood', x: -110, z: -353, base: LAWN },
     ],

@@ -5,6 +5,7 @@ import { NETTLES_BOARDS } from './insides/crookgableTale.ts';
 import { STANDS } from './insides/danglesInsides.ts';
 import { DABNEYS_COUNTER } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
+import { SHOWROOM } from './insides/quayShops.ts';
 import { at } from './maps/quayPlaces.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
@@ -13,6 +14,7 @@ import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
+import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
@@ -26,6 +28,8 @@ export const SHOPS: ShopRules = {
   // The fish stall on the arrival quay.
   merchants: [
     { area: 'lanternquay', ...at.fishStall(0, 1), reach: 2.5 },
+    // Sidony Clogg's counter in Slipper Street, on Simmerdown.
+    { area: 'lanternquay', ...CLOGGS_COUNTER, reach: 1.9 },
     // Dabney Wrackley's counter in Flotsam Row, on Hollowkeel.
     { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9 },
     // Before Aunt Nettle's boards, on the street of the first roofs of Crookgable.
@@ -72,12 +76,12 @@ export const SHOPS: ShopRules = {
     // Before the stall of Sexton Moult in Undersold.
     { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],
-  // In front of the tackle shop on the rise.
+  // The showroom of the tackle shop on the rise: anywhere in it.
   rodShops: [
     {
       area: 'lanternquay',
-      ...at.tackle(0, 2.4),
-      reach: 2.5,
+      ...inRoom(SHOWROOM.room, SHOWROOM.x, SHOWROOM.z),
+      reach: SHOWROOM.reach,
       name: 'Tackle shop',
       wares: 'lanternquay',
       bags: true,

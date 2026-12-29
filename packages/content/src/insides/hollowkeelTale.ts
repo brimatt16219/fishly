@@ -31,7 +31,7 @@ const within = (room: string, x: number, z: number, person: Person): Townsperson
 const TALE = 'port-or-starboard';
 
 export const KEEL_FOLK: readonly Townsperson[] = [
-  ashore(-24, -9.4, {
+  ashore(-18, -10.4, {
     id: 'stroud',
     name: 'Marguerite Stroud',
     role: 'Captain, of half a ship',
@@ -170,6 +170,7 @@ export const KEEL_FOLK: readonly Townsperson[] = [
       'Thirteen hands went down with that ship. I have dug every one of them a grave, and a good one.',
       'Not one has so much as lain down in it to try. They wave, though. They are nice about it.',
       'I do not take it to heart. The digging is sound work, and the view from up here is lovely.',
+      'The old rows, by the church that fell down, were here before me. Those do lie in theirs. We nod.',
     ],
     says: [
       {

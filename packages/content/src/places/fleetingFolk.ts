@@ -4,6 +4,7 @@ import { inRoom } from '../insides/index.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { WOOD_AT } from './overnightWood.ts';
+import { LEVEL } from './simmerdown/at.ts';
 
 /**
  * Who has to do with what is not always there (tasks 5.14 and 5.55): the man who counts the
@@ -66,9 +67,9 @@ export const FLEETING_FOLK: readonly Townsperson[] = [
     name: 'Fenella Gage',
     role: 'Measures the rain',
     area,
-    x: 198,
-    z: -172,
-    y: LAWN,
+    x: 186,
+    z: -288,
+    y: LEVEL.knoll,
     turn: 30,
     reach: 2.3,
     greeting: 'Eleven millimetres!',

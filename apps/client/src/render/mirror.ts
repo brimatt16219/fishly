@@ -6,6 +6,9 @@ import * as THREE from 'three/webgpu';
  */
 export const MIRROR_HEIGHT = 64;
 
+/** The layer of what is in the picture and never in the mirrored one. The game camera sees it, and the mirror does not. */
+export const UNMIRRORED = 1;
+
 const right = new THREE.Vector3();
 const up = new THREE.Vector3();
 const back = new THREE.Vector3();

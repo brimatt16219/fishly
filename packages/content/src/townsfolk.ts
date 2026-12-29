@@ -37,7 +37,7 @@ import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { at } from './maps/quayPlaces.ts';
-import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { DOORMAN } from './nuisance.ts';
 import { OTHER_FOLK } from './otherFolk.ts';
@@ -63,6 +63,8 @@ import { NEAR_FOLK } from './places/nearFolk.ts';
 import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SEVEN_FOLK } from './places/sevenFolk.ts';
+import { SHRINE_Y } from './places/simmerdown/at.ts';
+import { SIMMER_FOLK } from './places/simmerdownTale.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
@@ -397,22 +399,23 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Gideon Burr',
     role: 'Woodcutter',
     area: 'lanternquay',
-    // Before his cottage at the edge of the wood, by the west road.
-    ...at.woodcutter(3.6, 5.6),
+    // In his yard, behind the rod that he is at work on.
+    ...at.yard(1.45, 0.85),
     y: LAWN,
     turn: 0,
     reach: 2.2,
-    pose: 'leans',
+    pose: 'works',
     greeting: 'Fine day for it.',
     lines: [
       'I cut what the storms bring down, and no more.',
-      'The bench by my door is for anybody. Bring your own wood.',
+      'The bench is for anybody. Bring your own wood. The roof is mine, and you may stand under it.',
+      'Corliss next door sells the rods. I make the part of them that breaks, and then I make it again.',
       'Cross by the footbridge. The stream is deeper than it looks.',
     ],
     says: [
       {
         when: { done: 'unclaimed', weather: ['wind', 'storm'] },
-        line: 'The cock on my roof says that it is blowing from the east. It has said so ever since you brought it back.',
+        line: 'The cock on my cottage says that it is blowing from the east. It has said so ever since you brought it back.',
       },
       {
         when: { weather: ['storm'] },
@@ -593,9 +596,9 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Altar keeper',
     area: 'lanternquay',
     // On Tidelight Knoll, beside the arch in the foot of the shrine.
-    x: 193,
-    y: TERRACE,
-    z: -167.2,
+    x: 183,
+    y: SHRINE_Y,
+    z: -283.2,
     turn: 50,
     reach: 2,
     pose: 'sits',
@@ -1260,6 +1263,7 @@ const PEOPLE: readonly Townsperson[] = [
     ],
   },
   ...NEAR_FOLK,
+  ...SIMMER_FOLK,
   ...KEEL_FOLK,
   ...CITY_FOLK,
   ...QUARTERHOLM_FOLK,

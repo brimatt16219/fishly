@@ -25,9 +25,9 @@ export const FLOTSAM_ODDS: FlotsamOdds = {
       [10, 4],
     ],
     'tidelight-knoll': [
-      [-11.2, 4.2],
-      [9.8, 5.2],
-      [-1, -10.6],
+      [15, -9],
+      [10, 15],
+      [17.6, 3],
     ],
     'gullwing-bar': [
       [-18.6, 2.2],

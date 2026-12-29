@@ -61,10 +61,10 @@ def drizzle(m, v):
     lay_ways(m, SHAPE, "drizzle", WAYS)
     x, z = SHAPE["spots"]["drizzle"]
     y = Y["lawn"]
-    for across, deep, colour in ((13.4, 14.5, "grassDark"), (11.2, 12.0, "grass")):
+    for across, deep, colour in ((13.4, 14.5, "stormMossLight"), (11.2, 12.0, "fenMoss")):
         flat(m, m.uneven([(x + px * across * (0.9 if px < 0 else 0.62), z + pz * deep) for px, pz in ring(1, 14)], 9, 0.5), y + 0.02).paint(colour)
     for px, pz, across, deep in ((5, -6, 2.6, 2.0), (-6.4, -2.6, 1.8, 2.6), (1, -7.4, 3.0, 1.3), (4, 5.4, 2.0, 1.4), (-5, 8, 2.6, 1.6)):
-        patch(m, x + px, z + pz, across, deep, y + 0.02, "grassDark", corners=8)
+        patch(m, x + px, z + pz, across, deep, y + 0.02, "stormMoss", corners=8)
     puddle = outline(SHAPE["puddle"])
     for by, up, colour in ((0.28, 0.034, "fenRootTop"), (0, 0.04, "wallBlue"), (-0.5, 0.046, "fishBlue"), (-1.15, 0.052, "paintBlue")):
         flat(m, grow(puddle, by) if by else puddle, y + up).paint(colour)

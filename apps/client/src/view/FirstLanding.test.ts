@@ -193,6 +193,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   crookgable: 20,
   // Over the lake, which lies twelve metres up.
   overlock: 14,
+  // The kettle on its summit.
+  simmerdown: 13,
 };
 
 describe('the flights of the game', () => {

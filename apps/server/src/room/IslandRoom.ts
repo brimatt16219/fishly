@@ -94,9 +94,11 @@ import {
   DAWN_HOUR,
   type Deeds,
   DREAMS_RECORD,
+  DRESSES_WITHIN,
   DUSK_HOUR,
   darkShapes,
   districtAt,
+  dresserNear,
   drySide,
   eveningsOf,
   FIRSTS_RECORD,
@@ -6132,7 +6134,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /**
    * A change of clothes. A signed-in player may change only what is worn,
-   * and only standing at a wardrobe; the body was chosen at sign-up, though
+   * and only standing at a wardrobe, that of the town or one at home; the body was chosen at sign-up, though
    * some may choose it once more. A development stand-in may change anything
    * anywhere. Nobody may wear a showpiece they have not earned.
    */
@@ -6163,7 +6165,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         JSON.stringify({ ...current, glider: look.glider }) === JSON.stringify(look) &&
         !seat.inside &&
         glideFrom(islandSettings.content.glides, x, z, 1) !== undefined;
-      if (!isGlider && wardrobeDistance(looks, 'lanternquay', x, z) > looks.wardrobeReach) {
+      if (
+        !isGlider &&
+        wardrobeDistance(looks, 'lanternquay', x, z) > looks.wardrobeReach &&
+        !this.isAtOwnWardrobe(seat)
+      ) {
         answer({ ok: false, problem: 'away' });
         return;
       }
@@ -6179,6 +6185,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.look = JSON.stringify(look);
     this.write(seat, (store, who) => store.setLook(who, look, remade));
     answer({ ok: true });
+  }
+
+  /** Whether they stand at a wardrobe of their own, in their own hall: there they change into what they have. */
+  private isAtOwnWardrobe(seat: Seat): boolean {
+    if (hallIn(seat.inside)?.hall !== seat.hall) return false;
+    const at = { x: seat.placed.x - HALL_AT.x, z: seat.placed.z - HALL_AT.z };
+    const { aquarium } = islandSettings.content;
+    return dresserNear(aquarium, seat.hall.placed, at, DRESSES_WITHIN + 0.6) !== undefined;
   }
 
   /** A bite took a piece of bait. */

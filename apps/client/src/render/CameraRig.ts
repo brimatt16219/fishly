@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { UNMIRRORED } from './mirror';
 import { snapToGrid } from './snap';
 
 /** Game pixels per metre of world. A character is about 29 game pixels tall. */
@@ -61,6 +62,10 @@ export class CameraRig {
   private readonly right = new THREE.Vector3();
   private readonly up = new THREE.Vector3();
   private readonly snappedFocus = new THREE.Vector3();
+
+  constructor() {
+    this.camera.layers.enable(UNMIRRORED);
+  }
 
   /** Sets how many game pixels the camera sees. */
   setViewSize(widthPixels: number, heightPixels: number): void {

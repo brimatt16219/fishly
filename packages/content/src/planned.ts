@@ -51,6 +51,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   },
   { id: 'godsdeep', name: 'Soundings', x: -985, z: 130, radius: 120, levels: [235, 300] },
   // The big islands that small ones grew into (task 5.133).
+  { id: 'simmerdown', name: 'Simmerdown', x: 90, z: -240, radius: 119, levels: [5, 45] },
   { id: 'hollowkeel', name: 'Hollowkeel', x: -200, z: 143, radius: 112, levels: [1, 40] },
   { id: 'crookgable', name: 'Crookgable', x: -92, z: 398, radius: 100, levels: [60, 100] },
   // The late small places.
@@ -74,7 +75,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
-  { id: 'fort-pretend', name: 'Fort Pretend', x: -70, z: -146, radius: 28, levels: [8, 30] },
   {
     id: 'overnight-wood',
     name: 'The Overnight Wood',
@@ -83,7 +83,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 28,
     levels: [15, 60],
   },
-  { id: 'long-way-down', name: 'The Long Way Down', x: 60, z: -376, radius: 34, levels: [20, 45] },
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
@@ -187,7 +186,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-560, -260],
   [410, 150],
   [-390, 480],
-  [240, -350],
+  [225, -425],
 ];
 export const DOUBTFUL_RADIUS = 16;
 

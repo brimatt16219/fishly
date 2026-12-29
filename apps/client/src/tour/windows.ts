@@ -1358,6 +1358,15 @@ export function makeWindows(player: MadeUp): Opening[] {
         }),
     },
     {
+      name: 'wardrobe-home',
+      open: () =>
+        looks.open('wardrobe', LOOKS.starting, {
+          remake: false,
+          home: true,
+          progress: () => ({ have: 0, need: 9 }),
+        }),
+    },
+    {
       name: 'wardrobe-ware',
       open: () =>
         looks.open(

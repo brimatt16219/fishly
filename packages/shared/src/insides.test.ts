@@ -60,7 +60,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },
-  'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
+  'tidelight-knoll': { x: 180, z: -262.8 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
