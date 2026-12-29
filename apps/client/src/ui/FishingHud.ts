@@ -228,12 +228,12 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   };
   if (isDrawn) return over();
   if (picture.held) {
-    // Pale and with a dark line round it, so that it shows on a pale bar as well.
+    // Pale and with a dark line round it, so that it shows on a pale bar as well. Not over it:
+    // that row of the bar stays clear, however a rod dresses it.
     const edge = shape(picture.inTheAir ? LANDING : inks.fish, DARK);
     for (const [x, y] of [
       [-1, 0],
       [1, 0],
-      [0, -1],
       [0, 1],
     ] as const) {
       overlay(sprite, edge, fishLeft + x, fishTop + y);

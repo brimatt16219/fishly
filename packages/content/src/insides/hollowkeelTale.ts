@@ -659,10 +659,10 @@ export const KEEL_RODS: readonly Rod[] = [
     soldIn: 'near-isles',
     price: 120_000,
     level: 40,
-    stats: { lure: 52, luck: 118, control: 26, calm: 26, strength: 6_000 },
+    stats: { lure: 52, luck: 110, control: 26, calm: 26, strength: 6_000 },
     gives: {
       moments: [{ kind: 'hand', holds: 3, seconds: 1.2, stops: 0.8 }],
-      hand: { chance: 0.25, most: 3, who: 'The Old Hand', ship: { clean: 3, looks: 2 } },
+      hand: { chance: 0.1, most: 3, who: 'The Old Hand', ship: { clean: 3, looks: 2 } },
     },
     effect: { kind: 'bubbles', colors: [0xeafff4, 0x8fe3cf, 0x2b7f92], rate: 4, burst: 16 },
   },

@@ -19,8 +19,8 @@ import {
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
-/** Seconds from one moment of a rod to the next that others are shown, at the least. */
-const BETWEEN = 0.12;
+/** Others are shown no more than two moments of a rod in so many seconds: a charge is full and fired at once. */
+const BETWEEN = 0.25;
 /** How far off others see them, in metres. */
 const SEEN_WITHIN = 60;
 
@@ -43,7 +43,7 @@ export class RodWorks {
   private readonly kept = new Map<string, Map<string, RodKept>>();
   private left: Left[] = [];
   private ids = 0;
-  private readonly didAt = new Map<string, number>();
+  private readonly didAt = new Map<string, [number, number]>();
   private readonly room: Around;
   /** Seconds, by the room's clock. */
   private readonly now: () => number;
@@ -158,8 +158,9 @@ export class RodWorks {
     const { gives } = seat.host.working;
     if (!seat.host.fights || !gives?.moments?.some(({ kind }) => kind === moment)) return;
     const now = this.now();
-    if (now - (this.didAt.get(seat.id) ?? Number.NEGATIVE_INFINITY) < BETWEEN) return;
-    this.didAt.set(seat.id, now);
+    const [before, last] = this.didAt.get(seat.id) ?? [-BETWEEN, -BETWEEN];
+    if (now - before < BETWEEN) return;
+    this.didAt.set(seat.id, [last, now]);
     this.showMoment(seat.id, moment, n);
   }
 

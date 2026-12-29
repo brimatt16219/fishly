@@ -1837,7 +1837,7 @@ Nobody lands more by not playing: a player who never touches the reel, or never 
 
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
 
-### Rods with a moment (decided 2026-12-29, not built)
+### Rods with a moment (decided 2026-12-29; the six of Hollowkeel and Simmerdown are built)
 
 The owner found our rods dull beside Fisch's. All 293 of theirs were read and looked at beside our 95: `docs/research/rods.md`. Ours have the ideas and hide them: a rod that pulls at the fish makes a small sound and little else, and 18 do nothing at all.
 
@@ -1872,6 +1872,23 @@ The owner found our rods dull beside Fisch's. All 293 of theirs were read and lo
 | Owlight    | Sit-Up-Late (stands) | 35    | The tale                                             | It dreams: at each cast its numbers are others, and a small dream over the bobber shows which                       |
 | Owlight    | Crumbs of the Sun    | 28    | Shop                                                 | Crumbs of light fall to be caught, conkers fall to be dodged                                                        |
 | Owlight    | Lullaby              | 50    | The five wooden owls, once they have slept           | The whole fight is a small tune: notes to hit in time until the fish is asleep                                      |
+
+**Built, the first six** (task 5.136; names and numbers proposed). Coins an hour are those of a steady stand-in on the Near Isles who has mastered nothing, beside the same rod without its gift:
+
+| Rod           | Luck / lure / Control / Calm / kg | Coins an hour (without) | What it does in numbers                                                                                                         |
+| ------------- | --------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Compromise    | 24 / 18 / 12 / 12 / 700           | 4,710 (4,630)           | A wave every 4 s                                                                                                                |
+| Long Dipper   | 34 / 29 / 14 / 15 / 900           | 5,400 (5,310)           | A dumpling every 3 s, which lies there for 2 s                                                                                  |
+| Last Round    | 58 / 34 / 6 / 18 / 3,200          | 6,640 (6,150)           | 3.5 s on the fish to fill; the shot is worth 2 s and the fish goes at half its speed for 3 s. 22,000 coins                      |
+| Nine Lanterns | 78 / 32 / 30 / 22 / 2,600         | 7,060 (6,840)           | A lantern for every 0.6 s on the fish. 32,000 coins                                                                             |
+| Old Hand      | 110 / 52 / 26 / 26 / 6,000        | 11,570 (8,760)          | One fight in ten leaves a fish in the hand, at most three, one given with each catch. The ship brings the rarer of two fish     |
+| The Lid       | 185 / 62 / 28 / 30 / 7,500        | 11,260 (10,320)         | 5 s on the fish without a slip, then a stun of 2 s. The pool lies for 45 s and fish bite 15% sooner in it for everybody near it |
+
+Beside them: The Tenth Lamp of level 45 brings 10,890, the Quickmatch Rod of level 50 brings 11,200 and the Moonrake Rod of level 60 brings 12,490.
+
+- **The Old Hand's locker** (proposed) is an alcove in the hold of the galleon, with a stone finger for each of five fish of Hollowkeel's own waters. What one has given stays given. With the fifth the door stands open for a minute for everybody near, and in it the rod is for sale for 120,000 coins. It takes no list of the area's fish to be finished, as Fisch's door does.
+- **The Lid's way** (proposed) is a small tale, Under Pressure, from level 45 and after Simmerdown's own: turn five steam pipes until they meet, and bring a Copperbottom.
+- **The two showpieces are larger than the rule for rods allowed,** which was not changed: what is grand about them happens on the water, where a ship of 8 m and a lid of 2.6 m come up.
 
 Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
 

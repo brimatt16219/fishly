@@ -1249,11 +1249,12 @@ export class FishingHost {
     const { working: rod } = this;
     const { kept, keep, leave } = this.options;
     if (!kept || !remembers(rod.gives)) return NOT_REMEMBERED;
-    // Its hand has one for itself now and then where it snatched, and always from its ship.
+    // Its hand has one for itself now and then where it snatched.
     const caught =
       gear.hand !== undefined &&
       !water.lone &&
-      (ship === true || (snatched > 0 && stream(seed, 'hand')() < gear.hand.chance));
+      snatched > 0 &&
+      stream(seed, 'hand')() < gear.hand.chance;
     const landed = { clean, spent, fish: fish.fishId, caught, ship: ship === true };
     const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, landed);
     const put = (next: RodKept): void => {

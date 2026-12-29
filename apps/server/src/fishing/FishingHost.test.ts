@@ -1264,13 +1264,12 @@ describe('a rod with something of its own', () => {
     expect(holding('old-hand-rod').land().second).toBeUndefined();
   });
 
-  it('calls its ship up after three clean catches in a row, once, and has a fish of it', () => {
+  it('calls its ship up after three clean catches in a row, and once', () => {
     const shown: string[] = [];
     const one = holding('old-hand-rod', { turns: 2 }, { show: ({ type }) => shown.push(type) });
     one.land();
     expect(one.kept().turns).toBe(3);
     expect(shown).not.toContain('ship');
-    const had = one.kept().meals;
     one.bite();
     expect(shown).toContain('ship');
     expect(one.game.sent.find(({ type }) => type === 'fishing')).toMatchObject({ ship: true });
@@ -1279,7 +1278,6 @@ describe('a rod with something of its own', () => {
     playFight(one.game, chase);
     one.game.host.receive({ type: 'done' });
     expect(one.kept().turns).toBe(0);
-    expect(one.kept().meals).toBe(had > 0 ? had : 1);
     // One that gets away takes the count with it.
     const lost = holding('old-hand-rod', { turns: 2 });
     lost.bite();

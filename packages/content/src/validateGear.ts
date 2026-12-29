@@ -323,7 +323,7 @@ function checkAbility(
   }
 }
 
-/** Each brings no more than about a third of the seconds that it takes, or it would be the fight. */
+/** Each brings no more than 0.62 of the seconds on the fish that it takes, or it would be the fight. */
 const MOST_BROUGHT = 0.62;
 
 function checkMoment(entry: Entry, moment: RodMoment, name: string): void {

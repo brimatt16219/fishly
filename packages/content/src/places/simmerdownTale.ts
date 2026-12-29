@@ -600,8 +600,8 @@ export const SIMMER_RODS: readonly Rod[] = [
     soldIn: 'near-isles',
     price: 32_000,
     level: 26,
-    // The widest bar of its level, and slow to a bite: it has to be lit first.
-    stats: { lure: 24, luck: 66, control: 30, calm: 22, strength: 2_600 },
+    // The widest bar of its level, and it has to be lit first.
+    stats: { lure: 32, luck: 78, control: 30, calm: 22, strength: 2_600 },
     gives: { moments: [{ kind: 'lamps', count: 9, each: 0.6, seconds: 3, stops: 1.2 }] },
     effect: { kind: 'embers', colors: [0xfff4c0, 0xffb347, 0xe0555c], rate: 3, burst: 9 },
   },
@@ -616,10 +616,10 @@ export const SIMMER_RODS: readonly Rod[] = [
     price: 0,
     worth: 140_000,
     level: 45,
-    stats: { lure: 54, luck: 124, control: 28, calm: 30, strength: 14_000 },
+    stats: { lure: 62, luck: 185, control: 28, calm: 30, strength: 7_500 },
     gives: {
-      moments: [{ kind: 'slam', holds: 5, rests: 3, seconds: 2.6, stops: 2 }],
-      leaves: { every: 1, seconds: 45, radius: 3.5, wait: 0.9 },
+      moments: [{ kind: 'slam', holds: 5, rests: 3, seconds: 3.1, stops: 2 }],
+      leaves: { every: 1, seconds: 45, radius: 3.5, wait: 0.85 },
     },
     effect: { kind: 'embers', colors: [0xffffff, 0xe6f6ff, 0xe2a060], rate: 4, burst: 16 },
   },
