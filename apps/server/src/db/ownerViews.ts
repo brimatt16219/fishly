@@ -451,6 +451,12 @@ export function reasonGroup(reason: string): string {
 
 const GUIDE_WORDS: Record<string, string> = {
   meet: 'Before Old Bascombe',
+  cast: 'In the boat, before the first fish',
+  land: 'In the boat, on the way ashore',
+  pack: 'At the bag',
+  book: 'At the book',
+  rod: 'On the way to the tackle shop',
+  map: 'At the map',
   catch: 'Before a first catch',
   sell: 'Before a first sale',
   save: 'Saving for a rod',
