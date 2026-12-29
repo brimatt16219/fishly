@@ -41,6 +41,10 @@ export const UNDERSOLD_FOLK: readonly Townsperson[] = [
         line: 'Did you let the first one go? And who was there? No, do not say. I like to imagine it.',
       },
       {
+        when: { done: 'the-quiet-hands' },
+        line: 'The house is quiet again, I hear. Whist sent me a letter. It was signed. I have read it twice.',
+      },
+      {
         when: { rod: 'say-again-rod' },
         line: 'I should not say anything into that shell that you would mind hearing at breakfast.',
       },

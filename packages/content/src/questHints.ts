@@ -66,7 +66,7 @@ const HINTS: Readonly<Record<string, Readonly<Record<number, Hints>>>> = {
     ],
     3: [
       'She sells what others have stopped looking for.',
-      'A rock in the sea, one stall on it, and nothing else at all.',
+      'One stall on a rock, at the corner of a town that minds its own business.',
       "Tamsin Rook, on Pedlar's Stack. Have one coin on you.",
     ],
     4: [

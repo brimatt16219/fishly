@@ -158,7 +158,17 @@ export const FLIGHTS: readonly Flight[] = [
       [4, 9, -6],
     ],
   },
-  { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
+  {
+    place: 'crookgable',
+    line: 'Nobody has seen anything',
+    seconds: 5.6,
+    // In over the harbour, up over the roofs, and to the lamp in the top window.
+    stops: [
+      [14, 5, 40],
+      [-8, 9, 4],
+      [-4, 20, -52],
+    ],
+  },
   {
     place: 'tidelight-knoll',
     line: 'The lamp that never goes out',
@@ -385,16 +395,6 @@ export const FLIGHTS: readonly Flight[] = [
       [-22, 7, -14],
       [14, 5, -9],
       [0, 3, 4],
-    ],
-  },
-  {
-    place: 'everybodys-evening',
-    line: 'Take a stone, any stone',
-    seconds: 4.8,
-    stops: [
-      [14, 4, 8],
-      [-12, 6, 4],
-      [0, 2.4, -3],
     ],
   },
   // Over one fort and the strait, and in from the other to the kettle.

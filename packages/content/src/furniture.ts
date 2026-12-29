@@ -106,6 +106,22 @@ export const FURNITURE: FurnitureRules = {
       paint: 0,
     },
     {
+      id: 'false-bookcase',
+      name: 'False Bookcase',
+      description: 'From Crookgable. One of the books is a handle. It is a dull one.',
+      price: 18_000,
+      size: [1.6, 0.5],
+      paint: 9,
+    },
+    {
+      id: 'red-lamp',
+      name: 'Red Lamp',
+      description: 'From Crookgable. Put it in a window, and explain nothing.',
+      price: 9_000,
+      size: [0.5, 0.5],
+      paint: 8,
+    },
+    {
       id: 'settle',
       name: 'Three-Seat Settle',
       description: 'For three friends, or for one with a book.',

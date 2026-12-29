@@ -12,6 +12,7 @@ import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
 import { COPPERWOOD_FISH } from './fish/copperwood.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
+import { CROOKGABLE_FISH } from './fish/crookgable.ts';
 import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
@@ -818,6 +819,7 @@ export const FISH: readonly FishSpecies[] = [
   ...KETTLE_ROCK_FISH,
   ...SNUFFED_LIGHT_FISH,
   ...HOLLOWKEEL_FISH,
+  ...CROOKGABLE_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

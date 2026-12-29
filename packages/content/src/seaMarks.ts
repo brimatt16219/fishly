@@ -62,8 +62,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       id: 'chain',
       name: 'A chain',
       words: 'A chain. It goes up. Whatever comes past here has been travelling for a while.',
-      x: -152,
-      z: 464,
+      x: -260,
+      z: 490,
       turn: 0,
     },
     {

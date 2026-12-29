@@ -24,6 +24,7 @@ import {
   KEY_THINGS,
   LAMP_ROUND,
   LOOKS,
+  MARKET,
   NIGHT,
   type OutlineId,
   PRIZE_CHOICES,
@@ -201,8 +202,12 @@ export function earnWords(earn: Earn): string {
       const festival = FESTIVALS.find(({ id }) => id === earn.festival);
       return `From the festival ${festival?.name ?? ''}, while it is on`;
     }
-    case 'stall':
-      return 'Sold under the old boat on the market street, every second night';
+    case 'stall': {
+      const stall = MARKET.stalls.find(({ wares }) => wares.some(({ id }) => id === earn.thing));
+      return stall?.town
+        ? `Sold in Crookgable, behind the Blind Gate, one night in ${stall.round}`
+        : 'Sold under the old boat on the market street, every second night';
+    }
     case 'crate':
       return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'wardrobe': {

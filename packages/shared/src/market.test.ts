@@ -23,11 +23,12 @@ describe('the nights of Undersold', () => {
     expect(nightAfter(7, 5, 8)).toBe(7);
   });
 
-  it('put every ware out again within two, and the rods and relics on each', () => {
+  it('put every ware out again within a round, and the rods and relics on each', () => {
     for (const stall of MARKET.stalls) {
-      const seen = new Set([...waresOn(stall, 40), ...waresOn(stall, 41)]);
+      const { round = 2 } = stall;
+      const seen = new Set(Array.from({ length: round }, (_, i) => waresOn(stall, 40 + i)).flat());
       expect(seen.size, stall.id).toBe(stall.wares.length);
-      expect(waresOn(stall, 40), stall.id).toEqual(waresOn(stall, 42));
+      expect(waresOn(stall, 40), stall.id).toEqual(waresOn(stall, 40 + round));
     }
     const hooks = MARKET.stalls.find(({ id }) => id === 'hooks');
     expect(hooks && waresOn(hooks, 1)).toHaveLength(5);

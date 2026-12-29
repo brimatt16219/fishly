@@ -1,3 +1,4 @@
+import { CITY_MARKET } from './crookgableMarket.ts';
 import { inRoom } from './insides/index.ts';
 import { MARKET_DOOR, STALL_SPOTS } from './insides/undersoldInsides.ts';
 import { at } from './maps/quayPlaces.ts';
@@ -263,6 +264,7 @@ export const MARKET: MarketRules = {
         { kind: 'bobber', id: 'spare-hole', price: 22_000, night: 1 },
       ],
     },
+    ...CITY_MARKET,
   ],
   buyer: {
     person: 'moult',

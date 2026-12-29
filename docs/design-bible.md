@@ -169,7 +169,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 #### Crookgable, the thieves' city (theme decided 2026-12-29; the name and everything below it proposed)
 
-Levels 60 to 100. Its middle is at (-82, 382), south of home between Hollowkeel and Coral Steps, about 110 m in radius. It climbs from its harbour in the south to its highest house in the north, because the camera looks north: each row of houses is the wall of the next street up, and **its flat roofs are the edge of that street.** So nobody walks behind a tall house, no lane is hidden from a phone, and the ways over the roofs are real ways.
+Levels 60 to 100. Its middle is at (-92, 398), south of home between Hollowkeel and Coral Steps, and it is 100 m in radius: with the 60 m of sea that every two places keep between them there is no room for more. It climbs from its harbour in the south to its highest house in the north, because the camera looks north: each row of houses is the wall of the next street up, and **its flat roofs are the edge of that street.** So nobody walks behind a tall house, no lane is hidden from a phone, and the ways over the roofs are real ways.
 
 ```text
                  N (up)
@@ -192,16 +192,16 @@ Levels 60 to 100. Its middle is at (-82, 382), south of home between Hollowkeel 
    [] a flight of stairs    # the market's door    === a jetty
 ```
 
-| District                | What is there                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lookaway Quay           | The harbour. The Watch counts what comes in by the front, and nothing else                                                                       |
-| Everybody's Evening     | The tavern. Its round terrace over the water is the old pier, with its eight stones, its stage and its cook. Open to every level                  |
-| Elbow Lanes             | The lowest streets, one arm wide for the eye and three metres for the feet. The market's door is at a blind end                                   |
-| The Upper Lanes         | The street on the first roofs, with a long roof that runs out over the lower town                                                                  |
-| The Slates              | The roofs themselves: planks from house to house, a cistern that one fishes in, a trader who is only up there                                      |
-| The Vats                | The dyers' yard in the west, where the smoke gets its colours                                                                                     |
-| The Tall Story          | The landmark: nine crooked houses one on top of another. In the highest window a red lamp burns. Nobody lights it, and it is never explained        |
-| Pedlar's Stack          | Tamsin Rook, her hut and her prices, as ever, on the corner nearest home with a jetty of her own. Open to every level                              |
+| District            | What is there                                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lookaway Quay       | The harbour. The Watch counts what comes in by the front, and nothing else                                                                   |
+| Everybody's Evening | The tavern. Its round terrace over the water is the old pier, with its eight stones, its stage and its cook. Open to every level             |
+| Elbow Lanes         | The lowest streets, one arm wide for the eye and three metres for the feet. The market's door is at a blind end                              |
+| The Upper Lanes     | The street on the first roofs, with a long roof that runs out over the lower town                                                            |
+| The Slates          | The roofs themselves: planks from house to house, a cistern that one fishes in, a trader who is only up there                                |
+| The Vats            | The dyers' yard in the west, where the smoke gets its colours                                                                                |
+| The Tall Story      | The landmark: nine crooked houses one on top of another. In the highest window a red lamp burns. Nobody lights it, and it is never explained |
+| Pedlar's Stack      | Tamsin Rook, her hut and her prices, as ever, on the corner nearest home with a jetty of her own. Open to every level                        |
 
 - **Not Lashings, not Undersold, not Hollowkeel:** no pirates, no ships, no dead. Undersold is the branch that the guild opened in a town where nobody would look. This is the head house.
 - **The guild** is called the Quiet Hands. It takes nothing from anybody any more. **What it guards are names:** a book of all who came here to be somebody else. The Watch wants that book.

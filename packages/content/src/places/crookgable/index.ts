@@ -1,0 +1,70 @@
+import type { LargePlaceData } from '../types.ts';
+import { CROOKGABLE_AT, SPOTS } from './at.ts';
+import { EVENING } from './evening.ts';
+import { LANES } from './lanes.ts';
+import { QUAY } from './quay.ts';
+import { SLATES } from './slates.ts';
+import { JETTY, STACK } from './stack.ts';
+import { STORY } from './story.ts';
+import { VATS } from './vats.ts';
+
+/**
+ * Crookgable (task 5.133), the thieves' city and the third of the thirteen big islands:
+ * Pedlar's Stack and Everybody's Evening with a town between them that is on no list. Its streets
+ * lie on the roofs of the streets below. Undersold, under a boat at Lanternquay, is a branch of
+ * the market here (`../../crookgableMarket.ts`).
+ */
+export const CROOKGABLE: LargePlaceData = {
+  sea: {
+    id: 'crookgable',
+    name: 'Crookgable',
+    note: 'A city with its hood up. Nobody here has ever seen anything.',
+    ...CROOKGABLE_AT,
+    radius: 100,
+  },
+  area: 'midway-isles',
+  dock: {
+    x: 4,
+    z: 56,
+    reach: 3,
+    name: 'Lookaway Quay',
+    sells: false,
+    ferry: true,
+    moorings: [
+      { x: 8.8, z: 70, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 4, z: 76.6, turn: -90, length: 15, beam: 4.7 },
+    ],
+  },
+  // Both old places keep their landing: the pedlar's is the nearest to home.
+  more: [
+    {
+      x: JETTY.x + 0.6,
+      z: JETTY.z + 1.6,
+      reach: 2.6,
+      name: "Pedlar's Stack",
+      sells: false,
+      ferry: true,
+      moorings: [
+        { x: JETTY.x + 4.6, z: JETTY.z - 8, turn: 180, length: 6.3, beam: 2.4 },
+        { x: JETTY.x, z: JETTY.z - 13.8, turn: 90, length: 15, beam: 4.7 },
+      ],
+    },
+    {
+      x: SPOTS.evening.x,
+      z: SPOTS.evening.z + 13.2,
+      reach: 2.6,
+      name: "Everybody's Evening",
+      sells: false,
+      ferry: true,
+      moorings: [
+        { x: SPOTS.evening.x - 4.8, z: SPOTS.evening.z + 14, turn: 0, length: 6.3, beam: 2.4 },
+        { x: SPOTS.evening.x, z: SPOTS.evening.z + 18.7, turn: -90, length: 15, beam: 4.7 },
+      ],
+    },
+  ],
+  wakes: [
+    [0, 51],
+    [-6, 52],
+  ],
+  parts: [QUAY, LANES, EVENING, STACK, SLATES, VATS, STORY],
+};

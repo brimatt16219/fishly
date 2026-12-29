@@ -189,6 +189,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   swelter: 22,
   'stormcrown-isles': 21,
   'sunken-choir': 24,
+  // The lamp in the top window of the Tall Story.
+  crookgable: 20,
   // Over the lake, which lies twelve metres up.
   overlock: 14,
 };

@@ -692,6 +692,25 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // Felt, and a red lamp that burns at one end only.
+  'softshoe-rod': {
+    rim: 'q',
+    track: 'x',
+    rest: 'V',
+    fill: 'v',
+    grain: 'p',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..rr../..gr../.qqqq./.qVVq./.qVVq./.qVvq./.qVVq./.qVVq./.qVvq./.qVVq./.qVVq./.qVvq./.qVVq./.qVVq./.qqqq./..xx../..xx..',
+    ),
+    crest: [
+      art(
+        '.....qqqqq...../....qVVVVVq..../...qVxxxxxVq.../..qVxxgxgxxVq../..qVxxxxxxxVq../.qVVVxxxxxVVVq./qqqqqqqqqqqqqqq',
+      ),
+    ],
+  },
   'pothook-rod': {
     rim: 'A',
     track: 'E',

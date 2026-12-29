@@ -1,5 +1,6 @@
 import { ROCK } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
+import { STACK_AT } from './crookgable/at.ts';
 import { SNUFFED_LIGHT_AT } from './hollowkeel/at.ts';
 import { OPEN_PALM, PALM } from './openPalm.ts';
 
@@ -189,9 +190,9 @@ export const NEAR_HIDDEN: readonly HiddenPlace[] = [
     name: 'Under the great kettle',
     hint: 'A kettle that size has never been filled with tea.',
     label: 'Knock on the kettle',
-    x: 96 + 3.4,
-    y: 0.6,
-    z: 186 - 3.9,
+    x: STACK_AT.x + 3.4,
+    y: 0.95,
+    z: STACK_AT.z - 3.9,
     reach: 1.6,
     lines: [
       'It rings for a long while, and then something inside it slides.',

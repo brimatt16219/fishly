@@ -118,7 +118,7 @@ describe('the places in the sea', () => {
 
   it('are built as a player nears them, nearest first, and kept until well behind', () => {
     const home = SEA.places[0];
-    const stack = SEA.places.find(({ id }) => id === 'pedlars-stack');
+    const stack = SEA.places.find(({ id }) => id === 'crookgable');
     if (!home || !stack) throw new Error('Two places are needed');
     expect(placesWanted(SEA.places, none, 2, 12)[0]).toBe(home.id);
     expect(placesWanted(SEA.places, none, stack.x, stack.z)[0]).toBe(stack.id);

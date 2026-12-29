@@ -117,7 +117,7 @@ describe('the ways', () => {
     expect(again.x).toBeCloseTo(start.x, 5);
     expect(round.at(-3).x).toBeCloseTo(round.at(round.length - 3).x, 5);
     const across = wayOf(hunt('hum-below'));
-    expect(across.at(across.length + 50)).toMatchObject({ x: -88, z: 322 });
+    expect(across.at(across.length + 50)).toMatchObject({ x: 196, z: 186 });
     expect(across.at(-50)).toMatchObject({ x: -72, z: 74 });
   });
 

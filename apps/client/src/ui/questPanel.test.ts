@@ -35,7 +35,7 @@ const person = (id: string): Townsperson => {
 describe('what the quest book says', () => {
   it('says what somebody does and which island they stand on', () => {
     expect(roleWords(person('nell'))).toBe('Beachcomber on Lanternquay');
-    expect(roleWords(person('tamsin'))).toBe("Sea trader on Pedlar's Stack");
+    expect(roleWords(person('tamsin'))).toBe('Sea trader on Crookgable');
     expect(giverWords(person('ilo'))).toBe('For Keeper Ilo, shrine keeper on Coral Steps');
   });
 

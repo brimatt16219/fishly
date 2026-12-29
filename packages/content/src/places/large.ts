@@ -1,4 +1,5 @@
 import { SUNKEN_CHOIR } from './choir/index.ts';
+import { CROOKGABLE } from './crookgable/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { GODSDEEP_TOWN } from './godsdeep/index.ts';
 import { HOLLOWKEEL } from './hollowkeel/index.ts';
@@ -27,6 +28,7 @@ declare global {
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
   HOLLOWKEEL,
+  CROOKGABLE,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

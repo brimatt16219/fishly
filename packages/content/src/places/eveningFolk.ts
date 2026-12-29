@@ -1,6 +1,6 @@
 import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { EVENING_AT } from './everybodysEvening.ts';
+import { EVENING_AT } from './crookgable/at.ts';
 
 /**
  * Who is at Everybody's Evening: the cook, whoever leads the band, and one guest at a time,

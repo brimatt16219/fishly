@@ -125,6 +125,8 @@ export const KILN: KilnRules = {
         'used-worm',
         'fizzing-lozenge',
         'cold-porridge',
+        'hush-crumb',
+        'good-excuse',
         'fog-dumpling',
         'road-crumb',
         'treacle-toffee',
@@ -155,6 +157,7 @@ export const KILN: KilnRules = {
         'glowpaste',
         'goldleaf-minnow',
         'warm-rumour',
+        'loaded-question',
         'bookworm',
         'daylight-button',
         'blink-shrimp',
@@ -167,6 +170,7 @@ export const KILN: KilnRules = {
       baits: [
         'sugared-fly',
         'changeling-grub',
+        'forged-fly',
         'fern-moth',
         'nectar-drop',
         'amber-fly',
@@ -183,6 +187,7 @@ export const KILN: KilnRules = {
       says: 'Something round and white rolls about in it.',
       baits: [
         'salted-roe',
+        'secondhand-moon',
         'peeler-crab',
         'loud-cheese',
         'saucer-crumb',

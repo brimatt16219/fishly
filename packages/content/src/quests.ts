@@ -22,6 +22,7 @@ import { CANDLE_PUZZLES, CANDLE_QUESTS } from './insides/candleFolk.ts';
 import { CARRIED_QUESTS } from './insides/carriedFolk.ts';
 import { CLOAKROOM_QUESTS } from './insides/cloakroomFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
+import { CITY_QUESTS } from './insides/crookgableTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { GEODE_QUESTS } from './insides/geodeFolk.ts';
@@ -345,13 +346,13 @@ const ALL_QUESTS: readonly Quest[] = [
     needs: { level: 5 },
     ask: [
       "Tamsin Rook out on Pedlar's Stack asked me for a new hinge, a month ago now.",
-      'You will want a boat, or a friend with one. It is the first rock out from the docks.',
+      'You will want a boat, or a friend with one. It is south, the near corner of a town that says it is not there.',
     ],
     steps: [
       {
         goal: "Take the hinge to Tamsin on Pedlar's Stack",
         waiting:
-          "Pedlar's Stack is the first rock out from the docks. Aboard, the arrows show the way.",
+          "Pedlar's Stack is south of the docks, at the near corner of Crookgable. Aboard, the arrows show the way.",
         task: {
           by: 'talk',
           person: 'tamsin',
@@ -1198,6 +1199,7 @@ const ALL_QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...KEEL_QUESTS,
+  ...CITY_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

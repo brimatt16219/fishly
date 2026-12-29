@@ -1,3 +1,4 @@
+import { CITY_LOOKS } from './crookgableGear.ts';
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
 import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
@@ -257,6 +258,7 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'crew', crew: 'quiet-survey', rank: 2 },
       },
       ...UNDERSOLD_LOOKS.hat,
+      ...CITY_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       { id: 'drowned', name: 'Drowned hat', earn: offTheTide('drowned', 4_000) },
       {
@@ -288,6 +290,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'blank', name: 'Blank face', earn: { by: 'places', ids: ['room-of-faces'] } },
       { id: 'hollow', name: 'Hollow Mask', earn: { by: 'boss', boss: 'ithmere', wins: 3 } },
       ...UNDERSOLD_LOOKS.glasses,
+      ...CITY_LOOKS.glasses,
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -325,6 +328,7 @@ export const LOOKS: LookCatalogue = {
       },
       { id: 'medal', name: 'Medal', earn: { by: 'catches', catches: 1000 } },
       ...UNDERSOLD_LOOKS.neck,
+      ...CITY_LOOKS.neck,
     ],
     topStyle: [
       { id: 'shirt', name: 'Shirt' },
@@ -434,6 +438,7 @@ export const LOOKS: LookCatalogue = {
       },
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
+      ...CITY_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],

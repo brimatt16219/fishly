@@ -278,14 +278,14 @@ describe('the sea', () => {
   it('refuses places too close, too far out or with no landing, and a shop out on the water', () => {
     expect(
       changed((content) => {
-        const [home, stack] = content.sea.places;
-        if (home && stack) Object.assign(stack, { x: 80, z: 0 });
+        const [home, knoll] = content.sea.places;
+        if (home && knoll) Object.assign(knoll, { x: 80, z: 0 });
       }),
     ).toEqual(
       expect.arrayContaining([
-        'Place "lanternquay": it is too near Pedlar\'s Stack.',
-        'Place "pedlars-stack": no boat can be called there.',
-        'Sea: Tamsin Rook at 98.6, 189.6 is in none of its places.',
+        'Place "lanternquay": it is too near Tidelight Knoll.',
+        'Place "tidelight-knoll": no boat can be called there.',
+        'Sea: Enid Tallow at 193, -167.2 is in none of its places.',
       ]),
     );
     expect(

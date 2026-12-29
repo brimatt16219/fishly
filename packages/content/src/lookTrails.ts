@@ -38,6 +38,7 @@ export const TRAIL_STYLES: readonly LookStyle[] = [
   { id: 'frost', name: 'Frost', earn: boxed('deepwater', 'trail-frost', 40_000) },
   { id: 'cinders', name: 'Cinders', earn: boxed('deepwater', 'trail-cinders', 40_000) },
   { id: 'stardust', name: 'Stardust', earn: boxed('deepwater', 'trail-stardust', 120_000) },
+  { id: 'chimneysmoke', name: 'Smoke', earn: { by: 'quest', quest: 'the-tenth-floor' } },
 ];
 
 export const TRAILS: Readonly<Record<string, Trail>> = {
@@ -47,6 +48,17 @@ export const TRAILS: Readonly<Record<string, Trail>> = {
     every: 0.9,
     seconds: 1.1,
     rise: 0,
+  },
+  // Purple and red by turns, as over the Vats of Crookgable.
+  chimneysmoke: {
+    shapes: ['bubble', 'smallBubble', 'dot'],
+    inks: [
+      [0xc89af0, 0x6a4a9a],
+      [0xff8a96, 0x8a3a5a],
+    ],
+    every: 0.6,
+    seconds: 1.9,
+    rise: 12,
   },
   petals: {
     shapes: ['petal'],

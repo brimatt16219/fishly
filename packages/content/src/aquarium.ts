@@ -2,6 +2,7 @@ import { BONE_DECOR } from './boneGear.ts';
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
 import { PEARL_DECOR } from './clams.ts';
+import { CITY_DECOR, CITY_LIGHTS } from './crookgableGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FESTIVAL_DECOR } from './festivalGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
@@ -476,6 +477,7 @@ export const AQUARIUM: AquariumRules = {
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,
+    ...CITY_DECOR,
     ...FESTIVAL_DECOR,
     // One of two after a quest, and the other for coins (`hallGuests.ts`).
     ...CHOICE_DECOR,
@@ -495,6 +497,7 @@ export const AQUARIUM: AquariumRules = {
     { id: 'rose-lamp', name: 'Rose Lamp', kind: 'light', price: 50_000, tint: 0xffb0c8 },
     { id: 'sun-disc', name: 'Sun Disc', kind: 'light', price: 300_000, tint: 0xfff0b0 },
     ...UNDERSOLD_LIGHTS,
+    ...CITY_LIGHTS,
   ],
   // Made after the personal aquarium of Fisch, as the owner chose, at the rate it
   // pays a player who is away: here being online or not makes no difference.

@@ -42,21 +42,6 @@ def _sea_floor(m, outline, near=2.0, far=6.0):
 # --- Pedlar's Stack -----------------------------------------------------------
 
 
-@model("isle-pedlars-stack", "islet-pedlars-stack", sits="water")
-def isle_pedlars_stack(m, v):
-    rock = m.uneven(_land("pedlars-stack", "rock"), 2.2, 0.2)
-    m.land(grow(rock, 0.5), 0.2, -1.4, 0.9).paint("rockDark")
-    m.land(rock, ROCK_TOP, 0.1, 0.25).paint("rock")
-    # Paler patches worn flat by feet and weather.
-    for outline in (
-        [(-4.6, 2.4), (-1, 1.8), (3.8, 2.4), (5.2, 4.2), (4.4, 6.4), (1.0, 6.9), (-2.6, 5.6), (-4.8, 4.2)],
-        [(-9.6, -1.2), (-7.4, -2.2), (-5.8, -0.6), (-7.0, 1.0), (-9.2, 0.6)],
-        [(5.6, -1.4), (8.2, -2.0), (9.6, -0.2), (7.4, 1.0)],
-    ):
-        m.land(outline, ROCK_TOP + 0.03, ROCK_TOP - 0.1, 0.1).paint("rockLight")
-    _sea_floor(m, rock, 1.6, 4)
-
-
 @model("pedlar-hut", "islet-pedlars-stack")
 def pedlar_hut(m, v):
     """A trader's hut made of driftwood and old hull planks, its counter open to the sea."""

@@ -27,6 +27,7 @@ import { CANDLE_HIDDEN } from './insides/candleFolk.ts';
 import { CARRIED_HIDDEN, CARRIED_TITLES } from './insides/carriedFolk.ts';
 import { CLOAKROOM_HIDDEN } from './insides/cloakroomFolk.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
+import { CITY_HIDDEN } from './insides/crookgableTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { GEODE_HIDDEN } from './insides/geodeFolk.ts';
@@ -202,6 +203,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FEN_WITHIN_HIDDEN,
   ...NEAR_HIDDEN,
   ...KEEL_HIDDEN,
+  ...CITY_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

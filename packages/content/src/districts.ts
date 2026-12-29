@@ -1,3 +1,4 @@
+import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
 import { onHollowkeel, SPOTS } from './places/hollowkeel/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
@@ -123,6 +124,64 @@ export const DISTRICTS: readonly District[] = [
     name: 'The Diggings',
     note: 'Eleven maps, one beach, no treasure so far.',
     ...onHollowkeel(80, 2),
+    radius: 24,
+  },
+  {
+    id: 'pedlars-stack',
+    of: 'crookgable',
+    name: "Pedlar's Stack",
+    note: 'Tamsin Rook buys fish and sells bait here.',
+    ...STACK_AT,
+    radius: 20,
+    trap: [-20, -31.5],
+  },
+  {
+    id: 'everybodys-evening',
+    of: 'crookgable',
+    name: "Everybody's Evening",
+    note: 'Each stone of the pier is a part of one tune. The more play, the more come to listen.',
+    ...EVENING_AT,
+    radius: 22,
+    trap: [-4, 18],
+  },
+  {
+    id: 'lookaway-quay',
+    of: 'crookgable',
+    name: 'Lookaway Quay',
+    note: 'The front door. The Watch counts what comes in by it.',
+    ...onCrookgable(-6, 51),
+    radius: 24,
+  },
+  {
+    id: 'elbow-lanes',
+    of: 'crookgable',
+    name: 'Elbow Lanes',
+    note: 'The lowest streets. There is no market here, and no door to it.',
+    ...onCrookgable(2, 20),
+    radius: 22,
+  },
+  {
+    id: 'the-slates',
+    of: 'crookgable',
+    name: 'The Slates',
+    note: 'Streets that are roofs, and a cistern with something in it.',
+    ...onCrookgable(-8, -30),
+    radius: 24,
+  },
+  {
+    id: 'the-vats',
+    of: 'crookgable',
+    name: 'The Vats',
+    note: 'Where the smoke gets its colours.',
+    ...onCrookgable(-82, -10),
+    radius: 24,
+  },
+  {
+    id: 'tall-story',
+    of: 'crookgable',
+    name: 'The Tall Story',
+    note: 'Nine houses, one on top of another. Somebody is always up.',
+    ...onCrookgable(-4, -62),
     radius: 24,
   },
 ];

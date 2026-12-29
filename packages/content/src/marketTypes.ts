@@ -20,6 +20,8 @@ export interface MarketWare {
 
 export interface MarketStall {
   id: string;
+  /** The place it is on, if not in Undersold itself: a stall of the head house, or on its roofs. */
+  town?: string;
   /** Who keeps it, among the townsfolk. */
   person: string;
   name: string;
