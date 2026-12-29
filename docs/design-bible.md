@@ -143,7 +143,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 - **The Toe goes.** The owner does not like it. Something else takes its place; what that is, is asked when its island is built.
 - **Lanternquay is laid out anew as a whole.** Much was added to it over time that its first plan did not know of. Everything on it stays; where it stands may change.
-- **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time.
+- **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
 
@@ -3511,7 +3511,7 @@ Minimum to ship with chat:
 **Built (task 5.39, 2026-12-23), leaving for good and getting one's data. Proposed: the owner and the legal review have the last word on it.**
 
 - **Get my data,** under Account in Settings: a file of text that a person can read, with a part for everything that is held about them. It leaves out what would harm somebody else or the game, and says so: reports about them, who has blocked them, what the watch over scripts made of them, and the seeds of their traps. Six times a day at the most.
-- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type their name. They are signed out everywhere at once.
+- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type the name of any of their characters. All of them go, and they are signed out everywhere at once.
 - **Seven days with a way back.** Until then signing in shows nothing but the day, "Keep my account", "Get my data" and "Sign out". To others the player is away, and their aquarium is shut; their name still stands with friends, in their guild and on the boards. After it everything goes in one step, and nobody can bring it back.
 - **What stays, without anybody's name:** a trade, for the other player keeps what they got and the record of it, under an id that is nobody's; a fish they caught that somebody else has, as caught by "another angler"; their guild, which passes to its longest officer or member, or ends if nobody is left; places on closed boards of guilds; and reports they sent about others, without who sent them and without their own lines.
 - **A ban is not washed off.** If the player is banned, suspended or muted when they go, a hash of the address and of the Google or Discord id they signed in with is kept, made with a key that is not in the database. Whoever signs up the same way has the same word standing against them, is told so, and can write about it. A ban is remembered for a year, the others until they would have ended.
@@ -3755,6 +3755,13 @@ Full detail is in `docs/rendering.md`.
 ### Onboarding
 
 **Decided (2026-12-28), not built yet:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+
+**Who will you play? (decided 2026-12-28, built in task 5.130.)** After Play and signing in stand the three characters of the account, each with its name, its level and the day it was last played, and an empty place offers a new one. Somebody new does not see it: age check, name and creator come as before. Settings has "Change character", which leads back there.
+
+- **Each character** has its own name, look, level, coins, fish, rods, boats, quests, book and guild. **The account** has the friends, the blocks, who may ask what, and whatever the owner gives out: a mute, a suspension or a ban holds for all three, and for one made later. A friend is one friend, shown by the character that plays or played last.
+- **Nobody deals with themselves:** two characters of one account cannot be friends, trade, or buy at each other's stall. They never meet in the sea, since only one plays.
+- **Deleting one** asks for its name to be typed. It keeps its place for seven days, cannot be played meanwhile, and can be taken back. Where the last one goes, the account stays with three empty places, its age check, its friends and its sanctions. While a ban, an open report or a limit for cheating stands on it, it waits.
+- **Counted by character, so to be had three times** (to be looked at after the closed test): the gifts for coming by, the Tide Table, jobs and favours, letters to everybody with what is in them, the daily limits of trades, gifts and stalls, what quests and the guide give, and places on the boards.
 
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
 
