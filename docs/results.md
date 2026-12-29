@@ -595,3 +595,13 @@ Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the 
 | Hollowkeel, the stern of the ship | 4.5   | 4.8    | 6.7  |
 | Hollowkeel, Flotsam Row           | 3.6   | 4.7    | 6.8  |
 | Hollowkeel, Sexton's Hill         | 4.0   | 4.9    | 5.3  |
+
+Again on the same day, after the ground between the districts was filled and with the computer to itself, the places in turn five times:
+
+| Place                               | Least | Middle | Most |
+| ----------------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay           | 1.6   | 1.6    | 1.7  |
+| Hollowkeel, Flotsam Row             | 1.2   | 1.3    | 1.9  |
+| Hollowkeel, Sexton's Hill           | 1.2   | 1.2    | 1.3  |
+| Hollowkeel, the Diggings            | 1.3   | 1.4    | 1.8  |
+| Hollowkeel, the inquiry in the wood | 1.3   | 1.4    | 1.6  |
