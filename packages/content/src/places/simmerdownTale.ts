@@ -567,8 +567,8 @@ export const SIMMER_PUZZLES: readonly Puzzle[] = [
         ['embers', 28, -26, 5],
         ['bench', 24, -10, 1],
         ['walk', 8, -8, 3],
-        ['maples', -8, -8, 7],
-        ['forge', -8, -18, 0],
+        ['maples', -2, -8, 7],
+        ['forge', -2, -18, 0],
       ] as const
     ).map(([id, x, z, turn]) => ({ id, ...onSimmerdown(x, z), y: GARDEN, turn })),
   },
