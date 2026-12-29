@@ -28,6 +28,7 @@ import {
   type OutlineId,
   PRIZE_CHOICES,
   pageOf,
+  placeNamed,
   QUESTS,
   RARITIES,
   RODS,
@@ -342,7 +343,7 @@ export function findingWords(found: readonly Finding[]): string {
       list.find((one) => one.id === id)?.name;
     const what = {
       // One that goes about is in no list of places.
-      place: `finding ${nameIn(SEA.places) ?? 'a place that moves'}`,
+      place: `finding ${placeNamed(SEA, id)?.name ?? 'a place that moves'}`,
       rod: `a rod of your own, the ${nameIn(RODS)}`,
       page: `finishing the page of ${nameIn(AREAS)}`,
     }[kind];

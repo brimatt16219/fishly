@@ -520,7 +520,7 @@ export const SIMMER_RODS: readonly Rod[] = [
     price: 0,
     worth: 4_600,
     level: 18,
-    stats: { lure: 20, luck: 26, control: 13, calm: 15, strength: 850 },
+    stats: { lure: 29, luck: 34, control: 14, calm: 15, strength: 900 },
   },
 ];
 

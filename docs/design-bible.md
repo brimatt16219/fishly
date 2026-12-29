@@ -2448,6 +2448,7 @@ From above it is a teapot: the spout is the headland of the shrine in the north-
 - **The tale, "Off the Boil"** (level 18, eight steps): the baths have gone lukewarm, because the kettle's cosy went down the river years ago. It leads past the smith, the raft keeper, both forts, the laundry and the flame on the knoll, and back up to the rim. It gives **the Long Dipper**, a rod of level 18 like others of its level.
 - **Three errands, three things to find, and one secret,** which begins at night by itself after the tale, and gives a wooden duck for the head.
 - **For coins at Sidony's mirror and nowhere else:** a folded towel for the head, a bath towel, a wash tub for the back and a paper lamp for the belt. A steaming tub for one's own house is sold with the other furniture.
+- **Measured.** The Steeping Pools beside the middle place of the same level (`pnpm places`), coins and XP an hour: +5% and -5% with the Lamplighter, +2% and -9% with the Stairwright. The Long Dipper brings 1 to 2% less than the Stairwright, a rod of level 15, in each of the three waters it was tried in.
 - **Left out on purpose:** the bath house has no inside. The island has two insides already, the Cloakroom and the seven rooms of the river.
 
 ### Fort Pretend, Everybody's Evening and Brushwork Cove
