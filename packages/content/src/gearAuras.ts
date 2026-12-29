@@ -230,6 +230,125 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['note', 'notes'], inks: [[0xffd070, WHITE]] },
   },
+  // What falls off a broom that has swept up daylight.
+  'crumbs-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['star', 'plus', 'dot'],
+        inks: [[0xffd84a, 0xfff4c0]],
+        count: 3,
+        from: 0.4,
+        to: 0.95,
+        reach: 12,
+        seconds: 1.8,
+        sway: 3,
+      },
+    ],
+    throws: { shapes: ['star', 'dot'], inks: [[0xffd84a, 0xfff4c0]] },
+  },
+  // A moon and four stars go round it, slowly, as over any cradle. It is hard to look at for long.
+  'lullaby-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['crescent', 'star', 'star', 'moon', 'star'],
+        inks: [
+          [0xcfdcf6, 0xffffff],
+          [0xffe9a0, 0xffffff],
+        ],
+        count: 5,
+        from: 0.78,
+        to: 0.78,
+        reach: 13,
+        seconds: 7,
+        tilt: 0.45,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'plus', 'dot'],
+        inks: [[0x8fa4e8, 0xcfdcf6]],
+        count: 3,
+        from: 0.4,
+        to: 0.95,
+        reach: 12,
+        seconds: 3.4,
+        sway: 5,
+      },
+    ],
+    throws: { shapes: ['star', 'crescent'], inks: [[0xcfdcf6, 0xffffff]] },
+  },
+  // Buttons catch the light, and something looks out of the lining and is not there.
+  'second-pocket-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus', 'dot'],
+        inks: [[0xffd84a, 0xfff4c0]],
+        count: 3,
+        from: 0.35,
+        to: 0.9,
+        reach: 5,
+        seconds: 1.6,
+      },
+      {
+        motion: 'flash',
+        shapes: ['eyeShut', 'eyeNarrow', 'eye', 'eyeNarrow', 'eyeShut'],
+        inks: [[0xb494f4, 0x1c1a34]],
+        count: 1,
+        from: 0.5,
+        to: 0.8,
+        reach: 7,
+        seconds: 3.6,
+      },
+    ],
+    throws: { shapes: ['star', 'dot'], inks: [[0xffd84a, 0xb494f4]] },
+  },
+  // Nobody. A little smoke where nobody was, and once in a while the glint of a hook.
+  'day-job-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['wisp', 'wisp', 'dot'],
+        inks: [
+          [0x7a4f9a, 0xb494f4],
+          [0x4b3a70, 0x8fa4e8],
+        ],
+        count: 5,
+        from: 0.2,
+        to: 1.0,
+        reach: 16,
+        seconds: 3.4,
+        sway: 6,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus', 'dot'],
+        inks: [[0xe6f6ff, 0xffffff]],
+        count: 3,
+        from: 0.75,
+        to: 1.0,
+        reach: 6,
+        seconds: 1.2,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot', 'crescent', 'dot', 'dot'],
+        inks: [[0xffd84a, 0xfff4c0]],
+        count: 3,
+        from: 0.88,
+        to: 0.88,
+        reach: 12,
+        seconds: 5,
+        tilt: 0.5,
+      },
+    ],
+    throws: { shapes: ['wisp', 'star'], inks: [[0xb494f4, 0xe6f6ff]] },
+  },
   // The fuse of the smallest gun of the Compromise. It has been lit since before anybody asked.
   'last-round-rod': {
     power: 1,

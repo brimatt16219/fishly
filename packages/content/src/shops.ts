@@ -15,7 +15,7 @@ import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
-import { EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
+import { AMABELS_CRUMBS, EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
@@ -120,6 +120,30 @@ export const SHOPS: ShopRules = {
         name: 'The locker',
         wares: 'near-isles',
         rods: ['old-hand-rod'],
+        behind: id,
+        bags: false,
+      }),
+    ),
+    // Under the Perch of Owlight, where Amabel sweeps.
+    {
+      area: 'lanternquay',
+      ...AMABELS_CRUMBS,
+      reach: 1.8,
+      name: "Amabel's crumbs",
+      wares: 'midway-isles',
+      rods: ['crumbs-rod'],
+      bags: false,
+    },
+    // Under the skylight on the roofs of Crookgable, while it stands open.
+    ...OFFERINGS.filter(({ id }) => id === 'skylight').map(
+      ({ id, x, z, reach }): RodShop => ({
+        area: 'lanternquay',
+        x,
+        z,
+        reach,
+        name: 'The skylight',
+        wares: 'midway-isles',
+        rods: ['day-job-rod'],
         behind: id,
         bags: false,
       }),
@@ -262,8 +286,11 @@ export const SHOPS: ShopRules = {
   askBeforeSelling: 'rare',
 };
 
+/** Rods that a shop has alone. */
+const NAMED: ReadonlySet<string> = new Set(SHOPS.rodShops.flatMap(({ rods = [] }) => rods));
+
 /** Whether a shop sells a rod. One that is named by a shop is sold in no other of its waters. */
 export const sellsRod = (
   { wares, rods }: Pick<RodShop, 'wares' | 'rods'>,
   { id, soldIn }: Pick<Rod, 'id' | 'soldIn'>,
-): boolean => (rods ? rods.includes(id) : soldIn === wares);
+): boolean => (rods ? rods.includes(id) : soldIn === wares && !NAMED.has(id));

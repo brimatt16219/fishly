@@ -1,4 +1,10 @@
-import type { GearGives, RodKept, RodMomentKind } from '@fishly/content';
+import {
+  allMoments,
+  type GearGives,
+  type RodKept,
+  type RodMomentKind,
+  type RodSight,
+} from '@fishly/content';
 import {
   eats,
   isHungry,
@@ -156,7 +162,7 @@ export class RodWorks {
    */
   private did(seat: Seat, moment: RodMomentKind, n: number): void {
     const { gives } = seat.host.working;
-    if (!seat.host.fights || !gives?.moments?.some(({ kind }) => kind === moment)) return;
+    if (!seat.host.fights || !allMoments(gives).some(({ kind }) => kind === moment)) return;
     const now = this.now();
     const [before, last] = this.didAt.get(seat.id) ?? [-BETWEEN, -BETWEEN];
     if (now - before < BETWEEN) return;
@@ -165,7 +171,7 @@ export class RodWorks {
   }
 
   /** Everybody near sees it, but for whoever did it, whose page has it already. */
-  showMoment(by: string, moment: RodMomentKind | 'ship', n = 0): void {
+  showMoment(by: string, moment: RodSight, n = 0): void {
     const from = this.room.seat(by);
     if (!from) return;
     for (const seat of this.room.seats()) {

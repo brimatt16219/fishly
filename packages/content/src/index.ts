@@ -273,6 +273,7 @@ export {
 } from './gearAuras.ts';
 export {
   type AltarRules,
+  allMoments,
   BAIT_CLASSES,
   type BaitClass,
   type BenchRules,
@@ -281,6 +282,7 @@ export {
   type Enchant,
   type EnchantPool,
   type GearGives,
+  isShowy,
   type KeyThing,
   type MadeKind,
   type NetKind,
@@ -289,6 +291,8 @@ export {
   type Part,
   type Recipe,
   type Relic,
+  type RodDream,
+  type RodForm,
   type RodHead,
   type RodKept,
   type RodPiece,
@@ -410,13 +414,19 @@ export {
 export type * from './marketTypes.ts';
 export type {
   ChargeMoment,
+  DodgeMoment,
   FallMoment,
   FishingHand,
+  GrapnelMoment,
   HandMoment,
   LampMoment,
+  PairMoment,
   RodMoment,
   RodMomentKind,
+  RodSight,
   SlamMoment,
+  TiptoeMoment,
+  TuneMoment,
   WaveMoment,
 } from './momentTypes.ts';
 export { MORE_BOATS } from './moreBoats.ts';

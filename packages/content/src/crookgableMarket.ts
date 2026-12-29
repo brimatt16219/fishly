@@ -48,7 +48,11 @@ export const CITY_MARKET: readonly MarketStall[] = [
     town: 'crookgable',
     reach: 1.6,
     round: 5,
-    shelf: shelf(1),
+    // The rod stands to one side, every night, as if it belonged to somebody.
+    shelf: [
+      { x: 0, y: 0.95, z: -1.3 },
+      { x: -1.5, y: 0, z: -1.2 },
+    ],
     wares: [
       {
         kind: 'look',
@@ -85,6 +89,7 @@ export const CITY_MARKET: readonly MarketStall[] = [
         says: 'Cut from the smoke, as far as that can be cut. The hem never quite arrives.',
         night: 4,
       },
+      { kind: 'rod', id: 'second-pocket-rod', price: 460_000, level: 85 },
     ],
   },
   {

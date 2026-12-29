@@ -13,7 +13,18 @@ export type MomentEffect =
   | 'momentLid'
   | 'momentHandUp'
   | 'momentHand'
-  | 'momentShip';
+  | 'momentShip'
+  | 'momentCrumb'
+  | 'momentConker'
+  | 'momentKnock'
+  | 'momentHush'
+  | 'momentSecond'
+  | 'momentPocket'
+  | 'momentRope'
+  | 'momentGrapnel'
+  | 'momentNote'
+  | 'momentAsleep'
+  | 'momentDream';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -21,6 +32,9 @@ type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) =
 
 /** Nine notes up two octaves of five, one for each lantern. */
 const LAMPS = [392, 440, 523, 587, 659, 784, 880, 1047, 1175];
+
+/** The lullaby, in two rounds of five: down like a stair, to the lowest step but one, and back up. */
+const LULLABY = [880, 784, 659, 523, 587, 523, 587, 659, 784, 1047];
 
 export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Recipe> {
   return {
@@ -145,6 +159,106 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
       // A ship's bell, twice.
       tone(kit, out, when + 1.2, { wave: 'sine', from: 988, peak: 0.08, decay: 1.4 });
       return tone(kit, out, when + 1.55, { wave: 'sine', from: 988, peak: 0.08, decay: 1.6 });
+    },
+    momentCrumb: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'sine', from: 1568, to: 1047, peak: 0.04, decay: 0.6 }),
+    momentConker: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'triangle', from: 520, to: 180, peak: 0.05, decay: 0.9 }),
+    momentKnock: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'square', from: 240, to: 120, peak: 0.09, decay: 0.07 });
+      return tone(kit, out, when + 0.02, {
+        wave: 'sine',
+        from: 170,
+        to: 70,
+        peak: 0.26,
+        decay: 0.22,
+      });
+    },
+    momentHush: (kit, out, when) => {
+      // Two soft soles on a floor that might creak.
+      for (const after of [0, 0.42]) {
+        tone(kit, out, when + after, { wave: 'sine', from: 130, to: 90, peak: 0.12, decay: 0.12 });
+      }
+      return hiss(kit, out, when + 0.1, {
+        filter: 'highpass',
+        from: 4200,
+        to: 3000,
+        peak: 0.05,
+        attack: 0.08,
+        decay: 0.5,
+      });
+    },
+    momentSecond: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 330, to: 294, peak: 0.09, decay: 0.35 });
+      return tone(kit, out, when + 0.2, {
+        wave: 'sine',
+        from: 415,
+        to: 370,
+        peak: 0.09,
+        decay: 0.4,
+      });
+    },
+    momentPocket: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 900, to: 2200, peak: 0.09, decay: 0.3 });
+      tone(kit, out, when + 0.55, { wave: 'sine', from: 260, to: 110, peak: 0.2, decay: 0.16 });
+      // A button, shut.
+      return tone(kit, out, when + 0.78, { wave: 'square', from: 1319, peak: 0.05, decay: 0.05 });
+    },
+    momentRope: (kit, out, when) => {
+      for (const after of [0, 0.32]) {
+        hiss(kit, out, when + after, {
+          filter: 'bandpass',
+          from: 500,
+          to: 1200,
+          peak: 0.06,
+          attack: 0.14,
+          decay: 0.18,
+        });
+      }
+      return when + 0.7;
+    },
+    momentGrapnel: (kit, out, when) => {
+      for (const [from, peak] of [
+        [1175, 0.08],
+        [1661, 0.05],
+      ] as const) {
+        tone(kit, out, when + 0.18, { wave: 'triangle', from, peak, decay: 0.6 });
+      }
+      tone(kit, out, when + 0.18, { wave: 'sine', from: 150, to: 50, peak: 0.28, decay: 0.3 });
+      return hiss(kit, out, when + 0.18, {
+        filter: 'lowpass',
+        from: 1800,
+        to: 300,
+        peak: 0.18,
+        decay: 0.45,
+      });
+    },
+    momentNote: (kit, out, when, { note = 1 }) => {
+      const from = LULLABY[Math.min(LULLABY.length, Math.max(1, note)) - 1] ?? 523;
+      tone(kit, out, when, { wave: 'sine', from: from * 2, peak: 0.04, decay: 0.35 });
+      return tone(kit, out, when, { wave: 'triangle', from, peak: 0.13, decay: 0.6 });
+    },
+    momentAsleep: (kit, out, when) => {
+      [1047, 784, 659, 523, 392].forEach((from, i) => {
+        tone(kit, out, when + i * 0.16, { wave: 'triangle', from, peak: 0.1, decay: 0.9 });
+      });
+      return tone(kit, out, when + 0.9, {
+        wave: 'sine',
+        from: 262,
+        to: 220,
+        peak: 0.12,
+        decay: 1.4,
+      });
+    },
+    momentDream: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });
+      return tone(kit, out, when + 0.35, {
+        wave: 'sine',
+        from: 740,
+        to: 659,
+        peak: 0.05,
+        decay: 1,
+      });
     },
   };
 }

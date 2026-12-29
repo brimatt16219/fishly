@@ -1,5 +1,15 @@
-import { fallOn, lampsLit, type ReelSetup, type ReelState, readyOf, waveOn } from '@fishly/shared';
-import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, SHADE } from './palette';
+import {
+  dodgeOn,
+  fallOn,
+  lampsLit,
+  notesOn,
+  type ReelSetup,
+  type ReelState,
+  readyOf,
+  sleepyOf,
+  waveOn,
+} from '@fishly/shared';
+import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -12,21 +22,34 @@ export interface MomentPicture {
   /** A front that crosses, and which way it runs. */
   wave?: { at: number; way: 1 | -1 };
   /** What falls: how high it still is, 1 to 0, and whether it is about to go. */
-  fall?: { at: number; high: number; isGoing: boolean };
+  fall?: { at: number; high: number; isGoing: boolean; of: 'dumpling' | 'crumb' };
+  /** What comes down and is to be dodged. */
+  conker?: { at: number; high: number };
+  /** The bar was hit just now. */
+  isHit?: boolean;
+  /** Whoever fishes goes on tiptoe: which foot is down. */
+  tiptoe?: 0 | 1;
+  /** The second fish, how near the pocket it is, and whether it is in there. */
+  second?: { at: number; share: number; isIn: boolean };
+  /** Notes that run to the fish, in shares of how far off they are first seen, and how sleepy it is. */
+  tune?: { notes: number[]; isNow: boolean; sleepy: number; isHit: boolean };
   /** Lamps along the track, and how many burn. */
   lamps?: { lit: number; of: number };
   /** How near a charge, a lid or a hand is, in steps of a share, and what it is. */
-  ready?: { kind: 'charge' | 'slam' | 'hand'; share: number };
+  ready?: { kind: 'charge' | 'slam' | 'hand' | 'grapnel'; share: number };
   /** The fish smoulders: which of two pictures of it. */
   burns?: 0 | 1;
   /** Just struck: how far the ring round the fish has gone, 0 to 1. */
-  burst?: { share: number; by: 'charge' | 'lamps' | 'slam' | 'hand' };
+  burst?: { share: number; by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' };
 }
 
 /** Seconds that a burst is seen. */
 const BURST = 0.45;
 /** Steps in which a share is shown, so that the picture is not drawn anew each frame. */
 const FINE = 20;
+/** Seconds before a note that it is first seen, and that a blow is. */
+const AHEAD = 1.15;
+const HIT = 0.3;
 
 export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture | undefined {
   const { moments, stepsPerSecond } = setup;
@@ -47,8 +70,36 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
       const thing = fallOn(moment, own, step);
       if (thing) {
         const high = Math.ceil(thing.high * FINE) / FINE;
-        picture.fall = { at: thing.at, high, isGoing: thing.left < 0.35 };
+        picture.fall = { at: thing.at, high, isGoing: thing.left < 0.35, of: moment.of };
       }
+      return;
+    }
+    if (moment.kind === 'dodge') {
+      const thing = dodgeOn(moment, own, step);
+      if (thing) picture.conker = { at: thing.at, high: Math.ceil(thing.high * FINE) / FINE };
+      if (step - own.at < HIT * stepsPerSecond) picture.isHit = true;
+      return;
+    }
+    if (moment.kind === 'tiptoe') {
+      if (step - own.near <= 2) {
+        picture.tiptoe = Math.floor((step / stepsPerSecond) * 2.5) % 2 === 0 ? 0 : 1;
+      }
+      return;
+    }
+    if (moment.kind === 'pair') {
+      const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
+      picture.second = { at: own.spot, share, isIn: own.done > 0 };
+      return;
+    }
+    if (moment.kind === 'tune') {
+      const ahead = AHEAD * stepsPerSecond;
+      const coming = notesOn(moment, own, step, ahead).filter(({ isDone }) => !isDone);
+      picture.tune = {
+        notes: coming.map((note) => Math.max(0, note.in) / ahead),
+        isNow: coming.some((note) => Math.abs(note.in) <= moment.window),
+        sleepy: Math.floor(sleepyOf(moment, own) * FINE) / FINE,
+        isHit: step - own.at < HIT * stepsPerSecond,
+      };
       return;
     }
     if (since >= 0 && since < 1) {
@@ -111,6 +162,28 @@ const FLAMES = [
   ['..#...#..', '.##..##..', '.##.###.#'],
   ['...#...#.', '#..##..#.', '#.###.##.'],
 ] as const;
+const CRUMB = ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'];
+/** Prickles all round, and a dark eye where it has come open. */
+const CONKER = ['#..#..#', '.#####.', '.#####.', '#######', '.#####.', '.#####.', '#..#..#'];
+const NUT = ['.......', '.......', '..###..', '..###..', '..###..', '.......', '.......'];
+/** One foot, heel down and toes up. */
+const FOOT = ['.##', '.##', '##.', '##.'];
+const SECOND = ['..###...#', '.#####.##', '#########', '.#####.##', '..###...#'];
+/** A pocket with a tail that looks out of it. */
+const POCKET = ['.........', '.........', '.........', '#########', '#########', '.#######.'];
+const TAIL = ['.##...##.', '..##.##..', '...###...', '.........', '.........', '.........'];
+const HOOKS = [
+  '....#....',
+  '....#....',
+  '#...#...#',
+  '#...#...#',
+  '##.###.##',
+  '.#######.',
+  '...###...',
+];
+/** The head of a note, as a pillow with a feather on it. */
+const NOTE = ['.###.', '#####', '#####', '#####', '.###.'];
+const ZED = ['###', '..#', '.#.', '#..', '###'];
 const LID = ['.....#.....', '....###....', '..#######..', '.#########.', '###########'];
 
 function put(
@@ -146,7 +219,7 @@ function edged(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps }: MomentPicture,
+  { wave, lamps, second, isHit }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (lamps) {
@@ -161,6 +234,28 @@ export function drawMomentsUnder(
       else fill(sprite, x + 1, top + 2, 1, 1, DARK);
     }
   }
+  if (isHit) {
+    // The whole track is jolted.
+    for (const y of [top, top + tall - 1]) fill(sprite, left, y, room, 1, ORANGE);
+  }
+  if (second) {
+    if (second.isIn) {
+      // In the pocket, at the end of the track, with its tail out.
+      edged(sprite, POCKET, PINK, [left + 1, top + tall - POCKET.length]);
+      edged(sprite, TAIL, CREAM, [left + 1, top + tall - POCKET.length - 1]);
+      fill(sprite, left + 2, top + tall - 3, 7, 1, DARK);
+    } else {
+      const x = Math.min(
+        left + room - 9,
+        Math.max(left, left + Math.round(second.at * (room - 1)) - 4),
+      );
+      edged(sprite, SECOND, PINK, [x, top + 3]);
+      fill(sprite, x + 2, top + 4, 1, 1, DARK);
+      // Its own meter, over it.
+      fill(sprite, x - 1, top - 1, 11, 3, DARK);
+      fill(sprite, x, top, Math.round(second.share * 9), 1, CREAM);
+    }
+  }
   if (wave) {
     const x = left + Math.round(wave.at * room) - 4;
     const y = top + tall - WAVE.length;
@@ -172,7 +267,7 @@ export function drawMomentsUnder(
 /** Over the fish. `lies` is where the track is, `fish` where its marker. */
 export function drawMomentsOver(
   sprite: Sprite,
-  { fall, ready, burns, burst }: MomentPicture,
+  { fall, ready, burns, burst, conker, tiptoe, tune }: MomentPicture,
   lies: Track,
   fish: Box,
 ): void {
@@ -190,9 +285,44 @@ export function drawMomentsOver(
     if (ready.share >= 0.4) edged(sprite, LID, ORANGE, [middle - 5, y]);
     drawGauge(sprite, ready.share, lies);
   }
+  if (ready?.kind === 'grapnel') {
+    // It is let down over the fish, hooks first.
+    const y = Math.round(ready.share * (top - HOOKS.length + 1));
+    if (ready.share >= 0.4) edged(sprite, HOOKS, CREAM, [middle - 4, y]);
+    drawGauge(sprite, ready.share, lies);
+  }
+  if (tune) drawTune(sprite, tune, lies, fish);
+  if (tiptoe !== undefined) {
+    // Feet to both sides of the fish, one down and one up.
+    for (const side of [0, 1] as const) {
+      const x = side === 0 ? fish.left - 6 : fish.left + fish.width + 3;
+      if (x < left || x + 3 > left + room) continue;
+      const up = side === tiptoe ? 3 : 0;
+      edged(sprite, FOOT, CREAM, [x, top + tall - FOOT.length - 1 - up], side === 1);
+    }
+  }
   if (ready?.kind === 'charge') drawGauge(sprite, ready.share, lies);
   if (burst) drawBurst(sprite, burst, lies, fish);
-  if (fall) {
+  if (conker) {
+    const x = Math.min(left + room - 7, Math.max(left, left + Math.round(conker.at * room) - 3));
+    // Two posts and a line, where it will come down: out from between them.
+    fill(sprite, x - 2, top + tall - 3, 11, 3, DARK);
+    fill(sprite, x - 1, top + tall - 2, 9, 1, ORANGE);
+    for (const post of [x - 1, x + 7]) fill(sprite, post, top + tall - 3, 1, 2, ORANGE);
+    const y = Math.round((top + tall - CONKER.length) * (1 - conker.high));
+    edged(sprite, CONKER, GREEN, [x, y]);
+    put(sprite, NUT, DARK, [x, y]);
+  }
+  if (fall?.of === 'crumb') {
+    const x = Math.min(left + room - 7, Math.max(left, left + Math.round(fall.at * room) - 3));
+    const y = Math.round((top + tall - CRUMB.length - 1) * (1 - fall.high));
+    if (fall.high > 0) {
+      fill(sprite, x, top + tall - 2, 7, 2, DARK);
+      fill(sprite, x + 1, top + tall - 1, 5, 1, CREAM);
+    }
+    edged(sprite, CRUMB, fall.isGoing ? ORANGE : GOLD, [x, y]);
+    fill(sprite, x + 2, y + 3, 3, 1, CREAM);
+  } else if (fall) {
     const x = Math.min(left + room - 7, Math.max(left, left + Math.round(fall.at * room) - 3));
     const rests = top + tall - DUMPLING.length;
     const y = Math.round(rests * (1 - fall.high));
@@ -203,6 +333,39 @@ export function drawMomentsOver(
     }
     edged(sprite, DUMPLING, fall.isGoing ? SHADE : CREAM, [x, y]);
     put(sprite, PLEATS, fall.isGoing ? CREAM : ORANGE, [x, y]);
+  }
+}
+
+/** How far off a note is first seen, in pixels. */
+const RUNS = 40;
+/** Notes that run to the fish from both sides, and how near it is to sleep. */
+function drawTune(
+  sprite: Sprite,
+  { notes, isNow, sleepy, isHit }: NonNullable<MomentPicture['tune']>,
+  lies: Track,
+  fish: Box,
+): void {
+  const { left, top, room, tall } = lies;
+  drawGauge(sprite, sleepy, lies);
+  // Two posts by the fish, where a note is to be hit. They light up while a press is good.
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? fish.left - 3 : fish.left + fish.width + 2;
+    if (x < left || x >= left + room) continue;
+    fill(sprite, x - 1, top, 3, tall, DARK);
+    fill(sprite, x, top, 1, tall, isHit ? GREEN : isNow ? CREAM : LIFT);
+  }
+  // The nearest is drawn last, and lies over the others.
+  for (const share of [...notes].reverse()) {
+    const away = Math.round(share * RUNS);
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? fish.left - 5 - away : fish.left + fish.width + away;
+      if (x < left || x + 5 > left + room) continue;
+      edged(sprite, NOTE, share < 0.12 ? CREAM : GOLD, [x, top + 2]);
+    }
+  }
+  if (sleepy >= 1) {
+    const x = Math.min(left + room - 4, fish.left + fish.width + 1);
+    edged(sprite, ZED, CREAM, [x, Math.max(1, top - 4)]);
   }
 }
 
@@ -242,7 +405,7 @@ function drawBurst(
   { left, top, room, tall }: Track,
   fish: Box,
 ): void {
-  const colour = by === 'hand' ? GREEN : by === 'charge' ? ORANGE : GOLD;
+  const colour = by === 'hand' ? GREEN : by === 'charge' ? ORANGE : by === 'grapnel' ? BLUE : GOLD;
   // The whole track rings.
   if (share < 0.5) {
     for (const y of [top, top + tall - 1]) fill(sprite, left, y, room, 1, colour);
@@ -258,6 +421,9 @@ function drawBurst(
       if (tall - short * 2 < 1) continue;
       fill(sprite, x, top + short, 1, tall - short * 2, i === 0 ? CREAM : colour);
     }
+  }
+  if (by === 'grapnel') {
+    edged(sprite, HOOKS, CREAM, [fish.left + Math.floor(fish.width / 2) - 4, top - 1]);
   }
   // The lid is down on it.
   if (by === 'slam')

@@ -14,6 +14,9 @@ export const CISTERN = { x: -38, z: -37, y: SHAPE.cistern.y } as const;
 /** Corvin Slatter's boards, for whoever looks up. */
 export const ROOF_STALL = { x: 14.6, z: -26.6 } as const;
 
+/** The skylight with five keyholes (`offerings.ts`). */
+export const SKYLIGHT = { x: -20.5, y: Y, z: -31 } as const;
+
 const LAMPS: readonly Row[] = [
   ...lit,
   ['gable-lamp', 18.4, LOW, -10.4, 0, 1],
@@ -33,6 +36,7 @@ const THINGS: readonly Row[] = [
   ['gable-slates', -14, Y, -26, 20],
   ['gable-slates', 18.6, Y, -25.6, -20],
   ['gable-stall', ROOF_STALL.x, Y, ROOF_STALL.z, 0, 1],
+  ['gable-skylight', SKYLIGHT.x, Y, SKYLIGHT.z, 0],
   ['gable-weathercock', -5.4, Y, -9, 40],
   ['gable-weathercock', 14.6, LEVEL.crown, -36, 0],
   ['gable-washing', -7.6, Y, -14, 0],

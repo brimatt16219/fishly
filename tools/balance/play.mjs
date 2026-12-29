@@ -125,13 +125,21 @@ export function averageWorth(area, time, clean) {
 const STREAK = 6;
 
 /** What a rod, its enchants, a bait and charms come to at a moment, as the game puts them together for a cast. */
-const gearIn = (rod, loadout, at) =>
-  gearOf({ rod, enchants: [], kept: KEPT, ...loadout }, { ...at, streak: STREAK });
+const gearIn = (rod, loadout, at, dream) =>
+  gearOf(
+    { rod, enchants: [], kept: rod.gives?.risk ? RISKED : KEPT, ...loadout, dream },
+    { ...at, streak: STREAK },
+  );
 /**
  * What a rod remembers of a player in the middle of an evening: a heart saved, and nothing lost of
  * late. One that sprouts has two leaves, which is what it comes to over an evening in most waters. One that eats has eaten nothing, for that is another player's rod (`loadout.kept` says else).
  */
 const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0, kinds: ['one', 'another'] };
+
+/** One whose bar narrows clean by clean has come to three, as with four clean catches in five. */
+const RISKED = { ...KEPT, turns: 3 };
+/** What a rod may dream on a cast, each as often as the others. One that does not dream has the one night. */
+const nightsOf = ({ gives }) => (gives?.dreams ? gives.dreams.keys().toArray() : [undefined]);
 
 /** How many casts have the ship of a hand under them, where every catch is clean. */
 const shipsOf = ({ hand }) => (hand ? 1 / (hand.ship.clean + 1) : 0);
@@ -307,9 +315,13 @@ function layOut({
     of.iced += weight * brings.iced;
   };
   for (const { id: time } of DAY_PARTS) {
-    for (const [weather, often] of SHARES[HALF_OF[time]]) {
+    const nights = nightsOf(rod);
+    const moments = SHARES[HALF_OF[time]].flatMap(([weather, often]) =>
+      nights.map((dream) => ({ weather, often: often / nights.length, dream })),
+    );
+    for (const { weather, often, dream } of moments) {
       const sky = weatherKind(CONTENT.weather, weather);
-      const gear = gearIn(rod, loadout, { area: area.id, time, sky });
+      const gear = gearIn(rod, loadout, { area: area.id, time, sky }, dream);
       if (gear.leaves?.coat) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
       // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
@@ -361,6 +373,9 @@ function layOut({
               borrowed,
               ...(water.poured && { poured: water.poured }),
               ...spot,
+              ...(gear.luckier !== 1 && {
+                temporaryLuck: (spot.temporaryLuck ?? 1) * gear.luckier,
+              }),
             });
             const table = withShip(plainTable, gear);
             // Nothing in this water that the rod can hook: no catch at all.
@@ -426,8 +441,11 @@ function settle(sum, casts) {
     const fight = { ...averagesOf(kind) };
     // Every so many fish landed one counts as clean, however it was fought.
     if (sum.counted) fight.clean += (fight.landed - fight.clean) / sum.counted;
-    xp += of.xp * fight.landed + of.cleanXp * fight.clean;
-    coins += of.coins * fight.landed + of.cleanCoins * fight.clean + of.iced * fight.frosted;
+    // A second fish in the pocket is worth what the first is.
+    const two = 1 + (fight.landed > 0 ? fight.pocketed / fight.landed : 0);
+    xp += two * (of.xp * fight.landed + of.cleanXp * fight.clean);
+    coins +=
+      two * (of.coins * fight.landed + of.cleanCoins * fight.clean) + of.iced * fight.frosted;
     landed += of.casts * fight.landed;
     clean += of.casts * fight.clean;
     busy += of.casts * fight.seconds;

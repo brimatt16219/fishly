@@ -1,5 +1,5 @@
 import type { FishPath } from './fishPath.ts';
-import { fallOn } from './moments.ts';
+import { dodgeOn, fallOn, noteAfter, noteAt } from './moments.ts';
 import {
   fishNext,
   hasSecond,
@@ -51,6 +51,17 @@ function wantsSwap({ bar, way, holding }: ReelState, setup: ReelSetup, fish: num
 function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
   for (const [i, moment] of (setup.moments ?? []).entries()) {
     const kept = state.moments?.each[i];
+    // Out from under what comes down on it, if the fish still fits.
+    const danger = moment.kind === 'dodge' && kept && dodgeOn(moment, kept, state.step);
+    if (danger && danger.high < 0.5) {
+      const off = danger.at - fish;
+      if (Math.abs(off) < setup.barWidth * 0.85) return setup.barWidth * (off > 0 ? -0.36 : 0.36);
+    }
+    // And between two fish, while both of them fit.
+    if (moment.kind === 'pair' && kept && kept.done === 0) {
+      const off = kept.spot - fish;
+      if (Math.abs(off) < setup.barWidth * 0.85) return off / 2;
+    }
     const thing = moment.kind === 'falls' && kept && fallOn(moment, kept, state.step);
     if (!thing) continue;
     const off = thing.at - fish;
@@ -69,6 +80,16 @@ const fires = (state: ReelState, setup: ReelSetup, reactionSteps: number): boole
       kept !== undefined &&
       kept.held >= moment.holds &&
       state.step - kept.near > reactionSteps
+    );
+  }) ?? false;
+
+/** Whether the stand-in presses for a note on this step: near it, but as far off as for any beat. */
+const plucks = (state: ReelState, setup: ReelSetup, reactionSteps: number): boolean =>
+  setup.moments?.some((moment) => {
+    if (moment.kind !== 'tune') return false;
+    const next = noteAfter(moment, state.step);
+    return [next - 1, next, next + 1].some(
+      (n) => n > 0 && state.step === noteAt(moment, n) + beatMissedBy(n, reactionSteps),
     );
   }) ?? false;
 
@@ -99,6 +120,7 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     const near = beat ? Math.round(state.step / beat.every) : 0;
     const beaten =
       fires(state, setup, reactionSteps) ||
+      plucks(state, setup, reactionSteps) ||
       (beat !== undefined &&
         near > 0 &&
         !(beat.once && near > 1) &&

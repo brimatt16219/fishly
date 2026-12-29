@@ -2,13 +2,14 @@ import type { RodMoment, RodMomentKind } from '@fishly/content';
 
 /**
  * What a rod does in a fight that one can see (`RodMoment` in packages/content): waves that
- * cross the track, things that fall on it, lamps that light along it, a charge to fire, a lid
+ * cross the track, things that fall on it, a second fish, a tune, lamps that light along it, a charge to fire, a lid
  * that slams down, a hand that snatches. Played by the page and by the room's replay alike, so
  * only adding, multiplying, dividing, comparing and rounding, and no chance that is not in the
  * steps themselves: nothing here tells the page anything about the fish.
  *
  * Whoever does nothing gains nothing. Each asks for a hand on the reel (`helped`), and each but
- * a thing to be caught, and the shove of a wave, for the bar on the fish.
+ * a thing to be caught, a second fish and the shove of a wave, for the bar on the fish. What is
+ * to be dodged asks for nothing, and hits whoever sleeps as well.
  */
 
 /** The numbers of each, worked out per step. `brings` is what it adds to the catch. */
@@ -17,6 +18,8 @@ export type MomentStep =
   | { kind: 'charge'; holds: number; brings: number; burns: number }
   | {
       kind: 'falls';
+      /** What it looks like, for the page. */
+      of: 'dumpling' | 'crumb';
       every: number;
       drops: number;
       stays: number;
@@ -26,9 +29,24 @@ export type MomentStep =
     }
   | { kind: 'lamps'; count: number; each: number; brings: number; stops: number }
   | { kind: 'slam'; holds: number; rests: number; brings: number; stops: number }
-  | { kind: 'hand'; holds: number; brings: number; stops: number };
+  | { kind: 'hand'; holds: number; brings: number; stops: number }
+  | { kind: 'grapnel'; holds: number; brings: number; stops: number }
+  | { kind: 'dodge'; every: number; drops: number; brings: number; near: number; far: number }
+  | { kind: 'tiptoe'; from: number; brings: number }
+  | { kind: 'pair'; holds: number; strays: number; swims: number; brings: number }
+  | {
+      kind: 'tune';
+      beat: number;
+      round: number;
+      notes: readonly number[];
+      window: number;
+      sleeps: number;
+      brings: number;
+    };
 
 const NEVER = Number.NEGATIVE_INFINITY;
+/** How fast a second fish can swim, in track lengths a second. */
+const SWIMS = 0.8;
 
 /** What a fight remembers of one of them. */
 export interface MomentKept {
@@ -37,9 +55,9 @@ export interface MomentKept {
   /** The step of the last time, and that of the last thing on the way there: a lamp lit, a fish shoved. */
   at: number;
   near: number;
-  /** Steps on the fish towards the next. */
+  /** Steps on the fish towards the next. For a tune the notes that were hit. */
   held: number;
-  /** Where on the track the thing is that falls now. */
+  /** Where on the track the thing is that falls now, or the second fish. For a tune how near the fish is to nodding off for a step. */
   spot: number;
 }
 
@@ -67,7 +85,7 @@ export function momentSteps(
 ): MomentStep[] {
   const steps = (seconds: number): number => Math.round(seconds * rate);
   const inSteps = (one: RodMoment): MomentStep => {
-    const brings = fill * rate * one.seconds;
+    const brings = 'seconds' in one ? fill * rate * one.seconds : 0;
     switch (one.kind) {
       case 'wave':
         return {
@@ -82,6 +100,7 @@ export function momentSteps(
       case 'falls':
         return {
           kind: 'falls',
+          of: one.of ?? 'dumpling',
           every: steps(one.every),
           drops: steps(one.drops),
           stays: steps(one.stays),
@@ -106,7 +125,30 @@ export function momentSteps(
           stops: steps(one.stops),
         };
       case 'hand':
-        return { kind: 'hand', holds: steps(one.holds), brings, stops: steps(one.stops) };
+      case 'grapnel':
+        return { kind: one.kind, holds: steps(one.holds), brings, stops: steps(one.stops) };
+      case 'dodge': {
+        const { near, far } = one;
+        const [every, drops] = [steps(one.every), steps(one.drops)];
+        // What it brings is a loss.
+        return { kind: 'dodge', every, drops, brings: -brings, near, far };
+      }
+      case 'tiptoe':
+        return { kind: 'tiptoe', from: one.from, brings };
+      case 'pair': {
+        const holds = Math.round(one.share / fill);
+        return { kind: 'pair', holds, strays: one.strays, swims: SWIMS / rate, brings };
+      }
+      case 'tune':
+        return {
+          kind: 'tune',
+          beat: steps(one.beat),
+          round: one.round,
+          notes: one.notes,
+          window: steps(one.window),
+          sleeps: one.sleeps,
+          brings,
+        };
     }
   };
   return moments.map(inSteps);
@@ -147,15 +189,72 @@ export function fallOn(
 export const lampsLit = ({ count, each }: Of<'lamps'>, { held }: Pick<MomentKept, 'held'>) =>
   Math.min(count, Math.floor(held / each));
 
-/** How near a charge, a lid or a hand is to its moment, from 0 to 1. */
+/** What comes down on the bar on a step: where, and how high it still is, 1 to 0. */
+export function dodgeOn(
+  { every, drops }: Of<'dodge'>,
+  { spot }: Pick<MomentKept, 'spot'>,
+  step: number,
+): { n: number; at: number; high: number } | undefined {
+  const n = Math.floor(step / every);
+  const age = step - n * every;
+  if (n < 1 || age > drops) return undefined;
+  return { n, at: spot, high: 1 - age / drops };
+}
+
+/** Before its first note a tune has so many beats of rest. */
+const REST = 3;
+/** The step on which a note of a tune is to be hit, counted from 1. */
+export function noteAt({ beat, round, notes }: Of<'tune'>, n: number): number {
+  const rounds = Math.floor((n - 1) / notes.length);
+  return (REST + rounds * round + (notes[n - 1 - rounds * notes.length] ?? 0)) * beat;
+}
+/** The first note that is not yet to be hit `late` steps before a step. */
+export function noteAfter(tune: Of<'tune'>, step: number): number {
+  const whole = tune.round * tune.beat;
+  let n = Math.max(0, Math.floor((step - REST * tune.beat) / whole)) * tune.notes.length + 1;
+  while (noteAt(tune, n) < step) n++;
+  return n;
+}
+/** The notes that are on their way on a step, or just gone by: how many steps until each, and whether it is done with. */
+export function notesOn(
+  tune: Of<'tune'>,
+  { done }: Pick<MomentKept, 'done'>,
+  step: number,
+  ahead: number,
+): { n: number; in: number; isDone: boolean }[] {
+  const all: { n: number; in: number; isDone: boolean }[] = [];
+  for (let n = noteAfter(tune, step - tune.window); noteAt(tune, n) - step <= ahead; n++) {
+    all.push({ n, in: noteAt(tune, n) - step, isDone: n <= done });
+  }
+  return all;
+}
+/** How sleepy a tune has made the fish, 0 to 1. */
+export const sleepyOf = ({ sleeps }: Of<'tune'>, { held }: Pick<MomentKept, 'held'>): number =>
+  Math.min(1, held / sleeps);
+
+/** Whether the fish waits a step now and then, and is not held still. */
+export const isDrowsy = (
+  moments: readonly MomentStep[] | undefined,
+  kept: MomentsKept | undefined,
+  step: number,
+): boolean =>
+  kept !== undefined &&
+  (step <= kept.burnsUntil ||
+    (moments?.some((moment, i) => {
+      const own = kept.each[i];
+      return moment.kind === 'tune' && own && own.held > 0 && own.held < moment.sleeps;
+    }) ??
+      false));
+
+/** How near a charge, a lid or a hand is to its moment, or a second fish to the pocket, from 0 to 1. */
 export const readyOf = (
-  { holds }: Of<'charge' | 'slam' | 'hand'>,
+  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'pair'>,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
 /** Whether a press of the second button is of any use on a rod with these. */
 export const takesPress = (moments: readonly MomentStep[] | undefined): boolean =>
-  moments?.some(({ kind }) => kind === 'charge') ?? false;
+  moments?.some(({ kind }) => kind === 'charge' || kind === 'tune') ?? false;
 
 /** How often one of a kind has done what it does. */
 export function timesDone(
@@ -174,7 +273,7 @@ const spread = (n: number): number => n * STRIDE - Math.floor(n * STRIDE);
 const EDGE = 0.07;
 const inTrack = (at: number): number => Math.min(1 - EDGE, Math.max(EDGE, at));
 
-function spotFor({ near, far }: Of<'falls'>, n: number, place: number): number {
+function spotFor({ near, far }: Of<'falls' | 'dodge'>, n: number, place: number): number {
   const away = near + (far - near) * spread(n * 3 + 1);
   const side = spread(n) < 0.5 ? -1 : 1;
   const first = place + side * away;
@@ -200,6 +299,8 @@ export interface MomentNow {
   inTheAir: boolean;
   /** The second button went down. */
   pressed: boolean;
+  /** How much of the catch is done. */
+  progress: number;
 }
 
 /** Plays one step of all of them: what is added to the catch, and for how many steps the fish stands. */
@@ -212,6 +313,7 @@ export function playMoments(
   moments.forEach((moment, i) => {
     const own = kept.each[i];
     if (!own) return;
+    if (stands(moment, own, now)) given.stops = Math.max(given.stops, 1);
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += moment.brings;
@@ -224,6 +326,41 @@ export function playMoments(
     given.stops = 1;
   }
   return given;
+}
+
+/** How much of its time a fish that is all but asleep stands. */
+const NODS = 0.7;
+
+/** Whether one of them has the fish wait on this step, for as long as somebody holds it. */
+function stands(moment: MomentStep, own: MomentKept, now: MomentNow): boolean {
+  if (!now.inside || !now.helped || now.inTheAir) return false;
+  if (moment.kind === 'tiptoe') {
+    if (now.progress < moment.from) return false;
+    if (now.step - own.near > 1) own.done++;
+    own.near = now.step;
+    return true;
+  }
+  if (moment.kind !== 'tune' || own.held === 0) return false;
+  if (own.held >= moment.sleeps) return true;
+  own.spot += NODS * sleepyOf(moment, own);
+  if (own.spot < 1) return false;
+  own.spot -= 1;
+  return true;
+}
+
+/** From -1 to 1 and back in so many steps, slower at the ends. */
+function sways(step: number, period: number): number {
+  const share = step / period - Math.floor(step / period);
+  const line = share < 0.5 ? 4 * share - 1 : 3 - 4 * share;
+  return line * (1.5 - 0.5 * line * line);
+}
+
+/** The second fish goes round the first: now ahead and now behind, close by and then far off. */
+function swim({ strays, swims }: Of<'pair'>, own: MomentKept, { step, place }: MomentNow): void {
+  const far = strays * (0.6 + 0.4 * sways(step, 690));
+  const goal = inTrack(place + far * sways(step + 95, 380));
+  const off = goal - own.spot;
+  own.spot += Math.min(swims, Math.max(-swims, off));
 }
 
 /** Whether one of them does what it does on this step. */
@@ -281,10 +418,53 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.done++;
       return true;
     case 'hand':
+    case 'grapnel':
       if (!holds || ++own.held < moment.holds) return false;
       own.held = 0;
       own.done++;
       return true;
+    case 'dodge': {
+      if (step >= moment.every && step % moment.every === 0) {
+        own.spot = spotFor(moment, step / moment.every, place);
+      }
+      const thing = dodgeOn(moment, own, step);
+      if (thing?.high !== 0) return false;
+      own.near = step;
+      if (Math.abs(thing.at - bar) > half) return false;
+      own.done++;
+      return true;
+    }
+    // What it does is done as the fish stands (`stands`).
+    case 'tiptoe':
+      return false;
+    case 'pair':
+      // In the pocket it goes wherever the bar does.
+      if (own.done > 0) {
+        own.spot = bar;
+        return false;
+      }
+      swim(moment, own, now);
+      if (inTheAir) return false;
+      if (!helped || Math.abs(own.spot - bar) > half) {
+        own.held = Math.max(0, own.held - 0.5);
+        return false;
+      }
+      own.near = step;
+      if (++own.held < moment.holds) return false;
+      own.done = 1;
+      return true;
+    case 'tune': {
+      if (!now.pressed) return false;
+      const next = noteAfter(moment, step);
+      const isLast = next > 1 && step - noteAt(moment, next - 1) <= noteAt(moment, next) - step;
+      const n = isLast ? next - 1 : next;
+      // Each note is good for one press, the first that is nearer to it than to any other.
+      if (n <= own.done) return false;
+      own.done = n;
+      if (!holds || Math.abs(step - noteAt(moment, n)) > moment.window) return false;
+      own.held++;
+      return true;
+    }
   }
 }
 

@@ -20,6 +20,7 @@ import {
   BAG_FULL,
   CAST_REACH,
   type Change,
+  dreamOf,
   FishingHost,
   type HostOptions,
   LATE_SECONDS,
@@ -1283,6 +1284,54 @@ describe('a rod with something of its own', () => {
     lost.bite();
     lost.game.host.receive({ type: 'cancel' });
     expect(lost.kept().turns).toBe(0);
+  });
+
+  it('brings the fish in its pocket with the other, and says nothing of either before', () => {
+    const one = holding('second-pocket-rod');
+    let seconds = 0;
+    for (let i = 0; i < 6; i++) {
+      one.bite();
+      const fight = one.game.sent.find(({ type }) => type === 'fight');
+      expect(JSON.stringify(fight)).toContain('"pair"');
+      expect(JSON.stringify(one.game.sent)).not.toContain('fishId');
+      playFight(one.game, chase);
+      one.game.host.receive({ type: 'done' });
+      const result = one.game.sent.filter(({ type }) => type === 'result').at(-1);
+      if (result?.type !== 'result' || result.outcome !== 'landed') continue;
+      if (result.fish.second) seconds++;
+    }
+    expect(seconds).toBeGreaterThan(2);
+    // With room for one alone, one comes. And where a fish comes alone, none swims beside it.
+    expect(holding('second-pocket-rod', {}, { bagRoom: () => 1 }).land().second).toBeUndefined();
+    const lone = holding('second-pocket-rod', {}, {}, () => ({ ...HARBOUR, lone: true }));
+    lone.bite();
+    expect(JSON.stringify(lone.game.sent)).not.toContain('"pair"');
+  });
+
+  it('dreams another dream from cast to cast, tells everybody which, and never of a fish', () => {
+    const shown: number[] = [];
+    const show: HostOptions['show'] = (sight) => sight.type === 'dream' && shown.push(sight.n);
+    let rolls = 0;
+    const one = holding('sit-up-late-rod', {}, { show, seed: () => ++rolls });
+    const told: (number | undefined)[] = [];
+    for (let i = 0; i < 30; i++) {
+      one.game.sent.length = 0;
+      one.game.cast();
+      const line = one.game.sent.find(({ type }) => type === 'fishing');
+      told.push(line?.type === 'fishing' ? line.dream : undefined);
+    }
+    expect(told).toEqual(shown);
+    expect(new Set(told).size).toBeGreaterThan(3);
+    expect(JSON.stringify(one.game.sent)).not.toContain('fishId');
+    // The same roll gives the same dream, and each comes as often as the next.
+    const rod = one.game.host.rodInHand;
+    const often = Array.from({ length: 6 }, () => 0);
+    for (let seed = 1; seed <= 6000; seed++) {
+      const dream = dreamOf(rod, seed) ?? -1;
+      expect(dreamOf(rod, seed)).toBe(dream);
+      often[dream] = (often[dream] ?? 0) + 1;
+    }
+    for (const count of often) expect(Math.abs(count - 1000)).toBeLessThan(130);
   });
 
   it('leaves its light where the bobber lay, with the third clean catch', () => {

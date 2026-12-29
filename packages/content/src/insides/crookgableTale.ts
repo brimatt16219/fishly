@@ -768,6 +768,57 @@ export const CITY_RODS: readonly Rod[] = [
     worth: 340_000,
     level: 75,
     stats: { lure: 56, luck: 158, control: 27, calm: 31, strength: 22_000 },
+    gives: { moments: [{ kind: 'tiptoe', from: 0.67 }] },
+  },
+  // On Sibyl Veil's boards, among the sleeves: the rod of a coat with one pocket too many.
+  {
+    id: 'second-pocket-rod',
+    name: 'Second Pocket',
+    description: 'A coat on a stick. There is room in the lining for one that nobody has seen.',
+    path: 'sidegrade',
+    soldIn: 'undersold',
+    price: 460_000,
+    level: 85,
+    // Two at a time, and for that it waits for them, and is nothing special about which.
+    stats: { lure: 12, luck: 96, control: 24, calm: 24, strength: 40_000 },
+    gives: { moments: [{ kind: 'pair', share: 0.6, strays: 0.3 }] },
+    effect: { kind: 'glint', colors: [0xffd84a, 0xb494f4, 0x4b3a70], rate: 2, burst: 10 },
+  },
+  // Behind the window on the roofs that five fish of the night open.
+  {
+    id: 'day-job-rod',
+    name: 'Day Job',
+    description: 'By day it is a walking stick, and has never been anywhere near your roof.',
+    path: 'sidegrade',
+    soldIn: 'midway-isles',
+    price: 1_100_000,
+    level: 100,
+    stats: { lure: 80, luck: 218, control: 30, calm: 30, strength: 55_000 },
+    gives: {
+      forms: [
+        {
+          name: 'The cane',
+          times: ['dawn', 'day'],
+          gives: {
+            stats: { control: 6, calm: 4 },
+            stands: 0.12,
+            reel: { fill: 1.2 },
+            heavier: 1.5,
+          },
+        },
+        {
+          name: 'The grapnel',
+          times: ['dusk', 'night'],
+          gives: {
+            moments: [{ kind: 'grapnel', holds: 3.2, seconds: 1.8, stops: 0.8 }],
+            heavier: 1.5,
+            coat: { id: 'nightsilver', chance: 0.2 },
+          },
+        },
+      ],
+      risk: { times: ['dusk', 'night'], most: 5, each: { control: -5, luck: 12 }, heavier: 1.08 },
+    },
+    effect: { kind: 'glint', colors: [0xffd84a, 0xe6f6ff, 0x4b3a70], rate: 4, burst: 16 },
   },
 ];
 

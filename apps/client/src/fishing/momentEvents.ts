@@ -5,6 +5,7 @@ import {
   type MomentStep,
   type MomentsKept,
   readyOf,
+  sleepyOf,
   waveOn,
 } from '@fishly/shared';
 
@@ -14,14 +15,25 @@ import {
  *
  * - `wave`: 0 and 1, a front sets out to the left or to the right; 2, it has gone over the fish.
  * - `charge`: 0, it is full; 1, it fires.
- * - `falls`: 0, something drops; 1, it is caught.
+ * - `falls`: 0, something drops; 1, it is caught. 2 and 3, the same of a crumb of light.
+ * - `dodge`: 0, a conker drops; 1, it has hit the bar; 2, it has come down beside it.
+ * - `tiptoe`: 0, the fish hears nothing any more.
+ * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
- * - `slam` and `hand`: 0, it comes up; 1, it strikes.
+ * - `slam`, `hand` and `grapnel`: 0, it comes up; 1, it strikes.
+ * - `tune`: 0 to 9, the note that was hit; 12, the fish has fallen asleep.
  */
 export interface MomentEvent {
   kind: RodMomentKind;
   n: number;
 }
+
+/** So many notes until the tune begins again: two rounds of five. */
+export const TUNE_NOTES = 10;
+/** The fish is asleep. */
+export const ASLEEP = 12;
+/** Steps off the fish after which its going on tiptoe is told of again. */
+const AGAIN = 240;
 
 /** The share of its time after which a lid or a hand can be seen coming. */
 const SHOWS_AT = 0.4;
@@ -45,14 +57,29 @@ function eventOf(
     }
     case 'charge':
       return struck ? 1 : after.near === step ? 0 : undefined;
-    case 'falls':
-      if (struck) return 1;
+    case 'falls': {
+      const first = moment.of === 'crumb' ? 2 : 0;
+      if (struck) return first + 1;
+      return step >= moment.every && step % moment.every === 0 ? first : undefined;
+    }
+    case 'dodge':
+      if (after.near === step) return struck ? 1 : 2;
       return step >= moment.every && step % moment.every === 0 ? 0 : undefined;
+    case 'tiptoe':
+      return after.near === step && step - before.near > AGAIN ? 0 : undefined;
+    case 'pair':
+      return struck ? 1 : step === 0 ? 0 : undefined;
+    case 'tune':
+      if (!struck) return undefined;
+      return sleepyOf(moment, after) >= 1 && sleepyOf(moment, before) < 1
+        ? ASLEEP
+        : (after.done - 1) % TUNE_NOTES;
     case 'lamps':
       if (struck) return moment.count;
       return after.near === step ? lampsLit(moment, after) : undefined;
     case 'slam':
     case 'hand':
+    case 'grapnel':
       if (struck) return 1;
       return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
         ? 0

@@ -439,6 +439,7 @@ export {
 export {
   baitClassOf,
   chillStats,
+  formAt,
   type Gear,
   gearOf,
   givesNow,
@@ -447,6 +448,7 @@ export {
   MOST_GEAR,
   type Moment,
   type OwnCoat,
+  riskAt,
   streakAfter,
   type Worn,
 } from './gear.ts';
@@ -755,12 +757,16 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  dodgeOn,
   fallOn,
+  isDrowsy,
   lampsLit,
   type MomentKept,
   type MomentStep,
   type MomentsKept,
+  notesOn,
   readyOf,
+  sleepyOf,
   waveOn,
 } from './moments.ts';
 export * from './moths.ts';

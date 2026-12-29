@@ -43,6 +43,66 @@ export interface FallMoment {
   /** How far from the fish they come down, at the least and at the most. */
   near: number;
   far: number;
+  /** What it is, if not a dumpling. The rule is the same. */
+  of?: 'crumb';
+}
+
+/** Things that come down on the bar itself: whoever has it under one as it lands loses some of the catch. */
+export interface DodgeMoment {
+  kind: 'dodge';
+  every: number;
+  /** Seconds that it can be seen coming, over the spot where it will land. */
+  drops: number;
+  /** What a hit costs: so many seconds on the fish. */
+  seconds: number;
+  /** How far from the fish they land, at the least and at the most. */
+  near: number;
+  far: number;
+  of: 'conker';
+}
+
+/** Once so much of the catch is done the fish hears nothing any more: it stands still for as long as it is held. */
+export interface TiptoeMoment {
+  kind: 'tiptoe';
+  from: number;
+}
+
+/**
+ * A second fish on the same track, with a meter of its own that fills while the bar is over it.
+ * Full, it is in the pocket, and comes up with the first if that is landed. Where it swims says
+ * nothing about what it is: it is the same dance on every cast, round the first fish.
+ */
+export interface PairMoment {
+  kind: 'pair';
+  /** How much of the time that the first fish takes the second one does. */
+  share: number;
+  /** How far it strays from the first, as a share of the track. */
+  strays: number;
+}
+
+/** So many seconds on the fish, and a grapnel flies out over the water and hauls it in. */
+export interface GrapnelMoment {
+  kind: 'grapnel';
+  holds: number;
+  seconds: number;
+  stops: number;
+}
+
+/**
+ * A tune: notes run towards the fish, and a press of the second button as one is there, with the
+ * bar on the fish, pulls it in and makes it sleepier. After `sleeps` of them it is asleep, and
+ * stands still for as long as it is held. A note that is missed costs nothing.
+ */
+export interface TuneMoment {
+  kind: 'tune';
+  /** Seconds from one beat to the next, the beats of one round, and those among them that have a note, from 0. */
+  beat: number;
+  round: number;
+  notes: readonly number[];
+  /** Seconds to each side of a note that still count. */
+  window: number;
+  seconds: number;
+  sleeps: number;
 }
 
 /** Lamps along the track that light one after another while the fish is held. All of them are a burst. */
@@ -74,8 +134,20 @@ export interface HandMoment {
 }
 
 export type RodMoment =
-  WaveMoment | ChargeMoment | FallMoment | LampMoment | SlamMoment | HandMoment;
+  | WaveMoment
+  | ChargeMoment
+  | FallMoment
+  | LampMoment
+  | SlamMoment
+  | HandMoment
+  | DodgeMoment
+  | TiptoeMoment
+  | PairMoment
+  | GrapnelMoment
+  | TuneMoment;
 export type RodMomentKind = RodMoment['kind'];
+/** What others are shown of a rod besides: what comes up under a cast, and what it dreams of. */
+export type RodSight = RodMomentKind | 'ship' | 'dream';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

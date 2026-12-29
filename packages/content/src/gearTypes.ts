@@ -224,7 +224,43 @@ export interface GearGives {
   moments?: readonly RodMoment[];
   /** A hand that fishes for itself. */
   hand?: FishingHand;
+  /** Times the luck, for a while: it counts towards the ceiling of all that is temporary. */
+  luckier?: number;
+  /** It is another rod at another hour. Each hour of the day belongs to one of them. */
+  forms?: readonly RodForm[];
+  /**
+   * At these hours each clean catch in a row, up to `most` of them, changes its stats by `each` and
+   * makes what bites `heavier`. One that is not clean, or gets away, and all of it is gone. At any
+   * other hour it is neither won nor lost.
+   */
+  risk?: { times: readonly TimeOfDay[]; most: number; each: StatChange; heavier: number };
+  /** It dreams: at each cast the room picks one of these, and that is what it gives besides. */
+  dreams?: readonly RodDream[];
 }
+
+/** What a rod is at some hours of the day, in the order of the model's versions. */
+export interface RodForm {
+  name: string;
+  times: readonly TimeOfDay[];
+  gives: Pick<GearGives, 'stats' | 'reel' | 'stands' | 'moments' | 'heavier' | 'coat'>;
+}
+
+/** A dream of a rod's. It only ever adds to what the rod is awake. */
+export interface RodDream {
+  id: string;
+  /** What it dreams of, as in "It dreams of a long fall". */
+  of: string;
+  gives: Pick<GearGives, 'stats' | 'nap' | 'heavier' | 'luckier' | 'xp'>;
+}
+
+/** Everything a rod does in a fight that one can see, at whatever hour. */
+export const allMoments = ({ moments, forms }: GearGives = {}): RodMoment[] => [
+  ...(moments ?? []),
+  ...(forms ?? []).flatMap(({ gives }) => gives.moments ?? []),
+];
+/** Whether there is anything of it to see at all, in a fight or before one. */
+export const isShowy = (gives: GearGives = {}): boolean =>
+  allMoments(gives).length > 0 || gives.dreams !== undefined;
 
 /** One piece of a rod that is made of several. */
 export interface RodPiece {
@@ -258,7 +294,7 @@ export interface RodKept {
   falls: number;
   /** Fish it has eaten. For one that is a cup, since it was last empty; for a hand, those it holds. */
   meals: number;
-  /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, or the piece of a rod whose turn it is. */
+  /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, the piece of a rod whose turn it is, or how far a risk has grown. */
   turns: number;
   /**
    * The last kinds of fish landed on it, none of them twice, by id: for one that sprouts, or has a

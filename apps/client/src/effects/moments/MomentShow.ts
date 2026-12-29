@@ -1,4 +1,4 @@
-import type { RodMomentKind } from '@fishly/content';
+import type { RodSight } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { MomentEffect } from '../../audio/momentRecipes';
 import type { EffectOptions } from '../../audio/recipes';
@@ -10,13 +10,14 @@ import type { ShapeName } from '../sparkShapes';
 
 /*
  * What a rod does at the reel, on the water and in the hand (task 5.136): the wave that
- * crosses, the shot and its fire, dumplings, lanterns, the lid, the hand and its ship. The
+ * crosses, the shot and its fire, dumplings, lanterns, the lid, the hand and its ship, crumbs
+ * and conkers, slippers, a second fish, a grapnel, five owls and their moon, and dreams. The
  * same for whoever fishes and for everybody near. What each `n` means: `fishing/momentEvents.ts`.
  *
  * It is a look alone. A new kind is one more method here and one more in `moments`.
  */
 
-export type ShownMoment = RodMomentKind | 'ship';
+export type ShownMoment = RodSight;
 
 /** Where somebody's bobber lies and where the tip of their rod is, now. */
 export interface AtTheReel {
@@ -67,6 +68,9 @@ const FOAM = ramp('sparkWhite', 'sparkAqua', 'stormShallow');
 const LIGHTS = ramp('sparkWhite', 'lantern', 'windowLit', 'paintRed');
 const GHOST = ramp('sparkWhite', 'spiritPale', 'reedGlow', 'steamGreen');
 const STEAM = ramp('sparkWhite', 'cloudWhite', 'cloudWhite', 'ghostCloth');
+const SUNNY = ramp('sparkWhite', 'sunGold', 'lantern', 'emberMid');
+const HUSK = ramp('sparkWhite', 'reedGlow', 'steamGreen', 'iron');
+const NIGHT = ramp('sparkWhite', 'spiritPale', 'ghostCloth', 'iron');
 const DOUGH = ramp('sparkWhite', 'porcelain', 'sunGold');
 
 const random = createRandom(613);
@@ -83,6 +87,12 @@ const FALL = { from: 5.5, drops: 0.9, stays: 2.1 };
 const RING = { lanterns: 9, radius: 1.7, stays: 9 };
 const LID = { over: 3.4, waits: 5, drops: 0.16, lies: 0.9 };
 const HAND = { waits: 4, shuts: 0.22 };
+const CONKER = { from: 5.5, drops: 1.3 };
+const SHOES = { stays: 7, radius: 0.95, step: 0.42 };
+const SECOND = { stays: 90, radius: 1.5, jumps: 0.7 };
+const GRAPNEL = { over: 2.6, waits: 4, flies: 0.2, hauls: 0.9 };
+const OWLS = { count: 5, stays: 6, radius: 1.75, over: 1.9 };
+const DREAM = { stays: 90, over: 2.7 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
 export class MomentShow {
@@ -90,8 +100,13 @@ export class MomentShow {
   private readonly live: Live[] = [];
   /** Who burns now, and until when. */
   private readonly burning = new Map<string, number>();
-  /** Whose ship comes up as soon as their bobber lies on the water. */
-  private readonly awaited = new Map<string, { isOwn: boolean; until: number }>();
+  /** Whose ship comes up, or whose dream is seen, as soon as their bobber lies on the water. */
+  private readonly awaited = new Map<
+    string,
+    { kind: ShownMoment; n: number; isOwn: boolean; until: number }
+  >();
+  /** Until when an owl hops, by whose it is and which. */
+  private readonly hops = new Map<string, number>();
   private seconds = 0;
   private due = 0;
 
@@ -113,8 +128,10 @@ export class MomentShow {
     this.prepare();
     const at = this.options.where(who);
     if (!at) {
-      // The ship is told of while the bobber is still on its way through the air.
-      if (kind === 'ship') this.awaited.set(who, { isOwn, until: this.seconds + 3 });
+      // These are told of while the bobber is still on its way through the air.
+      if (kind === 'ship' || kind === 'dream') {
+        this.awaited.set(who, { kind, n, isOwn, until: this.seconds + 3 });
+      }
       return;
     }
     const here = { bobber: at.bobber.clone(), tip: at.tip.clone() };
@@ -140,6 +157,24 @@ export class MomentShow {
       case 'ship':
         this.ship(who, here, isOwn);
         break;
+      case 'dodge':
+        this.conker(who, n, here, isOwn);
+        break;
+      case 'tiptoe':
+        this.slippers(who, here, isOwn);
+        break;
+      case 'pair':
+        this.second(who, n, here, isOwn);
+        break;
+      case 'grapnel':
+        this.grapnel(who, n, here, isOwn);
+        break;
+      case 'tune':
+        this.tune(who, n, here, isOwn);
+        break;
+      case 'dream':
+        this.dream(who, n, here, isOwn);
+        break;
     }
   }
 
@@ -147,10 +182,10 @@ export class MomentShow {
   update(delta: number): void {
     this.seconds += delta;
     this.burn(delta);
-    for (const [who, { isOwn, until }] of this.awaited) {
+    for (const [who, { kind, n, isOwn, until }] of this.awaited) {
       if (this.seconds <= until && !this.options.where(who)) continue;
       this.awaited.delete(who);
-      if (this.seconds <= until) this.show(who, 'ship', 0, isOwn);
+      if (this.seconds <= until) this.show(who, kind, n, isOwn);
     }
     for (let i = this.live.length - 1; i >= 0; i--) {
       const one = this.live[i];
@@ -258,13 +293,16 @@ export class MomentShow {
   }
 
   private falls(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
-    if (n === 0) {
-      this.sound('momentDrops', at, isOwn);
+    const isCrumb = n >= 2;
+    const colours = isCrumb ? SUNNY : DOUGH;
+    if (n % 2 === 0) {
+      this.sound(isCrumb ? 'momentCrumb' : 'momentDrops', at, isOwn);
       const angle = between(0, Math.PI * 2);
       const [dx, dz] = [Math.cos(angle) * 1.5, Math.sin(angle) * 1.1];
-      const version = random() < 0.5 ? 0 : 1;
+      const version = !isCrumb && random() < 0.5 ? 1 : 0;
+      const model = isCrumb ? 'moment-crumb' : 'moment-dumpling';
       let isDown = false;
-      this.add(who, 'falls', 'moment-dumpling', version, FALL.drops + FALL.stays, at, (live) => {
+      this.add(who, 'falls', model, version, FALL.drops + FALL.stays, at, (live, delta) => {
         const { bobber } = live.at;
         const t = live.age / FALL.drops;
         const [x, z] = [bobber.x + dx, bobber.z + dz];
@@ -277,6 +315,9 @@ export class MomentShow {
         live.object.rotation.y = live.age * (t < 1 ? 5 : 0.8);
         // A little too large, so that one sees what it is.
         live.object.scale.setScalar(1.35);
+        if (isCrumb && random() < delta * 14 * this.options.sparks.share) {
+          this.mote(live.object, SUNNY);
+        }
         if (t >= 1 && !isDown) {
           isDown = true;
           this.options.splash(x, z, 9, 1);
@@ -286,9 +327,9 @@ export class MomentShow {
       return;
     }
     this.sound('momentCaught', at, isOwn);
-    this.flash(at, DOUGH);
+    this.flash(at, colours);
     const { x, y, z } = at.bobber;
-    this.spray(x, y + 0.2, z, 14, DOUGH, { up: 2.6, out: 1 });
+    this.spray(x, y + 0.2, z, 14, colours, { up: 2.6, out: 1 });
     const lies = this.live.filter((one) => one.who === who && one.kind === 'falls').at(-1);
     if (!lies) return;
     // Off the water, over to the bobber, and gone.
@@ -504,7 +545,273 @@ export class MomentShow {
     });
   }
 
+  // ---------------------------------------------------------------- those of Crookgable and Owlight
+
+  private conker(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 0) {
+      this.sound('momentConker', at, isOwn);
+      const angle = between(0, Math.PI * 2);
+      const [dx, dz] = [Math.cos(angle) * 0.9, Math.sin(angle) * 0.7];
+      this.add(who, 'dodge', 'moment-conker', 0, CONKER.drops + 0.25, at, (live) => {
+        const { bobber } = live.at;
+        const t = share(live.age / CONKER.drops);
+        const y = (1 - t * t) * CONKER.from;
+        live.object.position.set(bobber.x + dx, this.level(bobber) + y, bobber.z + dz);
+        live.object.rotation.set(live.age * 5, live.age * 3, 0);
+        live.object.scale.setScalar(1.2);
+      });
+      return;
+    }
+    const fallen = this.live.filter((one) => one.who === who && one.kind === 'dodge').at(-1);
+    const { x, y, z } = fallen?.object.position ?? at.bobber;
+    if (fallen) this.drop(fallen);
+    this.options.ripple(x, z);
+    if (n === 2) {
+      this.options.splash(x, z, 10, 1.1);
+      this.spray(x, y + 0.2, z, 6, HUSK, { up: 1.6, out: 1 });
+      return;
+    }
+    this.sound('momentKnock', at, isOwn);
+    this.options.splash(x, z, 24, 2);
+    this.spray(x, y + 0.3, z, 18, HUSK, { up: 2.8, out: 2 });
+    if (isOwn) this.options.shake(2, 0.16);
+  }
+
+  /** Two slippers go round the bobber on the water, one step and then the other. */
+  private slippers(who: string, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentHush', at, isOwn);
+    this.flash(at, NIGHT, 6);
+    if (this.live.some((one) => one.who === who && one.kind === 'tiptoe')) return;
+    for (const side of [0, 1]) {
+      let steps = 0;
+      this.add(who, 'tiptoe', 'moment-slipper', side, SHOES.stays, at, (live) => {
+        const { bobber } = live.at;
+        const paces = live.age / SHOES.step + side;
+        // Each stands while the other goes.
+        const pace = Math.floor(paces / 2) * 2 + 2 * out((paces % 2) - 1 > 0 ? (paces % 2) - 1 : 0);
+        const angle = pace * 0.32 + side * 0.16;
+        const wide = SHOES.radius + (side === 0 ? -0.16 : 0.16);
+        const lift = Math.sin(Math.PI * share((paces % 2) - 1)) * 0.34;
+        const fades = Math.min(share(live.age / 0.3), share((live.lasts - live.age) / 0.4));
+        live.object.position.set(
+          bobber.x + Math.cos(angle) * wide,
+          this.level(bobber) + 0.05 + lift,
+          bobber.z + Math.sin(angle) * wide,
+        );
+        live.object.rotation.set(lift * 1.2, turnTo(-Math.sin(angle), Math.cos(angle)), 0);
+        live.object.scale.setScalar(Math.max(0.01, fades * 1.3));
+        const now = Math.floor(paces / 2);
+        if (now === steps) return;
+        steps = now;
+        this.options.ripple(live.object.position.x, live.object.position.z);
+      });
+    }
+  }
+
+  private second(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const swims = this.live.find((one) => one.who === who && one.kind === 'pair');
+    if (n === 0) {
+      this.sound('momentSecond', at, isOwn);
+      if (swims) return;
+      let rings = 1;
+      this.add(who, 'pair', 'moment-second', 0, SECOND.stays, at, (live) => {
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 1.2), share((live.lasts - live.age) / 0.4));
+        const angle = live.age * 1.7;
+        const wide = SECOND.radius + Math.sin(live.age * 0.9) * 0.35;
+        live.object.position.set(
+          bobber.x + Math.cos(angle) * wide,
+          this.level(bobber) - 0.08 - (1 - up) * 0.9,
+          bobber.z + Math.sin(angle) * wide,
+        );
+        live.object.rotation.set(
+          0,
+          turnTo(-Math.sin(angle), Math.cos(angle)) + Math.sin(live.age * 9) * 0.16,
+          0,
+        );
+        if (live.age < rings * 1.1) return;
+        rings++;
+        this.options.ripple(live.object.position.x, live.object.position.z);
+      });
+      return;
+    }
+    // A pocket opens over the water, and in it goes.
+    this.sound('momentPocket', at, isOwn);
+    const from = swims?.object.position.clone() ?? at.bobber.clone();
+    if (swims) this.drop(swims);
+    this.options.splash(from.x, from.z, 18, 1.8);
+    this.options.ripple(from.x, from.z);
+    const over = 1.7;
+    this.add(who, 'pair', 'moment-pocket', 0, 1.7, at, (live) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 0.25), share((live.lasts - live.age) / 0.3));
+      const gulps = Math.sin(Math.PI * share((live.age - SECOND.jumps) / 0.3)) * 0.25;
+      live.object.position.set(bobber.x, this.level(bobber) + over, bobber.z);
+      this.faces(live.object);
+      live.object.scale.set((1 + gulps) * up, Math.max(0.01, (1 - gulps) * up), up);
+    });
+    this.add(who, 'pair', 'moment-second', 0, SECOND.jumps, at, (live) => {
+      const { bobber } = live.at;
+      const t = live.age / live.lasts;
+      const goal = this.level(bobber) + over + 0.7;
+      live.object.position.set(
+        from.x + (bobber.x - from.x) * t,
+        from.y + (goal - from.y) * t + Math.sin(t * Math.PI) * 0.9,
+        from.z + (bobber.z - from.z) * t,
+      );
+      live.object.rotation.set(-1.2 + t * 2.6, turnTo(bobber.x - from.x, bobber.z - from.z), 0);
+      live.object.scale.setScalar(1 - t * 0.35);
+    });
+    const { x, y, z } = at.bobber;
+    this.spray(x, y + 1.9, z, 16, SUNNY, { up: 1.8, out: 1.5 });
+    this.flash(at, SUNNY, 14);
+  }
+
+  private grapnel(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.find((one) => one.who === who && one.kind === 'grapnel');
+    if (n === 0) {
+      this.sound('momentRope', at, isOwn);
+      if (hangs) return;
+      this.add(who, 'grapnel', 'moment-grapnel', 0, GRAPNEL.waits, at, (live, delta) => {
+        // Swung round on its rope, wider and wider, before it is let go.
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 0.4), share((live.lasts - live.age) / 0.4));
+        const angle = live.age * 7;
+        const wide = 0.5 + 0.5 * share(live.age / 2);
+        live.object.position.set(
+          bobber.x + Math.cos(angle) * wide,
+          this.level(bobber) + GRAPNEL.over,
+          bobber.z + Math.sin(angle) * wide,
+        );
+        live.object.rotation.set(Math.sin(angle) * 0.5, 0, -Math.cos(angle) * 0.5);
+        live.object.scale.setScalar(Math.max(0.01, up));
+        if (random() < delta * 12 * this.options.sparks.share) this.mote(live.object, NIGHT);
+      });
+      return;
+    }
+    const from = hangs?.object.position.clone() ?? at.tip.clone();
+    if (hangs) this.drop(hangs);
+    let isIn = false;
+    this.add(who, 'grapnel', 'moment-grapnel', 0, GRAPNEL.flies + GRAPNEL.hauls, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / GRAPNEL.flies);
+      const hauled = share((live.age - GRAPNEL.flies) / GRAPNEL.hauls);
+      const rests = this.level(bobber) - 0.35;
+      live.object.position.set(
+        from.x + (bobber.x - from.x) * t,
+        from.y + (rests - from.y) * t * t + Math.sin(hauled * Math.PI * 3) * 0.16,
+        from.z + (bobber.z - from.z) * t,
+      );
+      live.object.rotation.set(0, hauled * 2, Math.sin(live.age * 26) * 0.12 * (1 - hauled));
+      live.object.scale.setScalar(Math.max(0.01, 1.15 * share((1 - hauled) / 0.25)));
+      if (t < 1 || isIn) return;
+      isIn = true;
+      const { x, y, z } = bobber;
+      this.options.splash(x, z, 30, 2.4);
+      this.options.ripple(x, z);
+      this.spray(x, y + 0.3, z, 20, NIGHT, { up: 3, out: 1.8 });
+      this.smoke(x, y + 0.3, z, 6);
+      if (isOwn) this.options.shake(2, 0.18);
+    });
+    this.sound('momentGrapnel', at, isOwn);
+    this.flash(at, NIGHT, 14);
+  }
+
+  /** Five owls stand in the air round the bobber. The one whose note it is hops, and at the end all of them sleep. */
+  private tune(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const all = this.live.filter((one) => one.who === who && one.kind === 'tune');
+    const place = (i: number, bobber: THREE.Vector3): THREE.Vector3 => {
+      const angle = Math.PI + ((i + 0.5) / OWLS.count) * Math.PI;
+      const right = this.options.right();
+      return new THREE.Vector3(
+        bobber.x + right.x * Math.cos(angle) * OWLS.radius,
+        this.level(bobber) + OWLS.over - Math.sin(angle) * 0.75,
+        bobber.z + right.z * Math.cos(angle) * OWLS.radius,
+      );
+    };
+    const perch = (i: number, version: number, lasts: number, grows: number): void => {
+      this.add(who, 'tune', 'moment-owl', version, lasts, at, (live) => {
+        const { bobber } = live.at;
+        const up = Math.min(out((live.age + grows) / 0.5), share((live.lasts - live.age) / 0.5));
+        live.object.position.copy(place(i, bobber));
+        live.object.position.y += Math.sin(this.seconds * 1.6 + i) * 0.05;
+        const hops = share((this.hops.get(`${who} ${i}`) ?? 0) - this.seconds);
+        live.object.position.y += Math.sin((hops / 0.35) * Math.PI) * 0.3 * (hops < 0.35 ? 1 : 0);
+        this.faces(live.object);
+        live.object.scale.setScalar(Math.max(0.01, up * (0.72 + i * 0.07)));
+      });
+    };
+    if (n >= 12) {
+      this.sound('momentAsleep', at, isOwn);
+      this.flash(at, NIGHT, 18);
+      for (const one of all) this.drop(one);
+      for (let i = 0; i < OWLS.count; i++) perch(i, 1, 9, 1);
+      const { x, y, z } = at.bobber;
+      this.spray(x, y + 0.5, z, 22, NIGHT, { up: 2.2, out: 2 });
+      this.options.ripple(x, z);
+      this.add(who, 'tune', 'moment-moon', 0, 9, at, (live, delta) => {
+        // It comes down under the five and rocks, as a cradle does.
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 1.2), share((live.lasts - live.age) / 0.7));
+        live.object.position.set(bobber.x, this.level(bobber) + 0.9 + (1 - up) * 2.6, bobber.z);
+        this.faces(live.object);
+        live.object.rotation.z = Math.sin(live.age * 1.9) * 0.22;
+        live.object.scale.setScalar(Math.max(0.01, up));
+        if (random() < delta * 7 * this.options.sparks.share) this.mote(live.object, NIGHT);
+      });
+      return;
+    }
+    this.sound('momentNote', at, isOwn, { note: n + 1 });
+    const owls = all.filter(({ age, lasts }) => lasts - age > 0.5);
+    if (owls.length === 0) for (let i = 0; i < OWLS.count; i++) perch(i, 0, OWLS.stays, 0);
+    for (const one of owls) one.lasts = Math.max(one.lasts, one.age + OWLS.stays);
+    const i = n < OWLS.count ? n : OWLS.count * 2 - 1 - n;
+    this.hops.set(`${who} ${i}`, this.seconds + 0.35);
+    const spot = place(i, at.bobber);
+    this.spray(spot.x, spot.y + 0.4, spot.z, 6, NIGHT, { up: 1.2, out: 0.7 });
+    this.flash(at, NIGHT, 4);
+    this.options.ripple(at.bobber.x, at.bobber.z);
+    // The note itself goes down to the fish.
+    this.add(who, 'charge', 'moment-note', n % 2, 0.5, at, (live) => {
+      const t = live.age / live.lasts;
+      live.object.position.lerpVectors(spot, live.at.bobber, t);
+      live.object.position.y += Math.sin(t * Math.PI) * 0.5;
+      this.faces(live.object);
+      live.object.scale.setScalar(1.25 - t * 0.5);
+    });
+  }
+
+  /** What it dreams of, in a small cloud over the bobber, for as long as the line is out. */
+  private dream(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentDream', at, isOwn);
+    this.flash(at, NIGHT, 8);
+    for (const one of this.live.filter((live) => live.who === who && live.kind === 'dream')) {
+      this.drop(one);
+    }
+    this.add(who, 'dream', 'moment-dream', n, DREAM.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 0.8), share((live.lasts - live.age) / 0.5));
+      live.object.position.set(
+        bobber.x,
+        this.level(bobber) + 0.6 + up * (DREAM.over - 0.6) + Math.sin(live.age * 1.3) * 0.08,
+        bobber.z,
+      );
+      this.faces(live.object);
+      live.object.rotation.z = Math.sin(live.age * 0.9) * 0.05;
+      live.object.scale.setScalar(Math.max(0.01, up));
+      if (random() < delta * 3 * this.options.sparks.share) {
+        this.puff(bobber.x + 0.1, this.level(bobber) + 0.5, bobber.z);
+      }
+    });
+  }
+
   // ---------------------------------------------------------------- what they are made of
+
+  /** Turns a flat thing to whoever looks. */
+  private faces(object: THREE.Object3D): void {
+    const { x, z } = this.options.right();
+    object.rotation.y = turnTo(-z, x);
+  }
 
   /** Which way from a bobber a ship has room, and which way she then goes. */
   private berth(lies: THREE.Vector3, away: THREE.Vector3): [THREE.Vector3, THREE.Vector3] {

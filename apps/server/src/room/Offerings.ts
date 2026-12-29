@@ -64,6 +64,12 @@ export class Offerings {
     if (!this.room.stands(seat, door, door.reach + SLACK)) return 'away';
     if (this.room.isTrading(seat)) return 'trading';
     if (!seat.host.idle || this.isOpen(id)) return 'busy';
+    // Whoever has its key in hand needs nothing else.
+    if (door.key !== undefined && seat.host.rodInHand.id === door.key) {
+      this.open(door);
+      this.tellAll(door, this.room.player(seat.id)?.name);
+      return undefined;
+    }
     const filled = this.filled(door);
     const given: { place: number; item: string }[] = [];
     door.fish.forEach((fishId, place) => {

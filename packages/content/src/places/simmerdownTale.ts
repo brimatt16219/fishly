@@ -616,7 +616,7 @@ export const SIMMER_RODS: readonly Rod[] = [
     price: 0,
     worth: 140_000,
     level: 45,
-    stats: { lure: 62, luck: 185, control: 28, calm: 30, strength: 7_500 },
+    stats: { lure: 67, luck: 200, control: 28, calm: 30, strength: 7_500 },
     gives: {
       moments: [{ kind: 'slam', holds: 5, rests: 3, seconds: 3.1, stops: 2 }],
       leaves: { every: 1, seconds: 45, radius: 3.5, wait: 0.85 },

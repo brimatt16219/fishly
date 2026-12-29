@@ -216,6 +216,8 @@ export interface ReelResult {
   broke?: true;
   /** Set with a rod that has a hand of its own: how often that snatched. */
   snatched?: number;
+  /** A second fish is in the pocket, and comes up with this one. */
+  pocketed?: true;
   /** Set with a rod that saves hearts: how many the fight took. */
   hearts?: number;
 }
@@ -584,6 +586,7 @@ export function stepReel(
     const given = playMoments(setup.moments, state.moments, {
       ...about,
       inTheAir: isInTheAir(fish),
+      progress: state.progress,
     });
     state.progress += given.brings;
     if (given.stops > state.asleep) {
@@ -644,6 +647,8 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     ...(setup.moments?.some(({ kind }) => kind === 'hand') && {
       snatched: timesDone('hand', setup.moments, state.moments),
     }),
+    ...(state.outcome === 'landed' &&
+      timesDone('pair', setup.moments, state.moments) > 0 && { pocketed: true }),
     ...(setup.hearts && { hearts: spent }),
     ...(state.trial?.broke && { broke: true }),
   };
