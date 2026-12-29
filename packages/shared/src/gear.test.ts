@@ -216,9 +216,10 @@ describe('help at the reel', () => {
           return landed / FIGHTS;
         }),
       );
-    expect(shares.reduce((sum, share) => sum + share, 0) / shares.length).toBeLessThan(0.08);
-    // 25 in 100 over many fights; over so few, chance adds a little.
-    expect(Math.max(...shares)).toBeLessThanOrEqual(0.36);
+    // A little more than at first, since the reel fills a fifth faster (2026-12-29).
+    expect(shares.reduce((sum, share) => sum + share, 0) / shares.length).toBeLessThan(0.11);
+    // 32 in 100 over many fights; over so few, chance adds a little.
+    expect(Math.max(...shares)).toBeLessThanOrEqual(0.5);
   });
 
   it('shortens the fight of somebody who plays it', () => {

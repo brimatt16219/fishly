@@ -640,7 +640,7 @@ describe('bad data is refused in plain words', () => {
       content.reel.mostSeconds = 30;
     });
     expect(problems).toEqual([
-      'Reel rules: progress.fillSeconds.most (38 s) is longer than mostSeconds (30 s), so the hardest fish could never be landed.',
+      'Reel rules: progress.fillSeconds.most (31.67 s) is longer than mostSeconds (30 s), so the hardest fish could never be landed.',
     ]);
   });
 

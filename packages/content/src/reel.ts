@@ -19,8 +19,9 @@ export const REEL_RULES: ReelRules = {
   progress: {
     start: 0.3,
     graceSeconds: 1,
-    drain: 1,
-    fillSeconds: { least: 4.5, most: 38 },
+    // Filled a fifth faster than at first, on the owner's word (2026-12-29), and lost no faster than before.
+    drain: 0.8333,
+    fillSeconds: { least: 3.75, most: 31.67 },
   },
   cleanSlack: { seconds: 0.35, share: 0.08 },
   mostSeconds: 120,

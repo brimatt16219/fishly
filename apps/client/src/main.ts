@@ -3995,14 +3995,29 @@ async function start(): Promise<void> {
         earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     });
   };
-  /** Makes the character of a newly signed-up player, and keeps it on the server. */
+  /**
+   * Makes the character of a newly signed-up player, and keeps it on the server. They stand
+   * before the glass of the Last Peg meanwhile, where they will change their clothes later. Only
+   * this page puts them there: they join the island afterwards.
+   */
   const makeCharacter = (): Promise<void> =>
     new Promise((made) => {
       dressTurn = 0;
+      const [glassAt] = LOOKS.wardrobes;
+      const stood = player.position.clone();
+      const stand = ({ x, z }: { x: number; z: number }, y = landHeight(x, z)): void => {
+        // Dark until the room there is built.
+        fade.classList.add('dark');
+        wakesAt = seconds + STEP_SECONDS;
+        player.position.set(x, y, z);
+        rig.focus.set(x, 0, z);
+      };
+      if (insides && glassAt) stand(glassAt);
       submitLook = async (chosen) => {
         const kept = await accountApi.makeLook(chosen);
         if (!kept.ok) return explain(kept.problem);
         look = chosen;
+        if (insides && glassAt) stand(stood, stood.y);
         made();
         return undefined;
       };
