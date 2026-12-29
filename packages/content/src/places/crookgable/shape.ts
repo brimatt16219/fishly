@@ -93,9 +93,9 @@ export const edgesIn = (part: PartId): Corner[][] =>
 
 /** A row of standing houses, no two alike and none of them quite straight. */
 export const houses = (y: number, z: number, xs: readonly number[]): Row[] =>
-  xs.map((x): Row => {
+  xs.map((x, i): Row => {
     const roll = Math.abs(Math.round(x * 7 + z * 13));
-    return ['gable-house', x, y, round(z + ((roll % 5) - 2) * 0.22), (roll % 7) - 3, roll % 5];
+    return ['gable-house', x, y, round(z + ((roll % 5) - 2) * 0.22), (roll % 7) - 3, (i * 2 + Math.abs(Math.round(z))) % 5];
   });
 
 /** How wide one house of a row is, as `gable-front` is built. */
