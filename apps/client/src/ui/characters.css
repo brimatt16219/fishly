@@ -82,9 +82,20 @@
     align-self: end;
   }
   #characters .does {
-    flex-direction: row;
+    flex-flow: row wrap;
   }
+  /* One under the other where the text is large. */
   #characters .does button {
-    flex: 1 1 0;
+    flex: 1 1 4.5em;
+  }
+}
+/* The largest text leaves no room for words beside the picture. */
+@container window (max-width: 17em) {
+  #characters .card {
+    display: flex;
+    text-align: center;
+  }
+  #characters .words {
+    align-self: auto;
   }
 }
