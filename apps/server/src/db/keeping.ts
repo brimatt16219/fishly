@@ -1,8 +1,9 @@
 import { CONTENT } from '@fishly/content/secret';
-import { and, eq, or, type SQL, sql } from 'drizzle-orm';
+import { eq, or, type SQL, sql } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { givenInWords } from '../owner/words.ts';
 import { whereKey } from '../social/Social.ts';
+import { faceOf } from './characters.ts';
 import type { Database } from './database.ts';
 import * as t from './schema.ts';
 
@@ -11,11 +12,15 @@ import * as t from './schema.ts';
  * when they delete their account, and how it is told in the file they can ask
  * for. Every table of the database stands here. `leaving.test.ts` fails when one
  * is missing, and looks whether what is said here is what happens.
+ *
+ * A character deleted by itself (task 5.130) takes with it what is not `ofAccount`.
  */
 
 /** Whose file it is. Somebody who has signed in and gone no farther has no player. */
 export interface Whose {
   userId: string;
+  /** Their account and its characters (task 5.130). `playerId` is the one a table is read for now. */
+  accountId?: string;
   playerId?: string;
 }
 
@@ -32,6 +37,8 @@ export interface Keeping {
   title: string;
   /** What the player is told of it besides, such as what is left out. */
   note?: string;
+  /** It is of the account and not of one character: read once, however many there are. */
+  ofAccount?: true;
   rows?: (db: Database, whose: Whose) => Promise<Told[]>;
 }
 
@@ -88,6 +95,9 @@ const goes = (title: string, table: PgTable, column: PgColumn, ...without: strin
   rows: own(table, column, ...without),
 });
 
+/** What the character of an account is called by which others know it. */
+const faceIn = (accountId: SQL): SQL<string | null> => nameIn(faceOf(accountId));
+
 /** The name of a player by an id in a column, for rows between two. */
 const nameIn = (id: PgColumn | SQL): SQL<string | null> =>
   sql<string | null>`(select n.name from players n where n.id = ${id})`;
@@ -98,6 +108,14 @@ const ofPlayer =
     playerId === undefined
       ? []
       : (await read(db, playerId)).map((row) => plain(row, new Set<string>()));
+
+/** Rows of the account, whichever character is played. To be given with `ofAccount`. */
+const ofWhole =
+  (read: (db: Database, accountId: string) => Promise<Told[]>) =>
+  async (db: Database, { accountId }: Whose): Promise<Told[]> =>
+    accountId === undefined
+      ? []
+      : (await read(db, accountId)).map((row) => plain(row, new Set<string>()));
 
 const ofSignIn =
   (read: (db: Database, userId: string) => Promise<Told[]>) =>
@@ -110,6 +128,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   // ------------------------------------------------------------ who they are
   auth_user: {
     fate: 'goes',
+    ofAccount: true,
     title: 'How you sign in',
     rows: ofSignIn((db, userId) =>
       db
@@ -120,6 +139,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   },
   auth_account: {
     fate: 'goes',
+    ofAccount: true,
     title: 'Google and Discord',
     note: 'What they know you by. Your name, your picture and their keys are never kept.',
     rows: ofSignIn((db, userId) =>
@@ -135,6 +155,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   },
   auth_session: {
     fate: 'goes',
+    ofAccount: true,
     title: 'Where you are signed in',
     note: 'A row for each browser. Which browser, and from where, is not kept.',
     rows: ofSignIn((db, userId) =>
@@ -151,12 +172,20 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   },
   accounts: {
     fate: 'goes',
+    ofAccount: true,
     title: 'Your account',
-    rows: ofSignIn((db, userId) =>
+    note: 'With who may ask you things, join you and see you, as you chose it, and when it is deleted, if you asked for that.',
+    rows: ofWhole((db, accountId) =>
       db
-        .select({ since: t.accounts.createdAt, ageCheckPassed: t.accounts.ageCheckedAt })
+        .select({
+          since: t.accounts.createdAt,
+          ageCheckPassed: t.accounts.ageCheckedAt,
+          privacy: t.accounts.privacy,
+          leavesAt: t.accounts.leavesAt,
+          youPlay: nameIn(sql`${t.accounts.playing}`),
+        })
         .from(t.accounts)
-        .where(and(eq(t.accounts.provider, 'auth'), eq(t.accounts.subject, userId))),
+        .where(eq(t.accounts.id, accountId)),
     ),
   },
   players: {
@@ -236,36 +265,50 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   // ------------------------------------------------------------ others
   friends: {
     fate: 'goes',
+    ofAccount: true,
     title: 'Friends and asks',
-    rows: ofPlayer((db, playerId) =>
+    rows: ofWhole((db, accountId) =>
       db
         .select({
-          player: nameIn(
-            sql`case when ${t.friends.lowId} = ${playerId} then ${t.friends.highId} else ${t.friends.lowId} end`,
+          player: faceIn(
+            sql`case when ${t.friends.lowId} = ${accountId} then ${t.friends.highId} else ${t.friends.lowId} end`,
           ),
           // A no is not told to the one who asked, here no more than in the game.
-          state: sql<string>`case when ${t.friends.state} = 'declined' and ${t.friends.askedBy} = ${playerId}
+          state: sql<string>`case when ${t.friends.state} = 'declined' and ${t.friends.askedBy} = ${accountId}
             then 'asked' else ${t.friends.state} end`,
-          askedByYou: sql<boolean>`${t.friends.askedBy} = ${playerId}`,
+          askedByYou: sql<boolean>`${t.friends.askedBy} = ${accountId}`,
           since: sql<string>`case when ${t.friends.state} = 'friends' then ${t.friends.since}::text end`,
         })
         .from(t.friends)
-        .where(or(eq(t.friends.lowId, playerId), eq(t.friends.highId, playerId))),
+        .where(or(eq(t.friends.lowId, accountId), eq(t.friends.highId, accountId))),
     ),
   },
   friend_links: {
-    ...goes('Your link for friends', t.friendLinks, t.friendLinks.playerId),
+    fate: 'goes',
+    ofAccount: true,
+    title: 'Your link for friends',
+    rows: ofWhole((db, accountId) =>
+      db
+        .select({
+          token: t.friendLinks.token,
+          madeAt: t.friendLinks.madeAt,
+          used: t.friendLinks.used,
+        })
+        .from(t.friendLinks)
+        .where(eq(t.friendLinks.accountId, accountId)),
+    ),
     note: 'It works for seven days, or until you take it back.',
   },
   blocks: {
     fate: 'goes',
+    ofAccount: true,
     title: 'Players you have blocked',
     note: 'Whether somebody has blocked you is theirs to know, and is not in this file.',
-    rows: ofPlayer((db, playerId) =>
+    rows: ofWhole((db, accountId) =>
       db
-        .select({ player: nameIn(t.blocks.blockedId), since: t.blocks.createdAt })
+        .select({ player: faceIn(sql`${t.blocks.blockedId}`), since: t.blocks.createdAt })
         .from(t.blocks)
-        .where(eq(t.blocks.blockerId, playerId)),
+        .where(eq(t.blocks.blockerId, accountId)),
     ),
   },
   guest_stickers: {
@@ -439,7 +482,22 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
     }),
   },
   sanctions: {
-    ...goes('Warnings, mutes and the like', t.sanctions, t.sanctions.playerId, 'taken'),
+    fate: 'goes',
+    ofAccount: true,
+    title: 'Warnings, mutes and the like',
+    rows: ofWhole(async (db, accountId) => {
+      const rows = await db
+        .select({ row: t.sanctions, of: t.players.name })
+        .from(t.sanctions)
+        .leftJoin(t.players, eq(t.players.id, t.sanctions.playerId))
+        .where(eq(t.sanctions.accountId, accountId));
+      return rows.map(
+        ({ row: { id: _, accountId: __, playerId: ___, taken: ____, ...said }, of }) => ({
+          ...said,
+          of,
+        }),
+      );
+    }),
     note: 'If you are banned, suspended or muted when you go, that stays in force for whoever signs in the same way: as a fingerprint made with a key, never as your address.',
   },
   bars: nobody('What held of players who have gone'),

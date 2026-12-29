@@ -1,4 +1,5 @@
-import { and, eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
+import { ofSignIn } from './characters.ts';
 import type { Database } from './database.ts';
 import { KEEPING, type Told } from './keeping.ts';
 import { accounts, players } from './schema.ts';
@@ -17,14 +18,29 @@ export async function playersFile(
   userId: string,
   now = new Date(),
 ): Promise<PlayersFile> {
-  const [player] = await db
-    .select({ id: players.id })
-    .from(accounts)
-    .innerJoin(players, eq(players.accountId, accounts.id))
-    .where(and(eq(accounts.provider, 'auth'), eq(accounts.subject, userId)));
+  const [account] = await db.select({ id: accounts.id }).from(accounts).where(ofSignIn(userId));
+  const characters = account
+    ? await db
+        .select({ id: players.id, name: players.name })
+        .from(players)
+        .where(eq(players.accountId, account.id))
+        .orderBy(asc(players.createdAt))
+    : [];
+  const whose = { userId, ...(account && { accountId: account.id }) };
   const held: PlayersFile['held'] = [];
-  for (const { title, note, rows } of Object.values(KEEPING)) {
-    const found = (await rows?.(db, { userId, ...(player && { playerId: player.id }) })) ?? [];
+  for (const { title, note, rows, ofAccount } of Object.values(KEEPING)) {
+    if (!rows) continue;
+    const found: Told[] = [];
+    if (ofAccount) found.push(...(await rows(db, whose)));
+    else {
+      for (const { id, name } of characters) {
+        const theirs = await rows(db, { ...whose, playerId: id });
+        // Of several, each line says whose it is.
+        found.push(
+          ...theirs.map((row) => (characters.length > 1 ? { character: name ?? '', ...row } : row)),
+        );
+      }
+    }
     if (found.length > 0) held.push({ what: title, ...(note && { note }), rows: found });
   }
   const nobodys = Object.values(KEEPING).flatMap(({ fate, title }) =>

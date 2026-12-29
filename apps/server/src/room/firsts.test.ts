@@ -88,7 +88,12 @@ describe('a pennant', () => {
       pages.join('pennant-c'),
     ]);
     clock(a, { hour: 12 });
-    c.seat.blocks.push({ id: 'x', playerId: a.playerId, name: 'a' } as never);
+    c.seat.blocks.push({
+      id: 'x',
+      accountId: a.seat.accountId ?? '',
+      playerIds: [a.playerId],
+      name: 'a',
+    });
     reveal(a, COMMON);
     reveal(a, LEGEND);
     await until(() => flying(b).length === 1, 'the pennant');

@@ -17,7 +17,7 @@ export function justLeft(): string | undefined {
 
 export interface LeavingOptions {
   api: AccountApi;
-  /** The player's name, which has to be typed. */
+  /** The name that has to be typed, or the word where nobody is left to have one. */
   name: string;
   /** Shows these in place of what stands there now. */
   show: (title: string, parts: HTMLElement[]) => void;
@@ -48,7 +48,7 @@ export class Leaving {
     const { api, show, back } = this.options;
     show('Delete your account', [
       line(
-        'Everything of yours goes for good: your name and character, fish, coins, rods, boats, aquarium, quests, book and friends, and how you sign in.',
+        'Everything of yours goes for good: all your characters with their names, fish, coins, rods, boats, aquarium, quests, book and friends, and how you sign in.',
       ),
       line(
         'Some things stay, without your name on them: fish you have traded away and the record of the trade, your guild, which another member takes over, and reports you have sent.',

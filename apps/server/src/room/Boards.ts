@@ -11,7 +11,6 @@ import {
   readPrivacy,
 } from '@fishly/shared';
 import {
-  blockedEitherWay,
   FARTHEST,
   type PlayerBoard,
   readFirst,
@@ -19,6 +18,7 @@ import {
   type Standing,
   tagsOf,
 } from '../db/boards.ts';
+import { blockedEitherWay } from '../db/friends.ts';
 import { boardRows, lastWinners, resultsOf } from '../db/guildMonth.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import { fishOfDay } from '../db/seaGoals.ts';
