@@ -25,13 +25,15 @@ import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
 import { tuftsAt } from '../quarterholm/seasons';
+import { CAMERA_PITCH } from '../render/CameraRig';
+import { UNMIRRORED } from '../render/mirror';
 import type { LampSpot } from '../sky/lamps';
 import { createRandom } from '../util/random';
-import { UNMIRRORED } from '../render/mirror';
 import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
 import { byCell, CELL, type Cell, surfacesByCell } from './cells';
+import { neverMirrored } from './mirrored';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
 
 /**
@@ -99,6 +101,8 @@ export interface PlaceParts {
   alsoPack?: string;
   /** It paints the light of its lamps on the ground itself, so no light is moved to them. */
   paintsLamps?: boolean;
+  /** Which of its things no water can mirror, by where they stand and how high over the sea their tops are. */
+  unmirrored?: (x: number, z: number, top: number) => boolean;
   /** What stands on it gives way to a player behind it or under it (`render/giveWay.ts`). */
   givesWay?: boolean;
 }
@@ -117,6 +121,13 @@ const LANTERNQUAY: PlaceParts = {
   things: [...LAMPS, ...BUILDINGS, ...PROPS, ...PATHS, ...NATURE],
   afloat: AFLOAT,
   land: LANTERNQUAY_MAP.land,
+  unmirrored: neverMirrored(
+    Object.values(LANTERNQUAY_MAP.land),
+    LANTERNQUAY_MAP.waters
+      .filter(({ habitat }) => habitat === 'pond')
+      .map(({ outline }) => outline),
+    1 / Math.tan(CAMERA_PITCH),
+  ),
 };
 
 /** The file of the island that a room is under, whose things may stand in it as well. */
@@ -392,8 +403,18 @@ export function* buildPlace(
     yield;
   }
   const raised = stands.filter(({ model }) => !isGrowth(model) && !FLAT.has(model));
-  for (const placements of byCell(raised).values()) {
+  // Of a town most stands too far from any water to be mirrored in it: that is a shape of its own.
+  const { unmirrored } = place;
+  const isInland = ({ model, x, y, z, scale = 1 }: Placement): boolean =>
+    unmirrored?.(x, z, y + (models.entry(model)?.variants[0]?.max[1] ?? 0) * scale) === true;
+  const inland = unmirrored ? raised.filter(isInland) : [];
+  const byWater = unmirrored ? raised.filter((one) => !inland.includes(one)) : raised;
+  const joined = [byWater, inland].flatMap((things, i) =>
+    [...byCell(things).values()].map((placements) => ({ placements, isMirrored: i === 0 })),
+  );
+  for (const { placements, isMirrored } of joined) {
     const cell = yield* models.placeSlowly(placements, place.givesWay);
+    if (!isMirrored) cell.group.traverse((part) => part.layers.set(UNMIRRORED));
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
