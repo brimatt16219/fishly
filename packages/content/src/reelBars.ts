@@ -717,7 +717,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     track: 'E',
     rest: 'R',
     fill: 'h',
-    grain: 'o',
+    grain: 'y',
     weave: WEAVE.plain,
     mark: 'g',
     fish: FISH.round,
@@ -736,7 +736,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     track: 'N',
     rest: 'R',
     fill: 'h',
-    grain: 'g',
+    grain: 'y',
     weave: WEAVE.plain,
     mark: 'g',
     fish: FISH.round,
@@ -752,8 +752,8 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // Weed, old bone and the green light of the hold.
   'old-hand-rod': {
     rim: 't',
-    track: 'U',
-    rest: 'u',
+    track: 'X',
+    rest: 'D',
     fill: 'i',
     grain: 't',
     weave: WEAVE.plain,
@@ -772,7 +772,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'kettle-lid-rod': {
     rim: 'O',
     track: 'E',
-    rest: 'O',
+    rest: 'R',
     fill: 'i',
     grain: 'W',
     weave: WEAVE.plain,
