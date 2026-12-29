@@ -516,7 +516,7 @@ const HUM_IT_BACK: Quest = {
 /** Where somebody has hung one curtain of two, before nothing at all: under the pole of `wood.ts`. */
 const CURTAIN_AT = { x: CURTAIN_POLE.x, z: CURTAIN_POLE.z + 1 } as const;
 
-/** Nobody points to it: half a pair of curtains, on a pole between two trees behind the Row. */
+/** Nobody points to it: half a pair of curtains, on a pole among the trees, far from any way. */
 const ONE_OF_TWO: Quest = {
   id: 'one-of-two',
   name: 'One of Two',

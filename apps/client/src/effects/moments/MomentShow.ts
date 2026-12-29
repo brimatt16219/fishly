@@ -860,7 +860,7 @@ export class MomentShow {
       live.object.position.set(bobber.x, this.level(bobber) + 0.05 + high, bobber.z);
       // It is turned a little with each stroke, as one does.
       live.object.rotation.y = Math.sin(this.seconds * 1.6) * 0.7;
-      live.object.scale.setScalar(Math.max(0.01, up));
+      live.object.scale.setScalar(Math.max(0.01, up * 1.3));
     });
   }
 
@@ -941,9 +941,9 @@ export class MomentShow {
       this.faces(live.object);
       // A glass that is drunk from, and a drawing that is held up to be admired.
       live.object.rotation.z = Math.sin(live.age * (isDrink ? 3 : 1.6)) * 0.12;
-      live.object.scale.setScalar(Math.max(0.01, up));
-      if (isDrink && random() < delta * 6 * this.options.sparks.share) {
-        this.puff(x + between(-0.15, 0.15), y + GLASS.over + 0.5, z);
+      live.object.scale.setScalar(Math.max(0.01, up * (isDrink ? 1.8 : 1.4)));
+      if (isDrink && random() < delta * 3 * this.options.sparks.share) {
+        this.puff(x + between(-0.15, 0.15), y + GLASS.over + 1.6, z);
       }
     });
     const shown = this.live.at(-1);

@@ -2046,7 +2046,9 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     coins: () => bagPanel.view?.coins ?? 0,
     parts: () => bagPanel.view?.pouch ?? {},
-    came: (n) => rodMoments.show(link.id ?? '', 'drink', n, true),
+    came: (n) => {
+      overheadDue = { kind: 'drink', n };
+    },
     changed: () => {
       if (nowPanel.isOpen) nowPanel.refresh();
     },
@@ -3467,6 +3469,8 @@ async function start(): Promise<void> {
   const seenRight = new THREE.Vector3();
   const reelTip = new THREE.Vector3();
   const reelHead = new THREE.Vector3();
+  /** What comes up over the player's own head, once the card of the catch is out of the way. */
+  let overheadDue: { kind: 'drink' | 'copy'; n: number } | undefined;
   /** The big moments of rods at the reel, of everybody near. */
   const rodMoments = new MomentShow({
     models,
@@ -3503,7 +3507,7 @@ async function start(): Promise<void> {
   const rodDesk = new RodDesk({
     did: ({ by, moment, n }) => rodMoments.show(by, moment, n, false),
     copied: ({ from, fishId, grams }) => {
-      rodMoments.show(link.id ?? '', 'copy', 0, true);
+      overheadDue = { kind: 'copy', n: 0 };
       const name = FISH.find(({ id }) => id === fishId)?.name ?? 'fish';
       say(
         `${others.nameOf(from) ?? 'Somebody'} landed the ${name}. You have it too, in grey: ${formatWeight(grams)}.`,
@@ -11002,6 +11006,10 @@ async function start(): Promise<void> {
       loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup),
     );
     if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
+    if (overheadDue && !(shown || held || cardDue || landed || card.visible)) {
+      rodMoments.show(link.id ?? '', overheadDue.kind, overheadDue.n, true);
+      overheadDue = undefined;
+    }
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();

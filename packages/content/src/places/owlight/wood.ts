@@ -17,8 +17,8 @@ const [shopX = 0, shopZ = 0, shopTurn = 0] = SHAPE.shop;
 export const SHOP = { x: shopX, z: shopZ, turn: shopTurn } as const;
 const [bedX = 0, bedZ = 0, bedTurn = 0] = SHAPE.bed;
 export const BED = { x: bedX, z: bedZ, turn: bedTurn } as const;
-/** Two posts and a pole behind the Row, with rings for a pair of curtains (`ONE_OF_TWO`). */
-export const CURTAIN_POLE = { x: -31.4, z: 46.6 } as const;
+/** Two posts and a pole deep among the trees, far from any way, with rings for a pair of curtains (`ONE_OF_TWO`). */
+export const CURTAIN_POLE = { x: 24, z: 35 } as const;
 /** The owls who are awake, the smallest first. */
 export const OWLS = (SHAPE.owls as unknown as [number, number, keyof typeof LEVEL, number][]).map(
   ([x, z, level, turn]) => ({ x, z, y: LEVEL[level], turn }),

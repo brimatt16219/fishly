@@ -431,10 +431,10 @@ function drawCurtains(sprite: Sprite, share: number, { left, top, room }: Track)
     for (let i = 0; i < wide; i++) {
       const x = side === 0 ? left + i : left + room - 1 - i;
       const isHem = i === wide - 1;
-      // Folds, by their length and their shade, so that it is cloth without colour as well.
-      const long = 5 + (i % 6 < 3 ? 1 : 0);
+      // Folds, by their length and their shade, so that it is cloth without colour as well. Short, so that the bar is seen under them.
+      const long = 3 + (i % 6 < 3 ? 1 : 0);
       fill(sprite, x, top + 1, 1, long, isHem ? CREAM : i % 6 < 3 ? BLUE : DARK);
-      if (i % 12 === 7) fill(sprite, x, top + 3, 1, 1, GOLD);
+      if (i % 12 === 7) fill(sprite, x, top + 2, 1, 1, GOLD);
     }
   }
 }

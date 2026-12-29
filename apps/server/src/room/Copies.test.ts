@@ -59,7 +59,7 @@ describe('the rod that copies', () => {
     const full = () =>
       rodWorks.keep(copier.seat.id, ROD, { ...rodWorks.of(copier.seat.id, ROD), turns: every });
     const held = () => copier.seat.bag.view().fish.length;
-    other.seat.book.set(SPRAT.fishId, { heaviestGrams: 900 } as never);
+    other.land({ grams: 900 });
     const lands = (over: Partial<CaughtFish> = {}, water = here) =>
       copies.landed(other.seat, { ...plain, ...over }, water);
 
