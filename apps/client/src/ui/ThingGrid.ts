@@ -1,7 +1,7 @@
 import './grid.css';
 import { tierOf as tierOfThing } from '@fishly/content';
 import { type CellPicture, cellMark, pixelMark } from './cellPictures';
-import { shortNumber, stepTo } from './cellWords';
+import { OWNED, shortNumber, stepTo } from './cellWords';
 import type { Row } from './ListPanel';
 import { rarityOfFish, rate } from './rarity';
 
@@ -57,7 +57,7 @@ export function cellLabel({ name, locked, cell }: Row): string {
     ...(price ? [`${price.coins.toLocaleString('en-GB')} coins`] : foot ? [foot] : []),
     ...(price?.short ? ['more than you have'] : []),
     ...(held === undefined ? [] : [`you have ${held.toLocaleString('en-GB')}`]),
-    ...(on ? ['in use'] : own && foot !== 'Yours' ? ['can be had now'] : []),
+    ...(on ? ['in use'] : own && foot !== 'Yours' && foot !== OWNED ? ['can be had now'] : []),
     ...(locked ? ['not yet yours'] : []),
     ...said,
   ].join(', ');
@@ -201,7 +201,7 @@ export class ThingGrid {
     box.className = 'cell-box';
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `cell thing-cell${row.locked ? ' locked' : ''}${cell.own ? ' own' : ''}`;
+    button.className = `cell thing-cell${row.locked ? ' locked' : ''}${row.spent ? ' spent' : ''}${cell.own ? ' own' : ''}`;
     button.setAttribute('role', 'option');
     button.setAttribute('aria-selected', 'false');
     button.setAttribute('aria-label', cellLabel(row));
@@ -214,7 +214,7 @@ export class ThingGrid {
     const place = span('place');
     if (cell.held !== undefined) place.append(span('held', shortNumber(cell.held)));
     const tier = tierOf(row);
-    const foot = span('foot');
+    const foot = span(cell.foot === OWNED ? 'foot owned' : 'foot');
     // The one place on a cell for a tier: its mark on the picture, and its colour on the line under it.
     const marks = span('marks');
     if (tier !== undefined) {

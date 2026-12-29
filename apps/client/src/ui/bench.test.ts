@@ -2,13 +2,14 @@ import { RECIPES } from '@fishly/content';
 import type { BagView } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import {
-  benchPages,
+  BENCH_TABS,
   doesWords,
   inBenchOrder,
   kindWords,
   madeName,
   madeWords,
   recipeGoal,
+  tabOf,
   takenBy,
 } from './benchWords';
 
@@ -86,19 +87,14 @@ describe('the workbench on the page', () => {
     ]);
   });
 
-  it('has a page for each area, the first to open first, and what can be made at the top', () => {
-    expect(benchPages()).toEqual([
-      'lanternquay',
-      'open-sea',
-      'coral-steps',
-      'mistmere-fen',
-      'far-isles',
-      'frostspire-reach',
-      'old-daylight',
-      'stormcrown-isles',
-      'sunken-choir',
-      'godsdeep',
-    ]);
+  it('has a page for each kind of thing, and what can be made at the top', () => {
+    for (const recipe of RECIPES) expect(tabOf(recipe), recipe.id).toBeDefined();
+    for (const { id } of BENCH_TABS) {
+      expect(
+        RECIPES.some((recipe) => tabOf(recipe) === id),
+        id,
+      ).toBe(true);
+    }
     const page = RECIPES.filter(({ area }) => area === 'lanternquay');
     const order = inBenchOrder(page, ({ id }) =>
       id === 'pot-buoy' ? 'ready' : id === 'wicker-pot' ? 'made' : 'open',

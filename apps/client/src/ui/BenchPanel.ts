@@ -1,4 +1,4 @@
-import { type AreaId, BENCH, BOOK, FISH, RECIPES, type Recipe } from '@fishly/content';
+import { BENCH, BOOK, FISH, RECIPES, type Recipe } from '@fishly/content';
 import {
   type BagView,
   type BenchMessage,
@@ -11,10 +11,10 @@ import {
   MOST_BAIT,
   whyNot,
 } from '@fishly/shared';
-import { areaPicture } from './areaPictures';
 import {
   BENCH_PROBLEMS,
-  benchPages,
+  BENCH_TABS,
+  type BenchTab,
   doesWords,
   inBenchOrder,
   isAgain,
@@ -23,10 +23,12 @@ import {
   madeWords,
   type RecipeStand,
   type Taken,
+  tabOf,
   takenBy,
 } from './benchWords';
 import { smallIcon } from './cameWith';
-import { coinCount, type Kept, type TabLook } from './GameWindow';
+import { OWNED } from './cellWords';
+import { coinCount, type Kept } from './GameWindow';
 import { earnWords } from './gear';
 import { type Detail, type ListPage, ListPanel, type Row } from './ListPanel';
 import { areaName } from './pouchWords';
@@ -44,13 +46,13 @@ export interface BenchPanelOptions {
 }
 
 /**
- * The workbench: every recipe there is, a page for each area, also those far above
+ * The workbench: every recipe there is, a page for each kind of thing, also those far above
  * the player's level. Nothing is decided here: `Make` asks the room, which takes the
  * parts and sends the bag back.
  */
 export class BenchPanel extends ListPanel {
   private bag: BagView | undefined;
-  private area: AreaId = benchPages()[0] ?? 'lanternquay';
+  private tab: BenchTab = 'rods';
   /** What is about to be made, and how many. */
   private making: { recipe: Recipe; times: number } | undefined;
 
@@ -59,7 +61,7 @@ export class BenchPanel extends ListPanel {
   }
 
   protected override get page(): string {
-    return this.making ? `make ${this.making.recipe.id}` : this.area;
+    return this.making ? `make ${this.making.recipe.id}` : this.tab;
   }
 
   protected override get purse(): number {
@@ -68,7 +70,7 @@ export class BenchPanel extends ListPanel {
 
   open(): void {
     this.making = undefined;
-    this.chooseNoCell(this.area);
+    this.chooseNoCell(this.tab);
     this.show();
   }
 
@@ -143,18 +145,15 @@ export class BenchPanel extends ListPanel {
     if (!bag) {
       return { title: 'Workbench', body: [this.text('Not connected to the game server.')] };
     }
-    const looks = benchPages().map(
-      (id): TabLook<AreaId> => ({ id, name: areaName(id), picture: areaPicture(id) }),
-    );
-    const tabs = this.turns(looks, this.area, (id) => {
-      this.area = id;
+    const tabs = this.turns(BENCH_TABS, this.tab, (id) => {
+      this.tab = id;
       this.making = undefined;
     });
     if (making) return { ...this.drawMaking(making, bag), tabs };
-    const recipes = RECIPES.filter(({ area }) => area === this.area);
+    const recipes = RECIPES.filter((recipe) => tabOf(recipe) === this.tab);
     const inOrder = inBenchOrder(recipes, (recipe) => this.standOf(recipe, bag));
     return {
-      title: areaName(this.area),
+      title: BENCH_TABS.find(({ id }) => id === this.tab)?.name ?? '',
       of: 'Workbench',
       tabs,
       purse: bag.coins,
@@ -169,7 +168,8 @@ export class BenchPanel extends ListPanel {
     const stand = this.standOf(recipe, bag);
     const name = madeName(recipe);
     const does = doesWords(recipe, bag).filter(Boolean);
-    const kind = kindWords(recipe);
+    // Where its parts come from.
+    const kind = `${kindWords(recipe)}, ${areaName(recipe.area)}`;
     const { kind: makes, id } = recipe.makes;
     const base = { key: recipe.id, name, thing: { kind: makes, id } };
     const art = {
@@ -177,8 +177,8 @@ export class BenchPanel extends ListPanel {
       draw: (isBig: boolean) => this.options.picture(recipe, isBig),
     };
     if (stand === 'made') {
-      const cell = { ...art, foot: 'Yours', own: true };
-      return { ...base, count: 'Yours', details: [kind, ...does], cell };
+      const cell = { ...art, foot: OWNED, own: true };
+      return { ...base, count: OWNED, details: [kind, ...does], cell, spent: true };
     }
     const followed = bag.recipe === recipe.id;
     const turn = (): void =>

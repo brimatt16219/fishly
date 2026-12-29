@@ -32,7 +32,7 @@ import {
 import { DECOR_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
-import { shareWords } from './cellWords';
+import { OWNED, shareWords } from './cellWords';
 import { coinCount, type Kept, type TabLook } from './GameWindow';
 import { earnWords } from './gear';
 import {
@@ -428,8 +428,8 @@ export class HallPanel extends ListPanel {
       return { picture, name, count: coinCount(price), details, buttons: [buy], cell };
     }
     if (!view) {
-      const cell = { ...art, foot: 'Yours', own: true };
-      return { picture, name, count: 'Yours', details, cell };
+      const cell = { ...art, foot: OWNED, own: true };
+      return { picture, name, count: OWNED, details, cell, spent: true };
     }
     const use = this.useButton(name, view.habitat === id, () =>
       this.options.request({ type: 'habitat', tankId: view.id, habitatId: id }),

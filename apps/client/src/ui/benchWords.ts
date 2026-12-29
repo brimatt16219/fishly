@@ -1,7 +1,5 @@
 import {
   AQUARIUM,
-  AREAS,
-  type AreaId,
   BAITS,
   BENCH,
   BOBBERS,
@@ -20,6 +18,7 @@ import {
   VARIANTS,
 } from '@fishly/content';
 import { type BagView, type BenchProblem, fishFor, madeAgain, sureWithin } from '@fishly/shared';
+import type { TabLook } from './GameWindow';
 import { baitWords, charmWords, rodCoatWords, rodLine } from './gear';
 import { isRelic, thingInPouch } from './pouchWords';
 
@@ -180,19 +179,21 @@ export function madeWords(recipe: Recipe, times: number, xp: number): string {
   return `Made: ${madeName(recipe, times)}.${paid} ${WHERE[recipe.makes.kind]}`;
 }
 
-/** The bench's pages, an area each, in the order the areas open. The sea's stands before Coral Steps'. */
-export const benchPages = (): AreaId[] => {
-  const order = (id: AreaId): number =>
-    // What opens a place is there from early on, and says nothing of when its area's bench is of use.
-    Math.min(
-      ...RECIPES.filter(({ area, makes }) => area === id && makes.kind !== 'key').map(
-        ({ level }) => level,
-      ),
-    );
-  return AREAS.map(({ id }) => id)
-    .filter((id) => RECIPES.some((recipe) => recipe.area === id))
-    .sort((a, b) => order(a) - order(b));
-};
+/** The bench's pages, one for each kind of thing. */
+export const BENCH_TABS = [
+  { id: 'rods', name: 'Rods', picture: 'rods', kinds: ['rod'] },
+  { id: 'bait', name: 'Bait', picture: 'bait', kinds: ['bait'] },
+  { id: 'bobbers', name: 'Bobbers', picture: 'bobbers', kinds: ['bobber'] },
+  { id: 'charms', name: 'Charms', picture: 'charms', kinds: ['charm'] },
+  { id: 'relics', name: 'Relics', picture: 'rarest', kinds: ['relic'] },
+  { id: 'traps', name: 'Traps and nets', picture: 'traps', kinds: ['trap', 'net'] },
+  { id: 'decor', name: 'For a tank', picture: 'decor', kinds: ['decor'] },
+  { id: 'keys', name: 'Key things', picture: 'lamp', kinds: ['key'] },
+] as const satisfies readonly (TabLook<string> & { kinds: readonly MadeKind[] })[];
+export type BenchTab = (typeof BENCH_TABS)[number]['id'];
+
+export const tabOf = ({ makes }: Pick<Recipe, 'makes'>): BenchTab | undefined =>
+  BENCH_TABS.find(({ kinds }) => (kinds as readonly MadeKind[]).includes(makes.kind))?.id;
 
 export type RecipeStand = 'ready' | 'open' | 'level' | 'made';
 /** What can be made now first, then what is only short of something, then what waits for a level, then what is made. */

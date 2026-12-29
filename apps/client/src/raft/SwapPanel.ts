@@ -10,6 +10,7 @@ import {
   whyNoSwap,
 } from '@fishly/shared';
 import { doesWords, madeName } from '../ui/benchWords';
+import { OWNED } from '../ui/cellWords';
 import type { Kept } from '../ui/GameWindow';
 import { type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import { minutesWords } from '../ui/ShrinePanel';
@@ -130,7 +131,7 @@ export class SwapPanel extends ListPanel {
     const picture = this.options.picture(makes);
     const does = swap.gives.kind === 'bait' ? doesWords(makes, bag) : [];
     if (problem === 'owned') {
-      return { key: swap.id, picture, name, thing, count: 'Yours', details: does, locked: true };
+      return { key: swap.id, picture, name, thing, count: OWNED, details: does, spent: true };
     }
     const give = this.goButton('Swap', () => {
       const fish = `${want.count} ${nameOf(want.fish)}`;
