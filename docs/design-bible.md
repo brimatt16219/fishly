@@ -3789,7 +3789,16 @@ Full detail is in `docs/rendering.md`.
 
 ### Onboarding
 
-**Decided (2026-12-28), not built yet:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+**Decided (2026-12-28), built in task 5.132:** the first lesson begins aboard Old Bascombe's boat, at dawn on the way in. See "Fewer and bigger islands, and three characters" in section 2.
+
+**The story opening, as built. Proposed until the owner has played it:**
+
+- **Who sees it:** every new character, also the second and third of an account. Whoever has played before never does. Several at once each have a boat of their own, and no page shows anybody who is still on the way in.
+- **The way in** takes about twenty seconds, wide, in the mist and at dawn whatever the hour is ashore. Bascombe says three lines. He stops off the pier, and the player casts and reels by themselves.
+- **The first fish** is decided by the room as any other: always a Dock Sprat, which bites a little sooner than usual. If it gets away, the next cast has another.
+- **Ashore, one thing at a time,** each done by doing it: look into the bag, sell the fish, open the book, look at the Quayside Rod at the tackle shop, open the map, and then save for the rod. Selling before looking into the bag counts for both.
+- **Taken up again:** whoever leaves in the boat is in it again, most of the way in. Ashore they go on at the step they were on.
+- **"I know the way"** stands beside the goal and asks once. Whoever has another character that has begun is asked by Bascombe as soon as they sit in the boat.
 
 **Who will you play? (decided 2026-12-28, built in task 5.130.)** After Play and signing in stand the three characters of the account, each with its name, its level and the day it was last played, and an empty place offers a new one. Somebody new does not see it: age check, name and creator come as before. Settings has "Change character", which leads back there.
 
@@ -3807,7 +3816,7 @@ Full detail is in `docs/rendering.md`.
 - **The guide is Old Bascombe,** the old fisher on the old quay's pier, a few steps from where players arrive.
 - **Guide, then earn it.** The guided cast, catch and sale take about three minutes. Then a goal line counts the coins still needed for the Quayside Rod, about 17 more minutes of fishing, and leads the player to the tackle shop. The economy is not changed for it: no gift of coins and no cheaper rod. (The earlier wording had the rod bought within three minutes, which the prices in section 7 do not allow.)
 - **A goal line and a marker.** While guided, a short goal line shows at the top of the screen, and a marker bobs over the place to go next, or points to it from the edge of the screen when it is out of view. On a phone the goal line sits above the thumb controls instead. While saving for the rod the marker waits until the player has the coins, then leads to the tackle shop.
-- **Kept on the server, and skippable.** The room keeps which step each player is on, one small number and nothing personal, so it carries over between devices. A Skip button ends it for good. Players who existed before the guide start with it finished.
+- **Kept on the server, and skippable.** The room keeps which step each player is on, one small number and nothing personal, so it carries over between devices. A button, "I know the way", ends it for good. Players who existed before the guide start with it finished.
 - **Built** in task 1.13: the steps and what Bascombe says are game data in `packages/content/src/guide.ts`. Talking to him again repeats the advice for the step the player is on.
 
 ### The character creator
