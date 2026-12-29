@@ -21,6 +21,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                     |
 | `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                           |
 | `undersold.py`, `undersold_folk.py`                 | The night market: its rows, stalls and signs, the old boat and the chalk; its keepers and all it sells                           |
+| `place_crookgable*.py`, `inside_crookgable.py`      | Crookgable: its ground and stairs, houses, people and wares, and its three rooms. Outlines: `shape_crookgable.py`                |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
 | `furniture.py`                                      | What players set out in their halls: `piece-<id>`, with the slot `tint` for its paint                                            |
