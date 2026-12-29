@@ -1882,13 +1882,31 @@ The owner found our rods dull beside Fisch's. All 293 of theirs were read and lo
 | Last Round    | 58 / 34 / 6 / 18 / 3,200          | 6,640 (6,150)           | 3.5 s on the fish to fill; the shot is worth 2 s and the fish goes at half its speed for 3 s. 22,000 coins                      |
 | Nine Lanterns | 78 / 32 / 30 / 22 / 2,600         | 7,060 (6,840)           | A lantern for every 0.6 s on the fish. 32,000 coins                                                                             |
 | Old Hand      | 110 / 52 / 26 / 26 / 6,000        | 11,570 (8,760)          | One fight in ten leaves a fish in the hand, at most three, one given with each catch. The ship brings the rarer of two fish     |
-| The Lid       | 185 / 62 / 28 / 30 / 7,500        | 11,260 (10,320)         | 5 s on the fish without a slip, then a stun of 2 s. The pool lies for 45 s and fish bite 15% sooner in it for everybody near it |
+| The Lid       | 200 / 67 / 28 / 30 / 7,500        | 11,820                  | 5 s on the fish without a slip, then a stun of 2 s. The pool lies for 45 s and fish bite 15% sooner in it for everybody near it |
 
 Beside them: The Tenth Lamp of level 45 brings 10,890, the Quickmatch Rod of level 50 brings 11,200 and the Moonrake Rod of level 60 brings 12,490.
 
 - **The Old Hand's locker** (proposed) is an alcove in the hold of the galleon, with a stone finger for each of five fish of Hollowkeel's own waters. What one has given stays given. With the fifth the door stands open for a minute for everybody near, and in it the rod is for sale for 120,000 coins. It takes no list of the area's fish to be finished, as Fisch's door does.
 - **The Lid's way** (proposed) is a small tale, Under Pressure, from level 45 and after Simmerdown's own: turn five steam pipes until they meet, and bring a Copperbottom.
 - **The rule for the size of a rod in the hand was not changed** (within half a metre of its axis). What is grand about the two showpieces is on the water, where a ship of 8 m and a lid of 2.6 m come up.
+
+**Built, the second six** (task 5.136; names and numbers proposed), in the same coins an hour. The three of Owlight are measured on the Near Isles, the three of Crookgable on the Midway Isles:
+
+| Rod               | Luck / lure / Control / Calm / kg | Coins an hour | What it does in numbers                                                                                                                                                                             |
+| ----------------- | --------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Crumbs of the Sun | 82 / 40 / 18 / 16 / 2,800         | 7,510         | A crumb every 2.8 s is worth 1.5 s on the fish, a conker every 4.6 s costs 0.9 s if the bar is under it. 36,000 coins                                                                               |
+| Sit-Up-Late       | 78 / 40 / 18 / 28 / 3,500         | 7,900         | One of six dreams at each cast: lure +26, fish 45% heavier, Control +12, Calm +18, 1.45 times the luck, or half as much XP again. It brought 7,230 before                                           |
+| Lullaby           | 196 / 67 / 28 / 30 / 9,000        | 12,270        | Two notes a second at most, five in every four seconds, with 0.17 s to be early or late. A note is worth 0.45 s, a missed one costs nothing, and with the ninth the fish sleeps                     |
+| Softshoe          | 158 / 56 / 27 / 31 / 22,000       | 10,040        | From two thirds of the way the fish stands still. It brought 9,910 before                                                                                                                           |
+| Second Pocket     | 96 / 12 / 24 / 24 / 40,000        | 12,260        | The second fish has to be under the bar for 0.6 of the time that the first needs. It comes only if the first is landed too. Bites are slow, which is its weakness. 460,000 coins                    |
+| Day Job           | 218 / 80 / 30 / 30 / 55,000       | 19,930        | The cane: Control +6, Calm +4, fish tire 20% faster and are half as heavy again. The grapnel: a pull worth 1.8 s for every 3.2 s without a slip, and one coat in five is Nightsilver. 1,100,000 coins |
+
+Beside them on the Near Isles: Nine Lanterns 7,060, the Pendulum Rod 7,300, Quickmatch 11,200, Moonrake 12,490. On the Midway Isles: Clearpane 11,680, Hundredheat 17,750, Slowfrost 19,010, Jury-Rig 19,410. At home the main rods of the next areas stay ahead: Hundredheat brings 22,770 in the Caldera, where Day Job brings 17,890, and Slowfrost 35,490 on Frostspire Reach, where it brings 15,450.
+
+- **Day Job's risk** (proposed): in the evening and at night each clean catch takes 5 off its Control and adds 12 luck and 8% weight, at most five times over. A slip or a lost fish at night puts it back to the start. By day it rests, and is still there in the evening. No coins are staked, and nothing is left to a box.
+- **Day Job's lock** (proposed) is a skylight on the Slates with five keyholes, one for each of five fish of the night. It stands open for a minute for everybody near once all five have turned. The rod in the hand can open another lock like it at once; no such door is built.
+- **Two fish on one track:** the page is told that a second fish is there and where it swims, never which it is, until both are on the card. If only the shadow was held and the first fish was lost, nothing comes.
+- **Lullaby on a phone:** one thumb holds the reel and the other plucks, with the notes sliding to the fish from both sides of the track. It asks for no sound. Its way (proposed) is a tale, Hum It Back, from level 50 and after the five owls sleep: listen to them, then hum from the largest to the smallest.
 
 Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
 
