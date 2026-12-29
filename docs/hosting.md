@@ -33,7 +33,7 @@ Railway and Vercel can only follow a branch that exists. The owner tells Claude 
 
 1. Make a project in a North American region, for example East US.
 2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it. A password with characters such as `@`, `#`, `/` or `:` breaks the address unless written in percent form; a password of only letters and numbers avoids that, and Supabase can reset it under Database settings.
-3. Under Project Settings, Data API, switch the Data API off. The game does not use it: it speaks to the database itself. Left on, it is a second door to every table.
+3. Under Project Settings, Data API, switch the Data API off. The game does not use it: it speaks to the database itself. Left on, it is a second door to every table. The tables are locked against it as well (row-level security, migration 0049), so Supabase's adviser may note "RLS enabled, no policy": that is meant.
 4. Daily backups come with Supabase's paid plans, and none with the free one. Check that the project's plan includes them. What to do with one is under "If the players' database is lost or damaged" below.
 
 ### 2. Railway: the game server

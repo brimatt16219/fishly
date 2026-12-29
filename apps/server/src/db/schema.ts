@@ -9,7 +9,7 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
+  pgTable as openTable,
   primaryKey,
   smallint,
   text,
@@ -26,6 +26,14 @@ import {
  *
  * Only what sign-in needs is stored about a person (CLAUDE.md rule 11).
  */
+
+/**
+ * Every table is locked by row-level security with no rule that lets anybody in. The game server
+ * goes past it, being the tables' owner. A host's own way to the tables over the web, such as
+ * Supabase's Data API, finds nothing there, should it ever be switched on.
+ */
+const pgTable = ((...table: Parameters<typeof openTable>) =>
+  openTable(...table).enableRLS()) as unknown as typeof openTable;
 
 const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const when = (name: string) => timestamp(name, { withTimezone: true });

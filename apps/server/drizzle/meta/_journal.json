@@ -330,6 +330,13 @@
       "when": 1798513747885,
       "tag": "0048_tricky_ikaris",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798571584078,
+      "tag": "0049_lock_the_tables",
+      "breakpoints": true
     }
   ]
 }
