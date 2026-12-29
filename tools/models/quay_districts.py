@@ -295,26 +295,26 @@ def district_lamp(m, v):
 @model("flower-tub", "props", variants=3)
 def flower_tub(m, v):
     """Half a barrel with something in flower: a bush of roses, tall blue spikes, a small orange tree."""
-    m.lathe([(0.32, 0), (0.4, 0.42)], 9).paint("barrel")
-    m.cylinder(0.41, 0.07, 9).at(0, 0.28, 0).paint("iron")
-    m.cylinder(0.35, 0.03, 9).at(0, 0.41, 0).paint("post")
+    m.lathe([(0.32, 0), (0.4, 0.42)], 7).paint("barrel")
+    m.cylinder(0.41, 0.07, 7).at(0, 0.28, 0).paint("iron")
+    m.box(0.5, 0.03, 0.5).at(0, 0.41, 0).paint("post")
     if v == 0:
         m.ball(0.38).scale(1, 0.75, 1).at(0, 0.4, 0).paint("leaves").use("leaves")
-        for i in range(7):
-            a = math.radians(i * 51)
+        for i in range(5):
+            a = math.radians(i * 72)
             m.box(0.12, 0.12, 0.12).at(math.cos(a) * 0.26, 0.72 + 0.1 * (i % 2), math.sin(a) * 0.26).paint(("coralPink", "paintRed")[i % 2]).use("leaves")
     elif v == 1:
-        for i in range(8):
-            a = math.radians(i * 45)
-            r = 0.22 if i % 2 else 0.1
-            m.box(0.05, 0.4, 0.05).at(math.cos(a) * r, 0.42, math.sin(a) * r).paint("leavesLight").use("leaves")
-            m.box(0.1, 0.36, 0.1).at(math.cos(a) * r, 0.72 + 0.1 * (i % 3), math.sin(a) * r).paint(("canvasBlue", "coralLavender")[i % 2]).use("leaves")
+        m.ball(0.26).scale(1, 0.8, 1).at(0, 0.4, 0).paint("leavesLight").use("leaves")
+        for i in range(6):
+            a = math.radians(i * 60)
+            r = 0.23 if i % 2 else 0.1
+            m.box(0.11, 0.42, 0.11).at(math.cos(a) * r, 0.72 + 0.1 * (i % 3), math.sin(a) * r).paint(("canvasBlue", "coralLavender")[i % 2]).use("leaves")
     else:
         m.cylinder(0.06, 0.8, 5).at(0, 0.4, 0).paint("trunk")
         m.ball(0.42).at(0, 1.05, 0).paint("leaves").use("leaves")
-        for i in range(6):
-            a = math.radians(i * 60 + 20)
-            m.ball(0.08).at(math.cos(a) * 0.36, 1.2 + 0.18 * (i % 3), math.sin(a) * 0.36).paint("coralOrange").use("leaves")
+        for i in range(5):
+            a = math.radians(i * 72 + 20)
+            m.box(0.14, 0.14, 0.14).at(math.cos(a) * 0.36, 1.2 + 0.18 * (i % 3), math.sin(a) * 0.36).paint("coralOrange").use("leaves")
 
 
 @model("garden-bed", "props", variants=3)
@@ -330,11 +330,11 @@ def garden_bed(m, v):
         for i in range(5):
             m.box(0.05, 1.3, 0.05).tilt(x=8 if i % 2 else -8).at(-0.9 + i * 0.45, 0.26, 0).paint("woodPale")
             for k in range(3):
-                m.ball(0.17).at(-0.9 + i * 0.45, 0.4 + k * 0.33, m.between(-0.1, 0.1)).paint("leaves").use("leaves")
+                m.box(0.26, 0.24, 0.22).turn(m.between(0, 60)).at(-0.9 + i * 0.45, 0.42 + k * 0.33, m.between(-0.08, 0.08)).paint("leaves").use("leaves")
             m.box(0.07, 0.07, 0.07).at(-0.85 + i * 0.45, 0.95, 0.18).paint("paintRed").use("leaves")
     else:
-        for i in range(6):
-            m.ball(0.2).scale(1.4, 0.5, 1.2).at(-0.85 + i * 0.34, 0.24, 0.3 if i % 2 else -0.28).paint("leaves")
+        for i in range(4):
+            m.ball(0.22).scale(1.5, 0.5, 1.2).at(-0.8 + i * 0.53, 0.24, 0.3 if i % 2 else -0.28).paint("leaves")
         for x, z, r in ((-0.6, 0.12, 0.27), (0.25, -0.2, 0.22), (0.75, 0.2, 0.3)):
             m.ball(r).scale(1.15, 0.8, 1.15).at(x, 0.26, z).paint("coralOrange")
             m.box(0.06, 0.12, 0.06).at(x, 0.26 + r * 1.45, z).paint("clothGreen")

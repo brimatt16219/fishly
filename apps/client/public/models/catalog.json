@@ -181577,6 +181577,578 @@
    ]
   },
   {
+   "name": "hut",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hut__0",
+     "triangles": 78,
+     "min": [
+      -2.45,
+      0.0,
+      -2.05
+     ],
+     "max": [
+      2.45,
+      4.6,
+      2.05
+     ],
+     "lights": [],
+     "feet": [
+      -2.15,
+      -1.75,
+      2.15,
+      1.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shack",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shack__0",
+     "triangles": 104,
+     "min": [
+      -1.75,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      1.75,
+      3.3,
+      1.45
+     ],
+     "lights": [],
+     "feet": [
+      -1.535,
+      -1.232,
+      1.535,
+      1.29
+     ]
+    },
+    {
+     "node": "shack__1",
+     "triangles": 104,
+     "min": [
+      -1.75,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      1.75,
+      3.3,
+      1.45
+     ],
+     "lights": [],
+     "feet": [
+      -1.535,
+      -1.232,
+      1.535,
+      1.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tackle-shop",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tackle-shop__0",
+     "triangles": 208,
+     "min": [
+      -2.95,
+      0.0,
+      -2.25
+     ],
+     "max": [
+      2.95,
+      4.9,
+      2.737
+     ],
+     "lights": [],
+     "feet": [
+      -2.75,
+      -1.95,
+      2.75,
+      1.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lighthouse",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lighthouse__0",
+     "triangles": 226,
+     "min": [
+      -1.755,
+      0.0,
+      -1.755
+     ],
+     "max": [
+      1.755,
+      8.44,
+      1.755
+     ],
+     "lights": [
+      [
+       0.0,
+       6.95,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.755,
+      -1.755,
+      1.755,
+      1.755
+     ]
+    }
+   ]
+  },
+  {
+   "name": "well",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "well__0",
+     "triangles": 136,
+     "min": [
+      -1.0,
+      0.0,
+      -0.721
+     ],
+     "max": [
+      1.0,
+      2.55,
+      0.721
+     ],
+     "lights": [],
+     "feet": [
+      -0.77,
+      -0.721,
+      0.77,
+      0.721
+     ]
+    }
+   ]
+  },
+  {
+   "name": "house-tall",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "house-tall__0",
+     "triangles": 140,
+     "min": [
+      -2.6,
+      0.0,
+      -2.4
+     ],
+     "max": [
+      2.6,
+      6.8,
+      2.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -2.15,
+      2.35,
+      2.15
+     ]
+    },
+    {
+     "node": "house-tall__1",
+     "triangles": 140,
+     "min": [
+      -2.6,
+      0.0,
+      -2.4
+     ],
+     "max": [
+      2.6,
+      6.8,
+      2.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -2.15,
+      2.35,
+      2.15
+     ]
+    },
+    {
+     "node": "house-tall__2",
+     "triangles": 140,
+     "min": [
+      -2.6,
+      0.0,
+      -2.4
+     ],
+     "max": [
+      2.6,
+      6.8,
+      2.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -2.15,
+      2.35,
+      2.15
+     ]
+    },
+    {
+     "node": "house-tall__3",
+     "triangles": 140,
+     "min": [
+      -2.6,
+      0.0,
+      -2.4
+     ],
+     "max": [
+      2.6,
+      6.8,
+      2.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -2.15,
+      2.35,
+      2.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "house-narrow",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "house-narrow__0",
+     "triangles": 128,
+     "min": [
+      -2.15,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.15,
+      7.0,
+      2.59
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -2.0,
+      1.7,
+      2.0
+     ]
+    },
+    {
+     "node": "house-narrow__1",
+     "triangles": 128,
+     "min": [
+      -2.15,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.15,
+      7.0,
+      2.59
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -2.0,
+      1.7,
+      2.0
+     ]
+    },
+    {
+     "node": "house-narrow__2",
+     "triangles": 128,
+     "min": [
+      -2.15,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.15,
+      7.0,
+      2.59
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -2.0,
+      1.7,
+      2.0
+     ]
+    },
+    {
+     "node": "house-narrow__3",
+     "triangles": 128,
+     "min": [
+      -2.15,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.15,
+      7.0,
+      2.59
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -2.0,
+      1.7,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cottage",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cottage__0",
+     "triangles": 104,
+     "min": [
+      -2.2,
+      0.0,
+      -2.45
+     ],
+     "max": [
+      2.2,
+      4.25,
+      2.45
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -1.7,
+      2.2,
+      1.7
+     ]
+    },
+    {
+     "node": "cottage__1",
+     "triangles": 104,
+     "min": [
+      -2.2,
+      0.0,
+      -2.45
+     ],
+     "max": [
+      2.2,
+      4.25,
+      2.45
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -1.7,
+      2.2,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "warehouse",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "warehouse__0",
+     "triangles": 164,
+     "min": [
+      -3.5,
+      0.0,
+      -4.8
+     ],
+     "max": [
+      3.5,
+      5.8,
+      4.8
+     ],
+     "lights": [],
+     "feet": [
+      -3.3,
+      -4.7,
+      3.3,
+      4.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "aquarium-hall",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "aquarium-hall__0",
+     "triangles": 520,
+     "min": [
+      -4.9,
+      0.0,
+      -3.9
+     ],
+     "max": [
+      4.9,
+      8.7,
+      4.7
+     ],
+     "lights": [],
+     "feet": [
+      -4.8,
+      -3.8,
+      4.8,
+      4.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "harbourmaster",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "harbourmaster__0",
+     "triangles": 352,
+     "min": [
+      -2.1,
+      0.0,
+      -1.9
+     ],
+     "max": [
+      2.4,
+      6.05,
+      2.39
+     ],
+     "lights": [],
+     "feet": [
+      -2.0,
+      -1.8,
+      2.0,
+      2.025
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boutique",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boutique__0",
+     "triangles": 1392,
+     "min": [
+      -1.701,
+      0.0,
+      -2.1
+     ],
+     "max": [
+      1.692,
+      9.786,
+      2.86
+     ],
+     "lights": [],
+     "feet": [
+      -1.65,
+      -2.1,
+      1.65,
+      2.749
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-blanket",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-blanket__0",
+     "triangles": 832,
+     "min": [
+      -3.95,
+      0.0,
+      -2.8
+     ],
+     "max": [
+      3.95,
+      8.4,
+      3.169
+     ],
+     "lights": [],
+     "feet": [
+      -3.7,
+      -2.3,
+      3.7,
+      3.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lie-down-shed",
+   "group": "buildings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lie-down-shed__0",
+     "triangles": 556,
+     "min": [
+      -2.7,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.7,
+      3.78,
+      2.35
+     ],
+     "lights": [
+      [
+       0.86,
+       1.8,
+       1.9
+      ]
+     ],
+     "feet": [
+      -2.45,
+      -1.75,
+      2.45,
+      1.75
+     ]
+    }
+   ]
+  },
+  {
    "name": "barrel",
    "group": "props",
    "sits": "ground",
@@ -182498,544 +183070,6 @@
    ]
   },
   {
-   "name": "hut",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "hut__0",
-     "triangles": 78,
-     "min": [
-      -2.45,
-      0.0,
-      -2.05
-     ],
-     "max": [
-      2.45,
-      4.6,
-      2.05
-     ],
-     "lights": [],
-     "feet": [
-      -2.15,
-      -1.75,
-      2.15,
-      1.75
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shack",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "shack__0",
-     "triangles": 104,
-     "min": [
-      -1.75,
-      0.0,
-      -1.45
-     ],
-     "max": [
-      1.75,
-      3.3,
-      1.45
-     ],
-     "lights": [],
-     "feet": [
-      -1.535,
-      -1.232,
-      1.535,
-      1.29
-     ]
-    },
-    {
-     "node": "shack__1",
-     "triangles": 104,
-     "min": [
-      -1.75,
-      0.0,
-      -1.45
-     ],
-     "max": [
-      1.75,
-      3.3,
-      1.45
-     ],
-     "lights": [],
-     "feet": [
-      -1.535,
-      -1.232,
-      1.535,
-      1.29
-     ]
-    }
-   ]
-  },
-  {
-   "name": "tackle-shop",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "tackle-shop__0",
-     "triangles": 208,
-     "min": [
-      -2.95,
-      0.0,
-      -2.25
-     ],
-     "max": [
-      2.95,
-      4.9,
-      2.737
-     ],
-     "lights": [],
-     "feet": [
-      -2.75,
-      -1.95,
-      2.75,
-      1.95
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lighthouse",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lighthouse__0",
-     "triangles": 226,
-     "min": [
-      -1.755,
-      0.0,
-      -1.755
-     ],
-     "max": [
-      1.755,
-      8.44,
-      1.755
-     ],
-     "lights": [
-      [
-       0.0,
-       6.95,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -1.755,
-      -1.755,
-      1.755,
-      1.755
-     ]
-    }
-   ]
-  },
-  {
-   "name": "well",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "well__0",
-     "triangles": 136,
-     "min": [
-      -1.0,
-      0.0,
-      -0.721
-     ],
-     "max": [
-      1.0,
-      2.55,
-      0.721
-     ],
-     "lights": [],
-     "feet": [
-      -0.77,
-      -0.721,
-      0.77,
-      0.721
-     ]
-    }
-   ]
-  },
-  {
-   "name": "house-tall",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "house-tall__0",
-     "triangles": 140,
-     "min": [
-      -2.6,
-      0.0,
-      -2.4
-     ],
-     "max": [
-      2.6,
-      6.8,
-      2.4
-     ],
-     "lights": [],
-     "feet": [
-      -2.35,
-      -2.15,
-      2.35,
-      2.15
-     ]
-    },
-    {
-     "node": "house-tall__1",
-     "triangles": 140,
-     "min": [
-      -2.6,
-      0.0,
-      -2.4
-     ],
-     "max": [
-      2.6,
-      6.8,
-      2.4
-     ],
-     "lights": [],
-     "feet": [
-      -2.35,
-      -2.15,
-      2.35,
-      2.15
-     ]
-    },
-    {
-     "node": "house-tall__2",
-     "triangles": 140,
-     "min": [
-      -2.6,
-      0.0,
-      -2.4
-     ],
-     "max": [
-      2.6,
-      6.8,
-      2.4
-     ],
-     "lights": [],
-     "feet": [
-      -2.35,
-      -2.15,
-      2.35,
-      2.15
-     ]
-    },
-    {
-     "node": "house-tall__3",
-     "triangles": 140,
-     "min": [
-      -2.6,
-      0.0,
-      -2.4
-     ],
-     "max": [
-      2.6,
-      6.8,
-      2.4
-     ],
-     "lights": [],
-     "feet": [
-      -2.35,
-      -2.15,
-      2.35,
-      2.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "house-narrow",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "house-narrow__0",
-     "triangles": 128,
-     "min": [
-      -2.15,
-      0.0,
-      -2.0
-     ],
-     "max": [
-      2.15,
-      7.0,
-      2.59
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -2.0,
-      1.7,
-      2.0
-     ]
-    },
-    {
-     "node": "house-narrow__1",
-     "triangles": 128,
-     "min": [
-      -2.15,
-      0.0,
-      -2.0
-     ],
-     "max": [
-      2.15,
-      7.0,
-      2.59
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -2.0,
-      1.7,
-      2.0
-     ]
-    },
-    {
-     "node": "house-narrow__2",
-     "triangles": 128,
-     "min": [
-      -2.15,
-      0.0,
-      -2.0
-     ],
-     "max": [
-      2.15,
-      7.0,
-      2.59
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -2.0,
-      1.7,
-      2.0
-     ]
-    },
-    {
-     "node": "house-narrow__3",
-     "triangles": 128,
-     "min": [
-      -2.15,
-      0.0,
-      -2.0
-     ],
-     "max": [
-      2.15,
-      7.0,
-      2.59
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -2.0,
-      1.7,
-      2.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "cottage",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "cottage__0",
-     "triangles": 104,
-     "min": [
-      -2.2,
-      0.0,
-      -2.45
-     ],
-     "max": [
-      2.2,
-      4.25,
-      2.45
-     ],
-     "lights": [],
-     "feet": [
-      -2.2,
-      -1.7,
-      2.2,
-      1.7
-     ]
-    },
-    {
-     "node": "cottage__1",
-     "triangles": 104,
-     "min": [
-      -2.2,
-      0.0,
-      -2.45
-     ],
-     "max": [
-      2.2,
-      4.25,
-      2.45
-     ],
-     "lights": [],
-     "feet": [
-      -2.2,
-      -1.7,
-      2.2,
-      1.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "warehouse",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "warehouse__0",
-     "triangles": 164,
-     "min": [
-      -3.5,
-      0.0,
-      -4.8
-     ],
-     "max": [
-      3.5,
-      5.8,
-      4.8
-     ],
-     "lights": [],
-     "feet": [
-      -3.3,
-      -4.7,
-      3.3,
-      4.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "aquarium-hall",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "aquarium-hall__0",
-     "triangles": 520,
-     "min": [
-      -4.9,
-      0.0,
-      -3.9
-     ],
-     "max": [
-      4.9,
-      8.7,
-      4.7
-     ],
-     "lights": [],
-     "feet": [
-      -4.8,
-      -3.8,
-      4.8,
-      4.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "harbourmaster",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "harbourmaster__0",
-     "triangles": 352,
-     "min": [
-      -2.1,
-      0.0,
-      -1.9
-     ],
-     "max": [
-      2.4,
-      6.05,
-      2.39
-     ],
-     "lights": [],
-     "feet": [
-      -2.0,
-      -1.8,
-      2.0,
-      2.025
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boutique",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "boutique__0",
-     "triangles": 1392,
-     "min": [
-      -1.701,
-      0.0,
-      -2.1
-     ],
-     "max": [
-      1.692,
-      9.786,
-      2.86
-     ],
-     "lights": [],
-     "feet": [
-      -1.65,
-      -2.1,
-      1.65,
-      2.749
-     ]
-    }
-   ]
-  },
-  {
-   "name": "spare-blanket",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "spare-blanket__0",
-     "triangles": 832,
-     "min": [
-      -3.95,
-      0.0,
-      -2.8
-     ],
-     "max": [
-      3.95,
-      8.4,
-      3.169
-     ],
-     "lights": [],
-     "feet": [
-      -3.7,
-      -2.3,
-      3.7,
-      3.07
-     ]
-    }
-   ]
-  },
-  {
    "name": "district-paving",
    "group": "props",
    "sits": "ground",
@@ -183339,65 +183373,65 @@
    "variants": [
     {
      "node": "flower-tub__0",
-     "triangles": 200,
+     "triangles": 140,
      "min": [
       -0.41,
       0.0,
-      -0.404
+      -0.4
      ],
      "max": [
-      0.385,
+      0.369,
       0.97,
-      0.404
+      0.4
      ],
      "lights": [],
      "feet": [
       -0.41,
-      -0.404,
-      0.385,
-      0.404
+      -0.4,
+      0.369,
+      0.4
      ]
     },
     {
      "node": "flower-tub__1",
-     "triangles": 288,
+     "triangles": 152,
      "min": [
       -0.41,
       0.0,
-      -0.404
+      -0.4
      ],
      "max": [
-      0.385,
-      1.28,
-      0.404
+      0.369,
+      1.34,
+      0.4
      ],
      "lights": [],
      "feet": [
       -0.41,
-      -0.404,
-      0.385,
-      0.404
+      -0.4,
+      0.369,
+      0.4
      ]
     },
     {
      "node": "flower-tub__2",
-     "triangles": 252,
+     "triangles": 156,
      "min": [
-      -0.41,
+      -0.416,
       0.0,
-      -0.423
+      -0.4
      ],
      "max": [
-      0.41,
+      0.408,
       1.89,
-      0.423
+      0.43
      ],
      "lights": [],
      "feet": [
       -0.41,
-      -0.423,
-      0.41,
-      0.423
+      -0.4,
+      0.408,
+      0.43
      ]
     }
    ]
@@ -183430,7 +183464,7 @@
     },
     {
      "node": "garden-bed__1",
-     "triangles": 444,
+     "triangles": 324,
      "min": [
       -1.2,
       0.0,
@@ -183451,7 +183485,7 @@
     },
     {
      "node": "garden-bed__2",
-     "triangles": 240,
+     "triangles": 200,
      "min": [
       -1.2,
       0.0,
@@ -184409,40 +184443,6 @@
       -1.26,
       1.26,
       1.26
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lie-down-shed",
-   "group": "buildings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lie-down-shed__0",
-     "triangles": 556,
-     "min": [
-      -2.7,
-      0.0,
-      -2.0
-     ],
-     "max": [
-      2.7,
-      3.78,
-      2.35
-     ],
-     "lights": [
-      [
-       0.86,
-       1.8,
-       1.9
-      ]
-     ],
-     "feet": [
-      -2.45,
-      -1.75,
-      2.45,
-      1.75
      ]
     }
    ]
