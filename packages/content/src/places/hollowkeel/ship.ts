@@ -2,6 +2,7 @@ import type { Corner } from '../../types.ts';
 import { HATCH_ROW } from '../reefHatch.ts';
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
+import { SHIP_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, line, placed, type Row, SHAPE, wall } from './shape.ts';
 
 /**
@@ -20,6 +21,7 @@ export const MAST_FOOT = { x: 26, z: -13.5 } as const;
 export const SHIPS_BELL = { x: -12, z: 4 } as const;
 
 const LAMPS: readonly Row[] = [
+  ...SHIP_SCENES.lamps,
   ['compromise-castle', 0, 0, 0],
   ['compromise-figurehead', 46.5, 0, -12],
   ['compromise-foremast', MAST_FOOT.x, HOLD, MAST_FOOT.z],
@@ -33,6 +35,7 @@ const LAMPS: readonly Row[] = [
 ];
 
 const THINGS: readonly Row[] = [
+  ...SHIP_SCENES.things,
   ['compromise-stern', 0, 0, 0],
   ['compromise-bow', 0, 0, 0],
   ['compromise-mizzen', -38, 11.6, -12],

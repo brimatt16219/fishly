@@ -1,5 +1,6 @@
 import type { PlacePart } from '../types.ts';
 import { LEVEL } from './at.ts';
+import { SANDS_SCENES } from './scenes.ts';
 import { boxOf, grown, landOf, type Row } from './shape.ts';
 
 /**
@@ -11,11 +12,13 @@ const { sand: SAND, lawn: Y } = LEVEL;
 /** The camp, and the hole that is still being dug. */
 export const DIGGER_CAMP = { x: 84, z: 11 } as const;
 const LAMPS: readonly Row[] = [
+  ...SANDS_SCENES.lamps,
   ['keel-digger-camp', DIGGER_CAMP.x, SAND, DIGGER_CAMP.z, -60],
   ['keel-lamp', 78.6, SAND, -12.6, 30, 0],
   ['keel-lamp', 64, SAND, 13.6, 200, 1],
 ];
 const THINGS: readonly Row[] = [
+  ...SANDS_SCENES.things,
   ['wreck-ribs', 60, SAND, -13, 12],
   ['keel-chest', 71, SAND, 9.6, 30, 1],
   ['keel-chest', 93.6, SAND, -2.6, -40, 0],
