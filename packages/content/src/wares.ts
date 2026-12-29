@@ -196,7 +196,7 @@ export const WARES: readonly WareStand[] = [
     bobber('little-keg', -0.5, 0.95, 1.2),
     bait('treacle-toffee', 1, -0.8, 'bit-jar'),
   ]),
-  // Beside Amabel Sweet, who sells the one.
+  // Beside Amabel Wick, who sells the one rod, and something that sticks.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('crumbs-rod'))
     .map(
@@ -206,7 +206,7 @@ export const WARES: readonly WareStand[] = [
         x,
         z,
         reach,
-        wares: [rod('crumbs-rod', -1.3, -0.5)],
+        wares: [rod('crumbs-rod', -1.3, -0.5), bait('treacle-toffee', 1.2, -0.5, 'bit-jar')],
       }),
     ),
   ...rodShop('mistmere-fen', [
