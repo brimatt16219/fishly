@@ -150,7 +150,7 @@ export const FLIGHTS: readonly Flight[] = [
   },
   {
     place: 'hollowkeel',
-    line: 'She was steered between',
+    line: 'She said port, he said starboard',
     seconds: 5.6,
     stops: [
       [-30, 3, 40],

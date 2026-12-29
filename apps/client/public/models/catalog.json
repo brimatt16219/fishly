@@ -184877,34 +184877,6 @@
    ]
   },
   {
-   "name": "isle-hollowkeel-drizzle",
-   "group": "islet-hollowkeel-drizzle",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-hollowkeel-drizzle__0",
-     "triangles": 1150,
-     "min": [
-      -113.866,
-      -6.5,
-      -39.4
-     ],
-     "max": [
-      -28.6,
-      1.002,
-      41.4
-     ],
-     "lights": [],
-     "feet": [
-      -113.866,
-      -39.4,
-      -28.6,
-      41.4
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-hollowkeel-graves",
    "group": "islet-hollowkeel-graves",
    "sits": "water",
@@ -187689,6 +187661,34 @@
       -7.628,
       9.917,
       13.056
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-hollowkeel-drizzle",
+   "group": "islet-hollowkeel-drizzle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-hollowkeel-drizzle__0",
+     "triangles": 1150,
+     "min": [
+      -113.866,
+      -6.5,
+      -39.4
+     ],
+     "max": [
+      -28.6,
+      1.002,
+      41.4
+     ],
+     "lights": [],
+     "feet": [
+      -113.866,
+      -39.4,
+      -28.6,
+      41.4
      ]
     }
    ]

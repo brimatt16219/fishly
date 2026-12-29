@@ -31,7 +31,7 @@ const within = (room: string, x: number, z: number, person: Person): Townsperson
 const TALE = 'port-or-starboard';
 
 export const KEEL_FOLK: readonly Townsperson[] = [
-  ashore(-24, -9.4, {
+  ashore(-18, -10.4, {
     id: 'stroud',
     name: 'Marguerite Stroud',
     role: 'Captain, of half a ship',

@@ -24,6 +24,7 @@ pnpm models     Build every scenery model in Blender and write the files the gam
 pnpm load       20 stand-in players fish in one room for 5 minutes; `pnpm load slow` tries the reel at six connection delays `pnpm load boats` sails 20 boats at once `pnpm load boss` has them fight Ithmere, `pnpm load boss orrowen` Orrowen, `pnpm load hunt` puts them at Yawnshell, and `pnpm load many` puts 40 on two game servers over one database, of which one falls over and one is drained
 pnpm choosy     Whether leaving the plain bites alone pays, now that the bite tells how rare a fish is
 pnpm places     What an hour is worth at every place (`pnpm places seen`: casting beside fish that are seen; `pnpm places bird`: the diving bird)
+pnpm island     What on a big island cannot be walked to, how far its districts are, what sails too near (`pnpm island hollowkeel`; `old`: what still lies where its small places were)
 pnpm arches     Sail the course of the Whistling Arches in every boat and print the times to beat
 pnpm errors     Print the error reports kept by the hosted game (needs DATABASE_URL)
 pnpm watch      List players flagged for playing by script (needs DATABASE_URL, as do the next two)

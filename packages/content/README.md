@@ -165,6 +165,10 @@ A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from 
 
 The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
 
+## Joining small places into a big island
+
+Read `docs/research/big-islands.md`: the table of districts, the order of work, and what cost time.
+
 ## Adding a large place
 
 A place of more than about 150 m is written in **parts**. The page builds each part by itself as a player comes near and takes it down behind them, so a place may be 450 m long and a phone carries only what lies within about 100 m. The room, the walk map, casting, boats and the chart read all of it as one piece.
