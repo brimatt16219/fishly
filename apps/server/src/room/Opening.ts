@@ -60,8 +60,8 @@ class DawnBoat extends Carrier {
  */
 export class Opening {
   readonly back = new DawnBoat();
-  /** Where they are sat down in the stern: looking out over its side, away from the pier. */
-  readonly sits: Pose = { ...OPENING.boat.helm, facing: 100 * RADIANS };
+  /** Where they are sat down in the stern, looking the way it goes. */
+  readonly sits: Pose = { ...OPENING.boat.helm, facing: 0 };
   readonly ashore: Pose = { ...OPENING.ashore, facing: OPENING.ashore.facing * RADIANS };
 
   isIn(seat: Seat | undefined): boolean {

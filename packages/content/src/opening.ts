@@ -47,6 +47,8 @@ export const OPENING = {
   again: 0.72,
   /** Where it lies while they fish, and the way its bow points, in degrees. */
   rests: { ...at.pier(27, 24), facing: -105 },
+  /** The way they look as he stops, in degrees: over the water to the quay. */
+  casts: 180,
   /** On to the pier's side. */
   lands: [corner(at.pier(16, 19)), corner(at.pier(7, 12)), corner(at.pier(2.4, 7))],
   /** Where they are set down on the pier, and the way they face, in degrees. */
