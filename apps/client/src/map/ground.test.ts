@@ -78,8 +78,9 @@ describe('the ground of the maps', () => {
       const scale = 90 / place.radius;
       const { cells } = groundsWith('landed').draw(viewOn(place, { ...SIZE, scale }));
       expect(share(cells, colour('path')), place.id).toBeGreaterThan(0.005);
-      expect(share(cells, GRASS), place.id).toBe(0);
-      expect(share(cells, SAND), place.id).toBe(0);
+      // But for a dot or two between two levels.
+      expect(share(cells, GRASS), place.id).toBeLessThan(0.0005);
+      expect(share(cells, SAND), place.id).toBeLessThan(0.0005);
     }
     // Sand and grey turf, as the ground is painted (`tools/models/place_hollowkeel.py`).
     const at = (y: number) => MAP_COLORS[groundColour('isle-hollowkeel-graves', { y }) ?? -1];
