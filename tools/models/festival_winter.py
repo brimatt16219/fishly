@@ -43,7 +43,7 @@ def wrapped(m, wide, y, colours, x=0.0, z=0.0, tail=0.7):
         m.box(0.2, tail / 3, 0.07).at(x + wide * 0.2, y + 0.05 - (i + 1) * tail / 3, z + out).paint(colours[i % 2])
 
 
-@dress("muffling-roof", 11, "free")
+@dress("muffling-roof", 12, "free")
 def roof(m, v):
     """Snow for each roof of the town, laid where the house stands, and a scarf for every chimney."""
     if v == 0:  # tackle-shop
@@ -74,8 +74,10 @@ def roof(m, v):
             for x, w, d in ((-0.75, 0.7, 1.35), (0.0, 0.8, 1.55), (0.76, 0.68, 1.25)):
                 m.box(w, 0.13, d).at(x, 0, -0.06).paint("snow")
         top.tilt(x=12).at(0, 2.09, 0.05)
-    else:  # well
+    elif v == 10:  # well
         snowed(m, 1.3, 0.55, 2.0, 2.0, True)
+    else:  # lie-down-shed
+        snowed(m, 4.0, 1.5, 5.3, 2.2, True)
 
 
 @dress("muffling-snow", 3)

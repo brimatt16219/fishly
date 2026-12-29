@@ -22,6 +22,8 @@ export const BRUSHWORK_FOLK: readonly Townsperson[] = [
     ...at(6.6, 8.2),
     y: LAWN,
     turn: -30,
+    // To Old Daylight, for one evening (`of-this-year` in `daylightTale.ts`).
+    travels: true,
     reach: 2.4,
     greeting: 'Softly! There is a rib here.',
     lines: [

@@ -112,6 +112,27 @@ def pim(m, v):
         m.box(0.15, 0.07, 0.15).tilt(x=-28, z=s * 12).at(s * 0.29, 0.38, 0.16).paint("clothMustard")
 
 
+@rider("sedgewick-thrimble")
+def sedgewick_aboard(m, v):
+    """Sedgewick Thrimble on a crate of the cove, his chalky coat over his knees, a very small brush in one hand and a tooth held up in the other."""
+    m.box(0.54, SEAT, 0.4).at(0, 0, -0.05).paint("crate")
+    m.box(0.56, 0.07, 0.42).at(0, SEAT - 0.12, -0.05).paint("crateDark")
+    sitting(m, "clothGrey", "bootLeather", leg=0.18)
+    body(m, "clothMustard", 0.48, 0.3, hip=SEAT)
+    for s in (-1, 1):
+        m.box(0.2, 0.52, 0.36).at(s * 0.2, SEAT + 0.04, -0.01).paint("coatWoolLight")
+        m.box(0.2, 0.14, 0.42).at(s * 0.2, SEAT + 0.05, 0.2).paint("coatWoolLight")
+        m.box(0.16, 0.16, 0.05).at(s * 0.2, SEAT + 0.3, 0.18).paint("coatWoolDark")
+    brush = arm(m, 1, "coatWoolLight", "skinLight", 0.48, 0.14, neck=NECK, forward=34, bend=34, out=-8)
+    with brush:
+        m.box(0.05, 0.3, 0.05).at(0, -0.56, 0.02).paint("post")
+        m.box(0.09, 0.12, 0.07).at(0, -0.66, 0.02).paint("wheat")
+    held = arm(m, -1, "coatWoolLight", "skinLight", 0.48, 0.14, neck=NECK, forward=40, bend=84, out=-12)
+    with held:
+        m.box(0.12, 0.12, 0.09).at(0, -0.44, 0.02).paint("ivoryLight")
+        m.box(0.07, 0.1, 0.07).at(0, -0.54, 0.02).paint("ivoryLight")
+
+
 # --- The tidy gentleman -----------------------------------------------------
 
 
