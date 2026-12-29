@@ -203,9 +203,9 @@ export function earnWords(earn: Earn): string {
     case 'stall':
       return 'Sold under the old boat on the market street, every second night';
     case 'crate':
-      return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
+      return `In a crate at the Last Peg, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'wardrobe':
-      return `Sold at the wardrobe for ${earn.price.toLocaleString('en-GB')} coins`;
+      return `Sold at the Last Peg for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'level':
       return `Reach level ${earn.level}`;
     case 'requests':

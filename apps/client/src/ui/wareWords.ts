@@ -1,4 +1,4 @@
-import { BAITS, BOBBERS, HAZARDS, RODS, type Ware } from '@fishly/content';
+import { AREAS, BAITS, BOBBERS, HAZARDS, RODS, type Ware } from '@fishly/content';
 import type { BagView } from '@fishly/shared';
 import type { WareWords } from '../scene/Wares';
 import type { BagTab } from './BagPanel';
@@ -16,6 +16,17 @@ export const WARE_TABS: Record<ShopWare, BagTab> = {
   bait: 'bait',
   gear: 'weather',
 };
+
+/** Over a rod that only stands there to be looked at: which island sells it. */
+export function shownWords(id: string, bag: Pick<BagView, 'rods'> | undefined): WareWords {
+  const rod = RODS.find((one) => one.id === id);
+  const isOwn = bag?.rods.includes(id) === true;
+  const price = document.createElement('span');
+  price.className = 'price';
+  const area = AREAS.find((one) => one.id === rod?.soldIn)?.name.replace(/^The /, 'the ');
+  price.append(isOwn ? 'Yours' : `Sold on ${area ?? 'another island'}`);
+  return { name: rod?.name ?? id, price, key: `${id} ${isOwn}` };
+}
 
 /** What the tag over a thing at a stall says: its name, and its price or that it is one's own. */
 export function wareWords(

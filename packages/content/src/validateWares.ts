@@ -18,7 +18,10 @@ export function checkWares({ rods, bobbers, baits, hazards }: Content, problems:
     for (const ware of wares) {
       const { kind, id } = ware;
       const isSold = {
-        rod: () => rods.some((one) => one.id === id && one.soldIn === sells),
+        rod: () =>
+          rods.some(
+            (one) => one.id === id && (shop === 'show' ? one.soldIn : one.soldIn === sells),
+          ),
         bobber: () => bobbers.some((one) => one.id === id && one.soldIn === sells),
         bait: () => shop !== 'weather' && baits.some((one) => one.id === id && one.soldIn !== null),
         gear: () =>

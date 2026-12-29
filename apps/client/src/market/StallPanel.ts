@@ -30,7 +30,7 @@ const TEN = 10;
 const FOR: Readonly<Record<MarketWare['kind'], string>> = {
   rod: 'It is yours for good',
   relic: 'For the altar under Tidelight Knoll',
-  look: 'Put it on at the wardrobe on the market street',
+  look: 'Put it on at the Last Peg, on the market street',
   bobber: 'Only for looks. Others see it too',
   decor: 'To be set out in a tank of your aquarium',
   bait: 'A bite takes one piece',

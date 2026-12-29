@@ -199,7 +199,7 @@ export function presentWords(present: Present): { name: string; detail: string }
       const style = Object.values(LOOKS.styles)
         .flat()
         .find(({ earn }) => earn?.by === 'post' && earn.thing === present.id);
-      return { name: style?.name ?? present.id, detail: 'To put on at a wardrobe' };
+      return { name: style?.name ?? present.id, detail: 'To put on at the Last Peg' };
     }
     case 'fish': {
       const { shiny, blessed, coat, id, grams } = present;

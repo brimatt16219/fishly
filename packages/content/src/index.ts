@@ -344,6 +344,7 @@ export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { LENDING_FLOOR } from './insides/lendingInsides.ts';
+export { QUAY_SHOPS } from './insides/quayShops.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { SHUT_BEACH } from './insides/shutBeachInside.ts';
 export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
