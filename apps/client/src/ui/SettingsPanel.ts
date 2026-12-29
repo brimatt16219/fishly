@@ -5,6 +5,7 @@ import {
   type ArrowKeys,
   type ChatNews,
   type FirstLandingChoice,
+  type MinimapChoice,
   type OthersFireworks,
   type OthersSparks,
   type Reeling,
@@ -124,6 +125,12 @@ const SIGHTING_CHOICES: Choice<SightingChoice>[] = [
 const CHAT_NEWS_CHOICES: Choice<ChatNews>[] = [
   { value: 'talk', label: 'In the talk' },
   { value: 'apart', label: 'Its own tab' },
+];
+
+const MINIMAP_CHOICES: Choice<MinimapChoice>[] = [
+  { value: 'turns', label: 'Turns' },
+  { value: 'north', label: 'North up' },
+  { value: 'none', label: 'Hidden' },
 ];
 
 const DOOR_CHOICES: Choice<boolean>[] = [
@@ -297,6 +304,7 @@ export class SettingsPanel extends GameWindow {
       row('News in the chat', CHAT_NEWS_CHOICES, this.settings.chatNews, (chatNews) =>
         change({ chatNews }),
       ),
+      row('Small map', MINIMAP_CHOICES, this.settings.minimap, (minimap) => change({ minimap })),
       motion,
       row('Flashing and shaking', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>
         change({ lessFlashing }),

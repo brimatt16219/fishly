@@ -107,6 +107,8 @@ export class GuideBar {
     canvas: HTMLCanvasElement,
     under: number,
     over: number,
+    /** The small map, which it keeps below. */
+    taken?: Frame,
   ): void {
     this.lies = undefined;
     if (this.doneUntil > 0 && performance.now() >= this.doneUntil && this.shown === undefined) {
@@ -129,9 +131,16 @@ export class GuideBar {
       top: Math.max(box.top, under) + EDGE,
       bottom: Math.min(box.bottom, low) - EDGE,
     };
-    const inside = within(frame, x, y);
+    const inside = within(frame, x, y) && !(taken && within(taken, x, y));
     // Out of view: on the edge, along the line from the middle of the screen.
     const spot = inside ? { x, y } : toEdge(frame, x, y);
+    if (
+      !inside &&
+      taken &&
+      within({ ...taken, left: taken.left - EDGE, bottom: taken.bottom + EDGE }, spot.x, spot.y)
+    ) {
+      spot.y = taken.bottom + EDGE;
+    }
     const way = inside ? 0 : wayOf(x - spot.x, y - spot.y);
     this.arrow.point(way);
     this.marker.hidden = false;

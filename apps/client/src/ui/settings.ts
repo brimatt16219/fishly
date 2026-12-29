@@ -43,6 +43,10 @@ export type Air = (typeof AIRS)[number];
 export const OTHERS_FIREWORKS = ['all', 'dim', 'none'] as const;
 export type OthersFireworks = (typeof OTHERS_FIREWORKS)[number];
 
+/** How the small map lies: it turns with the view, or north is always up, or there is none. */
+export const MINIMAPS = ['turns', 'north', 'none'] as const;
+export type MinimapChoice = (typeof MINIMAPS)[number];
+
 /** The volume channels, each from 0 (silent) to `VOLUME_TOP`. */
 export const VOLUMES = ['master', 'effects', 'ambience', 'others'] as const;
 export type VolumeName = (typeof VOLUMES)[number];
@@ -65,6 +69,7 @@ export interface Settings {
   firstLanding: FirstLandingChoice;
   sightings: SightingChoice;
   chatNews: ChatNews;
+  minimap: MinimapChoice;
   /** The reel bar is dressed as the rod in hand dresses it, and not plain. */
   rodBar: boolean;
   /** Volumes in whole steps. */
@@ -91,6 +96,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   firstLanding: 'glide',
   sightings: 'all',
   chatNews: 'talk',
+  minimap: 'turns',
   rodBar: true,
   master: 8,
   effects: 10,
@@ -144,6 +150,7 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     firstLanding: firstLanding ?? DEFAULT_SETTINGS.firstLanding,
     sightings: sightings ?? DEFAULT_SETTINGS.sightings,
     chatNews: CHAT_NEWS.find((way) => way === found.chatNews) ?? DEFAULT_SETTINGS.chatNews,
+    minimap: MINIMAPS.find((way) => way === found.minimap) ?? DEFAULT_SETTINGS.minimap,
     rodBar: typeof found.rodBar === 'boolean' ? found.rodBar : DEFAULT_SETTINGS.rodBar,
     master: volumeOf(found.master, DEFAULT_SETTINGS.master),
     effects: volumeOf(found.effects, DEFAULT_SETTINGS.effects),

@@ -280,15 +280,18 @@
   margin: 0 auto;
 }
 
-/* --------------------------------------------------------------------- the sea chart */
+/* --------------------------------------------------------------- the large map (ChartPanel.ts) */
+/* It fills its window, and everything else stands on it. */
+#chart .panel {
+  padding: 0;
+}
 #chart .list {
   box-sizing: border-box;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
   scrollbar-gutter: auto;
   background-color: #163850;
-  background-clip: padding-box;
-  border: calc(var(--px) * 2) solid transparent;
-  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
 }
 #chart .map {
   position: relative;
@@ -296,14 +299,124 @@
   overflow: hidden;
   touch-action: none;
 }
-/* The pictures for a mark of one's own, over the chart while marks are being put. */
-#chart .own-marks {
+#chart .map > canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+/* The dark boxes on it: its name, the list of what is shown, the pictures for marks and what was pressed. */
+#chart .top,
+#chart .kinds,
+#chart .own-marks,
+#chart .at-place {
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  padding: 4px 6px 6px;
+  z-index: 1;
+  box-sizing: border-box;
   background-color: #1c2a3a;
+  background-clip: padding-box;
+  border: calc(var(--px) * 2) solid transparent;
+  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+}
+#chart .top {
+  top: 8px;
+  left: 8px;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  max-width: calc(100% - 76px);
+  height: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+#chart .top h1 {
+  font-size: var(--text);
+}
+#chart .beside {
+  display: none;
+}
+#chart .cross {
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+}
+#chart .nearness,
+#chart .shows,
+#chart .ways {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#chart .nearness {
+  top: 66px;
+  right: 8px;
+}
+#chart .shows {
+  right: 8px;
+  bottom: 8px;
+}
+#chart .ways {
+  bottom: 8px;
+  left: 8px;
+  flex-direction: row;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  #chart .top,
+  #chart .cross {
+    top: calc(8px + env(safe-area-inset-top));
+  }
+  #chart .nearness {
+    top: calc(66px + env(safe-area-inset-top));
+  }
+  #chart .shows,
+  #chart .ways {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
+#chart .kinds {
+  right: 60px;
+  bottom: 8px;
+  padding: 6px 8px;
+}
+#chart .kinds[hidden],
+#chart .own-marks[hidden],
+#chart .at-place[hidden] {
+  display: none;
+}
+#chart .kinds p {
+  margin: 0 0 4px;
+}
+#chart .kinds button {
+  display: grid;
+  grid-template-columns: 24px 28px auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  background-color: transparent;
+  border-color: transparent;
+  border-image: none;
+  box-shadow: none;
+}
+#chart .kinds [aria-checked="false"] {
+  color: #93a7b8;
+}
+#chart .kinds span:first-of-type {
+  display: grid;
+  place-items: center;
+}
+#chart .kinds canvas,
+#chart .own-marks canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+/* The pictures for a mark of one's own, while marks are being put. */
+#chart .own-marks {
+  right: 60px;
+  bottom: 8px;
+  width: min(380px, 100% - 68px);
+  padding: 4px 6px 6px;
 }
 #chart .own-marks p {
   margin: 0 0 4px;
@@ -319,20 +432,64 @@
   padding: 0;
 }
 #chart .own-marks canvas {
-  display: block;
   margin: 0 auto;
 }
-/* The name of what was pressed, at the thing itself. */
+/* On a phone over the two buttons at the lower left. */
+@media (max-aspect-ratio: 1 / 1) {
+  #chart .kinds,
+  #chart .own-marks {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+  #chart .own-marks div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* What was pressed, at the thing itself. Pressed as well, it is followed. */
 #chart .at-place {
-  position: absolute;
-  max-width: 90%;
+  max-width: 80%;
+  padding: 2px 8px 4px;
+  cursor: var(--hand);
+}
+#chart .at-place .away {
+  color: #b9c7d2;
+}
+#chart .at-place .follow {
+  color: #86d67c;
+}
+
+/* ------------------------------------------------- the small map, under the buttons (MiniMap.ts) */
+#minimap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+#minimap[hidden],
+#minimap p[hidden] {
+  display: none;
+}
+#minimap button {
+  display: block;
+  padding: 0;
+  background-color: #1c2a3a;
+  box-shadow: none;
+}
+#minimap canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#minimap p {
+  margin: 0;
   padding: 1px 6px 2px;
-  color: #1c2a3a;
-  background-color: #f4ead0;
-  background-clip: padding-box;
-  border: var(--px) solid transparent;
-  border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
-  pointer-events: none;
+  font:
+    var(--text) / 1.2 Fishly,
+    monospace;
+  color: #f4ead0;
+  background-color: #1c2a3a;
+}
+#minimap p:empty {
+  display: none;
 }
 
 /* ----------------------------------------------- Jethro's face, and what he says */
