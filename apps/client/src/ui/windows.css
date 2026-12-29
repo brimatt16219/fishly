@@ -538,8 +538,17 @@
 }
 
 .screen .locked .words,
-.screen .locked .count {
+.screen .locked .count,
+.screen .spent .words {
   color: #93a7b8;
+}
+/* Had already, on what is for sale or to be made. */
+.screen .count.owned,
+.screen .lines > .owned {
+  color: #ff7a6b;
+}
+.screen .item.spent .place {
+  filter: grayscale(1) brightness(0.6);
 }
 .screen .locked .place {
   opacity: 0.45;

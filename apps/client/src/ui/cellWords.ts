@@ -55,3 +55,6 @@ export function stepTo(
   });
   return best;
 }
+
+/** What stands, in red, on a thing for sale or to be made that the player has already. */
+export const OWNED = 'Owned';
