@@ -216,7 +216,7 @@ Proposed timings for an active player:
 | Mid game   | about 24          | 150              |
 | Endgame    | about 20          | 180              |
 
-Proposed: with the starter rod a bite comes after 14 to 26 seconds, and a rod's Lure takes its percentage off that. The wait never drops below about 3 seconds. Fisch let waits reach zero and then had to invent new stats to replace the one that ran out.
+Proposed: with the starter rod a bite comes after 11 to 21 seconds, and a rod's Lure takes its percentage off that. The wait never drops below 2.4 seconds. (Until 2026-12-29 it was 14 to 26, and 3; the owner asked for bites about 20% sooner. With the faster reel below, players of every level land about 16% more fish in an hour, and earn that much more XP and coins.) Fisch let waits reach zero and then had to invent new stats to replace the one that ran out.
 
 Proposed numbers for the cast and the bite, first-pass and to be tuned by the owner's hand:
 
@@ -224,7 +224,7 @@ Proposed numbers for the cast and the bite, first-pass and to be tuned by the ow
 - A wait has up to 2 nibbles, each somewhere between a fifth and four fifths of the way through it, and at least 2 seconds apart and from the bite.
 - The player has 1.5 seconds to press at the bite. The server allows a quarter of a second more for the message to arrive.
 - **Rarity at the bite (built, task 5.93).** From Rare up the mark over the bobber stands in the rarity's colour under a sign of its own shape, a few sparks of that colour go up, and a sound says the same: one more rising note for each rarity up to Mythic, and for the four past it a thing that nothing else in the game sounds like. The sign never blinks, and with a steady mark nothing does. Others see only the splash.
-- **A fish let go makes the next one come later,** by what is left of nine seconds since its bite, whether it was missed, walked away from or hooked and dropped; whoever fought it out waits no longer. Without that, leaving every plain fish alone would bring up to a third more coins an hour from the Fen on (proposed; `pnpm choosy`).
+- **A fish let go makes the next one come later,** by what is left of seven and a half seconds since its bite, whether it was missed, walked away from or hooked and dropped; whoever fought it out waits no longer. Without that, leaving every plain fish alone would bring up to a third more coins an hour from the Fen on (proposed; `pnpm choosy`).
 - The splash has three sizes: under 400 grams, up to 3 kilograms, and heavier.
 - Walking away calls off a cast or a wait. It does not let go of a fish that has bitten.
 
@@ -303,8 +303,8 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 
 - The fight moves in 60 fixed steps a second.
 - The bar is 30% of the track, 0.3% wider for each point of Control, and never above 60%. Holding speeds it rightward and letting go speeds it leftward, both at 3 track lengths a second each second, up to 1.2 track lengths a second. It bounces off each end with a quarter of its speed.
-- Progress starts at 30% and cannot fall in the first second. It falls as fast as it fills. Filling from empty takes 4.5 seconds for a fish of no stamina and 38 for one of the most, with the fish inside the bar throughout.
-- A clean catch allows the fish outside the bar for 8% of its fill time, and never less than a third of a second: 0.37 seconds for the quickest fish, about 1 second for a Rare, 2.3 for the Tidewarden. The first second does not count.
+- Progress starts at 30% and cannot fall in the first second. Filling from empty takes 3.75 seconds for a fish of no stamina and 31.7 for one of the most, with the fish inside the bar throughout. It falls five sixths as fast as it fills. (The owner asked on 2026-12-29 for a bar that fills about 20% faster. It is lost no faster than before. The grip on a great boss is a bar of its own and stays as it was.)
+- A clean catch allows the fish outside the bar for 8% of its fill time, and never less than a third of a second: 0.35 seconds for the quickest fish, less than 1 second for a Rare, about 2 for the Tidewarden. The first second does not count.
 - A fish not landed in 2 minutes gets away.
 - Each point of Calm takes 0.5% off how far and how fast a fish moves, down to half.
 
@@ -3700,6 +3700,10 @@ Rules:
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
 
+### Balancing the quests (decided 2026-12-29, not built)
+
+The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Proposed: each asks for the level of its place, with a line that says to come back later; what they pay stays. `pnpm economy` pays them out without the time they take, so its hours up to level 95 are far too few.
+
 ### What the economy script shows (task 2.17, taken again in 4.13)
 
 `pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. It was rebuilt in task 4.13 and knows every place of the sea now: a collector goes to each place of their level in turn and buys one of everything, and a fisher goes wherever coins and XP together are most and buys the main path, bags, tanks and a boat. Both master the fish they catch as they go. Ithmere, the errands, the week, traps, nets and the people who ask for a fish are counted. Areas with no fish yet bring the target of section 7, with fish like those of Coral Steps, **at the price that their rarity has everywhere.** Until 4.13 the script gave them prices that rose with the targets, which made their aquariums earn millions an hour that no fish could bring.
@@ -3921,7 +3925,7 @@ Full detail is in `docs/rendering.md`.
 
 **Decided (task 1.9):**
 
-- After choosing a name, a new player makes their character before joining the island. The camera closes in on them, three times nearer, so the face can be seen.
+- After choosing a name, a new player makes their character before joining the island. The camera closes in on them, three times nearer, so the face can be seen. They stand in the fitting room of the Last Peg, before the glass where clothes are changed later (decided by the owner, 2026-12-29, built); Bascombe's boat comes after.
 - **Parts.** Body: build, skin, face and eyes. Worn: hair, beard, hat, glasses, earrings, something round the neck, top, bottom, shoes, gloves and back item, each with a colour, and hats, tops and bottoms with a second one. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
 - **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
 - **The body is chosen once,** at sign-up: build, skin, face and eyes. The creator says so before the player confirms.

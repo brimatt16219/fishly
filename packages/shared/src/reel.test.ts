@@ -264,9 +264,9 @@ describe('progress', () => {
   it('lets a fish that is neither landed nor lost get away when the time runs out', () => {
     const rules = setup();
     const state = startReel(rules);
-    // In on one step and out on the next, so progress goes nowhere.
+    // In and out by turns, a little more often out than in, so progress goes nowhere.
     for (let i = 0; i < rules.mostSteps + 10; i++) {
-      stepReel(state, rules, i % 2 === 0 ? state.bar : 0.99, false);
+      stepReel(state, rules, i % 11 < 5 ? state.bar : 0.99, false);
     }
     expect(state.outcome).toBe('escaped');
     expect(state.step).toBe(rules.mostSteps);
@@ -458,7 +458,7 @@ describe('progress', () => {
   it('takes longer to fill for a fish with more stamina', () => {
     expect(fillSeconds(0, RULES)).toBe(RULES.progress.fillSeconds.least);
     expect(fillSeconds(1, RULES)).toBe(RULES.progress.fillSeconds.most);
-    expect(fillSeconds(0.5, RULES)).toBeCloseTo(4.5 + 33.5 * 0.25, 12);
+    expect(fillSeconds(0.5, RULES)).toBeCloseTo(3.75 + 27.92 * 0.25, 12);
     expect(fillSeconds(-3, RULES)).toBe(fillSeconds(0, RULES));
     expect(fillSeconds(9, RULES)).toBe(fillSeconds(1, RULES));
     expect(setup(0.8).fill).toBeLessThan(setup(0.2).fill);
@@ -514,8 +514,8 @@ describe('a clean catch', () => {
     const seconds = fillSeconds(0.85, RULES);
     expect(long.cleanSteps).toBe(Math.round(RULES.cleanSlack.share * seconds * RATE));
     expect(long.cleanSteps).toBeGreaterThan(setup(0.1).cleanSteps * 5);
-    // The weakest fish in the game: a little over a third of a second.
-    expect(setup(0).cleanSteps / RATE).toBeCloseTo(0.37, 2);
+    // The weakest fish in the game: the least that is ever forgiven.
+    expect(setup(0).cleanSteps / RATE).toBeCloseTo(0.35, 2);
     expect(landAfterSlips(long, long.cleanSteps, 'fight').clean).toBe(true);
     expect(landAfterSlips(long, long.cleanSteps + 1, 'fight').clean).toBe(false);
   });
@@ -786,8 +786,8 @@ describe('a whole fight', () => {
           11,
         ],
         "outcome": "landed",
-        "presses": 245,
-        "steps": 871,
+        "presses": 184,
+        "steps": 702,
       }
     `);
   });

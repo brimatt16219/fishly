@@ -389,15 +389,15 @@ describe('the wait for a bite', () => {
   const { rules } = CONTENT;
 
   it('falls in the starter range and shortens with lure', () => {
-    expect(rollWait(0, 0, rules)).toBe(14_000);
-    expect(rollWait(1, 0, rules)).toBe(26_000);
-    expect(rollWait(0.5, 20, rules)).toBe(16_000);
+    expect(rollWait(0, 0, rules)).toBe(11_000);
+    expect(rollWait(1, 0, rules)).toBe(21_000);
+    expect(rollWait(0.5, 20, rules)).toBe(12_800);
   });
 
   it('never drops below the floor', () => {
-    expect(rollWait(0, 95, rules)).toBe(3000);
-    expect(rollWait(0.5, 100, rules)).toBe(3000);
-    expect(rollWait(0.5, 400, rules)).toBe(3000);
+    expect(rollWait(0, 95, rules)).toBe(2400);
+    expect(rollWait(0.5, 100, rules)).toBe(2400);
+    expect(rollWait(0.5, 400, rules)).toBe(2400);
   });
 });
 
@@ -417,7 +417,7 @@ describe('a whole catch', () => {
         "rarity": "common",
         "size": "normal",
         "value": 3,
-        "waitMs": 18362,
+        "waitMs": 14635,
         "xp": 19,
       }
     `);
@@ -469,8 +469,8 @@ describe('a whole catch', () => {
       expect(result.grams).toBeLessThanOrEqual(fish.weight.max * 2000 + 1);
       expect(result.value).toBeGreaterThanOrEqual(1);
       expect(result.cleanXp).toBeGreaterThan(result.xp);
-      expect(result.waitMs).toBeGreaterThanOrEqual(14_000);
-      expect(result.waitMs).toBeLessThanOrEqual(26_000);
+      expect(result.waitMs).toBeGreaterThanOrEqual(11_000);
+      expect(result.waitMs).toBeLessThanOrEqual(21_000);
     }
   });
 

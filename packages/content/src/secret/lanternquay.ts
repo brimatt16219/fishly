@@ -35,7 +35,8 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['rocks', 'shallows'],
     share: 1,
     prefers: { bait: ['shore-shrimp', 'peeler-crab'] },
-    fight: { behaviours: ['diver'], tempo: 0.3, stamina: 0.25 },
+    // Any weaker, and a steady rod lands it before its first dive, with nobody steering.
+    fight: { behaviours: ['diver'], tempo: 0.3, stamina: 0.34 },
   },
   'bollard-crab': {
     habitats: ['rocks', 'harbour'],
