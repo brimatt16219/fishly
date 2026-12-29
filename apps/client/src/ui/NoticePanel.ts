@@ -8,6 +8,8 @@ import { GameWindow, type Kept } from './GameWindow';
  */
 const UNREAD = 400;
 
+const CLOSE = 'Close';
+
 /** What a screen reader knows the lines by. */
 const LINES_ID = 'notice-lines';
 
@@ -54,11 +56,11 @@ export class NoticePanel extends GameWindow {
   }
 
   /**
-   * Shows a title and its lines, with a button to put it away. With `role`
+   * Shows a title and its lines, with an X to put it away. With `role`
    * the lines are a townsperson's, said one after another under their name
    * and what they do, rather than a list of notes. `above` goes over the
    * lines, and a button for each of `choices` under them, before the one to
-   * put it away, which reads `closeLabel`.
+   * put it away, where `closeLabel` says more than the X does.
    */
   open(
     title: string,
@@ -66,7 +68,7 @@ export class NoticePanel extends GameWindow {
     role?: string,
     above?: HTMLElement,
     choices: readonly Choice[] = [],
-    closeLabel = 'Close',
+    closeLabel = CLOSE,
   ): void {
     this.isSaid = role !== undefined;
     const list = document.createElement(role === undefined ? 'ul' : 'div');
@@ -92,9 +94,11 @@ export class NoticePanel extends GameWindow {
       }
       return button;
     });
-    const done = this.closing(closeLabel);
-    const start = answers[choices.findIndex(({ main }) => main)] ?? done;
-    start.classList.add('go');
+    // To shut it is what the X is for. An answer that shuts it, such as "Goodbye", is a button.
+    const done = closeLabel === CLOSE ? undefined : this.button(closeLabel, () => this.close());
+    const start = answers[choices.findIndex(({ main }) => main)] ?? done ?? this.cross;
+    if (start !== this.cross) start.classList.add('go');
+    this.cross.removeAttribute('aria-describedby');
     // The button that gets the keys has the lines read out with it. On the panel
     // they would be read once, on coming in, and not as one page follows another.
     start.setAttribute('aria-describedby', LINES_ID);
@@ -104,7 +108,7 @@ export class NoticePanel extends GameWindow {
       line: role,
       body: [...(above ? [above] : []), list],
       choices: answers,
-      foot: [done],
+      foot: done && [done],
     });
     this.hasChoices = answers.length > 0;
     this.opened += 1;

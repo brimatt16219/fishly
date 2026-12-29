@@ -215,7 +215,7 @@ export class PeoplePanel extends ListPanel {
       ...(this.tab === 'here'
         ? { body: this.drawHere(), lines: 2 as const }
         : { body: this.drawFriends(), sides: 2 as const }),
-      foot: [past, this.closing()],
+      foot: [past],
     };
   }
 
@@ -254,7 +254,7 @@ export class PeoplePanel extends ListPanel {
       sides: 1,
       body,
       hint: 'A trade is for good. A person reads each report.',
-      foot: [back, this.closing()],
+      foot: [back],
     };
   }
 
@@ -278,7 +278,7 @@ export class PeoplePanel extends ListPanel {
           this.render();
         }),
       ),
-      foot: [back, this.closing()],
+      foot: [back],
     };
   }
 
@@ -312,7 +312,7 @@ export class PeoplePanel extends ListPanel {
       this.note = '';
       this.render();
     });
-    const page = { title: player.name, foot: [back, this.closing()] };
+    const page = { title: player.name, foot: [back] };
     if (!isHere) return { ...page, body: [this.text('They are not here any more.')] };
     if (this.reporting) return { ...page, ...this.reasons(player) };
     const acts = this.options.acts(player).map(({ label, why, sure, press }) => {
@@ -366,7 +366,7 @@ export class PeoplePanel extends ListPanel {
     const { request } = this.options;
     const page = {
       title: 'Bring a friend',
-      foot: [this.button('Back', () => this.showLink(false)), this.closing()],
+      foot: [this.button('Back', () => this.showLink(false))],
     };
     const says = this.text(
       'Whoever opens your link becomes your friend and lands in your sea, if it has room.',

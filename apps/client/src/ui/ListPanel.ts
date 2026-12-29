@@ -286,7 +286,7 @@ export abstract class ListPanel extends GameWindow {
 
   /** Puts a page in its places: as it is, or the question that waits, or one row of it in full. */
   private lay(page: ListPage): void {
-    const { body, foot = [this.closing()] } = page;
+    const { body, foot } = page;
     const rows = body.filter(isRow);
     this.setColumns(rows, page);
     const news = this.note;

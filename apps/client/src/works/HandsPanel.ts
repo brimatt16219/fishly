@@ -95,7 +95,7 @@ export class HandsPanel extends ListPanel {
           'label',
         ),
       ],
-      foot: [this.closing(), run, go],
+      foot: [run, go],
     };
   }
 }

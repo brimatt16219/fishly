@@ -31,6 +31,8 @@ const STONE_WALKWAYS = new Set([
   'breastbone',
   'heart-shelf',
 ]);
+/** Whether a walkway is of stone, and not of boards. */
+export const isOfStone = (model: string): boolean => STONE_WALKWAYS.has(model);
 /** How near the line of a paved path counts as on it, in metres. */
 const PATH_REACH = 0.7;
 
@@ -65,7 +67,7 @@ export function surfaceAt(
   z: number,
 ): Surface {
   const walkway = walk.walkwayAt(x, z);
-  if (walkway) return STONE_WALKWAYS.has(walkway.model) ? 'stone' : 'boards';
+  if (walkway) return isOfStone(walkway.model) ? 'stone' : 'boards';
   // Water lying on the land that can be walked in.
   if (walk.poolAt(x, z)) return 'water';
   const land = walk.landAt(x, z);

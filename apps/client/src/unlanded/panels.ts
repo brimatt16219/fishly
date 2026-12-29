@@ -92,7 +92,6 @@ export class CardPanel extends ListPanel {
         ),
         words('You have learned a greeting: This big. It is among the others.'),
       ],
-      foot: [this.closing()],
     };
   }
 }

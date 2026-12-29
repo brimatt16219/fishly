@@ -227,7 +227,7 @@ export class ScalesPanel extends ListPanel {
           ? [this.text('No fish in your bag to lay in. Favourites and special ones stay.')]
           : all.map((fish) => this.fishRow(fish)),
       hint: 'Match the stone, and the basin fills for ten minutes. The fish are gone then.',
-      foot: [this.closing(), go],
+      foot: [go],
     };
   }
 

@@ -31,3 +31,6 @@ const lines = Object.entries(footprints).map(
 );
 writeFileSync(outPath, `{\n${lines.join(',\n')}\n}\n`);
 console.log(`Footprints of ${lines.length} models written to ${path.relative(root, outPath)}`);
+
+// The colour each tall one has from above, for the maps in the game.
+await import('./roofs.mjs');

@@ -128,6 +128,8 @@ export class CharacterList extends GameWindow {
     for (let i = this.characters.length; i < MOST_CHARACTERS; i++) cards.append(this.empty());
     this.put({
       title: 'Who will you play?',
+      // Somebody has to be chosen: there is nothing behind this window to go back to.
+      cross: false,
       body: [cards],
       news: this.problem,
       hint: 'Each has their own fish, coins and level. Your friends are the same for all.',
@@ -230,6 +232,7 @@ export class CharacterList extends GameWindow {
     );
     this.put({
       title: 'New character',
+      cross: false,
       body: [
         this.text(
           'They begin at the beginning, with a look, a level, coins, fish, rods and boats of their own.',
@@ -256,6 +259,7 @@ export class CharacterList extends GameWindow {
     );
     this.put({
       title: `Delete ${of.name}?`,
+      cross: false,
       body: [
         this.text(
           'Everything of this character goes: name, look, level, fish, coins, rods, boats, aquarium, quests, book and place in a guild. Fish they traded away stay with whoever has them.',

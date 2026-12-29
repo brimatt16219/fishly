@@ -123,18 +123,30 @@ const told = (box) => (box ? `${box.x},${box.y} ${box.w}x${box.h}` : 'none');
 function faultsOf(pages) {
   const faults = [];
   const [first] = pages;
+  // A page with no buttons along its foot gives their room to the list, so it is held against its like.
+  const like = (is) => pages.find((page) => Boolean(page.is.foot) === Boolean(is.foot)).is;
   for (const { name, is } of pages) {
+    // Somebody has to be chosen there: an X would leave the player with nothing.
+    if (is.cross && name.startsWith('characters')) faults.push(`${name}: it can be shut by an X`);
+    if (is.cross && Math.min(is.cross.w, is.cross.h) < 44) {
+      faults.push(`${name}: its X is only ${told(is.cross)}`);
+    }
     if (!same(is.window, first.is.window)) {
       faults.push(`${name}: the window is ${told(is.window)}, not ${told(first.is.window)}`);
     }
-    for (const part of ['head', 'tabs', 'list', 'foot']) {
-      const [now, then] = [is[part], first.is[part]];
-      if (now && then && (now.y !== then.y || now.h !== then.h || now.w !== then.w)) {
+    for (const part of ['head', 'tabs', 'list', 'foot', 'cross']) {
+      const [now, then] = [is[part], like(is)[part]];
+      if (
+        now &&
+        then &&
+        (now.x !== then.x || now.y !== then.y || now.h !== then.h || now.w !== then.w)
+      ) {
         faults.push(`${name}: its ${part} is at ${told(now)}, not ${told(then)}`);
       }
     }
     // The place of the thing chosen is one for the whole window, and the cells beside it are all alike.
-    const thing = pages.find((page) => page.is.thing)?.is.thing;
+    const thing = pages.find((page) => page.is.thing && Boolean(page.is.foot) === Boolean(is.foot))
+      ?.is.thing;
     if (is.thing && !same(is.thing, thing)) {
       faults.push(`${name}: its thing is at ${told(is.thing)}, not ${told(thing)}`);
     }

@@ -259,7 +259,7 @@ export class AltarPanel extends ListPanel {
           ? [this.text('It helps a hand that works the reel. It will not do the work.', 'label')]
           : []),
       ],
-      foot: [this.closing(), this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
+      foot: [this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
     };
   }
 

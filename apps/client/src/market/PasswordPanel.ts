@@ -73,7 +73,7 @@ export class PasswordPanel extends ListPanel {
         return pair;
       }),
       hint: 'It is chalked on a wall in town, and is the same for everybody here tonight.',
-      foot: [this.closing(), say],
+      foot: [say],
     };
   }
 }

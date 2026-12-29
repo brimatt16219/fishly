@@ -143,7 +143,7 @@ export class GrabPanel extends ListPanel {
     if (!this.isOpen) return;
     this.options.play(end.kept.length > 0 ? 'coin' : 'escape');
     this.render();
-    this.panel.querySelector<HTMLButtonElement>('.actions button')?.focus();
+    (this.panel.querySelector<HTMLButtonElement>('.actions button') ?? this.cross).focus();
   }
 
   /** The room let go of it. */
@@ -237,7 +237,6 @@ export class GrabPanel extends ListPanel {
           : [
               this.goButton('Once more', () => this.options.request({ type: 'haul', at: this.at })),
             ]),
-        this.closing(),
       ],
     };
   }

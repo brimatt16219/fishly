@@ -378,7 +378,7 @@ export class GuildPanel extends ListPanel {
       run: () => ({ title: 'Run the guild', body: this.fillRun(guild), sides: 2 }),
     };
     const page = pages[mayDo(guild.rank, 'invite') || tab !== 'run' ? tab : 'home']();
-    return { ...page, foot: [chat, leave, this.closing()] };
+    return { ...page, foot: [chat, leave] };
   }
 
   private leaveWords({ name, mine, members, rank, successor, heir }: GuildView): string {
@@ -604,7 +604,7 @@ export class GuildPanel extends ListPanel {
       body: member
         ? [this.text(RANK_WORDS[member.rank]), this.choicesOf(...this.acts(guild, member))]
         : [],
-      foot: [this.back('members'), this.closing()],
+      foot: [this.back('members')],
     };
   }
 
@@ -731,7 +731,7 @@ export class GuildPanel extends ListPanel {
       choose.setAttribute('aria-label', `Choose ${name}`);
       body.push({ key: ref, name, details: [RANK_WORDS[rank]], buttons: [choose] });
     }
-    return { title: 'Hand over', body, sides: 1, foot: [this.back('run'), this.closing()] };
+    return { title: 'Hand over', body, sides: 1, foot: [this.back('run')] };
   }
 
   // ------------------------------------------------------------ with the clerk
@@ -776,7 +776,7 @@ export class GuildPanel extends ListPanel {
       ],
       sides: 1,
       hint: 'It stays yours, and wears the colours of the guild you are in.',
-      foot: [...(guild ? [] : [found]), this.closing()],
+      foot: guild ? [] : [found],
     };
   }
 

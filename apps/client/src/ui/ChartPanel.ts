@@ -1,167 +1,158 @@
-import { MARK_PICTURES, type MarkPicture, type SeaPlace, type SeaRules } from '@fishly/content';
-import type { ChartMark } from '@fishly/shared';
+import { MARK_PICTURES, type MarkPicture } from '@fishly/content';
+import { placeAt } from '@fishly/shared';
 import { bindings } from '../input/bindings';
+import { MARK_KINDS, type MarkChoice } from '../map/choice';
+import { MAP_COLORS, paintAll } from '../map/colours';
+import { type Following, farAway } from '../map/Following';
+import { GroundSheet, type Grounds } from '../map/ground';
+import type { MapMark, MapMarks } from '../map/MapMarks';
+import { ARROW_WAYS, kindSprite, putArrow, putMark } from '../map/signs';
+import { type MapStep, mapSteps, nearestPlace, stepFor } from '../map/steps';
+import { facingOn, type MapView, onMap, type Pixel, type Spot, spotAt, viewOn } from '../map/view';
+import { type ButtonIcon, iconButton } from './buttonIcons';
 import { GameWindow, type Kept, spriteCanvas } from './GameWindow';
-import type { Sprite } from './pixelArt';
-import { metresAway } from './SeaMarks';
+import { blank, type Sprite } from './pixelArt';
 import {
   CHART_COLORS,
   ChartSheet,
-  type ChartView,
-  chartSteps,
-  type Known,
   type LandAt,
   onChart,
   putPlayer,
   putRose,
-  putSign,
-  type Sign,
-  type Spot,
+  seaBounds,
   signSprite,
   viewAt,
 } from './seaChart';
 
 export interface ChartPanelOptions {
-  sea: SeaRules;
   landAt: LandAt;
-  /** A place that is never where it was, and where it is now. The chart has it once the player has been on it. */
-  walker?: Walker;
-  /** The rafts that tie up somewhere else every day, and where they are now, which everybody may know. */
-  rafts?: Walker;
-  /** The Swallow, and where she breathes next: for whoever has been in her. */
-  whale?: Walker;
-  /** Great fish that are about, where they are now. */
-  visitors?: () => readonly Spot[];
-  /** The four small weathers that wander over the sea. */
-  strays?: () => readonly (Spot & { name: string; sign: Sign })[];
-  /** The player's own boat out on the water, and where the followed quest leads, with what it asks for. */
-  boat?: () => Spot | undefined;
-  quest?: () => (Spot & { words: string }) | undefined;
-  /** Marks of the player's own, chosen from pictures. */
-  own?: OwnMarks;
-}
-
-export interface OwnMarks {
-  all: () => readonly (ChartMark | null)[];
-  /** How many there may be now, and the level at which there may be one more. */
-  open: () => { open: number; next: number | undefined };
-  put: (at: number, mark: ChartMark) => void;
-  take: (at: number) => void;
-}
-
-export interface Walker {
-  id: string;
-  name: string;
-  at: () => (Spot & { facing: number }) | undefined;
+  marks: MapMarks;
+  grounds: Grounds;
+  choice: MarkChoice;
+  following: Following;
 }
 
 type Standing = Spot & { facing: number };
-type Trap = Spot & { fish: number; holds: number };
+/** A mark, and the pixel of the view it is on. */
+type Shown = MapMark & { at: Pixel };
 
-/** Where everybody sets out from. */
-const HOME = 'lanternquay';
 /** Traps nearer than this many pixels to one another are one mark. */
 const TOGETHER = 9;
-/** Nearer than this to their boat a player is on it or beside it, and one mark does for both, in metres. */
-const ABOARD = 14;
 /** How far from a mark a press still means it, in CSS pixels: about half a thumb. */
 const REACH = 26;
 /** A finger that moves less than this, in CSS pixels, presses. */
 const STILL = 7;
-
-/** Something on the chart that can be pressed, and what is said of it. */
-interface Mark {
-  x: number;
-  y: number;
-  name: string;
-  /** Metres from the player, or nothing where that says nothing. */
-  away?: number;
-  sign?: Sign;
-  left?: boolean;
-  /** Of two at one spot the higher is meant. */
-  rank: number;
-  /** The place of a mark of the player's own among them. */
-  own?: number;
-}
+/** Two fingers so much farther apart, or nearer, are one step. */
+const SPREAD = 1.35;
+/** How far a wheel rolls for one step, and how soon it may take the next, in milliseconds. */
+const ROLLED = 40;
+const ROLL_REST = 110;
+/** The compass stands so far in from the right, in CSS pixels, beside the buttons. */
+const BESIDE = 58;
+/** The ground of an island is drawn so many pixels beyond the window, to be dragged about. */
+const MARGIN = 80;
+/** The player themselves, among the marks. */
+const YOU = 'you';
 
 /**
- * The sea chart, and nothing besides: the places the player has landed on,
- * drawn as they are, the rest as dark shapes, and signs for the player, their
- * boat, home, and where the quest and a map lead. It is dragged about and has
- * three steps of nearness; a press says the name of what is there, and how
- * far off it is. The room says which places have been landed on.
+ * The large map: the island the player is on, drawn from what it is built from, and wider out the
+ * sea chart, with the places the player has landed on as they are and the rest as dark shapes.
+ * It is dragged about, and nearer or wider by the wheel, two fingers or its buttons. A press says
+ * the name of a mark and how far off it is, and a second one follows it.
  */
 export class ChartPanel extends GameWindow {
   private readonly map = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
-  private readonly label = document.createElement('p');
+  private readonly label = document.createElement('div');
   private readonly spoken = document.createElement('ul');
   /** The pictures to choose a mark from, over the chart while marks are being put. */
   private readonly strip = document.createElement('div');
-  private readonly marker: HTMLButtonElement;
+  private readonly kinds = document.createElement('div');
+  private readonly buttons: Readonly<Record<Exclude<ButtonIcon, 'shut'>, HTMLButtonElement>>;
   private marking: MarkPicture | undefined;
-  private readonly nearer: HTMLButtonElement;
-  private readonly wider: HTMLButtonElement;
-  private visited: readonly string[] = [];
-  private hidden: readonly string[] = [];
-  private traps: readonly Trap[] = [];
-  private dig: Spot | undefined;
-  private chest: { x: number; z: number } | undefined;
   private player: Standing | undefined;
   private step = 0;
   /** The middle of what is shown, in the sea, and the steps there are for a window of this size. */
   private middle: Spot = { x: 0, z: 0 };
-  private steps: number[] = [8];
+  private steps: MapStep[] = [{ scale: 1 / 8, isNear: false }];
   private measured = '';
-  private view: ChartView = { left: 0, top: 0, width: 1, height: 1, metres: 8 };
+  private view: MapView = { left: 0, top: 0, width: 1, height: 1, scale: 1 / 8, turn: 0 };
   private readonly sheets = new Map<number, ChartSheet>();
+  private readonly near: GroundSheet;
   /** The water and land of the view last shown, and all that was painted, to paint only what is new. */
   private ground: { key: string; sprite: Sprite } | undefined;
   private shown = '';
-  private marks: Mark[] = [];
-  /** The mark whose name is shown, by the name. */
+  private version = -1;
+  private image: ImageData | undefined;
+  private marks: Shown[] = [];
+  /** The mark whose name is shown, by its id. */
   private named: string | undefined;
+  private readonly fingers = new Map<number, Pixel>();
   private drag: { id: number; x: number; y: number; from: Spot; moved: boolean } | undefined;
+  /** How far apart two fingers were at the last step. */
+  private spread: number | undefined;
+  private rolled = { by: 0, at: 0 };
   private pixel = 2;
   private devicePixelRatio = 1;
 
   constructor(private readonly options: ChartPanelOptions) {
-    super('chart', 'wide');
-    const { map, canvas, label, spoken } = this;
+    super('chart', 'whole');
+    this.near = new GroundSheet(options.grounds, MARGIN);
+    const { map, canvas, label, spoken, strip, kinds } = this;
     map.className = 'map';
     canvas.setAttribute('aria-hidden', 'true');
     label.className = 'at-place';
     label.setAttribute('role', 'status');
     label.hidden = true;
+    label.addEventListener('click', () => this.follow());
     spoken.className = 'unseen';
-    map.append(canvas, label, spoken);
-    this.wider = this.button('-', () => this.zoom(-1));
-    this.wider.setAttribute('aria-label', 'Show more of the sea');
-    this.nearer = this.button('+', () => this.zoom(1));
-    this.nearer.setAttribute('aria-label', 'Look closer');
-    const own = this.button('Me', () => this.lookAt(this.player));
-    own.setAttribute('aria-label', 'Go to where I am');
-    this.marker = this.button('Mark', () => {
-      this.marking = this.marking ? undefined : MARK_PICTURES[0];
-      this.drawStrip();
-    });
-    this.marker.setAttribute('aria-label', 'Put marks of my own');
-    this.strip.className = 'own-marks';
-    this.strip.hidden = true;
-    // A press on it is no press on the chart under it.
-    this.strip.addEventListener('pointerdown', (event) => event.stopPropagation());
-    map.append(this.strip);
-    this.put({
-      title: 'Sea chart',
-      body: [map],
-      foot: [
-        this.wider,
-        this.nearer,
-        own,
-        ...(this.options.own ? [this.marker] : []),
-        this.closing(),
-      ],
-    });
+    const button = (icon: ButtonIcon, name: string, press: () => void): HTMLButtonElement =>
+      iconButton(icon, name, press);
+    this.buttons = {
+      plus: button('plus', 'Look closer', () => this.zoom(1)),
+      minus: button('minus', 'Show more of the sea', () => this.zoom(-1)),
+      me: button('me', 'Go to where I am', () => this.lookAt(this.player)),
+      layers: button('layers', 'Choose what is shown', () => {
+        kinds.hidden = !kinds.hidden;
+        this.marking = undefined;
+        this.drawStrip();
+        this.drawKinds();
+      }),
+      pin: button('pin', 'Put marks of my own', () => {
+        this.marking = this.marking ? undefined : MARK_PICTURES[0];
+        kinds.hidden = true;
+        this.drawStrip();
+        this.drawKinds();
+      }),
+      isle: button('isle', 'The island', () => this.showIsle()),
+      sea: button('sea', 'The whole sea', () => this.showSea()),
+    };
+    const { plus, minus, me, layers, pin, isle, sea } = this.buttons;
+    pin.hidden = !options.marks.sources.own;
+    const column = (className: string, ...of: HTMLElement[]): HTMLElement => {
+      const box = document.createElement('div');
+      box.className = className;
+      box.append(...of);
+      return box;
+    };
+    strip.className = 'own-marks';
+    strip.hidden = true;
+    kinds.className = 'kinds';
+    kinds.hidden = true;
+    const over = [
+      column('nearness', plus, minus, me),
+      column('shows', layers, pin),
+      column('ways', isle, sea),
+      strip,
+      kinds,
+      label,
+    ];
+    for (const one of over) {
+      // A press on it is no press on the map under it.
+      one.addEventListener('pointerdown', (event) => event.stopPropagation());
+    }
+    map.append(canvas, ...over, spoken);
+    this.put({ title: 'Map', body: [map] });
     this.takePointer();
   }
 
@@ -169,19 +160,20 @@ export class ChartPanel extends GameWindow {
     return { news: 0 };
   }
 
-  /** M shuts it as it opened it, the arrows move it, and plus and minus look closer or wider. */
+  /** M shuts it as it opened it, the arrows move it, plus and minus look closer or wider, Enter follows. */
   protected override key(event: KeyboardEvent): void {
     const { key } = event;
-    const { width, height, metres } = this.view;
+    const { width, height, scale } = this.view;
     const by = {
       ArrowLeft: [-width / 4, 0],
       ArrowRight: [width / 4, 0],
       ArrowUp: [0, -height / 4],
       ArrowDown: [0, height / 4],
     }[key];
-    if (by) this.lookAt(this.moved((by[0] ?? 0) * metres, (by[1] ?? 0) * metres));
+    if (by) this.lookAt(this.moved((by[0] ?? 0) / scale, (by[1] ?? 0) / scale));
     else if (key === '+' || key === '=') this.zoom(1);
     else if (key === '-') this.zoom(-1);
+    else if (key === 'Enter' && event.target === this.panel) this.follow();
     else if (key === 'Escape' || bindings.meant(event.code) === 'KeyM') this.close();
     else return;
     event.preventDefault();
@@ -193,36 +185,8 @@ export class ChartPanel extends GameWindow {
     this.measured = '';
   }
 
-  /** The places landed on, as the room has them, and those the player has not heard of. */
-  setVisited(visited: readonly string[], hidden: readonly string[] = []): void {
-    this.visited = visited;
-    this.hidden = hidden;
-    this.sheets.clear();
-    this.ground = undefined;
-    this.shown = '';
-  }
-
-  /** Where the player's map says to dig, or nowhere without one. */
-  setMap(map: { place: string; x: number; z: number } | null): void {
-    this.dig = map ?? undefined;
-    this.shown = '';
-  }
-
-  /** Where the cross of a map out of the Dregs is. */
-  setChest(spot: { x: number; z: number } | undefined): void {
-    this.chest = spot;
-    this.shown = '';
-  }
-
-  /** The player's traps in the water, with the fish in each. */
-  setTraps(traps: readonly Trap[]): void {
-    this.traps = traps;
-    this.shown = '';
-  }
-
   /** The player's own marks have changed, or how many there may be. */
   ownChanged(): void {
-    this.shown = '';
     if (this.isOpen) this.drawStrip();
     this.again();
   }
@@ -230,12 +194,19 @@ export class ChartPanel extends GameWindow {
   open(at: Standing): void {
     this.element.hidden = false;
     this.marking = undefined;
+    this.kinds.hidden = true;
     this.drawStrip();
+    this.drawKinds();
     this.player = at;
     this.named = undefined;
-    this.shown = '';
-    if (this.step > 0) this.middle = { x: at.x, z: at.z };
-    this.update(at);
+    this.measure();
+    const place = placeAt(this.sea, at.x, at.z);
+    if (place && this.options.marks.known(place) === 'landed') this.showPlace(place);
+    else {
+      this.step = Math.min(1, this.steps.length - 1);
+      this.middle = { x: at.x, z: at.z };
+      this.again();
+    }
     this.speak();
     this.panel.focus({ preventScroll: true });
   }
@@ -243,129 +214,102 @@ export class ChartPanel extends GameWindow {
   close(): void {
     this.element.hidden = true;
     this.drag = undefined;
+    this.fingers.clear();
+    this.spread = undefined;
   }
 
-  /** Paints the chart again when something on it has moved far enough to show. */
+  /** Paints the map again when something on it has moved far enough to show. */
   update(at: Standing): void {
     if (!this.isOpen) return;
     this.player = at;
     this.measure();
-    const { sea } = this.options;
-    const metres = this.steps[this.step] ?? 8;
+    const { marks: all, following } = this.options;
+    if (this.version !== all.version) {
+      this.version = all.version;
+      this.sheets.clear();
+      this.near.clear();
+      this.ground = undefined;
+    }
     const { width, height } = this.view;
-    this.view = viewAt(sea, this.middle, { width, height, metres });
-    this.marks = this.marksNow(at);
+    const { scale, isNear } = this.now;
+    this.view = isNear
+      ? viewOn(this.middle, { width, height, scale, turn: 0 })
+      : { ...viewAt(this.sea, this.middle, { width, height, metres: 1 / scale }), scale, turn: 0 };
+    const listed = all.list(at, { near: isNear, apart: TOGETHER / scale });
+    const you: MapMark = { id: YOU, x: at.x, z: at.z, name: 'You are here', away: 0, rank: 8 };
+    this.marks = [...listed, you].map((mark) => ({ ...mark, at: this.pixelOf(mark) }));
     const { left, top } = this.view;
-    const where = `${metres} ${left} ${top}`;
-    const eighth = Math.round(at.facing / (Math.PI / 4));
-    const signs = this.marks.map(({ x, y, sign = '', name }) => `${x} ${y} ${sign} ${name}`);
-    const key = `${where} ${eighth} ${signs.join(' ')} ${this.named}`;
+    const where = `${scale} ${left} ${top}`;
+    const way = facingOn(at.facing, 0, ARROW_WAYS);
+    const signs = this.marks.map(({ id, at: { x, y } }) => `${id} ${x} ${y}`);
+    const isFollowed = this.named !== undefined && following.is(this.named);
+    const key = `${where} ${way} ${signs.join(' ')} ${this.named} ${isFollowed}`;
     if (key === this.shown) return;
     this.shown = key;
-    if (this.ground?.key !== where) {
-      this.ground = { key: where, sprite: this.sheet(metres).draw(this.view) };
-    }
+    if (this.ground?.key !== where) this.ground = { key: where, sprite: this.drawGround() };
     const picture: Sprite = { ...this.ground.sprite, cells: this.ground.sprite.cells.slice() };
-    putRose(picture);
+    putRose(picture, Math.ceil((BESIDE * this.devicePixelRatio) / this.pixel));
     for (const mark of [...this.marks].sort((a, b) => a.rank - b.rank)) {
-      if (mark.sign) putSign(picture, mark.sign, mark, mark.left);
+      if (!mark.sign) continue;
+      putMark(picture, mark.sign, mark.at, {
+        ...(mark.left && { left: true }),
+        isNamed: mark.id === this.named,
+      });
     }
-    const own = onChart(sea, metres, at);
-    putPlayer(picture, { x: own.x - left, y: own.y - top }, at.facing);
+    if (isNear) putArrow(picture, this.pixelOf(at), way);
+    else putPlayer(picture, this.pixelOf(at), at.facing);
     this.paint(picture);
     this.writeLabel();
-    this.wider.disabled = this.step === 0;
-    this.nearer.disabled = this.step >= this.steps.length - 1;
+    this.writeTitle();
+    const { minus, plus, isle, sea } = this.buttons;
+    minus.disabled = this.step === 0;
+    plus.disabled = this.step >= this.steps.length - 1;
+    isle.setAttribute('aria-pressed', String(isNear));
+    sea.setAttribute('aria-pressed', String(!isNear));
   }
 
   // ------------------------------------------------------------------ what is on it
 
-  private known({ id }: SeaPlace): Known {
-    if (this.hidden.includes(id)) return 'unheard';
-    return this.visited.includes(id) ? 'landed' : 'seen';
+  private get sea() {
+    return this.options.marks.sources.sea;
   }
 
-  private sheet(metres: number): ChartSheet {
-    const { sea, landAt } = this.options;
-    const sheet =
-      this.sheets.get(metres) ?? new ChartSheet(sea, landAt, (place) => this.known(place), metres);
-    this.sheets.set(metres, sheet);
-    return sheet;
+  private get now(): MapStep {
+    return this.steps[this.step] ?? { scale: 1 / 8, isNear: false };
   }
 
-  /** Everything that can be pressed, in pixels of the view. */
-  private marksNow(at: Standing): Mark[] {
-    const { sea, walker, rafts, whale, visitors, strays, boat, quest, own } = this.options;
-    const { left, top, metres } = this.view;
-    const mark = (spot: Spot, name: string, rank: number, more: Partial<Mark> = {}): Mark => {
-      const on = onChart(sea, metres, spot);
-      return {
-        x: on.x - left,
-        y: on.y - top,
-        name,
-        rank,
-        away: Math.hypot(spot.x - at.x, spot.z - at.z),
-        ...more,
-      };
-    };
-    const marks = sea.places.map((place) => {
-      const name = this.known(place) === 'unheard' ? 'A bank of mist' : place.name;
-      const away = Math.max(0, Math.hypot(place.x - at.x, place.z - at.z) - place.radius);
-      const isHome = place.id === HOME;
-      return mark(place, name, 0, { away, ...(isHome && { sign: 'home', rank: 1 }) });
-    });
-    const lies = rafts?.at();
-    if (rafts && lies) marks.push(mark(lies, rafts.name, 2, { sign: 'rafts' }));
-    const blows = whale && this.visited.includes(whale.id) ? whale.at() : undefined;
-    if (whale && blows) marks.push(mark(blows, whale.name, 2, { sign: 'whale' }));
-    const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
-    if (walker && walks) {
-      const isLeft = Math.sin(walks.facing) < 0;
-      marks.push(mark(walks, walker.name, 2, { sign: 'walker', left: isLeft }));
-    }
-    marks.push(...this.trapMarks(mark));
-    for (const { name, sign, ...spot } of strays?.() ?? []) {
-      marks.push(mark(spot, name, 2, { sign }));
-    }
-    (own?.all() ?? []).forEach((one, i) => {
-      if (!one) return;
-      const name = `Your mark ${i + 1}: ${one.picture}`;
-      marks.push(mark(one, name, 3, { sign: `mark-${one.picture}`, own: i }));
-    });
-    for (const spot of visitors?.() ?? []) {
-      marks.push(mark(spot, 'Something great', 4, { sign: 'visitor' }));
-    }
-    const lying = boat?.();
-    if (lying && Math.hypot(lying.x - at.x, lying.z - at.z) > ABOARD) {
-      marks.push(mark(lying, 'Your boat', 5, { sign: 'boat' }));
-    }
-    if (this.chest) marks.push(mark(this.chest, 'Your map of four corners', 6, { sign: 'cross' }));
-    if (this.dig) marks.push(mark(this.dig, 'Your map: dig here', 6, { sign: 'cross' }));
-    const leads = quest?.();
-    if (leads) marks.push(mark(leads, leads.words, 7, { sign: 'quest' }));
-    const here = mark(at, 'You are here', 8);
-    delete here.away;
-    return [...marks, here];
+  /** The pixel of the view that a spot is on. On the sea chart small places are drawn larger than they are. */
+  private pixelOf(spot: Spot): Pixel {
+    const { left, top, scale } = this.view;
+    if (this.now.isNear) return onMap(this.view, spot);
+    const { x, y } = onChart(this.sea, 1 / scale, spot);
+    return { x: x - left, y: y - top };
   }
 
-  /** The player's traps. Those along one dock are one mark: the chart is far smaller than the ways between them. */
-  private trapMarks(mark: (spot: Spot, name: string, rank: number) => Mark): Mark[] {
-    const heaps: { mark: Mark; fish: number; holds: number }[] = [];
-    for (const trap of this.traps) {
-      const one = mark(trap, '', 3);
-      const near = heaps.find(
-        (heap) => Math.hypot(heap.mark.x - one.x, heap.mark.y - one.y) < TOGETHER,
-      );
-      if (near) {
-        near.fish += trap.fish;
-        near.holds += trap.holds;
-      } else heaps.push({ mark: one, fish: trap.fish, holds: trap.holds });
+  private drawGround(): Sprite {
+    const { width, height, left, top, scale } = this.view;
+    if (this.now.isNear) {
+      const picture = blank(width, height);
+      this.near.into(picture, this.view);
+      return picture;
     }
-    return heaps.map(({ mark: one, fish, holds }) => ({
-      ...one,
-      name: `Your traps: ${fish} of ${holds} fish`,
-      sign: fish > 0 ? 'full-trap' : 'trap',
-    }));
+    const { landAt, marks } = this.options;
+    const metres = 1 / scale;
+    const sheet = this.sheets.get(scale) ?? new ChartSheet(this.sea, landAt, marks.known, metres);
+    this.sheets.set(scale, sheet);
+    return sheet.draw({ left, top, width, height, metres });
+  }
+
+  /** The island in the middle, or the sea and how much of it has been found. */
+  private writeTitle(): void {
+    const { marks } = this.options;
+    const { x, z } = this.moved(0, 0);
+    const place = this.now.isNear ? placeAt(this.sea, x, z) : undefined;
+    const known = place && marks.known(place);
+    if (!place || known === 'unheard') {
+      const { landed, heard } = marks.found;
+      this.titled('The sea', `${landed} of ${heard} places found`);
+    } else this.titled(place.name, known === 'landed' ? '' : 'Not landed on yet');
   }
 
   // -------------------------------------------------------------------- the picture
@@ -377,68 +321,112 @@ export class ChartPanel extends GameWindow {
     if (size === this.measured || clientWidth === 0) return;
     this.measured = size;
     const cells = (length: number): number =>
-      Math.max(16, Math.floor((length * this.devicePixelRatio) / this.pixel));
+      Math.max(16, Math.ceil((length * this.devicePixelRatio) / this.pixel));
     const [width, height] = [cells(clientWidth), cells(clientHeight)];
-    this.steps = chartSteps(this.options.sea, width, height);
+    this.steps = mapSteps(this.sea, width, height);
     this.step = Math.min(this.step, this.steps.length - 1);
     this.view = { ...this.view, width, height };
     this.sheets.clear();
+    this.near.clear();
     this.ground = undefined;
     this.shown = '';
   }
 
   private paint({ width, height, cells }: Sprite): void {
     const { canvas } = this;
-    canvas.width = width;
-    canvas.height = height;
+    if (this.image?.width !== width || this.image.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      this.image = new ImageData(width, height);
+    }
     const css = this.pixel / this.devicePixelRatio;
     canvas.style.width = `${width * css}px`;
     canvas.style.height = `${height * css}px`;
-    const image = new ImageData(width, height);
-    const pixels = new Uint32Array(image.data.buffer);
-    for (let i = 0; i < cells.length; i++) pixels[i] = INKS[cells[i] ?? 0] ?? 0;
-    canvas.getContext('2d')?.putImageData(image, 0, 0);
+    const context = canvas.getContext('2d');
+    if (context) paintAll(context, this.image, cells);
   }
 
-  /** The name of what was pressed, at the thing itself and kept inside the chart. */
+  /** The name of what was pressed, at the thing itself and kept inside the map. */
   private writeLabel(): void {
     const { label, view } = this;
-    const mark = this.marks.find(({ name }) => name === this.named);
-    const isIn = mark && mark.x >= 0 && mark.y >= 0 && mark.x < view.width && mark.y < view.height;
+    const mark = this.marks.find(({ id }) => id === this.named);
+    const { x = -1, y = -1 } = mark?.at ?? {};
+    const isIn = mark !== undefined && x >= 0 && y >= 0 && x < view.width && y < view.height;
     label.hidden = !isIn;
-    if (!mark || !isIn) return;
-    const away = mark.away === undefined ? '' : `, ${metresAway(mark.away)}`;
-    label.textContent = `${mark.name}${away}`;
+    if (!isIn) return;
+    const line = (words: string, className: string): HTMLElement => {
+      const element = document.createElement('p');
+      element.className = className;
+      element.textContent = words;
+      return element;
+    };
+    const isYou = mark.id === YOU;
+    const isFollowed = this.options.following.is(mark.id);
+    label.replaceChildren(
+      line(mark.name, 'name'),
+      ...(isYou || mark.away < 1 ? [] : [line(`${farAway(mark.away)} away`, 'away')]),
+      ...(isYou ? [] : [line(isFollowed ? 'Press to stop' : 'Press to follow', 'follow')]),
+    );
     const css = this.pixel / this.devicePixelRatio;
-    const [x, y] = [mark.x * css, mark.y * css];
     const { offsetWidth, offsetHeight } = label;
-    const most = this.map.clientWidth - offsetWidth;
+    const most = this.map.clientWidth - offsetWidth - 4;
     // Over it, or under it where there is no room above.
-    const over = y - offsetHeight - 16;
-    label.style.left = `${Math.round(Math.max(0, Math.min(most, x - offsetWidth / 2)))}px`;
-    label.style.top = `${Math.round(over >= 0 ? over : y + 16)}px`;
+    const over = y * css - offsetHeight - 20;
+    label.style.left = `${Math.round(Math.max(4, Math.min(most, x * css - offsetWidth / 2)))}px`;
+    label.style.top = `${Math.round(over >= 4 ? over : y * css + 20)}px`;
   }
 
-  /** The places in words, for whoever has the page read out to them. */
+  /** What is on it in words, for whoever has the page read out to them. */
   private speak(): void {
+    const { marks } = this.options;
     this.spoken.replaceChildren(
-      ...this.marks.map(({ name, away }) => {
+      ...this.marks.map(({ name, away, place, id }) => {
         const line = document.createElement('li');
-        const place = this.options.sea.places.find((one) => one.name === name);
-        const been = place && !this.visited.includes(place.id) ? ', not landed on yet' : '';
-        line.textContent = `${name}${away === undefined ? '' : `, ${metresAway(away)}`}${been}`;
+        const been = place && marks.known(place) === 'seen' ? ', not landed on yet' : '';
+        line.textContent = `${name}${id === YOU ? '' : `, ${farAway(away)}`}${been}`;
         return line;
       }),
     );
   }
 
-  // ------------------------------------------------------------- marks of the player's own
+  // ------------------------------------------------------------- what is chosen on it
+
+  /** The list of what is shown, each kind with a box to tick. */
+  private drawKinds(): void {
+    const { kinds, buttons } = this;
+    const { choice } = this.options;
+    buttons.layers.setAttribute('aria-pressed', String(!kinds.hidden));
+    if (kinds.hidden) return;
+    const held = [...kinds.querySelectorAll('button')].indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    const title = document.createElement('p');
+    title.textContent = 'Show on the map';
+    const rows = MARK_KINDS.map(({ id, name, picture }) => {
+      const row = this.button('', () => {
+        choice.turn(id);
+        this.drawKinds();
+        this.again();
+      });
+      const isOn = choice.shows(id);
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', String(isOn));
+      const sign = document.createElement('span');
+      sign.append(spriteCanvas(kindSprite(picture), MAP_COLORS, 2));
+      const words = document.createElement('span');
+      words.textContent = name;
+      row.append(spriteCanvas(tick(isOn), MAP_COLORS, 2), sign, words);
+      return row;
+    });
+    kinds.replaceChildren(title, ...rows);
+    rows[held]?.focus();
+  }
 
   private drawStrip(): void {
     const { strip, marking } = this;
-    const { own } = this.options;
+    const { own } = this.options.marks.sources;
     const { open = 0, next } = own?.open() ?? {};
-    this.marker.setAttribute('aria-pressed', String(marking !== undefined));
+    this.buttons.pin.setAttribute('aria-pressed', String(marking !== undefined));
     strip.hidden = marking === undefined;
     if (!own || !marking) return;
     const used = own.all().filter((one) => one !== null).length;
@@ -451,7 +439,7 @@ export class ChartPanel extends GameWindow {
         ? `No mark yet.${more}`
         : used >= open
           ? `All ${open} used. Press one to take it up.${more}`
-          : `Press the chart to put it. ${open - used} left.`;
+          : `Press the map to put it. ${open - used} left.`;
     const pictures = MARK_PICTURES.map((picture) => {
       const button = this.button('', () => {
         this.marking = picture;
@@ -469,8 +457,8 @@ export class ChartPanel extends GameWindow {
   }
 
   /** While marks are being put, a press takes up the one it is on, or puts one there. */
-  private pressMark(x: number, z: number, on: Mark | undefined): void {
-    const { own } = this.options;
+  private pressMark({ x, z }: Spot, on: MapMark | undefined): void {
+    const { own } = this.options.marks.sources;
     if (!own || !this.marking) return;
     if (on?.own !== undefined) {
       own.take(on.own);
@@ -482,61 +470,141 @@ export class ChartPanel extends GameWindow {
     own.put(free, { picture: this.marking, x: Math.round(x), z: Math.round(z) });
   }
 
+  /** Follows the mark whose name is shown, or lets go of it. */
+  private follow(): void {
+    const mark = this.marks.find(({ id }) => id === this.named);
+    if (!mark || mark.id === YOU) return;
+    this.options.following.turn(mark);
+    this.again();
+  }
+
   // ----------------------------------------------------------------------- the hand
 
-  private zoom(by: 1 | -1): void {
+  private showPlace(place: Parameters<Grounds['boxOf']>[0]): void {
+    const box = this.options.grounds.boxOf(place);
+    this.middle = { x: box.x, z: box.z };
+    this.step = stepFor(this.steps, box, this.view);
+    this.again();
+  }
+
+  /** The island pressed last, the one the player is on, or the one nearest to the middle. */
+  private showIsle(): void {
+    const { player, sea } = this;
+    const named = this.marks.find(({ id }) => id === this.named)?.place;
+    const on = player && placeAt(sea, player.x, player.z);
+    const { x, z } = this.moved(0, 0);
+    const place = named ?? on ?? nearestPlace(sea, x, z);
+    if (place) this.showPlace(place);
+    this.speak();
+  }
+
+  private showSea(): void {
+    this.step = 0;
+    this.again();
+    this.speak();
+  }
+
+  /** One step nearer or wider, about a spot under the hand, the mark last pressed, or the middle. */
+  private zoom(by: 1 | -1, about?: Pixel): void {
     const next = Math.max(0, Math.min(this.steps.length - 1, this.step + by));
     if (next === this.step) return;
-    // From the whole sea one goes to what was pressed last, or to oneself.
-    if (this.step === 0) {
-      const { left, top, metres } = this.view;
-      const mark = this.marks.find(({ name }) => name === this.named);
-      if (mark) this.middle = { x: (mark.x + left) * metres, z: (mark.y + top) * metres };
-      else if (this.player) this.middle = { x: this.player.x, z: this.player.z };
-    }
+    const { width, height } = this.view;
+    const middle = { x: width / 2, y: height / 2 };
+    const isInView = ({ x, y }: Pixel): boolean => x >= 0 && y >= 0 && x < width && y < height;
+    const named = this.marks.find(({ id, at }) => id === this.named && isInView(at));
+    const wasNear = this.now.isNear;
     this.step = next;
+    const { scale } = this.now;
+    if (about) {
+      const spot = this.spotUnder(about);
+      this.middle = {
+        x: spot.x + (middle.x - about.x) / scale,
+        z: spot.z + (middle.y - about.y) / scale,
+      };
+    } else if (named && by > 0) this.middle = { x: named.x, z: named.z };
+    // From the whole sea one goes to oneself.
+    else if (next === 1 && by > 0 && this.player) this.middle = this.player;
+    else this.middle = this.moved(0, 0);
     this.again();
+    if (wasNear !== this.now.isNear) this.speak();
   }
 
   private lookAt(spot: Spot | undefined): void {
     if (!spot) return;
-    this.middle = { x: spot.x, z: spot.z };
+    const { x, z, wide, high } = seaBounds(this.sea);
+    this.middle = {
+      x: Math.max(x, Math.min(x + wide, spot.x)),
+      z: Math.max(z, Math.min(z + high, spot.z)),
+    };
     this.again();
+  }
+
+  private spotUnder({ x, y }: Pixel): Spot {
+    return spotAt(this.view, { x: x - 0.5, y: y - 0.5 });
   }
 
   /** The middle as shown, which may not be the one asked for, moved by so many metres. */
   private moved(x: number, z: number): Spot {
-    const { left, top, width, height, metres } = this.view;
-    return { x: (left + width / 2) * metres + x, z: (top + height / 2) * metres + z };
+    const { width, height } = this.view;
+    const middle = this.spotUnder({ x: width / 2, y: height / 2 });
+    return { x: middle.x + x, z: middle.z + z };
   }
 
   private again(): void {
+    this.shown = '';
     if (this.player) this.update(this.player);
   }
 
+  /** Where on the picture something on the screen is, in its pixels and parts of them. */
+  private under({ clientX, clientY }: { clientX: number; clientY: number }): Pixel {
+    const box = this.canvas.getBoundingClientRect();
+    const css = this.pixel / this.devicePixelRatio;
+    return { x: (clientX - box.left) / css, y: (clientY - box.top) / css };
+  }
+
   private takePointer(): void {
-    const { map } = this;
+    const { map, fingers } = this;
     map.addEventListener('pointerdown', (event) => {
-      if (this.drag) return;
-      map.setPointerCapture(event.pointerId);
       const { clientX, clientY, pointerId } = event;
+      map.setPointerCapture(pointerId);
+      fingers.set(pointerId, { x: clientX, y: clientY });
+      if (this.drag) {
+        // A second finger: from now on they spread, and neither presses.
+        this.drag.moved = true;
+        this.spread = this.apart();
+        return;
+      }
       const from = this.moved(0, 0);
       this.drag = { id: pointerId, x: clientX, y: clientY, from, moved: false };
     });
     map.addEventListener('pointermove', ({ pointerId, clientX, clientY }) => {
+      if (!fingers.has(pointerId)) return;
+      fingers.set(pointerId, { x: clientX, y: clientY });
+      if (fingers.size > 1) {
+        this.pinch();
+        return;
+      }
       const { drag } = this;
       if (drag?.id !== pointerId) return;
       const [x, y] = [clientX - drag.x, clientY - drag.y];
       if (!drag.moved && Math.hypot(x, y) < STILL) return;
       drag.moved = true;
-      const metres = (this.view.metres * this.devicePixelRatio) / this.pixel;
+      const metres = this.devicePixelRatio / this.pixel / this.view.scale;
       this.lookAt({ x: drag.from.x - x * metres, z: drag.from.z - y * metres });
     });
     const ends = (event: PointerEvent): void => {
       const { drag } = this;
-      if (drag?.id !== event.pointerId) return;
+      fingers.delete(event.pointerId);
+      this.spread = undefined;
+      const [left] = fingers;
+      if (left) {
+        // The finger that stays goes on dragging from where it is.
+        const [id, { x, y }] = left;
+        this.drag = { id, x, y, from: this.moved(0, 0), moved: true };
+        return;
+      }
       this.drag = undefined;
-      if (!drag.moved && event.type === 'pointerup') this.press(event);
+      if (drag && !drag.moved && event.type === 'pointerup') this.press(event);
     };
     map.addEventListener('pointerup', ends);
     map.addEventListener('pointercancel', ends);
@@ -544,40 +612,81 @@ export class ChartPanel extends GameWindow {
       'wheel',
       (event) => {
         event.preventDefault();
-        if (event.deltaY !== 0) this.zoom(event.deltaY < 0 ? 1 : -1);
+        this.roll(event);
       },
       { passive: false },
     );
   }
 
-  /** Says the name of the mark nearest to where the chart was pressed, or puts the last one away. */
-  private press({ clientX, clientY }: PointerEvent): void {
-    const box = this.canvas.getBoundingClientRect();
+  /** A wheel goes a step at each notch, and what rolls smoothly no faster than one can follow. */
+  private roll(event: WheelEvent): void {
+    const { rolled } = this;
+    if (Math.sign(event.deltaY) !== Math.sign(rolled.by)) rolled.by = 0;
+    rolled.by += event.deltaMode === 0 ? event.deltaY : event.deltaY * ROLLED;
+    if (Math.abs(rolled.by) < ROLLED || event.timeStamp - rolled.at < ROLL_REST) return;
+    this.zoom(rolled.by < 0 ? 1 : -1, this.under(event));
+    this.rolled = { by: 0, at: event.timeStamp };
+  }
+
+  private apart(): number {
+    const [a, b] = [...this.fingers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  }
+
+  private pinch(): void {
+    const apart = this.apart();
+    const was = this.spread ?? apart;
+    const by = apart > was * SPREAD ? 1 : apart < was / SPREAD ? -1 : undefined;
+    if (!by) return;
+    const [a, b] = [...this.fingers.values()];
+    if (!a || !b) return;
+    this.zoom(by, this.under({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }));
+    this.spread = apart;
+  }
+
+  /** Says the name of the mark nearest to where the map was pressed, and follows it the second time. */
+  private press(event: PointerEvent): void {
+    const pressed = this.under(event);
     const css = this.pixel / this.devicePixelRatio;
-    const far = ({ x, y, rank }: Mark): number =>
-      Math.hypot(clientX - box.left - x * css, clientY - box.top - y * css) - rank;
+    const far = ({ at, rank }: Shown): number =>
+      Math.hypot(pressed.x - at.x, pressed.y - at.y) * css - rank;
     if (this.marking) {
-      const { left, top, metres } = this.view;
       const [near] = this.marks
         .filter((mark) => mark.own !== undefined && far(mark) <= REACH / 2)
         .sort((a, b) => far(a) - far(b));
-      const x = ((clientX - box.left) / css + left) * metres;
-      this.pressMark(x, ((clientY - box.top) / css + top) * metres, near);
+      this.pressMark(this.spotUnder(pressed), near);
       return;
     }
-    const [mark] = [...this.marks].sort((a, b) => far(a) - far(b));
-    const place = this.options.sea.places.find(({ name }) => name === mark?.name);
-    // A place that is large on the chart is pressed anywhere on it.
-    const own = place ? (place.radius / this.view.metres) * css : 0;
-    this.named = mark && far(mark) <= Math.max(REACH, own) ? mark.name : undefined;
+    const { isNear, scale } = this.now;
+    const { marks } = this.options;
+    // A place that is large on the chart is pressed anywhere on it. Of an island from near by the
+    // title says the name, unless nobody has landed there.
+    const reach = ({ place }: Shown): number => {
+      if (!place) return REACH;
+      if (isNear && marks.known(place) === 'landed') return 0;
+      return Math.max(REACH, place.radius * scale * css);
+    };
+    const [mark] = this.marks
+      .filter((one) => far(one) <= reach(one))
+      .sort((a, b) => far(a) - far(b));
+    if (mark && mark.id === this.named) {
+      this.follow();
+      return;
+    }
+    this.named = mark?.id;
     this.again();
   }
 }
 
-/** The colours as they lie in a picture's memory, the lowest byte first. */
-const INKS = CHART_COLORS.map((colour) => {
-  if (!colour) return 0;
-  const value = Number.parseInt(colour.slice(1), 16);
-  const [red, green, blue] = [value >> 16, (value >> 8) & 255, value & 255];
-  return ((255 << 24) | (blue << 16) | (green << 8) | red) >>> 0;
-});
+/** A box to tick, and the tick in it. */
+const TICK = ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'];
+function tick(isOn: boolean): Sprite {
+  const box = blank(12, 12);
+  for (let i = 0; i < 12 * 12; i++) {
+    const [x, y] = [i % 12, Math.floor(i / 12)];
+    const isRim = x === 0 || y === 0 || x === 11 || y === 11;
+    const isTicked = isOn && TICK[y - 2]?.[x - 2] === 'g';
+    box.cells[i] = isRim ? (isOn ? 9 : 10) : isTicked ? 11 : 1;
+  }
+  return box;
+}

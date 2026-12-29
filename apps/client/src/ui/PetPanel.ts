@@ -271,7 +271,7 @@ export class PetPanel extends ListPanel {
           ? rows
           : [this.text(`It eats ${kind.eats.words}. There is nothing like that in your bag.`)],
       hint: `It eats ${kind.eats.words}.`,
-      foot: [this.back(), this.closing()],
+      foot: [this.back()],
     };
   }
 
@@ -318,7 +318,7 @@ export class PetPanel extends ListPanel {
       grid: { start: pet?.hat || undefined },
       body: PETS.hats.map((hat) => this.hatRow(hat, own.includes(hat.id), pet?.hat === hat.id)),
       hint: `One hat will do for all of them at once.`,
-      foot: [this.back(), this.closing()],
+      foot: [this.back()],
     };
   }
 

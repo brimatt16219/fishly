@@ -127,7 +127,7 @@ export class KilnPanel extends ListPanel {
       sides: 1,
       body: rows.length > 0 ? rows : [this.text(EMPTY[this.slot])],
       hint: SLOT_HINTS[this.slot],
-      foot: [this.closing(), go],
+      foot: [go],
     };
   }
 

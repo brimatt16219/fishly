@@ -525,7 +525,7 @@ export class BookPanel extends ListPanel {
       UNTOLD,
       (id) => this.options.rodPicture?.(id) ?? this.text(''),
     );
-    return { title: 'Rods', of: 'Book', line, body: rows, foot: [this.closing()] };
+    return { title: 'Rods', of: 'Book', line, body: rows };
   }
 
   private numbersPage(): ListPage {
@@ -538,7 +538,6 @@ export class BookPanel extends ListPanel {
       of: 'Book',
       line: 'Only you see these',
       body,
-      foot: [this.closing()],
     };
   }
 
@@ -555,7 +554,6 @@ export class BookPanel extends ListPanel {
       of: 'Book',
       line: has.size === 0 ? 'None so far' : `You have ${has.size}`,
       body,
-      foot: [this.closing()],
     };
   }
 
@@ -606,7 +604,6 @@ export class BookPanel extends ListPanel {
       foot: [
         this.button('Biting now', () => this.options.biting()),
         this.button('Fullest books', () => this.options.fullest()),
-        this.closing(),
       ],
     };
   }
@@ -708,7 +705,6 @@ export class BookPanel extends ListPanel {
       foot: [
         this.button('Back', () => this.choose(undefined)),
         ...(entry ? [this.button('Records', () => this.options.records(species.id))] : []),
-        this.closing(),
       ],
     };
   }
