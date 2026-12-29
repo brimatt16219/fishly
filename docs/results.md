@@ -621,10 +621,10 @@ Again on the same day, after the ground between the districts was filled and wit
 
 Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns seven times. The computer did other work, so only the comparison counts.
 
-| Place                       | Least | Middle | Most |
-| --------------------------- | ----- | ------ | ---- |
-| Lanternquay, the old quay   | 2.9   | 3.6    | 7.8  |
-| Crookgable, Elbow Lanes     | 2.2   | 2.7    | 4.0  |
-| Crookgable, the Blind Gate  | 2.4   | 2.8    | 5.4  |
+| Place                      | Least | Middle | Most |
+| -------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay  | 2.9   | 3.6    | 7.8  |
+| Crookgable, Elbow Lanes    | 2.2   | 2.7    | 4.0  |
+| Crookgable, the Blind Gate | 2.4   | 2.8    | 5.4  |
 
 At high quality on a desktop picture (1280 by 800) the lanes draw 163 to 192 things and 470,000 to 510,000 triangles, and Lanternquay 294 to 321 things and 410,000 to 420,000 triangles.
