@@ -49,6 +49,7 @@ export interface SmallPlacesOptions {
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
+  learning: () => boolean;
   rest: (name: RestEffect | WorksEffect, x: number, z: number, note?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;

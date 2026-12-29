@@ -2437,6 +2437,7 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
+        learning: () => guided(),
         rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),

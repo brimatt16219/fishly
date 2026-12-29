@@ -267,7 +267,7 @@ export class SettingsPanel extends GameWindow {
       this.render();
     };
     const tell = document.createElement('div');
-    tell.className = 'pick';
+    tell.className = 'pick tell';
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),

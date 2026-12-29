@@ -763,12 +763,18 @@
         background-color: #5fb8b0;
       }
       #title .bar canvas {
-        position: relative;
-        top: calc(-6 * var(--px));
+        position: absolute;
+        top: calc(-2 * var(--px));
+        margin-left: calc(-5 * var(--px));
       }
       /* Nothing else of the game shows before it. */
-      body:has(#title) #top {
+      body:has(#title) :is(#top, #touch, #names),
+      body:has(#title) #touch * {
         visibility: hidden;
+      }
+      /* A note, and being stuck, are for whoever is in the game. */
+      body:has(#title) #settings .tell :is(button:first-child, button:last-child) {
+        display: none;
       }
       #overlay {
         padding: 6px 8px;

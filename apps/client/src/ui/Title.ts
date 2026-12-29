@@ -111,7 +111,9 @@ export class Title {
     const now = Math.max(this.share, Math.min(1, share));
     this.share = now;
     // In whole steps, so that the swimmer moves by pixels.
-    this.filled.style.width = `${Math.round(now * 50) * 2}%`;
+    const filled = `${Math.round(now * 50) * 2}%`;
+    this.filled.style.width = filled;
+    this.swimmer.style.left = filled;
     this.bar.setAttribute('aria-valuenow', String(Math.round(now * 100)));
   }
   private share = 0;
