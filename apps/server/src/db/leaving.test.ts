@@ -210,6 +210,8 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       { ...pair(me.playerId, low.playerId), askedBy: low.playerId },
     ]);
   },
+  friend_links: ({ playerId }) =>
+    db.insert(t.friendLinks).values({ playerId, token: 'a-link-of-theirs-only1' }),
   stall_goods: async (me, other) => {
     const stood = { kind: 'fish', contentId: 'dock-sprat', count: 1, price: 40, worth: 2 };
     await db.insert(t.stallGoods).values([

@@ -489,6 +489,7 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
+import { keepLink } from './social/friendLink';
 import { SocialSide } from './social/SocialSide';
 import { OwnStallPanel } from './stalls/OwnStallPanel';
 import { StallShow } from './stalls/StallShow';
@@ -543,7 +544,6 @@ import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont
 import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
-import { showLoading } from './ui/Loading';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { LowStack } from './ui/lowStack';
 import { NoticePanel } from './ui/NoticePanel';
@@ -568,6 +568,7 @@ import { minutesWords, ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { stuckWords } from './ui/stuckWords';
+import { Title } from './ui/Title';
 import { TopBar } from './ui/TopBar';
 import { trialMarks } from './ui/trialMarks';
 import { VisitPanel } from './ui/VisitPanel';
@@ -788,6 +789,8 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   aboard: 'Step ashore first.',
   fishing: 'Someone aboard has a fish on.',
   apart: 'You cannot board that boat.',
+  friends: 'Only their friends come aboard.',
+  alone: 'They are sailing alone just now.',
   gone: 'That boat has gone.',
   unknown: 'That is not your boat.',
   large: 'She would never get through the slit. Call a smaller one.',
@@ -849,8 +852,14 @@ function forgetStored(key: string): void {
 /** How much of what falls and blows is drawn for each choice in the settings. */
 const AIR_SHARES = { all: 1, few: 0.3, none: 0 } as const;
 
+/** Kept for this tab from Play until they are in, so that coming back from signing in shows no title. */
+const PAST_TITLE = 'fishly.past-title';
+/** How much of the title's bar the models fill. Building the world has the rest. */
+const LOADED_SHARE = 0.9;
+/** What the title stands before: the harbour, and how far the picture drifts there, in metres and seconds. */
+const TITLE_VIEW = { x: 2, z: 6, drifts: 7, takes: 80 } as const;
+
 async function start(): Promise<void> {
-  const loading = showLoading();
   // What the player chose on the Settings screen.
   let settings: Settings = readSettings(
     readStored(SETTINGS_STORE),
@@ -872,18 +881,36 @@ async function start(): Promise<void> {
     const pressed = event.detail > 0 && target instanceof Element && target.closest('button');
     if (pressed && !pressed.closest('.screen, #chat, #photo')) (pressed as HTMLElement).blur();
   });
+  const params = new URLSearchParams(window.location.search);
+  // The title comes first, but not for a stand-in, nor twice for whoever is on their way in.
+  const title = new Title({
+    waits:
+      !params.has('gallery') &&
+      (params.has('title') ||
+        (!params.has('player') && !window.sessionStorage.getItem(PAST_TITLE))),
+    still: () => settings.lessFlashing,
+    onSettings: () => openSettings(),
+  });
+  let openSettings = (): void => {};
   // Our own pixel font, built from its glyphs, for every HTML screen.
   setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
   setFrames(document.documentElement, window.devicePixelRatio);
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
     console.error('The interface font could not be built', error);
   });
-  void fontReady.then(() => loading.speak());
-  const params = new URLSearchParams(window.location.search);
+  void fontReady.then(() => title.speak());
+  // Before signing in, which leads away from this page: a friend's link waits until there is a sea.
+  keepLink();
 
   const wind = new Wind();
   const lampLevel = createLampLevel();
-  const models = await ModelLibrary.load(wind, lampLevel, params.has('gallery'));
+  const models = await ModelLibrary.load(
+    wind,
+    lampLevel,
+    params.has('gallery'),
+    undefined,
+    (share) => title.progress(share * LOADED_SHARE),
+  );
   // `?gallery` shows every model in rows instead of the sea and its islands.
   const gallery = params.has('gallery') ? buildGalleryScene(models, lampLevel) : undefined;
   const world = gallery ? undefined : new SeaScene(models, wind, lampLevel, { x: 2, z: 12 });
@@ -1432,7 +1459,7 @@ async function start(): Promise<void> {
       gearAuras,
       news: (id, words, about) => chatPanel.news(words, id, about),
       wonder: (id, rarity, name, whose) => {
-        if (!chatPanel.isMuted(id)) wonderBanner(rarity, name, whose);
+        if (!chatPanel.isMuted(id) && !guided()) wonderBanner(rarity, name, whose);
       },
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
@@ -1893,7 +1920,9 @@ async function start(): Promise<void> {
     ground: (x, z) => footing?.topAt(x, z),
     isBeside: (at, reach) =>
       others.all.some((other) => Math.hypot(other.at.x - at.x, other.at.z - at.z) <= reach),
-    isFree: () => island !== undefined && !loop.busy && !panelIsOpen() && !card.visible,
+    // A new player has their first lesson before any news.
+    isFree: () =>
+      island !== undefined && !guided() && !loop.busy && !panelIsOpen() && !card.visible,
     level: () => shownLevel ?? 1,
     open: (tab) => openToday(tab),
     changed: () => {
@@ -2408,6 +2437,7 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
+        learning: () => guided(),
         rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
@@ -2437,7 +2467,8 @@ async function start(): Promise<void> {
         seaEvents: {
           sparks,
           spare: (inIt) => forTheCake(bagPanel.view?.fish ?? [], inIt),
-          isFree: () => island !== undefined && !loop.busy && !panelIsOpen() && !card.visible,
+          isFree: () =>
+            island !== undefined && !guided() && !loop.busy && !panelIsOpen() && !card.visible,
           me: () => link.id,
           feetOf: (id) =>
             id === link.id ? player.position : others.all.find((one) => one.id === id)?.at,
@@ -2980,6 +3011,7 @@ async function start(): Promise<void> {
       weatherShow.calm = settings.lessFlashing;
       weatherShow.wanted = AIR_SHARES[settings.air];
       applyAccess();
+      chatPanel.setNews(settings.chatNews);
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -2997,6 +3029,7 @@ async function start(): Promise<void> {
   document.body.append(keysPanel.element);
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
+  openSettings = () => settingsPanel.open();
   applyQuality(quality);
 
   // --- Measuring ---
@@ -5555,6 +5588,7 @@ async function start(): Promise<void> {
   // --- Chat ---
   // The room filters and delivers every line; muting is this page's alone.
   const chatPanel = new ChatPanel({
+    news: settings.chatNews,
     send: (request) => link.askChat(request),
     sendGuild: (request) =>
       link.askGuild(
@@ -7315,6 +7349,7 @@ async function start(): Promise<void> {
       // sea it is the room that says.
       if (!crew.aboard && !link.moving)
         link.move({ x: player.position.x, z: player.position.z, facing });
+      social.followLink();
       showInfo();
     },
     dropped: () => {
@@ -7794,21 +7829,39 @@ async function start(): Promise<void> {
       others.clear();
       abandonShip();
       showInfo();
-      signIn.stopped('You are playing in another window', 'Play here', () =>
-        window.location.reload(),
-      );
+      signIn.stopped('You are playing in another window', 'Play here', () => {
+        window.sessionStorage.setItem(PAST_TITLE, 'yes');
+        window.location.reload();
+      });
     },
     refused: () => restart(),
   };
   const link = new Connection(look, roomEvents, `${window.location.origin}${GAME_PATH}`);
+  // Opened in the tab the game runs in, a friend's link changes the address and loads nothing.
+  window.addEventListener('hashchange', () => {
+    if (keepLink() && link.available) social.followLink();
+  });
   // Development: a stand-in plays without signing in, saved under a key this
   // browser keeps. `?player=` in the address, or the button on the sign-in
   // screen (remembered for this tab), chooses one.
   const standIn =
     import.meta.env.DEV &&
     (params.has('player') || window.sessionStorage.getItem(STAND_IN) === 'yes');
-  void (standIn ? Promise.resolve<Entry>({ mode: 'stand-in' }) : signIn.enter()).then(
-    async (entry) => {
+  if (!standIn && title.isShown) {
+    void accountApi.me().then((me) => {
+      if (me?.signedIn && me.setUp) title.welcome(me.name);
+    });
+  }
+  void title.played
+    .then(() => {
+      sound.title(false);
+      settingsPanel.close();
+      // Signing in may leave the page and come back: that is no new beginning.
+      window.sessionStorage.setItem(PAST_TITLE, 'yes');
+      return standIn ? Promise.resolve<Entry>({ mode: 'stand-in' }) : signIn.enter();
+    })
+    .then(async (entry) => {
+      window.sessionStorage.removeItem(PAST_TITLE);
       if (entry.mode === 'signed-in') {
         if (entry.look) {
           look = entry.look;
@@ -7826,8 +7879,7 @@ async function start(): Promise<void> {
       settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
-    },
-  );
+    });
   /** Whether the player's next line goes up on a kite. */
   const flies = (): boolean =>
     !crew.aboard && kite?.fliesFrom(player.position.x, player.position.z) === true;
@@ -9873,7 +9925,7 @@ async function start(): Promise<void> {
       const kind = weatherKind(WEATHER, roomWeather);
       if (kind.rare) {
         chatPanel.news(`${kind.rare} ${kind.note}`);
-        if (was) {
+        if (was && !guided()) {
           banner.announce('Rare weather', kind.name, [kind.rare, kind.note], () =>
             sound.play('page'),
           );
@@ -10426,6 +10478,13 @@ async function start(): Promise<void> {
       views.held = placeTest.wide;
       placeTest.focus(rig.focus);
     }
+    if (title.isShown) {
+      // Behind the title the picture drifts along the harbour, slowly, and back.
+      const along = settings.lessFlashing
+        ? 0
+        : Math.sin((seconds * 2 * Math.PI) / TITLE_VIEW.takes);
+      rig.focus.set(TITLE_VIEW.x + along * TITLE_VIEW.drifts, 0, TITLE_VIEW.z);
+    }
     if (glass.focus) rig.focus.copy(glass.focus);
     const deepAt = pint?.lands;
     if (pint && deepAt) rig.focus.set(deepAt.x, 0, deepAt.z);
@@ -10485,7 +10544,8 @@ async function start(): Promise<void> {
       }
       if (framed?.middle) rig.focus.copy(framed.middle);
     }
-    player.visible = !tankSeen && placeTest?.hides !== true && !pint?.isIn;
+    if (title.isShown) sound.title(true);
+    player.visible = !title.isShown && !tankSeen && placeTest?.hides !== true && !pint?.isIn;
     if (deepAt) line.object.visible = false;
     pint?.draw(delta, { sink: line.sink, aside: line.drag.length() });
     photo.lead(rig.focus);
@@ -10973,7 +11033,7 @@ async function start(): Promise<void> {
       if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;
     }
 
-    loading.done();
+    title.done();
     overlay.frame(frameSeconds);
     keys.endFrame();
   });
@@ -10983,7 +11043,7 @@ async function start(): Promise<void> {
 const reportError = import.meta.env.DEV ? undefined : reportPageErrors(__FISHLY_VERSION__);
 
 start().catch((error: unknown) => {
-  document.getElementById('loading')?.remove();
+  document.getElementById('title')?.remove();
   console.error(error);
   reportError?.(error);
   const overlay = document.getElementById('overlay');

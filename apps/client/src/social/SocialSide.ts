@@ -14,12 +14,19 @@ import { AskCard } from '../ui/AskCard';
 import type { ChatPanel } from '../ui/ChatPanel';
 import { EmoteTray } from '../ui/EmoteTray';
 import type { TabLook } from '../ui/GameWindow';
-import { type Here, PEOPLE_PROBLEMS, PeoplePanel, type PlayerAct } from '../ui/PeoplePanel';
+import {
+  type Here,
+  PEOPLE_PROBLEMS,
+  PeoplePanel,
+  type PlayerAct,
+  STAYS_WORDS,
+} from '../ui/PeoplePanel';
 import { type PeopleTab, peopleTabs } from '../ui/peopleTabs';
 import type { SettingsPanel } from '../ui/SettingsPanel';
 import type { TopBar } from '../ui/TopBar';
 import { TradePanel } from '../ui/TradePanel';
 import { OVER_WORDS, TRADE_PROBLEMS } from '../ui/tradeWords';
+import { takeLink } from './friendLink';
 import './social.css';
 
 /** Finding a friend ends this near them, in metres. */
@@ -191,6 +198,12 @@ export class SocialSide {
     this.card.dismiss();
   }
 
+  /** In a sea: a link that this page was opened by goes to the room, once. */
+  followLink(): void {
+    const token = takeLink();
+    if (token) this.world.askPeople({ type: 'follow', token });
+  }
+
   heardPeople(message: PeopleMessage): void {
     const { world, people } = this;
     switch (message.type) {
@@ -224,6 +237,11 @@ export class SocialSide {
         people.close();
         world.say(`Off to ${message.name}...`);
         world.moveTo(message.reservation);
+        break;
+      case 'linked':
+        this.tell(
+          `You and ${message.name} are friends. ${STAYS_WORDS[message.stays] ?? 'Join them under People.'}`,
+        );
         break;
       case 'reported':
         this.tell('Thanks. Your report was sent for review.');

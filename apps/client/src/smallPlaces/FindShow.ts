@@ -17,6 +17,8 @@ export interface FindOptions {
   models: ModelLibrary;
   rest: (name: RestEffect, x: number, z: number, note?: number) => void;
   say: (words: string, lasts?: number) => void;
+  /** While the player has their first lesson, which no news from elsewhere breaks into. */
+  learning: () => boolean;
   ask: (request: { type: 'button' }) => void;
   stopFishing: () => void;
   groundAt: (x: number, z: number) => number | undefined;
@@ -77,7 +79,8 @@ export class FindShow {
     }
     if (message.over) say(words.over, 5);
     const place = SEA.places.find(({ id }) => id === spotOf(message.spot)?.place);
-    if (message.fell && place) say(words.fell.replace('{place}', place.name), 9);
+    if (message.fell && place && !this.options.learning())
+      say(words.fell.replace('{place}', place.name), 9);
   }
 
   use(x: number, z: number): TrapUse | undefined {

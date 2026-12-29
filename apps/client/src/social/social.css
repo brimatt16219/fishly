@@ -270,6 +270,7 @@ body.touch #top .for-keys {
   gap: 2px;
   margin-bottom: 6px;
 }
+#chat.open .say[hidden],
 #chat .tabs[hidden] {
   display: none;
 }

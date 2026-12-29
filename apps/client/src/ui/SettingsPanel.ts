@@ -3,6 +3,7 @@ import { GameWindow, type Kept } from './GameWindow';
 import {
   type Air,
   type ArrowKeys,
+  type ChatNews,
   type FirstLandingChoice,
   type OthersFireworks,
   type OthersSparks,
@@ -120,6 +121,11 @@ const SIGHTING_CHOICES: Choice<SightingChoice>[] = [
   { value: 'none', label: 'None' },
 ];
 
+const CHAT_NEWS_CHOICES: Choice<ChatNews>[] = [
+  { value: 'talk', label: 'In the talk' },
+  { value: 'apart', label: 'Its own tab' },
+];
+
 const DOOR_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'Open to visitors' },
   { value: false, label: 'Shut' },
@@ -138,6 +144,12 @@ const ASK_CHOICES: Choice<Privacy['asks']>[] = [
 
 const TRADE_CHOICES: Choice<Privacy['trades']>[] = [
   { value: 'anyone', label: 'Anyone' },
+  { value: 'friends', label: 'Friends' },
+  { value: 'nobody', label: 'Nobody' },
+];
+
+const BOAT_CHOICES: Choice<Privacy['boat']>[] = [
+  { value: 'anyone', label: 'Everybody' },
   { value: 'friends', label: 'Friends' },
   { value: 'nobody', label: 'Nobody' },
 ];
@@ -241,6 +253,7 @@ export class SettingsPanel extends GameWindow {
       row('Trades with', TRADE_CHOICES, privacy.trades, (trades) => change({ trades })),
       row('Guild invites from', TRADE_CHOICES, privacy.guilds, (guilds) => change({ guilds })),
       row('Friends may join or find me', JOIN_CHOICES, privacy.joins, (joins) => change({ joins })),
+      row('Who may board my boat', BOAT_CHOICES, privacy.boat, (boat) => change({ boat })),
       row('Friends see me online', YES_NO, privacy.online, (online) => change({ online })),
       row('My name on boards', YES_NO, privacy.boards, (boards) => change({ boards })),
       row('Others see my pennant', YES_NO, privacy.pennants, (pennants) => change({ pennants })),
@@ -254,7 +267,7 @@ export class SettingsPanel extends GameWindow {
       this.render();
     };
     const tell = document.createElement('div');
-    tell.className = 'pick';
+    tell.className = 'pick tell';
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
@@ -280,6 +293,9 @@ export class SettingsPanel extends GameWindow {
       row('Reel bar', BAR_CHOICES, this.settings.rodBar, (rodBar) => change({ rodBar })),
       row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
         change({ sightings }),
+      ),
+      row('News in the chat', CHAT_NEWS_CHOICES, this.settings.chatNews, (chatNews) =>
+        change({ chatNews }),
       ),
       motion,
       row('Flashing and shaking', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>

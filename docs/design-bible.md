@@ -2974,6 +2974,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Aboard (decided):** the owner sails. Nearby players can hop on until it is full, and everyone walks about on deck, also while it sails. Anyone can fish from the deck once it lies still; a boat cannot set off while someone aboard has a fish on. Setting off pulls in every other line.
 - **Leaving it (decided):** it stays where it was left until its owner comes back, calls it to a dock or leaves the game. Others see it but cannot take it. A player whose boat is put away while they are aboard stands at the nearest dock.
 - A player who has blocked, or is blocked by, the owner cannot board.
+- **Who may board (Decided by the owner 2026-12-28, issue #199):** each player chooses Everybody, Friends or Nobody in Settings. **Proposed:** it begins at Everybody; whoever is refused reads "Only their friends come aboard." or "They are sailing alone just now."; nobody who is aboard already is put off. The Dawdler and all else the game itself sails take everybody.
 - **The edge of the sea** is 1,300 m from the middle of Lanternquay (task 5.2). Where every place of milestone 5 goes in it is in section 9 of the build plan.
 - Fast travel returns to Lanternquay and to shrines already visited, for a fee. Sailing stays the way to reach somewhere new.
 - Diving gear, warm clothing and a fish finder are gear gates and coin sinks. The fish finder names the species under a shadow.
@@ -3375,6 +3376,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Decided:** friends with join-a-friend, guilds and leaderboards at launch. No private servers.
 
 - **Friends (built, task 3.13):** at most 100, by asking somebody nearby or by their exact name; both have to say yes. An ask lapses after 14 days, and after a no or an ending the same one cannot ask again for 30 days. Whoever asks is told "Sent" whatever stands in the way, so that nobody learns they were blocked or refused. A friend's row says here, in another sea, or offline, and never when they were last seen. **Find** leads the way to a friend in the same sea, and **Join** moves the player to a friend's sea at their nearest landing, free, once in 10 seconds, if it has room; two of a sea's 20 places are kept for friends. Each player chooses who may ask, who may trade, whether friends may join or find them, and whether friends see them online. A block ends everything between two players.
+- **Bring a friend by a link (Decided by the owner 2026-12-28, issue #207):** a player makes a link under Friends in People and sends it. Whoever opens it, signs in and makes their character if they are new, is their friend at once and lands in their sea, if they are playing, let friends join and have room. Making the link is the one yes and opening it the other. No reward. **Proposed:** it works for 7 days and for up to 20 friends, each player has one, and it can be taken back; a player opens at most 10 links an hour. A link that lapsed, was taken back or never was, and one with a block or a recent no or end between the two, all give the same answer, so nobody learns they were blocked.
 - **Guilds (decided 2026-12-22; built, tasks 3.15 to 3.17):** after Fisch's crews, with the goals and hall already decided. The numbers are in `packages/content/src/guilds.ts` and can change.
   - **Ida Fairlead**, the guild clerk, stands on a small square between the market and the harbour lane. Founding one is done with her, from level 50 for 50,000 coins; joining works anywhere from level 15, in the Guild tab of People, a day after leaving another by choice and at once after being put out.
   - It has a name, a tag of 2 to 4 letters shown in gold before each member's name, a crest (6 shapes, 24 symbols, 2 of 12 colours), up to three phrases chosen from a list, and a chat that reaches members in every sea. It is open, by request or closed. Nobody types a description.
@@ -3464,6 +3466,7 @@ Minimum to ship with chat:
 - **The filter hides words.** A word the filter catches is shown as `####` and the rest of the message is sent. A message with a link, an email address, or something that looks like a phone number or street address is stopped whole, and only the sender is told why.
 - **Mute and block.** Mute hides a player's chat until you leave the island. Block hides their chat and bubbles for good: it is saved to your account, works both ways (neither sees the other's chat), and can be undone from a list.
 - **Chat is not saved.** The server keeps the last few minutes of each island's chat in memory only. A report saves the reported message, the lines around it, the reason and both players, for the moderation screen to come.
+- **News in the chat (Decided by the owner 2026-12-28, issue #204):** catches and events can be kept out of the talk. **Proposed:** a choice in Settings, "In the talk" as it begins or "Its own tab", which puts a third tab beside Sea and Guild. That tab counts nothing unread and has no field to write in.
 
 **Built (task 1.11):** `/` or `Enter` opens the box to type in on a computer, and the Chat button on a phone, where it counts unread lines. Choosing another player's line offers Mute, Block and Report, and Report asks for a reason. The Blocked list in the chat panel undoes a block. The word list is the same one display names pass. The moderation screen that reads reports comes with the closed test (milestone 4).
 
@@ -3718,9 +3721,15 @@ Full detail is in `docs/rendering.md`.
 - **What plays:** the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: gulls by day, crickets at night and the odd far-off splash of a jumping fish. A constant sea and wind were built and taken out at the owner's request: they were too much.
 - **Volume:** master, effects and ambience sliders on the Settings screen in steps of 10%, with room for music later. Sound starts on the first tap or key press, as browsers require.
 
+### Title screen
+
+**Decided (2026-12-28):** the game opens on a title: the name as pixel art with a float for the dot of the i, the living harbour behind it, a tune, and the buttons Play and Settings. Whoever is signed in on that browser is greeted by name and Play takes them straight in. While the game loads, the name stands in the dark over a bar that fills and the loading lines. **Proposed:** the tune is made in code (`audio/titleTune.ts`) and is heard on the Island volume; bought or commissioned music may take its place later.
+
 ### Onboarding
 
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
+
+**Decided (2026-12-28):** until the first lesson is over, festivals, small events, rare weather and other players' rarest catches put no banner or note in the way.
 
 **Decided (2026-12-21, task 1.13):**
 
