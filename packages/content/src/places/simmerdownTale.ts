@@ -510,8 +510,8 @@ const UNDER_PRESSURE: Quest = {
   giver: 'berrin',
   needs: { level: 45, quests: [TALE] },
   ask: [
-    'You put the cosy back on, so I will tell you something. There were two lids. I made the small one first, to practise.',
-    'It sits under the kettle, shut in by its own steam. Five pipes go round to it. I turned them all wrong, on purpose.',
+    'You put the cosy back, so I will tell you. There were two lids. I made the small one first, to practise.',
+    'It sits under the kettle, shut in by steam. Five pipes go round to it. I turned them all wrong, on purpose.',
   ],
   replies: [
     { say: 'On purpose?', answer: 'It BITES. You will see. No, you will hear.' },
@@ -520,13 +520,13 @@ const UNDER_PRESSURE: Quest = {
   no: 'Very wise. It has waited this long. It can go on being cross by itself.',
   steps: [
     {
-      goal: 'Turn the five pipes round the kettle, so that each blows into the next',
+      goal: 'Turn five pipes to blow each into the next',
       waiting:
         'Start by the embers, on the side where the sun comes up. Each looks at the next, and the last at the kettle.',
       task: { by: 'solve', puzzle: 'steam-pipes' },
     },
     {
-      goal: 'Bring Berrin Hobday a Copperbottom, to keep the lid quiet',
+      goal: 'Bring Berrin a Copperbottom for the lid',
       waiting:
         'It is up. Do not put a hand near it! It wants something to hold. A Copperbottom, out of the kettle.',
       task: {
@@ -536,7 +536,7 @@ const UNDER_PRESSURE: Quest = {
         count: 1,
         lines: [
           'There. Now it has hold of that, and I have hold of it. Quick, the poker! Through the knob!',
-          'A lid on a stick. Hold a fish still under it, count to five, and mind your toes. It has a temper. I am proud of it.',
+          'A lid on a stick. Hold a fish still under it, count to five, and mind your toes. It has a temper.',
         ],
       },
     },

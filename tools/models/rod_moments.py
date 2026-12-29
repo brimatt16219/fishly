@@ -183,14 +183,20 @@ def lid(m, v):
     m.lathe([(1.7, -0.1), (1.86, -0.06), (1.7, 0.02)], 14).paint("emberMid").use("glow")
 
 
-@model("kettle-pipe", "islet-simmerdown-kettle", variants=2)
+@model("kettle-pipe-base", "islet-simmerdown-kettle")
+def kettle_pipe_base(m, v):
+    """The foot of a steam pipe, which stays where it is."""
+    m.cylinder(0.34, 0.14, 10).paint("wetCopperDark")
+    m.cylinder(0.19, 0.42, 8).at(0, 0.12, 0).paint("wetCopper")
+    m.stands(0.6)
+
+
+@model("kettle-pipe", "islet-simmerdown-kettle", variants=2, sits="joint")
 def kettle_pipe(m, v):
     """
     A steam pipe that turns on its foot. Its mouth points towards +z, and out of the second,
     which points where it should, comes steam.
     """
-    m.cylinder(0.34, 0.14, 10).paint("wetCopperDark")
-    m.cylinder(0.19, 0.5, 8).at(0, 0.12, 0).paint("wetCopper")
     m.ball(0.27).at(0, 0.5, 0).paint("wetCopper")
     with m.group() as arm:
         m.cylinder(0.18, 0.5, 8).tilt(x=90).at(0, 0, 0).paint("wetCopper")
@@ -203,7 +209,7 @@ def kettle_pipe(m, v):
     if v:
         for z, y, r in ((0.95, 0.62, 0.16), (1.2, 0.7, 0.22), (1.44, 0.86, 0.15)):
             m.ball(r).at(0.0, y, z).paint("cloudWhite")
-    m.stands(0.6)
+    m.stands()
 
 
 @model("compromise-locker", "islet-hollowkeel-ship")

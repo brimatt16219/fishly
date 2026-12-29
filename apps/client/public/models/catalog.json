@@ -148357,32 +148357,60 @@
   {
    "name": "kettle-pipe",
    "group": "islet-simmerdown-kettle",
-   "sits": "ground",
+   "sits": "joint",
    "variants": [
     {
      "node": "kettle-pipe__0",
-     "triangles": 216,
+     "triangles": 152,
      "min": [
-      -0.323,
-      0.0,
-      -0.34
+      -0.296,
+      0.484,
+      -0.23
      ],
      "max": [
-      0.323,
+      0.296,
       1.26,
       0.8
      ],
      "lights": [],
      "feet": [
-      -0.3,
-      -0.3,
-      0.3,
-      0.3
+      0.0,
+      0.0,
+      0.0,
+      0.0
      ]
     },
     {
      "node": "kettle-pipe__1",
-     "triangles": 276,
+     "triangles": 212,
+     "min": [
+      -0.296,
+      0.484,
+      -0.23
+     ],
+     "max": [
+      0.296,
+      1.26,
+      1.568
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kettle-pipe-base",
+   "group": "islet-simmerdown-kettle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "kettle-pipe-base__0",
+     "triangles": 64,
      "min": [
       -0.323,
       0.0,
@@ -148390,8 +148418,8 @@
      ],
      "max": [
       0.323,
-      1.26,
-      1.568
+      0.54,
+      0.34
      ],
      "lights": [],
      "feet": [
