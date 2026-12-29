@@ -1843,7 +1843,7 @@ The owner found our rods dull beside Fisch's. All 293 of theirs were read and lo
 
 **Decided by the owner:**
 
-- **Every rod after the first three has a moment** one can see and hear: on the bar, on the water and in the hand. The old rods too, area by area. The 15 plain ones among them get an ability. No rod gets weaker.
+- **Every rod after the first three has a moment** one can see and hear: on the bar, on the water and in the hand. The old rods too, area by area. The 12 plain ones among them that are not in the first table below get an ability. No rod gets weaker.
 - **Looks:** our own funny things stay, no swords in their place. The late ones become grand: larger, lit, and moving.
 - **Three rods to each big island:** one in its shop, one from its tale or a puzzle, and one hard showpiece. **The showpiece is clearly the strongest rod of its level** (this changes "no better than others of its level").
 - **Strikes come by themselves, but only while the bar is on the fish.** No rod wins a fight for whoever does nothing: `pnpm reel` holds that.
@@ -1891,6 +1891,30 @@ Beside them: The Tenth Lamp of level 45 brings 10,890, the Quickmatch Rod of lev
 - **The rule for the size of a rod in the hand was not changed** (within half a metre of its axis). What is grand about the two showpieces is on the water, where a ship of 8 m and a lid of 2.6 m come up.
 
 Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
+
+**Everything else the owner chose (2026-12-29),** after a second look through all of Fisch's. The ideas are decided. Which island has which, and every name, is proposed and is asked about with its island. **Each of the thirteen islands gets a fourth rod** for the last of these ideas; the four finished ones too.
+
+| Island               | Showpiece                                                             | Shop                                            | Tale or puzzle                                                    | Fourth                                                                     |
+| -------------------- | --------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Hollowkeel           | in the table above                                                    | above                                           | above                                                             | A drink after the catch, with a small bonus for minutes                    |
+| Simmerdown           | above                                                                 | above                                           | above                                                             | Tap in time: each press and release on the fish brings it nearer           |
+| Crookgable           | above                                                                 | above                                           | above                                                             | The copycat: copies a neighbour's catch, who loses nothing                 |
+| Owlight              | above                                                                 | above                                           | above                                                             | One half of a pair, the night: stronger beside a friend with the other     |
+| The water city       | A whirlpool on the track that draws the fish in                       | Treasure: maps, crates and chests, poor in fish | A gift: now and then all who fish near get a copy of the catch    | Fire a fish: small ones from the bag are shot at the big one               |
+| The machine harbour  | A tank that catches fill, let go when one likes for a minute of power | It breaks after three blows and is gathered up  | A ring closes: hits in a row are worth more, up to seven          | Parry: knock back what flies at a marked spot                              |
+| The windy heights    | A small storm of one's own, good for all under it                     | All its power is in the perfect cast            | A ball that bounces on the bar                                    | The other half of the pair, the day                                        |
+| The ruined palace    | The stabber, behind a sealed door with an offering                    | The brick: an enormous bar and very slow        | Two shadows rise, and one picks by size and way of moving         | The false fish: a light one to hold and a dark one to keep off             |
+| The island of hours  | **Dark at Noon,** the eclipse rod                                     | Four seasons, another strength in each          | Parcels that land on the shore near by                            | Signs to touch in their order                                              |
+| Fire and lightning   | Lightning, more often in a storm                                      | Bombs laid on the track                         | For experts: the smallest bar, the wildest fish, a very fine coat | The golden middle: only the bar's middle counts, and it grows              |
+| The scholars' island | Falling stars, and now and then a relic                               | XP: much of it, and few coins                   | It remembers: now and then a rare fish caught before comes back   | Three places flash, and one is safe                                        |
+| The high cliffs      | The northern lights                                                   | A trap that bars the fish's way                 | Good spells and cursed ones                                       | Second wind: a slip makes it angry, with a smaller bar and faster progress |
+| The late island      | A black hole that pulls the fish                                      | The joke: rocks, hats and fish upside down      | Seams that burst and are sewn up, and a rag doll made of them     | The rainbow: seven colours, seven small bonuses                            |
+
+- **Dark at Noon (idea decided, the rest proposed):** a dull old sundial on a stick. In an eclipse it opens into a black sun with a ring of fire and is awake for about twelve minutes, also if the eclipse was wished for at a shrine: bites come much sooner, fish are heavier, it gives a coat of its own and now and then a second fish, and its bar is very small.
+- **Not on an island:** the boss rod, made at the workbench of what great bosses leave; and the crown, the best rod of the game, for a finished book and every rod found.
+- **For the 12 plain old rods:** squeeze and pour, poison that builds with each second on the fish, little animals that gather with clean catches and flee at a slip, and what else suits each. They are gone through area by area.
+- **Bounds:** what copies, gives or doubles fish is counted in coins an hour, copies cannot be copied again, and whoever has blocked somebody gives them nothing. The drink is no alcohol. Temporary luck, from a sky or a drink, stays inside the ceiling of 2 times.
+- **Left out on purpose:** controls turned round, gambles with coins, fish that come to whoever does nothing, scares, and a pet that drags its owner about.
 
 ### Collection book
 
