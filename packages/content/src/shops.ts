@@ -7,6 +7,7 @@ import { DABNEYS_COUNTER } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { SHOWROOM } from './insides/quayShops.ts';
 import { at } from './maps/quayPlaces.ts';
+import { OFFERINGS } from './offerings.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
@@ -18,7 +19,7 @@ import { EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
-import type { ShopRules } from './types.ts';
+import type { Rod, RodShop, ShopRules } from './types.ts';
 import { MARKET } from './undersold.ts';
 
 /**
@@ -89,6 +90,40 @@ export const SHOPS: ShopRules = {
       wares: 'lanternquay',
       bags: true,
     },
+    // On Dabney's counter in Flotsam Row, on Hollowkeel: one rod, under a cloth.
+    {
+      area: 'lanternquay',
+      ...DABNEYS_COUNTER,
+      reach: 1.9,
+      name: "Dabney's counter",
+      wares: 'near-isles',
+      rods: ['last-round-rod'],
+      bags: false,
+    },
+    // Over Sidony's counter in Slipper Street, on Simmerdown.
+    {
+      area: 'lanternquay',
+      ...CLOGGS_COUNTER,
+      reach: 1.9,
+      name: "Sidony's lanterns",
+      wares: 'near-isles',
+      rods: ['nine-lanterns-rod'],
+      bags: false,
+    },
+    // In the locker of the Compromise, while it stands open.
+    ...OFFERINGS.filter(({ id }) => id === 'hold-locker').map(
+      ({ id, x, z, reach }): RodShop => ({
+        area: 'lanternquay',
+        x,
+        z,
+        reach,
+        name: 'The locker',
+        wares: 'near-isles',
+        rods: ['old-hand-rod'],
+        behind: id,
+        bags: false,
+      }),
+    ),
     // Corin Vask's red stall in the village on Coral Steps.
     {
       area: 'lanternquay',
@@ -226,3 +261,9 @@ export const SHOPS: ShopRules = {
   ],
   askBeforeSelling: 'rare',
 };
+
+/** Whether a shop sells a rod. One that is named by a shop is sold in no other of its waters. */
+export const sellsRod = (
+  { wares, rods }: Pick<RodShop, 'wares' | 'rods'>,
+  { id, soldIn }: Pick<Rod, 'id' | 'soldIn'>,
+): boolean => (rods ? rods.includes(id) : soldIn === wares);

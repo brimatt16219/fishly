@@ -125,6 +125,8 @@ export interface Gear {
   helper: { every: number; who: string } | undefined;
   /** What the rod leaves in the water for everybody. */
   leaves: GearGives['leaves'];
+  /** The hand that fishes for itself. */
+  hand: GearGives['hand'];
   /** Once for each fish: its line is spliced, and it may be taken up again. */
   splice: GearGives['splice'];
   /** Times as long as a bite waits. */
@@ -269,6 +271,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const breathes = all.find((gives) => gives.breathes)?.breathes;
   const glints = all.find((gives) => gives.glints)?.glints;
   const peg = all.find((gives) => gives.peg)?.peg;
+  const moments = all.flatMap((gives) => gives.moments ?? []);
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const last = kept?.kinds?.at(-1);
@@ -350,6 +353,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     keepsHole: all.some((gives) => gives.keepsHole === true),
     helper: all.find((gives) => gives.helper)?.helper,
     leaves: all.find((gives) => gives.leaves)?.leaves,
+    hand: all.find((gives) => gives.hand)?.hand,
     splice: all.find((gives) => gives.splice)?.splice,
     hook: Math.max(1, ...all.map((gives) => gives.hook ?? 1)),
     plumb: Math.min(1, ...all.map((gives) => gives.plumb ?? 1)),
@@ -379,6 +383,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       ...(breathes && { breathes }),
       ...(glints && { glints }),
       ...(peg && { peg }),
+      ...(moments.length > 0 && { moments }),
     },
     path: {
       ...(strike && { strike: { chance: strike.chance } }),

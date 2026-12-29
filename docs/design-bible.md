@@ -159,7 +159,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky |
 | The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                            |
 
-- **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, a rod as good as others of its level and no better, clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
+- **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, three rods (changed by the owner, 2026-12-29: see "Rods with a moment" in section 7), clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
 - **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
 - **Order:** nearest to home first.
 - **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools. **Both built** in task 5.131: see "What one goes into" under Lanternquay's districts.
@@ -1836,6 +1836,85 @@ What they are worth, by `pnpm reel` and `pnpm gear` before and after (2026-12-24
 Nobody lands more by not playing: a player who never touches the reel, or never lets go, lands as few as before. The middle of every enchant pool is in its band, and the whole climb is an hour shorter in 311 (`pnpm economy`).
 
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
+
+### Rods with a moment (decided 2026-12-29; the six of Hollowkeel and Simmerdown are built)
+
+The owner found our rods dull beside Fisch's. All 293 of theirs were read and looked at beside our 95: `docs/research/rods.md`. Ours have the ideas and hide them: a rod that pulls at the fish makes a small sound and little else, and 18 do nothing at all.
+
+**Decided by the owner:**
+
+- **Every rod after the first three has a moment** one can see and hear: on the bar, on the water and in the hand. The old rods too, area by area. The 12 plain ones among them that are not in the first table below get an ability. No rod gets weaker.
+- **Looks:** our own funny things stay, no swords in their place. The late ones become grand: larger, lit, and moving.
+- **Three rods to each big island:** one in its shop, one from its tale or a puzzle, and one hard showpiece. **The showpiece is clearly the strongest rod of its level** (this changes "no better than others of its level").
+- **Strikes come by themselves, but only while the bar is on the fish.** No rod wins a fight for whoever does nothing: `pnpm reel` holds that.
+- **Stats:** the main rods stay all-round. New side rods may have one great strength and a real weakness.
+- **All of these are to be had on some rod:** the hammer, waves and lightning, charge and burn, a fish stopped at the end; things that fall to be caught, meteors to dodge, whirlpools and traps, lamps to light; two fish at once, a creature that hunts, something huge called up by clean catches, a pool left for everybody; two forms, a risk that grows, a rod of rhythm, numbers rolled at each cast.
+- **Ways to a rod:** sealed doors with an offering, which stand open a minute for everybody near; a rod that opens something further; puzzles and hidden places; bosses and rare fish.
+- **Others see it all, in full.** What the quality levels thin out for every effect, they thin out here too.
+- **No skins for now.** The gilding stays.
+- **Order:** the rods of the four finished islands, then the fifth island. The later islands bring their three with them.
+
+**Proposed:** a showpiece is as strong as a shop rod about fifteen levels above it, and stays behind the next area's main rod, so that no bought rod loses its worth. Luck and sale keep their ceilings. What brings more fish is counted in coins an hour with the rest.
+
+**The first twelve (proposed, names too):**
+
+| Island     | Rod                  | Level | Way to it                                            | Its moment                                                                                                          |
+| ---------- | -------------------- | ----- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Hollowkeel | Compromise (stands)  | 14    | The tale                                             | A wave runs over the track, from port and from starboard in turn, and pushes the fish toward the bar                |
+| Hollowkeel | Last Round           | 22    | Shop                                                 | A small cannon. Its fuse burns while the fish is held; pressed at the end, it fires, and the fish smoulders, slowed |
+| Hollowkeel | Old Hand             | 40    | A sealed door in the broken galleon, for an offering | A ghostly hand swims round the bobber and fishes for itself. Three clean catches, and its whole ship comes up       |
+| Simmerdown | Long Dipper (stands) | 18    | The tale                                             | Dumplings drop on the track. Each one caught brings the fish nearer                                                 |
+| Simmerdown | Nine Lanterns        | 26    | Shop                                                 | Lanterns along the track light one by one while the fish is held. All nine lit: a burst                             |
+| Simmerdown | The Lid              | 45    | A puzzle of the pipes under the kettle               | Hold the fish five seconds and the kettle's lid slams down on it. A clean catch leaves a warm pool for everybody    |
+| Crookgable | Softshoe (stands)    | 75    | The tale                                             | The last third of the catch goes on tiptoe: the fish does not hear it and stands still                              |
+| Crookgable | Second Pocket        | 85    | The Blind Market                                     | Two fish on one cast, both on one track                                                                             |
+| Crookgable | Day Job              | 100   | A lock on the roofs that asks for fish of the night  | Two forms: by day a plain cane, steady; by night a grapnel whose bar shrinks and whose prizes grow, clean by clean  |
+| Owlight    | Sit-Up-Late (stands) | 35    | The tale                                             | It dreams: at each cast its numbers are others, and a small dream over the bobber shows which                       |
+| Owlight    | Crumbs of the Sun    | 28    | Shop                                                 | Crumbs of light fall to be caught, conkers fall to be dodged                                                        |
+| Owlight    | Lullaby              | 50    | The five wooden owls, once they have slept           | The whole fight is a small tune: notes to hit in time until the fish is asleep                                      |
+
+**Built, the first six** (task 5.136; names and numbers proposed). Coins an hour are those of a steady stand-in on the Near Isles who has mastered nothing, beside the same rod without its gift:
+
+| Rod           | Luck / lure / Control / Calm / kg | Coins an hour (without) | What it does in numbers                                                                                                         |
+| ------------- | --------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Compromise    | 24 / 18 / 12 / 12 / 700           | 4,710 (4,630)           | A wave every 4 s                                                                                                                |
+| Long Dipper   | 34 / 29 / 14 / 15 / 900           | 5,400 (5,310)           | A dumpling every 3 s, which lies there for 2 s                                                                                  |
+| Last Round    | 58 / 34 / 6 / 18 / 3,200          | 6,640 (6,150)           | 3.5 s on the fish to fill; the shot is worth 2 s and the fish goes at half its speed for 3 s. 22,000 coins                      |
+| Nine Lanterns | 78 / 32 / 30 / 22 / 2,600         | 7,060 (6,840)           | A lantern for every 0.6 s on the fish. 32,000 coins                                                                             |
+| Old Hand      | 110 / 52 / 26 / 26 / 6,000        | 11,570 (8,760)          | One fight in ten leaves a fish in the hand, at most three, one given with each catch. The ship brings the rarer of two fish     |
+| The Lid       | 185 / 62 / 28 / 30 / 7,500        | 11,260 (10,320)         | 5 s on the fish without a slip, then a stun of 2 s. The pool lies for 45 s and fish bite 15% sooner in it for everybody near it |
+
+Beside them: The Tenth Lamp of level 45 brings 10,890, the Quickmatch Rod of level 50 brings 11,200 and the Moonrake Rod of level 60 brings 12,490.
+
+- **The Old Hand's locker** (proposed) is an alcove in the hold of the galleon, with a stone finger for each of five fish of Hollowkeel's own waters. What one has given stays given. With the fifth the door stands open for a minute for everybody near, and in it the rod is for sale for 120,000 coins. It takes no list of the area's fish to be finished, as Fisch's door does.
+- **The Lid's way** (proposed) is a small tale, Under Pressure, from level 45 and after Simmerdown's own: turn five steam pipes until they meet, and bring a Copperbottom.
+- **The rule for the size of a rod in the hand was not changed** (within half a metre of its axis). What is grand about the two showpieces is on the water, where a ship of 8 m and a lid of 2.6 m come up.
+
+Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
+
+**Everything else the owner chose (2026-12-29),** after a second look through all of Fisch's. The ideas are decided. Which island has which, and every name, is proposed and is asked about with its island. **Each of the thirteen islands gets a fourth rod** for the last of these ideas; the four finished ones too.
+
+| Island               | Showpiece                                                             | Shop                                            | Tale or puzzle                                                    | Fourth                                                                     |
+| -------------------- | --------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Hollowkeel           | in the table above                                                    | above                                           | above                                                             | A drink after the catch, with a small bonus for minutes                    |
+| Simmerdown           | above                                                                 | above                                           | above                                                             | Tap in time: each press and release on the fish brings it nearer           |
+| Crookgable           | above                                                                 | above                                           | above                                                             | The copycat: copies a neighbour's catch, who loses nothing                 |
+| Owlight              | above                                                                 | above                                           | above                                                             | One half of a pair, the night: stronger beside a friend with the other     |
+| The water city       | A whirlpool on the track that draws the fish in                       | Treasure: maps, crates and chests, poor in fish | A gift: now and then all who fish near get a copy of the catch    | Fire a fish: small ones from the bag are shot at the big one               |
+| The machine harbour  | A tank that catches fill, let go when one likes for a minute of power | It breaks after three blows and is gathered up  | A ring closes: hits in a row are worth more, up to seven          | Parry: knock back what flies at a marked spot                              |
+| The windy heights    | A small storm of one's own, good for all under it                     | All its power is in the perfect cast            | A ball that bounces on the bar                                    | The other half of the pair, the day                                        |
+| The ruined palace    | The stabber, behind a sealed door with an offering                    | The brick: an enormous bar and very slow        | Two shadows rise, and one picks by size and way of moving         | The false fish: a light one to hold and a dark one to keep off             |
+| The island of hours  | **Dark at Noon,** the eclipse rod                                     | Four seasons, another strength in each          | Parcels that land on the shore near by                            | Signs to touch in their order                                              |
+| Fire and lightning   | Lightning, more often in a storm                                      | Bombs laid on the track                         | For experts: the smallest bar, the wildest fish, a very fine coat | The golden middle: only the bar's middle counts, and it grows              |
+| The scholars' island | Falling stars, and now and then a relic                               | XP: much of it, and few coins                   | It remembers: now and then a rare fish caught before comes back   | Three places flash, and one is safe                                        |
+| The high cliffs      | The northern lights                                                   | A trap that bars the fish's way                 | Good spells and cursed ones                                       | Second wind: a slip makes it angry, with a smaller bar and faster progress |
+| The late island      | A black hole that pulls the fish                                      | The joke: rocks, hats and fish upside down      | Seams that burst and are sewn up, and a rag doll made of them     | The rainbow: seven colours, seven small bonuses                            |
+
+- **Dark at Noon (idea decided, the rest proposed):** a dull old sundial on a stick. In an eclipse it opens into a black sun with a ring of fire and is awake for about twelve minutes, also if the eclipse was wished for at a shrine: bites come much sooner, fish are heavier, it gives a coat of its own and now and then a second fish, and its bar is very small.
+- **Not on an island:** the boss rod, made at the workbench of what great bosses leave; and the crown, the best rod of the game, for a finished book and every rod found.
+- **For the 12 plain old rods:** squeeze and pour, poison that builds with each second on the fish, little animals that gather with clean catches and flee at a slip, and what else suits each. They are gone through area by area.
+- **Bounds:** what copies, gives or doubles fish is counted in coins an hour, copies cannot be copied again, and whoever has blocked somebody gives them nothing. The drink is no alcohol. Temporary luck, from a sky or a drink, stays inside the ceiling of 2 times.
+- **Left out on purpose:** controls turned round, gambles with coins, fish that come to whoever does nothing, scares, and a pet that drags its owner about.
 
 ### Collection book
 

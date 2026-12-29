@@ -346,6 +346,12 @@ class Other {
   private seconds = 0;
 
   /** Takes the room's latest word on this player. */
+  get atTheReel(): { bobber: THREE.Vector3; tip: THREE.Vector3 } | undefined {
+    const { line, character } = this;
+    if (line.state !== 'floating' || !character.root.visible) return undefined;
+    return { bobber: line.bobberPosition, tip: character.rodTip(this.tip) };
+  }
+
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
     this.bird = view.bird;
@@ -803,6 +809,11 @@ export class OtherPlayers {
   /** Where another player is drawn now, or nothing if they are not here. */
   whereIs(id: string): THREE.Vector3 | undefined {
     return this.others.get(id)?.character.root.position;
+  }
+
+  /** Where another player's bobber lies and the tip of their rod is, while their line is in the water. */
+  atTheReel(id: string): { bobber: THREE.Vector3; tip: THREE.Vector3 } | undefined {
+    return this.others.get(id)?.atTheReel;
   }
 
   /** Whoever has a diving bird with them. */

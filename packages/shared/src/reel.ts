@@ -1,4 +1,4 @@
-import type { BiteRules, CalmRules, ReelRules, RodStats } from '@fishly/content';
+import type { BiteRules, CalmRules, ReelRules, RodMoment, RodStats } from '@fishly/content';
 import {
   afterWays,
   holdOf,
@@ -11,6 +11,16 @@ import {
 } from './fightCounts.ts';
 import { signOf } from './fightSigns.ts';
 import { type FishPath, isInTheAir, isStruck, markOf, restOf } from './fishPath.ts';
+import {
+  carried,
+  type MomentStep,
+  type MomentsKept,
+  momentSteps,
+  playMoments,
+  startMoments,
+  takesPress,
+  timesDone,
+} from './moments.ts';
 import {
   breathOf,
   type GiftHelp,
@@ -88,6 +98,8 @@ export interface ReelSetup {
   ends?: { within: number; drain: number };
   /** With a rod that changes what lies on the track (`reelGifts.ts`). */
   gifts?: GiftSteps;
+  /** With a rod that does something one can see (`moments.ts`). */
+  moments?: MomentStep[];
   /**
    * With a fish that bites back: steps outside the bar until a piece of it is gone and from one
    * to the next, how wide a piece is, the most that can be gone, and steps inside until it is whole.
@@ -128,6 +140,8 @@ export interface ReelHelp extends GiftHelp {
   spares?: number;
   /** Near either end of the track a slip costs so many times as much. */
   ends?: { within: number; drain: number };
+  /** What it does that one can see. */
+  moments?: readonly RodMoment[];
   /** The fish bites back: in seconds, and `piece` as a share of the bar. */
   bites?: BiteRules;
   /** The fish settles while it is kept on the bar. */
@@ -178,6 +192,8 @@ export interface ReelState {
   out: number;
   /** What the rod's gifts remember. */
   gifts?: GiftsKept;
+  /** And what its moments do. */
+  moments?: MomentsKept;
   /** With a fish that settles: the steps that count towards it so far. */
   calmed: number;
   /** At a trial, what its rule remembers. */
@@ -198,6 +214,8 @@ export interface ReelResult {
   frosted?: boolean;
   /** Set at a trial whose rule was broken. */
   broke?: true;
+  /** Set with a rod that has a hand of its own: how often that snatched. */
+  snatched?: number;
   /** Set with a rod that saves hearts: how many the fight took. */
   hearts?: number;
 }
@@ -295,6 +313,7 @@ export function reelSetup(
     ...(help.spares && { spares: Math.round(help.spares * rate) }),
     ...(help.ends && { ends: { ...help.ends } }),
     ...(gifts && { gifts }),
+    ...(help.moments?.length && { moments: momentSteps(help.moments, rate, fill) }),
     ...(help.bites && {
       bites: {
         after: Math.round(help.bites.after * rate),
@@ -335,6 +354,7 @@ export function startReel(setup: ReelSetup): ReelState {
     bitten: 0,
     out: 0,
     ...(setup.gifts && { gifts: startGifts() }),
+    ...(setup.moments && { moments: startMoments(setup.moments) }),
     calmed: 0,
     ...(setup.trial && { trial: startKept() }),
     ...(setup.ways && { ways: startWays() }),
@@ -421,8 +441,12 @@ export function fishNext(state: Readonly<ReelState>, path: FishPath, last: numbe
 }
 
 /** Where the marker is to be seen on a step, and where to have the bar. */
-export const placeOf = ({ ways }: Readonly<ReelState>, fish: number): number =>
-  shifted(ways, markOf(fish));
+export const placeOf = ({ ways, moments }: Readonly<ReelState>, fish: number): number =>
+  carried(moments, shifted(ways, markOf(fish)));
+
+/** Whether the second button is of any use in this fight. */
+export const hasSecond = ({ beat, moments }: ReelSetup): boolean =>
+  beat !== undefined || takesPress(moments);
 
 /** Which step of its path the fish is on now, for a page that has the path as a list. */
 export const pathStep = ({ step, slept, asleep }: Readonly<ReelState>): number =>
@@ -555,6 +579,18 @@ export function stepReel(
       state.listening = false;
     }
   }
+  if (setup.moments && state.moments) {
+    const about = { step, bar, half, place, inside, helped, pressed: beaten };
+    const given = playMoments(setup.moments, state.moments, {
+      ...about,
+      inTheAir: isInTheAir(fish),
+    });
+    state.progress += given.brings;
+    if (given.stops > state.asleep) {
+      state.asleep = given.stops;
+      state.listening = false;
+    }
+  }
   if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
     state.frost = Math.max(0, state.frost - setup.frost.melts);
   }
@@ -605,6 +641,9 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     seconds: state.step / setup.stepsPerSecond,
     progress: state.progress,
     ...(setup.frost && { frosted: state.outcome === 'landed' && state.frost >= 1 }),
+    ...(setup.moments?.some(({ kind }) => kind === 'hand') && {
+      snatched: timesDone('hand', setup.moments, state.moments),
+    }),
     ...(setup.hearts && { hearts: spent }),
     ...(state.trial?.broke && { broke: true }),
   };

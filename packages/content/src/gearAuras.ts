@@ -230,6 +230,102 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['note', 'notes'], inks: [[0xffd070, WHITE]] },
   },
+  // The fuse of the smallest gun of the Compromise. It has been lit since before anybody asked.
+  'last-round-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['ember', 'dot'],
+        inks: [[0xffe9a0, 0xf08a3c]],
+        count: 3,
+        from: 0.45,
+        to: 0.55,
+        reach: 12,
+        seconds: 1.3,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['flame', 'ember'], inks: [[0xffe9a0, 0xf08a3c]] },
+  },
+  // Nine lights, and the moths that have heard of them.
+  'nine-lanterns-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['lamp'],
+        inks: [
+          [0xffb347, 0xfff4c0],
+          [0xe0555c, 0xffe0a0],
+        ],
+        count: 3,
+        from: 0.4,
+        to: 0.95,
+        reach: 5,
+        seconds: 3,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['lamp', 'dot'], inks: [[0xffb347, 0xfff4c0]] },
+  },
+  // Somebody has hold of the other end. Cold light goes up it, and an eye opens in it now and then.
+  'old-hand-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['wisp', 'smallBubble', 'bubble'],
+        inks: [[0x8fe3cf, 0xeafff4]],
+        count: 5,
+        from: 0.3,
+        to: 0.95,
+        reach: 16,
+        seconds: 3.2,
+        sway: 3,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot', 'eye', 'dot', 'dot'],
+        inks: [[0x8fe3cf, 0xeafff4]],
+        count: 4,
+        from: 0.72,
+        to: 0.72,
+        reach: 11,
+        seconds: 5,
+        tilt: 0.5,
+      },
+    ],
+    throws: { shapes: ['wisp', 'bubble'], inks: [[0x8fe3cf, 0xeafff4]] },
+  },
+  // It has kept something in for years, and lets a little of it out.
+  'kettle-lid-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['steam'],
+        inks: [[WHITE, 0xe6f6ff]],
+        count: 5,
+        from: 0.6,
+        to: 0.95,
+        reach: 20,
+        seconds: 2.4,
+        sway: 3,
+      },
+      {
+        motion: 'run',
+        shapes: ['dot', 'ember'],
+        inks: [[0xe2a060, 0xfff4c0]],
+        count: 3,
+        from: 0.1,
+        to: 0.8,
+        reach: 2,
+        seconds: 1.8,
+      },
+    ],
+    throws: { shapes: ['steam', 'ember'], inks: [[WHITE, 0xe2a060]] },
+  },
   // It was never made. It grew, and it is growing still: polyps open and shut on it.
   'reefheart-rod': {
     power: 1,
@@ -2006,6 +2102,39 @@ export const LEFT_AURAS: Readonly<Record<string, GearAura>> = {
         reach: 26,
         seconds: 20,
         tilt: 0.5,
+      },
+    ],
+  },
+  // What the kettle's lid kept in: warm water, and steam that goes round before it goes.
+  'kettle-lid-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['steam', 'smallBubble', 'bubble', 'steam'],
+        inks: [
+          [WHITE, 0xe6f6ff],
+          [0xffe0a0, WHITE],
+        ],
+        count: 9,
+        from: 0,
+        to: 0,
+        reach: 24,
+        seconds: 2.2,
+      },
+      {
+        motion: 'ring',
+        shapes: ['wideRipple', 'dot', 'ripple', 'dot'],
+        inks: [
+          [0xffe0a0, WHITE],
+          [0xe2a060, 0xffe0a0],
+        ],
+        count: 14,
+        from: 0,
+        to: 0,
+        reach: 42,
+        tilt: 0.55,
+        seconds: 16,
       },
     ],
   },

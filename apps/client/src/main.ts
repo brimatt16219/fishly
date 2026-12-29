@@ -177,6 +177,7 @@ import {
   HOLD_AT,
   hasOil,
   hasReached,
+  hasSecond,
   heaviestForStone,
   heldWays,
   huntDeeds,
@@ -341,6 +342,7 @@ import {
   toldBurst,
 } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
+import { MomentShow } from './effects/moments/MomentShow';
 import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
@@ -496,6 +498,7 @@ import { Skyglass } from './skyglass/Skyglass';
 import { acrossHaze, forTheScales } from './smallPlaces/enough';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
+import { LockerShow } from './smallPlaces/LockerShow';
 import { opensAt, smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { forTheCake } from './smallPlaces/seaEvents';
@@ -557,6 +560,7 @@ import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { LowStack } from './ui/lowStack';
+import { momentPicture } from './ui/momentMarks';
 import { NoticePanel } from './ui/NoticePanel';
 import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -642,6 +646,10 @@ const STRUCK_SHOWN_LONG = 0.33;
 const GREAT_FISH = 14;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
+/** Rods that do what one can see, for which models are sent for. */
+const SHOWY_RODS: ReadonlySet<string> = new Set(
+  RODS.filter(({ gives }) => gives?.moments).map(({ id }) => id),
+);
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
 /** How far ahead of a boat under way the camera looks: seconds of sailing, and metres at most. */
@@ -3439,15 +3447,58 @@ async function start(): Promise<void> {
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     const next = nextWay(reel.state, reel.setup);
     const lies = onTrack(reel.state, reel.setup);
+    const moments = momentPicture(reel.state, reel.setup);
     return {
       ...(beat && { beat }),
       ...(pips && { pips }),
       ...(next && { next }),
       ...(lies && { onTrack: lies }),
+      ...(moments && { moments }),
     };
   };
   /** What rods do besides: the one that eats, and what some leave in the water. */
+  const shakes = (pixels: number, lasts: number): void => {
+    if (!settings.lessFlashing) feel.shake(pixels, lasts);
+  };
+  const seenRight = new THREE.Vector3();
+  const reelTip = new THREE.Vector3();
+  /** The big moments of rods at the reel, of everybody near. */
+  const rodMoments = new MomentShow({
+    models,
+    sparks,
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple,
+    sound: (name, x, z, options, isOwn) =>
+      isOwn ? sound.play(name, options) : sound.playOthers(name, x, z, options),
+    where: (who) => {
+      if (who !== (link.id ?? '')) return others.atTheReel(who);
+      const isOut = line.state === 'floating';
+      return isOut ? { bobber: line.bobberPosition, tip: character.rodTip(reelTip) } : undefined;
+    },
+    isWater: (x, z) => walk?.waterAt(x, z) !== undefined,
+    heightAt: (x, z) => poolLevel(x, z) ?? 0,
+    right: () => rig.rightward(seenRight),
+    shake: shakes,
+    isCalm: () => settings.lessFlashing,
+  });
+  scene.add(rodMoments.group);
+  /** The door in the hold of the Compromise that asks for something. */
+  const lockers = new LockerShow({
+    models,
+    ask: (request) => link.askRod(request),
+    say: (words, lasts) => say(words, lasts),
+    sound: (name, x, z) => sound.playAt(name, x, z),
+    stopFishing: () => loop.walk(),
+  });
+  if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
+    did: ({ by, moment, n }) => rodMoments.show(by, moment, n, false),
+    door: (message) => lockers.hear(message),
+    offered: (problem) => {
+      if (problem !== 'fish' || !lockers.isNear(player.position)) return false;
+      say(lockers.nothing, 5);
+      return true;
+    },
     auras: gearAuras,
     say: (words) => bagPanel.say(words),
     note: (words) => say(words, 5),
@@ -6134,7 +6185,7 @@ async function start(): Promise<void> {
             if (!loop.busy) market?.openStall(stand.sells ?? '', id);
             return;
           }
-          const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells);
+          const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells && !one.rods);
           openBag(stand.shop, shop, { tab: WARE_TABS[kind], id });
         },
         names: others.names,
@@ -6556,9 +6607,12 @@ async function start(): Promise<void> {
         market?.readWall();
       },
     },
+    ...lockers.uses,
     ...SHOPS.rodShops.map((shop) => ({
       label: shop.name,
-      places: [shop],
+      get places(): readonly Place[] {
+        return shop.behind === undefined || lockers.isOpen(shop.behind) ? [shop] : [];
+      },
       use: () => openBag('shop', shop, wareHere('shop')),
     })),
     ...crewSide.boards.map(({ label, x, z, reach, crew: id }) => ({
@@ -7573,11 +7627,13 @@ async function start(): Promise<void> {
       showInfo();
     },
     arrived: (id, view) => {
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
       others.arrive(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
       showInfo();
     },
     changed: (id, view) => {
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
       others.change(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
     },
@@ -8465,6 +8521,14 @@ async function start(): Promise<void> {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
       },
+      moment: ({ kind, n }) => {
+        rodMoments.show(link.id ?? '', kind, n, true);
+        link.askRod({ type: 'did', moment: kind, n });
+      },
+      ship: () => {
+        rodMoments.show(link.id ?? '', 'ship', 0, true);
+        say('A pale ship comes up under your line.', 4);
+      },
       gift: (what) => sound.play(what === 'glint' ? 'tug' : 'stoneRight'),
       settled: () => sound.play('stoneRight'),
       saved: (left) => {
@@ -8581,6 +8645,9 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV) {
     Object.assign((window as { fishly?: object }).fishly ?? {}, {
       fishing: loop,
+      /** The big moments of rods: `rodMoments.show(connection.id, 'ship', 0, true)` shows one without a fight, with a line out. */
+      rodMoments,
+      lockers,
       hud,
       aim,
       others,
@@ -10901,7 +10968,12 @@ async function start(): Promise<void> {
     // Nothing round one may be taken for a mark on the ground or cover the bobber.
     gearAuras.hushed = bossShow?.isFighting === true || hunts?.isReeling === true;
     gearAuras.bobber = line.state === 'floating' ? line.bobberPosition : undefined;
-    touch.setBeat(loop.stage === 'fighting' && loop.reel?.setup.beat !== undefined);
+    touch.setBeat(
+      loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup),
+    );
+    if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
+    rodMoments.update(drawnDelta);
+    lockers.update(drawnDelta, player.position);
     rodDesk.update();
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);

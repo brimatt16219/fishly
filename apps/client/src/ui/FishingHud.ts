@@ -10,6 +10,7 @@ import {
   type Track,
 } from './fightMarks';
 import { FONTS } from './fonts';
+import { drawMomentsOver, drawMomentsUnder, type MomentPicture } from './momentMarks';
 import {
   BLUE,
   CREAM,
@@ -121,6 +122,8 @@ export interface ReelPicture {
   limit?: number;
   /** With a rod whose bar stays where it is let go: which way the next press takes it, 1 to the right. */
   next?: number;
+  /** What the rod does that one can see. */
+  moments?: MomentPicture;
   /** What the rod counts, in a row under the bar. */
   pips?: Pips;
   /** What one of the later ways to fight shows. */
@@ -199,6 +202,7 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, post + 1, top + 1, 1, TRACK_HEIGHT - 2, GOLD);
   }
 
+  if (picture.moments) drawMomentsUnder(sprite, picture.moments, lies);
   if (picture.onTrack) drawOnTrack(sprite, picture.onTrack, lies);
   if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
   const plain = isOn ? DARK : mark;
@@ -217,7 +221,24 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, fishLeft - 1, fishTop - 1, fishWide + 2, fish.height + 2, CREAM);
     fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? lit : track);
   }
-  if (isDrawn) return sprite;
+  const over = (): Sprite => {
+    const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
+    if (picture.moments) drawMomentsOver(sprite, picture.moments, lies, box);
+    return sprite;
+  };
+  if (isDrawn) return over();
+  if (picture.held) {
+    // Pale and with a dark line round it, so that it shows on a pale bar as well. Not over it:
+    // that row of the bar stays clear, however a rod dresses it.
+    const edge = shape(picture.inTheAir ? LANDING : inks.fish, DARK);
+    for (const [x, y] of [
+      [-1, 0],
+      [1, 0],
+      [0, 1],
+    ] as const) {
+      overlay(sprite, edge, fishLeft + x, fishTop + y);
+    }
+  }
   overlay(sprite, fish, fishLeft, fishTop);
   if (fight) {
     const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
@@ -252,7 +273,7 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
       }
     }
   }
-  return sprite;
+  return over();
 }
 
 /** The cast meter: fills as the button is held. Two ticks mark where to let go for a perfect one. */
@@ -575,6 +596,7 @@ export class FishingHud {
       picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
       picture.next ?? '',
       picture.onTrack ? JSON.stringify(picture.onTrack) : '',
+      picture.moments ? JSON.stringify(picture.moments) : '',
       picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',
       pictureKey(picture.fight, room),
     ].join(' ');

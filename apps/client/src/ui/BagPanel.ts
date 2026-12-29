@@ -35,6 +35,7 @@ import {
   type RodShop,
   type SafeGear,
   SHOPS,
+  sellsRod,
   TACKLE,
   TOWNSFOLK,
   TRAPS,
@@ -560,6 +561,10 @@ export class BagPanel extends ListPanel {
     };
   }
 
+  private sellsHere(rod: Rod): boolean {
+    return this.shop !== undefined && sellsRod(this.shop, rod);
+  }
+
   /** What a tab begins with: what is in use, or in a shop the first that can be had now. */
   private start(bag: BagView): string | undefined {
     switch (this.tab) {
@@ -567,7 +572,7 @@ export class BagPanel extends ListPanel {
         if (!this.isShop) return this.options.rodInUse();
         const next = RODS.find(
           (rod) =>
-            rod.soldIn === this.shop?.wares &&
+            this.sellsHere(rod) &&
             !bag.rods.includes(rod.id) &&
             this.stillToDo(rod, deedFor(rod.id, QUESTS)).length === 0,
         );
@@ -925,9 +930,7 @@ export class BagPanel extends ListPanel {
       case 'fish':
         return bag.fish.length === 0 ? [this.text('No fish yet.')] : this.fishRows(bag);
       case 'rods': {
-        const rods = this.isShop
-          ? RODS.filter((rod) => rod.soldIn === this.shop?.wares)
-          : this.myRods(bag);
+        const rods = this.isShop ? RODS.filter((rod) => this.sellsHere(rod)) : this.myRods(bag);
         return rods.length === 0 && !this.isShop
           ? [this.text('No rod by that.')]
           : rods.map((rod) => ofThing('rod', rod.id, this.rodRow(rod, bag)));
@@ -949,7 +952,7 @@ export class BagPanel extends ListPanel {
       case 'bobbers':
         return BOBBERS.filter((bobber) =>
           this.isShop
-            ? bobber.soldIn === this.shop?.wares
+            ? bobber.soldIn === this.shop?.wares && !this.shop?.rods
             : // There are hundreds to blow at the kiln, and only the player's own are worth a row.
               bag.bobbers.includes(bobber.id) || (bobber.earn !== undefined && !bobber.blown),
         ).map((bobber) => ofThing('bobber', bobber.id, this.bobberRow(bobber, bag)));

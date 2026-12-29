@@ -18,6 +18,8 @@ export const PUZZLE_ANSWERS: Readonly<Record<string, PuzzleAnswer>> = {
   'lights-out': { pieces: [3, 2, 0, 4, 1] },
   // As the drips fall, another way for each player.
   'runs-of-wax': { pieces: [0, 1, 2, 3], drawn: true },
+  // Each pipe blows into the next, round the foot of the kettle, and the last under it.
+  'steam-pipes': { pieces: [0, 6, 6, 4, 3] },
   // Excuse me; and how are you; if it is no trouble; some rain; and then nothing.
   'asking-properly': { pieces: [0, 3, 2, 1, 4] },
 };

@@ -408,11 +408,23 @@ export {
   SEA_MAP,
 } from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
+export type {
+  ChargeMoment,
+  FallMoment,
+  FishingHand,
+  HandMoment,
+  LampMoment,
+  RodMoment,
+  RodMomentKind,
+  SlamMoment,
+  WaveMoment,
+} from './momentTypes.ts';
 export { MORE_BOATS } from './moreBoats.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NAMELESS_CARDS } from './namelessCards.ts';
 export { NOTICES } from './notices.ts';
 export { NUISANCE } from './nuisance.ts';
+export { OFFERINGS, type Offering } from './offerings.ts';
 export { OPENING } from './opening.ts';
 export {
   FRUIT_IDS,
@@ -524,7 +536,7 @@ export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
 export * from './seaEvents.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
 export { SHADOWS } from './shadows.ts';
-export { SHOPS } from './shops.ts';
+export { SHOPS, sellsRod } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { CRUST } from './slagwaterCut.ts';
 export type * from './slagwaterTypes.ts';

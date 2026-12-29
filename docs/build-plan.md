@@ -801,12 +801,13 @@ Two things in what was planned before change with this: the last stage of the Ov
 
 The decisions are in section 2 of the design bible, under "Fewer and bigger islands, and three characters". In this order, because the first changes what is saved and the second everything that stands at home.
 
-| #     | Task                                                                                                                                  | Size |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 5.130 | Three characters to an account, chosen after signing in                                                                               | M    |
-| 5.131 | Lanternquay laid out anew, with everything that is on it, and the clothes shop with its dressing room; a wardrobe for one's own house | L    |
-| 5.132 | The story opening: in with Old Bascombe at dawn, and the first fish from his boat                                                     | M    |
-| 5.133 | The 46 small places as 13 big islands, one island at a time, each asked about first                                                   | L    |
+| #     | Task                                                                                                                                                                | Size |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 5.130 | Three characters to an account, chosen after signing in                                                                                                             | M    |
+| 5.131 | Lanternquay laid out anew, with everything that is on it, and the clothes shop with its dressing room; a wardrobe for one's own house                               | L    |
+| 5.132 | The story opening: in with Old Bascombe at dawn, and the first fish from his boat                                                                                   | M    |
+| 5.133 | The 46 small places as 13 big islands, one island at a time, each asked about first                                                                                 | L    |
+| 5.136 | Rods with a moment: the twelve of the four finished islands and what they need at the reel, then the old rods area by area. Hollowkeel's and Simmerdown's six stand | L    |
 
 **Only the owner can:** have the legal texts reviewed; check that the name Fishly is free and buy an address; play each late area, the whirlpool's pull and the three boats before the next step; and say when it opens.
 

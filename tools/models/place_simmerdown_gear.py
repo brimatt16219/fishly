@@ -9,7 +9,7 @@ import math
 from character import CHEST, back, neck, straps
 from furniture import dyed, piece
 from kit import model
-from rods import TIP, grip, reel, ring_on, rod, stick
+from rods import TIP, bent, grip, reel, ring_on, rod, stick
 from wear_more import OUT, SIDE, hook, lamp, mask, tint, trim
 
 
@@ -31,6 +31,58 @@ def long_dipper(m, v):
     grip(m, "parasolRed", 0.066)
     ring_on(m, 0.12, "wetCopper", 0.09, 0.06)
     reel(m, "wetCopper", "brass", 0.115, 0.26, -0.16)
+
+
+@rod("nine-lanterns-rod")
+def nine_lanterns(m, v):
+    """A lacquered pole, and nine paper lanterns under it on three cords: four, three and two."""
+    stick(m, (0.1, 0.0), (1.0, 0.02), "parasolDark", 0.056, 0.052, 6)
+    stick(m, (1.0, 0.02), (TIP, 0.0), "parasolRed", 0.052, 0.04, 6)
+    for z in (0.5, 1.66):
+        ring_on(m, z, "brass", 0.08, 0.06)
+    count = 0
+    for row, many in enumerate((4, 3, 2)):
+        y = -0.17 - row * 0.155
+        for i in range(many):
+            z = 1.1 + (i - (many - 1) / 2) * 0.24
+            m.box(0.14, 0.1, 0.15).at(0, y, z).paint(("lampPaper", "lampRose")[count % 2]).use("lamp")
+            m.box(0.09, 0.055, 0.08).at(0, y + 0.1, z).paint("parasolDark")
+            count += 1
+    # The cords, from the pole down to the lowest two.
+    for z in (0.98, 1.22):
+        stick(m, (z, 0.0), (z, -0.4), "plankDark", 0.022)
+    grip(m, "parasolRed", 0.064)
+    ring_on(m, 0.1, "brass", 0.088, 0.06)
+    reel(m, "parasolDark", "brass", 0.115, 0.26, -0.16)
+
+
+@rod("kettle-lid-rod")
+def kettle_lid(m, v):
+    """
+    The lid of a kettle on a poker, as wide as a rod may be: black iron with a copper rim and a
+    knob, fire under it, and steam that has found the way out. A showpiece.
+    """
+    stick(m, (0.1, 0.0), (0.8, 0.0), "iron", 0.06, 0.06, 6)
+    stick(m, (0.8, 0.0), (TIP, 0.0), "wetCopperDark", 0.058, 0.04, 6)
+    # The dome over the shaft, its rim, and the knob.
+    m.lathe([(0.44, 0.0), (0.42, 0.1), (0.3, 0.24), (0.12, 0.31), (0.0, 0.32)], 12).at(0, 0.03, 1.18).scale(0.62, 1, 1).paint("iron")
+    m.lathe([(0.4, -0.02), (0.48, 0.0), (0.48, 0.07), (0.43, 0.09)], 12).at(0, 0.02, 1.18).scale(0.62, 1, 1).paint("wetCopper")
+    m.lathe([(0.0, 0.0), (0.09, 0.03), (0.09, 0.09), (0.0, 0.13)], 7).at(0, 0.355, 1.18).paint("wetCopper")
+    # What it keeps in: a bed of fire, drawn as four tongues that hang the wrong way up.
+    m.box(0.3, 0.05, 0.72).at(0, -0.05, 1.18).paint("emberMid").use("glow")
+    for i, (long, colour) in enumerate(((0.18, "emberDeep"), (0.3, "emberMid"), (0.22, "emberFilm"), (0.33, "emberMid"), (0.17, "emberDeep"))):
+        with m.group() as tongue:
+            m.cone(0.085, long, 4).tilt(x=180).paint(colour).use("glow")
+        tongue.at(0, -0.05, 0.9 + i * 0.14)
+    # Steam off the front of the rim, and a chain back to the hand.
+    for z, y, r in ((1.66, 0.1, 0.07), (1.72, 0.22, 0.09), (1.66, 0.35, 0.06)):
+        m.ball(r).at(0, y, z).paint("cloudWhite").use("glow")
+    bent(m, [(1.14, 0.42), (0.92, 0.36), (0.7, 0.2), (0.56, 0.04)], "iron", 0.042)
+    for z in (0.46, 1.74):
+        ring_on(m, z, "wetCopper", 0.08, 0.06)
+    grip(m, "bootLeather", 0.066)
+    ring_on(m, 0.1, "wetCopper", 0.09, 0.06)
+    reel(m, "wetCopper", "emberMid", 0.12, 0.28, -0.17)
 
 
 @model("stray-towel", "quests")

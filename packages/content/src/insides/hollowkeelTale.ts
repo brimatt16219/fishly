@@ -634,6 +634,37 @@ export const KEEL_RODS: readonly Rod[] = [
     worth: 3_600,
     level: 14,
     stats: { lure: 18, luck: 24, control: 12, calm: 12, strength: 700 },
+    gives: { moments: [{ kind: 'wave', every: 4, crosses: 1.6, seconds: 0.9, carries: 0.16 }] },
+  },
+  // On Dabney's counter, under a cloth, with a second cloth over that.
+  {
+    id: 'last-round-rod',
+    name: 'Last Round',
+    description: 'The smallest gun of the Compromise. It was fired at nobody, by both sides.',
+    path: 'sidegrade',
+    soldIn: 'near-isles',
+    price: 22_000,
+    level: 22,
+    // It hits harder than anything near it, and it is a gun: the bar is no wider for it.
+    stats: { lure: 34, luck: 58, control: 6, calm: 18, strength: 3_200 },
+    gives: { moments: [{ kind: 'charge', holds: 3.5, seconds: 2.1, burns: 3 }] },
+    effect: { kind: 'embers', colors: [0xffe9a0, 0xf08a3c, 0x8f3a34], rate: 2, burst: 8 },
+  },
+  // In the locker of the hold, behind five fingers that want something each.
+  {
+    id: 'old-hand-rod',
+    name: 'Old Hand',
+    description: 'He went down with the ship and has not stopped fishing. He would like company.',
+    path: 'sidegrade',
+    soldIn: 'near-isles',
+    price: 120_000,
+    level: 40,
+    stats: { lure: 52, luck: 110, control: 26, calm: 26, strength: 6_000 },
+    gives: {
+      moments: [{ kind: 'hand', holds: 3, seconds: 1.2, stops: 0.8 }],
+      hand: { chance: 0.1, most: 3, who: 'The Old Hand', ship: { clean: 3, looks: 2 } },
+    },
+    effect: { kind: 'bubbles', colors: [0xeafff4, 0x8fe3cf, 0x2b7f92], rate: 4, burst: 16 },
   },
 ];
 

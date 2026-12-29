@@ -1,4 +1,10 @@
-import { type GearGives, NOTHING_KEPT, type RodKept, type RodPiece } from '@fishly/content';
+import {
+  type GearGives,
+  NOTHING_KEPT,
+  type RodKept,
+  type RodMomentKind,
+  type RodPiece,
+} from '@fishly/content';
 
 /**
  * What a rod remembers of its player from one catch to the next (task 5.92): hearts
@@ -53,6 +59,7 @@ export const remembers = ({
   encore,
   returns,
   pieces,
+  hand,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -69,6 +76,7 @@ export const remembers = ({
     encore,
     returns,
     pieces,
+    hand,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
@@ -81,6 +89,10 @@ export const pieceNow = (
   kept: Pick<RodKept, 'turns'> | undefined,
 ): RodPiece | undefined => pieces?.[(kept?.turns ?? 0) % pieces.length];
 
+/** Whether the ship of a hand that fishes for itself comes up under the next cast. */
+export const shipComes = ({ hand }: GearGives, kept: Pick<RodKept, 'turns'> | undefined): boolean =>
+  hand !== undefined && (kept?.turns ?? 0) >= hand.ship.clean;
+
 /** Whether the fish that is landed now is the one that a rod has counted up to, and so a clean catch. */
 export const isSeventh = ({ seventh }: GearGives, kept: RodKept): boolean =>
   seventh !== undefined && kept.turns >= seventh.every - 1;
@@ -88,18 +100,32 @@ export const isSeventh = ({ seventh }: GearGives, kept: RodKept): boolean =>
 /**
  * After a fish is landed on it. `spent` are the hearts that the fight took. `due` says that
  * the count is full: once the helper has come, or the thing lies in the water, call `turned`.
+ * With a hand, `caught` says that it has a fish of its own now and `ship` that its ship was up, and it is `handed` that is called.
  * Until then it stays full, so that a full bag costs nobody a fish.
  */
 export function keptAfterCatch(
   kept: RodKept,
   gives: GearGives,
-  { clean, spent = 0, fish }: { clean: boolean; spent?: number; fish?: string },
+  {
+    clean,
+    spent = 0,
+    fish,
+    caught = false,
+    ship = false,
+  }: { clean: boolean; spent?: number; fish?: string; caught?: boolean; ship?: boolean },
 ): { kept: RodKept; due: boolean } {
   const { hearts, sprouts } = gives;
   const every = turnsNeeded(gives);
   const saved = hearts
     ? Math.min(hearts.most, Math.max(0, kept.hearts - spent) + (clean ? 1 : 0))
     : 0;
+  // A hand gives one of the fish that it had, and may have another by now. `due` is the one it gives.
+  if (gives.hand) {
+    const { most, ship: calls } = gives.hand;
+    const turns = ship || !clean ? 0 : Math.min(calls.clean, kept.turns + 1);
+    const meals = Math.min(most, kept.meals + (caught ? 1 : 0));
+    return { kept: { ...kept, hearts: saved, falls: 0, turns, meals }, due: kept.meals > 0 };
+  }
   // What the cold has done to a rod is not a matter of catches.
   if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
   // This one counts whatever is landed, and begins again after its last.
@@ -157,6 +183,8 @@ export function chilled(
 }
 
 export const turned = (kept: RodKept): RodKept => ({ ...kept, turns: 0 });
+/** After a hand has given one of its fish. */
+export const handed = (kept: RodKept): RodKept => ({ ...kept, meals: Math.max(0, kept.meals - 1) });
 
 /** Stands in for the kind of a fish that nobody has seen. */
 export const UNSEEN = '?';
@@ -172,6 +200,8 @@ export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0, fish?:
     ...kept,
     hearts: Math.max(0, kept.hearts - spent),
     falls,
+    // The clean ones in a row begin anew. What the hand holds it does not let go.
+    ...(gives.hand && { turns: 0 }),
     ...(gives.returns && fish !== undefined && { kinds: [fish] }),
   };
 }
@@ -198,13 +228,21 @@ export const isHungry = (gives: GearGives, meals: number): boolean =>
 export const nothingKept = (): RodKept => ({ ...NOTHING_KEPT });
 
 /** From a page: give the rod in hand a fish out of the bag, by its item id. */
-export type RodRequest = { type: 'feed'; fish: string };
+export type RodRequest =
+  | { type: 'feed'; fish: string }
+  /** Something at a door that asks for it (`OFFERINGS`): the room takes what it needs. */
+  | { type: 'offer'; door: string }
+  /**
+   * The rod in hand has just done what one can see, for the others to see it as well. It
+   * decides nothing. `n`: how far it is, as the lamps that are lit.
+   */
+  | { type: 'did'; moment: RodMomentKind; n: number };
 
 /**
  * Why not. `rod`: this one does not eat. `fish`: not in the bag, or it does not wear the
  * coat. `kept`: a favourite, or it is more than its coat. `full`: it is in full flower.
  */
-export type RodProblem = 'rod' | 'fish' | 'kept' | 'full' | 'busy' | 'trading';
+export type RodProblem = 'away' | 'rod' | 'fish' | 'kept' | 'full' | 'busy' | 'trading';
 
 /** Something a rod left in the water, for whoever fishes there. */
 export interface LeftView {
@@ -220,11 +258,25 @@ export type RodMessage =
   | { type: 'fed'; rodId: string; meals: number; grew?: string; full?: true }
   | { type: 'refused'; problem: RodProblem }
   /** All that lies in the water now, on joining and whenever something is left. */
-  | { type: 'left'; all: LeftView[] };
+  | { type: 'left'; all: LeftView[] }
+  /** Somebody else's rod did what one can see. `ship`: what clean catches called up is under their bobber. */
+  | { type: 'did'; by: string; moment: RodMomentKind | 'ship'; n: number }
+  /** How a door stands that asks for something: which of its fish it has, by place, and for how many seconds more it is open. */
+  | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
+
+const MOMENT_KINDS: readonly RodMomentKind[] = ['wave', 'charge', 'falls', 'lamps', 'slam', 'hand'];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, fish } = value as Record<string, unknown>;
+  const { type, fish, door, moment, n } = value as Record<string, unknown>;
+  if (type === 'offer') {
+    return typeof door === 'string' && door.length <= 40 ? { type, door } : undefined;
+  }
+  if (type === 'did') {
+    const kind = MOMENT_KINDS.find((one) => one === moment);
+    const isStep = Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 12;
+    return kind && isStep ? { type, moment: kind, n: n as number } : undefined;
+  }
   const isId = typeof fish === 'string' && fish.length > 0 && fish.length <= 64;
   return type === 'feed' && isId ? { type, fish } : undefined;
 }

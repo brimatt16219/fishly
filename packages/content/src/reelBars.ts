@@ -711,6 +711,82 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A gun and its shot: iron, brass, and a fuse that is always a little lit.
+  'last-round-rod': {
+    rim: 'G',
+    track: 'E',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      'eeeeee/eAAAAe/eEEEEe/eEEEEe/.eAAe./.eEEe./GGGGGG/.eEEe./.eAAe./.eEEe./.eEEe./GGGGGG/eAAAAe/eEEEEe/eEEEEe/.GGGG./..GG..',
+    ),
+    crest: [
+      art(
+        '...........gW./..........ogg./eeeeeeeeeeo.../AAAAGAAAAGe.../EEEEGEEEEGe.../eeeeeeeeeee.../..cccc..cc..../..cCCc..cc....',
+      ),
+    ],
+  },
+  // Paper lanterns on a string, the middle one a little proud of it.
+  'nine-lanterns-rod': {
+    rim: 'O',
+    track: 'N',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..cc../.rrrr./rgyygr/rgyygr/.rrrr./..cc../..gg../..cc../.oooo./oyWWyo/oyWWyo/.oooo./..cc../.rrrr./rgyygr/.rrrr./..gg..',
+    ),
+    crest: [
+      art(
+        'cccccccccccccc/.rr..oooo..rr./rggroyWWyorggr/rggroyWWyorggr/.rr..oooo..rr./.g....gg....g./......gg......',
+      ),
+    ],
+  },
+  // Weed, old bone and the green light of the hold.
+  'old-hand-rod': {
+    rim: 't',
+    track: 'X',
+    rest: 'D',
+    fill: 'i',
+    grain: 't',
+    weave: WEAVE.plain,
+    mark: 'm',
+    fish: FISH.round,
+    cap: art(
+      't.tt.t/i.ii.i/i.ii.i/iiiiii/.iiii./..ii../..ss../.siis./..ss../.siis./..ss../..ii../DLllLD/.DLLD./..DL../..LD../..D...',
+    ),
+    crest: [
+      art(
+        '..t..t..t...../..i..i..i..t../..ii.i.ii..i../t..iiiiii.ii../ii.iiiiiiii.../.iiiiiiiii..../...ssssss.....',
+      ),
+    ],
+  },
+  // Black iron, a copper rim, and steam that has been waiting to get out.
+  'kettle-lid-rod': {
+    rim: 'O',
+    track: 'E',
+    rest: 'R',
+    fill: 'i',
+    grain: 'W',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..ii../.i..i./..i.../...i../..oo../.oOOo./oooooo/eAAAAe/eEEEEe/eEEEEe/eEAEEe/eEEEEe/eEEEEe/eAAAAe/oooooo/.OOOO./..OO..',
+    ),
+    crest: [
+      art(
+        '......oo....../.....oOOo...../...eeeeeeee.../..eAAAAEEEEe../.eAAEEEEEEEEe./oooooooooooooo/OOOOOOOOOOOOOO',
+      ),
+    ],
+  },
   // A chair leg in a quilt, and the small lamp that gives no light.
   'sit-up-late-rod': {
     rim: 'B',

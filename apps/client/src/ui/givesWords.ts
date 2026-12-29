@@ -4,6 +4,7 @@ import {
   BAND,
   type BaitClass,
   type GearGives,
+  type RodMoment,
   type StatChange,
   VARIANTS,
   type Weather,
@@ -68,6 +69,41 @@ const WEATHER_WORDS: Record<Weather, string> = {
   rainbow: 'a rainbow',
   stars: 'falling stars',
 };
+
+/** What can be seen of a rod in a fight, and what the player does for it. */
+function momentWords(moment: RodMoment): string[] {
+  const worth = `worth ${moment.seconds} s on it`;
+  switch (moment.kind) {
+    case 'wave':
+      return [
+        `Every ${moment.every} s a wave crosses the track, from each side in turn`,
+        `Hold the fish as it passes: ${worth}`,
+        'Off your bar, the wave carries the fish towards it',
+      ];
+    case 'charge':
+      return [
+        `${moment.holds} s on a fish load it. The second key fires: ${worth}`,
+        `The fish smoulders, and swims at half its speed for ${moment.burns} s`,
+      ];
+    case 'falls':
+      return [
+        `Every ${moment.every} s a dumpling drops near the fish`,
+        `Catch it with the bar, and it is ${worth}`,
+      ];
+    case 'lamps':
+      return [
+        `A lantern lights for each ${moment.each} s on a fish`,
+        `All ${moment.count} burst: ${worth}, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'slam':
+      return [
+        `${moment.holds} s on a fish without a slip, and a great lid slams down`,
+        `The blow is ${worth}, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'hand':
+      return [`${moment.holds} s on a fish, and a hand snatches it: ${worth}`];
+  }
+}
 
 type Words = { [K in keyof GearGives]-?: (value: NonNullable<GearGives[K]>) => string[] };
 
@@ -259,6 +295,12 @@ const WORDS: Words = {
   borrows: () => ['It does what any one of your other rods does. You choose which'],
   mastery: (times) => [
     `A clean catch counts ${times === 2 ? 'twice' : `${times} times`} towards mastery`,
+  ],
+  moments: (moments) => moments.flatMap(momentWords),
+  hand: ({ chance, most, who, ship }) => [
+    `${who} catches one too, ${percent(chance)} of the time. It holds ${most}`,
+    'Each later catch brings you one of them',
+    `${ship.clean} clean catches in a row call its ship, and a rarer fish`,
   ],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };

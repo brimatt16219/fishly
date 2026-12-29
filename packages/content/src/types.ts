@@ -2328,6 +2328,10 @@ export interface BoatDock extends Place {
 export interface RodShop extends Place {
   name: string;
   wares: AreaId;
+  /** Only these of the rods sold in those waters, which no other shop there has then. */
+  rods?: readonly string[];
+  /** Behind a door that asks for something (`OFFERINGS`): nobody buys while it is shut. */
+  behind?: string;
   /** Whether larger bags are sold here too. */
   bags: boolean;
 }

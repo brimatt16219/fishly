@@ -1,9 +1,10 @@
-import { AREAS, BAITS, BOBBERS, HAZARDS, RODS, type Ware } from '@fishly/content';
+import { BAITS, BOBBERS, HAZARDS, RODS, type Ware } from '@fishly/content';
 import type { BagView } from '@fishly/shared';
 import type { WareWords } from '../scene/Wares';
 import type { BagTab } from './BagPanel';
 import { smallIcon } from './cameWith';
 import { coinCount } from './GameWindow';
+import { soldAt } from './rodBook';
 
 /** What a shop has. The stalls of Undersold have more, and a window of their own (`market/StallPanel.ts`). */
 export type ShopWare = Exclude<Ware['kind'], 'look' | 'decor' | 'relic'>;
@@ -23,8 +24,7 @@ export function shownWords(id: string, bag: Pick<BagView, 'rods'> | undefined): 
   const isOwn = bag?.rods.includes(id) === true;
   const price = document.createElement('span');
   price.className = 'price';
-  const area = AREAS.find((one) => one.id === rod?.soldIn)?.name.replace(/^The /, 'the ');
-  price.append(isOwn ? 'Yours' : `Sold on ${area ?? 'another island'}`);
+  price.append(isOwn ? 'Yours' : rod ? `Sold ${soldAt(rod)}` : 'Sold on another island');
   return { name: rod?.name ?? id, price, key: `${id} ${isOwn}` };
 }
 

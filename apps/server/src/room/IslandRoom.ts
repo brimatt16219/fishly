@@ -35,6 +35,7 @@ import {
   STRAYS,
   SWELTER_RAIN,
   type Swap,
+  sellsRod,
   TRAVEL_PAGE,
   WEATHERS,
   type WeekNeed,
@@ -389,6 +390,7 @@ import { Nets } from './Nets.ts';
 import { Night } from './Night.ts';
 import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
+import { Offerings } from './Offerings.ts';
 import { OldPike } from './OldPike.ts';
 import { Opening } from './Opening.ts';
 import { Orchard } from './Orchard.ts';
@@ -1156,6 +1158,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     played: (seat) => this.firsts.did(seat, 'draughts'),
   });
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  private readonly offerings = new Offerings(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
     saveGear: (seat) => this.saveGear(seat),
     sendBag: (seat) => this.sendBag(seat),
@@ -1820,6 +1823,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.dullstone.tick();
       this.candle.tick();
       this.tricks.tick();
+      this.offerings.tick();
       this.shore.tick();
       this.lostButton.tick();
       this.digs.tick();
@@ -2069,7 +2073,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.rods, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat) this.rodWorks.receive(seat, message);
+      if (seat) {
+        this.rodWorks.receive(seat, message, (door) => this.offerings.lay(seat, door));
+      }
     });
     this.onMessage(ROOM.tackle, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2705,6 +2711,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.dullstone.arrived(seat, saved?.quests);
     this.candle.arrived(seat, saved?.quests);
     this.tricks.arrived(seat, saved?.quests);
+    this.offerings.arrived(seat, saved?.quests);
     this.shore.arrived(seat, saved?.quests);
     this.lostButton.arrived(seat, saved?.quests);
     this.digs.arrived(seat, saved?.quests);
@@ -3355,6 +3362,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lift.greet(seat);
     this.lines.greet(seat);
     this.tricks.greet(seat);
+    this.offerings.greet(seat);
     this.shore.greet(seat);
     this.asks.greet(seat);
     this.lostButton.greet(seat);
@@ -3457,6 +3465,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
+      this.offerings.left(seat);
       this.ebb.left(seat);
       this.copper.left(seat);
       this.forts.left(seat);
@@ -6522,7 +6531,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'buyBag':
       case 'buyBoat': {
         const yard = boatDocks.filter((dock) => dock.sells);
-        const here = shops.rodShops.filter((shop) => at([shop]));
+        const here = shops.rodShops.filter(
+          (shop) => at([shop]) && (!shop.behind || this.offerings.isOpen(shop.behind)),
+        );
         // Each tackle shop has its own rods and bobbers, and only some have bags.
         const wares = (list: readonly { id: string; soldIn: AreaId | null }[], id: string) => {
           const soldIn = list.find((entry) => entry.id === id)?.soldIn;
@@ -6534,7 +6545,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             : request.type === 'buyBag'
               ? here.some((shop) => shop.bags)
               : request.type === 'buy'
-                ? wares(islandSettings.content.rods, request.rodId)
+                ? islandSettings.content.rods.some(
+                    (rod) => rod.id === request.rodId && here.some((shop) => sellsRod(shop, rod)),
+                  )
                 : wares(islandSettings.content.bobbers, request.bobberId);
         if (!sold) return 'away';
         const { level } = seat.host;
@@ -8121,6 +8134,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         player.splash = sight.tell.splash;
         player.motion = sight.tell.motion;
         break;
+      case 'ship':
+        this.rodWorks.showMoment(id, 'ship');
+        break;
       case 'fight':
         player.line = 'fight';
         break;
@@ -8547,6 +8563,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seams,
       shore,
       button,
+      offering,
+      cleans,
       bones,
       cloaks,
       daily,
@@ -8702,6 +8720,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof charge === 'number' && seat) this.tricks.force(seat, charge);
     if (seams === true && seat) this.dullstone.refill(seat);
     if (typeof shore === 'string' && seat) this.shore.force(seat, shore);
+    if (offering === true) this.offerings.force();
+    if (typeof cleans === 'number' && seat) this.rodWorks.force(seat, cleans);
     if (typeof button === 'string') this.lostButton.force(button);
     if (typeof bones === 'number' && seat) this.digs.force(seat, bones);
     if (typeof cloaks === 'number' && seat) this.cloakroom.force(seat, cloaks);

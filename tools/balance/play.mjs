@@ -133,6 +133,27 @@ const gearIn = (rod, loadout, at) =>
  */
 const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0, kinds: ['one', 'another'] };
 
+/** How many casts have the ship of a hand under them, where every catch is clean. */
+const shipsOf = ({ hand }) => (hand ? 1 / (hand.ship.clean + 1) : 0);
+/**
+ * What bites when now and then a cast has a ship under it: the rarest of so many looks. As often
+ * as for a player whose every catch is clean, so it is the most that the ship can come to.
+ */
+function withShip(table, gear) {
+  const often = shipsOf(gear);
+  if (often === 0) return table;
+  const rank = new Map(RARITIES.map(({ id }, i) => [id, i]));
+  const upTo = (most) =>
+    table.reduce((sum, { fish, chance }) => sum + (rank.get(fish.rarity) <= most ? chance : 0), 0);
+  const { looks } = gear.hand.ship;
+  return table.map(({ fish, chance }) => {
+    const own = rank.get(fish.rarity);
+    const [reach, below] = [upTo(own), upTo(own - 1)];
+    const lifted = (reach ** looks - below ** looks) / (reach - below);
+    return { fish, chance: chance * (1 - often + often * lifted) };
+  });
+}
+
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
 const GOLD = slag.chance * ((slag.coins.least + slag.coins.most) / 2);
@@ -292,7 +313,8 @@ function layOut({
       if (gear.leaves?.coat) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
       // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
-      const more = 1 + gear.second + gear.again;
+      // Nor does what a hand that fishes for itself gives with the next catch.
+      const more = 1 + gear.second + gear.again + (gear.hand?.chance ?? 0);
       // A helper comes after so many clean catches, so what it brings is counted by them.
       const helped = (gear.helper ? 1 / gear.helper.every : 0) + gear.follows;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
@@ -330,7 +352,7 @@ function layOut({
             // They stay beside what their rod leaves in the water, which is there nearly always.
             const wait = gear.leaves ? Math.min(lone, gear.leaves.wait) : lone;
             const seconds = waitOf(`${gear.stats.lure} ${wait}`, gear.stats.lure, wait);
-            const table = catchTable(content, {
+            const plainTable = catchTable(content, {
               ...now,
               habitat: water.id,
               rod: gear.stats,
@@ -340,6 +362,7 @@ function layOut({
               ...(water.poured && { poured: water.poured }),
               ...spot,
             });
+            const table = withShip(plainTable, gear);
             // Nothing in this water that the rod can hook: no catch at all.
             if (table.length === 0) continue;
             const weight = (open * share) / all;

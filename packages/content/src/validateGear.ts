@@ -4,6 +4,7 @@ import { Entry, repeated } from './entry.ts';
 import { FEN_OPEN } from './fenGear.ts';
 import type { GearGives } from './gearTypes.ts';
 import { GEMS } from './gems.ts';
+import type { RodMoment } from './momentTypes.ts';
 import type { Content, Earn } from './types.ts';
 
 /** The checks of what gear gives and what a player gathers. `validate.ts` runs them with the rest. */
@@ -166,6 +167,8 @@ function checkAbility(
     returns,
     inCold,
     hearth,
+    moments,
+    hand,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
@@ -290,6 +293,24 @@ function checkAbility(
       last = meals;
     }
   }
+  if (hand) {
+    entry.range('gives.hand.chance', hand.chance, 0.05, 0.35);
+    entry.whole('gives.hand.most', hand.most, 1, 5);
+    entry.text('gives.hand.who', hand.who, LONGEST_NAME);
+    entry.whole('gives.hand.ship.clean', hand.ship.clean, 3, 10);
+    // Two are twice the luck, and what is temporary may never come to more.
+    entry.whole('gives.hand.ship.looks', hand.ship.looks, 2, 2);
+    if (!moments?.some(({ kind }) => kind === 'hand')) entry.fail('its hand never snatches.');
+    // Both count in what a rod keeps of its meals and its turns.
+    if (helper || seventh || leaves || chill || chord || cup || grows)
+      entry.fail('counts for a hand and for something else.');
+  }
+  for (const [i, moment] of (moments ?? []).entries()) {
+    checkMoment(entry, moment, `gives.moments.${i}`);
+  }
+  if (new Set(moments?.map(({ kind }) => kind)).size !== (moments?.length ?? 0)) {
+    entry.fail('has two moments of one kind.');
+  }
   if (leaves) {
     entry.whole('gives.leaves.every', leaves.every, 1, 20);
     entry.range('gives.leaves.seconds', leaves.seconds, 20, 180);
@@ -299,6 +320,42 @@ function checkAbility(
       entry.oneOf('gives.leaves.coat.id', leaves.coat.id, coats);
       entry.range('gives.leaves.coat.chance', leaves.coat.chance, 0.01, 0.1);
     }
+  }
+}
+
+/** Each brings no more than 0.62 of the seconds on the fish that it takes, or it would be the fight. */
+const MOST_BROUGHT = 0.62;
+
+function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
+  entry.range(`${name}.seconds`, moment.seconds, 0.1, 5);
+  const takes =
+    moment.kind === 'wave' || moment.kind === 'falls'
+      ? moment.every
+      : moment.kind === 'lamps'
+        ? moment.count * moment.each
+        : moment.holds;
+  if (moment.seconds > takes * MOST_BROUGHT + 0.001) entry.fail(`${name} brings too much.`);
+  if ('stops' in moment) entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+  switch (moment.kind) {
+    case 'wave':
+      entry.range(`${name}.crosses`, moment.crosses, 0.8, moment.every);
+      entry.range(`${name}.carries`, moment.carries, 0.05, 0.25);
+      break;
+    case 'charge':
+      entry.range(`${name}.burns`, moment.burns, 0, 4);
+      break;
+    case 'falls':
+      entry.range(`${name}.drops`, moment.drops, 0.5, 2);
+      entry.range(`${name}.stays`, moment.stays, 0.8, moment.every - moment.drops);
+      entry.range(`${name}.near`, moment.near, 0, moment.far);
+      entry.range(`${name}.far`, moment.far, 0.1, 0.4);
+      break;
+    case 'lamps':
+      entry.whole(`${name}.count`, moment.count, 3, 12);
+      break;
+    case 'slam':
+      entry.range(`${name}.rests`, moment.rests, 0, 10);
+      break;
   }
 }
 

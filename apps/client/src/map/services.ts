@@ -38,12 +38,15 @@ export const SERVICES: readonly Service[] = (() => {
     }),
     { x: AQUARIUM.doors.x, z: AQUARIUM.doors.z, sign: 'tank', name: 'Aquarium' },
     ...SHOPS.baitShops.map(({ x, z }) => ({ x, z, sign: 'bait' as const, name: 'Bait' })),
-    ...SHOPS.rodShops.map(atDoor).map(({ x, z, name }) => ({
-      x,
-      z,
-      sign: 'rods' as const,
-      name,
-    })),
+    ...SHOPS.rodShops
+      .filter(({ behind }) => !behind)
+      .map(atDoor)
+      .map(({ x, z, name }) => ({
+        x,
+        z,
+        sign: 'rods' as const,
+        name,
+      })),
     ...SHOPS.merchants.map(({ x, z }) => ({ x, z, sign: 'fish' as const, name: 'Sell fish' })),
   ];
   return all.flatMap((one) => {

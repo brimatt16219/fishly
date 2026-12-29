@@ -1,0 +1,695 @@
+import type { RodMomentKind } from '@fishly/content';
+import * as THREE from 'three/webgpu';
+import type { MomentEffect } from '../../audio/momentRecipes';
+import type { EffectOptions } from '../../audio/recipes';
+import type { ModelLibrary } from '../../models/ModelLibrary';
+import { PALETTE, type Paint } from '../../models/palette';
+import { createRandom } from '../../util/random';
+import type { Sparks } from '../Sparks';
+import type { ShapeName } from '../sparkShapes';
+
+/*
+ * What a rod does at the reel, on the water and in the hand (task 5.136): the wave that
+ * crosses, the shot and its fire, dumplings, lanterns, the lid, the hand and its ship. The
+ * same for whoever fishes and for everybody near. What each `n` means: `fishing/momentEvents.ts`.
+ *
+ * It is a look alone. A new kind is one more method here and one more in `moments`.
+ */
+
+export type ShownMoment = RodMomentKind | 'ship';
+
+/** Where somebody's bobber lies and where the tip of their rod is, now. */
+export interface AtTheReel {
+  bobber: THREE.Vector3;
+  tip: THREE.Vector3;
+}
+
+export interface MomentShowOptions {
+  models: ModelLibrary;
+  sparks: Sparks;
+  splash: (x: number, z: number, droplets: number, power: number) => void;
+  ripple: (x: number, z: number) => void;
+  /** `isOwn`: the player's own rod, and not that of somebody near. */
+  sound: (name: MomentEffect, x: number, z: number, options: EffectOptions, isOwn: boolean) => void;
+  /** Where somebody's line is, by their id. Nothing if it is in. */
+  where: (who: string) => AtTheReel | undefined;
+  isWater: (x: number, z: number) => boolean;
+  /** How high the water stands at a spot. */
+  heightAt: (x: number, z: number) => number;
+  /** To the right on the screen, along the ground. */
+  right: () => THREE.Vector3;
+  shake: (pixels: number, seconds: number) => void;
+  /** Whoever wants less flashing sees no white fire. */
+  isCalm: () => boolean;
+}
+
+interface Live {
+  who: string;
+  kind: ShownMoment;
+  object: THREE.Object3D;
+  age: number;
+  lasts: number;
+  /** Where the bobber was last, for what outlives the line. */
+  at: AtTheReel;
+  move: (live: Live, delta: number) => void;
+  /** Once, as its time is over. */
+  ends?: () => void;
+}
+
+/** One of the models, whose file is sent for once somebody near holds a rod that needs it. */
+const FIRST = 'moment-wave';
+
+const ramp = (...paints: Paint[]): THREE.Color[] =>
+  paints.map((paint) => new THREE.Color(PALETTE[paint]));
+const FIRE = ramp('sparkWhite', 'sunGold', 'emberMid', 'emberDeep', 'iron');
+const SMOKE = ramp('cloudWhite', 'cloudWhite', 'ghostCloth', 'iron');
+const FOAM = ramp('sparkWhite', 'sparkAqua', 'stormShallow');
+const LIGHTS = ramp('sparkWhite', 'lantern', 'windowLit', 'paintRed');
+const GHOST = ramp('sparkWhite', 'spiritPale', 'reedGlow', 'steamGreen');
+const STEAM = ramp('sparkWhite', 'cloudWhite', 'cloudWhite', 'ghostCloth');
+const DOUGH = ramp('sparkWhite', 'porcelain', 'sunGold');
+
+const random = createRandom(613);
+const between = (least: number, most: number): number => least + random() * (most - least);
+const share = (value: number): number => Math.min(1, Math.max(0, value));
+/** Quick at first, and then at rest. */
+const out = (t: number): number => 1 - (1 - share(t)) ** 3;
+const turnTo = (x: number, z: number): number => Math.atan2(x, z);
+
+/** Metres from the bobber that a front begins and ends, and seconds that it takes. */
+const WAVE = { far: 3.6, seconds: 1.6 };
+const SHOT = { flies: 0.3, burns: 3 };
+const FALL = { from: 5.5, drops: 0.9, stays: 2.1 };
+const RING = { lanterns: 9, radius: 1.7, stays: 9 };
+const LID = { over: 3.4, waits: 5, drops: 0.16, lies: 0.9 };
+const HAND = { waits: 4, shuts: 0.22 };
+const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
+
+export class MomentShow {
+  readonly group = new THREE.Group();
+  private readonly live: Live[] = [];
+  /** Who burns now, and until when. */
+  private readonly burning = new Map<string, number>();
+  /** Whose ship comes up as soon as their bobber lies on the water. */
+  private readonly awaited = new Map<string, { isOwn: boolean; until: number }>();
+  private seconds = 0;
+  private due = 0;
+
+  constructor(private readonly options: MomentShowOptions) {
+    this.group.name = 'rod-moments';
+  }
+
+  /** How many things are shown now, for tests and for looking. */
+  get shown(): number {
+    return this.live.length;
+  }
+
+  /** Sends for the models. Call when a rod that does such things comes near. */
+  prepare(): void {
+    if (this.options.models.has(FIRST)) this.options.models.ready(FIRST);
+  }
+
+  show(who: string, kind: ShownMoment, n: number, isOwn: boolean): void {
+    this.prepare();
+    const at = this.options.where(who);
+    if (!at) {
+      // The ship is told of while the bobber is still on its way through the air.
+      if (kind === 'ship') this.awaited.set(who, { isOwn, until: this.seconds + 3 });
+      return;
+    }
+    const here = { bobber: at.bobber.clone(), tip: at.tip.clone() };
+    switch (kind) {
+      case 'wave':
+        this.wave(who, n, here, isOwn);
+        break;
+      case 'charge':
+        this.charge(who, n, here, isOwn);
+        break;
+      case 'falls':
+        this.falls(who, n, here, isOwn);
+        break;
+      case 'lamps':
+        this.lamps(who, n, here, isOwn);
+        break;
+      case 'slam':
+        this.slam(who, n, here, isOwn);
+        break;
+      case 'hand':
+        this.hand(who, n, here, isOwn);
+        break;
+      case 'ship':
+        this.ship(who, here, isOwn);
+        break;
+    }
+  }
+
+  /** Call every frame. */
+  update(delta: number): void {
+    this.seconds += delta;
+    this.burn(delta);
+    for (const [who, { isOwn, until }] of this.awaited) {
+      if (this.seconds <= until && !this.options.where(who)) continue;
+      this.awaited.delete(who);
+      if (this.seconds <= until) this.show(who, 'ship', 0, isOwn);
+    }
+    for (let i = this.live.length - 1; i >= 0; i--) {
+      const one = this.live[i];
+      if (!one) continue;
+      const now = this.options.where(one.who);
+      if (now) {
+        one.at.bobber.copy(now.bobber);
+        one.at.tip.copy(now.tip);
+      } else if (one.kind !== 'ship') {
+        // The line is in: what waited there for something goes under.
+        one.lasts = Math.min(one.lasts, one.age + 0.5);
+      }
+      one.age += delta;
+      if (one.age >= one.lasts) {
+        this.group.remove(one.object);
+        this.live.splice(i, 1);
+        one.ends?.();
+        continue;
+      }
+      one.move(one, delta);
+    }
+  }
+
+  // ---------------------------------------------------------------- the six, and the ship
+
+  private wave(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const { x, z } = at.bobber;
+    if (n === 2) {
+      this.options.splash(x, z, 16, 1.5);
+      this.options.ripple(x, z);
+      this.spray(x, at.bobber.y, z, 12, FOAM, { up: 2.4, out: 1.3 });
+      this.flash(at, FOAM);
+      return;
+    }
+    const way = n === 1 ? 1 : -1;
+    const right = this.options.right().clone().setY(0).normalize();
+    this.sound('momentWave', at, isOwn);
+    this.add(who, 'wave', 'moment-wave', 0, WAVE.seconds, at, (live) => {
+      const t = live.age / live.lasts;
+      const along = (t * 2 - 1) * WAVE.far * way;
+      const { bobber } = live.at;
+      // Up out of the sea, and back into it.
+      const high = Math.min(1, t * 5, (1 - t) * 4);
+      live.object.position.set(
+        bobber.x + right.x * along,
+        this.level(bobber) - (1 - high) * 1.2,
+        bobber.z + right.z * along,
+      );
+      // Turned a little to whoever looks, or one would see it from its end alone.
+      live.object.rotation.y = turnTo(right.x * way, right.z * way) - way * 0.45;
+      live.object.scale.set(1, 0.3 + high * 0.75, 1);
+      if (random() < 0.3 * this.options.sparks.share) {
+        const { x: px, z: pz } = live.object.position;
+        const side = between(-1.8, 1.8);
+        this.options.sparks.add({
+          x: px - right.z * side,
+          y: this.level(bobber) + 0.9 * high,
+          z: pz + right.x * side,
+          vx: right.x * way * 1.5,
+          vy: between(0.6, 1.5),
+          vz: right.z * way * 1.5,
+          gravity: 4,
+          life: between(0.4, 0.7),
+          ramp: FOAM,
+          shapes: ['pair', 'dot', 'dot'],
+        });
+      }
+    });
+  }
+
+  private charge(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 0) {
+      this.sound('momentFull', at, isOwn);
+      this.flash(at, FIRE);
+      return;
+    }
+    this.sound('momentShot', at, isOwn);
+    // Fire at the muzzle, and smoke that hangs there.
+    this.flash(at, FIRE, 22);
+    this.smoke(at.tip.x, at.tip.y, at.tip.z, 8);
+    this.fire(who, at, at.tip, 0.7);
+    const from = at.tip.clone();
+    this.add(who, 'charge', 'moment-ball', 0, SHOT.flies, at, (live) => {
+      const t = live.age / live.lasts;
+      const to = live.at.bobber;
+      live.object.position.lerpVectors(from, to, t);
+      live.object.position.y += Math.sin(t * Math.PI) * 0.6;
+      live.object.rotation.set(0, turnTo(to.x - from.x, to.z - from.z), 0);
+      live.object.scale.setScalar(1.5);
+    });
+    const ball = this.live.at(-1);
+    if (ball?.kind === 'charge') ball.ends = () => this.hits(who, ball.at, isOwn);
+    else this.hits(who, at, isOwn);
+  }
+
+  private hits(who: string, at: AtTheReel, isOwn: boolean): void {
+    const { x, y, z } = at.bobber;
+    this.burning.set(who, this.seconds + SHOT.burns);
+    this.fire(who, at, new THREE.Vector3(x, y + 0.5, z), 1.25);
+    this.options.splash(x, z, 34, 2.4);
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, 20, FIRE, { up: 3.4, out: 2.2 });
+    this.smoke(x, y + 0.4, z, 10);
+    if (isOwn) this.options.shake(2, 0.18);
+  }
+
+  private falls(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 0) {
+      this.sound('momentDrops', at, isOwn);
+      const angle = between(0, Math.PI * 2);
+      const [dx, dz] = [Math.cos(angle) * 1.5, Math.sin(angle) * 1.1];
+      const version = random() < 0.5 ? 0 : 1;
+      let isDown = false;
+      this.add(who, 'falls', 'moment-dumpling', version, FALL.drops + FALL.stays, at, (live) => {
+        const { bobber } = live.at;
+        const t = live.age / FALL.drops;
+        const [x, z] = [bobber.x + dx, bobber.z + dz];
+        const left = live.lasts - live.age;
+        const y =
+          t < 1
+            ? (1 - t * t) * FALL.from
+            : 0.12 + Math.sin((live.age - FALL.drops) * 6) * 0.06 - (1 - share(left / 0.4)) * 0.8;
+        live.object.position.set(x, this.level(bobber) + y, z);
+        live.object.rotation.y = live.age * (t < 1 ? 5 : 0.8);
+        // A little too large, so that one sees what it is.
+        live.object.scale.setScalar(1.35);
+        if (t >= 1 && !isDown) {
+          isDown = true;
+          this.options.splash(x, z, 9, 1);
+          this.options.ripple(x, z);
+        }
+      });
+      return;
+    }
+    this.sound('momentCaught', at, isOwn);
+    this.flash(at, DOUGH);
+    const { x, y, z } = at.bobber;
+    this.spray(x, y + 0.2, z, 14, DOUGH, { up: 2.6, out: 1 });
+    const lies = this.live.filter((one) => one.who === who && one.kind === 'falls').at(-1);
+    if (!lies) return;
+    // Off the water, over to the bobber, and gone.
+    const from = lies.object.position.clone();
+    lies.age = 0;
+    lies.lasts = 0.38;
+    lies.move = (live) => {
+      const t = live.age / live.lasts;
+      live.object.position.lerpVectors(from, live.at.bobber, t);
+      live.object.position.y += Math.sin(t * Math.PI) * 1.5;
+      live.object.rotation.y += 0.4;
+      live.object.scale.setScalar(1.35 * (1 - t * 0.5));
+    };
+  }
+
+  private lamps(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const all = this.live.filter((one) => one.who === who && one.kind === 'lamps');
+    if (n >= RING.lanterns) {
+      this.sound('momentLamps', at, isOwn);
+      this.flash(at, LIGHTS, 16);
+      const { x, y, z } = at.bobber;
+      this.options.splash(x, z, 18, 1.6);
+      this.options.ripple(x, z);
+      this.spray(x, y + 0.4, z, 26, LIGHTS, { up: 3, out: 2.4 });
+      if (isOwn) this.options.shake(1, 0.14);
+      // They let go of the water and rise.
+      all.forEach((one, i) => {
+        const from = one.object.position.clone();
+        one.age = -i * 0.04;
+        one.lasts = 1.9;
+        one.move = (live, delta) => {
+          const t = share(live.age / live.lasts);
+          const angle = t * 2.4;
+          const [dx, dz] = [from.x - live.at.bobber.x, from.z - live.at.bobber.z];
+          live.object.position.set(
+            live.at.bobber.x + (dx * Math.cos(angle) - dz * Math.sin(angle)) * (1 + t * 0.5),
+            from.y + t * t * 6,
+            live.at.bobber.z + (dx * Math.sin(angle) + dz * Math.cos(angle)) * (1 + t * 0.5),
+          );
+          live.object.scale.setScalar(t > 0.85 ? (1 - t) / 0.15 : 1);
+          if (random() < delta * 9 * this.options.sparks.share) this.mote(live.object, LIGHTS);
+        };
+      });
+      return;
+    }
+    this.sound('momentLamp', at, isOwn, { note: n });
+    this.flash(at, LIGHTS, 3);
+    for (const one of all) one.lasts = one.age + RING.stays;
+    const angle = (n / RING.lanterns) * Math.PI * 2 - Math.PI / 2;
+    this.add(who, 'lamps', 'moment-lantern', n % 2, RING.stays, at, (live) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 0.5), share((live.lasts - live.age) / 0.6));
+      const drift = angle + this.seconds * 0.12;
+      live.object.position.set(
+        bobber.x + Math.cos(drift) * RING.radius,
+        this.level(bobber) - (1 - up) * 0.8 + Math.sin(this.seconds * 2 + n) * 0.04,
+        bobber.z + Math.sin(drift) * RING.radius,
+      );
+      live.object.rotation.y = drift;
+    });
+    const lit = this.live.at(-1);
+    if (lit?.kind === 'lamps') lit.move(lit, 0);
+    const x = at.bobber.x + Math.cos(angle) * RING.radius;
+    const z = at.bobber.z + Math.sin(angle) * RING.radius;
+    this.options.ripple(x, z);
+    this.spray(x, at.bobber.y + 0.5, z, 4, LIGHTS, { up: 1.4, out: 0.5 });
+  }
+
+  private slam(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.find((one) => one.who === who && one.kind === 'slam');
+    if (n === 0) {
+      this.sound('momentLidUp', at, isOwn);
+      if (hangs) return;
+      this.add(who, 'slam', 'moment-lid', 0, LID.waits, at, (live, delta) => {
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 0.7), share((live.lasts - live.age) / 0.4));
+        live.object.position.set(bobber.x, this.level(bobber) + up * LID.over - 0.5, bobber.z);
+        // It rattles, more and more.
+        live.object.rotation.z = Math.sin(live.age * 31) * 0.05 * share(live.age / 3);
+        live.object.rotation.x = Math.sin(live.age * 27) * 0.04 * share(live.age / 3);
+        live.object.scale.setScalar(0.25 + 0.75 * up);
+        if (random() < delta * 16 * this.options.sparks.share) {
+          const a = between(0, Math.PI * 2);
+          const { x, y, z } = live.object.position;
+          this.puff(x + Math.cos(a) * 1.9 * up, y, z + Math.sin(a) * 1.9 * up);
+        }
+      });
+      return;
+    }
+    const from = hangs ? hangs.object.position.y : this.level(at.bobber) + LID.over;
+    if (hangs) this.drop(hangs);
+    let isDown = false;
+    this.add(who, 'slam', 'moment-lid', 0, LID.drops + LID.lies, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / LID.drops);
+      const rests = this.level(bobber) - 0.06;
+      const sinks = share((live.age - LID.drops - LID.lies + 0.35) / 0.35);
+      live.object.position.set(bobber.x, from + (rests - from) * t * t - sinks * 1.6, bobber.z);
+      live.object.rotation.z = t < 1 ? 0 : Math.sin(live.age * 40) * 0.05 * (1 - share(live.age));
+      if (t < 1 || isDown) return;
+      isDown = true;
+      const { x, y, z } = bobber;
+      this.options.splash(x, z, 44, 2.8);
+      this.options.ripple(x, z);
+      if (isOwn) this.options.shake(3, 0.24);
+      const count = this.options.sparks.howMany(22);
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        this.options.sparks.add({
+          x: x + Math.cos(a) * 2,
+          y: y + 0.2,
+          z: z + Math.sin(a) * 2,
+          vx: Math.cos(a) * between(2, 3.4),
+          vy: between(0.4, 1.4),
+          vz: Math.sin(a) * between(2, 3.4),
+          drag: 2,
+          life: between(0.7, 1.2),
+          ramp: STEAM,
+          shapes: ['burst', 'ring', 'bubble', 'pair'],
+        });
+      }
+    });
+    this.sound('momentLid', at, isOwn);
+    this.flash(at, STEAM, 14);
+  }
+
+  private hand(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const about = this.live.find((one) => one.who === who && one.kind === 'hand');
+    if (n === 0) {
+      this.sound('momentHandUp', at, isOwn);
+      if (about) return;
+      this.options.ripple(at.bobber.x, at.bobber.z);
+      this.add(who, 'hand', 'moment-hand', 0, HAND.waits, at, (live, delta) => {
+        // Round the bobber, palm towards it, as one feels about for a dropped coin.
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 0.8), share((live.lasts - live.age) / 0.5));
+        const angle = live.age * 1.5 - 1.2;
+        const [dx, dz] = [Math.cos(angle) * 1.5, Math.sin(angle) * 1.2];
+        live.object.position.set(bobber.x + dx, this.level(bobber) - (1 - up) * 2.5, bobber.z + dz);
+        live.object.rotation.set(0, turnTo(-dx, -dz), Math.sin(live.age * 3) * 0.12);
+        if (random() < delta * 12 * this.options.sparks.share) this.mote(live.object, GHOST);
+      });
+      return;
+    }
+    const from = about?.object.position.clone() ?? at.bobber.clone().setY(this.level(at.bobber));
+    const turn = about?.object.rotation.y ?? 0;
+    if (about) this.drop(about);
+    let isShut = false;
+    this.add(who, 'hand', 'moment-hand', 1, 1.05, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / HAND.shuts);
+      const sinks = share((live.age - 0.5) / 0.5);
+      live.object.position.set(
+        from.x + (bobber.x - from.x) * t,
+        this.level(bobber) + 0.5 * Math.sin(t * Math.PI) - 0.3 * t - sinks * sinks * 2.6,
+        from.z + (bobber.z - from.z) * t,
+      );
+      live.object.rotation.set(0.35 * Math.sin(t * Math.PI), turn, 0);
+      if (t < 1 || isShut) return;
+      isShut = true;
+      const { x, y, z } = bobber;
+      this.options.splash(x, z, 28, 2.2);
+      this.options.ripple(x, z);
+      this.spray(x, y + 0.4, z, 22, GHOST, { up: 3, out: 1.8 });
+      if (isOwn) this.options.shake(2, 0.16);
+    });
+    this.sound('momentHand', at, isOwn);
+    this.flash(at, GHOST, 12);
+  }
+
+  private ship(who: string, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentShip', at, isOwn);
+    this.flash(at, GHOST, 18);
+    if (isOwn) this.options.shake(1, 0.9);
+    const lies = at.bobber.clone();
+    // Beyond the bobber, as whoever fishes sees it, and slowly across: or where else there is water.
+    const away = lies.clone().sub(at.tip).setY(0).normalize();
+    const [back, right] = this.berth(lies, away);
+    let rings = 0;
+    this.add(who, 'ship', 'moment-ship', 0, SHIP.stays, at, (live, delta) => {
+      const up = Math.min(out(live.age / SHIP.rises), share((live.lasts - live.age) / 1.6));
+      const along = (live.age / live.lasts - 0.5) * 3.5;
+      const x = lies.x + back.x * SHIP.off + right.x * along;
+      const z = lies.z + back.z * SHIP.off + right.z * along;
+      live.object.position.set(
+        x,
+        this.level(lies) - (1 - up) * 8 + Math.sin(live.age * 1.6) * 0.12,
+        z,
+      );
+      live.object.rotation.set(
+        (1 - up) * -0.35,
+        turnTo(right.x, right.z) - 0.25,
+        Math.sin(live.age * 1.1) * 0.06,
+      );
+      if (live.age > rings * 0.45 && live.age < SHIP.rises + 0.6) {
+        rings++;
+        const off = between(-3, 3);
+        this.options.splash(x + right.x * off, z + right.z * off, 16, 2);
+        this.options.ripple(x + right.x * off, z + right.z * off);
+      }
+      if (random() < delta * 26 * this.options.sparks.share) {
+        const off = between(-3.6, 3.6);
+        this.options.sparks.add({
+          x: x + right.x * off,
+          y: this.level(lies) + between(0.4, 6) * up,
+          z: z + right.z * off,
+          vy: between(0.2, 0.7),
+          life: between(0.8, 1.4),
+          ramp: GHOST,
+          shapes: ['dot', 'plus', 'star', 'plus', 'dot'],
+        });
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- what they are made of
+
+  /** Which way from a bobber a ship has room, and which way she then goes. */
+  private berth(lies: THREE.Vector3, away: THREE.Vector3): [THREE.Vector3, THREE.Vector3] {
+    const across = ({ x, z }: THREE.Vector3) => new THREE.Vector3(-z, 0, x);
+    const ways = [away, across(away), across(away).negate(), away.clone().negate()];
+    const has = (way: THREE.Vector3): boolean =>
+      [-5, 0, 5].every((off) =>
+        this.options.isWater(
+          lies.x + way.x * SHIP.off - way.z * off,
+          lies.z + way.z * SHIP.off + way.x * off,
+        ),
+      );
+    const way = ways.find(has) ?? away;
+    return [way, across(way)];
+  }
+
+  /** How high the water stands under a bobber, which itself goes up and down with the fish. */
+  private level({ x, z }: THREE.Vector3): number {
+    return this.options.heightAt(x, z);
+  }
+
+  private add(
+    who: string,
+    kind: ShownMoment,
+    model: string,
+    version: number,
+    lasts: number,
+    at: AtTheReel,
+    move: Live['move'],
+  ): void {
+    // Until its file is here, the sparks, the splash and the sound are all there is.
+    if (!this.options.models.has(model) || !this.options.models.ready(model)) return;
+    const object = this.options.models.spawn(model, version);
+    // Without a shadow: it would lie on the water as a hole.
+    object.traverse((one) => {
+      one.castShadow = false;
+    });
+    const live: Live = { who, kind, object, age: 0, lasts, at, move };
+    move(live, 0);
+    this.live.push(live);
+    this.group.add(object);
+  }
+
+  private drop(one: Live): void {
+    this.group.remove(one.object);
+    const i = this.live.indexOf(one);
+    if (i >= 0) this.live.splice(i, 1);
+  }
+
+  private sound(
+    name: MomentEffect,
+    { bobber }: AtTheReel,
+    isOwn: boolean,
+    options: EffectOptions = {},
+  ): void {
+    this.options.sound(name, bobber.x, bobber.z, options, isOwn);
+  }
+
+  /** A star of fire, for less than a fifth of a second. */
+  private fire(who: string, at: AtTheReel, spot: THREE.Vector3, size: number): void {
+    if (this.options.isCalm()) return;
+    const from = spot.clone();
+    this.add(who, 'charge', 'moment-flash', 0, 0.17, at, (live) => {
+      const t = live.age / live.lasts;
+      live.object.position.copy(from);
+      live.object.rotation.set(0.4, t * 0.8, 0.3);
+      live.object.scale.setScalar(size * (0.5 + out(t) * 0.8));
+    });
+  }
+
+  /** What the rod in the hand shows of it: light off its tip. */
+  private flash({ tip }: AtTheReel, colours: THREE.Color[], many = 9): void {
+    this.spray(tip.x, tip.y, tip.z, many, colours, { up: 1.2, out: 1.4 });
+    this.options.sparks.add({
+      x: tip.x,
+      y: tip.y,
+      z: tip.z,
+      life: 0.45,
+      ramp: colours,
+      shapes: ['star', 'burst', 'ring'],
+    });
+  }
+
+  private spray(
+    x: number,
+    y: number,
+    z: number,
+    many: number,
+    colours: THREE.Color[],
+    { up, out: far }: { up: number; out: number },
+  ): void {
+    const { sparks } = this.options;
+    const count = sparks.howMany(many);
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + between(0, 0.4);
+      const speed = between(0.5, 1) * far;
+      const shapes: ShapeName[] =
+        random() < 0.4 ? ['star', 'plus', 'plus', 'dot'] : ['pair', 'plus', 'dot', 'dot'];
+      sparks.add({
+        x,
+        y,
+        z,
+        vx: Math.cos(angle) * speed,
+        vy: between(0.4, 1) * up,
+        vz: Math.sin(angle) * speed,
+        gravity: 4,
+        drag: 0.8,
+        life: between(0.5, 1),
+        ramp: colours,
+        shapes,
+      });
+    }
+  }
+
+  private smoke(x: number, y: number, z: number, many: number): void {
+    const count = this.options.sparks.howMany(many);
+    for (let i = 0; i < count; i++) {
+      this.options.sparks.add({
+        x: x + between(-0.3, 0.3),
+        y,
+        z: z + between(-0.3, 0.3),
+        vx: between(-0.5, 0.5),
+        vy: between(0.4, 1.1),
+        vz: between(-0.5, 0.5),
+        drag: 0.9,
+        delay: between(0, 0.15),
+        life: between(0.9, 1.6),
+        ramp: SMOKE,
+        shapes: ['burst', 'ring', 'bubble', 'pair', 'dot'],
+      });
+    }
+  }
+
+  private puff(x: number, y: number, z: number): void {
+    this.options.sparks.add({
+      x,
+      y,
+      z,
+      vy: between(0.8, 1.6),
+      life: between(0.5, 0.9),
+      ramp: STEAM,
+      shapes: ['pair', 'bubble', 'ring', 'dot'],
+    });
+  }
+
+  private mote({ position: { x, y, z } }: THREE.Object3D, colours: THREE.Color[]): void {
+    this.options.sparks.add({
+      x: x + between(-0.4, 0.4),
+      y: y + between(0.3, 1.8),
+      z: z + between(-0.4, 0.4),
+      vy: between(0.1, 0.5),
+      life: between(0.5, 0.9),
+      ramp: colours,
+      shapes: ['dot', 'plus', 'dot'],
+    });
+  }
+
+  /** A fish that has been shot at smoulders: embers and smoke off its bobber. */
+  private burn(delta: number): void {
+    if (this.burning.size === 0) return;
+    this.due += delta * 16 * this.options.sparks.share;
+    const count = Math.floor(this.due);
+    this.due -= count;
+    for (const [who, until] of this.burning) {
+      const at = this.options.where(who);
+      if (!at || this.seconds > until) {
+        this.burning.delete(who);
+        continue;
+      }
+      const { x, y, z } = at.bobber;
+      for (let i = 0; i < count; i++) {
+        const isSmoke = random() < 0.35;
+        this.options.sparks.add({
+          x: x + between(-0.3, 0.3),
+          y: y + 0.1,
+          z: z + between(-0.3, 0.3),
+          vx: between(-0.2, 0.2),
+          vy: between(0.7, 1.7),
+          vz: between(-0.2, 0.2),
+          drag: 0.3,
+          life: between(0.6, 1.1),
+          ramp: isSmoke ? SMOKE : FIRE,
+          shapes: isSmoke ? ['pair', 'ring', 'bubble', 'dot'] : ['plus', 'star', 'plus', 'dot'],
+        });
+      }
+    }
+  }
+}

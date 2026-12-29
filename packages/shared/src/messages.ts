@@ -97,6 +97,8 @@ export type ServerMessage =
       shoal?: true;
       light?: true;
       seen?: OutlineId;
+      /** What clean catches in a row call up is under it (`FishingHand`). */
+      ship?: true;
       /** It lies in what somebody's rod left in the water. */
       left?: true;
     }
@@ -557,6 +559,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   seams?: true;
   /** The giant's button lies at this spot now, by its id (`lostButton.ts`), and helps nobody yet. */
   button?: string;
+  /** The locker of the Compromise stands open for a minute (`offerings.ts`). */
+  offering?: true;
+  /** The rod in the player's hand has had so many clean catches in a row, and a hand that fishes for itself is full. */
+  cleans?: number;
   /** The pits of Old Daylight are full again for the player, and so many of every bone are in their pouch. */
   bones?: number;
   /** Fills the player's basin at the Weighhouse for so many seconds. */

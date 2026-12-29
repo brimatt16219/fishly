@@ -939,6 +939,8 @@ describe('the reel code', () => {
       /\*\*|Math\.(pow|exp|expm1|log\w*|sin\w*|cos\w*|tan\w*|atan\w*|asin|acos|cbrt|hypot)/;
     for (const name of [
       'reel.ts',
+      'reelGifts.ts',
+      'moments.ts',
       'fishPath.ts',
       'fightSigns.ts',
       'fightWays.ts',

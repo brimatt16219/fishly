@@ -164,6 +164,7 @@ describe('the abilities of rods', () => {
         'eighth-cup-rod',
         'gullwake-rod',
         'hundredheat-rod',
+        'kettle-lid-rod',
         'latelight-rod',
         'manyhands-rod',
         'moonrake-rod',

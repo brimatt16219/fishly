@@ -1,0 +1,268 @@
+"""
+What rods do at the reel that one can see on the water (task 5.136): the wave of the
+Compromise, the shot of the Last Round, the dumplings of the Long Dipper, a floating lantern,
+the Old Hand and the ship that comes up for it, and the lid of the kettle.
+
+They are drawn on the water by `apps/client/src/effects/moments`, which moves them. Each
+stands on the water at its own middle, so that y = 0 is the surface. What is a ghost is of
+the pale greens and has `glow`, so that it is seen by night as well.
+
+`kettle-pipe` is the puzzle under the kettle of Simmerdown, and `compromise-locker` with its
+door and fingers the one in the hold of Hollowkeel.
+"""
+
+import math
+
+from kit import model
+
+
+def moment(name, variants=1):
+    return model("moment-" + name, "moments", variants=variants, sits="joint")
+
+
+@moment("wave")
+def wave(m, v):
+    """A front of sea 3.6 m wide and 1.8 high that curls over towards +z: deep, then light, then white."""
+    body = [(-1.0, 0.0), (-0.62, 0.55), (-0.3, 1.1), (0.0, 1.1), (0.02, 0.6), (0.2, 0.0)]
+    curl = [(-0.34, 1.02), (-0.08, 1.5), (0.4, 1.7), (0.82, 1.42), (0.62, 1.28), (0.28, 1.3), (0.06, 1.0)]
+    lip = [(0.3, 1.72), (0.62, 1.74), (1.0, 1.4), (0.92, 1.12), (0.7, 1.22), (0.6, 1.5)]
+
+    def front(profile, color, wide=1.8):
+        rings = []
+        for i in range(7):
+            s = -1 + i / 3
+            high = 1 - 0.55 * s * s
+            rings.append([(s * wide, y * high, z * (0.6 + 0.4 * high) - 0.5 * s * s) for z, y in profile])
+        m.loft(rings).paint(color)
+
+    front(body, "poolDeep")
+    front(curl, "poolTurquoise", 1.74)
+    front(lip, "cloudWhite", 1.62)
+    # Foam that it pushes along at its foot.
+    for i in range(4):
+        s = -0.75 + i * 0.5
+        m.box(0.42, 0.2, 0.3).turn(20 * (i % 3) - 15).at(s * 1.8, -0.02, 0.36 - 0.5 * s * s).paint("cloudWhite")
+
+
+@moment("ball")
+def ball(m, v):
+    """The last round itself, with fire behind it (-z)."""
+    m.ball(0.2).at(0, -0.2, 0).paint("iron")
+    for r, long, color in ((0.17, 0.8, "emberDeep"), (0.12, 0.56, "emberMid"), (0.07, 0.4, "emberFilm")):
+        m.cone(r, long, 6).tilt(x=-90).at(0, 0, -0.08).paint(color).use("glow")
+
+
+@moment("flash")
+def flash(m, v):
+    """A star of fire, seen from any side: eight points out of a white middle."""
+    m.ball(0.34).at(0, -0.34, 0).paint("emberFilm").use("glow")
+    for i in range(8):
+        a = math.radians(i * 45)
+        long = 0.95 if i % 2 == 0 else 0.6
+        with m.group() as whole:
+            m.cone(0.16, long, 4).tilt(x=90).at(0, 0, 0.18).paint("emberMid" if i % 2 else "sunGold").use("glow")
+        whole.turn(math.degrees(a)).at(0, 0, 0)
+    m.cone(0.16, 0.9, 4).at(0, 0.18, 0).paint("sunGold").use("glow")
+
+
+@moment("dumpling", 2)
+def dumpling(m, v):
+    """Dough, pinched shut at the top in pleats. The second has been bitten into by nobody, and steams."""
+    m.lathe([(0.0, -0.2), (0.26, -0.14), (0.36, 0.04), (0.27, 0.2), (0.12, 0.3), (0.15, 0.38), (0.0, 0.36)], 9).paint("porcelain")
+    for i in range(5):
+        a = i / 5 * math.tau
+        m.box(0.05, 0.2, 0.07).turn(-math.degrees(a)).at(0.22 * math.cos(a), 0.12, 0.22 * math.sin(a)).paint("porcelainShade")
+    # A leaf under it, so that it shows on pale water.
+    m.cylinder(0.4, 0.05, 7).at(0, -0.22, 0).paint("steamGreen" if v else "leavesLight")
+
+
+@moment("lantern", 2)
+def lantern(m, v):
+    """A paper lantern on its little raft. The second is red."""
+    m.box(0.62, 0.08, 0.62).at(0, 0.0, 0).paint("woodPale")
+    m.box(0.44, 0.05, 0.44).at(0, 0.08, 0).paint("plankDark")
+    m.lathe([(0.15, 0.12), (0.25, 0.24), (0.25, 0.44), (0.15, 0.58)], 8).paint("lampRose" if v else "lampPaper").use("lamp")
+    for y in (0.11, 0.57):
+        m.cylinder(0.17, 0.05, 8).at(0, y, 0).paint("plankDark")
+    m.box(0.05, 0.14, 0.05).at(0, 0.6, 0).paint("plankDark")
+    m.light(0, 0.4, 0)
+
+
+def finger(m, base, lengths, bend, width, color):
+    """A finger of three bones that curls over towards +z as it goes."""
+    x, y, z = base
+    turn = bend * 0.35
+    for i, long in enumerate(lengths):
+        a = math.radians(turn)
+        w = width * (1 - 0.16 * i)
+        with m.group() as bone:
+            m.box(w, long * 0.94, w).paint(color).use("glow")
+            m.box(w * 1.3, w * 0.55, w * 1.3).at(0, long * 0.86, 0).paint("moonWhite").use("glow")
+        bone.tilt(x=turn).at(x, y, z)
+        y += long * math.cos(a)
+        z += long * math.sin(a)
+        turn += bend
+
+
+@moment("hand", 2)
+def hand(m, v):
+    """
+    The Old Hand, up out of the water to the cuff, 2.4 m of him. The first is open and feels
+    about, the second has shut on something. Palm towards +z.
+    """
+    bend = 52 if v else 14
+    pale, shade = "spiritPale", "ghostCloth"
+    # The sleeve of a mate, and three buttons that have kept.
+    m.lathe([(0.56, -0.3), (0.5, 0.34), (0.62, 0.42), (0.6, 0.62), (0.4, 0.62)], 9).paint("steamDark").use("glow")
+    m.lathe([(0.63, 0.44), (0.63, 0.52)], 9).paint("reedGlow").use("glow")
+    for i in range(3):
+        m.box(0.12, 0.12, 0.1).at(-0.2 + i * 0.2, 0.12, 0.5).paint("reedGlow").use("glow")
+    # The bones of the wrist and the palm.
+    for x in (-0.13, 0.13):
+        m.box(0.16, 0.42, 0.18).at(x, 0.56, 0).paint(shade).use("glow")
+    for i in range(4):
+        x = -0.36 + i * 0.24
+        m.box(0.16, 0.58, 0.18).tilt(z=-(i - 1.5) * 9).at(x * 0.8, 0.92, 0).paint(pale).use("glow")
+    m.box(0.8, 0.12, 0.16).at(0, 0.98, -0.02).paint(shade).use("glow")
+    for i, long in enumerate((0.3, 0.37, 0.4, 0.34)):
+        finger(m, (-0.46 + i * 0.307, 1.44, 0.0), (long * 1.1, long * 0.92, long * 0.7), bend, 0.155, pale)
+    # The thumb, out to one side.
+    with m.group() as thumb:
+        finger(m, (0, 0, 0), (0.36, 0.3), bend * 0.8, 0.2, pale)
+    thumb.tilt(z=-48 if not v else -18).at(0.42, 1.0, 0.06)
+    # Weed, for he has been down there some time.
+    for x, z, long in ((-0.5, 0.34, 0.5), (0.46, 0.3, 0.36)):
+        m.box(0.1, long, 0.05).at(x, 0.62 - long, z).paint("steamVein").use("glow")
+
+
+@moment("ship")
+def ship(m, v):
+    """
+    The Compromise as she remembers herself, 8 m of her and 7 m to the top, bow towards +z.
+    All of it is light: a hull, two masts, torn sails, and windows with somebody in.
+    """
+    hull, rail, sail, dark = "ghostWall", "moonWhite", "ghostCloth", "steamDark"
+
+    def rib(z, wide, low, high):
+        return [(-wide, high, z), (-wide * 0.86, high * 0.42 + low * 0.58, z), (0, low, z), (wide * 0.86, high * 0.42 + low * 0.58, z), (wide, high, z)]
+
+    m.loft([rib(-4.0, 0.9, -0.1, 2.5), rib(-2.6, 1.15, -0.7, 2.2), rib(-0.6, 1.25, -0.9, 1.5), rib(1.6, 1.1, -0.8, 1.5), rib(3.2, 0.6, -0.3, 1.9), rib(4.1, 0.06, 0.9, 2.2)]).paint(hull).use("glow")
+    # Her rails and a wale along each side.
+    for side in (-1, 1):
+        for z0, z1, x0, x1, y0, y1 in ((-4.0, -2.4, 0.92, 1.18, 2.52, 2.24), (-2.4, 1.6, 1.24, 1.12, 1.56, 1.56), (1.6, 3.2, 1.12, 0.62, 1.56, 1.96), (3.2, 4.1, 0.62, 0.08, 1.96, 2.26)):
+            a, b = (side * x0, y0, z0), (side * x1, y1, z1)
+            m.loft([[(p[0] + dx, p[1] + dy, p[2]) for dx, dy in ((-0.07, 0), (0.07, 0), (0.07, 0.16), (-0.07, 0.16))] for p in (a, b)]).paint(rail).use("glow")
+        for i in range(4):
+            m.box(0.1, 0.24, 0.24).at(side * 1.2, 0.72, -1.9 + i * 1.0).paint(dark)
+    # The stern, with its windows lit.
+    m.box(1.7, 1.0, 0.8).at(0, 2.2, -3.7).paint(hull).use("glow")
+    for i in range(3):
+        m.box(0.34, 0.46, 0.08).at(-0.5 + i * 0.5, 2.44, -4.12).paint("reedGlow").use("glow")
+    m.box(0.3, 0.36, 0.3).at(0, 3.24, -4.0).paint("wisp").use("lamp")
+    # Two masts, their yards, and what is left of the sails.
+    for z, tall, wide in ((-1.3, 6.6, 1.5), (1.5, 5.6, 1.25)):
+        m.box(0.16, tall - 1.2, 0.16).at(0, 1.2, z).paint(rail).use("glow")
+        for y, w in ((tall * 0.52, wide), (tall * 0.84, wide * 0.7)):
+            m.box(w * 2, 0.12, 0.12).at(0, y, z).paint(rail).use("glow")
+            low = y - tall * 0.27
+            for k in range(4):
+                x0, x1 = -w + k * w / 2, -w + (k + 1) * w / 2
+                torn = (0.0, 0.34, 0.12, 0.5)[(k + (z > 0)) % 4]
+                m.loft([
+                    [(x0 + 0.03, y, z + 0.06), (x1 - 0.03, y, z + 0.06), (x1 - 0.03, y, z + 0.12), (x0 + 0.03, y, z + 0.12)],
+                    [(x0 + 0.05, low + torn, z + 0.3), (x1 - 0.05, low + torn * 0.6, z + 0.3), (x1 - 0.05, low + torn * 0.6, z + 0.36), (x0 + 0.05, low + torn, z + 0.36)],
+                ]).paint(sail).use("glow")
+    # The bowsprit.
+    m.box(0.12, 0.12, 1.6).tilt(x=-22).at(0, 2.5, 4.5).paint(rail).use("glow")
+
+
+@moment("lid")
+def lid(m, v):
+    """The lid of a very large kettle, 4 m across: black iron, a copper rim, and a knob one could sit on."""
+    m.lathe([(2.0, 0.0), (2.0, 0.16), (1.72, 0.46), (1.1, 0.8), (0.42, 0.96), (0.0, 0.98)], 14).paint("iron")
+    m.lathe([(1.9, -0.06), (2.12, 0.0), (2.12, 0.16), (1.98, 0.2)], 14).paint("wetCopper")
+    m.lathe([(1.12, 0.79), (1.14, 0.86), (0.98, 0.87)], 14).paint("wetCopper")
+    m.cylinder(0.16, 0.24, 8).at(0, 0.94, 0).paint("wetCopperDark")
+    m.lathe([(0.0, 1.14), (0.36, 1.2), (0.42, 1.36), (0.28, 1.52), (0.0, 1.56)], 9).paint("wetCopper")
+    # Glowing under the rim, where it has come off the fire.
+    m.lathe([(1.7, -0.1), (1.86, -0.06), (1.7, 0.02)], 14).paint("emberMid").use("glow")
+
+
+@model("kettle-pipe-base", "islet-simmerdown-kettle")
+def kettle_pipe_base(m, v):
+    """The foot of a steam pipe, which stays where it is."""
+    m.cylinder(0.34, 0.14, 10).paint("wetCopperDark")
+    m.cylinder(0.19, 0.42, 8).at(0, 0.12, 0).paint("wetCopper")
+    m.stands(0.6)
+
+
+@model("kettle-pipe", "islet-simmerdown-kettle", variants=2, sits="joint")
+def kettle_pipe(m, v):
+    """
+    A steam pipe that turns on its foot. Its mouth points towards +z, and out of the second,
+    which points where it should, comes steam.
+    """
+    m.ball(0.27).at(0, 0.5, 0).paint("wetCopper")
+    with m.group() as arm:
+        m.cylinder(0.18, 0.5, 8).tilt(x=90).at(0, 0, 0).paint("wetCopper")
+        m.cylinder(0.24, 0.12, 8).tilt(x=90).at(0, 0, 0.16).paint("copperGreen")
+        m.cylinder(0.2, 0.22, 8, top=0.32).tilt(x=90).at(0, 0, 0.46).paint("wetCopper")
+    arm.at(0, 0.78, 0.12)
+    # A wheel on top, red, to take hold of.
+    m.cylinder(0.05, 0.2, 6).at(0, 1.02, 0).paint("iron")
+    m.cylinder(0.22, 0.06, 8).at(0, 1.2, 0).paint("paintRed")
+    if v:
+        for z, y, r in ((0.95, 0.62, 0.16), (1.2, 0.7, 0.22), (1.44, 0.86, 0.15)):
+            m.ball(r).at(0.0, y, z).paint("cloudWhite")
+    m.stands()
+
+
+@model("compromise-locker", "islet-hollowkeel-ship")
+def locker(m, v):
+    """
+    A locker let into the captain's half of the hold: a frame of black oak with a shelf in it,
+    green light at its back, and a hand's worth of holes over the door. Opens towards +z.
+    """
+    for x in (-0.86, 0.86):
+        m.box(0.22, 2.3, 0.6).at(x, 0, 0).paint("wreckTar")
+    m.box(2.0, 0.24, 0.66).at(0, 2.2, 0).paint("wreckTar")
+    m.box(1.6, 0.16, 0.6).at(0, 0, 0).paint("wreckHull")
+    m.box(1.5, 2.06, 0.08).at(0, 0.14, -0.24).paint("steamDark")
+    m.box(0.9, 1.3, 0.04).at(0, 0.5, -0.18).paint("reedGlow").use("glow")
+    # Two hooks that hold up what is in it.
+    for y in (0.7, 1.5):
+        m.box(0.12, 0.08, 0.2).at(0.3, y, -0.08).paint("brass")
+    # A lintel carved with the crest: half a crown and half a mop.
+    m.box(0.9, 0.3, 0.1).at(0, 2.4, 0.3).paint("wreckHullTop")
+    m.box(0.36, 0.2, 0.1).at(-0.2, 2.62, 0.3).paint("brass")
+    m.box(0.3, 0.26, 0.1).at(0.2, 2.62, 0.3).paint("rope")
+    for x in (-0.86, 0.86):
+        m.box(0.26, 0.1, 0.64).at(x, 1.1, 0).paint("verdigris")
+    m.stands(2.0, 0.6)
+
+
+@model("compromise-locker-door", "islet-hollowkeel-ship", sits="joint")
+def locker_door(m, v):
+    """The door, hung at its left edge (x = 0), with the palm of a wooden hand on it. Its face is towards +z."""
+    for i in range(4):
+        m.box(0.36, 2.0, 0.12).at(0.19 + i * 0.375, 0.0, 0).paint("wreckHull" if i % 2 else "wreckDeckDark")
+    for y in (0.24, 1.66):
+        m.box(1.5, 0.12, 0.16).at(0.75, y, 0).paint("verdigris")
+    m.box(0.5, 0.46, 0.14).at(0.75, 0.62, 0.1).paint("woodPale")
+    m.box(0.32, 0.26, 0.12).at(0.75, 0.38, 0.1).paint("woodPale")
+    m.cylinder(0.12, 0.04, 8).tilt(x=90).at(0.75, 0.86, 0.17).paint("brass")
+    m.stands()
+
+
+@model("compromise-locker-finger", "islet-hollowkeel-ship", variants=2, sits="joint")
+def locker_finger(m, v):
+    """A finger of the hand on the door, upward from its joint. Open first; and shut over what it was given, alight."""
+    if v:
+        m.box(0.11, 0.2, 0.12).at(0, 0, 0.02).paint("woodPale")
+        m.box(0.11, 0.12, 0.26).at(0, 0.14, 0.12).paint("woodPale")
+        m.box(0.13, 0.16, 0.1).at(0, 0.0, 0.2).paint("reedGlow").use("glow")
+    else:
+        m.box(0.11, 0.24, 0.12).paint("woodPale")
+        m.box(0.1, 0.2, 0.1).at(0, 0.25, 0).paint("woodPale")
+        m.box(0.12, 0.05, 0.13).at(0, 0.22, 0).paint("fenWood")
+    m.stands()

@@ -288,6 +288,7 @@ MODULES = (
     "place_owlight_things",
     "place_owlight_folk",
     "place_owlight_gear",
+    "rod_moments",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.
