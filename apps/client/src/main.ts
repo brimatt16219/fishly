@@ -461,6 +461,7 @@ import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
+import { settledView } from './render/settledView';
 import { RideShow } from './rides/RideShow';
 import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
@@ -9864,10 +9865,14 @@ async function start(): Promise<void> {
         hour: sky.hour,
         dark: sky.dark,
         player: player.position,
-        camera: rig.camera,
+        magnified: rig.magnified,
         weather: weatherShow.look,
         others: others.ashore(),
-        picture: { ...pipeline.internal, mirrored: pipeline.reflections },
+        picture: {
+          ...pipeline.internal,
+          mirrored: pipeline.reflections,
+          nearer: pipeline.nearer,
+        },
       });
       pipeline.reflection.level = skyglass.level;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
@@ -10551,6 +10556,7 @@ async function start(): Promise<void> {
     photo.lead(rig.focus);
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    settledView.update(rig.camera);
     giveWayTo(
       player.position,
       rig.camera,
