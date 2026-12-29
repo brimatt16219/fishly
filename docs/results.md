@@ -569,3 +569,14 @@ Taken 2026-12-28 after the owner found the larger islands slow: high quality, 12
 - **Now `apps/client/src/scene/GroundIndex.ts` sorts each shape once into squares seen from above,** and a spot tests only its own square. The answers are the same: a test holds it against `THREE.Raycaster`, and a player stands at the same height at 26 landings.
 - Walking about Lanternquay takes 11 ms a frame, fishing 10 ms, and Coral Steps at 390 by 844 takes 9 ms.
 - `K` draws the picture several times over, so it finds what a picture costs and not what the page works out for each frame. A slow place wants the browser's own profiler.
+
+### Hollowkeel beside Lanternquay (task 5.133)
+
+Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns six times. The computer did other work, so all of the numbers are high and only the comparison counts.
+
+| Place                              | Least | Middle | Most |
+| ---------------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay          | 4.1   | 5.7    | 5.8  |
+| Hollowkeel, the stern of the ship  | 4.5   | 4.8    | 6.7  |
+| Hollowkeel, Flotsam Row            | 3.6   | 4.7    | 6.8  |
+| Hollowkeel, Sexton's Hill          | 4.0   | 4.9    | 5.3  |
