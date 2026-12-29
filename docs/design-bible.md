@@ -1888,7 +1888,7 @@ Beside them: The Tenth Lamp of level 45 brings 10,890, the Quickmatch Rod of lev
 
 - **The Old Hand's locker** (proposed) is an alcove in the hold of the galleon, with a stone finger for each of five fish of Hollowkeel's own waters. What one has given stays given. With the fifth the door stands open for a minute for everybody near, and in it the rod is for sale for 120,000 coins. It takes no list of the area's fish to be finished, as Fisch's door does.
 - **The Lid's way** (proposed) is a small tale, Under Pressure, from level 45 and after Simmerdown's own: turn five steam pipes until they meet, and bring a Copperbottom.
-- **The two showpieces are larger than the rule for rods allowed,** which was not changed: what is grand about them happens on the water, where a ship of 8 m and a lid of 2.6 m come up.
+- **The rule for the size of a rod in the hand was not changed** (within half a metre of its axis). What is grand about the two showpieces is on the water, where a ship of 8 m and a lid of 2.6 m come up.
 
 Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
 

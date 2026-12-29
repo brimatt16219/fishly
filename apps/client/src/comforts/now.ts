@@ -7,6 +7,7 @@ import {
   RODS,
   type Rod,
   type Season,
+  SHOPS,
   type TimeOfDay,
   WEATHER,
   type Weather,
@@ -99,6 +100,9 @@ export interface NextRod {
   coins: number;
 }
 
+/** What lies behind a door that is shut most of the time is no advice for the next rod. */
+const SHUT_AWAY = SHOPS.rodShops.flatMap(({ behind, rods }) => (behind ? (rods ?? []) : []));
+
 /** The rod in a shop that is nearest to being the player's: better than all of theirs, and first by level. */
 export function nextRod(
   owned: readonly string[],
@@ -107,7 +111,8 @@ export function nextRod(
 ): NextRod | undefined {
   const best = Math.max(0, ...RODS.filter(({ id }) => owned.includes(id)).map((rod) => rod.price));
   const [rod] = RODS.filter(
-    ({ id, soldIn, price }) => soldIn !== null && price > best && !owned.includes(id),
+    ({ id, soldIn, price }) =>
+      soldIn !== null && price > best && !owned.includes(id) && !SHUT_AWAY.includes(id),
   ).sort((a, b) => a.level - b.level || a.price - b.price);
   return (
     rod && {
