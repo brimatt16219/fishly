@@ -2,11 +2,12 @@ import { BOOK, FISH, LOOKS, MARKET } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { unearnedParts } from './look.ts';
 import {
-  halfOf,
+  comesAgain,
   type MarketBuyer,
   nightAfter,
   readMarketRequest,
   swallowedBy,
+  turnOf,
   wallOf,
   waresOn,
   whyNotSold,
@@ -32,11 +33,28 @@ describe('the nights of Undersold', () => {
     expect(hooks && waresOn(hooks, 1)).toHaveLength(5);
   });
 
+  it('may go round in more than two, and say when each thing is out again', () => {
+    const ware = (id: string, night?: number) =>
+      ({ kind: 'decor', id, price: 1, ...(night !== undefined && { night }) }) as const;
+    const stall = { round: 5, wares: [ware('a', 0), ware('b', 3), ware('c', 4), ware('always')] };
+    const ids = (night: number) => waresOn(stall, night).map(({ id }) => id);
+    expect(ids(5)).toEqual(['a', 'always']);
+    expect(ids(-1)).toEqual(['c', 'always']);
+    const again = comesAgain(stall, 4).map(({ ware: { id }, nights }) => `${id} ${nights}`);
+    expect(again).toEqual(['a 1', 'b 4']);
+    // Nothing is ever gone: each is out on the night that was named.
+    for (let night = 0; night < 10; night++) {
+      for (const { ware: one, nights } of comesAgain(stall, night)) {
+        expect(waresOn(stall, night + nights)).toContain(one);
+      }
+    }
+  });
+
   it('meet every wall with either half', () => {
     const met = new Set(
       Array.from(
         { length: MARKET.walls.length * 2 },
-        (_, night) => `${wallOf(MARKET, night).id} ${halfOf(night)}`,
+        (_, night) => `${wallOf(MARKET, night).id} ${turnOf(night)}`,
       ),
     );
     expect(met.size).toBe(MARKET.walls.length * 2);

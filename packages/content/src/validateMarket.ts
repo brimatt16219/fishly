@@ -86,7 +86,14 @@ export function checkMarket(content: Content, problems: string[]): void {
     one.text('name', stall.name, LONGEST_NAME);
     one.text('line', stall.line, LONGEST_LINE);
     if (!isPerson(stall.person)) one.fail(`nobody called ${stall.person} keeps it.`);
-    for (const night of [0, 1]) {
+    const { round = 2 } = stall;
+    one.whole('round', round, 2, 7);
+    if (
+      stall.wares.some(({ night = 0 }) => !Number.isInteger(night) || night < 0 || night >= round)
+    ) {
+      one.fail('something is out on a night that its round does not have.');
+    }
+    for (let night = 0; night < round; night++) {
       const out = stall.wares.filter((ware) => ware.night === undefined || ware.night === night);
       if (out.length === 0) one.fail('it has nothing on one of the nights.');
       if (out.length > stall.shelf.length) one.fail('it has more than its boards hold.');

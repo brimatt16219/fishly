@@ -14,8 +14,8 @@ export interface MarketWare {
   packs?: readonly number[];
   /** What its keeper says of it, for something that has no words of its own. */
   says?: string;
-  /** The nights it is out: the even ones or the odd. Every night if left out. */
-  night?: 0 | 1;
+  /** The night of its stall's round that it is out, from 0. Every night if left out. */
+  night?: number;
 }
 
 export interface MarketStall {
@@ -31,6 +31,8 @@ export interface MarketStall {
   reach: number;
   /** Where its things lie, from that spot, the first of tonight's first: they stand on its boards. */
   shelf: readonly { x: number; y: number; z: number }[];
+  /** After how many nights the same things are out again: two if left out. */
+  round?: number;
   wares: readonly MarketWare[];
 }
 

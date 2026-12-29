@@ -713,7 +713,7 @@ export * from './lostButton.ts';
 export * from './lowering.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
-  halfOf,
+  comesAgain,
   type MarketBuyer,
   type MarketMessage,
   type MarketProblem,
@@ -723,6 +723,7 @@ export {
   readMarketRequest,
   sayWord,
   swallowedBy,
+  turnOf,
   wallOf,
   waresOn,
   whyNotSold,

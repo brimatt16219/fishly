@@ -16,8 +16,8 @@ export type MarketWord = readonly [first: number, second: number];
 export const nightAfter = (night: number, before: number, hour: number): number =>
   before < 12 && hour >= 12 ? night + 1 : night;
 
-/** Which of the two halves is out. */
-export const halfOf = (night: number): 0 | 1 => (((night % 2) + 2) % 2 === 0 ? 0 : 1);
+/** Which night of a round of so many this is, from 0. */
+export const turnOf = (night: number, round = 2): number => ((night % round) + round) % round;
 
 /** The wall that the word is on. Those take turns as well, and are an odd number, so every half meets every wall. */
 export function wallOf({ walls }: Pick<MarketRules, 'walls'>, night: number): ChalkWall {
@@ -37,8 +37,23 @@ export const sayWord = ({ words }: MarketRules, [first, second]: MarketWord): st
   `${words.first[first] ?? ''} ${words.second[second] ?? ''}`.trim();
 
 /** What a stall has out tonight. */
-export const waresOn = ({ wares }: Pick<MarketStall, 'wares'>, night: number): MarketWare[] =>
-  wares.filter((ware) => ware.night === undefined || ware.night === halfOf(night));
+export const waresOn = (
+  { wares, round }: Pick<MarketStall, 'wares' | 'round'>,
+  night: number,
+): MarketWare[] =>
+  wares.filter((ware) => ware.night === undefined || ware.night === turnOf(night, round));
+
+/** What a stall does not have out tonight, and in how many nights it does again: the soonest first. */
+export const comesAgain = (
+  { wares, round }: Pick<MarketStall, 'wares' | 'round'>,
+  night: number,
+): { ware: MarketWare; nights: number }[] =>
+  wares
+    .flatMap((ware) => {
+      const nights = ware.night === undefined ? 0 : turnOf(ware.night - night, round);
+      return nights === 0 ? [] : [{ ware, nights }];
+    })
+    .sort((a, b) => a.nights - b.nights);
 
 // ---------------------------------------------------------------- what is asked and said
 
