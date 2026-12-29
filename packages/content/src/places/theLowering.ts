@@ -13,11 +13,12 @@
 import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './rosewater/at.ts';
 import shape from './theLowering.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const LOWERING_AT = { x: 72, z: -656 } as const;
+/** Its middle in the sea: it is a district of Rosewater. */
+export const LOWERING_AT = OLD_AT.quarry;
 /** How high the ground at the top lies, the water when it is full, and what is left of it at the end. */
 export const QUARRY_HEIGHTS = { rim: shape.rim, brim: shape.brim, low: shape.low } as const;
 export const QUARRY_FINGERS = shape.fingers;

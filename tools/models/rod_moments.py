@@ -6,7 +6,8 @@ the Old Hand and the ship that comes up for it, and the lid of the kettle.
 Those of Crookgable and Owlight after them: a crumb of the sun, a conker, two slippers, a
 second fish and the pocket it goes into, a grapnel, five owls with their notes and their
 moon, and six dreams. And of the fourth rods: four drinks, the bell of a posser, two
-curtains and a drawing of a fish.
+curtains and a drawing of a fish. And of the rods of Rosewater: a whirlpool, a small fish in the
+air, a parcel, and what comes up on a line that looks for treasure.
 
 They are drawn on the water by `apps/client/src/effects/moments`, which moves them. Each
 stands on the water at its own middle, so that y = 0 is the surface. What is a ghost is of
@@ -655,3 +656,81 @@ def copy(m, v):
         m.cone(0.05, 0.14, 6).tilt(x=180).at(0, 0.14, 0).paint("woodPale")
         m.box(0.03, 0.05, 0.03).paint("eye")
     pencil.tilt(z=-32).at(0.4, 0.22, 0.12)
+
+
+@moment("whirl")
+def whirl(m, v):
+    """
+    A whirlpool 2 m across that turns to the right: a dish of light water, four arms of foam that
+    run in to a dark eye, and the edge that it lifts out of the sea.
+    """
+    m.lathe([(0.0, 0.01), (0.3, 0.02), (0.72, 0.07), (0.98, 0.13), (1.06, 0.02)], 16).paint("poolTurquoise")
+    m.lathe([(0.0, 0.05), (0.2, 0.055), (0.24, 0.02)], 10).paint("poolDeep")
+    for arm in range(4):
+        for i in range(7):
+            t = i / 6
+            a = math.tau * arm / 4 + t * 2.5
+            r = 0.98 - t * 0.74
+            wide = 0.15 - 0.08 * t
+            m.box(0.38 - 0.18 * t, 0.06, wide).turn(math.degrees(a) + 12).at(math.sin(a) * r, 0.05 + 0.1 * r * r, math.cos(a) * r).paint("sparkWhite" if i < 5 else "sparkAqua").use("glow")
+    # Petals that have been drawn in with the rest.
+    for a, r in ((0.4, 0.62), (2.3, 0.8), (3.9, 0.5), (5.2, 0.84)):
+        m.box(0.13, 0.04, 0.09).turn(math.degrees(a)).at(math.sin(a) * r, 0.17, math.cos(a) * r).paint("blossomLight")
+
+
+@moment("sprat")
+def sprat(m, v):
+    """A small fish in the air, 0.6 m long, nose towards +z, and more surprised than hurt."""
+    m.loft([[(x * w, y * h, z) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1))] for z, w, h in ((-0.2, 0.03, 0.05), (-0.04, 0.08, 0.13), (0.14, 0.09, 0.13), (0.3, 0.03, 0.04))]).paint("fishSilver")
+    m.loft([[(x * w, y * h + 0.03, z) for x, y in ((-1, 0), (0, 1), (1, 0))] for z, w, h in ((-0.16, 0.03, 0.05), (-0.02, 0.07, 0.12), (0.12, 0.07, 0.12), (0.24, 0.03, 0.05))]).paint("canvasBlue")
+    for up in (-1, 1):
+        m.box(0.04, 0.17, 0.09).tilt(x=up * 38 if up > 0 else 180 - 38).at(0, 0.0, -0.24).paint("canvasBlue")
+    for x in (-0.08, 0.08):
+        m.box(0.03, 0.08, 0.08).at(x, 0.0, 0.17).paint("sparkWhite").use("glow")
+        m.box(0.035, 0.04, 0.04).at(x * 1.05, 0.02, 0.18).paint("eye")
+
+
+@moment("gift")
+def gift(m, v):
+    """A parcel in rose paper with a bow, 0.7 m wide, and the tail of a fish out of one side of it."""
+    m.box(0.7, 0.46, 0.4).at(0, 0, 0).paint("blossomLight")
+    m.box(0.74, 0.1, 0.44).at(0, 0.4, 0).paint("coralPink")
+    m.box(0.13, 0.51, 0.45).at(0, 0, 0).paint("crownGoldLight").use("glow")
+    m.box(0.75, 0.1, 0.45).at(0, 0.19, 0).paint("crownGoldLight").use("glow")
+    for s in (-1, 1):
+        m.box(0.27, 0.15, 0.12).tilt(z=s * 24).at(s * 0.16, 0.54, 0).paint("crownGoldLight").use("glow")
+        m.box(0.1, 0.07, 0.13).tilt(z=s * 24).at(s * 0.17, 0.57, 0).paint("crownGoldDark")
+    m.box(0.12, 0.13, 0.14).at(0, 0.5, 0).paint("crownGold")
+    tail = [(0.34, 0.24), (0.5, 0.28), (0.68, 0.44), (0.62, 0.24), (0.68, 0.04), (0.5, 0.2)]
+    m.loft([[(x, y, z) for x, y in tail] for z in (-0.05, 0.05)]).paint("canvasBlue")
+
+
+@moment("find", 3)
+def find(m, v):
+    """What comes up besides the fish, about 0.8 m wide: a crate, a bottle with a map in it, a chest."""
+    if v == 0:
+        m.box(0.7, 0.54, 0.46).paint("woodPale")
+        for y in (0.0, 0.22, 0.45):
+            m.box(0.76, 0.1, 0.52).at(0, y, 0).paint("boxWood")
+        for x in (-0.32, 0.32):
+            m.box(0.12, 0.56, 0.54).at(x, 0, 0).paint("boxWoodDark")
+        m.box(0.1, 0.4, 0.05).at(0.06, 0.58, 0).tilt(z=-14).paint("shoreLeafDark")
+        m.box(0.24, 0.12, 0.54).at(-0.1, 0.5, 0.03).paint("shoreLeafDark")
+    elif v == 1:
+        with m.group() as bottle:
+            m.lathe([(0.16, 0), (0.2, 0.06), (0.2, 0.42), (0.08, 0.56), (0.08, 0.7)], 9).paint("steamGreen").use("glow")
+            m.cylinder(0.07, 0.12, 7).at(0, 0.7, 0).paint("woodPale")
+            m.box(0.24, 0.34, 0.03).at(0, 0.08, 0.2).paint("pillowWhite")
+            m.box(0.05, 0.05, 0.02).at(0.04, 0.2, 0.22).tilt(z=45).paint("feltRed")
+            for x, y in ((-0.07, 0.33), (-0.03, 0.28), (0.0, 0.24)):
+                m.box(0.03, 0.03, 0.02).at(x, y, 0.22).paint("eye")
+        bottle.tilt(z=-22).at(-0.1, 0.05, 0)
+    else:
+        m.box(0.8, 0.36, 0.5).paint("boxWoodDark")
+        m.loft([[(x, 0.36 + 0.22 * math.sin(a), 0.25 * math.cos(a)) for a in (i * math.pi / 6 for i in range(7))] for x in (-0.4, 0.4)]).paint("boxWood")
+        for x in (-0.33, 0.0, 0.33):
+            m.box(0.09, 0.37, 0.54).at(x, 0, 0).paint("crownGold")
+            m.box(0.09, 0.13, 0.4).at(x, 0.46, 0).paint("crownGold")
+        m.box(0.84, 0.07, 0.54).at(0, 0.32, 0).paint("crownGoldLight").use("glow")
+        m.box(0.16, 0.18, 0.06).at(0, 0.24, 0.26).paint("crownGoldLight").use("glow")
+        m.box(0.05, 0.08, 0.03).at(0, 0.28, 0.3).paint("eye")

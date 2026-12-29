@@ -288,6 +288,11 @@ MODULES = (
     "place_owlight_things",
     "place_owlight_folk",
     "place_owlight_gear",
+    "place_rosewater_folk",
+    "place_rosewater_gear",
+    "place_rosewater",
+    "place_rosewater_things",
+    "place_rosewater_tower",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

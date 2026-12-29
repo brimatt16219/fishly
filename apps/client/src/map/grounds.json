@@ -351,6 +351,12 @@
     [1.3, "1f2638", 1788],
     [1.9, "1f2638", 7600]
   ],
+  "isle-rosewater-arcade": [[0.9, "e2cfb4", 3053], [1.04, "efe6d3", 202]],
+  "isle-rosewater-ebb": [[0.9, "e2cfb4", 111]],
+  "isle-rosewater-front": [[0.9, "e2cfb4", 3321], [1.04, "efe6d3", 276]],
+  "isle-rosewater-gardens": [[0.9, "e2cfb4", 2542], [1.04, "93b65c", 641]],
+  "isle-rosewater-quarry": [[0.9, "e2cfb4", 145]],
+  "isle-rosewater-square": [[0.42, "efe6d3", 116], [0.9, "e2cfb4", 2140], [1.04, "efe6d3", 96]],
   "isle-seven-alone": [[0.1, "d9c38a", 1097], [0.3, "8f9f55", 168], [0.5, "d9c38a", 580]],
   "isle-simmerdown-back": [
     [0.42, "a99ba6", 3303],

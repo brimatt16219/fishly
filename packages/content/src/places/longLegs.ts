@@ -16,10 +16,16 @@ import { edgeWalls, sideWalls } from '../maps/edges.ts';
 import { DECK, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './longLegs.json' with { type: 'json' };
+import { OLD_AT } from './rosewater/at.ts';
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const LONG_LEGS_AT = { x: -392, z: 54 } as const;
+/** Its middle in the sea: it is a district of Rosewater. */
+export const LONG_LEGS_AT = OLD_AT.legs;
+/** A spot of it in the sea, from its own middle. */
+export const onLegs = (x: number, z: number): { x: number; z: number } => ({
+  x: Math.round((LONG_LEGS_AT.x + x) * 100) / 100,
+  z: Math.round((LONG_LEGS_AT.z + z) * 100) / 100,
+});
 /** How high its decks lie over the sea. */
 export const LONG_LEGS_DECKS = { main: shape.main, upper: shape.upper } as const;
 const { main: MAIN, upper: UPPER } = LONG_LEGS_DECKS;

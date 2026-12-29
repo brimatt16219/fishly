@@ -12,10 +12,11 @@ import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './ebbStreet.json' with { type: 'json' };
+import { OLD_AT } from './rosewater/at.ts';
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const EBB_AT = { x: 330, z: 510 } as const;
+/** Its middle in the sea: it is a district of Rosewater. */
+export const EBB_AT = OLD_AT.ebb;
 /** How high the wall is, the water when it is in, and the stones of the street. */
 export const EBB_HEIGHTS = { rim: shape.rim, brim: shape.brim, floor: shape.floor } as const;
 const { rim: RIM, floor: FLOOR } = shape;

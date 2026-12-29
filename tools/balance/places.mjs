@@ -371,6 +371,18 @@ export const PLACES = [
     waters: { 'lookaway-harbour': {} },
   },
   {
+    name: 'The Grand Canal',
+    area: 'midway-isles',
+    levels: [50, 100],
+    waters: { 'grand-canal': {} },
+  },
+  {
+    name: 'The Quiet Canals',
+    area: 'midway-isles',
+    levels: [30, 90],
+    waters: { 'quiet-canals': {} },
+  },
+  {
     name: 'The Dimwater',
     area: 'midway-isles',
     levels: [18, 45],

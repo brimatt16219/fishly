@@ -5,9 +5,11 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { LOW_BOATS } from '../boats.ts';
 import { FESTIVALS } from '../festivals.ts';
 import { GUILDS } from '../guilds.ts';
 import { FAR_LIGHT_AT } from '../halfMade.ts';
+import { HIGH_BRIDGE, LOW_BRIDGE } from '../places/rosewater/shape.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
 import { SEA_MARKS_RULES } from '../seaMarks.ts';
@@ -273,6 +275,7 @@ export const SEA_MAP: IslandMap = {
     deep: { habitat: 'deep', from: SEA.waters.deep, clear: SEA.waters.clear },
     places: SEA.places,
   },
+  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS },
   walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
   obstacles: [
     ...LANTERNQUAY_MAP.obstacles,

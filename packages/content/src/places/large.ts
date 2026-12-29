@@ -8,6 +8,7 @@ import { LASHINGS } from './lashings/index.ts';
 import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
 import { OWLIGHT } from './owlight/index.ts';
 import { makeProvingGround } from './provingGround.ts';
+import { ROSEWATER } from './rosewater/index.ts';
 import { SIMMERDOWN } from './simmerdown/index.ts';
 import { STORMCROWN } from './stormcrown/index.ts';
 import { SWELTER_PLACE } from './swelter/index.ts';
@@ -32,6 +33,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   HOLLOWKEEL,
   CROOKGABLE,
   OWLIGHT,
+  ROSEWATER,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,
