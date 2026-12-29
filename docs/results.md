@@ -556,14 +556,14 @@ Taken 2026-12-23 on the finished build (`vite build`), served from this computer
 
 Taken 2026-12-28 after the owner found the larger islands slow: high quality, 1280 by 800, WebGPU, GTX 1080, a headless Chrome from the development server. The middle frame of 4 seconds, standing still:
 
-| Place             | Before  | After   |
-| ----------------- | ------- | ------- |
-| Coral Steps       | 107 ms  | 9 ms    |
-| Frostspire Reach  | 92 ms   | 9 ms    |
-| Lanternquay       | 76 ms   | 10 ms   |
-| Swelter           | 58 ms   | 9 ms    |
-| Mistmere Fen      | 20 ms   | 10 ms   |
-| Lashings          | 17 ms   | 10 ms   |
+| Place            | Before | After |
+| ---------------- | ------ | ----- |
+| Coral Steps      | 107 ms | 9 ms  |
+| Frostspire Reach | 92 ms  | 9 ms  |
+| Lanternquay      | 76 ms  | 10 ms |
+| Swelter          | 58 ms  | 9 ms  |
+| Mistmere Fen     | 20 ms  | 10 ms |
+| Lashings         | 17 ms  | 10 ms |
 
 - **The cause was one question,** how high the ground is at a spot, asked every frame for a wild pet, a festival's pole, a creature that asks for things and the marks over the traders. `Footing.topAt` dropped up to 130 lines for each answer, and each line tested every triangle of the land and docks whose box it went through. Drawing itself took about 5 ms.
 - **Now `apps/client/src/scene/GroundIndex.ts` sorts each shape once into squares seen from above,** and a spot tests only its own square. The answers are the same: a test holds it against `THREE.Raycaster`, and a player stands at the same height at 26 landings.

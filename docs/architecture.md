@@ -414,7 +414,7 @@ To add when their part of the project starts:
 
 | Server                        | When                                                                                                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub                        | At setup, when the repository is created. Needs authorising first                                                                                |
+| GitHub                        | At setup, when the repository is created. Needs authorising first                                                                                        |
 | A PostgreSQL server           | Once the hosted database exists (task 1.16). The old official package is archived; choose a maintained one then. Not needed for the development database |
 | Sentry or similar             | Not planned: error reports stay in the game's own database (task 1.16)                                                                                   |
 | The hosting provider's server | Once a host is chosen                                                                                                                                    |
