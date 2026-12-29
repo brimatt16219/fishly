@@ -285,7 +285,7 @@ import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
 import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
-import { LOOK_PICTURE, LookPortraits } from './character/LookPortraits';
+import { LOOK_PICTURE, LookPortraits, STANDING } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -526,6 +526,7 @@ import { readSort, SORT_STORE } from './ui/bagList';
 import { areaNear } from './ui/baitDraws';
 import { recipeGoal } from './ui/benchWords';
 import { CatchCard } from './ui/CatchCard';
+import { CharacterList } from './ui/CharacterList';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
@@ -3770,8 +3771,18 @@ async function start(): Promise<void> {
   const pageSeconds = (): number => performance.now() / 1000;
   // Signing in comes first; the island is drawn behind it meanwhile.
   await fontReady;
-  const signIn = new SignIn({ api: accountApi, devTools: import.meta.env.DEV });
-  document.body.append(signIn.element);
+  const lookPortraits = new LookPortraits(pipeline.renderer, models);
+  const characterList = new CharacterList({
+    api: accountApi,
+    picture: (shown) => lookPortraits.whole(shown),
+    shape: STANDING,
+  });
+  const signIn = new SignIn({
+    api: accountApi,
+    characters: characterList,
+    devTools: import.meta.env.DEV,
+  });
+  document.body.append(signIn.element, characterList.element);
 
   // --- The character creator and the wardrobe ---
   // While either is open the camera comes in close and the character faces
@@ -3790,7 +3801,6 @@ async function start(): Promise<void> {
   let tried: CharacterLook | undefined;
   /** The crates of looks opened so far, by kind, or nothing where they are not to be had. */
   let cratesOpened: Record<string, number> | undefined;
-  const lookPortraits = new LookPortraits(pipeline.renderer, models);
   const lookMaker = new LookMaker({
     picture: {
       key: (part, shown) => (isEffect(part) ? shown[part] : LookPortraits.key(part, shown)),
@@ -7168,6 +7178,11 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** The same page afresh, past the title: to signing in, and to who is played. */
+  const enterAgain = (): void => {
+    window.sessionStorage.setItem(PAST_TITLE, 'yes');
+    window.location.reload();
+  };
   /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
   let isSetDown = false;
   let topDueAt = 0;
@@ -7829,10 +7844,7 @@ async function start(): Promise<void> {
       others.clear();
       abandonShip();
       showInfo();
-      signIn.stopped('You are playing in another window', 'Play here', () => {
-        window.sessionStorage.setItem(PAST_TITLE, 'yes');
-        window.location.reload();
-      });
+      signIn.stopped('You are playing in another window', 'Play here', enterAgain);
     },
     refused: () => restart(),
   };
@@ -7849,7 +7861,7 @@ async function start(): Promise<void> {
     (params.has('player') || window.sessionStorage.getItem(STAND_IN) === 'yes');
   if (!standIn && title.isShown) {
     void accountApi.me().then((me) => {
-      if (me?.signedIn && me.setUp) title.welcome(me.name);
+      if (me?.signedIn && me.setUp && me.name) title.welcome(me.name);
     });
   }
   void title.played
@@ -7871,12 +7883,12 @@ async function start(): Promise<void> {
         }
         signedIn = true;
         canRemake = entry.canRemake;
-        settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
+        settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart, enterAgain).element);
         topBar.name(entry.name);
         link.start();
         return;
       }
-      settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
+      settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart, enterAgain).element);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
     });

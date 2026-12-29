@@ -134,7 +134,12 @@ describe('something for a friend', () => {
     const nobody = '0b1f2a3c-0000-4000-8000-00000000000a';
     expect(await give(a, nobody, bait())).toMatchObject({ problem: 'friend' });
     a.room.send(ROOM.clock, { oldFriends: true });
-    b.seat.blocks.push({ id: 'x', playerId: a.playerId, name: 'x' } as never);
+    b.seat.blocks.push({
+      id: 'x',
+      accountId: a.seat.accountId ?? '',
+      playerIds: [a.playerId],
+      name: 'x',
+    });
     const blocked = (await give(a, friend, bait())) as Told<'refused'>;
     expect(blocked.problem).toBe('asks');
     b.seat.blocks.length = 0;

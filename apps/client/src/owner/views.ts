@@ -244,6 +244,18 @@ export async function playerPage(shell: Shell, id: string): Promise<Part[]> {
         ...(guild ? [`in ${guild.name} [${guild.tag}]`] : []),
       ].join(', '),
     ),
+    file.others.length > 0 &&
+      el(
+        'p',
+        'hint',
+        'The same account has ',
+        ...file.others.flatMap((other, i) => [
+          i > 0 ? ' and ' : '',
+          link(shell, other.playerId, other.name),
+          ` (level ${other.level})`,
+        ]),
+        '. A ban, a suspension, a mute or a warning holds for all of them.',
+      ),
     file.leavesAt !== undefined &&
       el(
         'p',

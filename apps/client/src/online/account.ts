@@ -16,6 +16,19 @@ export interface SignInMethods {
   discord: boolean;
 }
 
+/** One of the account's characters, as the list of them shows it. */
+export interface CharacterView {
+  id: string;
+  name: string;
+  /** Nothing until it is made. */
+  look: CharacterLook | null;
+  level: number;
+  /** When it was last played. */
+  seen: string;
+  /** The day it goes, if its deletion was asked for: until then it can be taken back. */
+  leaves: string | null;
+}
+
 /** Whoever is signed in on this browser, as the server sees it. */
 export type Me =
   | { signedIn: false; methods: SignInMethods }
@@ -23,6 +36,9 @@ export type Me =
   | {
       signedIn: true;
       setUp: true;
+      characters: readonly CharacterView[];
+      /** Which of them is played, or nobody until one is chosen. What follows is of that one. */
+      playing: string | null;
       name: string;
       nextNameChange: string | null;
       /** Nothing until the character is made. */
@@ -51,6 +67,9 @@ export type Problem =
   | 'many'
   | 'set-up'
   | 'typed'
+  | 'gone'
+  | 'most'
+  | 'not-set-up'
   | 'files'
   | 'offline';
 
@@ -74,6 +93,14 @@ export interface AccountApi {
   leave(name: string): Promise<Answer<{ leaves: string }>>;
   /** Takes that back. */
   stay(): Promise<Answer>;
+  /** Plays this character from now on. Whichever was played closes. */
+  choose(id: string): Promise<Answer>;
+  /** Another character, by its name. It is played from now on, and still needs its look. */
+  makeCharacter(name: string): Promise<Answer>;
+  /** Asks for one character to be deleted, with its name as they typed it. */
+  leaveCharacter(id: string, name: string): Promise<Answer>;
+  /** Takes that back. */
+  keepCharacter(id: string): Promise<Answer>;
   signOut(): Promise<void>;
 }
 
@@ -106,6 +133,13 @@ async function attempt<T>(run: () => Promise<Answer<T>>): Promise<Answer<T>> {
     return { ok: false, problem: 'offline' };
   }
 }
+
+/** Asks for something that has no more answer than done or why not. */
+const deed = (path: string, body: object): Promise<Answer> =>
+  attempt<object>(async () => {
+    const { status, data } = await call(`${ACCOUNT}/${path}`, body);
+    return status === 200 ? { ok: true } : { ok: false, problem: problemOf(data, 'offline') };
+  });
 
 export const accountApi: AccountApi = {
   async me() {
@@ -186,6 +220,10 @@ export const accountApi: AccountApi = {
       if (status === 200) return { ok: true };
       return { ok: false, problem: problemOf(data, 'offline') };
     }),
+  choose: (id) => deed('choose', { id }),
+  makeCharacter: (name) => deed('character', { name }),
+  leaveCharacter: (id, name) => deed('character/leave', { id, name }),
+  keepCharacter: (id) => deed('character/stay', { id }),
   async signOut() {
     try {
       await call(`${AUTH}/sign-out`, {});
@@ -221,7 +259,7 @@ export function explain(problem: Problem, until?: string): string {
     case 'signed-out':
       return 'You were signed out. Please sign in again.';
     case 'held':
-      return 'You cannot play for now, so your name stays as it is.';
+      return 'You cannot play for now, so this stays as it is.';
     case 'look':
       return 'That look is not one the game has.';
     case 'made':
@@ -232,6 +270,12 @@ export function explain(problem: Problem, until?: string): string {
       return 'Your player is made already. Load the page again.';
     case 'typed':
       return 'That is not your name. Nothing has been deleted.';
+    case 'gone':
+      return 'That character cannot be played now.';
+    case 'most':
+      return 'You have three characters already. One that is being deleted keeps its place until it is gone.';
+    case 'not-set-up':
+      return 'Load the page again to set up your account first.';
     case 'files':
       return 'You have had it a few times today. Try again tomorrow.';
     case 'offline':
