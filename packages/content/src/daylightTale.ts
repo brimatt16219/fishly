@@ -1,6 +1,7 @@
 import { DAYLIGHT } from './daylight.ts';
 import { MINE_FLOOR } from './insides/daylightInsides.ts';
 import { inRoom } from './insides/index.ts';
+import { BRUSHWORK_AT } from './places/brushworkCove.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { LEVEL } from './places/oldDaylight/shape.ts';
 import type { HiddenPlace, Quest, Title, Townsperson } from './types.ts';
@@ -19,6 +20,8 @@ const EGG_LIES = DAYLIGHT.egg;
 const LAKE_EDGE = onDaylight(4.6, 18.2);
 /** On the last grey sand, beside where the oldest stands in the surf. */
 const BY_THE_SURF = onDaylight(57.2, 58);
+/** Where the scholar of Brushwork Cove sees his one evening: on the grass, a little behind the bank. */
+const HIS_EVENING = { ...onDaylight(1.4, 41.4), y: Y, turn: 180 } as const;
 
 export const DAYLIGHT_MORE_FOLK: readonly Townsperson[] = [
   {
@@ -629,6 +632,110 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
       },
     ],
     prize: { coins: 3_500, xp: 5_000 },
+  },
+  {
+    // The scholar's one evening. He has had their bones for a lifetime, and has never seen one.
+    id: 'of-this-year',
+    name: 'Of This Year',
+    kind: 'errand',
+    giver: 'gwendolen',
+    needs: { visited: 'old-daylight' },
+    ask: [
+      'This was in the ferns by the nests. A tooth. A small one. They lose them, you know, and grow the next.',
+      'There is a man on Brushwork Cove who digs for those. He writes to Hannibal. He thinks that they are all old.',
+      'Would you take it to him? Do not explain. Let him hold it. It is still quite clean.',
+    ],
+    replies: [
+      { say: 'Whose is it?', answer: 'Somebody who is eating very carefully this week.' },
+      {
+        say: 'Has he never been here?',
+        answer:
+          'He says that he would not like to intrude. On whom, I asked. He did not write back.',
+      },
+    ],
+    no: 'Then I shall keep it in my apron. It is no weight. It is about as heavy as a spoon.',
+    steps: [
+      {
+        goal: 'Bring the tooth to Sedgewick Thrimble',
+        waiting:
+          'On Brushwork Cove, behind the long table. The careful one. Wait until he sits down.',
+        task: {
+          by: 'talk',
+          person: 'sedgewick-thrimble',
+          lines: [
+            'A tooth. Very fine. Who has cleaned it? There is no chalk in it at all. There is not even ...',
+            '(He turns it over. He holds it to his ear, and then to his cheek.) This is of this year.',
+            'I have a hat somewhere. I should like to go there. Only for the one evening. Would you ask your boat?',
+          ],
+        },
+      },
+      {
+        goal: 'Take Sedgewick Thrimble along by boat',
+        waiting: 'He is on the beach of his cove, by the jetty, with his hat on.',
+        task: {
+          by: 'ride',
+          person: 'sedgewick-thrimble',
+          from: { x: BRUSHWORK_AT.x + 3.4, y: 0.6, z: BRUSHWORK_AT.z + 11.4, turn: 20 },
+          to: { ...onDaylight(2, 101), reach: 16 },
+          aboard: 'Take Sedgewick Thrimble to Old Daylight',
+          fast: 'Softly! There is a ... no. There is only me. Do go on.',
+          says: [
+            {
+              at: 0.02,
+              line: 'I have brought a brush. I do not know what for. One feels undressed without a brush.',
+            },
+            {
+              at: 0.3,
+              line: 'I gave one of them five legs once. In a paper. I do hope that nobody there has read it.',
+            },
+            {
+              at: 0.6,
+              line: 'I always thought that they would be the colour of chalk. Is that not silly? They were never chalk.',
+            },
+            {
+              at: 0.88,
+              line: 'It is going grey. And there, in the middle, is it not. Somebody has left a lamp on.',
+            },
+          ],
+          reads: [
+            'He climbs out, and stops. In the sand before the jetty is a footprint. He walks all the way round it.',
+          ],
+        },
+      },
+      {
+        goal: 'Keep still beside him at dusk',
+        waiting:
+          'He is on the grass before the lake, dear, with his hat in his hands. Go and stand by him.',
+        stands: [{ person: 'sedgewick-thrimble', ...HIS_EVENING }],
+        task: {
+          by: 'still',
+          x: HIS_EVENING.x,
+          z: HIS_EVENING.z,
+          reach: 3.2,
+          seconds: 20,
+          time: ['dusk'],
+          reads: [
+            'The ground shakes a little. You wait for him to say something. He has opened his mouth for it.',
+            'He does not say anything. After a while he puts the brush away, in the pocket farthest down.',
+          ],
+        },
+      },
+      {
+        goal: 'Look in on Sedgewick Thrimble at home',
+        waiting:
+          'Somebody took him back over. He thanked them, I am told, by shaking hands with the boat.',
+        task: {
+          by: 'talk',
+          person: 'sedgewick-thrimble',
+          lines: [
+            '(He says nothing. He goes along the long table, as far as the neck, and stands before it.)',
+            '(He takes one bone, and turns it round, and lays it down a finger farther to the left.)',
+            '(Then he pushes something over to you, sits down, and looks at it until his tea is cold.)',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 6_000, xp: 8_000, bait: { id: 'amber-fly', count: 8 } },
   },
 ];
 

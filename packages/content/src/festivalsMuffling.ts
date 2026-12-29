@@ -1,5 +1,6 @@
 import { block, LINES } from './festivalDress.ts';
 import type { DoorsDeed, Festival } from './festivalTypes.ts';
+import { LIE_DOWN_AT } from './insides/lieDown.ts';
 import { LAWN, placements, type Row, TERRACE } from './maps/rows.ts';
 
 /**
@@ -55,6 +56,7 @@ export const SNOWED: readonly (readonly [
   ['market-stall', 9, 13.2, LAWN, -7.4, -90],
   ['market-stall', 9, 13.2, LAWN, -14.4, -90],
   ['well', 10, 1.1, LAWN, 0.9, 20],
+  ['lie-down-shed', 11, LIE_DOWN_AT.x, LAWN, LIE_DOWN_AT.z, LIE_DOWN_AT.turn],
 ];
 
 /** Snow lying on the grass between the lanes, which somebody sweeps. */

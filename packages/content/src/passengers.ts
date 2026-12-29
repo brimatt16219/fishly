@@ -10,7 +10,8 @@ import type { Quest, Townsperson } from './types.ts';
  * The people who are taken along by boat (task 5.117.6), each with the place they want
  * to go to. Pim's ride is a step of the tale of Stormcrown (`stormTale.ts`), and the
  * Purser of the Overdue goes on a shoulder instead (`places/crews/people.ts`). The scholar
- * of Brushwork Cove, whose place stands, and Gethin Slack have no ride yet.
+ * of Brushwork Cove goes to Old Daylight in an errand of that place (`daylightTale.ts`).
+ * Gethin Slack has no ride yet.
  */
 
 /** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign and the mailbox. */
@@ -30,6 +31,7 @@ export const RIDER_NECKS: Readonly<Record<string, number>> = {
   wren: 0.52,
   pim: 0.82,
   posthaste: 0.42,
+  'sedgewick-thrimble': 1.02,
 };
 
 /** Somebody with a small case. He never says who he is, and is about only when he wants to go. */
