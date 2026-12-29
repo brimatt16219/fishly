@@ -1,8 +1,9 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
 import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
+import { inRoom } from './insides/index.ts';
+import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
-import { at } from './maps/quayPlaces.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -572,9 +573,10 @@ export const LOOKS: LookCatalogue = {
     wake: 'none',
     glider: 'sheet',
   },
-  // In the market street of Lanternquay, beside the door of the clothes shop.
+  // Before the great glass behind the curtain of the Last Peg, on the market street of Lanternquay;
+  // and before the mirror of the undertaker's shop on Hollowkeel.
   wardrobes: [
-    { area: 'lanternquay', ...at.wardrobe() },
+    { area: 'lanternquay', ...inRoom(FITTING.room, FITTING.x, FITTING.z) },
     {
       area: 'lanternquay',
       ...DABNEYS_MIRROR,
@@ -582,5 +584,5 @@ export const LOOKS: LookCatalogue = {
       name: "Dabney Wrackley's, on Hollowkeel",
     },
   ],
-  wardrobeReach: 2.5,
+  wardrobeReach: 4,
 };

@@ -15,7 +15,7 @@ import { PlayerStore } from '../db/PlayerStore.ts';
 import type { Change, Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import { SPAWN } from './movement.ts';
-import { spotNear, walkSteps } from './testWalk.ts';
+import { legsTo, spotNear } from './testWalk.ts';
 
 /** The guided first catch, through a real room connection, into a database in memory. */
 let database: OpenDatabase;
@@ -69,10 +69,18 @@ async function join(devKey: string) {
   const step = (): number | undefined => guide[guide.length - 1];
   let walked = { x: SPAWN.x, z: SPAWN.z };
   const walkTo = async (to: { x: number; z: number }): Promise<void> => {
-    for (const spot of walkSteps(walked, to, WORLD_RULES.walkSpeed * 0.3)) {
-      walked = spot;
-      room.send(ROOM.move, { ...walked, facing: 0 });
-      await pause(100);
+    for (const leg of legsTo(walked, to, WORLD_RULES.walkSpeed * 0.3)) {
+      if ('door' in leg) {
+        room.send(ROOM.door, { type: 'through', door: leg.door, side: leg.side });
+        walked = { x: leg.out.x, z: leg.out.z };
+        await pause(150);
+        continue;
+      }
+      for (const spot of leg.steps) {
+        walked = spot;
+        room.send(ROOM.move, { ...walked, facing: 0 });
+        await pause(100);
+      }
     }
     await pause(150);
   };
@@ -110,6 +118,14 @@ describe('the guided first catch in the room', () => {
 
     await page.walkTo(inFront(SHOPS.merchants[0]));
     page.room.send(ROOM.bag, { type: 'sellAll' });
+    for (const [step, look] of [
+      ['book', 'book'],
+      ['rod', 'shop'],
+      ['map', 'chart'],
+    ] as const) {
+      await until(() => page.step() === at(step));
+      page.room.send(ROOM.guide, { type: 'look', at: look });
+    }
     await until(() => page.step() === at('save'));
 
     await page.server.saved();

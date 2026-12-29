@@ -589,6 +589,8 @@ export class Connection implements FishingLink {
   private readonly client: Client;
   /** In development, the key the server saves a stand-in under. */
   private devKey: string | undefined;
+  /** Whether a new character may begin in Old Bascombe's boat. Without, they begin on the pier. */
+  showsOpening = false;
   private started = false;
   private travelling = false;
 
@@ -1107,6 +1109,7 @@ export class Connection implements FishingLink {
       room = await this.client.joinOrCreate(ROOM_NAME, {
         look: this.look,
         ...(this.devKey && { devKey: this.devKey }),
+        ...(this.showsOpening && { opening: true }),
       });
     } catch (error) {
       // Not signed in, or not set up: joining again will not help.

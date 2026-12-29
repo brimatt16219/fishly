@@ -1,4 +1,3 @@
-import { LOOKS } from '../looks.ts';
 import type { Footprints, Placement } from '../types.ts';
 import footprints from './footprints.json' with { type: 'json' };
 import shape from './lanternquay.json' with { type: 'json' };
@@ -39,13 +38,6 @@ import {
 
 export { CLIFF, DECK, LAWN, SAND, TERRACE } from './rows.ts';
 
-/** The wardrobe on Lanternquay, from the game data, beside the door of the clothes shop until that opens. */
-function wardrobeRow(): Row {
-  const wardrobe = LOOKS.wardrobes.find((one) => one.area === 'lanternquay');
-  if (!wardrobe) throw new Error('Lanternquay has no wardrobe');
-  return ['wardrobe', wardrobe.x, LAWN, wardrobe.z, 90];
-}
-
 /** The beach and the sea floor. */
 export const SHORE = placements([['isle-shore', 0, 0, 0]]);
 /** The cliff in the east, where the lighthouse stands. */
@@ -65,7 +57,7 @@ export const LAMPS = placements(ISLAND_LAMPS);
 
 export const BUILDINGS = placements(ISLAND_BUILDINGS);
 
-export const PROPS = placements([wardrobeRow(), ...ISLAND_PROPS]);
+export const PROPS = placements(ISLAND_PROPS);
 
 /** The paved ground, piece by piece: cobbles are turned about, so that no two lie alike. */
 const PAVING = placements(

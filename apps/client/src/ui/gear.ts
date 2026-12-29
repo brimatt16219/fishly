@@ -204,9 +204,9 @@ export function earnWords(earn: Earn): string {
     case 'stall':
       return 'Sold under the old boat on the market street, every second night';
     case 'crate':
-      return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
+      return `In a crate at the Last Peg, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'wardrobe': {
-      const { name = 'the wardrobe' } = LOOKS.wardrobes.find(({ of }) => of === earn.at) ?? {};
+      const { name = 'the Last Peg' } = LOOKS.wardrobes.find(({ of }) => of === earn.at) ?? {};
       return `Sold at ${name} for ${earn.price.toLocaleString('en-GB')} coins`;
     }
     case 'level':

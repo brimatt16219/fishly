@@ -258,6 +258,38 @@ describe('the wardrobe', () => {
     expect(await ask(again, 'haystack')).toMatchObject({ problem: 'owned' });
   });
 
+  it('stands at home as well, for its owner, with what is theirs and nothing for sale', async () => {
+    const host = await home('presser-of-halls');
+    const guest = await join('borrower-of-halls');
+    // As those who signed in play: a stand-in may change anywhere.
+    for (const page of [host, guest]) Object.assign(page.seat, { standIn: false });
+    const id = await buy(host, 'clothes-press');
+    expect(await set(host, id, { x: 3, z: 1, turn: 0 })).toBeUndefined();
+    const before = { x: HALL.x + 3, z: HALL.z + 1.8 };
+    // Somebody has to have a fish in it for others to be shown in.
+    host.land();
+    const itemId = host.seat.bag.view().fish[0]?.id;
+    await problem(host, { type: 'put', tankId: 'first-light', itemId });
+
+    host.stand(HALL.x + 3, HALL.z + 4);
+    expect(await wear(host, { hat: 'straw' })).toMatchObject({ problem: 'away' });
+    host.stand(before.x, before.z);
+    expect(await wear(host, { hat: 'straw' })).toMatchObject({ ok: true });
+    expect(await wear(host, { costume: 'haystack' })).toMatchObject({ problem: 'unearned' });
+    expect(await ask(host, 'haystack')).toMatchObject({ problem: 'away' });
+
+    // It is nobody else's, nor is it there for a guest.
+    guest.stand(AQUARIUM.doors.x, AQUARIUM.doors.z);
+    const { halls } = await guest.ask<Extract<HallMessage, { type: 'halls' }>>(
+      ROOM.hall,
+      { type: 'halls', name: 'presser-of-halls' },
+      'halls',
+    );
+    await guest.ask(ROOM.hall, { type: 'visit', ref: halls[0]?.ref }, 'hall');
+    guest.stand(before.x, before.z);
+    expect(await wear(guest, { hat: 'straw' })).toMatchObject({ problem: 'away' });
+  });
+
   it('sells nothing to whoever has too little', async () => {
     const page = await join('threadbare-of-halls', 2_999);
     page.stand(spot?.x ?? 0, spot?.z ?? 0);

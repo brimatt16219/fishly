@@ -26,6 +26,8 @@ export interface FurnitureKind {
    * takes no floor. The board's face is at `WALL_FACE` in front of the middle.
    */
   wall?: true;
+  /** Whoever's hall it stands in may change at it into what is theirs. It sells nothing. */
+  dresses?: true;
   /** A fish out of its owner's book may be mounted on it, as long and as high as this, with its middle so high up. */
   mounts?: { long: number; high: number; y: number };
   /** It is not sold: whoever has done this may take one, for nothing. */

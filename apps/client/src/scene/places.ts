@@ -25,12 +25,15 @@ import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
 import { tuftsAt } from '../quarterholm/seasons';
+import { CAMERA_PITCH } from '../render/CameraRig';
+import { UNMIRRORED } from '../render/mirror';
 import type { LampSpot } from '../sky/lamps';
 import { createRandom } from '../util/random';
 import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
 import { byCell, CELL, type Cell, surfacesByCell } from './cells';
+import { neverMirrored } from './mirrored';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
 
 /**
@@ -50,6 +53,20 @@ const SHORE_PER_REED_CLUMP = 9;
 const REEDS_PER_CLUMP = 6;
 /** How much of the box a tree, bush or rock fits in counts as ground it stands on. */
 const PLANT_FOOTPRINT = 0.4;
+
+/**
+ * What lies flat in the ground: its shadow would fall under itself, and no water
+ * sees it. So it is drawn once, where all else is drawn again for the shadows
+ * and for the mirrored picture. A village has hundreds of these stones.
+ */
+const FLAT: ReadonlySet<string> = new Set([
+  'flagstone',
+  'cobbles',
+  'district-paving',
+  'yard-floor',
+]);
+/** Roofs on posts, with nothing under them but whoever walks in. */
+const OPEN_ROOFS: ReadonlySet<string> = new Set(['yard-roof']);
 
 /** What a place is made of. */
 export interface PlaceParts {
@@ -71,6 +88,8 @@ export interface PlaceParts {
   grassAbove?: number;
   /** The colours of the grass at a spot, if it has its own, or nothing where none grows. */
   tuftsAt?: (x: number, z: number) => readonly number[] | undefined;
+  /** The side of a patch of grass that is drawn or left out as one, if less than a cell (`CELL`), in metres. */
+  grassPatch?: number;
   /** Reeds grow along this waterline. */
   reeds?: readonly Corner[];
   /** Docks, steps and bridges. */
@@ -89,6 +108,8 @@ export interface PlaceParts {
   alsoPack?: string;
   /** It paints the light of its lamps on the ground itself, so no light is moved to them. */
   paintsLamps?: boolean;
+  /** Which of its things no water can mirror, by where they stand and how high over the sea their tops are. */
+  unmirrored?: (x: number, z: number, top: number) => boolean;
   /** What stands on it gives way to a player behind it or under it (`render/giveWay.ts`). */
   givesWay?: boolean;
 }
@@ -100,11 +121,20 @@ const LANTERNQUAY: PlaceParts = {
   lawn: GREEN,
   // The tops of the cliffs are part of the shore, above everything else on it.
   grassAbove: CLIFF - 0.1,
+  // Most of it is lawn, and half the tufts of whole cells would lie off the screen.
+  grassPatch: 20,
   reeds: LANTERNQUAY_MAP.land.sand ?? [],
   walkways: WALKWAYS,
   things: [...LAMPS, ...BUILDINGS, ...PROPS, ...PATHS, ...NATURE],
   afloat: AFLOAT,
   land: LANTERNQUAY_MAP.land,
+  unmirrored: neverMirrored(
+    Object.values(LANTERNQUAY_MAP.land),
+    LANTERNQUAY_MAP.waters
+      .filter(({ habitat }) => habitat === 'pond')
+      .map(({ outline }) => outline),
+    1 / Math.tan(CAMERA_PITCH),
+  ),
 };
 
 /** The file of the island that a room is under, whose things may stand in it as well. */
@@ -264,15 +294,16 @@ function* growPlants(
   const shoreAt = yield* surfacesByCell(shore);
   yield;
   const box = boxOf(place.land);
-  const perCell = Math.round(CELL * CELL * GRASS_PER_SQUARE_METRE);
-  for (let x = Math.floor(box.minX / CELL) * CELL; x < box.maxX; x += CELL) {
-    for (let z = Math.floor(box.minZ / CELL) * CELL; z < box.maxZ; z += CELL) {
+  const patch = place.grassPatch ?? CELL;
+  const perPatch = Math.round(patch * patch * GRASS_PER_SQUARE_METRE);
+  for (let x = Math.floor(box.minX / patch) * patch; x < box.maxX; x += patch) {
+    for (let z = Math.floor(box.minZ / patch) * patch; z < box.maxZ; z += patch) {
       const grass = {
         taken,
-        count: perCell,
-        // Each try counts, so a cell that is half sea gets half the grass.
-        tries: perCell,
-        sample: () => [x + random() * CELL, z + random() * CELL] as const,
+        count: perPatch,
+        // Each try counts, so a patch that is half sea gets half the grass.
+        tries: perPatch,
+        sample: () => [x + random() * patch, z + random() * patch] as const,
         minUp: 0.9,
       };
       const spots = yield* scatter({ ...grass, surfaces: lawnAt(x + 1, z + 1) });
@@ -285,7 +316,12 @@ function* growPlants(
       const dry = spots.filter(
         ({ x, z }) => poolLevel(x, z) === undefined && (!tuftsAt || tuftsAt(x, z)),
       );
-      if (dry.length > 0) plants.push(buildTufts(dry, GRASS, wind, random, tuftsAt));
+      if (dry.length > 0) {
+        const tufts = buildTufts(dry, GRASS, wind, random, tuftsAt);
+        // Reeds stand in the water and are seen in it. Grass is behind the beach.
+        tufts.layers.set(UNMIRRORED);
+        plants.push(tufts);
+      }
       yield;
     }
   }
@@ -366,8 +402,38 @@ export function* buildPlace(
     stands.filter(({ model }) => isGrowth(model)),
   );
   yield;
-  for (const placements of byCell(stands.filter(({ model }) => !isGrowth(model))).values()) {
+  for (const placements of byCell(stands.filter(({ model }) => FLAT.has(model))).values()) {
+    const paving = yield* models.placeSlowly(placements, place.givesWay);
+    paving.group.traverse((part) => {
+      part.castShadow = false;
+      part.layers.set(UNMIRRORED);
+    });
+    group.add(paving.group);
+    yield;
+  }
+  // A roof that one walks in under opens over whoever is there, also where the rest of the island does not.
+  const open = place.givesWay ? [] : stands.filter(({ model }) => OPEN_ROOFS.has(model));
+  if (open.length > 0) {
+    const roofs = yield* models.placeSlowly(open, true);
+    group.add(roofs.group);
+    cells.push({ group: roofs.group, box: new THREE.Box3().setFromObject(roofs.group) });
+    yield;
+  }
+  const raised = stands.filter(
+    (one) => !isGrowth(one.model) && !FLAT.has(one.model) && !open.includes(one),
+  );
+  // Of a town most stands too far from any water to be mirrored in it: that is a shape of its own.
+  const { unmirrored } = place;
+  const isInland = ({ model, x, y, z, scale = 1 }: Placement): boolean =>
+    unmirrored?.(x, z, y + (models.entry(model)?.variants[0]?.max[1] ?? 0) * scale) === true;
+  const inland = unmirrored ? raised.filter(isInland) : [];
+  const byWater = unmirrored ? raised.filter((one) => !inland.includes(one)) : raised;
+  const joined = [byWater, inland].flatMap((things, i) =>
+    [...byCell(things).values()].map((placements) => ({ placements, isMirrored: i === 0 })),
+  );
+  for (const { placements, isMirrored } of joined) {
     const cell = yield* models.placeSlowly(placements, place.givesWay);
+    if (!isMirrored) cell.group.traverse((part) => part.layers.set(UNMIRRORED));
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });

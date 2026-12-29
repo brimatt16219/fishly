@@ -4,6 +4,7 @@ import { KEEL, STOPP } from './insides/choirInsides.ts';
 import { STANDS } from './insides/danglesInsides.ts';
 import { DABNEYS_COUNTER } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
+import { SHOWROOM } from './insides/quayShops.ts';
 import { at } from './maps/quayPlaces.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
@@ -69,12 +70,12 @@ export const SHOPS: ShopRules = {
     // Before the stall of Sexton Moult in Undersold.
     { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],
-  // In front of the tackle shop on the rise.
+  // The showroom of the tackle shop on the rise: anywhere in it.
   rodShops: [
     {
       area: 'lanternquay',
-      ...at.tackle(0, 2.4),
-      reach: 2.5,
+      ...inRoom(SHOWROOM.room, SHOWROOM.x, SHOWROOM.z),
+      reach: SHOWROOM.reach,
       name: 'Tackle shop',
       wares: 'lanternquay',
       bags: true,

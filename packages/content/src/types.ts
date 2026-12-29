@@ -2454,8 +2454,11 @@ export interface TownsfolkRules {
 // ---------------------------------------------------------------- the guide
 
 /** What the room must see to move a player on from a step of the guide. */
-export const GUIDE_DONE_BY = ['talk', 'landed', 'sold', 'bought'] as const;
+export const GUIDE_DONE_BY = ['talk', 'landed', 'sold', 'bought', 'ashore', 'look'] as const;
 export type GuideDoneBy = (typeof GUIDE_DONE_BY)[number];
+/** A window that a step may ask a player to look into. */
+export const GUIDE_LOOKS = ['bag', 'book', 'shop', 'chart'] as const;
+export type GuideLook = (typeof GUIDE_LOOKS)[number];
 /** Where a step's marker points: the guide, a fish stall or a rod shop. */
 export const GUIDE_MARKERS = ['guide', 'merchant', 'rodShop'] as const;
 export type GuideMarker = (typeof GUIDE_MARKERS)[number];
@@ -2466,9 +2469,15 @@ export interface GuideStep {
   id: string;
   /**
    * `talk`: talking to the guide. `landed`: landing any fish. `sold`: selling
-   * any fish. `bought`: buying the guide's rod, or already owning it.
+   * any fish. `bought`: buying the guide's rod, or already owning it. `ashore`:
+   * being rowed in to the pier. `look`: looking into the window that `looks` names.
    */
   doneBy: GuideDoneBy;
+  looks?: GuideLook;
+  /** Done aboard the guide's boat, on the way in (`opening.ts`). */
+  aboard?: true;
+  /** The step after it, by id, or nothing after the last. The one that follows in the list if left out. */
+  next?: string | null;
   /** The goal line at the top of the screen. */
   goal: string;
   /** For `bought`: the goal line once the player has the coins. */
@@ -2485,7 +2494,12 @@ export interface GuideRules {
   guide: string;
   /** The rod a new player is guided to save for, by id. */
   rod: string;
+  /** Players are saved with a step's place in this list: new ones go at its end, and none is ever moved. */
   steps: readonly GuideStep[];
+  /** The step of the opening that a new character begins with, by id. */
+  opens: string;
+  /** Where somebody goes on ashore whose page cannot show the boat, by the step they were on. */
+  ashore: Readonly<Record<string, string>>;
 }
 
 // ---------------------------------------------------------------- quests
