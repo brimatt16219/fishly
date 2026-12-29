@@ -27,6 +27,7 @@ import { isGrowth, type Thicket } from '../models/Thicket';
 import { tuftsAt } from '../quarterholm/seasons';
 import type { LampSpot } from '../sky/lamps';
 import { createRandom } from '../util/random';
+import { UNMIRRORED } from '../render/mirror';
 import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
@@ -51,6 +52,13 @@ const REEDS_PER_CLUMP = 6;
 /** How much of the box a tree, bush or rock fits in counts as ground it stands on. */
 const PLANT_FOOTPRINT = 0.4;
 
+/**
+ * What lies flat in the ground: its shadow would fall under itself, and no water
+ * sees it. So it is drawn once, where all else is drawn again for the shadows
+ * and for the mirrored picture. A village has hundreds of these stones.
+ */
+const FLAT: ReadonlySet<string> = new Set(['flagstone', 'cobbles', 'district-paving']);
+
 /** What a place is made of. */
 export interface PlaceParts {
   /** Its id in the sea (`SEA.places`). */
@@ -71,6 +79,8 @@ export interface PlaceParts {
   grassAbove?: number;
   /** The colours of the grass at a spot, if it has its own, or nothing where none grows. */
   tuftsAt?: (x: number, z: number) => readonly number[] | undefined;
+  /** The side of a patch of grass that is drawn or left out as one, if less than a cell (`CELL`), in metres. */
+  grassPatch?: number;
   /** Reeds grow along this waterline. */
   reeds?: readonly Corner[];
   /** Docks, steps and bridges. */
@@ -100,6 +110,8 @@ const LANTERNQUAY: PlaceParts = {
   lawn: GREEN,
   // The tops of the cliffs are part of the shore, above everything else on it.
   grassAbove: CLIFF - 0.1,
+  // Most of it is lawn, and half the tufts of whole cells would lie off the screen.
+  grassPatch: 20,
   reeds: LANTERNQUAY_MAP.land.sand ?? [],
   walkways: WALKWAYS,
   things: [...LAMPS, ...BUILDINGS, ...PROPS, ...PATHS, ...NATURE],
@@ -262,15 +274,16 @@ function* growPlants(
   const shoreAt = yield* surfacesByCell(shore);
   yield;
   const box = boxOf(place.land);
-  const perCell = Math.round(CELL * CELL * GRASS_PER_SQUARE_METRE);
-  for (let x = Math.floor(box.minX / CELL) * CELL; x < box.maxX; x += CELL) {
-    for (let z = Math.floor(box.minZ / CELL) * CELL; z < box.maxZ; z += CELL) {
+  const patch = place.grassPatch ?? CELL;
+  const perPatch = Math.round(patch * patch * GRASS_PER_SQUARE_METRE);
+  for (let x = Math.floor(box.minX / patch) * patch; x < box.maxX; x += patch) {
+    for (let z = Math.floor(box.minZ / patch) * patch; z < box.maxZ; z += patch) {
       const grass = {
         taken,
-        count: perCell,
-        // Each try counts, so a cell that is half sea gets half the grass.
-        tries: perCell,
-        sample: () => [x + random() * CELL, z + random() * CELL] as const,
+        count: perPatch,
+        // Each try counts, so a patch that is half sea gets half the grass.
+        tries: perPatch,
+        sample: () => [x + random() * patch, z + random() * patch] as const,
         minUp: 0.9,
       };
       const spots = yield* scatter({ ...grass, surfaces: lawnAt(x + 1, z + 1) });
@@ -283,7 +296,12 @@ function* growPlants(
       const dry = spots.filter(
         ({ x, z }) => poolLevel(x, z) === undefined && (!tuftsAt || tuftsAt(x, z)),
       );
-      if (dry.length > 0) plants.push(buildTufts(dry, GRASS, wind, random, tuftsAt));
+      if (dry.length > 0) {
+        const tufts = buildTufts(dry, GRASS, wind, random, tuftsAt);
+        // Reeds stand in the water and are seen in it. Grass is behind the beach.
+        tufts.layers.set(UNMIRRORED);
+        plants.push(tufts);
+      }
       yield;
     }
   }
@@ -364,7 +382,17 @@ export function* buildPlace(
     stands.filter(({ model }) => isGrowth(model)),
   );
   yield;
-  for (const placements of byCell(stands.filter(({ model }) => !isGrowth(model))).values()) {
+  for (const placements of byCell(stands.filter(({ model }) => FLAT.has(model))).values()) {
+    const paving = yield* models.placeSlowly(placements, place.givesWay);
+    paving.group.traverse((part) => {
+      part.castShadow = false;
+      part.layers.set(UNMIRRORED);
+    });
+    group.add(paving.group);
+    yield;
+  }
+  const raised = stands.filter(({ model }) => !isGrowth(model) && !FLAT.has(model));
+  for (const placements of byCell(raised).values()) {
     const cell = yield* models.placeSlowly(placements, place.givesWay);
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
