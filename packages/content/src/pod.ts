@@ -64,6 +64,8 @@ export const POD: PodRules = {
         [750, -930],
       ],
       on: [
+        // Clear of Simmerdown.
+        [200, -365],
         [330, -190],
         [380, -180],
         [520, -170],

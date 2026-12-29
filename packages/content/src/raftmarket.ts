@@ -68,7 +68,7 @@ export const RAFTMARKET: RaftmarketRules = {
     { id: 'scales', words: 'off the Weighhouse', x: -431, z: 245 },
     { id: 'palm', words: 'off the Open Palm', x: 153, z: -7 },
     { id: 'bar', words: 'off Gullwing Bar', x: -130, z: 278 },
-    { id: 'knoll', words: 'off Tidelight Knoll', x: 228, z: -189 },
+    { id: 'knoll', words: 'off the sands of Simmerdown', x: 180, z: -120 },
     { id: 'stack', words: "off Pedlar's Stack", x: 139, z: 194 },
     { id: 'clock', words: 'off Stopclock', x: 539, z: 67 },
   ],
