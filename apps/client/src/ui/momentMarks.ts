@@ -9,6 +9,7 @@ import {
   sleepyOf,
   tapsIn,
   waveOn,
+  whirlOn,
 } from '@fishly/shared';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
@@ -36,8 +37,13 @@ export interface MomentPicture {
   tune?: { notes: number[]; isNow: boolean; sleepy: number; isHit: boolean };
   /** Lamps along the track, and how many burn. */
   lamps?: { lit: number; of: number };
+  /** A whirlpool: where its eye is, how far it has turned, which picture of it, and how far it draws. */
+  whirl?: { at: number; share: number; turn: number };
   /** How near a charge, a lid or a hand is, in steps of a share, and what it is. */
-  ready?: { kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes'; share: number };
+  ready?: {
+    kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'shots';
+    share: number;
+  };
   /** Suds: how many taps have counted, whether the next would, and whether one just has. */
   taps?: { done: number; of: number; isReady: boolean; isHit: boolean };
   /** The fish smoulders: which of two pictures of it. */
@@ -45,7 +51,7 @@ export interface MomentPicture {
   /** Just struck: how far the ring round the fish has gone, 0 to 1. */
   burst?: {
     share: number;
-    by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'taps';
+    by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'taps' | 'whirl' | 'shots';
   };
 }
 
@@ -124,6 +130,16 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
     if (since >= 0 && since < 1) {
       picture.burst = { share: Math.floor(since * 8) / 8, by: moment.kind };
     }
+    if (moment.kind === 'whirl') {
+      const share = whirlOn(moment, own, step);
+      if (share !== undefined && share < 1) {
+        const turn = Math.floor((step / stepsPerSecond) * 10) % 4;
+        picture.whirl = { at: own.spot, share: Math.floor(share * FINE) / FINE, turn };
+        return;
+      }
+    }
+    // The last one is gone.
+    if (moment.kind === 'shots' && own.done >= moment.most) return;
     if (moment.kind === 'lamps') {
       // All of them burn for as long as the burst is seen.
       const lit = picture.burst ? moment.count : lampsLit(moment, own);
@@ -207,6 +223,7 @@ const SUD = ['.##.', '#..#', '#..#', '.##.'];
 const STAR = ['..#..', '..#..', '#####', '.###.', '.#.#.'];
 /** Up and down: where a tap would count now. */
 const TAP = ['..#..', '.###.', '.....', '.###.', '..#..'];
+const SPRAT = ['#.#..', '.#...', '###..', '###..', '###..', '.#...'];
 const LID = ['.....#.....', '....###....', '..#######..', '.#########.', '###########'];
 
 function put(
@@ -239,12 +256,41 @@ function edged(
   put(sprite, rows, colour, [left, top], flip);
 }
 
+/** Arms of water that run in to the eye from both sides, one step nearer in each picture. */
+function drawWhirl(
+  sprite: Sprite,
+  { at, share, turn }: NonNullable<MomentPicture['whirl']>,
+  { left, top, room, tall }: Track,
+): void {
+  const eye = left + Math.round(at * (room - 1));
+  const wide = Math.round(Math.min(1, share * 6 + 0.3) * 44);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const away = 5 + i * 8 - turn * 2;
+      const x = eye + side * away;
+      if (away < 4 || away > wide || x < left + 1 || x >= left + room - 1) continue;
+      // A hook of foam, taller the farther out it is, so that the whole reads as a funnel.
+      const tallest = Math.min(tall, 3 + i * 2);
+      const y = top + Math.floor((tall - tallest) / 2);
+      fill(sprite, x - 1, y, 3, tallest, DARK);
+      fill(sprite, x, y, 1, tallest, i % 2 === 0 ? CREAM : BLUE);
+      const lean = x - side;
+      if (lean > left) fill(sprite, lean, y, 1, 1, CREAM);
+    }
+  }
+  const middle = top + Math.floor(tall / 2);
+  fill(sprite, eye - 3, middle - 2, 7, 5, DARK);
+  fill(sprite, eye - 2, middle - 1, 5, 3, BLUE);
+  fill(sprite, eye - 1, middle, 3, 1, DARK);
+}
+
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit, taps, ready }: MomentPicture,
+  { wave, lamps, second, isHit, taps, ready, whirl }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
+  if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
   if (lamps) {
     // Nine little lanterns that hang from the upper edge of the track.
     const step = room / lamps.of;
@@ -340,6 +386,12 @@ export function drawMomentsOver(
       const up = side === tiptoe ? 3 : 0;
       edged(sprite, FOOT, CREAM, [x, top + tall - FOOT.length - 1 - up], side === 1);
     }
+  }
+  if (ready?.kind === 'whirl') drawGauge(sprite, ready.share, lies);
+  if (ready?.kind === 'shots') {
+    drawGauge(sprite, ready.share, lies);
+    // One of the small ones over the fish, nose down, once it may be fired.
+    if (ready.share >= 1) edged(sprite, SPRAT, CREAM, [middle - 2, Math.max(1, top - 6)]);
   }
   if (ready?.kind === 'charge') drawGauge(sprite, ready.share, lies);
   if (burst) drawBurst(sprite, burst, lies, fish);
@@ -467,7 +519,7 @@ function drawBurst(
       ? GREEN
       : by === 'charge'
         ? ORANGE
-        : by === 'grapnel' || by === 'taps'
+        : by === 'grapnel' || by === 'taps' || by === 'whirl'
           ? BLUE
           : GOLD;
   // The whole track rings.

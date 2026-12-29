@@ -31,7 +31,13 @@ export type MomentEffect =
   | 'momentDrawn'
   | 'momentDrink'
   | 'momentCopy'
-  | 'momentHalf';
+  | 'momentHalf'
+  | 'momentWhirl'
+  | 'momentWhirled'
+  | 'momentLoaded'
+  | 'momentSprat'
+  | 'momentGift'
+  | 'momentFind';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -70,6 +76,58 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         attack: 0.05,
         decay: 0.8,
       });
+    },
+    momentWhirl: (kit, out, when) => {
+      // Water that goes round, three times, and a waltz in it.
+      [330, 494, 494, 330, 523, 523].forEach((from, i) => {
+        tone(kit, out, when + i * 0.3, { wave: 'triangle', from, peak: 0.055, decay: 0.34 });
+      });
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 300,
+        to: 1100,
+        peak: 0.12,
+        attack: 0.7,
+        decay: 2.2,
+      });
+    },
+    momentWhirled: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 660, to: 110, peak: 0.16, decay: 0.4 });
+      return hiss(kit, out, when + 0.2, {
+        filter: 'lowpass',
+        from: 1800,
+        to: 300,
+        peak: 0.16,
+        decay: 0.6,
+      });
+    },
+    momentLoaded: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'square', from: 196, peak: 0.04, decay: 0.05 });
+      return tone(kit, out, when + 0.08, { wave: 'square', from: 294, peak: 0.05, decay: 0.07 });
+    },
+    momentSprat: (kit, out, when) => {
+      // A small gun and a wet landing.
+      hiss(kit, out, when, { filter: 'lowpass', from: 1900, to: 200, peak: 0.22, decay: 0.22 });
+      tone(kit, out, when, { wave: 'sine', from: 210, to: 70, peak: 0.24, decay: 0.2 });
+      tone(kit, out, when + 0.05, { wave: 'sine', from: 1300, to: 620, peak: 0.05, decay: 0.3 });
+      return hiss(kit, out, when + 0.34, {
+        filter: 'bandpass',
+        from: 1500,
+        to: 500,
+        peak: 0.15,
+        decay: 0.3,
+      });
+    },
+    momentGift: (kit, out, when) => {
+      [523, 659, 784, 1047].forEach((from, i) => {
+        tone(kit, out, when + i * 0.08, { wave: 'triangle', from, peak: 0.08, decay: 0.3 });
+      });
+      return tone(kit, out, when + 0.42, { wave: 'sine', from: 1568, peak: 0.05, decay: 0.6 });
+    },
+    momentFind: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'square', from: 165, to: 120, peak: 0.08, decay: 0.1 });
+      tone(kit, out, when + 0.12, { wave: 'square', from: 147, to: 110, peak: 0.08, decay: 0.12 });
+      return tone(kit, out, when + 0.3, { wave: 'triangle', from: 988, peak: 0.08, decay: 0.45 });
     },
     momentDrops: (kit, out, when) =>
       tone(kit, out, when, { wave: 'sine', from: 900, to: 420, peak: 0.05, decay: 0.5 }),

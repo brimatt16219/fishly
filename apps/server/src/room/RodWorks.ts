@@ -92,6 +92,14 @@ export class RodWorks {
     if (seat) this.room.write(seat, (store, who) => store.setQuest(who, record));
   }
 
+  /** Small fish out of the bag that a rod has fired. They go in the write that keeps what it remembers. */
+  spend(seat: Seat, rodId: string, itemIds: readonly string[]): void {
+    const record = this.put(seat.id, rodId, this.of(seat.id, rodId));
+    seat.bag.handOver(itemIds);
+    this.room.write(seat, (store, who) => store.setQuest(who, record, { given: itemIds }));
+    this.room.bagChanged(seat);
+  }
+
   /** For looking at it: the rod in hand has had so many clean catches, and its hand is full. */
   force(seat: Seat, turns: number): void {
     const { id: rodId, gives } = seat.host.working;
@@ -170,12 +178,12 @@ export class RodWorks {
     this.showMoment(seat.id, moment, n);
   }
 
-  /** Everybody near sees it, but for whoever did it, whose page has it already. */
-  showMoment(by: string, moment: RodSight, n = 0): void {
+  /** Everybody near sees it, but for whoever did it, whose page has it already unless it comes `own`. */
+  showMoment(by: string, moment: RodSight, n = 0, own = false): void {
     const from = this.room.seat(by);
     if (!from) return;
     for (const seat of this.room.seats()) {
-      if (seat === from || seat.inside !== from.inside) continue;
+      if ((seat === from && !own) || seat.inside !== from.inside) continue;
       const { x, z } = seat.placed;
       if (Math.hypot(x - from.placed.x, z - from.placed.z) > SEEN_WITHIN) continue;
       this.tell(seat, { type: 'did', by, moment, n });

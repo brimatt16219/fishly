@@ -28,6 +28,10 @@ export interface RodDeskOptions {
   door: (message: Extract<RodMessage, { type: 'door' }>) => void;
   /** The rod has copied a fish that somebody near landed. */
   copied: (message: Extract<RodMessage, { type: 'copied' }>) => void;
+  /** Somebody near has handed the player a fish, or the player has handed one round. */
+  gifted: (message: Extract<RodMessage, { type: 'gifted' | 'gave' }>) => void;
+  /** Small fish lie ready to be fired, or have been. */
+  shots: (message: Extract<RodMessage, { type: 'loaded' | 'fired' }>) => void;
   /** Nothing in the bag is what the door by the player asks for. Whether there is such a door. */
   offered: (problem: RodProblem) => boolean;
   /** How high the water stands at a spot. */
@@ -70,6 +74,14 @@ export class RodDesk {
         break;
       case 'copied':
         this.options.copied(message);
+        break;
+      case 'gifted':
+      case 'gave':
+        this.options.gifted(message);
+        break;
+      case 'loaded':
+      case 'fired':
+        this.options.shots(message);
         break;
       case 'left':
         this.lay(message.all);

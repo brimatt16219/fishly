@@ -140,6 +140,19 @@ function momentWords(moment: RodMoment): string[] {
         `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
         `It takes it for night, and stops for ${moment.stops} s`,
       ];
+    case 'whirl':
+      return [
+        `${moment.holds} s on a fish, and the water under your bar starts to turn`,
+        `For ${moment.turns} s it draws the fish to that spot, from anywhere on the track`,
+        `Hold the fish as it closes: ${worth}`,
+      ];
+    case 'shots':
+      return [
+        `Loads up to ${moment.most} small, plain fish out of your bag`,
+        `${moment.aims} s on a fish, and the second key fires one: ${worth}`,
+        `The big one stops for ${moment.stops} s. The small one is gone for good`,
+        'Never a favourite, a Rare fish, or one that somebody asked you for',
+      ];
   }
 }
 
@@ -362,6 +375,16 @@ const WORDS: Words = {
     `After ${every} catches it copies the next fish landed within ${radius} m`,
     `In the same water, up to ${rarest}. They keep theirs`,
     'A copy is plain, and counts for the bag alone',
+  ],
+  gifts: ({ every, radius, rarest, most }) => [
+    `After ${every} catches the next fish is for everybody who fishes near`,
+    `Up to ${most} others within ${radius} m, in the same water, up to ${rarest}`,
+    'They get a plain one for the bag. You keep yours',
+  ],
+  finds: ({ every, bottle, chest }) => [
+    `After ${every} catches something else comes up as well`,
+    `A crate, a bottle with a map (${percent(bottle)}) or a chest (${percent(chest)})`,
+    'It counts towards the finds of the hour',
   ],
   half: ({ of, radius, near, whole }) => [
     `One half of a pair: the ${of}`,

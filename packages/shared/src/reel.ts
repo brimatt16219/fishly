@@ -216,6 +216,8 @@ export interface ReelResult {
   broke?: true;
   /** Set with a rod that has a hand of its own: how often that snatched. */
   snatched?: number;
+  /** Set with a rod that fires small fish: how many of them. */
+  fired?: number;
   /** A second fish is in the pocket, and comes up with this one. */
   pocketed?: true;
   /** Set with a rod that saves hearts: how many the fight took. */
@@ -648,6 +650,9 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     ...(setup.frost && { frosted: state.outcome === 'landed' && state.frost >= 1 }),
     ...(setup.moments?.some(({ kind }) => kind === 'hand') && {
       snatched: timesDone('hand', setup.moments, state.moments),
+    }),
+    ...(setup.moments?.some(({ kind }) => kind === 'shots') && {
+      fired: timesDone('shots', setup.moments, state.moments),
     }),
     ...(state.outcome === 'landed' &&
       timesDone('pair', setup.moments, state.moments) > 0 && { pocketed: true }),

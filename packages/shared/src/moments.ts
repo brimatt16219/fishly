@@ -36,6 +36,8 @@ export type MomentStep =
   | { kind: 'dodge'; every: number; drops: number; brings: number; near: number; far: number }
   | { kind: 'tiptoe'; from: number; brings: number }
   | { kind: 'pair'; holds: number; strays: number; swims: number; brings: number }
+  | { kind: 'whirl'; holds: number; turns: number; pulls: number; brings: number }
+  | { kind: 'shots'; holds: number; most: number; brings: number; stops: number }
   | {
       kind: 'tune';
       beat: number;
@@ -150,6 +152,18 @@ export function momentSteps(
         const holds = Math.round(one.share / fill);
         return { kind: 'pair', holds, strays: one.strays, swims: SWIMS / rate, brings };
       }
+      case 'whirl':
+        return {
+          kind: 'whirl',
+          holds: steps(one.holds),
+          turns: steps(one.turns),
+          pulls: one.pulls,
+          brings,
+        };
+      case 'shots': {
+        const [holds, stops] = [steps(one.aims), steps(one.stops)];
+        return { kind: 'shots', holds, most: one.most, brings, stops };
+      }
       case 'tune':
         return {
           kind: 'tune',
@@ -263,13 +277,26 @@ export const tapsIn = ({ round }: Of<'taps'>, { done }: Pick<MomentKept, 'done'>
 
 /** How near a charge, a lid or a hand is to its moment, or a second fish to the pocket, from 0 to 1. */
 export const readyOf = (
-  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair'>,
+  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair' | 'whirl' | 'shots'>,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
+/** How far a whirlpool has turned, 0 to 1, while one is open. Its eye is at `spot`. */
+export function whirlOn(
+  { turns }: Of<'whirl'>,
+  { near }: Pick<MomentKept, 'near'>,
+  step: number,
+): number | undefined {
+  const age = step - near;
+  return age >= 0 && age <= turns ? age / turns : undefined;
+}
+/** Small fish that still lie ready. */
+export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
+  Math.max(0, most - done);
+
 /** Whether a press of the second button is of any use on a rod with these. */
 export const takesPress = (moments: readonly MomentStep[] | undefined): boolean =>
-  moments?.some(({ kind }) => kind === 'charge' || kind === 'tune') ?? false;
+  moments?.some(({ kind }) => kind === 'charge' || kind === 'tune' || kind === 'shots') ?? false;
 
 /** How often one of a kind has done what it does. */
 export function timesDone(
@@ -340,6 +367,9 @@ export function playMoments(
   });
   const wave = moments.find((one) => one.kind === 'wave');
   if (wave) carry(wave, kept, now);
+  const whirl = moments.findIndex((one) => one.kind === 'whirl');
+  const [turning, eye] = [moments[whirl], kept.each[whirl]];
+  if (turning?.kind === 'whirl' && eye) draw(turning, eye, kept, now);
   // Every other step the fish waits, which is half its speed.
   if (given.stops === 0 && now.step < kept.burnsUntil && now.step % 2 === 1 && !now.inTheAir) {
     given.stops = 1;
@@ -448,6 +478,28 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.held = 0;
       own.done++;
       return true;
+    case 'whirl': {
+      const share = whirlOn(moment, own, step);
+      if (share !== undefined) {
+        // It closes over whatever is held in it.
+        if (share < 1 || !holds) return false;
+        own.done++;
+        return true;
+      }
+      if (!holds || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.spot = bar;
+      own.near = step;
+      return false;
+    }
+    case 'shots':
+      if (now.pressed && holds && own.held >= moment.holds && own.done < moment.most) {
+        own.held = 0;
+        own.done++;
+        return true;
+      }
+      if (holds && own.held < moment.holds && ++own.held === moment.holds) own.near = step;
+      return false;
     case 'dodge': {
       if (step >= moment.every && step % moment.every === 0) {
         own.spot = spotFor(moment, step / moment.every, place);
@@ -505,4 +557,21 @@ function carry(wave: Of<'wave'>, kept: MomentsKept, { inside }: MomentNow): void
   }
   const back = wave.carries / Math.max(1, wave.crosses * LET_GO);
   kept.shift = kept.shift > back ? kept.shift - back : kept.shift < -back ? kept.shift + back : 0;
+}
+
+/** The share of its time in which a whirlpool has drawn the fish in, from as far as it can reach. */
+const DRAWN = 0.35;
+
+/** Draws the marker to the eye of a whirlpool, however its path would go, and lets it back after. */
+function draw(whirl: Of<'whirl'>, own: MomentKept, kept: MomentsKept, now: MomentNow): void {
+  const { pulls, turns } = whirl;
+  const share = whirlOn(whirl, own, now.step);
+  const isOpen = share !== undefined && share < 1;
+  // One that is in the air is not in the water.
+  if (now.inTheAir) return;
+  const path = now.place - kept.shift;
+  const goal = isOpen ? Math.min(pulls, Math.max(-pulls, own.spot - path)) : 0;
+  const most = pulls / Math.max(1, turns * DRAWN);
+  const off = goal - kept.shift;
+  kept.shift += Math.min(most, Math.max(-most, off));
 }

@@ -101,7 +101,17 @@ const POSSER = { over: 0.75, stays: 1.6, dips: 0.2 };
 const DRAPES = { waits: 5, wide: 1.9, stays: 1.7 };
 const GLASS = { over: 0.75, stays: 5.5 };
 const HALF = { stays: 8, over: 2.9 };
+const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
+const SPRAT = { flies: 0.42 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
+
+type OverHead = 'drink' | 'copy' | 'gift' | 'find';
+const OVER_HEAD: Record<OverHead, { model: string; sound: MomentEffect; ramp: THREE.Color[] }> = {
+  drink: { model: 'moment-drink', sound: 'momentDrink', ramp: FOAM },
+  copy: { model: 'moment-copy', sound: 'momentCopy', ramp: STEAM },
+  gift: { model: 'moment-gift', sound: 'momentGift', ramp: LIGHTS },
+  find: { model: 'moment-find', sound: 'momentFind', ramp: SUNNY },
+};
 
 export class MomentShow {
   readonly group = new THREE.Group();
@@ -134,7 +144,7 @@ export class MomentShow {
 
   show(who: string, kind: ShownMoment, n: number, isOwn: boolean): void {
     this.prepare();
-    if (kind === 'drink' || kind === 'copy') {
+    if (kind === 'drink' || kind === 'copy' || kind === 'gift' || kind === 'find') {
       this.overhead(who, kind, n, isOwn);
       return;
     }
@@ -192,6 +202,12 @@ export class MomentShow {
         break;
       case 'drapes':
         this.drapes(who, n, here, isOwn);
+        break;
+      case 'whirl':
+        this.whirl(who, n, here, isOwn);
+        break;
+      case 'shots':
+        this.shot(who, n, here, isOwn);
         break;
       case 'half':
         this.half(who, here, isOwn);
@@ -922,17 +938,97 @@ export class MomentShow {
     });
   }
 
-  /** What stands over somebody's head after a catch: a drink with a straw in it, or a fish on paper. */
-  private overhead(who: string, kind: 'drink' | 'copy', n: number, isOwn: boolean): void {
+  /** The water turns round the bobber, wider and wider, and shuts over the fish at the end. */
+  private whirl(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const mine = this.live.filter((one) => one.who === who && one.kind === 'whirl');
+    if (n === 1) {
+      this.sound('momentWhirled', at, isOwn);
+      const { x, z } = at.bobber;
+      for (const one of mine) one.lasts = Math.min(one.lasts, one.age + WHIRL.shuts);
+      this.options.splash(x, z, 26, 2);
+      this.options.ripple(x, z);
+      this.spray(x, at.bobber.y + 0.2, z, 18, FOAM, { up: 3.2, out: 1.1 });
+      return;
+    }
+    for (const one of mine) this.drop(one);
+    this.sound('momentWhirl', at, isOwn);
+    this.options.ripple(at.bobber.x, at.bobber.z);
+    this.add(who, 'whirl', 'moment-whirl', 0, WHIRL.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const opens = out(live.age / 0.8);
+      const shuts = share((live.lasts - live.age) / WHIRL.shuts);
+      const wide = Math.max(0.01, WHIRL.size * opens * (0.25 + shuts * 0.75));
+      live.object.position.set(bobber.x, this.level(bobber) + 0.05, bobber.z);
+      live.object.rotation.y = live.age * (3.4 + (1 - shuts) * 8);
+      live.object.scale.set(wide, Math.max(0.01, opens * shuts), wide);
+      if (random() < delta * 22 * this.options.sparks.share) {
+        // Drops that go round with it, and inwards.
+        const angle = between(0, Math.PI * 2);
+        const far = between(0.9, 1.7) * opens;
+        this.options.sparks.add({
+          x: bobber.x + Math.cos(angle) * far,
+          y: this.level(bobber) + 0.12,
+          z: bobber.z + Math.sin(angle) * far,
+          vx: Math.sin(angle) * 1.8 - Math.cos(angle) * 0.7,
+          vy: between(0.2, 0.6),
+          vz: -Math.cos(angle) * 1.8 - Math.sin(angle) * 0.7,
+          gravity: 0.6,
+          life: between(0.5, 0.8),
+          ramp: FOAM,
+          shapes: ['pair', 'dot', 'dot'],
+        });
+      }
+    });
+  }
+
+  /** A small fish out of the rod, end over end, into the side of the big one. */
+  private shot(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 0) {
+      this.sound('momentLoaded', at, isOwn);
+      this.flash(at, STEAM, 5);
+      return;
+    }
+    this.sound('momentSprat', at, isOwn);
+    this.flash(at, FIRE, 12);
+    this.smoke(at.tip.x, at.tip.y, at.tip.z, 5);
+    const from = at.tip.clone();
+    this.add(who, 'shots', 'moment-sprat', 0, SPRAT.flies, at, (live) => {
+      const t = live.age / live.lasts;
+      const to = live.at.bobber;
+      live.object.position.lerpVectors(from, to, t);
+      live.object.position.y += Math.sin(t * Math.PI) * 1.1;
+      live.object.rotation.set(t * Math.PI * 2, turnTo(to.x - from.x, to.z - from.z), 0, 'YXZ');
+      live.object.scale.setScalar(1.6);
+    });
+    const lands = (): void => {
+      const { x, y, z } = at.bobber;
+      this.options.splash(x, z, 24, 1.9);
+      this.options.ripple(x, z);
+      this.spray(x, y + 0.3, z, 12, FOAM, { up: 2.6, out: 1.6 });
+      if (isOwn) this.options.shake(1, 0.12);
+    };
+    const flying = this.live.at(-1);
+    if (flying?.kind === 'shots' && flying.who === who) flying.ends = lands;
+    else lands();
+  }
+
+  /**
+   * What stands over somebody's head after a catch: a drink with a straw in it, a fish on paper,
+   * a parcel for everybody, or a crate, a bottle or a chest.
+   */
+  private overhead(who: string, kind: OverHead, n: number, isOwn: boolean): void {
     const head = this.options.over(who)?.clone();
     if (!head) return;
     const at = { bobber: head, tip: head.clone() };
     const isDrink = kind === 'drink';
-    this.sound(isDrink ? 'momentDrink' : 'momentCopy', at, isOwn);
-    this.spray(head.x, head.y + 0.3, head.z, 12, isDrink ? FOAM : STEAM, { up: 1.6, out: 1.1 });
+    this.sound(OVER_HEAD[kind].sound, at, isOwn);
+    this.spray(head.x, head.y + 0.3, head.z, kind === 'gift' ? 22 : 12, OVER_HEAD[kind].ramp, {
+      up: 1.6,
+      out: 1.1,
+    });
     for (const one of this.live.filter((live) => live.who === who && live.isOver)) this.drop(one);
-    const model = isDrink ? 'moment-drink' : 'moment-copy';
-    this.add(who, kind, model, isDrink ? n : 0, GLASS.stays, at, (live, delta) => {
+    const version = kind === 'drink' || kind === 'find' ? n : 0;
+    this.add(who, kind, OVER_HEAD[kind].model, version, GLASS.stays, at, (live, delta) => {
       const over = this.options.over(who);
       if (over) live.at.bobber.copy(over);
       const { x, y, z } = live.at.bobber;

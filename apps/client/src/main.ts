@@ -3470,7 +3470,7 @@ async function start(): Promise<void> {
   const reelTip = new THREE.Vector3();
   const reelHead = new THREE.Vector3();
   /** What comes up over the player's own head, once the card of the catch is out of the way. */
-  let overheadDue: { kind: 'drink' | 'copy'; n: number } | undefined;
+  let overheadDue: { kind: 'drink' | 'copy' | 'gift' | 'find'; n: number } | undefined;
   /** The big moments of rods at the reel, of everybody near. */
   const rodMoments = new MomentShow({
     models,
@@ -3505,7 +3505,33 @@ async function start(): Promise<void> {
   });
   if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
-    did: ({ by, moment, n }) => rodMoments.show(by, moment, n, false),
+    did: ({ by, moment, n }) => {
+      // What came up with a catch waits for the card of it.
+      if (by === link.id && (moment === 'gift' || moment === 'find')) {
+        overheadDue = { kind: moment, n };
+      } else rodMoments.show(by, moment, n, false);
+    },
+    gifted: (message) => {
+      const name = FISH.find(({ id }) => id === message.fishId)?.name ?? 'fish';
+      if (message.type === 'gave') {
+        const { to } = message;
+        say(`One for each: ${to === 1 ? 'one other' : `${to} others`} got the ${name} too.`, 5);
+        return;
+      }
+      overheadDue = { kind: 'gift', n: 0 };
+      const from = others.nameOf(message.from) ?? 'Somebody';
+      say(`${from} gave you a ${name}: ${formatWeight(message.grams)}.`, 5);
+    },
+    shots: ({ type, fish }) => {
+      const words = [...new Set(fish)].map((id) => {
+        const name = FISH.find((one) => one.id === id)?.name ?? 'fish';
+        const count = fish.filter((one) => one === id).length;
+        return count > 1 ? `${count} ${name}` : name;
+      });
+      if (type === 'fired') say(`Fired: ${words.join(', ')}.`, 4);
+      else if (words.length > 0) say(`Loaded: ${words.join(', ')}.`, 4);
+      else say('Nothing small enough in your bag to fire.', 4);
+    },
     copied: ({ from, fishId, grams }) => {
       overheadDue = { kind: 'copy', n: 0 };
       const name = FISH.find(({ id }) => id === fishId)?.name ?? 'fish';
