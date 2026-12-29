@@ -54,7 +54,7 @@ export class BedPanel extends ListPanel {
     return {
       title: 'Your bed',
       body: [{ picture: this.options.picture(bed.fishId), name: is, details: [then] }],
-      foot: [dig, this.closing()],
+      foot: [dig],
     };
   }
 

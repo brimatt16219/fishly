@@ -339,7 +339,7 @@ export class SettingsPanel extends GameWindow {
       rows.push(group('Account'), this.account);
     }
     const { scrollTop } = this.scroller;
-    this.put({ title: 'Settings', body: rows, news: this.said, foot: [this.closing()] });
+    this.put({ title: 'Settings', body: rows, news: this.said });
     this.scroller.scrollTop = scrollTop;
   }
 }

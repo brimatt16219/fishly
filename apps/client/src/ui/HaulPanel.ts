@@ -57,7 +57,6 @@ export class HaulPanel extends ListPanel {
   }
 
   protected override draw(): ListPage {
-    const ok = this.goButton('OK', () => this.close());
     const again = this.button('Same bait again', () => {
       this.options.baitAgain();
       this.close();
@@ -66,7 +65,7 @@ export class HaulPanel extends ListPanel {
       title: this.title,
       body: this.fish.map((one, i) => this.fishRow(one, i)),
       hint: this.left > 0 ? `Your bag is full. ${this.left} more wait in the trap.` : undefined,
-      foot: [...(this.mayBait ? [again] : []), ok],
+      foot: this.mayBait ? [again] : [],
     };
   }
 

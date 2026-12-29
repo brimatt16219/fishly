@@ -556,7 +556,6 @@ export class BagPanel extends ListPanel {
         ...(this.mode === 'bag' && this.tab === 'fish' && !choosing && this.options.bucket
           ? [this.button('Call a shoal', () => this.callShoal(bag))]
           : []),
-        this.closing(),
       ],
     };
   }

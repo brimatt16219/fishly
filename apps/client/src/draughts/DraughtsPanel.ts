@@ -172,7 +172,6 @@ export class DraughtsPanel extends ListPanel {
         ),
       ],
       choices,
-      foot: [this.closing()],
     };
   }
 
@@ -206,7 +205,6 @@ export class DraughtsPanel extends ListPanel {
               : 'Press a piece, then where it goes.',
       foot: over
         ? [
-            this.closing(),
             this.goButton('Again', () => {
               this.game = undefined;
               this.note = '';
@@ -217,7 +215,6 @@ export class DraughtsPanel extends ListPanel {
             this.button('Give up', () =>
               this.ask('Give the game up? It counts as lost.', () => ask({ type: 'giveUp' })),
             ),
-            this.closing(),
           ],
     };
   }

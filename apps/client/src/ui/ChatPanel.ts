@@ -10,6 +10,7 @@ import {
   REPORT_REASONS,
   type ReportReason,
 } from '@fishly/shared';
+import { iconButton } from './buttonIcons';
 import { tabCanvas } from './GameWindow';
 import { rate } from './rarity';
 import type { ChatNews } from './settings';
@@ -137,7 +138,17 @@ export class ChatPanel {
     this.tools.className = 'tools';
     this.tabs.className = 'tabs';
     this.tabs.setAttribute('role', 'tablist');
-    this.element.append(this.tabs, this.log, this.tools, this.form);
+    const name = document.createElement('p');
+    name.className = 'name';
+    name.textContent = 'Chat';
+    const head = document.createElement('div');
+    head.className = 'head';
+    head.append(
+      this.tabs,
+      name,
+      iconButton('shut', 'Close the chat', () => this.close()),
+    );
+    this.element.append(head, this.log, this.tools, this.form);
 
     // Typing here is for chat, not walking or fishing. Key-ups still pass, so
     // a key held when the box opened is let go.
@@ -501,7 +512,6 @@ export class ChatPanel {
         this.showingBlocked = true;
         this.render();
       }),
-      this.button('Close', () => this.close()),
     );
   }
 

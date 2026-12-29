@@ -140,7 +140,6 @@ export class TogetherPanel extends ListPanel {
           details: ['One looks and one builds, or do both yourself. By the wet sand.'],
         },
       ],
-      foot: [this.closing()],
     };
   }
 
@@ -164,7 +163,7 @@ export class TogetherPanel extends ListPanel {
         title,
         line: 'Yours above. Below, what it was.',
         body: [strip(towers, plan), strip(plan)],
-        foot: [this.closing(), look],
+        foot: [look],
       };
     }
     if (plan) {
@@ -172,7 +171,6 @@ export class TogetherPanel extends ListPanel {
         title,
         line: `Look well. The sea has it in ${castle.seconds} seconds.`,
         body: [strip(plan)],
-        foot: [this.closing()],
       };
     }
     if (towers.length === 0) {
@@ -181,7 +179,7 @@ export class TogetherPanel extends ListPanel {
         line: `${castle.towers} towers. You see them for ${castle.seconds} seconds.`,
         body: [],
         hint: 'Tell a friend what you see, or remember it yourself.',
-        foot: [this.closing(), look],
+        foot: [look],
       };
     }
     const line = document.createElement('div');
@@ -200,7 +198,6 @@ export class TogetherPanel extends ListPanel {
       line: 'Press a tower to put a bucket on it.',
       body: [line],
       foot: [
-        this.closing(),
         this.goButton('Done', () => this.options.ask({ type: 'build', towers: [...this.towers] })),
       ],
     };

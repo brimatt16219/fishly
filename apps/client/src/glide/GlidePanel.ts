@@ -78,7 +78,6 @@ export class GlidePanel extends ListPanel {
       body: options.gliders.map((one) => this.row(one)),
       hint: `Ways down so far: ${courses.length} of ${all}.${isNew ? ' This one is new to you.' : ''}`,
       foot: [
-        this.closing(),
         this.goButton('Jump', () => {
           if (!course) return;
           this.close();

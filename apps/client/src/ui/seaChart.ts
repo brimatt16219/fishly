@@ -21,29 +21,29 @@ const SQUARE = 48;
 const SHALLOWS = 2;
 const SHELF = 5;
 
-const INK = 1;
-const SEA = 2;
-const WAVE = 3;
-const SHALLOW = 4;
-const SAND = 5;
-const GRASS = 6;
-const ROCK = 7;
-const HIGH = 8;
-const PAPER = 9;
-const GOLD = 11;
-const RED = 12;
-const DEEP = 13;
-const PALE = 14;
-const STONE = 15;
-const MIST = 16;
-const ASH = 17;
-const CINDER = 18;
-const LAVA = 19;
+export const INK = 1;
+export const SEA = 2;
+export const WAVE = 3;
+export const SHALLOW = 4;
+export const SAND = 5;
+export const GRASS = 6;
+export const ROCK = 7;
+export const HIGH = 8;
+export const PAPER = 9;
+export const GOLD = 11;
+export const RED = 12;
+export const DEEP = 13;
+export const PALE = 14;
+export const STONE = 15;
+export const MIST = 16;
+export const ASH = 17;
+export const CINDER = 18;
+export const LAVA = 19;
 const ABYSS = 20;
-const SHELF_SEA = 21;
-const UNKNOWN = 22;
-const UNKNOWN_RIM = 23;
-const SNOW = 24;
+export const SHELF_SEA = 21;
+export const UNKNOWN = 22;
+export const UNKNOWN_RIM = 23;
+export const SNOW = 24;
 const UNDER = 25;
 
 export const CHART_COLORS: readonly string[] = [
@@ -158,7 +158,8 @@ export function onChart(sea: SeaRules, metres: number, { x, z }: Spot): { x: num
   };
 }
 
-function landColour(names: readonly string[]): number {
+/** The colour of land by the names of the outlines a spot is in. */
+export function landColour(names: readonly string[]): number {
   const has = (word: string) => names.some((name) => name === word || name.endsWith(`:${word}`));
   const like = (words: RegExp) => names.some((name) => words.test(name));
   // The stone hand, and the ring of the Snuffed Light.
@@ -686,12 +687,12 @@ const ROSE = [
   '.......k.......',
 ];
 
-/** Lays the compass in the lower right corner. */
-export function putRose(picture: Sprite): void {
+/** Lays the compass in the lower right corner, and so many pixels in from the right. */
+export function putRose(picture: Sprite, inset = 0): void {
   ROSE.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       const colour = LETTERS[row[x] ?? '.'];
-      const [atX, atY] = [picture.width - 19 + x, picture.height - 19 + y];
+      const [atX, atY] = [picture.width - 19 - inset + x, picture.height - 19 + y];
       if (colour === undefined || atX < 0 || atY < 0) continue;
       picture.cells[atY * picture.width + atX] = colour;
     }

@@ -159,7 +159,6 @@ export class ChartPanel extends GameWindow {
         this.nearer,
         own,
         ...(this.options.own ? [this.marker] : []),
-        this.closing(),
       ],
     });
     this.takePointer();

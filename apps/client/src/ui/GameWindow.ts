@@ -1,3 +1,4 @@
+import { iconButton } from './buttonIcons';
 import { drawnWith, GEAR_COLORS } from './gearIcons';
 import { coin } from './icons';
 import { PALETTE } from './palette';
@@ -9,12 +10,13 @@ import './windows.css';
 import './panels.css';
 
 /**
- * The three sizes a window can have, whatever it shows (`windows.css`).
+ * The four sizes a window can have, whatever it shows (`windows.css`).
  * `half` leaves the world in sight beside or above it, for what is watched
  * while it is open. `tall` is for lists: a phone gives it the whole screen.
- * `wide` is for what is looked at closely, such as the book and the chart.
+ * `wide` is for what is looked at closely, such as the book. `whole` is the map's
+ * alone, and leaves only a rim of the world.
  */
-export type WindowSize = 'half' | 'tall' | 'wide';
+export type WindowSize = 'half' | 'tall' | 'wide' | 'whole';
 
 /**
  * What a page of a window shows. Each part goes to a place of its own that is
@@ -43,8 +45,13 @@ export interface Page {
   /** What has just happened. In its absence `hint` stands in the same place. */
   news?: string | undefined;
   hint?: string | undefined;
-  /** The buttons along the foot, at most four, each as wide as the others. */
-  foot: readonly HTMLElement[];
+  /** The buttons along the foot, at most four, each as wide as the others. With none it takes no room. */
+  foot?: readonly HTMLElement[] | undefined;
+  /**
+   * What the X at the top right is called where it does more than shut the window, and whether it
+   * can be pressed. `false` where a button must be, such as before one has a character.
+   */
+  cross?: { name?: string; disabled?: boolean } | false | undefined;
 }
 
 /**
@@ -113,7 +120,8 @@ export function coinCount(amount: number): HTMLElement {
 
 /**
  * A window over the game: a title, tabs, a list and a foot of buttons, each
- * always at the same place, in one of three sizes. Whoever builds one hands
+ * always at the same place, in one of three sizes, and shut by an X at its top
+ * right. Whoever builds one hands
  * `put` a page and never adds to the panel by itself. How to use it is in
  * `docs/architecture.md`, "Windows".
  */
@@ -132,6 +140,8 @@ export abstract class GameWindow {
     news: make('p', 'news'),
     foot: make('div', 'actions'),
   };
+  /** The X. It comes last among the buttons, so that opening a window gives the keys to what it is for. */
+  protected readonly cross = iconButton('shut', 'Close', () => this.shut());
   /** What scrolls. */
   protected readonly scroller = make('div', 'list');
 
@@ -159,7 +169,9 @@ export abstract class GameWindow {
       parts.choices,
       parts.news,
       parts.foot,
+      this.cross,
     );
+    this.cross.classList.add('cross');
     this.element.append(panel);
     // Keys pressed here are for the window, not for walking or fishing.
     for (const type of ['keydown', 'keyup'] as const) {
@@ -192,6 +204,11 @@ export abstract class GameWindow {
   }
 
   abstract close(): void;
+
+  /** The X was pressed. A window that must undo something then does it here. */
+  protected shut(): void {
+    this.close();
+  }
 
   /** What the arrow keys roll. */
   protected get rolls(): HTMLElement {
@@ -240,8 +257,24 @@ export abstract class GameWindow {
     news.style.setProperty('--lines', `${lines}`);
     news.textContent = page.news || page.hint || '';
     news.classList.toggle('hint', !page.news);
-    foot.replaceChildren(...page.foot);
+    foot.hidden = !page.foot?.length;
+    foot.replaceChildren(...(page.foot ?? []));
+    const { name = 'Close', disabled = false } = page.cross || {};
+    this.cross.hidden = page.cross === false;
+    this.cross.setAttribute('aria-label', name);
+    this.cross.title = name;
+    this.cross.disabled = disabled;
     held.giveBack();
+  }
+
+  /** Writes the title afresh, and what stands quietly after it. */
+  protected titled(title: string, of = ''): void {
+    if (this.parts.title.textContent !== title) {
+      this.parts.title.textContent = title;
+      this.parts.title.title = title;
+      this.panel.setAttribute('aria-label', title);
+    }
+    if (this.parts.of.textContent !== of) this.parts.of.textContent = of;
   }
 
   /** Writes the line under the tabs afresh, and leaves the rest as it is: for while something is typed. */
@@ -310,10 +343,6 @@ export abstract class GameWindow {
     button.append(tabCanvas(picture), said);
     button.title = words;
     return button;
-  }
-
-  protected closing(label = 'Close'): HTMLButtonElement {
-    return this.button(label, () => this.close());
   }
 
   protected text(words: string, className?: string): HTMLParagraphElement {

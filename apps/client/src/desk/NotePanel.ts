@@ -38,7 +38,7 @@ export class NotePanel extends GameWindow {
           'label',
         ),
       ],
-      foot: [this.send, this.closing()],
+      foot: [this.send],
     });
   }
 

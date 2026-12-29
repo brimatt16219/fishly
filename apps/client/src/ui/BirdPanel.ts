@@ -61,13 +61,12 @@ export class BirdPanel extends ListPanel {
     const along = this.button(bird.out ? 'Leave it at home' : 'Take it along', () =>
       this.options.ask({ type: 'along', out: !bird.out }),
     );
-    const done = this.goButton('Done', () => this.close());
     return {
       title: bird.name || 'The plummet',
       sides: 1,
       body,
       hint: `${how}, let go over a fish, and call as the water shines.`,
-      foot: [...(bird.has === 'own' ? [along] : []), done],
+      foot: bird.has === 'own' ? [along] : [],
     };
   }
 

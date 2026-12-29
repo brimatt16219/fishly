@@ -39,7 +39,7 @@ export class WordPanel extends GameWindow {
     const { title, lines } = wordLines(word, about, moment);
     this.showing = word.id;
     const done = this.goButton('I have read this', () => this.close());
-    this.put({ title, body: lines.map((line) => this.text(line)), foot: [done] });
+    this.put({ title, body: lines.map((line) => this.text(line)), foot: [done], cross: false });
     this.element.hidden = false;
     this.scroller.scrollTop = 0;
     done.focus({ preventScroll: true });

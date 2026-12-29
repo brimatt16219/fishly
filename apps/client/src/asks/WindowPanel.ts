@@ -108,7 +108,7 @@ export class WindowPanel extends ListPanel {
       line: said,
       body: [this.text(words.asks), ...rows],
       hint: 'Press two panes to change their drops about.',
-      foot: [this.closing(), shut],
+      foot: [shut],
     };
   }
 

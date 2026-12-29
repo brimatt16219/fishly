@@ -250,7 +250,7 @@ export class HagglePanel extends ListPanel {
         this.choicesOf(shake, ...offers, go),
       ],
       hint: 'The lower you go, the more he gives way, and the less he can bear.',
-      foot: [back, this.closing()],
+      foot: [back],
     };
   }
 

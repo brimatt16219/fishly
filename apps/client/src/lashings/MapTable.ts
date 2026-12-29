@@ -189,7 +189,7 @@ export class MapTable extends ListPanel {
     return {
       title: 'The map table',
       ...(this.isGold ? this.goldWords(board) : { body: [board], ...this.plainWords() }),
-      foot: [...(hasGold ? [other] : []), this.closing()],
+      foot: hasGold ? [other] : [],
     };
   }
 
