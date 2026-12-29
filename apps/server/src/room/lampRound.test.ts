@@ -1,4 +1,4 @@
-import { INSIDE_ROOMS, INSIDES, inRoom, LAMP_ROUND } from '@fishly/content';
+import { INSIDE_ROOMS, INSIDES, inRoom, LAMP_ROUND, onQuay } from '@fishly/content';
 import {
   type DoorMessage,
   insideAt,
@@ -61,8 +61,8 @@ describe('the round of the old lamps', () => {
             };
           };
         }
-      ).host.options.waterAt(x, z, { x: 2, z: 26 });
-    expect(waterAt(2, 34)?.wait ?? 1).toBe(1);
+      ).host.options.waterAt(x, z, onQuay('pier', 0, 18.6));
+    expect(waterAt(0, 58)?.wait ?? 1).toBe(1);
     const coins = coinsOf(one);
     await round(one);
     expect(one.last(ROOM.lamps, 'done')).toMatchObject({ coins: pay.coins, xp: pay.xp });
@@ -71,7 +71,7 @@ describe('the round of the old lamps', () => {
       () => (other.room.state as { lamps: number }).lamps === 2 ** lamps.length - 1,
       'all',
     );
-    expect(waterAt(2, 34)?.wait).toBe(LAMP_ROUND.wait);
+    expect(waterAt(0, 58)?.wait).toBe(LAMP_ROUND.wait);
     // At once again: it counts, and pays nothing.
     await round(one);
     expect(one.last<{ rest: number }>(ROOM.lamps, 'done')).toMatchObject({ coins: 0, xp: 0 });
@@ -103,7 +103,7 @@ describe('the round of the old lamps', () => {
 
   it('is only what the room sees: not from afar, nor twice, nor after the flame is out', async () => {
     const page = await join('far-lighter');
-    page.stand(2, 20);
+    page.stand(0, 44);
     expect(await ask(page, { type: 'take' }, 'round', 'refused')).toMatchObject({
       problem: 'away',
     });
@@ -214,7 +214,7 @@ describe('the insides of Lanternquay', () => {
 
   it('find the harbourmaster in at five, and at no other hour', async () => {
     const page = await join('five-caller');
-    const spot = spotNear({ x: 15.7, z: 5.75 }, 1.4);
+    const spot = spotNear(onQuay('harbourmaster', -0.5, 2.55), 1.4);
     page.room.send(ROOM.clock, { hour: 12, paused: true });
     await until(() => Math.abs(page.server.state.hour - 12) < 0.2, 'noon');
     page.stand(spot.x, spot.z);

@@ -53,7 +53,7 @@ export const GUIDE: GuideRules = {
       marker: 'rodShop',
       lines: [
         'The Quayside Rod at the tackle shop brings bites on sooner and holds bigger fish than driftwood.',
-        'Keep fishing and selling until you have the coins, then go up to the tackle shop behind the quay.',
+        'Keep fishing and selling until you have the coins, then go up to the tackle shop, on the rise beside the quay.',
       ],
     },
   ],

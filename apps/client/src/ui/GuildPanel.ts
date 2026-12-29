@@ -307,7 +307,7 @@ export class GuildPanel extends ListPanel {
       of: 'People',
       body,
       sides: 2,
-      hint: `Ida Fairlead, by the harbour lane, founds guilds: from level ${level}, for ${coins(price)}.`,
+      hint: `Ida Fairlead, where the market street ends, founds guilds: from level ${level}, for ${coins(price)}.`,
     };
   }
 

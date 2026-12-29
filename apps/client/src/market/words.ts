@@ -66,5 +66,5 @@ export function marketNews(night: number, isOpen: boolean): string {
   );
   const when = isOpen ? 'Tonight' : 'After dusk';
   const some = inTurn(out.slice(1, 4).map(wareName));
-  return `A slip, unsigned: "${when}, under the old boat by the harbour: ${some}. The word is ${wallOf(MARKET, night).words}."`;
+  return `A slip, unsigned: "${when}, under the old boat on the market street: ${some}. The word is ${wallOf(MARKET, night).words}."`;
 }

@@ -48,7 +48,7 @@ describe('the old boat', () => {
     expect((await ask(reader, { type: 'read' }, 'refused')).problem).toBe('day');
 
     state.hour = 22;
-    reader.stand(0, 4);
+    reader.stand(0, 34);
     expect((await ask(reader, { type: 'read' }, 'refused')).problem).toBe('away');
     // Nothing has been let out of the word so far.
     expect(told(reader, 'word')).toBeUndefined();

@@ -1,4 +1,4 @@
-import { SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
+import { onQuay, SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
 import { type HandsMessage, ROOM, type ScalesMessage, stoneGrams } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
@@ -49,7 +49,7 @@ describe('the clock of Stopclock', () => {
     // The real hour is the hour still: only what is lent has changed.
     expect(water(minder, face, ring)).toMatchObject({ time: 'day', borrowed: { time: 'dawn' } });
     expect(water(guest, face, ring)?.borrowed?.time).toBeUndefined();
-    expect(water(minder, { x: 2, z: 32 }, { x: 2, z: 26 })?.borrowed).toEqual({});
+    expect(water(minder, onQuay('pier', 0, 26), onQuay('pier', 0, 18.6))?.borrowed).toEqual({});
     await until(
       async () => (await kept('clock-minder', 'stopclock-hands'))?.[0] === '6',
       'the save',

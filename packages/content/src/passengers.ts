@@ -15,7 +15,7 @@ import type { Quest, Townsperson } from './types.ts';
  * Gethin Slack has no ride yet.
  */
 
-/** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign and the mailbox. */
+/** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign. */
 export const QUAY_WAIT = { ...at.boatDock(-0.8, 3.7), y: DECK, turn: 160 } as const;
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
 export const QUAY_WATER = { ...at.pier(11, 13.6), reach: 16 } as const;

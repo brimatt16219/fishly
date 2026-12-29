@@ -101,14 +101,14 @@ describe('what comes in by itself', () => {
     const own = (kit as unknown as { own: Map<string, { landedAt?: number; prop?: object }> }).own;
     const mine = own.get(page.id);
     if (!mine) throw new Error('Nothing kept of them');
-    page.stand(2, 19);
+    page.stand(0, 43.6);
     const { x, z } = page.seat.placed;
     mine.prop = {
       rodId: 'driftwood-rod',
       x,
       z,
       facing: 0,
-      water: { x: 0, z: 23 },
+      water: { x: -2, z: 47.6 },
       seed: 5,
       bites: 0,
       caught: 0,

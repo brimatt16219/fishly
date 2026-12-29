@@ -180,7 +180,7 @@ export const ISLAND_LAMPS: readonly Row[] = [
   lamp(18.6, -11.6, QUIET),
   lamp(22.6, -19.2, QUIET),
   lamp(23.4, -31.8, QUIET),
-  lamp(33.2, -30, QUIET),
+  lamp(34.4, -31, QUIET),
   lamp(37, -22.6, QUIET),
   lamp(29.2, -15.2, QUIET),
   lamp(16.6, -36, QUIET),
@@ -196,7 +196,7 @@ export const ISLAND_LAMPS: readonly Row[] = [
   lamp(-43, 9, WILD),
   lamp(-40.2, -4.6, WILD),
   lamp(-38.6, -13, WILD),
-  lamp(-32.4, -18.6, WILD),
+  lamp(-32.6, -19.2, WILD),
   lamp(-26.4, -26, WILD),
   lamp(-16.4, -35, WILD),
   lamp(-22.4, -11, WILD),
@@ -257,7 +257,6 @@ export const ISLAND_PROPS: readonly Row[] = [
     ['fish-crate', -1.7, LAWN, 0.9, 10],
     ['crate', -1.8, LAWN, -0.8, 40, 1],
     ['bucket', 1.5, LAWN, 1.4, 10],
-    ['goods-heap', 3.4, LAWN, 0.1, 10, 2],
   ]),
   ['signpost', 4.6, LAWN, 27.2, -20],
   ['bench', -8, LAWN, 24.6, 0],
@@ -323,8 +322,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['goods-heap', 5.6, LAWN, -4.6, 0, 2],
   ['bench', -6.4, LAWN, -5.4, 0],
   // Behind the west side of it: back yards, with what a street puts there.
-  ['stone-wall', -8.6, LAWN, 5.6, 90],
-  ['stone-wall', -8.6, LAWN, 2.4, 90],
+  ['stone-wall', -8.6, LAWN, 6.6, 90],
+  ['stone-wall', -8.6, LAWN, 3.4, 90],
   ['stone-wall', -8.6, LAWN, -4.6, 90],
   ['washing-line', -7, LAWN, 6.6, 0],
   ['log-pile', -7.4, LAWN, 4.2, 0],
@@ -362,8 +361,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['hedge', -8.8, LAWN, -8.2, 90, 1],
   ['hedge', -8.8, LAWN, -10.6, 90, 1],
   ['hedge', -8.8, LAWN, -13, 90, 1],
-  ['flower-tub', -2.8, LAWN, -16.6, 0, 0],
-  ['flower-tub', 2.6, LAWN, -16.6, 0, 0],
+  ['flower-tub', -4, LAWN, -16.6, 0, 0],
+  ['flower-tub', 2.2, LAWN, -17, 0, 0],
   // Before the aquarium's doors, and to both sides of the hall.
   ...laidOn<Row>('aquarium', [
     ['bench', 9.6, LAWN, 3.6, -90],
@@ -385,7 +384,7 @@ export const ISLAND_PROPS: readonly Row[] = [
     ['crab-trap', 1.7, LAWN, -2.6, 20, 1],
     ['flowers', -1.2, LAWN, -2.4, 0, 2],
   ]),
-  ['signpost', 23.4, LAWN, 26.2, -30],
+  ['signpost', 23.8, LAWN, 27.2, -30],
   // The boat dock: rope, crates and buckets, and a gull on the end.
   ...laidOn<Row>('boatDock', [
     ['rope-coil', -0.6, DECK, 1.6, 30],
@@ -402,7 +401,7 @@ export const ISLAND_PROPS: readonly Row[] = [
   ]),
   // The east dock: what the large ships take.
   ...laidOn<Row>('eastDock', [
-    ['goods-heap', -0.2, DECK, 10.6, 0, 1],
+    ['goods-heap', -1.2, DECK, 10.2, 0, 1],
     ['barrel', 1.4, DECK, 10.4],
     ['rope-coil', 0.7, DECK, 2, 70],
     ['rope-coil', 6.4, DECK, 3.2],
@@ -564,9 +563,9 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['net-rack', -37, LAWN, 21.8, 70],
   // The door of the First Rods, between rocks.
   ...laidOn<Row>('rodsDoor', [
-    ['rock', -2.6, LAWN - 0.1, 0.2, 20, 0],
+    ['rock', -1.7, LAWN - 0.1, -1.8, 20, 0],
     ['rock', 2.4, LAWN - 0.1, -0.4, 70, 1],
-    ['log-pile', -3.6, LAWN, -2.4, 40],
+    ['log-pile', -4.4, LAWN, -1.6, 60],
   ]),
   // The pond, where the stream rises: a seat, rocks on the bank and a boat pulled up.
   ...laidOn<Row>('pond', [
@@ -581,7 +580,7 @@ export const ISLAND_PROPS: readonly Row[] = [
     ['rowboat', -0.8, SAND + 0.16, 6, 100, 1, 1, 8],
     ['crab-trap', -4, LAWN, 7.2, 20, 0],
     ['log-pile', -6.6, LAWN, 5.6, 0],
-    ['stump', 3.4, LAWN, -9.4],
+    ['stump', 3.4, LAWN, -11],
   ]),
   // The wood: woodpiles and stumps where trees were felled, and a seat by the path.
   ['log-pile', -47.6, LAWN, 3.6, 20],
@@ -593,7 +592,7 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['log-pile', -29.4, LAWN, -30.6, 60],
   ['bench', -39.2, LAWN, -9.4, 90],
   ['signpost', -29.2, LAWN, -24.4, 160],
-  ['stump', -21.4, LAWN, -33.4],
+  ['stump', -20.5, LAWN, -32.4],
   ['stump', -26, LAWN, -20.6],
   ['log-pile', -22.6, LAWN, -19, 20],
   // The meadow between the street and the pond.
@@ -703,8 +702,9 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
   // The harbour's front, past the docks to the shipwright's yard.
   [
     [18.6, 22.7],
-    [20.6, 25.8],
-    [31, 26],
+    [20.6, 26],
+    [25, 26.6],
+    [31, 26.6],
     [35, 25],
     [35, 16],
     [34.4, 13],
@@ -750,8 +750,8 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
     [33, -15.6],
     [37.4, -19],
     [38.2, -25],
-    [35.4, -29.6],
-    [28.5, -30.4],
+    [35.4, -29.4],
+    [28.5, -29.3],
     [22.6, -30.2],
     [19, -28.4],
   ],
@@ -786,7 +786,7 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
     [-41.6, 5],
     [-41.4, -4],
     [-40.2, -13],
-    [-37, -19.6],
+    [-37.2, -18.8],
     [-31, -20.8],
     [-27.4, -26],
     [-24.4, -31.6],
@@ -819,6 +819,6 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
     [-17, -9.6],
     [-22.6, -14.4],
     [-29, -17.4],
-    [-37, -19.6],
+    [-37.2, -18.8],
   ],
 ];

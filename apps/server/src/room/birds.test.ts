@@ -1,4 +1,4 @@
-import { BIRD } from '@fishly/content';
+import { BIRD, onQuay } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   BIRD_RECORD,
@@ -19,7 +19,7 @@ beforeAll(() => pages.open(), 60_000);
 afterAll(() => pages.close());
 
 /** At the end of the old quay, over the harbour. */
-const QUAY = { x: 2, z: 26 };
+const QUAY = onQuay('pier', 0, 18.6);
 const seconds = (): number => performance.now() / 1000;
 
 type Inner = {
@@ -51,12 +51,12 @@ function swim(page: Page, kind: 'fry' | 'skim' | 'great', count = 1) {
   passers.scare(QUAY.x, QUAY.z, 60, seconds());
   let id: number | undefined;
   for (let i = 0; i < 60 && id === undefined; i++) {
-    const at = { x: QUAY.x + ((i * 5) % 9) - 4, z: 31 + (i % 7) };
+    const at = { x: QUAY.x + ((i * 5) % 9) - 4, z: QUAY.z + 5 + (i % 7) };
     id = passers.call(at.x, at.z, seconds(), { kind, count, lasts: 500 });
     // One that swims in under the quay is no good: a bird does not dive at the planks.
     const one = passers.seen(seconds()).find((other) => other.id === id);
     const soon = one && memberAt(CONTENT.passers, one, 0, one.age + BIRD.fall + 0.5);
-    if (soon && soon.z < 28) {
+    if (soon && soon.z < QUAY.z + 2) {
       passers.scare(QUAY.x, QUAY.z, 60, seconds());
       id = undefined;
     }
@@ -226,8 +226,8 @@ describe('a diving bird', () => {
     expect(await refused(over)).toBe('storm');
     develop(page, { weather: 'clear' });
     expect(await refused({ x: QUAY.x, z: QUAY.z + 40 })).toBe('far');
-    page.stand(2, 4);
-    expect(await refused({ x: 4, z: 0 })).toBe('water');
+    page.stand(0, 20);
+    expect(await refused({ x: 2, z: 16 })).toBe('water');
     page.stand(QUAY.x, QUAY.z);
     const { birds } = page.server as unknown as {
       birds: { birds: Map<string, { kept: { left: number; since: number } }> };

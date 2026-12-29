@@ -157,19 +157,19 @@ describe('boats in the room', () => {
       type: 'refused',
       problem: 'away',
     });
-    await Promise.all([owner, guest, third].map((one) => one.walkTo({ x: 3, z: 18.5 })));
+    await Promise.all([owner, guest, third].map((one) => one.walkTo({ x: 0.9, z: 43.1 })));
     // The quay's own spot is at its end; the boat comes to its side.
     await owner.walkTo(spotNear(QUAY, QUAY.reach));
     expect(await owner.ask({ type: 'call', boatId: 'racing-cutter' })).toMatchObject({
       problem: 'unknown',
     });
     expect(await owner.ask({ type: 'call', boatId: 'rowboat' })).toMatchObject({ type: 'called' });
-    await owner.walkTo({ x: 3, z: 18.5 });
+    await owner.walkTo({ x: 0.9, z: 43.1 });
 
     // A guest boards first; the owner's place is kept, so a third player does not fit.
     expect(await guest.ask({ type: 'board', ownerId: id })).toMatchObject({ aboard: id });
     expect(await third.ask({ type: 'board', ownerId: id })).toMatchObject({ problem: 'full' });
-    expect(await third.ask({ type: 'sail', x: 9, z: 40, facing: 0 }).catch(() => 'silence')).toBe(
+    expect(await third.ask({ type: 'sail', x: 9, z: 64, facing: 0 }).catch(() => 'silence')).toBe(
       'silence',
     );
     expect(await owner.ask({ type: 'board', ownerId: id })).toMatchObject({ aboard: id });

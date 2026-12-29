@@ -274,7 +274,7 @@ const NOT_QUITE_DRY: Quest = {
         name: 'The painted crab',
         model: 'painted-crab',
         label: 'Go in front',
-        from: { x: -20.4, y: LAWN, z: -8.4, turn: -60 },
+        from: { x: -22.6, y: LAWN, z: 3.4, turn: -60 },
         to: SHED,
         along: 'Lead the crab to the Lie-Down on dry land',
         says: [
@@ -348,7 +348,7 @@ const SOMEBODY_BEHIND_YOU = counted(
       {
         say: 'How do I know when one is about?',
         answer:
-          'It is on the notice board, in the market lane. The board is never sure what it is. It is sure where.',
+          'It is on the notice board, on the quay. The board is never sure what it is. It is sure where.',
       },
       {
         say: 'I have helped with one already.',
@@ -365,8 +365,7 @@ const SOMEBODY_BEHIND_YOU = counted(
   },
   {
     goal: 'Help in a hunt, and be followed home',
-    waiting:
-      'The notice board in the market lane says when and where. Being there and helping will do.',
+    waiting: 'The notice board on the quay says when and where. Being there and helping will do.',
     lines: [
       'You see? It did not even knock. It went in, and turned round three times, and that was that.',
       'I have put a bowl out, for the ones who are too tired to come as far as the door.',

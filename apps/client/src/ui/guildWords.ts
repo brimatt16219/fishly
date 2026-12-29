@@ -37,7 +37,7 @@ export const GUILD_PROBLEMS: Record<GuildProblem, string> = {
   each: `Each member can keep ${GUILDS.fishEach} fish there.`,
   long: 'That fish is too long for this tank.',
   size: 'The guild cannot grow further, or has no such tank yet.',
-  away: 'That is done with Ida Fairlead, on her square by the harbour lane.',
+  away: 'That is done with Ida Fairlead, on her square at the end of the market street.',
   trading: 'Finish your trade first.',
   unknown: 'That cannot be done.',
   unsaved: 'Sign in to join a guild.',

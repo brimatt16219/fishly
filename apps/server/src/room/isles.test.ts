@@ -1,4 +1,4 @@
-import { SEA, TOWNSFOLK } from '@fishly/content';
+import { onQuay, SEA, TOWNSFOLK } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { type QuestRequest, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -48,7 +48,7 @@ describe('a cast at Drizzle End', () => {
       weather: 'clear',
       borrowed: { weather: 'rain' },
     });
-    expect(water(page, { x: 2, z: 32 }, { x: 2, z: 26 })?.borrowed).toEqual({});
+    expect(water(page, onQuay('pier', 0, 26), onQuay('pier', 0, 18.6))?.borrowed).toEqual({});
   });
 });
 

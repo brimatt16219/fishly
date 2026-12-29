@@ -353,13 +353,13 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { ...at.boatDock(-4.4, 5.5), turn: -90, length: 6.3, beam: 2.4 },
       { ...at.eastDock(4.4, 5.5), turn: 90, length: 6.3, beam: 2.4 },
       // Along the inner sides of both docks.
-      { ...at.boatDock(3.1, 3.6), turn: 0, length: 6.3, beam: 1.9 },
-      { ...at.eastDock(-3, 3), turn: 0, length: 6.3, beam: 1.9 },
-      { ...at.boatDock(5, 10), turn: 0, length: 8, beam: 3.9 },
+      { ...at.boatDock(4, 4), turn: 0, length: 6.3, beam: 1.9 },
+      { ...at.eastDock(-3.8, 3.6), turn: 0, length: 6.3, beam: 1.9 },
+      { ...at.boatDock(5.6, 13), turn: 0, length: 8, beam: 3.9 },
       // Off the ends, and off the berths of the boat dock.
       { ...at.boatDock(0, 14.1), turn: -90, length: 15, beam: 4.7 },
-      { ...at.boatDock(-9.9, 10.4), turn: 0, length: 15, beam: 4.7 },
-      { ...at.eastDock(6, 15.4), turn: 90, length: 15, beam: 4.7 },
+      { ...at.boatDock(-9.6, 11.2), turn: 0, length: 15, beam: 4.7 },
+      { ...at.eastDock(0, 14.1), turn: 90, length: 15, beam: 4.7 },
     ],
   },
   {

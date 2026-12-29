@@ -1,5 +1,5 @@
 import type { Hunt, HuntRules, HuntThing } from '@fishly/content';
-import { HUNTS, LAMP_ROUND } from '@fishly/content';
+import { HUNTS, LAMP_ROUND, onQuay } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { SeaMap } from '../sail.ts';
@@ -108,7 +108,7 @@ describe('Old Douse', () => {
     for (const [x, z] of corners) {
       expect(walk.waterAt(x, z)?.habitat).toBe('harbour');
       expect(walk.fits(x, z)).toBe(false);
-      expect(z).toBeLessThan(24);
+      expect(z).toBeLessThan(onQuay('pier', 0, 18).z);
     }
     for (const lamp of LAMP_ROUND.lamps) {
       for (const [x, z] of thing.lamps) {

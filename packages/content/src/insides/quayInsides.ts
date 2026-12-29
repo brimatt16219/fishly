@@ -44,7 +44,7 @@ export const LOW_OPENS_FROM = 4;
 
 /** Where one's own lamp goes, among those of everybody who ever lit this town. */
 export const OWN_HOOK = { x: 0, z: -1.75 } as const;
-/** Under the first grating of the market lane. */
+/** Under the first grating of the market street. */
 export const GRATING = { x: 0, z: -2.6 } as const;
 
 const OWN_LAMP_HUNG = { id: LOW_LIGHTS, from: 6 } as const;

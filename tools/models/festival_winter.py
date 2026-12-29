@@ -43,7 +43,7 @@ def wrapped(m, wide, y, colours, x=0.0, z=0.0, tail=0.7):
         m.box(0.2, tail / 3, 0.07).at(x + wide * 0.2, y + 0.05 - (i + 1) * tail / 3, z + out).paint(colours[i % 2])
 
 
-@dress("muffling-roof", 12, "free")
+@dress("muffling-roof", 14, "free")
 def roof(m, v):
     """Snow for each roof of the town, laid where the house stands, and a scarf for every chimney."""
     if v == 0:  # tackle-shop
@@ -76,8 +76,24 @@ def roof(m, v):
         top.tilt(x=12).at(0, 2.09, 0.05)
     elif v == 10:  # well
         snowed(m, 1.3, 0.55, 2.0, 2.0, True)
-    else:  # lie-down-shed
+    elif v == 11:  # lie-down-shed
         snowed(m, 4.0, 1.5, 5.3, 2.2, True)
+    elif v == 12:  # boutique, whose top floor leans, and whose hat has a hat
+        with m.group() as top:
+            snowed(m, 3.4, 2.2, 4.0, 1.7)
+        top.tilt(z=-4.5).at(-0.14, 5.02, 0.06)
+        with m.group() as crown:
+            m.cylinder(0.6, 0.14, 10, top=0.5).at(0, 0.9, 0).paint("snow")
+        crown.tilt(x=8, z=-13).at(0.12, 8.72, 0.5)
+        m.box(3.1, 0.08, 0.7).tilt(x=24).at(0, 2.72, 2.06).paint("snow")
+    else:  # spare-blanket
+        with m.group() as over:
+            snowed(m, 5.4, 2.5, 7.9, 4.85, True)
+            m.box(6.6, 0.1, 1.0).tilt(x=16).at(0, 2.66, 2.38).paint("snow")
+            for x in (-2.3, 0, 2.3):
+                m.prism(1.2, 0.62, 1.5).at(x, 6.24, 1.4).paint("snow")
+        over.at(0, 0, -0.1)
+        wrapped(m, 0.7, 7.5, ("paintWhite", "clothTeal"), -3.0, -0.5)
 
 
 @dress("muffling-snow", 3)

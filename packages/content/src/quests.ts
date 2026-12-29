@@ -275,7 +275,7 @@ const ALL_QUESTS: readonly Quest[] = [
           model: 'lost-axe',
           leaves: 'stump',
           reach: 1.7,
-          spots: [{ id: 'axe', x: -43.25, y: LAWN, z: -22.5, turn: 35 }],
+          spots: [{ id: 'axe', x: -42.25, y: LAWN, z: -24, turn: 35 }],
         },
       },
       {

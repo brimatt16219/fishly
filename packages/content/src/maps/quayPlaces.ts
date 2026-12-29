@@ -48,7 +48,7 @@ export const QUAY_PLACES = {
 
   /** Where the boat dock meets the shore, and the second dock east of it. */
   boatDock: [20, 30.4],
-  eastDock: [31, 30.4],
+  eastDock: [33, 30.4],
   harbourmaster: [15.4, 18.6],
   warehouse: [28.5, 18.6],
   /** The shipwright's yard, by the shore east of the warehouse. */

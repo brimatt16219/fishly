@@ -23,7 +23,7 @@ export const NUISANCE: DaftRules = {
     { place: 'Lanternquay', ...at.clearing(2.8, 0.4), turn: 90 },
     { place: 'Emberjaw Caldera', x: 518.5, z: -433.1, turn: 0 },
     { place: 'Gullwing Bar', x: -260.8, z: 402.5, turn: 0 },
-    { place: 'Lanternquay', x: -4.4, z: -34.8, turn: 0 },
+    { place: 'Lanternquay', x: -2.4, z: -32.6, turn: 0 },
     { place: 'Coral Steps', x: 118.7, z: 364.5, turn: 0 },
   ],
   reach: 4,

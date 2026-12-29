@@ -14,7 +14,15 @@ import {
   SHOPS,
   TOWNSFOLK,
 } from '@fishly/content';
-import { BOAT_DOCK, CORAL_STEPS, ISLAND_PATHS, STAIRS, stepAt } from '@fishly/content/lanternquay';
+import {
+  BOAT_DOCK,
+  CORAL_STEPS,
+  ISLAND_PATHS,
+  onQuay,
+  QUAY_SPAWN,
+  STAIRS,
+  stepAt,
+} from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
 import { placeAt } from './chart.ts';
@@ -25,7 +33,7 @@ import { ROOM_SLACK, WalkMap } from './walk.ts';
 const walk = new WalkMap(SEA_MAP);
 const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 /** Where a player arrives in the room. */
-const SPAWN = { x: 2, z: 12 };
+const SPAWN = QUAY_SPAWN;
 /** Where someone going to a spot sets out from: the spawn at home, the landing on an islet. */
 function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } {
   // Whoever lives indoors is come to by a door.
@@ -131,53 +139,58 @@ describe('the walk map of Lanternquay', () => {
 
   it('can walk up onto the terrace by the steps', () => {
     // On the terrace, in front of the tackle shop's door.
-    expect(walk.onLand(-3.9, -1.5)).toBe(true);
-    expect(canReach(-3.9, -1.5, 0.6)).toBe(true);
+    const { x, z } = onQuay('tackle', 0, 3.2);
+    expect(walk.onLand(x, z)).toBe(true);
+    expect(canReach(x, z, 0.6)).toBe(true);
   });
 
   it('keeps players out of deep water, off the edge of the dock and out of walls', () => {
     // Out at sea, and just off the side of the dock.
-    expect(walk.fits(2, 40)).toBe(false);
+    expect(walk.fits(0, 60)).toBe(false);
     expect(walk.fits(0, -60)).toBe(false);
-    expect(walk.fits(0.5, 16)).toBe(false);
+    expect(walk.fits(1.7, 44)).toBe(false);
     // Inside the tackle shop, and in the trunk of a tree.
-    expect(walk.fits(-3.9, -4)).toBe(false);
-    expect(walk.fits(7.0, 0.9)).toBe(false);
-    // Nothing walked to is out at sea: the island is about 80 m across and 62 m deep,
+    const shop = onQuay('tackle', 0, 0);
+    expect(walk.fits(shop.x, shop.z)).toBe(false);
+    expect(walk.fits(-46, -22)).toBe(false);
+    // Nothing walked to is out at sea: the island is about 102 m across and 80 m deep,
     // and the docks reach 20 m out.
     for (const spot of everywhere()) {
       const [i = 0, j = 0] = spot.split(',').map(Number);
-      expect(Math.abs(i * STEP)).toBeLessThan(44);
-      expect(j * STEP).toBeGreaterThan(-54);
-      expect(j * STEP).toBeLessThan(29);
+      expect(Math.abs(i * STEP)).toBeLessThan(56);
+      expect(j * STEP).toBeGreaterThan(-51);
+      expect(j * STEP).toBeLessThan(54);
     }
   });
 
   it('lets a player wade a little way into the shallows', () => {
-    // The south beach ends near z = -52.6.
-    expect(walk.onLand(0, -53.4)).toBe(false);
-    expect(walk.fits(0, -53.4)).toBe(true);
-    expect(walk.fits(0, -55)).toBe(false);
+    // The south beach ends where nothing is land any more.
+    let south = -40;
+    while (walk.onLand(0, south)) south -= 0.1;
+    expect(walk.onLand(0, south - 0.6)).toBe(false);
+    expect(walk.fits(0, south - 0.6)).toBe(true);
+    expect(walk.fits(0, south - 2.4)).toBe(false);
   });
 
   it('does not let anyone climb the terrace except by the steps', () => {
     // Straight up the bank east of the steps, where its edge runs at a slant.
-    expect(walk.crossesWall(-1, 0, -1, -2)).toBe(true);
-    expect(walk.step(-1, -0.5, -1, -0.8)).toEqual({ x: -1, z: -0.5 });
+    expect(walk.crossesWall(-7, 21, -7, 18)).toBe(true);
+    expect(walk.step(-7, 19.75, -7, 19.4)).toEqual({ x: -7, z: 19.75 });
     // Up the steps.
-    expect(walk.crossesWall(-3.4, 0.6, -3.4, -1.2)).toBe(false);
+    expect(walk.crossesWall(-10, 21.8, -10, 20)).toBe(false);
   });
 
-  it('can walk all round the island: the market lane, the harbour, the wood, over the stream and up the cliff', () => {
+  it('can walk all round the island: the market street, the harbour, the quiet quarter, the wood, over the stream and up the cliff', () => {
     for (const [x, z] of [
-      [10.4, -12], // The market lane.
-      [17, -1], // The harbour road, by the harbourmaster's hut.
-      [21.2, -18], // The lane past the houses.
-      [0, -48], // The south beach.
-      [-30, -20], // The wood.
-      [-22, 2.8], // The footbridge over the stream.
-      [-34, 0], // The grove by the west beach.
-      [36, 5], // The top of the cliff, by the lighthouse.
+      [0, 2], // The market street.
+      [26, 26], // The harbour's front.
+      [20, -20], // The lane past the houses.
+      [28.5, -27], // The green before the inn.
+      [0, -44.6], // The south beach.
+      [-34.5, -18], // The wood.
+      [-28, 20], // The footbridge over the stream.
+      [-46, 0], // The clearing by the west beach.
+      [41, 4], // The top of the cliff, by the lighthouse.
     ] as const) {
       expect(canReach(x, z, 1.3), `${x}, ${z}`).toBe(true);
     }
@@ -185,24 +198,27 @@ describe('the walk map of Lanternquay', () => {
 
   it('does not let anyone climb the cliff except by its stairs', () => {
     // Straight up the cliff's west face, and then up its stairs.
-    expect(walk.crossesWall(28, -3, 31.5, -3)).toBe(true);
+    expect(walk.crossesWall(35, -3, 39, -3)).toBe(true);
     expect(walk.crossesWall(STAIRS.x, STAIRS.z, STAIRS.x + 4, STAIRS.z)).toBe(false);
   });
 
   it('keeps players out of the stream and the pond except on the footbridge, and the pond alone is fished', () => {
-    expect(walk.fits(-22, -6)).toBe(false);
-    expect(walk.waterAt(-22, -6)).toBeUndefined();
-    // The pond in the middle of the island, at the stream's head.
-    expect(walk.fits(-8, -16.6)).toBe(false);
-    expect(walk.waterAt(-8, -16.6)?.habitat).toBe('pond');
-    expect(walk.fits(-22, 2.8)).toBe(true);
+    expect(walk.fits(-29, 10)).toBe(false);
+    expect(walk.waterAt(-29, 10)).toBeUndefined();
+    // The pond in the west of the island, at the stream's head.
+    expect(walk.fits(-31, -6)).toBe(false);
+    expect(walk.waterAt(-31, -6)?.habitat).toBe('pond');
+    expect(walk.fits(-28, 20)).toBe(true);
   });
 
   it('slides a player along whatever blocks them', () => {
     // Walking into the front of the tackle shop at a slant keeps the sideways part.
-    const to = walk.step(-3.9, -1.6, -3.6, -1.9);
-    expect(to.x).toBeCloseTo(-3.6);
-    expect(to.z).toBeCloseTo(-1.6);
+    const front = onQuay('tackle', 0.1, 0);
+    let z = front.z + 4;
+    while (walk.fits(front.x, z - 0.02)) z -= 0.02;
+    const to = walk.step(front.x, z, front.x + 0.3, z - 0.3);
+    expect(to.x).toBeCloseTo(front.x + 0.3);
+    expect(to.z).toBeCloseTo(z);
   });
 
   it('gives the room a little more room than the page', () => {
@@ -211,27 +227,30 @@ describe('the walk map of Lanternquay', () => {
       const [i = 0, j = 0] = spot.split(',').map(Number);
       expect(walk.fits(i * STEP, j * STEP, ROOM_SLACK)).toBe(true);
     }
-    expect(walk.fits(0.9, 12)).toBe(false);
-    expect(walk.fits(0.9, 12, ROOM_SLACK)).toBe(true);
+    let x = SPAWN.x;
+    while (walk.fits(x, SPAWN.z)) x += 0.01;
+    expect(walk.fits(x + 0.05, SPAWN.z)).toBe(false);
+    expect(walk.fits(x + 0.05, SPAWN.z, ROOM_SLACK)).toBe(true);
   });
 
   it('finds a way round what is in the way', () => {
-    const path = walk.route(SPAWN, { x: -3.9, z: -1.5 });
+    const counter = onQuay('tackle', 0, 3.4);
+    const path = walk.route(SPAWN, counter);
     expect(path).toBeDefined();
     const corners = path ?? [];
-    expect(corners.at(-1)).toEqual({ x: -3.9, z: -1.5 });
-    let from = SPAWN;
+    expect(corners.at(-1)).toEqual(counter);
+    let from: { x: number; z: number } = SPAWN;
     for (const corner of corners) {
       expect(walk.crossesWall(from.x, from.z, corner.x, corner.z)).toBe(false);
       from = corner;
     }
-    expect(walk.route(SPAWN, { x: 2, z: 40 })).toBeUndefined();
+    expect(walk.route(SPAWN, { x: 0, z: 60 })).toBeUndefined();
   });
 
   it('glances off a post walked into head on', () => {
     // Walking straight along the dock's edge into a lantern post.
     const lamp = SEA_MAP.obstacles.find(
-      (spot) => spot.model === 'lantern-post' && spot.z > 21 && spot.z < 22,
+      (spot) => spot.model === 'lantern-post' && spot.z === onQuay('pier', 0, 4).z,
     );
     if (!lamp) throw new Error('No lantern post on the dock');
     let at = { x: lamp.x - 0.2, z: lamp.z + 1.5 };
@@ -241,21 +260,22 @@ describe('the walk map of Lanternquay', () => {
   });
 
   it('lets nobody walk over deep water, not even somebody who is there already', () => {
-    expect(walk.step(2, 40, 2, 39.5)).toEqual({ x: 2, z: 40 });
+    expect(walk.step(0, 60, 0, 59.5)).toEqual({ x: 0, z: 60 });
   });
 
   it('lets a player back who is a hair past an edge, where the room allows it', () => {
     // Along the dock's edge: the farthest spot out that only the slack holds.
-    let x = 2;
-    while (walk.fits(x, 24)) x += 0.01;
-    expect(walk.fits(x, 24, ROOM_SLACK)).toBe(true);
-    const back = walk.step(x, 24, x - 0.06, 24);
+    const { z } = onQuay('pier', 0, 12);
+    let x = 0;
+    while (walk.fits(x, z)) x += 0.01;
+    expect(walk.fits(x, z, ROOM_SLACK)).toBe(true);
+    const back = walk.step(x, z, x - 0.06, z);
     expect(back.x).toBeLessThan(x);
     expect(walk.fits(back.x, back.z)).toBe(true);
   });
 
   it('knows whose water is where, out to the deep', () => {
-    expect(walk.waterAt(0, 100)).toEqual({ area: 'lanternquay', habitat: 'shallows' });
+    expect(walk.waterAt(0, 112)).toEqual({ area: 'lanternquay', habitat: 'shallows' });
     expect(walk.waterAt(0, -130)).toEqual({ area: 'open-sea', habitat: 'channels' });
     expect(walk.waterAt(-20, -378)).toEqual({ area: 'open-sea', habitat: 'channels' });
     expect(walk.waterAt(-20, -381)).toEqual({ area: 'open-sea', habitat: 'deep' });
@@ -266,52 +286,51 @@ describe('the walk map of Lanternquay', () => {
   });
 
   it('knows the waters by how they look', () => {
-    expect(walk.waterAt(2, 30)?.habitat).toBe('harbour');
-    expect(walk.waterAt(-1, 18)?.habitat).toBe('harbour');
+    expect(walk.waterAt(0, 55)?.habitat).toBe('harbour');
+    expect(walk.waterAt(-4, 40)?.habitat).toBe('harbour');
     // The pond is fished, and the stream that feeds it is not.
-    expect(walk.waterAt(-8, -17)).toEqual({ area: 'lanternquay', habitat: 'pond' });
-    expect(walk.waterAt(-20, -16)).toBeUndefined();
+    expect(walk.waterAt(-31, -7)).toEqual({ area: 'lanternquay', habitat: 'pond' });
+    expect(walk.waterAt(-29, 12)).toBeUndefined();
     // Off the cliff and down the east coast, and the open sea round the rest.
-    expect(walk.waterAt(36, 16)?.habitat).toBe('rocks');
-    expect(walk.waterAt(46, -20)?.habitat).toBe('rocks');
+    expect(walk.waterAt(52, 14)?.habitat).toBe('rocks');
+    expect(walk.waterAt(54, -20)?.habitat).toBe('rocks');
     expect(walk.waterAt(0, -60)?.habitat).toBe('shallows');
-    expect(walk.waterAt(-60, 0)?.habitat).toBe('shallows');
+    expect(walk.waterAt(-62, 0)?.habitat).toBe('shallows');
     // Land and the dock are not water.
     expect(walk.waterAt(0, 0)).toBeUndefined();
-    expect(walk.waterAt(2, 16)).toBeUndefined();
+    expect(walk.waterAt(0, 45)).toBeUndefined();
   });
 
   it('lands a cast from the end of the dock in the harbour', () => {
-    const spot = castLanding(2, 24.5, 0, 0.6, CAST_RULES);
+    const spot = castLanding(0, 51, 0, 0.6, CAST_RULES);
     expect(walk.waterAt(spot.x, spot.z)?.habitat).toBe('harbour');
   });
 });
 
 describe('the paths of Lanternquay', () => {
-  /** The old quay's paving: quay to the well, on to the shop's steps, and to the hut's door. */
-  const OLD_QUAY = [
+  /** The arrival quay's paving: from the pier to the terrace steps, to the fish stall and to the well; and the footbridge. */
+  const ARRIVAL = [
     [
-      [2, 5.3],
-      [1.9, 2.5],
-      [-0.9, 2.2],
-      [-2.9, 1.1],
-      [-3.4, 0.6],
+      [0, 34],
+      [0, 27.4],
+      [-3, 23],
+      [-10, 22.6],
+      [-10, 20.4],
     ],
     [
-      [1.9, 2.5],
-      [3.9, 0.3],
-      [4.0, -1.0],
+      [0, 27.4],
+      [6.6, 22.4],
     ],
-    // Over the footbridge, from the west road's east end to its west end.
+    // Over the footbridge, from the east bank to the west.
     [
-      [-16.8, 3],
-      [-22, 2.8],
-      [-27.2, 2.8],
+      [-23, 20],
+      [-28, 20],
+      [-33.2, 20],
     ],
   ] as const;
 
   it('can all be walked from end to end without stopping', () => {
-    for (const path of [...ISLAND_PATHS, ...OLD_QUAY]) {
+    for (const path of [...ISLAND_PATHS, ...ARRIVAL]) {
       const [first] = path;
       if (!first) continue;
       let at = { x: first[0], z: first[1] };
@@ -355,11 +374,13 @@ describe('the paths of Lanternquay', () => {
     );
   });
 
-  it('can walk out along the boat dock to its end and both berths', { timeout: 30_000 }, () => {
+  it('can walk out along both docks to their ends and berths', { timeout: 30_000 }, () => {
     for (const goal of [
+      onQuay('eastDock', 0, 9.4),
+      onQuay('eastDock', 6.6, 3.2),
       { x: BOAT_DOCK.x, z: BOAT_DOCK.z + 10.6 },
-      { x: 14.2, z: 11.6 },
-      { x: 14.2, z: 16.2 },
+      onQuay('boatDock', -6.6, 3.2),
+      onQuay('boatDock', -6.6, 7.8),
     ]) {
       expect(walk.route(SPAWN, goal), `${goal.x}, ${goal.z}`).toBeDefined();
     }

@@ -498,9 +498,11 @@ def spyglass(m, v):
 
 
 # The town below, as one sees it from up there: drawn at a scale of one to five
-# and a half round the foot of the tower, whose place on the island is TOWER.
+# and a half round the foot of the tower, whose place on the island is TOWER. The
+# land is read from the map; what stands on it is written here again, small, from
+# `quayPlaces.ts` and `lanternquayIsland.ts`.
 SMALL = 1 / 5.5
-TOWER = (37, -1)
+TOWER = (44, 0)
 
 
 def small(x, z):
@@ -538,7 +540,7 @@ def little_sea(m, v):
     for i in range(62):
         a, r = rng.uniform(0, math.tau), 5 + 42 * math.sqrt(rng.random())
         x, z = -5 + math.sin(a) * r, -3 + math.cos(a) * r
-        if -16 < x < 2.4 and -11 < z < 3.4:
+        if -19 < x < 2.4 and -11 < z < 7.2:
             continue
         m.box(rng.uniform(0.4, 1.1), 0.02, 0.07).at(x, -0.13, z).turn(45 + rng.uniform(-14, 14)).paint("fishBlue" if i % 3 else "poolFilm")
     # Boats, each with a wake.
@@ -599,16 +601,24 @@ def little_land(m, v):
     m.land([small(*p) for p in shape["still"][0]], 0.145, 0.05).paint("poolDeep")
     pond = next(water for water in shape["waters"] if water["habitat"] == "pond")
     m.land([small(*p) for p in pond["outline"]], 0.145, 0.05).paint("poolDeep")
-    x, z = small(-21.95, 2.8)
+    x, z = small(-28.05, 20)
     m.box(1.0, 0.06, 0.34).at(x, 0.15, z).paint("woodPale")
     # The lanes.
     lanes = (
-        ((4.6, -1.3), (9.6, -4), (10.4, -15), (10.5, -18.6)),
-        ((8.4, -2.2), (16, -0.6), (19.6, 0.6), (20.2, 4.6)),
-        ((19.6, 0.6), (21.6, -9.6), (27, -11)),
-        ((21.6, -9.6), (20.4, -22), (17.4, -37), (14, -43.4), (-0.6, -43.6), (-10, -44.2), (-24.6, -33), (-31.6, -14), (-30, 0.6), (-27.2, 2.8)),
-        ((10.4, -16.6), (1.4, -20), (0.8, -35), (-0.6, -43.6)),
-        ((-2.6, 1.3), (-9, 2), (-16.8, 3)),
+        # The street, and the arrival quay from the tackle shop to the harbour and round the shipyard.
+        ((0, 32), (0, -8), (-3, -18.8)),
+        ((-10, 23), (0, 23), (18.6, 22.7), (20.6, 25.8), (35, 25), (35, 16), (22, 12)),
+        # The harbour lane, down to the beach.
+        ((21, 26), (21.8, 11.8), (21.2, -11), (19.6, -26), (14, -39.4), (-0.6, -39.6), (-10, -40.2)),
+        # The crossing's road, the square's, the way to the cliff, and round the green.
+        ((0, 2), (21.2, 2)),
+        ((2, -11), (21.2, -11)),
+        ((21.2, -6.6), (33.8, -10)),
+        ((21.2, -13), (33, -15.6), (38.2, -25), (28.5, -30.4), (19, -28.4)),
+        # The west road, over the bridge, past the pond and through the wood.
+        ((-10, 23), (-23, 20), (-33.2, 20), (-41.6, 5), (-40.2, -13), (-31, -20.8), (-17.6, -37), (-10, -40.2)),
+        ((-1, -14.4), (-11.4, -14.4), (-21.4, -3.4), (-21.4, 20.2)),
+        ((0, 2), (-17, -0.6), (-21.4, -3.4)),
     )
     for lane_ in lanes:
         for a, b in zip(lane_, lane_[1:]):
@@ -619,17 +629,21 @@ def little_land(m, v):
 
 HOUSES = (
     # x, z, turn, wide, high, deep, wall, roof
-    (-3.9, -4.0, 0, 5.4, 3.4, 4.2, "wallYellow", "roof"),
-    (4.6, -4.4, -35, 4.2, 3.2, 3.8, "wall", "roofBlue"),
-    (10.5, -24.6, 0, 9.6, 5.2, 7.6, "wallBlue", "roofBlue"),
-    (16.2, 3.2, 0, 3.8, 3.2, 3.4, "wallYellow", "roofDark"),
-    (25.6, -2.2, 0, 6.4, 3.8, 9.2, "plank", "roofDark"),
-    (25.6, -15.4, -90, 4.6, 4.6, 4.2, "wall", "roof"),
-    (25.2, -22.6, -90, 3.4, 5.0, 3.8, "wallBlue", "roofDark"),
-    (14.2, -34.8, 90, 4.4, 2.6, 3.4, "wallBlue", "roofDark"),
-    (-3.8, -27.6, 90, 4.6, 4.6, 4.2, "wallBlue", "roofDark"),
-    (4.8, -34.6, -90, 3.4, 5.0, 3.8, "wall", "roof"),
-    (-13.4, -3.2, 0, 4.4, 2.6, 3.4, "wall", "roof"),
+    (-10.5, 17, 0, 5.4, 3.4, 4.2, "wallYellow", "roofBlue"),
+    (-5.7, 11.4, 90, 3.3, 7.0, 3.8, "clothPurple", "roof"),
+    (10.4, 14.2, 0, 4.2, 3.2, 3.8, "wall", "roof"),
+    (-3, -24.4, 0, 9.6, 5.2, 7.6, "wallBlue", "roofBlue"),
+    (15.4, 18.6, 0, 3.8, 3.2, 3.4, "wallYellow", "stormSlate"),
+    (28.5, 18.6, 0, 6.4, 3.8, 9.2, "plank", "stormSlate"),
+    (28.5, -34.4, 0, 7.2, 4.8, 4.4, "wall", "clothGreen"),
+    (15.4, -16.4, 90, 3.4, 5.0, 3.8, "wallBlue", "clothGreen"),
+    (15.4, -24.4, 90, 3.4, 5.0, 3.8, "wall", "ruinMoss"),
+    (14.2, -31.4, 90, 4.4, 2.6, 3.4, "wallBlue", "clothGreen"),
+    (26.2, -18.2, 0, 4.6, 4.6, 4.2, "wallYellow", "ruinMoss"),
+    (32.4, -19.6, 0, 3.4, 5.0, 3.8, "wallPink", "roofBlue"),
+    (42, -26, -90, 4.6, 4.6, 4.2, "wallBlue", "clothGreen"),
+    (-17.4, 14.4, 0, 4.4, 2.6, 3.4, "wall", "thatch"),
+    (-34.5, -23.4, 0, 5.0, 2.4, 3.6, "fenStone", "thatchWet"),
 )
 
 
@@ -646,20 +660,20 @@ def little_town(m, v):
                     m.box(0.15, 0.17, 0.02).at(i * wide * SMALL * 0.26, high * SMALL * 0.42, deep * SMALL / 2 + 0.01).paint("window").use("window")
                     m.box(0.02, 0.17, 0.15).at(wide * SMALL / 2 + 0.01, high * SMALL * 0.42, i * deep * SMALL * 0.26).paint("window").use("window")
                     m.box(0.02, 0.17, 0.15).at(-wide * SMALL / 2 - 0.01, high * SMALL * 0.42, i * deep * SMALL * 0.26).paint("window").use("window")
-            house.turn(turn).at(sx, 0.26 if x == -3.9 else 0.13, sz)
+            house.turn(turn).at(sx, 0.26 if x == -10.5 else 0.13, sz)
         return
     # Docks, stalls, boats and the well.
-    for x, z, wide, long in ((2, 17, 2.4, 20), (21, 14.5, 2.4, 12), (17, 11.6, 6, 1.6), (17, 16.2, 6, 1.6), (2, 7.4, 6, 3)):
+    for x, z, wide, long in ((0, 42.4, 2.4, 20), (0, 32, 6, 3), (20, 35.8, 2.4, 12), (15.8, 33.6, 6, 1.6), (15.8, 38.2, 6, 1.6), (31, 35.8, 2.4, 12), (35.2, 33.6, 6, 1.6), (35.2, 38.2, 6, 1.6)):
         sx, sz = small(x, z)
         m.box(wide * SMALL, 0.05, long * SMALL).at(sx, 0.02, sz).paint("plank")
-    for x, z, colour in ((7.2, -8.2, "canvasRed"), (7.2, -11.8, "canvasBlue"), (13.2, -7.4, "canvasBlue"), (13.2, -14.4, "canvasRed"), (5.6, 2.9, "canvasRed")):
+    for x, z, colour in ((-4.2, 4.4, "canvasRed"), (-4.2, -3.2, "canvasBlue"), (4.4, 13.2, "canvasBlue"), (4.4, 9.2, "canvasRed"), (6.6, 20.2, "canvasRed")):
         sx, sz = small(x, z)
         m.box(0.3, 0.24, 0.42).at(sx, 0.13, sz).paint("woodPale")
         m.prism(0.5, 0.14, 0.52).at(sx, 0.37, sz).paint(colour)
-    for x, z, turn in ((-0.5, 20.5, 0), (17.4, 13.9, 90), (-6.4, -49.2, 95), (5.8, -49.6, 80), (21.4, -47.6, 110), (-7.3, 5.9, 125)):
+    for x, z, turn in ((-2.5, 45.1, 0), (15.6, 35.9, 90), (-6.4, -45.2, 95), (5.8, -45.6, 80), (21.4, -43.6, 110), (-13.2, 28.2, 125)):
         sx, sz = small(x, z)
-        m.box(0.2, 0.09, 0.52).turn(turn).at(sx, 0.06 if abs(z) > 40 else -0.06, sz).paint("canvasBlue" if turn == 0 else "crate")
-    for x, z in ((15.4, -17.2), (17.9, -17.2), (15.4, -12.4), (17.9, -12.4)):
+        m.box(0.2, 0.09, 0.52).turn(turn).at(sx, 0.06 if z < -40 or x == -13.2 else -0.06, sz).paint("canvasBlue" if turn == 0 else "crate")
+    for x, z in ((-4.6, -8.2), (4.6, -8.2), (-4.6, -13.8), (4.6, -13.8)):
         sx, sz = small(x, z)
         m.box(0.08, 0.36, 0.08).at(sx, 0.13, sz).paint("bronze")
 
@@ -669,14 +683,14 @@ def little_wood(m, v):
     """Its trees, and the one gap in them."""
     rng = m.rng
     spots = []
-    areas = (((-36, -26), (-32, -6), 34), ((-24, -7), (-41, -21), 34), ((23, 38), (-40, -19), 16), ((-9, 3), (-41, -30), 9), ((-8, 8), (-12, -7), 7), ((-36, -29), (-4, 4), 6))
+    areas = (((-48, -39), (-30, -8), 20), ((-36, -13), (-38, -15), 46), ((22, 43), (-39, -33), 7), ((-10, 9), (-37, -31), 6), ((-19, -10), (-6, 9), 7), ((-47, -36), (8, 20), 6), ((24, 34), (-3, 10), 7))
     for (x0, x1), (z0, z1), count in areas:
         for _ in range(count):
             x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
             # Not on the lanes, the pond, the stream, or round the lamp that nobody counts.
-            if math.hypot(x + 38.6, z + 14.4) < 5 or math.hypot(x + 8, z + 16.6) < 7.4 or -27 < x < -17.5 and z > -20:
+            if math.hypot(x + 49, z + 14) < 3 or math.hypot(x + 31, z + 6) < 8 or math.hypot(x + 34.5, z + 21) < 6:
                 continue
-            if any(math.hypot(x - a, z - b) < 2.2 for a, b in spots) or abs(x + 31.4) < 1.6:
+            if any(math.hypot(x - a, z - b) < 2.2 for a, b in spots) or abs(x + 40.4) < 1.6 or any(math.hypot(x - h[0], z - h[1]) < 5 for h in HOUSES):
                 continue
             spots.append((x, z))
     for i, (x, z) in enumerate(spots):
@@ -689,7 +703,7 @@ def little_wood(m, v):
 
 
 #: The old lamps, as `lamps.ts` has them, the last being the one that nobody counts.
-OLD_LAMPS = ((8.7, -17.6), (0.9, -13.4), (-27.9, -0.4), (-32.7, -16.4), (-23.6, -36.4), (-5, -45), (11.4, -44.8), (21.4, -25), (35.4, 4.9), (-38.6, -14.4))
+OLD_LAMPS = ((3.9, -6.2), (-22.8, -6.2), (-34.4, 22.4), (-43.2, -12.4), (-24.8, -29), (-5, -41), (11.4, -40.8), (22.8, -15.4), (42.4, 5.9), (-49, -14))
 
 
 @here("little-lamps", sits="free")
@@ -700,7 +714,7 @@ def little_lamps(m, v):
         m.box(0.06, 0.5, 0.06).at(sx, 0.13, sz).paint("voidBlack")
         m.box(0.2, 0.22, 0.2).at(sx, 0.6, sz).paint("sunGold").use("flame")
         m.pyramid(0.28, 0.12, 0.28).at(sx, 0.82, sz).paint("voidBlack")
-    for x, z in ((1.0, 16.4), (3.0, 21.4), (-0.4, 27.1), (4.9, 8.3), (19.9, 12.9), (22.1, 17.4), (10, -5.4), (10.3, -13), (18, -3.4), (-16.6, 4.6), (22.8, -19), (-14.2, -39.6), (2.2, -24)):
+    for x, z in ((-1, 41), (1, 46), (-2.4, 51.7), (2.9, 32.9), (18.9, 34.9), (32.1, 34.9), (3.4, 3.4), (3.9, 18.7), (-6.6, -7.4), (17, 25.6), (-22.4, 17.4), (22.6, -19.2), (-16.4, -35), (33.2, -30), (3.4, -33.4)):
         sx, sz = small(x, z)
         m.box(0.12, 0.12, 0.12).at(sx, 0.34, sz).paint("lantern").use("lamp")
 

@@ -1,4 +1,4 @@
-import { SEA_MAP } from '@fishly/content';
+import { onQuay, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { memberAt, outlineRule, passerAt, ROOM, WalkMap } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -33,13 +33,13 @@ const seaOf = (more: Partial<PasserWorld> = {}, seed = 5): Passers =>
     rolls(seed),
   );
 /** On the old quay, over the harbour. */
-const QUAY: Eye = { id: 'one', x: 2, z: 20 };
+const QUAY: Eye = { id: 'one', ...onQuay('pier', 0, 12) };
 /** Lets so many seconds pass, in the room's steps. */
 const pass = (all: Passers, eyes: readonly Eye[], from: number, to: number): void => {
   for (let now = from; now < to; now += 0.5) all.tick(now, eyes);
 };
 /** One put where nothing else is. */
-const alone = (kind: 'fry' | 'fish' | 'great', count: number, at = { x: 0, z: 34 }) => {
+const alone = (kind: 'fry' | 'fish' | 'great', count: number, at = onQuay('pier', 0, 26)) => {
   const all = seaOf();
   const id = all.call(at.x, at.z, 0, { kind, count, lasts: 1000 });
   if (id === undefined) throw new Error('There is no room for it there');
@@ -116,7 +116,7 @@ describe('fish that swim by', () => {
 
   it('are more for a crowd, and one crowd has the same ones', () => {
     const all = seaOf();
-    const crowd = Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, x: 2 + (i % 5), z: 20 }));
+    const crowd = Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, x: i % 5, z: 44 }));
     pass(all, crowd, 0, 400);
     expect(all.seen(400).length).toBeLessThanOrEqual(odds.about.most + 3);
     expect(all.seen(400).length).toBeGreaterThan(1);
@@ -241,7 +241,7 @@ describe('what hunts them, or calls them', () => {
     const all = seaOf();
     const id = all.call(0, 34, 0, { kind: 'fry', count: 8, lasts: 60 });
     expect(all.seen(0)).toMatchObject([{ id, kind: 'fry', count: 8 }]);
-    // There is nothing long and thin in the harbour, and no water on the market lane.
+    // There is nothing long and thin in the harbour, and no water on the market street.
     expect(all.call(0, 34, 0, { kind: 'ribbon' })).toBeUndefined();
     expect(all.call(0, 0, 0)).toBeUndefined();
     all.scare(0, 34, 10, 1);
@@ -258,11 +258,11 @@ describe('in a room', () => {
 
   it('tells a page of those near it, and a cast beside one says so and bites a little sooner', async () => {
     const page = await pages.join('seen-one');
-    page.stand(0, 27);
+    page.stand(0, 51);
     await until(() => page.last(ROOM.passers, 'passers') !== undefined, 'word of the fish');
     const all = of(page);
-    all.scare(0, 27, 60, now());
-    const id = all.call(0, 34, now(), { kind: 'fry', count: 9, lasts: 60 });
+    all.scare(0, 51, 60, now());
+    const id = all.call(0, 58, now(), { kind: 'fry', count: 9, lasts: 60 });
     expect(id).toBeDefined();
     const passer = all.seen(now()).find((one) => one.id === id);
     if (!passer) throw new Error('It is not there');

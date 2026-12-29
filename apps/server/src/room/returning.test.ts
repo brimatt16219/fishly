@@ -366,9 +366,9 @@ describe('what it costs the database', () => {
     };
     expect(await writtenAt(0)).toBeUndefined();
     expect(await writtenAt(WRITE_EVERY_MS)).toBeUndefined();
-    page.stand(8, 12);
+    page.stand(0, 12);
     expect(await writtenAt(WRITE_EVERY_MS + 1)).toBe(from + WRITE_EVERY_MS + 1);
-    page.stand(16, 12);
+    page.stand(0, 4);
     expect(await writtenAt(WRITE_EVERY_MS + 2000)).toBe(from + WRITE_EVERY_MS + 1);
     expect(await writtenAt(2 * WRITE_EVERY_MS + 1)).toBe(from + 2 * WRITE_EVERY_MS + 1);
     expect(await writtenAt(4 * WRITE_EVERY_MS)).toBe(from + 2 * WRITE_EVERY_MS + 1);

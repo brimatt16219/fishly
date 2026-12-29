@@ -41,7 +41,7 @@ const LANTERNQUAY_ERRANDS: readonly Quest[] = [
       {
         goal: 'Ask Octavia Bunting about the bed',
         waiting:
-          'Octavia sits where the market lane ends, on a chair of her own. She will know. She always does.',
+          'Octavia sits where the market street ends, on a chair of her own. She will know. She always does.',
         task: {
           by: 'talk',
           person: 'octavia',

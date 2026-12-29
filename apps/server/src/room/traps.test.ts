@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS } from '@fishly/content';
+import { LOOKS, onQuay } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type BagMessage,
@@ -51,7 +51,7 @@ async function until(test: () => boolean, ms = 8000): Promise<void> {
 }
 
 /** The edge of the old quay's pier, facing out over the harbour. */
-const PIER = { x: 2.6, z: 16, facing: Math.PI / 2 };
+const PIER = { ...onQuay('pier', 0.6, 12), facing: Math.PI / 2 };
 const HOUR = 3_600_000;
 
 interface Seat {
@@ -240,7 +240,7 @@ describe('traps', () => {
       refused('bait'),
     );
     // Ashore, facing the land.
-    page.stand({ x: 8, z: 4, facing: Math.PI });
+    page.stand({ x: 0, z: 10, facing: Math.PI });
     expect(await page.ask({ type: 'set', kindId: 'wicker-pot' })).toEqual(refused('water'));
     expect(await page.ask({ type: 'empty' })).toEqual(refused('away'));
     page.stand(PIER);

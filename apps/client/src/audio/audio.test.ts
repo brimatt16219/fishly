@@ -151,8 +151,8 @@ describe('footstep surfaces on Lanternquay', () => {
   const at = (x: number, z: number) => surfaceAt(walk, ISLAND_PATHS, x, z);
 
   it('hears boards on the pier and stone on the quay', () => {
-    expect(at(2, 16)).toBe('boards');
-    expect(at(2, 7.4)).toBe('stone');
+    expect(at(0, 44)).toBe('boards');
+    expect(at(0, 28)).toBe('stone');
   });
 
   it('hears sand where the shopkeeper of the beach stands, and grass by the woodcutter', () => {
@@ -163,9 +163,9 @@ describe('footstep surfaces on Lanternquay', () => {
     expect(at(gideon.x, gideon.z)).toBe('grass');
   });
 
-  it('hears stone on the paved market lane and water off the land', () => {
+  it('hears stone on the paved market street and water off the land', () => {
     const lane = ISLAND_PATHS[0]?.[1];
-    if (!lane) throw new Error('No market lane');
+    if (!lane) throw new Error('No market street');
     expect(at(lane[0], lane[1])).toBe('stone');
     expect(at(60, 60)).toBe('water');
   });

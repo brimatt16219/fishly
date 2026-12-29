@@ -271,7 +271,7 @@ const PEOPLE: readonly Townsperson[] = [
     reach: 2.2,
     greeting: 'Fresh off the boats!',
     lines: [
-      'The fish stall on the green by the old quay buys whatever you land.',
+      'The fish stall on the quay buys whatever you land.',
       'Price goes by weight: a heavy fish of a kind fetches more than a light one.',
       'Mark your best fish as favourites in the bag, so you never sell one by mistake.',
     ],

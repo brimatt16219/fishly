@@ -5,6 +5,7 @@ import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, pageOf, RODS, SUNK_LAMPS } from
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
 import { ISLETS } from './maps/islets.ts';
+import { QUAY_PLACES } from './maps/quayPlaces.ts';
 import { MORE_BOATS } from './moreBoats.ts';
 import { CONTENT, type Content, validate } from './secret.ts';
 
@@ -797,7 +798,8 @@ describe('bad data is refused in plain words', () => {
   it('has a shipwright by the boat dock, who will bring out boats', () => {
     const shipwright = CONTENT.townsfolk.people.find((person) => person.role === 'Shipwright');
     expect(shipwright).toBeDefined();
-    expect(Math.hypot((shipwright?.x ?? 0) - 21, (shipwright?.z ?? 0) - 8.4)).toBeLessThan(6);
+    const [x, z] = QUAY_PLACES.boatDock;
+    expect(Math.hypot((shipwright?.x ?? 0) - x, (shipwright?.z ?? 0) - z)).toBeLessThan(6);
   });
 
   it('refuses a map with deep wading, waters the area lacks, and a model with no footprint', () => {

@@ -36,7 +36,7 @@ export const PETS: PetRules = {
           { ...onPlace.pier(0, 1.2), turn: 20 },
           at(3.6, 24, 40),
           at(12, 3.4, 20),
-          at(6.6, -20.8, 60),
+          at(6.8, -19.2, 60),
         ],
         reach: 3.2,
         asks: { by: 'still', seconds: 4 },
@@ -235,7 +235,7 @@ export const PETS: PetRules = {
       id: 'snail',
       name: 'Hero, Retired',
       tells: 'Posthaste, explorer. He travels by boat now, and is always at home when you call.',
-      clue: 'He is on the green of Lanternquay, at full speed, and means to cross the sea.',
+      clue: 'He is by the well of Lanternquay, at full speed, and means to cross the sea.',
       meets: {
         spots: [],
         reach: 2.2,

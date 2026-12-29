@@ -44,7 +44,7 @@ describe('the round of the old lamps, as the page has it', () => {
     frame(1);
     show.hear({ ...ROUND, lit: [1] });
     frame(5.5);
-    expect(show.goal).toBe('Flame 20  Lamps 1/9  Next: on the market lane');
+    expect(show.goal).toBe('Flame 20  Lamps 1/9  Next: on the market street');
     expect(show.at?.x).toBe(LAMP_ROUND.lamps[0]?.x);
     // Every one of them lit, and the last word of the room still on its way.
     show.hear({ ...ROUND, lit: LAMP_ROUND.lamps.map((_, i) => i) });

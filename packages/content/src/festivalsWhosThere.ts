@@ -141,7 +141,7 @@ export const WHOS_THERE: Festival = {
   ],
   stall: {
     name: 'Not a Disguise',
-    at: 'The stall in the west wood of Lanternquay',
+    at: 'The stall in the west clearing of Lanternquay',
     keeper: 'The one in the sheet',
     says: [
       'I am a ghost. I have come as a ghost. People say that the sheet is too much.',

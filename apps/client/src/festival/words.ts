@@ -65,7 +65,7 @@ export function giftWords(
 export const STEP_WAITS: Readonly<Record<FestivalStep['kind'], string>> = {
   decor: 'It waits in your aquarium hall',
   bobber: 'It is in your bag, with the bobbers',
-  look: 'It hangs at the wardrobe by the market stalls',
+  look: 'It hangs at the wardrobe on the market street',
 };
 
 export const stepName = ({ kind, id }: Pick<FestivalStep, 'kind' | 'id'>): string =>

@@ -80,7 +80,7 @@ const LAUNDRY_WAY = [
   to(22.6, -21.4),
   to(24.6, -20.9),
 ] as const;
-const DOCK_WAY = [to(20.2, 28), to(20, 30.4, DECK)] as const;
+const DOCK_WAY = [to(20.4, 25.7), to(20.2, 28), to(20, 30.4, DECK)] as const;
 
 const QUAY_WALKERS: readonly Walker[] = [
   {
@@ -266,17 +266,24 @@ const QUAY_WALKERS: readonly Walker[] = [
       { from: 0, there: [DOORS.inn], away: true },
       {
         from: 8,
-        there: [...FROM_INN, ...TO_SQUARE, to(-6.4, -15.6), to(-11.4, -12.8)],
+        there: [
+          ...FROM_INN,
+          ...TO_SQUARE,
+          to(-1.2, -14.9),
+          to(-6.4, -15.6),
+          to(-10.8, -14.8),
+          to(-12.4, -12.8),
+        ],
         round: [
           ...walks([to(-15.6, -11.2), to(-18.4, -6.4), to(-17, -1)]),
           { act: 'hop', seconds: 2 },
-          ...walks([to(-12.6, -0.6), to(-10.6, -7)]),
+          ...walks([to(-12.6, -0.6), to(-12, -7)]),
           { act: 'look', seconds: 3 },
         ],
       },
       {
         from: 18.8,
-        there: [to(-6.4, -15.6), ...back(TO_SQUARE), ...back(FROM_INN), DOORS.inn],
+        there: [to(-6.4, -15.6), to(-1.2, -14.9), ...back(TO_SQUARE), ...back(FROM_INN), DOORS.inn],
         away: true,
       },
     ],
@@ -306,7 +313,7 @@ const QUAY_WALKERS: readonly Walker[] = [
       { from: 0, there: [DOORS.harbourLane], away: true },
       {
         from: 7.8,
-        there: [...HOME_LANE, to(23.2, 24.6), to(25.2, 25.6)],
+        there: [...HOME_LANE, to(23.2, 24.6), to(24.4, 25.7)],
         round: [
           { act: 'lift', seconds: 3, turn: 130 },
           ...walks([...DOCK_WAY, to(20, 39.6)], 'crate'),
@@ -322,7 +329,7 @@ const QUAY_WALKERS: readonly Walker[] = [
       },
       {
         from: 13.4,
-        there: [...back(DOCK_WAY), to(25.2, 25.6)],
+        there: [...back(DOCK_WAY), to(24.4, 25.7)],
         round: [
           { act: 'lift', seconds: 3, turn: 130 },
           ...walks([...DOCK_WAY, to(20, 39.6)], 'crate'),

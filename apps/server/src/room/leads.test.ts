@@ -56,8 +56,8 @@ describe('something small walked home', () => {
     expect(ask(page)).toBeUndefined();
     expect(ask(page)).toBe('unknown');
     expect(isLed(page)).toBe(true);
-    walkTo(page, -8, -27);
-    walkTo(page, -27, -27);
+    walkTo(page, -22.6, -16);
+    walkTo(page, -30, -19);
     expect(isLed(page)).toBe(true);
     walkTo(page, task.to.x, task.to.z);
     expect(recordOf(page)).toMatchObject({ step: 1, found: [] });

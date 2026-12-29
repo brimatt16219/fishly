@@ -39,5 +39,5 @@ export const LAMP_ROUND: LampRules = {
   wait: 0.88,
   pay: { coins: 90, xp: 70 },
   every: 20,
-  swift: 75,
+  swift: 90,
 };

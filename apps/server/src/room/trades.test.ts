@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BOSSES, SOCIAL } from '@fishly/content';
+import { BOSSES, QUAY_SPAWN as QUAY, SOCIAL } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   CLOSE_RELOAD,
@@ -292,7 +292,7 @@ describe('a trade in the room', () => {
         expect(answer.problem, JSON.stringify(request)).toBe('trading');
       }
     }
-    for (const page of [a, b]) page.stand(2, 12);
+    for (const page of [a, b]) page.stand(QUAY.x, QUAY.z);
     // All of that has used up what a page may ask in one go.
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const { x, z } = a.seat.placed;
@@ -315,8 +315,8 @@ describe('a trade in the room', () => {
       agree(a);
       await until(() => shown(b)?.theirs.agreed === true);
       if (how === 'far') {
-        b.stand(2, 21.5);
-        b.room.send(ROOM.move, { x: 2, z: 21.6, facing: 0 });
+        b.stand(QUAY.x, QUAY.z + 9.5);
+        b.room.send(ROOM.move, { x: QUAY.x, z: QUAY.z + 9.6, facing: 0 });
       } else if (how === 'left') await b.leave();
       else b.room.send(ROOM.trade, { type: 'cancel' });
       await until(() => over(a) === how, how);
@@ -350,9 +350,9 @@ describe('a trade in the room', () => {
   it('says why somebody may not trade, and of the other only that they may not', async () => {
     const [a, b] = await two();
     const ask = () => problem(a, { type: 'ask', playerId: b.id });
-    b.stand(2, 19);
+    b.stand(QUAY.x, QUAY.z + 7);
     expect(await ask()).toBe('far');
-    b.stand(2, 12);
+    b.stand(QUAY.x, QUAY.z);
     b.room.send(ROOM.people, { type: 'privacy', privacy: { trades: 'friends' } });
     await until(
       () =>
