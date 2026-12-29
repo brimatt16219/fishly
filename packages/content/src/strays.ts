@@ -47,8 +47,9 @@ export const STRAYS: StrayRules = {
         [189, 516],
         [267, 337],
         [317, 255],
-        [356, 28],
-        [282, -130],
+        [352, 60],
+        [322, 0],
+        [262, -130],
         // North about, round Simmerdown and between it and Mothwick Wood.
         [262, -330],
         [60, -425],

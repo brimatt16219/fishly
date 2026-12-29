@@ -192,7 +192,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-560, -260],
   [410, 150],
   [-390, 480],
-  [240, -350],
+  [225, -425],
 ];
 export const DOUBTFUL_RADIUS = 16;
 

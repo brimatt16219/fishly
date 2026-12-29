@@ -25,7 +25,7 @@ let server: GameServer;
 let endpoint: string;
 const joined: Room[] = [];
 /** Open water in the channels. */
-const OUT: Pose = { x: 0, z: -180, facing: Math.PI };
+const OUT: Pose = { x: -70, z: -150, facing: Math.PI };
 
 beforeAll(async () => {
   database = await openDatabase();

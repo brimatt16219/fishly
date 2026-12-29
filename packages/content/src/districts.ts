@@ -71,7 +71,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A pool that whistles, then boils. A smith there has a rod that nothing burns.',
     ...onSimmerdown(SPOTS.kettle.x, SPOTS.kettle.z),
     radius: 23,
-    trap: [-6, -82],
+    trap: [16, -82],
   },
   {
     id: 'fort-pretend',

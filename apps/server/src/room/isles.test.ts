@@ -53,8 +53,8 @@ describe('a cast at Drizzle End', () => {
 });
 
 describe('Kettle Rock', () => {
-  const pool = on('kettle-rock', 1.5, -3.5);
-  const ledge = on('kettle-rock', 1.5, 1.8);
+  const pool = on('kettle-rock', 0, 3);
+  const ledge = on('kettle-rock', 0, 9.2);
 
   it('has other water in the pool for as long as it boils, for everybody', async () => {
     const [one, other] = [await pages.join('boiled'), await pages.join('steamed')];
@@ -66,8 +66,8 @@ describe('Kettle Rock', () => {
     for (const page of [one, other]) expect(water(page, pool, ledge)?.habitat).toBe('rolling-boil');
     await hourIs(one, 9.8);
     expect(water(one, pool, ledge)?.habitat).toBe('kettle');
-    // From the rock below nobody throws up over its side.
-    expect(water(one, pool, on('kettle-rock', 5.6, 5))).toBeUndefined();
+    // From the ground below nobody throws up over its side.
+    expect(water(one, pool, on('kettle-rock', 0, 15))).toBeUndefined();
   });
 
   it('gives the first heat-proof rod for one fish out of the boil, once', async () => {

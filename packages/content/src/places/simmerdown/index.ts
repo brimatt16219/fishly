@@ -218,7 +218,7 @@ const landing = (name: string, jetty: (typeof JETTIES)[keyof typeof JETTIES]) =>
     ferry: true,
     moorings: [
       { ...offJetty(jetty, 4.5, 5.8), turn: jetty.turn, length: 6.3, beam: 2.4 },
-      { ...offJetty(jetty, 0, 10.6), turn: jetty.turn - 90, length: 15, beam: 4.7 },
+      { ...offJetty(jetty, 0, 10.95), turn: jetty.turn - 90, length: 15, beam: 4.7 },
     ],
   }) satisfies Omit<BoatDock, 'area'>;
 

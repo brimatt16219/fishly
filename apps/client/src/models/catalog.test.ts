@@ -54,6 +54,10 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   boutique: 1400,
   'spare-blanket': 900,
   'boat-frame': 900,
+  // The village of Simmerdown: one bath house, one shop, and a street of ten houses.
+  'simmer-bathhouse': 1900,
+  'simmer-shop': 750,
+  'simmer-house': 1150,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -210,13 +214,23 @@ describe('the model files', () => {
             const floats = /^inside-(candle-|doubtful-|enough)/.test(model.name);
             expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : floats ? -1.7 : -1.1);
             expect(highY).toBeLessThanOrEqual(12);
+          } else if (
+            /^(isle-simmerdown|kettle)-/.test(model.name) &&
+            model.group.startsWith('islet-')
+          ) {
+            // A hill in terraces, so that some of its parts begin above the sea; and what hangs on a
+            // kettle as wide as a square, whose feet lie on its rim and not on the ground.
+            expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
+            expect(highY).toBeLessThanOrEqual(11);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.
             const hangs = ofHall || /^legs-(deck|stair|bridge)/.test(model.name);
             // A trunk that fell over a river is walked on, and hangs below its banks.
             const fell = model.name === 'log-bridge';
-            expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs ? -0.6 : -0.2);
+            // Guests in the hot sand, who are mostly under it.
+            const sunk = model.name === 'simmer-buried';
+            expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs || sunk ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
             // Held at the origin, its tip exactly where the line leaves it. `rodShapes.test.ts` holds its shape.

@@ -401,9 +401,7 @@ describe('the islets', () => {
   });
 
   it('let a player climb onto the wreck by its plank, and up to the shrine', () => {
-    const [reef, knoll] = ['brokenback-reef', 'tidelight-knoll'].map((id) =>
-      islets.find((place) => place.id === id),
-    );
+    const [reef, knoll] = ['brokenback-reef', 'tidelight-knoll'].map((id) => placeNamed(SEA, id));
     if (!reef || !knoll) throw new Error('No reef or knoll');
     expect(canReach(reef.x, reef.z - 5.5, 0.6)).toBe(true);
     expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
