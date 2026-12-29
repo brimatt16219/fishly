@@ -23,6 +23,7 @@ import {
   HUNTS,
   KEY_THINGS,
   LAMP_ROUND,
+  LOOKS,
   NIGHT,
   type OutlineId,
   PRIZE_CHOICES,
@@ -204,8 +205,10 @@ export function earnWords(earn: Earn): string {
       return 'Sold under the old boat on the market street, every second night';
     case 'crate':
       return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
-    case 'wardrobe':
-      return `Sold at the wardrobe for ${earn.price.toLocaleString('en-GB')} coins`;
+    case 'wardrobe': {
+      const { name = 'the wardrobe' } = LOOKS.wardrobes.find(({ of }) => of === earn.at) ?? {};
+      return `Sold at ${name} for ${earn.price.toLocaleString('en-GB')} coins`;
+    }
     case 'level':
       return `Reach level ${earn.level}`;
     case 'requests':

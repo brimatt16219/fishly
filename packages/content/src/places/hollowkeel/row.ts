@@ -31,6 +31,8 @@ const THINGS: readonly Row[] = [
   ['keel-coffin-boat', -48.4, SAND, 80.6, 60, 0],
   ['keel-coffin-boat', -55.2, Y, 57.4, 28, 1],
   ['bit-crate', -69.6, Y, 34.4, 20, 1],
+  // Dabney's, for whoever tries something on.
+  ['bit-mirror', SHOP_AT.x + 5.4, Y, SHOP_AT.z - 2.1, SHOP_AT.turn],
   ['barrel', -69.4, Y, 43.8, 0],
   ['barrel', -68.6, Y, 42.6, 50],
   ['bit-sack', -56.4, Y, 50.4, 0, 0],

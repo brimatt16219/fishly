@@ -25,6 +25,7 @@ import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { GEODE_QUESTS } from './insides/geodeFolk.ts';
+import { KEEL_QUESTS } from './insides/hollowkeelTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { WINTER_QUESTS } from './insides/restOfWinterFolk.ts';
@@ -1196,6 +1197,7 @@ const ALL_QUESTS: readonly Quest[] = [
     prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
   },
   ...NEAR_QUESTS,
+  ...KEEL_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

@@ -1611,9 +1611,18 @@ function checkLooks(content: Content, problems: string[]): void {
       problems.push(`The starting look's ${part} is not one of its swatches`);
     }
   }
+  for (const { earn, id } of Object.values(looks.styles).flat()) {
+    const at = earn?.by === 'wardrobe' ? earn.at : undefined;
+    if (at !== undefined && !looks.wardrobes.some(({ of }) => of === at)) {
+      problems.push(`The look "${id}" is sold at the wardrobe of "${at}", which stands nowhere`);
+    }
+  }
   for (const wardrobe of looks.wardrobes) {
     if (!areas.some((area) => area.id === wardrobe.area)) {
       problems.push(`A wardrobe stands in area ${wardrobe.area}, which does not exist`);
+    }
+    if ((wardrobe.of === undefined) !== (wardrobe.name === undefined)) {
+      problems.push('A wardrobe that is somebody’s must say whose and where, or neither');
     }
   }
   if (!(looks.wardrobeReach > 0 && looks.wardrobeReach <= 5)) {

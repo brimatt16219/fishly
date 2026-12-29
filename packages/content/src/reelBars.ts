@@ -673,6 +673,25 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
 
   // ------------------------------------------------ the Near Isles, Stopclock, Quarterholm, the Ember Isles
+  // The mate's green above and the captain's red below, and a knot between them.
+  'compromise-rod': {
+    rim: 'H',
+    track: 'E',
+    rest: 'e',
+    fill: 'l',
+    grain: 'F',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..DD../..LL../.DLLD./.DlLD./.DLLD./.DlLD./.DLLD./bbbbbb/HbHbHb/bbbbbb/.RrrR./.RprR./.RrrR./.RprR./.RrrR./..rr../..RR..',
+    ),
+    crest: [
+      art(
+        '.....RRDD....../...RrrbLLD...../..RrrrHLLLD..../.RrrrrbLLLLD.../RrprrrHLLlLLD../.RRRRRbDDDDD.../......H........',
+      ),
+    ],
+  },
   'pothook-rod': {
     rim: 'A',
     track: 'E',

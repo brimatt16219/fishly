@@ -69,11 +69,11 @@ export class Wardrobe {
     this.room.send(seat, ROOM.wardrobe, answer);
   }
 
-  /** Why nothing can be bought here now, whatever it is. */
-  private barred(seat: Seat): WardrobeProblem | undefined {
+  /** Why nothing can be bought here now: with `at`, nothing that only that person's wardrobe sells. */
+  private barred(seat: Seat, at?: string): WardrobeProblem | undefined {
     if (this.room.isTrading(seat)) return 'trading';
     const { looks } = this.room.content;
-    const away = wardrobeDistance(looks, 'lanternquay', seat.placed.x, seat.placed.z);
+    const away = wardrobeDistance(looks, 'lanternquay', seat.placed.x, seat.placed.z, at);
     return seat.inside || seat.aboard || away > looks.wardrobeReach + REACH_SLACK
       ? 'away'
       : undefined;
@@ -89,7 +89,7 @@ export class Wardrobe {
       seat,
       ware,
       () => {
-        const problem = this.barred(seat);
+        const problem = this.barred(seat, ware.by === 'wardrobe' ? ware.at : undefined);
         if (problem) return problem;
         if (seat.guildThings.has(ware.thing)) return 'owned';
         return seat.bag.coins < ware.price ? 'coins' : undefined;

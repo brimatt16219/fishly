@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { storesAt } from './camps.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
 import { STANDS } from './insides/danglesInsides.ts';
+import { DABNEYS_COUNTER } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { at } from './maps/quayPlaces.ts';
 import { above, seen } from './places/dangles/at.ts';
@@ -24,6 +25,8 @@ export const SHOPS: ShopRules = {
   // The fish stall on the arrival quay.
   merchants: [
     { area: 'lanternquay', ...at.fishStall(0, 1), reach: 2.5 },
+    // Dabney Wrackley's counter in Flotsam Row, on Hollowkeel.
+    { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',

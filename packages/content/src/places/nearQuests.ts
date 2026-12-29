@@ -99,7 +99,7 @@ export const NEAR_QUESTS: readonly Quest[] = [
       {
         goal: 'Fill the lamp of the Snuffed Light',
         waiting:
-          'South of here, a stub of a tower in a ring of rocks. The can is heavier than it looks.',
+          'West of here, off Hollowkeel: a stub of a tower in a ring of rocks. The can is heavier than it looks.',
         task: {
           by: 'find',
           label: 'Fill the lamp',

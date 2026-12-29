@@ -689,6 +689,7 @@ export type {
   TrialTask,
   VariantLook,
   VariantRules,
+  Wardrobe,
   Way,
   WayKey,
   Weather,

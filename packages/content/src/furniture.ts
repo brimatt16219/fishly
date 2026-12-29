@@ -94,6 +94,18 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'coffin-settee',
+      name: 'Coffin Settee',
+      description: 'From Hollowkeel. The undertaker says it is a settee, and he should know.',
+      price: 6_000,
+      size: [2, 1],
+      seats: [
+        { x: -0.4, y: 0.54, z: 0.05 },
+        { x: 0.4, y: 0.54, z: 0.05 },
+      ],
+      paint: 0,
+    },
+    {
       id: 'settle',
       name: 'Three-Seat Settle',
       description: 'For three friends, or for one with a book.',

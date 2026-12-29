@@ -242,6 +242,7 @@ import {
   type WardrobeProblem,
   WOULD_BURN,
   wadesAt,
+  wardrobeBy,
   weatherKind,
   widthOf,
   winchOf,
@@ -3858,6 +3859,7 @@ async function start(): Promise<void> {
     submit: (chosen) => submitLook(chosen),
     matters: (part, shown) => matters(part, shown, models),
     buy: (thing) => buyClothes(thing),
+    at: () => wardrobeBy(LOOKS, player.position.x, player.position.z)?.of,
     crates: () => cratesOpened,
     open: (crate, opened) => openCrate(crate, opened),
     coins: () => bagPanel.view?.coins ?? 0,
@@ -3920,7 +3922,7 @@ async function start(): Promise<void> {
   const openWardrobe = (): void => {
     link.askCrates();
     dressTurn = 0;
-    const [wardrobe] = LOOKS.wardrobes;
+    const wardrobe = wardrobeBy(LOOKS, player.position.x, player.position.z);
     if (wardrobe) {
       dressSteps = rig.turnClearOf({
         x: wardrobe.x - player.position.x,

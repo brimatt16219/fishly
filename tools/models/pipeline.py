@@ -270,6 +270,8 @@ MODULES = (
     "place_hollowkeel_ship",
     "place_hollowkeel_things",
     "place_hollowkeel_folk",
+    "place_hollowkeel_gear",
+    "inside_hollowkeel",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -703,6 +703,7 @@ export {
   readLook,
   savedLook,
   unearnedParts,
+  wardrobeBy,
   wardrobeDistance,
 } from './look.ts';
 export * from './lostButton.ts';

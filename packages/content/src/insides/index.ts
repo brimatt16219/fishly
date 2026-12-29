@@ -16,6 +16,7 @@ import { GLASS_WORKS } from './glassWorks.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
+import { HOLLOWKEEL_INSIDE } from './hollowkeelInsides.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { LENDING_INSIDE } from './lendingInsides.ts';
@@ -88,6 +89,7 @@ export const INSIDES: readonly Inside[] = [
   ENOUGH_INSIDE,
   SHUT_BEACH_INSIDE,
   LENDING_INSIDE,
+  HOLLOWKEEL_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

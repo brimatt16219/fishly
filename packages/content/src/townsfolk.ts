@@ -24,6 +24,7 @@ import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { GEODE_FOLK } from './insides/geodeFolk.ts';
+import { KEEL_FOLK } from './insides/hollowkeelTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { WINTER_FOLK } from './insides/restOfWinterFolk.ts';
@@ -1258,6 +1259,7 @@ const PEOPLE: readonly Townsperson[] = [
     ],
   },
   ...NEAR_FOLK,
+  ...KEEL_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

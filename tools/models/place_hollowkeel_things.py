@@ -158,7 +158,7 @@ def coffin_boat(m, v):
             m.box(0.1, 0.05, 0.9).at(0, 0.57, -0.2).paint("brass")
             m.box(0.44, 0.05, 0.1).at(0, 0.57, -0.4).paint("brass")
     if v == 1:
-        box.at(0, 1.25, 0).tilt(x=-84)
+        box.at(0, 1.19, 0).tilt(x=-84)
     m.stands(1.2, 2.5 if v == 0 else 0.7)
 
 

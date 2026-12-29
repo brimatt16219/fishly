@@ -1,3 +1,4 @@
+import type { Wardrobe } from '@fishly/content';
 import {
   type CharacterLook,
   LOOK_COLOUR_PARTS,
@@ -74,11 +75,23 @@ export function onlyWornChanged(
   return changedParts(from, to).every((part) => looks.worn.includes(part));
 }
 
-/** How far a player at (x, z) is from the nearest wardrobe in an area, in metres. */
-export function wardrobeDistance(looks: LookCatalogue, area: string, x: number, z: number): number {
+/** The wardrobe nearest to (x, z). */
+export const wardrobeBy = (looks: LookCatalogue, x: number, z: number): Wardrobe | undefined =>
+  [...looks.wardrobes].sort(
+    (a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z),
+  )[0];
+
+/** How far a player at (x, z) is from the nearest wardrobe in an area, in metres: with `of`, from that person's. */
+export function wardrobeDistance(
+  looks: LookCatalogue,
+  area: string,
+  x: number,
+  z: number,
+  of?: string,
+): number {
   let nearest = Number.POSITIVE_INFINITY;
   for (const wardrobe of looks.wardrobes) {
-    if (wardrobe.area !== area) continue;
+    if (wardrobe.area !== area || (of !== undefined && wardrobe.of !== of)) continue;
     nearest = Math.min(nearest, Math.hypot(wardrobe.x - x, wardrobe.z - z));
   }
   return nearest;
