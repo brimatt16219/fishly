@@ -159,7 +159,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky |
 | The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                            |
 
-- **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, a rod as good as others of its level and no better, clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
+- **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, three rods (changed by the owner, 2026-12-29: see "Rods with a moment" in section 7), clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
 - **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
 - **Order:** nearest to home first.
 - **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools. **Both built** in task 5.131: see "What one goes into" under Lanternquay's districts.
@@ -1836,6 +1836,44 @@ What they are worth, by `pnpm reel` and `pnpm gear` before and after (2026-12-24
 Nobody lands more by not playing: a player who never touches the reel, or never lets go, lands as few as before. The middle of every enchant pool is in its band, and the whole climb is an hour shorter in 311 (`pnpm economy`).
 
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
+
+### Rods with a moment (decided 2026-12-29, not built)
+
+The owner found our rods dull beside Fisch's. All 293 of theirs were read and looked at beside our 95: `docs/research/rods.md`. Ours have the ideas and hide them: a rod that pulls at the fish makes a small sound and little else, and 18 do nothing at all.
+
+**Decided by the owner:**
+
+- **Every rod after the first three has a moment** one can see and hear: on the bar, on the water and in the hand. The old rods too, area by area. The 15 plain ones among them get an ability. No rod gets weaker.
+- **Looks:** our own funny things stay, no swords in their place. The late ones become grand: larger, lit, and moving.
+- **Three rods to each big island:** one in its shop, one from its tale or a puzzle, and one hard showpiece. **The showpiece is clearly the strongest rod of its level** (this changes "no better than others of its level").
+- **Strikes come by themselves, but only while the bar is on the fish.** No rod wins a fight for whoever does nothing: `pnpm reel` holds that.
+- **Stats:** the main rods stay all-round. New side rods may have one great strength and a real weakness.
+- **All of these are to be had on some rod:** the hammer, waves and lightning, charge and burn, a fish stopped at the end; things that fall to be caught, meteors to dodge, whirlpools and traps, lamps to light; two fish at once, a creature that hunts, something huge called up by clean catches, a pool left for everybody; two forms, a risk that grows, a rod of rhythm, numbers rolled at each cast.
+- **Ways to a rod:** sealed doors with an offering, which stand open a minute for everybody near; a rod that opens something further; puzzles and hidden places; bosses and rare fish.
+- **Others see it all, in full.** What the quality levels thin out for every effect, they thin out here too.
+- **No skins for now.** The gilding stays.
+- **Order:** the rods of the four finished islands, then the fifth island. The later islands bring their three with them.
+
+**Proposed:** a showpiece is as strong as a shop rod about fifteen levels above it, and stays behind the next area's main rod, so that no bought rod loses its worth. Luck and sale keep their ceilings. What brings more fish is counted in coins an hour with the rest.
+
+**The first twelve (proposed, names too):**
+
+| Island     | Rod                  | Level | Way to it                                            | Its moment                                                                                                          |
+| ---------- | -------------------- | ----- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Hollowkeel | Compromise (stands)  | 14    | The tale                                             | A wave runs over the track, from port and from starboard in turn, and pushes the fish toward the bar                |
+| Hollowkeel | Last Round           | 22    | Shop                                                 | A small cannon. Its fuse burns while the fish is held; pressed at the end, it fires, and the fish smoulders, slowed |
+| Hollowkeel | Old Hand             | 40    | A sealed door in the broken galleon, for an offering | A ghostly hand swims round the bobber and fishes for itself. Three clean catches, and its whole ship comes up       |
+| Simmerdown | Long Dipper (stands) | 18    | The tale                                             | Dumplings drop on the track. Each one caught brings the fish nearer                                                 |
+| Simmerdown | Nine Lanterns        | 26    | Shop                                                 | Lanterns along the track light one by one while the fish is held. All nine lit: a burst                             |
+| Simmerdown | The Lid              | 45    | A puzzle of the pipes under the kettle               | Hold the fish five seconds and the kettle's lid slams down on it. A clean catch leaves a warm pool for everybody    |
+| Crookgable | Softshoe (stands)    | 75    | The tale                                             | The last third of the catch goes on tiptoe: the fish does not hear it and stands still                              |
+| Crookgable | Second Pocket        | 85    | The Blind Market                                     | Two fish on one cast, both on one track                                                                             |
+| Crookgable | Day Job              | 100   | A lock on the roofs that asks for fish of the night  | Two forms: by day a plain cane, steady; by night a grapnel whose bar shrinks and whose prizes grow, clean by clean  |
+| Owlight    | Sit-Up-Late (stands) | 35    | The tale                                             | It dreams: at each cast its numbers are others, and a small dream over the bobber shows which                       |
+| Owlight    | Crumbs of the Sun    | 28    | Shop                                                 | Crumbs of light fall to be caught, conkers fall to be dodged                                                        |
+| Owlight    | Lullaby              | 50    | The five wooden owls, once they have slept           | The whole fight is a small tune: notes to hit in time until the fish is asleep                                      |
+
+Lightning, whirlpools and traps wait for the volcano and the water city. Day Job is the key to one more door, on an island still to come.
 
 ### Collection book
 
