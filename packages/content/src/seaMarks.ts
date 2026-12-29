@@ -38,8 +38,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       name: 'A post',
       words:
         'A post. Nothing is tied to it. Small quick things go round and round, as if they were.',
-      x: -112,
-      z: 104,
+      x: -125,
+      z: -60,
       turn: 20,
     },
     {

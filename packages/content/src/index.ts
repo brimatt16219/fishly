@@ -32,6 +32,7 @@ import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
+import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { DRIFT_FISH } from './fish/lanternDrift.ts';
@@ -813,6 +814,7 @@ export const FISH: readonly FishSpecies[] = [
   ...DRIZZLE_END_FISH,
   ...KETTLE_ROCK_FISH,
   ...SNUFFED_LIGHT_FISH,
+  ...HOLLOWKEEL_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

@@ -111,7 +111,7 @@ SOLE = (
 )
 
 
-@model("giant-footprint", "islet-gullwing-bar")
+@model("giant-footprint", "islet-hollowkeel-bar")
 def giant_footprint(m, v):
     # Pressed into the sand by something very large: wet sand, with a raised lip.
     toes = [(-0.86, 1.98, 0.36, 0.44), (-0.2, 2.16, 0.26, 0.34), (0.3, 2.08, 0.24, 0.3), (0.74, 1.88, 0.22, 0.27), (1.1, 1.58, 0.2, 0.24)]

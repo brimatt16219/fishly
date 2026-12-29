@@ -1,6 +1,7 @@
 import { SUNKEN_CHOIR } from './choir/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { GODSDEEP_TOWN } from './godsdeep/index.ts';
+import { HOLLOWKEEL } from './hollowkeel/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
 import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
@@ -25,6 +26,7 @@ declare global {
  * models are looked at. A build for players leaves out all of both.
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
+  HOLLOWKEEL,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

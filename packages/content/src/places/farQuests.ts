@@ -83,7 +83,7 @@ export const FAR_HIDDEN: readonly HiddenPlace[] = [
   {
     // The hatch itself. Its button goes down it, for whoever has the key (`hold.ts`).
     id: 'low-hold',
-    island: 'brokenback-reef',
+    island: 'hollowkeel',
     name: 'The Low Hold',
     hint: 'The wreck is not empty. It is only locked.',
     label: 'Try the hatch',

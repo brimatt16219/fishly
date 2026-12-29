@@ -1,3 +1,4 @@
+import { onHollowkeel, SPOTS } from './places/hollowkeel/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
 /**
@@ -62,7 +63,45 @@ export const OLD_PLACES: Readonly<Record<string, readonly [x: number, z: number,
   };
 
 /** The old places that lie on a big island now. */
-export const DISTRICTS: readonly District[] = [];
+export const DISTRICTS: readonly District[] = [
+  {
+    id: 'brokenback-reef',
+    of: 'hollowkeel',
+    name: 'Brokenback Reef',
+    note: 'What broke the Compromise. Reef fish live in the gap.',
+    ...onHollowkeel(SPOTS.reef.x, SPOTS.reef.z),
+    radius: 26,
+    trap: [25, 24],
+  },
+  {
+    id: 'snuffed-light',
+    of: 'hollowkeel',
+    name: 'The Snuffed Light',
+    note: 'Light its lamp after dusk and follow the beam: fish bite sooner in it.',
+    ...onHollowkeel(SPOTS.light.x, SPOTS.light.z),
+    radius: 22,
+    trap: [20, 0],
+  },
+  {
+    id: 'drizzle-end',
+    of: 'hollowkeel',
+    name: 'Drizzle End',
+    note: 'One small cloud that never leaves. Fish that like rain bite here on any day.',
+    ...onHollowkeel(SPOTS.drizzle.x, SPOTS.drizzle.z),
+    radius: 18,
+    sky: { weather: 'rain', reach: 14 },
+    trap: [-28, 0],
+  },
+  {
+    id: 'gullwing-bar',
+    of: 'hollowkeel',
+    name: 'Gullwing Bar',
+    note: 'Bare sand, bent round the cove like a wing.',
+    ...onHollowkeel(SPOTS.bar.x, SPOTS.bar.z),
+    radius: 30,
+    trap: [0, 16],
+  },
+];
 
 type Placed = Pick<SeaRules, 'places' | 'districts'>;
 

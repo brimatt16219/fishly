@@ -24,7 +24,7 @@ export const TRADE_QUESTS: readonly Quest[] = [
           label: 'Pull out the hand',
           model: 'lost-hour-hand',
           reach: 1.9,
-          spots: [{ id: 'short-hand', x: -262.6, y: SAND, z: 399.4, turn: 45 }],
+          spots: [{ id: 'short-hand', x: -129.6, y: SAND, z: 219, turn: 45 }],
         },
       },
       {

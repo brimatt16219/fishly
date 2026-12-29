@@ -34,12 +34,12 @@ const SHORES: readonly (readonly [string, readonly (readonly [number, number])[]
   [
     'brokenback-reef',
     [
-      [-11.1, -8],
-      [6.9, -10],
-      [-13.1, 7],
-      [15.4, 1.5],
-      [-2.1, -9],
-      [-5.1, 9.5],
+      [-14, 10],
+      [-6, 14],
+      [4, 14],
+      [11, 12],
+      [14, 6],
+      [-9, 8],
     ],
   ],
   [
@@ -56,12 +56,12 @@ const SHORES: readonly (readonly [string, readonly (readonly [number, number])[]
   [
     'gullwing-bar',
     [
-      [-29, 6.2],
-      [28.5, 8.7],
-      [16, -3.8],
-      [-15.5, -4.3],
-      [-17, 7.2],
-      [-4.5, -7.3],
+      [-26, 1],
+      [24, 4],
+      [16, -3.4],
+      [-15.5, -2],
+      [-17, 5],
+      [-4.5, -3.6],
     ],
   ],
   [
@@ -190,7 +190,7 @@ export const COMFORTS: ComfortRules = {
     spots: [
       { place: 'lanternquay', ...at.beach(-21, -48) },
       { place: 'pedlars-stack', x: -10.9, z: -0.4 },
-      { place: 'brokenback-reef', x: -13.6, z: 0 },
+      { place: 'brokenback-reef', x: -13.6, z: 6 },
       { place: 'tidelight-knoll', x: -11.8, z: -7.7 },
       { place: 'drizzle-end', x: -12, z: -0.4 },
       { place: 'open-palm', x: -0.8, z: -4.3 },

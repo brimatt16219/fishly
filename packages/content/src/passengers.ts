@@ -20,7 +20,7 @@ export const QUAY_WAIT = { ...at.boatDock(-0.8, 3.7), y: DECK, turn: 160 } as co
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
 export const QUAY_WATER = { ...at.pier(11, 13.6), reach: 16 } as const;
 /** The bar where the door stands without a house. */
-const BAR_WATER = { x: -281, z: 411, reach: 16 } as const;
+const BAR_WATER = { x: -148, z: 230.6, reach: 16 } as const;
 
 /** How high over the deck the neck of each is as they sit (`rider-<id>`, `tools/models/passengers.py`). */
 export const RIDER_NECKS: Readonly<Record<string, number>> = {
@@ -434,7 +434,7 @@ const DRY_MINUTE: Quest = {
       task: {
         by: 'ride',
         person: 'win',
-        from: { x: -155.4, y: 0.7, z: -20.6, turn: 30 },
+        from: { x: -268.4, y: 0.7, z: 149.4, turn: 30 },
         to: { ...UNDER_THE_LEAF, z: -812, reach: 16 },
         aboard: 'Take Win Puddock to Swelter',
         fast: 'Not so fast! We shall arrive before it has stopped!',

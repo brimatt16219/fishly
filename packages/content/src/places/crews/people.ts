@@ -328,8 +328,8 @@ export const CREW_QUESTS: readonly Quest[] = [
               goal: 'Gullwing Bar, the whole length of the sand',
               task: {
                 by: 'visit',
-                x: -275.1,
-                z: 398.3,
+                x: -142.1,
+                z: 217.9,
                 reach: 9,
                 reads: [
                   'The Purser: "He walked up and down here in his socks. For exercise, he said. It was the socks he liked."',
@@ -341,8 +341,8 @@ export const CREW_QUESTS: readonly Quest[] = [
               goal: 'The Snuffed Light',
               task: {
                 by: 'visit',
-                x: -77.5,
-                z: 206.9,
+                x: -138.5,
+                z: 68.9,
                 reach: 9,
                 reads: [
                   'The Purser: "We came in too fast. He bowed to the lamp afterwards. He always bowed to what had missed him."',

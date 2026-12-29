@@ -12,12 +12,10 @@
 import { AREAS } from '../areas.ts';
 import { FLEETING } from '../fleeting.ts';
 import { INSIDE_ROOMS } from '../insides/index.ts';
-import { BAR_DOOR } from '../insides/tidyFlat.ts';
 import { BELLOWS } from '../places/bellows.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import { LARGE_PLACES } from '../places/large.ts';
 import { LOW_HOLD } from '../places/lowHold.ts';
-import { HATCH_ROW } from '../places/reefHatch.ts';
 import type {
   GroundData,
   LargePlaceData,
@@ -36,9 +34,6 @@ import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
 import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
-
-/** The top of the reef's ridge, over its sand. */
-const RIDGE = 1.15;
 
 /** What stands on an islet, round its own middle. */
 interface IsletRows {
@@ -91,42 +86,6 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['rock', 15.2, -0.3, -3.6, 80, 1, 1.8],
     ],
   },
-  // The stern of a ship on a sandy reef, a plank up to its deck, and its bow
-  // out in the water.
-  'brokenback-reef': {
-    walkways: [
-      ['wreck-stern', 0, SAND, -3.75],
-      ['wreck-plank', 0, SAND, -0.5],
-    ],
-    lamps: [['lantern-post', 6.2, SAND, 4.6]],
-    things: [
-      ['landing-bell', 3.6, SAND, 6.6, -10],
-      ['wreck-ribs', 5.6, SAND, -3.4, 12],
-      ['wreck-mast', -6.2, SAND, 3.4, 64],
-      ['wreck-hatch', HATCH_ROW.x, HATCH_ROW.y, HATCH_ROW.z],
-      ['driftwood', 8.6, SAND, 1.2, 40],
-      ['driftwood', -3.6, SAND, 6.4, -25, 1],
-      ['crate', 3.4, SAND, -0.6, 32, 1],
-      ['barrel', 2.9, SAND, 0.9],
-      ['barrel', -3.4, SAND, 0.6],
-      ['anchor', -2.6, SAND, 3.4, 30],
-      ['shells', 6.6, SAND, 6.6, 0],
-      ['shells', -9.4, SAND, 5.4, 50, 1],
-      ['boulder', -9.2, RIDGE, -5.0, 20],
-      ['rock', -11.0, RIDGE, -2.2, 0, 3],
-      ['rock', 10.6, SAND, -3.4, 70, 1],
-      ['rock', 12.2, SAND, 2.4, 10, 0],
-      ['gull', -8.0, RIDGE, -2.6, 60],
-      ['gull', 9.6, SAND, 4.6, -120],
-    ],
-    afloat: [
-      ['wreck-bow', 17.5, 0, -11.5, 38],
-      ['boulder', -19.5, -0.7, 3, 0, 1, 1.3],
-      ['boulder', -14.5, -0.6, -13, 70, 0, 1.3],
-      ['rock', 20.5, -0.3, 1, 0, 3, 1.9],
-      ['rock', 8, -0.3, -15.5, 40, 1, 2],
-    ],
-  },
   // A grassy knoll with a shrine on top.
   'tidelight-knoll': {
     walkways: [],
@@ -165,40 +124,6 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['gull', 12.4, SAND, 4.6, 200],
     ],
     afloat: [['rock', -18.4, -0.3, -6, 0, 1, 1.7]],
-  },
-  // A long bar of bare sand, bent like a wing.
-  'gullwing-bar': {
-    walkways: [],
-    lamps: [['lantern-post', 1.8, SAND, 0.6]],
-    things: [
-      ['landing-bell', 0, SAND, 2.4],
-      ['touch-gull-vane', -9.4, SAND, -4.6, 25],
-      ['driftwood', -9.4, SAND, 0.4, 20],
-      ['driftwood', 12.6, SAND, 1.0, -35, 1],
-      ['driftwood', -21.4, SAND, 5.0, 60, 1],
-      ['wreck-mast', 5.6, SAND, -3.0, 100, 0, 0.8],
-      // A door without a house. What is behind it is in `insides/tidyFlat.ts`.
-      ['bar-door', BAR_DOOR.x, SAND, BAR_DOOR.z, 0],
-      ['shells', -5.4, SAND, -2.6, 0],
-      ['shells', 8.2, SAND, 2.6, 80, 1],
-      ['shells', 21.4, SAND, 5.0, 30],
-      ['shells', -16.8, SAND, -0.6, 140, 1],
-      ['rock', -13.4, SAND, -1.6, 0, 0],
-      ['rock', 17.6, SAND, 1.4, 50, 2],
-      // The other foot (`the-other-foot` in quests.ts), as long as the one full of rain on Coral Steps.
-      ['giant-footprint', -11, SAND, 2.5, -80, 0, 1.65],
-      // Something has been across here, and into the sea again.
-      ['dawdler-tracks', 15.6, SAND, -0.4, 8],
-      ['gull', -3.2, SAND, 0.4, 30],
-      ['gull', -4.4, SAND, 1.6, 110],
-      ['gull', 10.2, SAND, -1.6, -60],
-      ['gull', 23.6, SAND, 5.6, 170],
-      ['gull', -24.6, SAND, 6.0, 80],
-    ],
-    afloat: [
-      ['buoy', 6, 0, 15],
-      ['rock', -31.5, -0.3, 2, 0, 3, 1.5],
-    ],
   },
 };
 
@@ -333,7 +258,7 @@ interface BigIsland {
   afloat: readonly Placement[];
   land: Readonly<Record<string, readonly Corner[]>>;
   walls: readonly (readonly Corner[])[];
-  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  waters: GroundData['waters'];
   terraces?: NonNullable<IslandMap['terraces']>;
   pools?: readonly Pool[];
   falls?: readonly Fall[];
@@ -363,9 +288,9 @@ function bigIsland(island: BigIsland, { x, z } = placeOf(island.id)): Islet {
       Object.entries(island.land).map(([name, outline]) => [name, line(outline)]),
     ),
     walls: island.walls.map(line),
-    waters: island.waters.map(({ habitat, outline }) => ({
+    waters: island.waters.map(({ habitat, outline, area }) => ({
       habitat,
-      area: island.area ?? (id as AreaId),
+      area: area ?? island.area ?? (id as AreaId),
       outline: line(outline),
     })),
     ...(terraces && {

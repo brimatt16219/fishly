@@ -1,4 +1,4 @@
-import { SNUFFED_LIGHT } from './places/snuffedLight.ts';
+import { SNUFFED_LIGHT_AT } from './places/hollowkeel/at.ts';
 import { SWELTER_RAIN } from './swelterRain.ts';
 import type { IslesRules } from './types.ts';
 
@@ -11,7 +11,7 @@ export const ISLES: IslesRules = {
   kettle: { every: 3, whistles: 12 / 60, boils: 40 / 60 },
   // The Snuffed Light: four minutes to a round, and half a minute over any one spot.
   beam: {
-    place: SNUFFED_LIGHT.sea.id,
+    place: 'snuffed-light',
     from: 18,
     to: 5,
     round: 4,
@@ -21,8 +21,8 @@ export const ISLES: IslesRules = {
     wait: 0.6,
     lamp: {
       area: 'lanternquay',
-      x: SNUFFED_LIGHT.sea.x + 0.6,
-      z: SNUFFED_LIGHT.sea.z + 3.2,
+      x: SNUFFED_LIGHT_AT.x + 0.6,
+      z: SNUFFED_LIGHT_AT.z + 3.2,
       reach: 2,
     },
     quest: 'a-can-of-oil',

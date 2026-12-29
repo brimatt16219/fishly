@@ -23,7 +23,6 @@ export type LandingMake =
 export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   dullstone: 'stone',
   'half-pint-yard': 'stripe',
-  'drizzle-end': 'marsh',
   'the-toe': 'log',
   candlemouth: 'lamp',
   'long-way-down': 'iron',
@@ -31,9 +30,8 @@ export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   plughole: 'marble',
   'brushwork-cove': 'stripe',
   'lending-rocks': 'stone',
-  'gullwing-bar': 'salt',
   'tidelight-knoll': 'salt',
-  'snuffed-light': 'lamp',
+  'hollowkeel/row': 'salt',
   'open-palm': 'salt',
   'cinderbloom-beds': 'slate',
   weighhouse: 'iron',

@@ -3,7 +3,6 @@ import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
-import { DRIZZLE_END } from './drizzleEnd.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { EBB_STREET } from './ebbStreet.ts';
 import { EVERYBODYS_EVENING } from './everybodysEvening.ts';
@@ -29,7 +28,6 @@ import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
-import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
@@ -53,9 +51,7 @@ import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
 export const SMALL_PLACES: readonly PlaceData[] = [
-  DRIZZLE_END,
   KETTLE_ROCK,
-  SNUFFED_LIGHT,
   OPEN_PALM,
   SKYGLASS_FLATS,
   WHISTLING_ARCHES,
