@@ -25,6 +25,8 @@ export function shoalAt(shoal: Shoal, seconds: number): { x: number; z: number }
 
 /** Many, since the big islands leave the channels little room. */
 const TRIES = 2000;
+/** So many points of its way are looked at, beside the first: small waters lie close together. */
+const LOOKS = 20;
 
 /**
  * A new shoal in one habitat of the sea, or nothing if no spot was found. All
@@ -62,8 +64,9 @@ export function rollShoal(
     const clear = others.every(
       (other) => Math.hypot(shoal.x - other.x, shoal.z - other.z) >= rules.radius * 8,
     );
-    const way = [0, 0.25, 0.5, 0.75, 1].map((part) => shoalAt(shoal, shoal.lasts * part));
-    if (clear && way.every(suits)) return shoal;
+    if (!clear || !suits(shoal)) continue;
+    const way = Array.from({ length: LOOKS }, (_, k) => (shoal.lasts * (k + 1)) / LOOKS);
+    if (way.every((seconds) => suits(shoalAt(shoal, seconds)))) return shoal;
   }
   return undefined;
 }

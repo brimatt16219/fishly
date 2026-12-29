@@ -20,7 +20,7 @@ describe('a shoal', () => {
           const { x, z } = shoalAt(shoal, shoal.lasts * part);
           expect(walk.waterAt(x, z)?.habitat).toBe(habitat);
           for (const place of CONTENT.sea.places) {
-            // A little less than asked for, since only five points of the way are looked at.
+            // A little less than asked for, since only some points of the way are looked at.
             const apart = Math.hypot(x - place.x, z - place.z) - place.radius;
             expect(apart).toBeGreaterThan(RULES.fromPlaces - 5);
           }
