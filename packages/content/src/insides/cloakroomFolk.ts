@@ -97,7 +97,7 @@ export const CLOAKROOM_QUESTS: readonly Quest[] = [
 export const CLOAKROOM_HIDDEN: readonly HiddenPlace[] = [
   {
     id: 'an-inside-pocket',
-    island: 'tidelight-knoll',
+    island: 'simmerdown',
     name: 'An inside pocket',
     hint: 'A coat nobody called for has one pocket sewn shut.',
     label: 'Feel along the lining',

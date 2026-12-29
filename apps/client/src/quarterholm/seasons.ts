@@ -1,4 +1,4 @@
-import { QUARTERS, SEA, type Season } from '@fishly/content';
+import { placeNamed, QUARTERS, SEA, type Season } from '@fishly/content';
 import { placeSky } from '@fishly/shared';
 import { float, length, mix, smoothstep, step, vec2, vec3 } from 'three/tsl';
 import type * as THREE from 'three/webgpu';
@@ -14,7 +14,7 @@ import type { SeasonLook } from '../weather/looks';
  * steps.
  */
 
-const PLACE = SEA.places.find(({ id }) => id === QUARTERS.place);
+const PLACE = placeNamed(SEA, QUARTERS.place);
 if (!PLACE) throw new Error('Quarterholm is not in the sea');
 /** Its middle, where the lines cross, in the world. */
 export const MIDDLE = { x: PLACE.x, z: PLACE.z } as const;

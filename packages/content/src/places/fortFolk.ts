@@ -1,6 +1,6 @@
 import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { FORTS_AT, FORTS_CHAIR } from './fortPretend.ts';
+import { FORTS_AT, FORTS_CHAIR } from './simmerdown/at.ts';
 
 /**
  * Who is at Fort Pretend: two cousins, each in command of a fort, and their grandmother, who
@@ -237,7 +237,7 @@ export const FORT_QUESTS: readonly Quest[] = [
 export const FORT_HIDDEN: readonly HiddenPlace[] = [
   {
     id: 'the-war-room',
-    island: 'fort-pretend',
+    island: 'simmerdown',
     name: 'Under the war table',
     hint: 'An admiral at Fort Pretend keeps her plans under a table.',
     label: 'Look under the blanket',
@@ -252,7 +252,7 @@ export const FORT_HIDDEN: readonly HiddenPlace[] = [
   },
   {
     id: 'the-second-kettle',
-    island: 'fort-pretend',
+    island: 'simmerdown',
     name: 'In the knitting basket',
     hint: 'Somebody neutral at Fort Pretend hides it under her wool.',
     label: 'Look under the wool',

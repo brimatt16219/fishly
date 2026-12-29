@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DREAMS, INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
+import { DISTRICTS, DREAMS, INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
 import { ALL_PLACEMENTS, ISLETS, LAMPS, placements, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
@@ -108,15 +108,19 @@ describe('the places in the sea', () => {
         const here = [place.pack, place.alsoPack];
         // A part of a large place fetches whatever its models are in (`SeaScene.packsOf`).
         if (place.part) expect(group, spot.model).not.toBe('');
-        else if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
+        else if (/^(islet|inside)-/.test(group)) {
+          const isOfPart = DISTRICTS.some(({ of }) => group.startsWith(`islet-${of}-`));
+          if (!isOfPart) expect(here, spot.model).toContain(group);
+        }
       }
     }
   });
 
   it('are built as a player nears them, nearest first, and kept until well behind', () => {
-    const [home, stack] = SEA.places;
+    const home = SEA.places[0];
+    const stack = SEA.places.find(({ id }) => id === 'pedlars-stack');
     if (!home || !stack) throw new Error('Two places are needed');
-    expect(placesWanted(SEA.places, none, 2, 12)).toEqual([home.id]);
+    expect(placesWanted(SEA.places, none, 2, 12)[0]).toBe(home.id);
     expect(placesWanted(SEA.places, none, stack.x, stack.z)[0]).toBe(stack.id);
     // Straight out to sea from home: built just inside one distance, kept until the other.
     const at = (edge: number) => -(home.radius + edge);

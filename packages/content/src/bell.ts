@@ -1,8 +1,9 @@
+import { placeNamed } from './districts.ts';
 import { inRoom } from './insides/index.ts';
 import { SEA } from './sea.ts';
 import type { BellRules } from './types.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const at = (x: number, z: number) => ({
   area: 'lanternquay' as const,
   x: fen.x + x,

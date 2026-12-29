@@ -25,7 +25,8 @@ export interface GroundData {
   afloat?: readonly Row[];
   land: Readonly<Record<string, readonly Corner[]>>;
   walls?: readonly (readonly Corner[])[];
-  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  /** `area`: whose water it is, where that is not the place's. The first that a spot is in counts. */
+  waters: readonly { habitat: string; area?: AreaId; outline: readonly Corner[] }[];
   /** Water on its land that is fished, over the sea; `flow` is the middle of a stream, from its spring on. */
   pools?: readonly {
     habitat: string;
@@ -104,8 +105,15 @@ export interface LargePlaceData {
   /** Whose fish its waters hold. */
   area: AreaId;
   dock: Omit<BoatDock, 'area'>;
+  /** Its other landings, for an island that is long to walk. */
+  more?: readonly Omit<BoatDock, 'area'>[];
   /** By its shrine: where whoever is knocked out near here wakes. */
   wakes?: readonly Corner[];
+  /**
+   * The middles of its ways, for the maps. With them the maps also paint its ground in the colours
+   * of its own models, level by level (`apps/client/src/map/ground.ts`).
+   */
+  roads?: readonly (readonly Corner[])[];
   /** Where its gear against cold, storm or depth is sold. */
   gearShop?: Omit<GearShop, 'place'>;
   /** Those that lie nearest the dock first: they are built first for a player who is put down there. */

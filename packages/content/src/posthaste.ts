@@ -14,7 +14,7 @@ export const POSTHASTE_QUEST = 'the-voyage-of-posthaste';
 const HOME = { x: -2.6, y: LAWN, z: 27, turn: 20 } as const;
 const WELL = { ...at.well(1.9, -0.8), y: LAWN, turn: -60 } as const;
 /** On the sand of Gullwing Bar, three steps from the landing. */
-const NEW_WORLD = { x: -278, y: 0.55, z: 400, turn: 40 } as const;
+const NEW_WORLD = { x: -150, y: 0.55, z: 222.6, turn: 40 } as const;
 
 export const POSTHASTE: readonly Townsperson[] = [
   {
@@ -100,7 +100,7 @@ export const POSTHASTE_QUESTS: readonly Quest[] = [
           by: 'ride',
           person: 'posthaste',
           from: HOME,
-          to: { x: -281, z: 411, reach: 16 },
+          to: { x: -153, z: 233.6, reach: 16 },
           aboard: 'Take Posthaste to Gullwing Bar',
           fast: 'We have overtaken a bird. Put it BACK.',
           says: [

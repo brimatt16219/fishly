@@ -233,7 +233,7 @@ def hold_lamp(m, v):
     m.box(0.1, 0.02, 0.02).at(0, 0.36, 0).paint("iron")
 
 
-@model("wreck-hatch", "islet-brokenback-reef")
+@model("wreck-hatch", "islet-hollowkeel-ship")
 def wreck_hatch(m, v):
     """The hatch in the deck of the wreck, shut, with a lock on it that has gone green."""
     m.box(1.3, 0.24, 1.2).paint("plankDark")

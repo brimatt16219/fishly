@@ -78,11 +78,19 @@ export const PLACES = [
     levels: [5, 20],
     waters: { 'drizzle-water': { borrowed: { weather: 'rain' } } },
   },
+  // The cove of Hollowkeel, between the two halves of the ship.
+  { name: 'The drowned cove', area: 'near-isles', levels: [8, 28], waters: { 'drowned-cove': {} } },
   {
     name: 'Kettle Rock',
     area: 'near-isles',
     levels: [8, 25],
     waters: { kettle: { open: quiet }, 'rolling-boil': { open: boiling } },
+  },
+  {
+    name: 'The steeping pools',
+    area: 'near-isles',
+    levels: [8, 28],
+    waters: { 'steeping-pools': {} },
   },
   // Whoever goes with the beam is in it for about two casts of three.
   {

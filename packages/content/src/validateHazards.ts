@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import { HAZARD_KINDS } from './hazardTypes.ts';
 import type { Content } from './types.ts';
@@ -62,7 +63,7 @@ export function checkHazards(content: Content, problems: string[]): void {
   for (const id of sold) if (!gear.some((one) => one.id === id)) list.fail(`no gear is "${id}".`);
   for (const { place, kind, grade, outline } of zones) {
     const entry = new Entry(`Hazard of "${place}"`, problems);
-    if (!sea.places.some(({ id }) => id === place)) entry.fail('there is no such place.');
+    if (!placeNamed(sea, place)) entry.fail('there is no such place.');
     if (outline.length < 3) entry.fail('its outline is no outline.');
     const guard = gear.find((one) => one.against === kind && one.grade === grade);
     if (!guard) entry.fail(`nothing guards against ${kind} of grade ${grade}.`);

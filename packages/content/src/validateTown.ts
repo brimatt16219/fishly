@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { TOWN_IDS } from './postTypes.ts';
@@ -27,7 +28,7 @@ export function checkTowns(content: Content, problems: string[]): void {
     entry.text('has', has, LONGEST_LINE);
     if (!isPerson(person))
       entry.fail(`is kept by ${show(person)}, who is not one of the townsfolk.`);
-    const place = sea.places.find(({ id }) => id === town);
+    const place = placeNamed(sea, town);
     // Out in the town, or in one of the rooms that belong to it.
     const isInside = INSIDE_ROOMS.some(
       ({ inside, sea: room }) =>

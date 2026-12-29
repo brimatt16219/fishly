@@ -1,4 +1,4 @@
-import { JOBS, ROUND, SEA, TOWNS, type TownId } from '@fishly/content';
+import { JOBS, placeNamed, ROUND, SEA, TOWNS, type TownId } from '@fishly/content';
 import {
   newRound,
   parcelLacks,
@@ -20,7 +20,7 @@ import { payWords } from './words';
 
 const FACTS = { round: ROUND, towns: TOWNS, jobs: JOBS };
 
-const townName = (id: string): string => SEA.places.find((one) => one.id === id)?.name ?? id;
+const townName = (id: string): string => placeNamed(SEA, id)?.name ?? id;
 
 const thingWords = (parcel: RoundParcel): string => thingOf(ROUND, parcel)?.what ?? 'A parcel';
 

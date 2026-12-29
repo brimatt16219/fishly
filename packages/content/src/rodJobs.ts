@@ -61,6 +61,8 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'wishribbon-rod': [rare(10), coats(12), rare(2, 'epic')],
   'spillway-rod': [any(80), shoal(20), under(['rain'], 20)],
   'eighth-cup-rod': [kilos(250), at('coral-steps', 20), clean(24)],
+  'long-dipper': [under(['rain', 'fog'], 20), at('near-isles', 35), clean(22)],
+  'compromise-rod': [night(20), at('near-isles', 30), clean(22)],
   'pothook-rod': [lava(30), by(['dawn', 'dusk'], 20), clean(25)],
   'contrary-rod': [night(30), under(['rain', 'fog'], 25), rare(6)],
   'reefheart-rod': [coats(30), at('coral-steps', 50), clean(40)],

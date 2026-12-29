@@ -1,4 +1,4 @@
-import { type Place, SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
+import { type Place, placeNamed, SEA, STOPCLOCK, WEIGHHOUSE } from '@fishly/content';
 import {
   type BagView,
   type BoardsMessage,
@@ -30,8 +30,7 @@ export interface WorksDeskOptions
   beforePanel: () => boolean;
 }
 
-const middleOf = (id: string): { x: number; z: number } =>
-  SEA.places.find((place) => place.id === id) ?? { x: 0, z: 0 };
+const middleOf = (id: string): { x: number; z: number } => placeNamed(SEA, id) ?? { x: 0, z: 0 };
 
 /**
  * What the page does at Stopclock and the Weighhouse between the room and the

@@ -5,6 +5,7 @@ import { PUNT_QUESTS } from './danglesPunts.ts';
 import { DANGLES_QUESTS } from './danglesTale.ts';
 import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
+import { placeNamed } from './districts.ts';
 import { DRIFT_QUESTS } from './drift.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
@@ -24,6 +25,7 @@ import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { GEODE_QUESTS } from './insides/geodeFolk.ts';
+import { KEEL_QUESTS } from './insides/hollowkeelTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { WINTER_QUESTS } from './insides/restOfWinterFolk.ts';
@@ -34,7 +36,7 @@ import { LATE_QUESTS } from './lateFolk.ts';
 import { LOVED_QUESTS } from './lovedFish.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { at } from './maps/quayPlaces.ts';
-import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
+import { CLIFF, LAWN, SAND } from './maps/rows.ts';
 import { CARD_QUESTS } from './namelessCards.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
 import { DOORMAN_QUESTS } from './nuisance.ts';
@@ -61,6 +63,8 @@ import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SEVEN_QUESTS } from './places/sevenFolk.ts';
+import { SHRINE_Y } from './places/simmerdown/at.ts';
+import { SIMMER_QUESTS } from './places/simmerdownTale.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
@@ -80,7 +84,7 @@ import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 import { UNDERTOW_QUESTS } from './undertowFolk.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 /** A spot in the Fen, by its place round the island's own middle. */
 const inFen = <T extends object>(x: number, z: number, rest: T) => ({
   x: round(fen.x + x),
@@ -444,7 +448,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Borrow the flame',
           reach: 1.8,
-          spots: [{ id: 'lamp', x: 188, y: 1.65, z: -167.4 }],
+          spots: [{ id: 'lamp', x: 178, y: SHRINE_Y, z: -283.4 }],
         },
       },
       {
@@ -568,7 +572,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Measure the footprint',
           reach: 4.5,
-          spots: [{ id: 'foot', x: -293, y: SAND, z: 400.5, turn: -80 }],
+          spots: [{ id: 'foot', x: -165, y: SAND, z: 223.1, turn: -80 }],
         },
       },
       {
@@ -927,7 +931,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Dig in the wet sand',
           reach: 2.4,
           time: ['dawn'],
-          spots: [{ id: 'bar', x: -276, y: SAND, z: 399.4 }],
+          spots: [{ id: 'bar', x: -148, y: SAND, z: 222 }],
           reads: [
             'A tin lamp with no wick. Scratched into its foot is half a name: "...LING".',
             '"She broke her back on a reef, and never let go of the other half."',
@@ -943,7 +947,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Read the name',
           reach: 2,
-          spots: [{ id: 'stern', x: -218.4, y: SAND, z: 141.6 }],
+          spots: [{ id: 'stern', x: -227.4, y: SAND, z: 138.6 }],
           reads: [
             '"STAR", and there the wood stops. The Starling. She carried lamps for a trader on a rock.',
             '"He kept one thing back. It has been under a counter ever since, for one coin."',
@@ -975,7 +979,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Light the wick',
           reach: 1.8,
           weather: ['storm'],
-          spots: [{ id: 'knoll', x: 188, y: TERRACE, z: -167.4 }],
+          spots: [{ id: 'knoll', x: 178, y: SHRINE_Y, z: -283.4 }],
           reads: [
             'The flame leans into the storm, over your hand, and the wick is lit. It hums five notes that you know.',
             '"That is how the stair sings going down. We were always sung home the other way."',
@@ -1195,6 +1199,8 @@ const ALL_QUESTS: readonly Quest[] = [
     prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
   },
   ...NEAR_QUESTS,
+  ...SIMMER_QUESTS,
+  ...KEEL_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

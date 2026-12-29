@@ -23,10 +23,12 @@ import {
   HUNTS,
   KEY_THINGS,
   LAMP_ROUND,
+  LOOKS,
   NIGHT,
   type OutlineId,
   PRIZE_CHOICES,
   pageOf,
+  placeNamed,
   QUESTS,
   RARITIES,
   RODS,
@@ -204,8 +206,10 @@ export function earnWords(earn: Earn): string {
       return 'Sold under the old boat on the market street, every second night';
     case 'crate':
       return `In a crate at the Last Peg, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
-    case 'wardrobe':
-      return `Sold at the Last Peg for ${earn.price.toLocaleString('en-GB')} coins`;
+    case 'wardrobe': {
+      const { name = 'the Last Peg' } = LOOKS.wardrobes.find(({ of }) => of === earn.at) ?? {};
+      return `Sold at ${name} for ${earn.price.toLocaleString('en-GB')} coins`;
+    }
     case 'level':
       return `Reach level ${earn.level}`;
     case 'requests':
@@ -339,7 +343,7 @@ export function findingWords(found: readonly Finding[]): string {
       list.find((one) => one.id === id)?.name;
     const what = {
       // One that goes about is in no list of places.
-      place: `finding ${nameIn(SEA.places) ?? 'a place that moves'}`,
+      place: `finding ${placeNamed(SEA, id)?.name ?? 'a place that moves'}`,
       rod: `a rod of your own, the ${nameIn(RODS)}`,
       page: `finishing the page of ${nameIn(AREAS)}`,
     }[kind];

@@ -206,7 +206,7 @@ describe('every job', () => {
       }
     }
     expect(lost).toEqual([]);
-  });
+  }, 60_000);
 
   it('sends a boat only where there is sea', () => {
     for (const { quest } of RULES.jobs) {

@@ -1,7 +1,7 @@
 import { LAWN } from '../maps/rows.ts';
-import { LONG_WAY_AT } from '../places/longWayDown.ts';
 import { NINEPENNY_AT } from '../places/ninepennyLine.ts';
 import { OVERLOCK_AT } from '../places/overlock.ts';
+import { LEVEL, SIMMERDOWN_AT } from '../places/simmerdown/at.ts';
 import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { OVERLOCK_LEDGE } from './overlockInsides.ts';
@@ -14,7 +14,7 @@ import { OVERLOCK_LEDGE } from './overlockInsides.ts';
 const by = (at: { x: number; z: number }, x: number, z: number) => ({ x: at.x + x, z: at.z + z });
 const overlock = (x: number, z: number) => by(OVERLOCK_AT, x, z);
 const ninepenny = (x: number, z: number) => by(NINEPENNY_AT, x, z);
-const longWay = (x: number, z: number) => by(LONG_WAY_AT, x, z);
+const longWay = (x: number, z: number) => by(SIMMERDOWN_AT, x, z);
 const ground = { area: 'lanternquay' as const, y: LAWN };
 
 const HALFWAY = 'halfway';
@@ -121,16 +121,17 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
     id: 'winnow-reed',
     name: 'Winnow Reed',
     role: 'Keeps the rafts',
-    ...ground,
-    ...longWay(0.6, -2.6),
-    turn: 330,
+    area: 'lanternquay',
+    y: LEVEL.garden,
+    ...longWay(-4.6, -1.2),
+    turn: 30,
     reach: 2.8,
     greeting: 'Shoes off, or do not mind.',
     lines: [
       'The river does the steering. Lean, all the same, where it parts. It likes to be asked.',
       'Reeds on the left and chatter on the right. After the mill it is dark on the left and meadow on the right.',
       'Five rafts. In the evening they are all gone, and in the morning they are all here. I never counted wrong.',
-      'It is a small isle, and a long river. I have thought about it, and then I had my lunch.',
+      'It is a short hill, and a long river. I have thought about it, and then I had my lunch.',
     ],
     after: {
       quest: RAFTS,
@@ -195,20 +196,20 @@ export const CARRIED_QUESTS: readonly Quest[] = [
       {
         goal: 'Look for tracks, below and at the spring',
         waiting:
-          'One spot where the rafts land, one on the way over the isle, and one at the spring.',
+          'One spot where the rafts land, one on the way over the hill, and one at the spring.',
         task: {
           by: 'find',
           label: 'Look closer',
           reach: 2.2,
           spots: [
-            { id: 'landing', y: LAWN, ...longWay(15.4, 8.4) },
-            { id: 'path', y: LAWN, ...longWay(7, 1.4) },
-            { id: 'spring', y: LAWN, ...longWay(-7.4, -7) },
+            { id: 'landing', y: LEVEL.sand, ...longWay(77.4, 16.8) },
+            { id: 'path', y: LAWN, ...longWay(62.4, 15.4) },
+            { id: 'spring', y: LEVEL.garden, ...longWay(-1.4, -7.4) },
           ],
           reads: [
             'Footprints, going up. One pair, and they are yours, or will be.',
             'Nobody has dragged a raft along here. The grass would have said so.',
-            'You put a finger into the spring. It is cold, and clear, and it tastes a little of salt.',
+            'You put a finger into the spring. It is warm, and clear, and it tastes a little of salt.',
           ],
         },
       },
@@ -478,12 +479,12 @@ export const CARRIED_QUESTS: readonly Quest[] = [
 export const CARRIED_HIDDEN: readonly HiddenPlace[] = [
   {
     id: 'the-pot-plant',
-    island: 'long-way-down',
+    island: 'simmerdown',
     name: 'Where the pots come from',
     hint: 'Every raft has a pot plant. Somebody grows them.',
     label: 'Look behind the hut',
-    ...longWay(3.6, -10.2),
-    y: LAWN,
+    ...longWay(-10.2, 2),
+    y: LEVEL.garden,
     reach: 1.8,
     lines: [
       'Five empty pots in a row, and five labels. "First raft." "Second raft." They are for company.',

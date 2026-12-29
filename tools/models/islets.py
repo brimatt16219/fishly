@@ -27,7 +27,6 @@ with open(_MAP, encoding="utf-8") as _file:
 
 SAND_TOP = 0.5
 ROCK_TOP = 0.6
-RIDGE_TOP = 1.15
 
 
 def _land(islet, name):
@@ -124,85 +123,10 @@ def sea_stack(m, v):
     m.rock(0.5).at(-3.0, 0, 1.6).paint("rock")
 
 
-# --- Brokenback Reef ------------------------------------------------------------
+# --- What is left of the wreck at Brokenback Reef ------------------------------------------------------------
 
 
-@model("isle-brokenback-reef", "islet-brokenback-reef", sits="water")
-def isle_brokenback_reef(m, v):
-    sand = m.uneven(_land("brokenback-reef", "sand"), 2.4, 0.3)
-    m.land(sand, SAND_TOP, -1.1, 2.2).paint("sand")
-    ridge = m.uneven(_land("brokenback-reef", "rock"), 1.8, 0.15)
-    m.land(grow(ridge, 0.4), SAND_TOP + 0.35, SAND_TOP - 0.2, 0.4).paint("rockDark")
-    m.land(ridge, RIDGE_TOP, SAND_TOP, 0.3).paint("rock")
-    _sea_floor(m, sand)
-
-
-@model("wreck-stern", "islet-brokenback-reef")
-def wreck_stern(m, v):
-    """
-    The back half of a merchant ship, upright on the sand. Players walk its
-    deck, 4 m by 6.5 m and 1.6 m up; the walls in islets.json follow its edge.
-    """
-    half, near, far, deck = 2.0, 3.25, -3.25, 1.6
-    # The hull: planks bellying out from the sand to the deck, in two bands.
-    ring = lambda y, grow_by: [
-        (-half + grow_by, y, near), (-half + grow_by - 0.12, y, 0), (-half + grow_by, y, far),
-        (half - grow_by, y, far), (half - grow_by + 0.12, y, 0), (half - grow_by, y, near),
-    ]
-    m.loft([ring(0, 0.75), ring(0.8, 0.25)]).paint("plankDark")
-    m.loft([ring(0.8, 0.2), ring(deck - 0.1, 0.06)]).paint("barrel")
-    m.loft([ring(deck - 0.22, 0.0), ring(deck - 0.1, 0.0)]).paint("woodPale")
-    # Deck boards, some darker, some lifted at the broken edge.
-    for i in range(10):
-        m.box(0.38, 0.1, 6.5 if i % 3 else 6.2).at(-1.8 + i * 0.4, deck - 0.1, 0 if i % 3 else -0.15).paint(
-            "plank" if i % 2 else "crateDark"
-        )
-    # The dark inside, where the hull broke in two, under the plank.
-    m.box(2.6, 1.0, 0.1).at(0, 0.2, near - 0.02).paint("door")
-    for x in (-1.75, 1.75):
-        m.box(0.16, 1.2 + (0.5 if x > 0 else 0), 0.16).at(x, deck - 0.2, near - 0.14).tilt(x=8).paint("post")
-    # Rails along both sides, one with a gap, and the high stern rail.
-    for z in (-2.9, -1.7, -0.5, 0.7, 1.9):
-        for x in (-1.9, 1.9):
-            if x < 0 and z == 0.7:
-                continue
-            m.box(0.12, 0.75, 0.12).at(x, deck, z).paint("post")
-    m.box(0.14, 0.1, 5.2).at(1.9, deck + 0.72, -0.4).paint("woodPale")
-    m.box(0.14, 0.1, 2.5).at(-1.9, deck + 0.72, -1.75).paint("woodPale")
-    m.box(4.1, 0.9, 0.16).at(0, deck, far + 0.05).paint("barrel")
-    m.box(4.3, 0.12, 0.26).at(0, deck + 0.9, far + 0.05).paint("woodPale")
-    for x in (-1.1, 0, 1.1):
-        m.box(0.6, 0.45, 0.06).at(x, 0.95, far - 0.02).paint("window").use("window")
-    # Its wheel, still standing, and the stump of the mizzen mast by the rail.
-    m.box(0.14, 0.9, 0.14).at(-1.0, deck, -2.3).paint("post")
-    m.cylinder(0.46, 0.08, 8).tilt(x=90).at(-1.0, deck + 1.0, -2.24).paint("barrel")
-    m.cylinder(0.3, 0.1, 8).tilt(x=90).at(-1.0, deck + 1.0, -2.22).paint("sand")
-    m.cylinder(0.2, 1.9, 6, top=0.17).at(1.35, deck, -2.4).tilt(z=5).paint("trunk")
-    # A lantern still burning on the stern rail: somebody comes here.
-    m.box(0.24, 0.32, 0.24).at(1.4, deck + 1.02, far + 0.05).paint("lantern").use("lamp")
-    m.box(0.3, 0.06, 0.3).at(1.4, deck + 1.34, far + 0.05).paint("iron")
-    m.light(1.4, deck + 1.18, far + 0.05)
-
-
-@model("wreck-plank", "islet-brokenback-reef")
-def wreck_plank(m, v):
-    """The way up onto the wreck: three planks from the sand, with battens to climb by."""
-    run, rise = 3.3, 1.6
-    length = math.hypot(run, rise)
-    angle = math.degrees(math.atan2(rise, run))
-    with m.group() as ramp:
-        for i, x in enumerate((-0.54, 0, 0.54)):
-            m.box(0.5, 0.09, length + (0.2 if i == 1 else 0)).at(x, -0.09, length / 2).paint(
-                ("plank", "crate", "plankDark")[i]
-            )
-        for k in range(6):
-            m.box(1.5, 0.05, 0.1).at(0, 0, 0.5 + k * 0.55).paint("post")
-    ramp.at(0, rise, -0.05).tilt(x=angle)
-    m.box(0.16, 0.7, 0.16).at(-0.5, 0, 1.5).paint("post")
-    m.box(0.16, 0.7, 0.16).at(0.5, 0, 1.5).paint("post")
-
-
-@model("wreck-bow", "islet-brokenback-reef", sits="water")
+@model("wreck-bow", "islet-hollowkeel-bar", sits="water")
 def wreck_bow(m, v):
     """The front half, heeled over on the rocks with its bowsprit in the air."""
     with m.group() as bow:
@@ -220,7 +144,7 @@ def wreck_bow(m, v):
     m.rock(0.8).at(1.9, -0.6, 1.0).paint("rock")
 
 
-@model("wreck-ribs", "islet-brokenback-reef")
+@model("wreck-ribs", "islet-hollowkeel-sands")
 def wreck_ribs(m, v):
     """A row of the ship's ribs, standing out of the sand like a whale's."""
     m.box(0.3, 0.26, 5.0).at(0, 0, 0).paint("plankDark")
@@ -237,15 +161,6 @@ def wreck_ribs(m, v):
 
 
 # --- Tidelight Knoll --------------------------------------------------------------
-
-
-@model("isle-tidelight-knoll", "islet-tidelight-knoll", sits="water")
-def isle_tidelight_knoll(m, v):
-    sand = m.uneven(_land("tidelight-knoll", "sand"), 2.4, 0.3)
-    m.land(sand, SAND_TOP, -1.1, 2.2).paint("sand")
-    m.land(m.uneven(_land("tidelight-knoll", "lawn"), 2.2, 0.2), 0.95, SAND_TOP, 0.45).paint("grass")
-    m.land(m.uneven(_land("tidelight-knoll", "terrace"), 2.0, 0.15), 1.65, 0.9, 0.6).paint("grassDark")
-    _sea_floor(m, sand)
 
 
 @model("tide-shrine", "islet-tidelight-knoll")
@@ -311,22 +226,6 @@ def shrine_way(m, v):
 
 
 # --- Gullwing Bar -------------------------------------------------------------------
-
-
-@model("isle-gullwing-bar", "islet-gullwing-bar", sits="water")
-def isle_gullwing_bar(m, v):
-    sand = m.uneven(_land("gullwing-bar", "sand"), 2.8, 0.3)
-    m.land(sand, SAND_TOP, -1.1, 2.6).paint("sand")
-    # Low drifts the wind has left along its back, each a long thin leaf.
-    for x, z, long, turn in (
-        (-19, 3.2, 2.6, 34), (-15.4, 0.4, 3.4, 26), (-10.6, -2.6, 2.8, 20), (-6.2, -1.2, 3.6, 12),
-        (-0.6, -4.2, 3.0, 2), (3.4, 1.8, 2.4, 0), (8.4, -3.0, 3.0, -10), (13.6, -0.6, 3.4, -24),
-        (18.4, 3.4, 2.8, -32), (23.0, 6.2, 2.2, -40),
-    ):
-        leaf = [(-long, 0), (-long * 0.4, -0.42), (long * 0.45, -0.38), (long, 0.05), (long * 0.3, 0.3), (-long * 0.5, 0.34)]
-        m.land(leaf, 0.12, -0.05, 0.25).at(x, SAND_TOP, z).turn(turn).paint("sand")
-        m.land([(px * 0.8, pz * 0.45 - 0.08) for px, pz in leaf], 0.18, 0.05, 0.1).at(x, SAND_TOP, z).turn(turn).paint("woodPale")
-    _sea_floor(m, sand, 2.2, 4)
 
 
 # --- What more than one islet uses ----------------------------------------------------

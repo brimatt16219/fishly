@@ -7,6 +7,7 @@ import { DAYLIGHT_RODS } from './daylightGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
 import { GODSDEEP_RODS } from './godsdeepGear.ts';
+import { KEEL_RODS } from './insides/hollowkeelTale.ts';
 import { LASHINGS_RODS } from './lashingsGear.ts';
 import { LATE_RODS } from './lateGear.ts';
 import { CUTTING_ROD } from './lovedFish.ts';
@@ -15,6 +16,7 @@ import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
+import { SIMMER_RODS } from './places/simmerdownTale.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
 import {
   ALL_THUMBS,
@@ -314,6 +316,8 @@ export const RODS: readonly Rod[] = [
   ALL_THUMBS,
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
+  ...SIMMER_RODS,
+  ...KEEL_RODS,
   ...BELLOWS_RODS,
   ...EMBER_RODS,
   ...CALDERA_RODS,

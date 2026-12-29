@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 import { checkRing } from './validateStorm.ts';
@@ -9,7 +10,7 @@ export function checkGodsdeep(content: Content, problems: string[]): void {
   checkRing(content.rope, 'The round of Soundings', content, problems);
   checkLedges(content, list);
   const { line, answer } = godsdeep;
-  if (!sea.places.some(({ id }) => id === godsdeep.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, godsdeep.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === godsdeep.area)?.habitats.map(({ id }) => id) ?? [];
   let metres = 0;
   line.marks.forEach((mark, i) => {

@@ -1,5 +1,5 @@
 import type { Boat } from '@fishly/content';
-import { mistAt, mistsOf, placeAt } from '@fishly/shared';
+import { districtFrom, mistAt, mistsOf, placeAt } from '@fishly/shared';
 import { readWhereabouts, type Whereabouts } from '../db/whereabouts.ts';
 import type { Around } from './around.ts';
 import type { Afloat } from './Fleet.ts';
@@ -168,7 +168,8 @@ export class Returning {
       this.host.put(seat, was);
       return true;
     }
-    const spot = wakes ?? this.landing(seat, was);
+    // The small place they stood on may be a district of a big island now.
+    const spot = wakes ?? this.landing(seat, { ...was, ...(was.ashore && this.nowAt(was)) });
     if (spot) this.host.put(seat, { ...spot, facing: 0 });
     return spot !== undefined;
   }
@@ -184,6 +185,11 @@ export class Returning {
     const afloat = this.room.fleet.bringBack(seat.id, boat, at, performance.now(), lit);
     if (afloat) this.host.showBoat(seat, afloat);
     return afloat;
+  }
+
+  private nowAt(was: Whereabouts): Spot | undefined {
+    const district = districtFrom(this.room.content.sea, was);
+    return district && { x: district.x, z: district.z };
   }
 
   /**

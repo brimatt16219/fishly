@@ -1,4 +1,5 @@
 import { FERRY_WAIT } from './deeds.ts';
+import { placeNamed } from './districts.ts';
 import { KITCHEN_FOLK } from './insides/fenTale.ts';
 import { MOSS, onMoss } from './maps/highMoss.ts';
 import { MOUND } from './maps/mistmereFen.ts';
@@ -261,7 +262,7 @@ export const SUNK_LAMPS: readonly {
   { id: 'wall', x: 11.2, z: -1.6, turn: 2, shone: { x: 11.2, z: -21.4 } },
 ];
 
-const fen = OPEN_SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(OPEN_SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 
 /** Folk of the past who can be talked to, while the bell rings and no longer. */
 export const PAST_FOLK: readonly Townsperson[] = [

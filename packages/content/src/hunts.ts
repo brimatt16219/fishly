@@ -1,6 +1,7 @@
 import { ITHMERE } from './bosses.ts';
 import { SMALL_TUG } from './danglesHunt.ts';
 import { ONE_OUTSIDE } from './daylightHunt.ts';
+import { placeNamed } from './districts.ts';
 import { FAR_HUNTS } from './farHunts.ts';
 import type { Hunt, HuntRules } from './huntTypes.ts';
 import { LOUD_HUNTS } from './loudHunts.ts';
@@ -24,8 +25,7 @@ export type * from './huntTypes.ts';
  */
 export const GREAT_PAGE = 'great-fish';
 
-const at = (id: string): { x: number; z: number } =>
-  SEA.places.find((place) => place.id === id) ?? { x: 0, z: 0 };
+const at = (id: string): { x: number; z: number } => placeNamed(SEA, id) ?? { x: 0, z: 0 };
 
 /** Once round the island about five metres off its shore, under the pier and both docks. */
 const ROUND_LANTERNQUAY: readonly Corner[] = [
@@ -142,8 +142,8 @@ export const HUM_BELOW: Hunt = {
   begins: { by: 'clock' },
   way: {
     corners: [
-      [-150, 72],
-      [-80, 122],
+      [-72, 74],
+      [-44, 116],
       [-8, 158],
       [18, 224],
       [54, 284],

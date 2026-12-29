@@ -1,4 +1,4 @@
-import { type GearGives, PUZZLES, SEA, SEA_MAP } from '@fishly/content';
+import { type GearGives, PUZZLES, placeNamed, SEA, SEA_MAP } from '@fishly/content';
 import { ISLETS } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
@@ -194,7 +194,7 @@ describe('a tune of one’s own', () => {
 });
 
 describe('the way up him', () => {
-  const place = SEA.places.find(({ id }) => id === 'frostspire-reach');
+  const place = placeNamed(SEA, 'frostspire-reach');
   if (!place) throw new Error('No Reach');
   const walk = new WalkMap(SEA_MAP);
   const at = (x: number, z: number) => ({ x: place.x + x, z: place.z + z });

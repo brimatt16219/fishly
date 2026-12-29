@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -104,7 +104,7 @@ export function calderaLookAt(hour: number): PlaceLook {
   return out as unknown as PlaceLook;
 }
 
-const CALDERA = SEA.places.find(({ id }) => id === 'emberjaw-caldera') ?? { x: 0, z: 0 };
+const CALDERA = placeNamed(SEA, 'emberjaw-caldera') ?? { x: 0, z: 0 };
 /** The island's middle in the sea. */
 export const CALDERA_AT = { x: CALDERA.x, z: CALDERA.z } as const;
 /** The look comes in between these distances from the middle, as a boat comes near. */

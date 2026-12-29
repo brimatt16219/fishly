@@ -9,6 +9,7 @@ import { PUNT_HIDDEN, PUNT_TITLES } from './danglesPunts.ts';
 import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
+import { placeNamed } from './districts.ts';
 import { DRIFT_HIDDEN, DRIFT_TITLES } from './drift.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FIRST_TITLES } from './firsts.ts';
@@ -29,6 +30,7 @@ import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { GEODE_HIDDEN } from './insides/geodeFolk.ts';
+import { KEEL_HIDDEN } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
@@ -64,6 +66,7 @@ import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
+import { SIMMER_HIDDEN } from './places/simmerdownTale.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { UNMOVED_HIDDEN } from './places/unmovedFolk.ts';
@@ -87,7 +90,7 @@ import type { HiddenPlace, Title } from './types.ts';
 import { UNDERTOW_HIDDEN, UNDERTOW_TITLES } from './undertowFolk.ts';
 import { WEATHERBACK_TITLES } from './weatherbackGear.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 const at = (x: number, y: number, z: number, reach: number) => ({
   x: round(fen.x + x),
@@ -199,6 +202,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   },
   ...FEN_WITHIN_HIDDEN,
   ...NEAR_HIDDEN,
+  ...SIMMER_HIDDEN,
+  ...KEEL_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

@@ -1,4 +1,4 @@
-import { SEA, type SeaPlace } from '@fishly/content';
+import { placeNamed, SEA, type SeaPlace } from '@fishly/content';
 import { describe, expect, it, vi } from 'vitest';
 import { MARK_KINDS, MarkChoice, readOff } from './choice';
 import { Following } from './Following';
@@ -6,7 +6,7 @@ import { heapsOf, MapMarks, type MarkSources } from './MapMarks';
 import { SERVICES } from './services';
 
 const placeOf = (id: string): SeaPlace => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(id);
   return place;
 };

@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { Content } from './types.ts';
 
 /** The rules of the four late small places (`latePlaces.ts`) checked. */
@@ -21,7 +22,7 @@ export function checkLate({ late, areas, fish, secrets, sea }: Content, problems
     if (!waters.has(`${late.area}/${habitat}`)) fail(`${habitat} is no water of ${late.area}.`);
   }
   for (const { place } of [hush, moon, toll, toe]) {
-    if (!sea.places.some(({ id }) => id === place)) fail(`${place} is no place in the sea.`);
+    if (!placeNamed(sea, place)) fail(`${place} is no place in the sea.`);
   }
   if (moon.phases.length !== 8 || moon.hooks.length !== 7) {
     fail('there are eight moons, and seven hooks.');

@@ -1,4 +1,5 @@
 import type { IceBoss } from './bossTypes.ts';
+import { placeNamed } from './districts.ts';
 import { FROST } from './frost.ts';
 import { RIBS_AT } from './places/frostspireReach/ribs.ts';
 import { SEA } from './sea.ts';
@@ -13,7 +14,7 @@ import type { Corner } from './types.ts';
  * stand-in players by `pnpm boss`.
  */
 
-const reach = SEA.places.find(({ id }) => id === 'frostspire-reach') ?? { x: 0, z: 0 };
+const reach = placeNamed(SEA, 'frostspire-reach') ?? { x: 0, z: 0 };
 /** A spot by the lake as the first camera sees it, +z towards it, in the sea. */
 const byLake = (x: number, z: number): Corner => {
   const [ax, az] = RIBS_AT(x, z);

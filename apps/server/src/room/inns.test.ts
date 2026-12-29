@@ -5,6 +5,7 @@ import {
   INSIDE_ROOMS,
   type Inn,
   innOf,
+  placeNamed,
   SEA,
   TOWNSFOLK,
 } from '@fishly/content';
@@ -118,7 +119,7 @@ describe('a bed in an inn', () => {
         ({ inside, sea }) =>
           inside.of === town && Math.hypot(wakes.x - sea.x, wakes.z - sea.z) < sea.radius,
       );
-      const place = room?.sea ?? SEA.places.find(({ id }) => id === town);
+      const place = room?.sea ?? placeNamed(SEA, town);
       expect(Math.hypot(wakes.x - (place?.x ?? 0), wakes.z - (place?.z ?? 0))).toBeLessThan(
         place?.radius ?? 0,
       );

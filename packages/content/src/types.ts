@@ -755,8 +755,11 @@ export type Earn =
   | { by: 'stall'; thing: string }
   /** Sold at a festival, or given there for a day's work (`festivals.ts`). `thing` is its own id. */
   | { by: 'festival'; festival: string; thing: string }
-  /** Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself. */
-  | { by: 'wardrobe'; thing: string; price: number }
+  /**
+   * Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself.
+   * With `at`, only at the wardrobe of that person (`Wardrobe.of`); else at any.
+   */
+  | { by: 'wardrobe'; thing: string; price: number; at?: string }
   /** Out of a crate of looks (`crates.ts`), or bought at a wardrobe for its price. `thing` is its own id. */
   | { by: 'crate'; crate: string; thing: string; price: number }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
@@ -2028,6 +2031,18 @@ export interface SeaPlace {
 }
 
 /**
+ * A part of a big island that was a place of its own before the islands were made fewer and
+ * bigger (`districts.ts`). It keeps its id, its name and its find on the chart; `x` and `z`
+ * are where its old middle came to lie, so what is written round that needs no change.
+ */
+export interface District extends SeaPlace {
+  /** The island it is on now. */
+  of: string;
+  /** Water of its own, from its middle: where a trap lies now that was set round it before. Only what was a place needs it. */
+  trap?: Corner;
+}
+
+/**
  * A sky that a place keeps for itself. Fish that wish for it bite there at any
  * time, though less often than under the real one (`CatchOdds.borrowed`), and
  * the coats of a weather or a season come only from the real sky.
@@ -2075,6 +2090,8 @@ export interface SeaRules {
   reach: number;
   /** Every place a player can land. The first is home. */
   places: readonly SeaPlace[];
+  /** The parts of them that were places of their own once. A chart keeps those a player has found. */
+  districts: readonly District[];
   /** Spots held for places still to be built: no shoal goes there. */
   keptClear: readonly { x: number; z: number; radius: number }[];
   /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */
@@ -2329,6 +2346,9 @@ export interface ShopRules {
 
 export interface Wardrobe {
   area: AreaId;
+  /** Whose it is, where somebody sells looks at it that no other has (`Earn`, `at`), and how one says where that is. */
+  of?: string;
+  name?: string;
   /** Where it stands, in metres on the island. */
   x: number;
   z: number;

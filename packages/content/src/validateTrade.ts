@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import type { Content } from './types.ts';
 
 /** The checks of Stopclock, the Weighhouse and Raftmarket (`stopclock.ts`, `weighhouse.ts`, `raftmarket.ts`). */
@@ -9,14 +10,14 @@ export function checkTrade(content: Content, problems: string[]): void {
   const hasWater = (area: string, water: string): boolean =>
     areas.find(({ id }) => id === area)?.habitats.some(({ id }) => id === water) ?? false;
 
-  if (!sea.places.some(({ id }) => id === stopclock.place)) fail('Stopclock', 'it has no place.');
+  if (!placeNamed(sea, stopclock.place)) fail('Stopclock', 'it has no place.');
   if (!hasWater(stopclock.area, stopclock.water)) fail('Stopclock', 'its water is not there.');
   if (!quests.some(({ id }) => id === stopclock.quest)) {
     fail('Stopclock', `the quest ${stopclock.quest} that opens it is not there.`);
   }
 
   const { stone, within, most, lasts } = weighhouse;
-  if (!sea.places.some(({ id }) => id === weighhouse.place)) {
+  if (!placeNamed(sea, weighhouse.place)) {
     fail('The Weighhouse', 'it has no place.');
   }
   if (!hasWater(weighhouse.area, weighhouse.water)) {
@@ -34,8 +35,7 @@ export function checkTrade(content: Content, problems: string[]): void {
 
   const { name, id, body, hitches, people, berths, swaps, staySeconds, warns } = raftmarket;
   if (!sea.wanderers.includes(id)) fail(name, 'it is not among the wanderers of the sea.');
-  if (sea.places.some((place) => place.id === id))
-    fail(name, 'a place that stands still has its id.');
+  if (placeNamed(sea, id) !== undefined) fail(name, 'a place that stands still has its id.');
   if (boats.some((boat) => boat.id === id)) fail(name, 'a boat has its id.');
   if (!hasWater(raftmarket.area, raftmarket.water)) fail(name, 'its water is not there.');
   if (hitches.length === 0) fail(name, 'no boat can be tied up to it.');

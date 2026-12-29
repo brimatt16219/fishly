@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { SAND } from './maps/rows.ts';
 import { SEA } from './sea.ts';
@@ -11,7 +12,7 @@ import type { Townsperson } from './types.ts';
  * `coralWalkers.ts`, and what these ask for in `townErrands.ts`.
  */
 
-const CORAL = SEA.places.find(({ id }) => id === 'coral-steps') ?? { x: 0, z: 0 };
+const CORAL = placeNamed(SEA, 'coral-steps') ?? { x: 0, z: 0 };
 /** A spot by its place round the island's own middle. */
 export const onCoral = (x: number, z: number): { x: number; z: number } => ({
   x: Math.round((CORAL.x + x) * 100) / 100,

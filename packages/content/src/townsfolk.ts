@@ -24,6 +24,7 @@ import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { GEODE_FOLK } from './insides/geodeFolk.ts';
+import { KEEL_FOLK } from './insides/hollowkeelTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { WINTER_FOLK } from './insides/restOfWinterFolk.ts';
@@ -35,7 +36,7 @@ import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { at } from './maps/quayPlaces.ts';
-import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { DOORMAN } from './nuisance.ts';
 import { OTHER_FOLK } from './otherFolk.ts';
@@ -61,6 +62,8 @@ import { NEAR_FOLK } from './places/nearFolk.ts';
 import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SEVEN_FOLK } from './places/sevenFolk.ts';
+import { SHRINE_Y } from './places/simmerdown/at.ts';
+import { SIMMER_FOLK } from './places/simmerdownTale.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
@@ -592,9 +595,9 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Altar keeper',
     area: 'lanternquay',
     // On Tidelight Knoll, beside the arch in the foot of the shrine.
-    x: 193,
-    y: TERRACE,
-    z: -167.2,
+    x: 183,
+    y: SHRINE_Y,
+    z: -283.2,
     turn: 50,
     reach: 2,
     pose: 'sits',
@@ -1259,6 +1262,8 @@ const PEOPLE: readonly Townsperson[] = [
     ],
   },
   ...NEAR_FOLK,
+  ...SIMMER_FOLK,
+  ...KEEL_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

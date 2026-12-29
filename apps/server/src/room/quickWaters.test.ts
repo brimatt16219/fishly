@@ -1,4 +1,4 @@
-import { ISLES, SEA } from '@fishly/content';
+import { ISLES, placeNamed, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Page, TestPages } from './testPages.ts';
@@ -24,7 +24,7 @@ describe('a quick water', () => {
     const page = await pages.join('quick-kettle');
     const { state } = page.server as unknown as { state: { hour: number; paused: boolean } };
     state.paused = true;
-    const place = SEA.places.find(({ id }) => id === 'kettle-rock');
+    const place = placeNamed(SEA, 'kettle-rock');
     if (!place) throw new Error('No Kettle Rock');
     const calm = ISLES.kettle.every / 2;
     state.hour = calm;

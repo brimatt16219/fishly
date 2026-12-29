@@ -94,6 +94,27 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'steaming-tub',
+      name: 'Steaming Tub',
+      description: 'From Simmerdown. It keeps itself warm. The duck comes with it.',
+      price: 6_500,
+      size: [1.6, 1.6],
+      seats: [{ x: 0, y: 0.34, z: 0 }],
+      paint: 0,
+    },
+    {
+      id: 'coffin-settee',
+      name: 'Coffin Settee',
+      description: 'From Hollowkeel. The undertaker says it is a settee, and he should know.',
+      price: 6_000,
+      size: [2, 1],
+      seats: [
+        { x: -0.4, y: 0.54, z: 0.05 },
+        { x: 0.4, y: 0.54, z: 0.05 },
+      ],
+      paint: 0,
+    },
+    {
       id: 'clothes-press',
       name: 'House Wardrobe',
       description: 'All that you own to wear, at home. Its left door has never once stayed shut.',

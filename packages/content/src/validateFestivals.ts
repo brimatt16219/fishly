@@ -1,4 +1,5 @@
 import { BERTH_VISITORS } from './berthVisitors.ts';
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import type { FestivalDeed, YearDay } from './festivalTypes.ts';
@@ -166,7 +167,7 @@ export function checkDaily({ daily, baits, parts, sea }: Content, problems: stri
   if (!baits.some(({ id }) => id === treats.bait.id)) entry.fail('its treat is no bait there is.');
   if (repeated(treats.spots.map(({ id }) => id))) entry.fail('two benches have one id.');
   for (const { place, x, z, says, name } of treats.spots) {
-    const at = sea.places.find(({ id }) => id === place);
+    const at = placeNamed(sea, place);
     if (!at) entry.fail(`a bench is on "${place}", which is no place in the sea.`);
     else if (Math.hypot(x, z) > at.radius) entry.fail(`a bench on "${place}" lies off it.`);
     entry.text('name', name, 40);

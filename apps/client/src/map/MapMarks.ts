@@ -153,6 +153,10 @@ export class MapMarks {
         ...(isSigned && { sign: chart('home'), rank: 1 }),
       });
     }
+    // The names of the districts of an island, once one has been there.
+    for (const district of near ? sea.districts : []) {
+      if (this.known(district) === 'landed') put(district, district.name, 0, { place: district });
+    }
     if (near) this.putNear(put);
     this.putCarriers(put);
     heapsOf(this.traps, apart).forEach((heap, i) => {

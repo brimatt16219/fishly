@@ -1,10 +1,10 @@
-import { ISLES, SEA, SWELTER, SWELTER_RAIN } from '@fishly/content';
+import { ISLES, placeNamed, SEA, SWELTER, SWELTER_RAIN } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { placeSky } from './chart.ts';
 import { waterNow } from './isles.ts';
 import { rainAt } from './rain.ts';
 
-const place = SEA.places.find(({ id }) => id === SWELTER.place);
+const place = placeNamed(SEA, SWELTER.place);
 if (!place) throw new Error('No Swelter');
 
 /** How often it begins in a day. */

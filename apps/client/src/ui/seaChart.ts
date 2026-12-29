@@ -91,6 +91,8 @@ export interface ChartView {
 
 /** The names of the land at a spot, or none on water. */
 export type LandAt = (x: number, z: number) => readonly string[];
+/** The colour of the ground of a big island (`Grounds.ownColour`), or nothing for any other. */
+export type OwnColour = (names: readonly string[]) => number | undefined;
 
 /** The sea with every place in it and some water round them, in metres. */
 export function seaBounds(sea: SeaRules): { x: number; z: number; wide: number; high: number } {
@@ -219,6 +221,7 @@ export function placePicture(
   landAt: LandAt,
   metres: number,
   known: Known,
+  own?: OwnColour,
 ): Placed {
   if (known === 'unheard') return mistBank(place, metres);
   const times = magnified(place, metres);
@@ -235,7 +238,7 @@ export function placePicture(
         place.z + ((y - reach + 0.5) * metres) / times,
       );
       if (names.length === 0) continue;
-      land[y * size + x] = textured(landColour(names), x, y);
+      land[y * size + x] = own?.(names) ?? textured(landColour(names), x, y);
       some = true;
     }
   }
@@ -339,6 +342,8 @@ export class ChartSheet {
     private readonly landAt: LandAt,
     private readonly known: (place: SeaPlace) => Known,
     readonly metres: number,
+    /** The colour of a spot that has one of its own, by the names of its outlines. */
+    private readonly own?: OwnColour,
   ) {}
 
   /** What a view shows of the water and the land. */
@@ -400,7 +405,8 @@ export class ChartSheet {
 
   private placeOf(place: SeaPlace): Placed {
     const drawn =
-      this.places.get(place.id) ?? placePicture(place, this.landAt, this.metres, this.known(place));
+      this.places.get(place.id) ??
+      placePicture(place, this.landAt, this.metres, this.known(place), this.own);
     this.places.set(place.id, drawn);
     return drawn;
   }

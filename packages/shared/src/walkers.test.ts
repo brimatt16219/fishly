@@ -1,5 +1,6 @@
 import {
   FOLLOWERS,
+  placeNamed,
   SEA,
   SEA_MAP,
   type TownId,
@@ -13,7 +14,7 @@ import { followerAt, lagAt, layDay, walkerAt } from './walkers.ts';
 
 const HOUR = WORLD_RULES.dayLengthSeconds / 24;
 const middleOf = (town: string) => {
-  const place = WALKED_ROUND[town as TownId] ?? SEA.places.find(({ id }) => id === town);
+  const place = WALKED_ROUND[town as TownId] ?? placeNamed(SEA, town);
   if (!place) throw new Error(`No ${town}`);
   return place;
 };

@@ -1,4 +1,5 @@
 import type { MistRules, SeaRules } from '@fishly/content';
+import { placeNamed } from '@fishly/content';
 import type { QuestRecord } from './quests.ts';
 import { oneTurn, type Pose, type Steer } from './sail.ts';
 import { inside } from './walk.ts';
@@ -23,7 +24,7 @@ export interface Mist extends MistRules {
 
 export function mistsOf(sea: SeaRules): Mist[] {
   return sea.mists.map((mist) => {
-    const place = sea.places.find(({ id }) => id === mist.place);
+    const place = placeNamed(sea, mist.place);
     if (!place) throw new Error(`The mist round ${mist.place} is round no place`);
     return { ...mist, x: place.x, z: place.z };
   });

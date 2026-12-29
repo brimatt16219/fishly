@@ -6,6 +6,7 @@ import {
   INSIDE_ROOMS,
   JOBS,
   LANTERN_DRIFT,
+  placeNamed,
   QUESTS,
   QUIET_STORY,
   type Quest,
@@ -111,7 +112,7 @@ export function roleWords({ role, x, z }: Townsperson): string {
   if (insideOf(x, z) === 'bellows') return `${role} in the Bellows, on Emberjaw Caldera`;
   const room = INSIDE_ROOMS.find(({ sea }) => Math.hypot(x - sea.x, z - sea.z) <= sea.radius);
   if (room) {
-    const island = SEA.places.find(({ id }) => id === room.inside.of);
+    const island = placeNamed(SEA, room.inside.of);
     return `${role} on ${island?.name ?? ''}, in ${lowerThe(room.room.name)}`;
   }
   const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
@@ -476,7 +477,7 @@ export class QuestPanel extends ListPanel {
       this.group(`Crabs in hats: ${nodded.length} of ${CRAB_HIDDEN.length} nodded to`),
       ...CRAB_HIDDEN.map(({ id, island, name, hint }): Row => {
         const isFound = log.places.includes(id);
-        const town = SEA.places.find((place) => place.id === island)?.name ?? '';
+        const town = placeNamed(SEA, island)?.name ?? '';
         const details = landed().includes(island) ? [hint] : ['Not landed there yet'];
         return {
           key: id,

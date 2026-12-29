@@ -37,7 +37,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
   lanternquay: QUAY_SPAWN,
   candlemouth: { x: -590, z: -57.8 },
-  'gullwing-bar': { x: -282, z: 401.2 },
+  hollowkeel: { x: -239.4, z: 209 },
   'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
@@ -59,7 +59,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },
-  'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
+  'tidelight-knoll': { x: 180, z: -262.8 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {

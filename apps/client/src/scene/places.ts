@@ -1,4 +1,4 @@
-import { type Corner, INSIDE_ROOMS, QUARTERS, SEA } from '@fishly/content';
+import { type Corner, DISTRICTS, INSIDE_ROOMS, QUARTERS, SEA } from '@fishly/content';
 import {
   AFLOAT,
   BUILDINGS,
@@ -98,6 +98,9 @@ export interface PlaceParts {
   things: readonly Placement[];
   afloat: readonly Placement[];
   land: Readonly<Record<string, readonly Corner[]>>;
+  /** Its raised ground, and the ways of a big island with its first part: for the maps. */
+  terraces?: Islet['terraces'];
+  roads?: Islet['roads'];
   /** Water lying on the land, and falling from one level to the next. */
   pools?: readonly Pool[];
   falls?: readonly Fall[];
@@ -142,6 +145,8 @@ const packAround = (roomId: string): { alsoPack?: string } => {
   const island = INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of;
   // Home has none of its own: what stands on it is loaded with the page.
   if (island === LANTERNQUAY.id) return {};
+  // A big island made of old small places has a file for each of its parts (`SeaScene.packsOf`).
+  if (DISTRICTS.some(({ of }) => of === island)) return {};
   // Of the crown each part has a file, and there is none of the whole but its town's.
   return { alsoPack: island === 'stormcrown-isles' ? 'place-stormcrown' : `islet-${island}` };
 };
@@ -175,6 +180,8 @@ const partsOf = (islet: Islet): PlaceParts => ({
   things: [...islet.lamps, ...islet.things],
   afloat: islet.afloat,
   land: islet.land,
+  ...(islet.terraces && { terraces: islet.terraces }),
+  ...(islet.roads && { roads: islet.roads }),
   ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
   ...(islet.sides && { sides: islet.sides, ...packAround(islet.id) }),

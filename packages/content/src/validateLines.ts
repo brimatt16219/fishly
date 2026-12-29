@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated, show } from './entry.ts';
 import type { LineRules } from './lineTypes.ts';
 import type { Content } from './types.ts';
@@ -14,7 +15,7 @@ export function checkLines(content: Content, problems: string[]): void {
   const rooms = insides.flatMap((inside) => inside.rooms);
   for (const line of lines) {
     const entry = new Entry(line.name, problems);
-    if (!sea.places.some(({ id }) => id === line.place)) entry.fail('its place is no place.');
+    if (!placeNamed(sea, line.place)) entry.fail('its place is no place.');
     if (boats.some(({ id }) => id === line.body.id)) entry.fail('a boat has the id of its car.');
     entry.whole('cars', line.cars, 1, 8);
     entry.range('speed', line.speed, 0.4, 4);

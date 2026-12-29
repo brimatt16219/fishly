@@ -1,6 +1,6 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { BOATS, HAZARDS, LEVELS, QUESTS, SEA } from '@fishly/content';
+import { BOATS, HAZARDS, LEVELS, placeNamed, QUESTS, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { ROOM, readAiling, type ServerMessage, xpToReach } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { type Page, TestPages, until } from './testPages.ts';
 
 /** Cold, storm and depth through a real room, on the proving ground, with seconds that go by faster. */
 const HOLDS_OUT = 1.5;
-const ground = SEA.places.find(({ id }) => id === 'proving-ground');
+const ground = placeNamed(SEA, 'proving-ground');
 if (!ground) throw new Error('No proving ground');
 /** A cold room far off the chart, that belongs to the proving ground. */
 const ROOM_AT = { x: 40, z: 9000 };

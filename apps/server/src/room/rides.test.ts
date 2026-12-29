@@ -145,7 +145,7 @@ describe('somebody taken along by boat', () => {
     call(page, 'rowboat');
     expect(ride(page)).toBeUndefined();
     inner(page).handleBoat(page.seat, { type: 'board', ownerId: page.id });
-    lieAt(page, { x: -100, z: 120 });
+    lieAt(page, { x: 140, z: 60 });
     inner(page).showPlace(page.seat);
     await page.leave();
     const back = await pages.join(page.key);

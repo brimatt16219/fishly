@@ -137,6 +137,8 @@ export interface LookMakerOptions {
   submit: (look: CharacterLook) => Promise<string | undefined>;
   /** Buys something the wardrobe sells. Gives a problem to show if it was not sold. */
   buy?: (thing: string) => Promise<string | undefined>;
+  /** Whose wardrobe it is (`Wardrobe.of`), if anybody's. */
+  at?: () => string | undefined;
   /** The crates opened so far, by kind, or nothing where they are not to be had. */
   crates?: () => Readonly<Record<string, number>> | undefined;
   /** Opens one. Gives what was in it, or a problem to show. `opened`: how many the page showed the odds by. */
@@ -352,7 +354,8 @@ export class LookMaker extends GameWindow {
           ? 'Your character'
           : this.standing.home
             ? 'Your wardrobe'
-            : 'The Last Peg',
+            : (this.looks.wardrobes.find(({ of }) => of && of === this.options.at?.())?.name ??
+              'The Last Peg'),
       tabs: row,
       cross: this.mode === 'create' ? false : { name: 'Leave everything as it was' },
       body,
@@ -368,7 +371,13 @@ export class LookMaker extends GameWindow {
   /** What is on and not theirs, and is sold right here: the part last pressed, or any on the page. */
   private forSale(parts: readonly LookPart[]): { thing: string; price: number } | undefined {
     const earn = this.wantedOn(parts);
-    return (earn?.by === 'wardrobe' || earn?.by === 'crate') && this.options.buy ? earn : undefined;
+    return earn && this.isSoldHere(earn) && this.options.buy ? earn : undefined;
+  }
+
+  /** Some things only one wardrobe sells: at any other they are only to be tried on. */
+  private isSoldHere(earn: Earn): earn is Extract<Earn, { by: 'wardrobe' | 'crate' }> {
+    if (earn.by === 'crate') return true;
+    return earn.by === 'wardrobe' && (earn.at === undefined || earn.at === this.options.at?.());
   }
 
   private buyButton({ thing, price }: { thing: string; price: number }): HTMLButtonElement {
@@ -390,7 +399,7 @@ export class LookMaker extends GameWindow {
   private toEarn(parts: readonly LookPart[]): string | undefined {
     const earn = this.wantedOn(parts);
     if (!earn) return undefined;
-    if (earn.by === 'wardrobe' || earn.by === 'crate') {
+    if (this.isSoldHere(earn)) {
       const short = earn.price - (this.options.coins?.() ?? earn.price);
       const price = `It is sold here for ${earn.price.toLocaleString('en-GB')} coins`;
       return short > 0

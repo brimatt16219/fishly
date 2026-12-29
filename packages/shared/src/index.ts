@@ -255,8 +255,10 @@ export {
   bearings,
   type ChartMessage,
   chartOf,
+  districtAt,
   placeAt,
   placeSky,
+  placesFound,
   toPlace,
 } from './chart.ts';
 export * from './chase.ts';
@@ -321,6 +323,7 @@ export {
 } from './dawdler.ts';
 export * from './daylight.ts';
 export * from './deep.ts';
+export * from './districts.ts';
 export * from './draught.ts';
 export * from './draughts.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
@@ -705,6 +708,7 @@ export {
   readLook,
   savedLook,
   unearnedParts,
+  wardrobeBy,
   wardrobeDistance,
 } from './look.ts';
 export * from './lostButton.ts';

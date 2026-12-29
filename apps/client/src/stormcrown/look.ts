@@ -1,4 +1,4 @@
-import { SEA, STORM } from '@fishly/content';
+import { placeNamed, SEA, STORM } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -109,7 +109,7 @@ function blend(from: PlaceLook, to: Partial<PlaceLook>, t: number): PlaceLook {
   return out as unknown as PlaceLook;
 }
 
-const AT = SEA.places.find(({ id }) => id === STORM.place) ?? { x: 0, z: 0, radius: 200 };
+const AT = placeNamed(SEA, STORM.place) ?? { x: 0, z: 0, radius: 200 };
 /** The cloud begins with an edge, between these distances from its middle. */
 const FROM = AT.radius + 34;
 const WHOLE = AT.radius + 6;

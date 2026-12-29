@@ -1,4 +1,4 @@
-import { CAVES, RODS, SEA } from '@fishly/content';
+import { CAVES, placeNamed, RODS, SEA } from '@fishly/content';
 import {
   type CaveDeeds,
   type CaveMessage,
@@ -27,7 +27,7 @@ const CLEAR = 0.52;
 const SLATE = { x: -2, z: 1.7, reach: 1.4 } as const;
 /** The bow of the boat as it looks out of the ice over the crevasse, round the middle of the Reach (`places/frostspireReach/shin.ts`). */
 const BOW = { model: 'bow-in-ice', pack: 'islet-frostspire-reach-shin', x: 3.4, y: 0.9, z: 43.4 };
-const REACH = SEA.places.find(({ id }) => id === 'frostspire-reach') ?? { x: 0, z: 0 };
+const REACH = placeNamed(SEA, 'frostspire-reach') ?? { x: 0, z: 0 };
 const BOW_WITHIN = 90;
 /** How long the last word stays in the goal line. */
 const LAST_WORD = 6;

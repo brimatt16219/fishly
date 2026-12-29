@@ -1,6 +1,7 @@
 import { type AreaId, EBB, FLEETING, INSIDE_ROOMS, type TrapKind, UNMOVED } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
+  carryTrap,
   type HauledFish,
   insideAt,
   isFleetingWater,
@@ -64,7 +65,8 @@ export class Traps {
     this.content = content;
     this.walk = walk;
     this.seed = seed;
-    for (const trap of saved) this.traps.set(trap.place, trap);
+    const waterAt = (x: number, z: number) => walk.waterAt(x, z);
+    for (const trap of saved) this.traps.set(trap.place, carryTrap(content.sea, waterAt, trap));
   }
 
   get all(): SavedTrap[] {

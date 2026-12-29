@@ -3,6 +3,7 @@ import {
   BOATS,
   FISH,
   HIDDEN_PLACES,
+  placeNamed,
   QUESTS,
   SEA,
   SEA_MAP,
@@ -16,7 +17,7 @@ import { chooseMooring, moored, SeaMap } from './sail.ts';
 import { WalkMap } from './walk.ts';
 
 /** Lashings: a town made of wrecks, walked all round and up and down, with nobody shut in and nothing in the way. */
-const place = SEA.places.find(({ id }) => id === 'lashings');
+const place = placeNamed(SEA, 'lashings');
 if (!place) throw new Error('No Lashings');
 const walk = new WalkMap(SEA_MAP);
 const local = ({ x, z }: { x: number; z: number }): string =>

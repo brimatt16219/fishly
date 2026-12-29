@@ -1,4 +1,4 @@
-import { ARCHES, CHOIR, CHOIR_ROUND, inRoom, SEA } from '@fishly/content';
+import { ARCHES, CHOIR, CHOIR_ROUND, inRoom, placeNamed, SEA } from '@fishly/content';
 import {
   BELLS_RECORD,
   type ChoirMessage,
@@ -57,7 +57,7 @@ describe('the round of the bells', () => {
     const id = await pages.player('bell-sailor');
     await pages.store.give(id, [{ kind: 'boat', id: 'rowboat' }]);
     const page = await pages.join('bell-sailor');
-    const place = SEA.places.find((one) => one.id === ARCHES.place);
+    const place = placeNamed(SEA, ARCHES.place);
     page.stand((place?.x ?? 0) - 5.8, (place?.z ?? 0) + 11.4);
     await page.ask(ROOM.boat, { type: 'call', boatId: 'rowboat' }, 'called');
     page.room.send(ROOM.boat, { type: 'board', ownerId: page.id });

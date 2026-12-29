@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -20,6 +20,8 @@ interface SmallLook {
   dusk: PlaceLook;
   night: PlaceLook;
   water: PlaceWater;
+  /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
+  lamps?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -202,6 +204,102 @@ const TOLL_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x2c3a50), glow: hex(0x
 const TOE_DAY: PlaceLook = { ...SEVEN_DAY, light: 1.08, saturation: 1.12, sky: hex(0xbce8ec) };
 const TOE_DUSK: PlaceLook = { ...SEVEN_DUSK, sky: hex(0xd094a8), glow: hex(0xf8a4a0) };
 
+/** Simmerdown: an afternoon late in the year, seen through steam, and lamps that are lit too early. */
+const SIMMER_DAY: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 0.98,
+  ambient: 1.06,
+  saturation: 1.02,
+  tint: [1.05, 1, 0.94],
+  sun: hex(0xffdca8),
+  sunShare: 0.55,
+  sky: hex(0xd8d4c4),
+  skyShare: 0.45,
+  shafts: 0.7,
+  mist: 0.3,
+  mistTop: 2,
+  mistColor: hex(0xf2e6d8),
+  glow: hex(0xe8c8a4),
+  glowShare: 0.3,
+  lanterns: 0.3,
+  houses: 0.3,
+};
+const SIMMER_DUSK: PlaceLook = {
+  ...SIMMER_DAY,
+  light: 0.92,
+  tint: [1.08, 0.97, 0.9],
+  sun: hex(0xff9c60),
+  sky: hex(0xb8807c),
+  mist: 0.38,
+  mistColor: hex(0xe0b09c),
+  glow: hex(0xf09868),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+const SIMMER_NIGHT: PlaceLook = {
+  ...SIMMER_DAY,
+  light: 0.9,
+  ambient: 1.06,
+  tint: [1.04, 0.98, 0.98],
+  sun: hex(0xb4b8e0),
+  sky: hex(0x3e3c60),
+  skyShare: 0.45,
+  mist: 0.36,
+  mistColor: hex(0x7c6c80),
+  glow: hex(0x6a4c50),
+  glowShare: 0.4,
+  lanterns: 1,
+  houses: 1,
+};
+
+/** Hollowkeel: a day that never quite came up, in grey-green mist, and green lanterns by night. */
+const KEEL_DAY: PlaceLook = {
+  light: 0.86,
+  ambient: 1.08,
+  saturation: 0.78,
+  tint: [0.93, 1.02, 0.96],
+  sun: hex(0xe4ecd8),
+  sunShare: 0.6,
+  sky: hex(0x9cb4ac),
+  skyShare: 0.6,
+  shafts: 0.35,
+  mist: 0.55,
+  mistTop: 2.4,
+  mistColor: hex(0xb4c8bc),
+  glow: hex(0x86f2b4),
+  glowShare: 0.3,
+  lanterns: 0.35,
+  houses: 0.2,
+  bell: 0,
+};
+const KEEL_DUSK: PlaceLook = {
+  ...KEEL_DAY,
+  light: 0.8,
+  tint: [0.96, 1, 0.95],
+  sun: hex(0xd8b488),
+  sky: hex(0x7c948c),
+  mist: 0.7,
+  mistColor: hex(0x98b0a4),
+  lanterns: 0.8,
+  houses: 0.8,
+};
+const KEEL_NIGHT: PlaceLook = {
+  ...KEEL_DAY,
+  light: 0.84,
+  ambient: 1.02,
+  saturation: 0.86,
+  tint: [0.88, 1.05, 0.98],
+  sun: hex(0xa8dcc8),
+  sky: hex(0x3c5c58),
+  skyShare: 0.5,
+  mist: 0.75,
+  mistColor: hex(0x5c8478),
+  glowShare: 0.6,
+  lanterns: 1,
+  houses: 1,
+};
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
   hush: {
     day: HUSH_DAY,
@@ -267,6 +365,39 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     },
     from: 70,
     whole: 36,
+  },
+  simmerdown: {
+    day: SIMMER_DAY,
+    dusk: SIMMER_DUSK,
+    night: SIMMER_NIGHT,
+    water: {
+      shallow: 0xa8e0cc,
+      mid: 0x5cbcb0,
+      deep: 0x2f8494,
+      abyss: 0x235a78,
+      foam: 0xfffaf0,
+      limits: [0.7, 1.9, 3.4],
+      lively: 0.55,
+    },
+    from: 170,
+    whole: 119,
+  },
+  hollowkeel: {
+    day: KEEL_DAY,
+    dusk: KEEL_DUSK,
+    night: KEEL_NIGHT,
+    water: {
+      shallow: 0x9cc4ac,
+      mid: 0x5c9488,
+      deep: 0x34686c,
+      abyss: 0x204450,
+      foam: 0xe4f0e4,
+      limits: [0.6, 1.7, 3.2],
+      lively: 0.45,
+    },
+    lamps: 0x70e8a0,
+    from: 160,
+    whole: 104,
   },
   turnturtle: {
     day: TURTLE_DAY,
@@ -358,7 +489,7 @@ function lookAt(look: SmallLook, hour: number): PlaceLook {
 }
 
 const PLACED = Object.entries(LOOKS).map(([id, look]) => {
-  const { x = 0, z = 0 } = SEA.places.find((place) => place.id === id) ?? {};
+  const { x = 0, z = 0 } = placeNamed(SEA, id) ?? {};
   return { id, x, z, look };
 });
 
@@ -367,12 +498,17 @@ export function smallPlace(
   hour: number,
   x: number,
   z: number,
-): { look: PlaceLook; share: number; water: PlaceWater } | undefined {
+): { look: PlaceLook; share: number; water: PlaceWater; lamps?: number } | undefined {
   for (const { x: atX, z: atZ, look } of PLACED) {
     const far = Math.hypot(x - atX, z - atZ);
     if (far >= look.from) continue;
     const t = Math.min(1, (look.from - far) / (look.from - look.whole));
-    return { look: lookAt(look, hour), share: t * t * (3 - 2 * t), water: look.water };
+    return {
+      look: lookAt(look, hour),
+      share: t * t * (3 - 2 * t),
+      water: look.water,
+      ...(look.lamps !== undefined && { lamps: look.lamps }),
+    };
   }
   return undefined;
 }

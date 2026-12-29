@@ -33,8 +33,8 @@ export const SERVICES: readonly Service[] = (() => {
     ]),
     ...BENCH.benches.map(({ x, z }) => ({ x, z, sign: 'bench' as const, name: 'Workbench' })),
     ...LOOKS.wardrobes.map((spot) => {
-      const { x, z } = atDoor(spot);
-      return { x, z, sign: 'clothes' as const, name: 'The Last Peg' };
+      const { x, z, name = 'The Last Peg' } = atDoor(spot);
+      return { x, z, sign: 'clothes' as const, name };
     }),
     { x: AQUARIUM.doors.x, z: AQUARIUM.doors.z, sign: 'tank', name: 'Aquarium' },
     ...SHOPS.baitShops.map(({ x, z }) => ({ x, z, sign: 'bait' as const, name: 'Bait' })),

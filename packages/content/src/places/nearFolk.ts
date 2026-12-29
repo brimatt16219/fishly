@@ -1,7 +1,7 @@
-import { LAWN, ROCK } from '../maps/rows.ts';
+import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
-import { DRIZZLE_END } from './drizzleEnd.ts';
-import { KETTLE_ROCK } from './kettleRock.ts';
+import { DRIZZLE_END_AT } from './hollowkeel/at.ts';
+import { LEVEL, SMITH_AT } from './simmerdown/at.ts';
 
 /** Somebody at a spot round a place's own middle. */
 const at = (
@@ -18,7 +18,7 @@ const at = (
 
 /** The people of the Near Isles. Every line must be true of the game, as in `townsfolk.ts`. */
 export const NEAR_FOLK: readonly Townsperson[] = [
-  at(DRIZZLE_END, 2.7, -4.5, {
+  at({ sea: DRIZZLE_END_AT }, 2.7, -4.5, {
     id: 'win',
     travels: true,
     name: 'Win Puddock',
@@ -53,7 +53,7 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  at(DRIZZLE_END, 7.5, -3.1, {
+  at({ sea: DRIZZLE_END_AT }, 7.5, -3.1, {
     id: 'alder',
     name: 'Alder Gamp',
     role: 'Realist',
@@ -86,11 +86,11 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  at(KETTLE_ROCK, -6, 3.4, {
+  at({ sea: SMITH_AT }, -6, 3.4, {
     id: 'berrin',
     name: 'Berrin Hobday',
     role: 'Retired smith',
-    y: ROCK,
+    y: LEVEL.garden,
     turn: 45,
     reach: 2.2,
     greeting: 'Mind the steam.',

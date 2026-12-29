@@ -1,6 +1,14 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { BOAT_DOCKS, HAZARDS, INSIDE_ROOMS, ITHMERE, SEA, SHRINE } from '@fishly/content';
+import {
+  BOAT_DOCKS,
+  HAZARDS,
+  INSIDE_ROOMS,
+  ITHMERE,
+  placeNamed,
+  SEA,
+  SHRINE,
+} from '@fishly/content';
 import { type BoatMessage, type Move, outAlong, ROOM } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -20,7 +28,7 @@ afterAll(() => pages.close());
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const placeOf = (id: string) => {
-  const place = SEA.places.find((one) => one.id === id);
+  const place = placeNamed(SEA, id);
   if (!place) throw new Error(`No place ${id}`);
   return place;
 };
@@ -242,14 +250,14 @@ describe('whoever was where nobody can simply come back to', () => {
     expect(kept.on).toBe('none');
     delete rider.seat.aboard;
     returning.back(rider.seat, kept);
-    isAt(rider, dockOf('Gullwing Bar'));
+    isAt(rider, dockOf('Flotsam Row'));
     await rider.leave();
     await owner.leave();
   });
 
   it('is not back in the middle of a trade, also when the line broke first', async () => {
     const page = await sailor('back-from-a-trade', 'kettle-rock');
-    page.stand(KETTLE.x + 1, KETTLE.z - 4);
+    page.stand(KETTLE.x, KETTLE.z + 4);
     const { returning, trades } = inner(page);
     const { isTrading } = trades;
     trades.isTrading = () => true;
@@ -283,7 +291,7 @@ describe('what going and coming back wins nobody', () => {
     expect(back.server.state.boats.has(back.id)).toBe(false);
     const { x, z } = back.seat.placed;
     expect(Math.hypot(x - FEN.x, z - FEN.z)).toBeGreaterThan(MIST.edge);
-    isAt(back, dockOf('Drizzle End'));
+    isAt(back, dockOf('The Snuffed Light'));
 
     // With one it lies as it lay, and may go in and out.
     await pages.store.setQuest(back.playerId, {

@@ -1,4 +1,4 @@
-import { BOATS, CAST_RULES, DAWDLER, SEA } from '@fishly/content';
+import { BOATS, CAST_RULES, DAWDLER, placeNamed, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   carriedOn,
@@ -21,9 +21,7 @@ const boatOf = (id: string) => {
 /** Where each place still to be built goes, from section 8 of `docs/build-plan.md`. */
 const PLANNED: readonly (readonly [string, number, number, number])[] = [
   ['open-palm', 146, 34, 18],
-  ['drizzle-end', -156, -26, 18],
   ['kettle-rock', 62, -186, 20],
-  ['snuffed-light', -74, 214, 22],
   ['windfall-orchard', 276, 96, 36],
   ['long-legs', -392, 54, 36],
   ['whistling-arches', 336, -100, 30],
@@ -54,7 +52,7 @@ describe('the round of the Dawdler', () => {
       expect(near, id).toBeGreaterThan(berth);
     }
     for (const mist of SEA.mists) {
-      const place = SEA.places.find(({ id }) => id === mist.place);
+      const place = placeNamed(SEA, mist.place);
       if (!place) throw new Error('No place in the mist');
       const near = Math.min(...steps.map((at) => Math.hypot(at.x - place.x, at.z - place.z)));
       expect(near - mist.edge, mist.place).toBeGreaterThan(berth);

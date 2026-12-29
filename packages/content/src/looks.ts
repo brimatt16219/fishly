@@ -1,8 +1,10 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
+import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
+import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -14,8 +16,14 @@ const CLOTH = [
   0xe6d8b8, 0xb98a4e, 0x5e4230, 0x4a4038, 0xf2ece0, 0x8a909a, 0x26262e,
 ] as const;
 
+/** What only Sidony Clogg sells, in Slipper Street on Simmerdown. */
+const afterABath = (thing: string, price: number) =>
+  ({ by: 'wardrobe', at: 'sidony', thing, price }) as const;
 /** What the wardrobe itself sells, once and for good. */
 const buy = (thing: string, price: number) => ({ by: 'wardrobe', thing, price }) as const;
+/** What only Dabney Wrackley sells, in Flotsam Row on Hollowkeel. */
+const offTheTide = (thing: string, price: number) =>
+  ({ by: 'wardrobe', at: 'dabney', thing, price }) as const;
 
 const SHOES = [
   0x3a2c24, 0x4a4038, 0x5e4230, 0x2f3a52, 0x6a3a3a, 0xb98a4e, 0xe6d8b8, 0x4a505c, 0xb5483a,
@@ -255,9 +263,29 @@ export const LOOKS: LookCatalogue = {
       },
       ...UNDERSOLD_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
+      {
+        id: 'foldedtowel',
+        name: 'Folded towel',
+        showsHair: true,
+        earn: afterABath('foldedtowel', 2_500),
+      },
+      {
+        id: 'bathduck',
+        name: 'Bath duck',
+        showsHair: true,
+        earn: { by: 'quest', quest: 'after-hours' },
+      },
+      { id: 'drowned', name: 'Drowned hat', earn: offTheTide('drowned', 4_000) },
+      {
+        id: 'gravelight',
+        name: 'Gravelight',
+        showsHair: true,
+        earn: { by: 'quest', quest: 'the-thirteenth-grave' },
+      },
       // Masks over the whole head. Whoever is in one is known by the name over it, as ever.
       { id: 'paperbag', name: 'Paper bag', whole: true, earn: buy('paperbag', 3_000) },
       { id: 'kettle', name: 'Kettle', whole: true, earn: buy('kettle', 12_000) },
+      { id: 'oldbones', name: 'Old bones', whole: true, earn: offTheTide('oldbones', 14_000) },
       { id: 'gull', name: 'Gull', whole: true, earn: buy('gull', 25_000) },
       { id: 'fullmoon', name: 'Full moon', whole: true, earn: buy('fullmoon', 60_000) },
       // For everything that got away.
@@ -312,6 +340,7 @@ export const LOOKS: LookCatalogue = {
         name: 'Tin whistle',
         earn: { by: 'page', area: 'sunken-choir', share: 0.5 },
       },
+      { id: 'bathtowel', name: 'Bath towel', earn: afterABath('bathtowel', 3_000) },
       { id: 'medal', name: 'Medal', earn: { by: 'catches', catches: 1000 } },
       ...UNDERSOLD_LOOKS.neck,
     ],
@@ -394,6 +423,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'net', name: 'Landing net' },
       { id: 'rodtube', name: 'Rod tube' },
       { id: 'cape', name: 'Cape' },
+      { id: 'washtub', name: 'Wash tub', earn: afterABath('washtub', 9_000) },
       { id: 'bedroll', name: 'Bedroll' },
       { id: 'guitar', name: 'Guitar' },
       { id: 'lamp', name: 'Lamp pole' },
@@ -438,6 +468,8 @@ export const LOOKS: LookCatalogue = {
       { id: 'none', name: 'None' },
       { id: 'candlestub', name: 'Candle end', earn: buy('candlestub', 1_500) },
       { id: 'beltlantern', name: 'Belt lantern', earn: buy('beltlantern', 5_000) },
+      { id: 'paperlamp', name: 'Paper lamp', earn: afterABath('paperlamp', 6_000) },
+      { id: 'drownedlamp', name: 'Sunk lantern', earn: offTheTide('drownedlamp', 6_500) },
       { id: 'sidelights', name: 'Side lights', earn: buy('sidelights', 18_000) },
       { id: 'glowjar', name: 'Jar of glow', earn: buy('glowjar', 30_000) },
       { id: 'pocketmoon', name: 'Pocket moon', earn: { by: 'lamps', swift: true } },
@@ -560,7 +592,22 @@ export const LOOKS: LookCatalogue = {
     wake: 'none',
     glider: 'sheet',
   },
-  // Before the great glass behind the curtain of the Last Peg, on the market street of Lanternquay.
-  wardrobes: [{ area: 'lanternquay', ...inRoom(FITTING.room, FITTING.x, FITTING.z) }],
+  // Before the great glass behind the curtain of the Last Peg, on the market street of Lanternquay;
+  // and before the mirrors of the undertaker's shop on Hollowkeel and of Slipper Street on Simmerdown.
+  wardrobes: [
+    { area: 'lanternquay', ...inRoom(FITTING.room, FITTING.x, FITTING.z) },
+    {
+      area: 'lanternquay',
+      ...DABNEYS_MIRROR,
+      of: 'dabney',
+      name: "Dabney Wrackley's, on Hollowkeel",
+    },
+    {
+      area: 'lanternquay',
+      ...CLOGGS_MIRROR,
+      of: 'sidony',
+      name: "Sidony Clogg's, on Simmerdown",
+    },
+  ],
   wardrobeReach: 4,
 };

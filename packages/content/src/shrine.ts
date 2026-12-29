@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { placeNamed } from './districts.ts';
 import { onSpire } from './places/choir/at.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
@@ -6,7 +7,7 @@ import { onCrown } from './places/stormcrown/at.ts';
 import { SEA } from './sea.ts';
 import type { ShrineRules } from './types.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const at = (x: number, z: number) => ({ x: fen.x + x, z: fen.z + z });
 const WEATHER = 5_000;
 const RARE = 40_000;

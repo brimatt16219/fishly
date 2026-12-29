@@ -1,7 +1,8 @@
+import { placeNamed } from './districts.ts';
 import type { GuestStop, Hunt } from './huntTypes.ts';
 import shape from './maps/coralSteps.json' with { type: 'json' };
 import { POOL_WATER, STEPS } from './maps/coralSteps.ts';
-import { KETTLE } from './places/kettleRock.ts';
+import { KETTLE } from './places/simmerdown/at.ts';
 import { FLATS } from './places/skyglassFlats.ts';
 import { STREAM_WATER } from './places/windfallOrchard.ts';
 import { SEA } from './sea.ts';
@@ -14,8 +15,7 @@ import type { Corner } from './types.ts';
  * Ship comes with the fog.
  */
 
-const at = (id: string): { x: number; z: number } =>
-  SEA.places.find((place) => place.id === id) ?? { x: 0, z: 0 };
+const at = (id: string): { x: number; z: number } => placeNamed(SEA, id) ?? { x: 0, z: 0 };
 
 /**
  * It keeps to the water between the old quay and the harbour, so that the end of the dock and all
@@ -174,9 +174,9 @@ const STOPS: readonly GuestStop[] = [
   {
     as: 'hops',
     spots: [
-      [drizzle.x - 2.5, drizzle.z + 10.5],
-      [drizzle.x + 9, drizzle.z + 11],
-      [drizzle.x + 3, drizzle.z + 19.5],
+      [drizzle.x - 24.5, drizzle.z + 3],
+      [drizzle.x - 26, drizzle.z - 5],
+      [drizzle.x - 25, drizzle.z - 12],
     ],
     y: 0,
     where: 'Drizzle End',

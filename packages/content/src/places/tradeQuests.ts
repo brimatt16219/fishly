@@ -1,5 +1,6 @@
-import { ROCK, SAND, TERRACE } from '../maps/rows.ts';
+import { SAND } from '../maps/rows.ts';
 import type { Bobber, Quest, Rod } from '../types.ts';
+import { SHRINE_Y, LEVEL as SIMMER } from './simmerdown/at.ts';
 
 /** What is asked for on Stopclock and at the Weighhouse, by the rules of `quests.ts`. */
 export const TRADE_QUESTS: readonly Quest[] = [
@@ -24,7 +25,7 @@ export const TRADE_QUESTS: readonly Quest[] = [
           label: 'Pull out the hand',
           model: 'lost-hour-hand',
           reach: 1.9,
-          spots: [{ id: 'short-hand', x: -262.6, y: SAND, z: 399.4, turn: 45 }],
+          spots: [{ id: 'short-hand', x: -134.6, y: SAND, z: 222, turn: 45 }],
         },
       },
       {
@@ -35,7 +36,7 @@ export const TRADE_QUESTS: readonly Quest[] = [
           label: 'Take the long hand',
           model: 'lost-minute-hand',
           reach: 1.9,
-          spots: [{ id: 'long-hand', x: 56.4, y: ROCK, z: -178.7, turn: 20 }],
+          spots: [{ id: 'long-hand', x: 108.6, y: SIMMER.garden, z: -246.6, turn: 20 }],
         },
       },
       {
@@ -47,7 +48,7 @@ export const TRADE_QUESTS: readonly Quest[] = [
           label: 'Take the key',
           model: 'lost-clock-key',
           reach: 1.9,
-          spots: [{ id: 'clock-key', x: 191.2, y: TERRACE, z: -166.4, turn: 45 }],
+          spots: [{ id: 'clock-key', x: 181.2, y: SHRINE_Y, z: -282.4, turn: 45 }],
         },
       },
       {

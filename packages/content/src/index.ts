@@ -32,6 +32,7 @@ import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
+import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { DRIFT_FISH } from './fish/lanternDrift.ts';
@@ -70,6 +71,7 @@ import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
+import { SIMMERDOWN_FISH } from './fish/simmerdown.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { RESTS_FISH } from './fish/smallRests.ts';
@@ -238,6 +240,7 @@ export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
+export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
 export type * from './driftTypes.ts';
 export { ENOUGH } from './enough.ts';
@@ -594,6 +597,7 @@ export type {
   DeckPost,
   Decor,
   DecorKind,
+  District,
   Earn,
   ExtraPart,
   FindingRules,
@@ -689,6 +693,7 @@ export type {
   TrialTask,
   VariantLook,
   VariantRules,
+  Wardrobe,
   Way,
   WayKey,
   Weather,
@@ -813,7 +818,9 @@ export const FISH: readonly FishSpecies[] = [
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,
   ...KETTLE_ROCK_FISH,
+  ...SIMMERDOWN_FISH,
   ...SNUFFED_LIGHT_FISH,
+  ...HOLLOWKEEL_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

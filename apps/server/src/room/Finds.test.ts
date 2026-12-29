@@ -11,7 +11,7 @@ const walk = new WalkMap(MAP);
 const RULES = CONTENT.flotsam;
 const ODDS = CONTENT.flotsamOdds;
 /** In the channels, with open sea ahead. */
-const BOAT: Pose = { x: 0, z: -180, facing: Math.PI };
+const BOAT: Pose = { x: -70, z: -150, facing: Math.PI };
 
 /** Seeds that differ and repeat from one run to the next. */
 function seeds(from = 1): () => number {

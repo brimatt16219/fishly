@@ -1,5 +1,5 @@
 import type { DanglesRules } from '@fishly/content';
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
@@ -84,7 +84,7 @@ export class DanglesSea {
   ) {
     this.group.name = 'dangles sea';
     this.group.visible = false;
-    this.at = SEA.places.find(({ id }) => id === rules.place) ?? { x: 0, z: 0 };
+    this.at = placeNamed(SEA, rules.place) ?? { x: 0, z: 0 };
   }
 
   /** `dip`: how far the bobber is under. `isOut`: the player is out of doors. */

@@ -1,4 +1,5 @@
 import { VOICES } from './choirTypes.ts';
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 import { checkRing } from './validateStorm.ts';
@@ -9,7 +10,7 @@ export function checkChoir(content: Content, problems: string[]): void {
   checkRing(bells, 'The round of the bells', content, problems);
   const list = new Entry('Choir', problems);
   const { whirl, song, cradles, chain, quarters } = choir;
-  const place = sea.places.find(({ id }) => id === choir.place);
+  const place = placeNamed(sea, choir.place);
   if (!place) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === choir.area)?.habitats.map(({ id }) => id) ?? [];
   // A boat that a whirlpool has must not come round the bells by it: no gate is in reach of either.

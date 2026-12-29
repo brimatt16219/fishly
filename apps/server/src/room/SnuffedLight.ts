@@ -1,4 +1,5 @@
 import type { IslesRules, SeaRules } from '@fishly/content';
+import { placeNamed } from '@fishly/content';
 import { beamCovers, lampHolds } from '@fishly/shared';
 
 /**
@@ -13,7 +14,7 @@ export class SnuffedLight {
 
   constructor(rules: IslesRules, sea: SeaRules) {
     this.rules = rules;
-    const place = sea.places.find(({ id }) => id === rules.beam.place);
+    const place = placeNamed(sea, rules.beam.place);
     if (!place) throw new Error(`There is no ${rules.beam.place} for a lamp to stand on`);
     this.at = place;
   }

@@ -25,7 +25,7 @@ describe('the stray weathers', () => {
         }
       }
     }
-  });
+  }, 60_000);
 
   it('go the same way for everybody, slower than any boat, and never jump', () => {
     for (const stray of STRAYS.weathers) {

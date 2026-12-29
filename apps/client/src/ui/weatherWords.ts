@@ -1,8 +1,8 @@
-import { HAZARDS, QUESTS, type SafeGear, SEA } from '@fishly/content';
+import { HAZARDS, placeNamed, QUESTS, type SafeGear, SEA } from '@fishly/content';
 
 /** As a name goes in the middle of a line. */
 const placeName = (id: string): string =>
-  (SEA.places.find((place) => place.id === id)?.name ?? id).replace(/^The /, 'the ');
+  (placeNamed(SEA, id)?.name ?? id).replace(/^The /, 'the ');
 
 /** What a piece of gear is good against, and which ground it opens. */
 export function gearOpens({ against, grade }: SafeGear): string[] {

@@ -3,21 +3,17 @@ import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
-import { DRIZZLE_END } from './drizzleEnd.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { EBB_STREET } from './ebbStreet.ts';
 import { EVERYBODYS_EVENING } from './everybodysEvening.ts';
-import { FORT_PRETEND } from './fortPretend.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
-import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
-import { LONG_WAY_DOWN_PLACE } from './longWayDown.ts';
 import { MOON_BASIN } from './moonBasin.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
@@ -29,7 +25,6 @@ import { QUARTERHOLM } from './quarterholm.ts';
 import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
-import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
@@ -53,9 +48,6 @@ import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
 export const SMALL_PLACES: readonly PlaceData[] = [
-  DRIZZLE_END,
-  KETTLE_ROCK,
-  SNUFFED_LIGHT,
   OPEN_PALM,
   SKYGLASS_FLATS,
   WHISTLING_ARCHES,
@@ -85,7 +77,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   EBB_STREET,
   THE_UNMOVED,
   CANDLEMOUTH,
-  LONG_WAY_DOWN_PLACE,
   NINEPENNY_LINE_PLACE,
   OVERLOCK,
   OVERNIGHT_WOOD,
@@ -93,7 +84,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
-  FORT_PRETEND,
   EVERYBODYS_EVENING,
   BRUSHWORK_COVE,
   LENDING_ROCKS,

@@ -1,4 +1,4 @@
-import { HALF_MADE, LONG_BENCH, SEA, SEA_MARKS_RULES } from '@fishly/content';
+import { HALF_MADE, LONG_BENCH, placeNamed, SEA, SEA_MARKS_RULES } from '@fishly/content';
 import { SEA_MAP } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import {
@@ -100,7 +100,7 @@ describe('where it all is', () => {
     const farthest = [...SEA_MARKS_RULES.marks].sort((a, b) => far(b) - far(a))[0];
     expect(farthest && light && awayFrom(light, farthest)).toBeLessThan(9);
     expect(LONG_BENCH).toHaveLength(32);
-    const flats = SEA.places.find(({ id }) => id === 'skyglass-flats') ?? { x: 0, z: 0 };
+    const flats = placeNamed(SEA, 'skyglass-flats') ?? { x: 0, z: 0 };
     for (const piece of LONG_BENCH) {
       expect(bench && awayFrom(bench, piece)).toBe(0);
       const from = { x: flats.x - piece.x, z: flats.z - piece.z };

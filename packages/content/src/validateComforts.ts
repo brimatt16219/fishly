@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -11,7 +12,7 @@ export function checkComforts(
   const { star, shore, bucket, everySea } = comforts;
   const entry = new Entry('Comforts', problems);
   for (const { place, x, z } of [...star.spots, ...shore.spots]) {
-    const at = sea.places.find(({ id }) => id === place);
+    const at = placeNamed(sea, place);
     if (!at) entry.fail(`a spot is on "${place}", which is no place in the sea.`);
     else if (Math.hypot(x, z) > at.radius) entry.fail(`a spot on "${place}" lies off it.`);
   }

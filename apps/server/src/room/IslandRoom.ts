@@ -22,6 +22,7 @@ import {
   type OrdinaryWeather,
   OUTLINE_IDS,
   type Place,
+  placeNamed,
   QUARRY,
   type RarityId,
   type Recipe,
@@ -96,6 +97,7 @@ import {
   DRESSES_WITHIN,
   DUSK_HOUR,
   darkShapes,
+  districtAt,
   dresserNear,
   drySide,
   eveningsOf,
@@ -172,6 +174,7 @@ import {
   placeAt,
   placeIsOpen,
   placeSky,
+  placesFound,
   podMinutes,
   powerOf,
   type QuestEvent,
@@ -1090,9 +1093,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     now: () => Date.now(),
     hour: () => this.state.hour,
     radius:
-      islandSettings.content.sea.places.find(
-        ({ id }) => id === islandSettings.content.halfMade.place,
-      )?.radius ?? 0,
+      placeNamed(islandSettings.content.sea, islandSettings.content.halfMade.place)?.radius ?? 0,
     isOut: (seat) => !seat.inside && this.insides.roomOf(seat) === undefined,
     built: (seat, count) => this.quest(seat, { type: 'acted', act: 'build', count }),
   });
@@ -4170,9 +4171,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Adds the place a player is standing on to their chart, the first time. */
   private landed(seat: Seat): void {
     const { sea } = islandSettings.content;
-    const place = placeAt(sea, seat.placed.x, seat.placed.z);
-    if (!place || seat.visited.includes(place.id)) return;
-    this.sight(seat, place.id);
+    const { x, z } = seat.placed;
+    const place = placeAt(sea, x, z);
+    if (!place) return;
+    // The island first, and on it each of its districts as they come to it.
+    if (!seat.visited.includes(place.id)) this.sight(seat, place.id);
+    else this.sight(seat, districtAt(sea, x, z)?.id ?? place.id);
   }
 
   /** Adds a place to a player's chart, the first time they are on it. */
@@ -4280,7 +4284,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return new Reach({
       rules: () => islandSettings.content.frost,
       odds: () => islandSettings.content.frostOdds,
-      place: (id) => islandSettings.content.sea.places.find((one) => one.id === id),
+      place: (id) => placeNamed(islandSettings.content.sea, id),
       seats: () => this.seats.values(),
       hour: () => this.state.hour,
       hourLasts: () => islandSettings.content.world.dayLengthSeconds / 24 / this.state.speed,
@@ -4331,7 +4335,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private makeShadows(): Shadows {
     const { shadows, shadowOdds, sea } = islandSettings.content;
-    const place = sea.places.find(({ id }) => id === shadows.place);
+    const place = placeNamed(sea, shadows.place);
     if (!place) throw new Error(`The sea has no ${shadows.place}`);
     return new Shadows(shadows, shadowOdds, place, Math.random);
   }
@@ -4358,7 +4362,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private moveShadows(): void {
     const now = seconds();
     const { shadows, shadowOdds, sea } = islandSettings.content;
-    const place = sea.places.find(({ id }) => id === shadows.place);
+    const place = placeNamed(sea, shadows.place);
     if (!place) return;
     const near = [...this.seats.values()].filter(
       ({ inside, placed }) =>
@@ -6304,7 +6308,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       numbers: {
         lost: deeds.lost ?? 0,
         cleanRun: this.comforts.cleanRun(seat),
-        places: seat.visited.length,
+        places: placesFound(content.sea, seat.visited) + 1,
         quests: deeds.quests?.length ?? 0,
         chests: deeds.chests ?? 0,
         bossWins: seat.bosses.reduce((sum, { wins }) => sum + wins, 0),

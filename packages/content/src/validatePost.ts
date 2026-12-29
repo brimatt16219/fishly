@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { DRAWABLE, Entry, repeated } from './entry.ts';
 import { type JobAsk, type JobTag, type LetterText, type Present, TOWN_IDS } from './postTypes.ts';
 import type { Content } from './types.ts';
@@ -25,7 +26,7 @@ export function checkPost(content: Content, problems: string[]): void {
   }
   for (const town of towns) {
     const one = new Entry(`Town "${town.id}"`, problems);
-    const place = sea.places.find(({ id }) => id === town.id);
+    const place = placeNamed(sea, town.id);
     if (!place) one.fail('is no place in the sea.');
     for (const spot of [town.mailbox, town.board]) {
       if (place && Math.hypot(spot.x - place.x, spot.z - place.z) > place.radius) {

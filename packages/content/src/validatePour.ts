@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import type { Content } from './types.ts';
 
@@ -5,7 +6,7 @@ import type { Content } from './types.ts';
 export function checkPour({ pour, areas, sea, fish, secrets }: Content, problems: string[]): void {
   const list = new Entry('Pour', problems);
   const { jugs, roads } = pour;
-  if (!sea.places.some(({ id }) => id === pour.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, pour.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === pour.area)?.habitats.map(({ id }) => id) ?? [];
   list.choices('waters', [pour.habitat, ...roads.map(({ habitat }) => habitat)], waters);
   list.range('reach', pour.reach, 1, 5);

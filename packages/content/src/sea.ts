@@ -1,3 +1,4 @@
+import { DISTRICTS } from './districts.ts';
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { BELLOWS_PLACE } from './places/bellows.ts';
 import { SMALL_PLACES } from './places/index.ts';
@@ -27,6 +28,7 @@ export const SEA: SeaRules = {
   wanderers: ['dawdler', 'raftmarket', 'swallow', 'lantern-drift'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
+  districts: DISTRICTS,
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
   keptClear: [{ ...FEN_AT, radius: 122 }],
   mists: [
@@ -63,30 +65,6 @@ export const SEA: SeaRules = {
       x: 96,
       z: 186,
       radius: 20,
-    },
-    {
-      id: 'brokenback-reef',
-      name: 'Brokenback Reef',
-      note: 'A wreck to climb, and reef fish all round it.',
-      x: -216,
-      z: 142,
-      radius: 22,
-    },
-    {
-      id: 'tidelight-knoll',
-      name: 'Tidelight Knoll',
-      note: 'A shrine whose lamp never goes out.',
-      x: 188,
-      z: -166,
-      radius: 22,
-    },
-    {
-      id: 'gullwing-bar',
-      name: 'Gullwing Bar',
-      note: 'Bare sand. The last place to land before the deep.',
-      x: -282,
-      z: 398,
-      radius: 34,
     },
     {
       id: 'coral-steps',

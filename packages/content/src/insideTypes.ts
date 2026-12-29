@@ -220,6 +220,8 @@ export interface InsideRoom {
    * `look` says only what lies past it and what is heard.
    */
   openAir?: true;
+  /** With `openAir`: the place of the sea whose own light and lamps it has too, but not its mist. */
+  lightOf?: string;
   /** How it is looked at, where that is not simply whole: how much nearer than usual, and how many metres lower. */
   view?: { zoom: number; down: number };
   /** How it looks once the player has done something there: the last that holds counts. */

@@ -12,7 +12,7 @@ from kit import grow, model
 from near_kit import outline, ring, shapes
 
 _SHAPE = shapes("snuffedLight")
-GROUP = "islet-snuffed-light"
+GROUP = "islet-hollowkeel-light"
 ROCK = 0.6
 
 

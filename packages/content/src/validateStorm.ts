@@ -1,3 +1,4 @@
+import { placeNamed } from './districts.ts';
 import { Entry } from './entry.ts';
 import type { RingRules } from './ring.ts';
 import type { Content } from './types.ts';
@@ -8,7 +9,7 @@ export function checkStorm(content: Content, problems: string[]): void {
   const { storm, areas, sea, hazards, jar } = content;
   const list = new Entry('Storm', problems);
   const { clock, basins, brights, reaches, to, bell, trees, splinters } = storm;
-  if (!sea.places.some(({ id }) => id === storm.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, storm.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === storm.area)?.habitats.map(({ id }) => id) ?? [];
   const changes = ['slate-basin', 'seventh-basin', 'bright-basin', 'great-basin'];
   list.choices('waters', [...changes, 'glass-pool', 'woken-pool'], waters);
@@ -44,7 +45,7 @@ export function checkRing(
   problems: string[],
 ): void {
   const list = new Entry(name, problems);
-  if (!sea.places.some(({ id }) => id === ring.place)) list.fail('there is no such place.');
+  if (!placeNamed(sea, ring.place)) list.fail('there is no such place.');
   list.range('its width', ring.outer - ring.inner, 12, 40);
   list.whole('its gates', ring.gates.length, 4, 16);
   ring.gates.forEach((gate, i) => {

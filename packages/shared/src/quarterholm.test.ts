@@ -1,4 +1,4 @@
-import { QUARTERS, SEA, SEA_MAP, type Season, TOWNSFOLK } from '@fishly/content';
+import { placeNamed, QUARTERS, SEA, SEA_MAP, type Season, TOWNSFOLK } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { catchTable } from './catch.ts';
@@ -13,7 +13,7 @@ import {
 } from './quarterholm.ts';
 import { WalkMap } from './walk.ts';
 
-const middle = SEA.places.find(({ id }) => id === QUARTERS.place);
+const middle = placeNamed(SEA, QUARTERS.place);
 if (!middle) throw new Error('No Quarterholm');
 const at = (x: number, z: number) => ({ x: middle.x + x, z: middle.z + z });
 const seasonOf = (x: number, z: number) => placeSky(SEA, middle.x + x, middle.z + z).season;

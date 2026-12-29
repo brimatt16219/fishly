@@ -12,40 +12,40 @@ import { Veil } from './veil';
 
 /** Where the steam leaves the spout, from the middle of the place, and which way it blows. */
 const SPOUT = {
-  x: KETTLE.x + 9.8,
-  y: 4.3,
-  z: KETTLE.z - 3.55,
-  out: { x: 0.94, z: -0.34 },
+  x: KETTLE.x + KETTLE.spout.x,
+  y: KETTLE.spout.y,
+  z: KETTLE.z + KETTLE.spout.z,
+  out: { x: -0.594, z: 0.804 },
 } as const;
 /** The foot of the handle, which goes over the pool from one side of the first picture to the other. */
-const HANDLE = { y: 0.6, turn: Math.PI / 4 } as const;
+const HANDLE = { y: KETTLE.handle, turn: Math.PI / 4 } as const;
 /** How far out from its middle the pool is seen to boil. */
-const WITHIN = 3.9;
+const WITHIN = 7.3;
 /** Nearer than this to its middle a player is told that it whistles or boils. */
-const TOLD_WITHIN = 11;
+const TOLD_WITHIN = 24;
 /** Puffs a second from the pool and from the spout, by what the kettle does. */
 const PUFFS = {
-  calm: { pool: 3, spout: 0.5 },
-  whistles: { pool: 7, spout: 9 },
-  boils: { pool: 16, spout: 11 },
+  calm: { pool: 7, spout: 2 },
+  whistles: { pool: 14, spout: 14 },
+  boils: { pool: 34, spout: 17 },
 } as const;
 /** Steam rises from so many places in the pool at once, each for so many seconds. */
-const COLUMNS = 3;
+const COLUMNS = 6;
 const COLUMN_SECONDS = 1.5;
 /** Seconds the pool takes to come to the boil and to go off it. */
 const TURNS = 1.8;
 /** Seconds between one splash of the boil and the next. */
-const SPLASH_EVERY = 0.16;
+const SPLASH_EVERY = 0.09;
 /** Seconds one whistle lasts: it is blown again until the pool boils. */
 const WHISTLE_SECONDS = 4;
 
-/** Steam, whistle and boil of Kettle Rock, by the hour as the room reckons it. */
+/** Steam, whistle and boil of the kettle on top of Simmerdown, by the hour as the room reckons it. */
 export class Kettle implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   /** Thins the handle out in front of whoever walks behind it. */
   private readonly veil = new Veil(1.3);
-  private readonly steam = new Steam(90, 0xf4f7f4);
+  private readonly steam = new Steam(170, 0xf4f7f4);
   private readonly boil = uniform(0);
   private readonly seconds = uniform(0);
   private readonly foam: THREE.Mesh;
@@ -73,7 +73,7 @@ export class Kettle implements IsleShow {
       mx_noise_float(vec3(xz.x.mul(2.7), xz.y.mul(2.7), beat.mul(1.6))).mul(0.6),
     );
     material.maskNode = cells.greaterThan(this.boil.oneMinus().mul(1.6).add(0.12));
-    const disc = new THREE.CircleGeometry(WITHIN, 20);
+    const disc = new THREE.CircleGeometry(WITHIN, 28);
     disc.rotateX(-Math.PI / 2);
     this.foam = new THREE.Mesh(disc, material);
     this.foam.position.set(this.middle.x, KETTLE.water + 0.035, this.middle.z);
@@ -142,7 +142,7 @@ export class Kettle implements IsleShow {
     const hot = state === 'calm' ? 0 : 1;
     for (this.due.pool += puffs.pool * delta; this.due.pool >= 1; this.due.pool--) {
       const { x, z } = this.column(seconds);
-      const size = 0.1 + Math.random() * 0.08 + (state === 'boils' ? 0.1 : 0);
+      const size = 0.16 + Math.random() * 0.14 + (state === 'boils' ? 0.2 : 0);
       this.steam.add({
         x: x + (Math.random() - 0.5) * 0.5,
         y: KETTLE.water,
@@ -165,8 +165,8 @@ export class Kettle implements IsleShow {
         vy: hot ? 1.9 + Math.random() * 0.6 : 0.7,
         vz: SPOUT.out.z * push + (Math.random() - 0.5) * 0.5,
         life: hot ? 1.5 + Math.random() * 0.8 : 1.8,
-        from: hot ? 0.24 : 0.16,
-        to: hot ? 1 : 0.45,
+        from: hot ? 0.4 : 0.26,
+        to: hot ? 1.7 : 0.8,
       });
     }
   }

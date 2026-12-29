@@ -1,9 +1,10 @@
+import { placeNamed } from './districts.ts';
 import { at } from './maps/quayPlaces.ts';
 import { SAND } from './maps/rows.ts';
 import { SEA } from './sea.ts';
 import type { Quest } from './types.ts';
 
-const steps = SEA.places.find(({ id }) => id === 'coral-steps') ?? { x: 0, z: 0 };
+const steps = placeNamed(SEA, 'coral-steps') ?? { x: 0, z: 0 };
 
 /**
  * The first bottle (task 5.102). The bottles afloat need a boat under way; this one lies

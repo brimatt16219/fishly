@@ -1,10 +1,10 @@
-import { CHOIR, ISLES, SEA } from '@fishly/content';
+import { CHOIR, ISLES, placeNamed, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { placeSky } from './chart.ts';
 import { songAt } from './choir.ts';
 import { humAt, waterNow } from './isles.ts';
 
-const place = SEA.places.find(({ id }) => id === 'the-upbeat');
+const place = placeNamed(SEA, 'the-upbeat');
 if (!place) throw new Error('no Upbeat');
 
 describe('the Upbeat', () => {

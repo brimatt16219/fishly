@@ -1,4 +1,4 @@
-import { SEA, SHADOWS } from '@fishly/content';
+import { placeNamed, SEA, SHADOWS } from '@fishly/content';
 import { FLATS, FLATS_PAN } from '@fishly/content/lanternquay';
 import { inside } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -34,7 +34,7 @@ export interface SkyglassFrame {
 export class Skyglass {
   readonly group = new THREE.Group();
   readonly shadows: FlatShadows;
-  private readonly at = SEA.places.find(({ id }) => id === SHADOWS.place) ?? {
+  private readonly at = placeNamed(SEA, SHADOWS.place) ?? {
     x: 0,
     z: 0,
     radius: 0,

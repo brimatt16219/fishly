@@ -1,4 +1,4 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import type { PlaceLook } from '../fen/look';
 import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
 import type { PlaceWater } from '../water/Water';
@@ -99,7 +99,7 @@ export function lashingsLookAt(hour: number): PlaceLook {
   return out as unknown as PlaceLook;
 }
 
-const TOWN = SEA.places.find(({ id }) => id === 'lashings') ?? { x: 0, z: 0 };
+const TOWN = placeNamed(SEA, 'lashings') ?? { x: 0, z: 0 };
 /** Its middle in the sea. */
 export const LASHINGS_AT = { x: TOWN.x, z: TOWN.z } as const;
 /** The look comes in between these distances from the middle, as a boat passes the first masts. */

@@ -1,4 +1,4 @@
-import { type PourRules, SWELTER_RAIN, type Weather } from '@fishly/content';
+import { type PourRules, placeNamed, SWELTER_RAIN, type Weather } from '@fishly/content';
 import {
   newPour,
   type Poured,
@@ -199,7 +199,7 @@ export class Jugs {
 
   private isNear(seat: Seat): boolean {
     const { sea } = this.room.content;
-    const place = sea.places.find(({ id }) => id === this.rules.place);
+    const place = placeNamed(sea, this.rules.place);
     if (!place || seat.inside || !this.room.player(seat.id)) return false;
     return Math.hypot(seat.placed.x - place.x, seat.placed.z - place.z) < place.radius + SEEN;
   }

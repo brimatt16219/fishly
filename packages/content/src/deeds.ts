@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { ROSE_DEED } from './choirTale.ts';
 import { SKYHOOK_DEED } from './danglesTale.ts';
 import { AMBERLINE_DEED } from './daylightTale.ts';
+import { placeNamed } from './districts.ts';
 import { NIGHT_DEED } from './godsdeepTale.ts';
 import { JURY_RIG_DEED } from './lashingsGear.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -9,14 +10,14 @@ import { JAW } from './maps/emberjawCaldera.ts';
 import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
 import { byRibs, LEVEL as REACH } from './places/frostspireReach/at.ts';
-import { KETTLE, KETTLE_ROCK } from './places/kettleRock.ts';
 import { QUARTERHOLM_AT } from './places/quarterholm.ts';
+import { KETTLE, KETTLE_ROCK_AT } from './places/simmerdown/at.ts';
 import { SEA } from './sea.ts';
 import { PRONG_DEED } from './stormTale.ts';
 import { RAINSTICK_DEED } from './swelterTale.ts';
 import type { Quest } from './types.ts';
 
-const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 /** A spot in Mistmere Fen, by its place round the island's own middle. */
 const inFen = (x: number, z: number) => ({ x: round(fen.x + x), z: round(fen.z + z) });
@@ -593,7 +594,7 @@ export const DEEDS: readonly Quest[] = [
       {
         goal: 'Quench the rod in the pool that boils',
         waiting:
-          'A kettle of black stone, north of Lanternquay. There is an old man beside it who will not look up.',
+          'The black kettle on top of Simmerdown. There is an old man beside it who will not look up.',
         task: {
           by: 'find',
           label: 'Quench the rod',
@@ -601,9 +602,9 @@ export const DEEDS: readonly Quest[] = [
           spots: [
             {
               id: 'boils',
-              x: KETTLE_ROCK.sea.x + KETTLE.x,
+              x: KETTLE_ROCK_AT.x,
               y: KETTLE.ledge,
-              z: KETTLE_ROCK.sea.z + KETTLE.z + 3.4,
+              z: KETTLE_ROCK_AT.z - 6.8,
             },
           ],
           reads: [

@@ -47,6 +47,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-old-daylight-beasts': 900,
   // The three pieces of the one Spire, seven metres each.
   'islet-sunken-choir': 1050,
+  // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
+  'islet-hollowkeel-ship': 1500,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
@@ -58,6 +60,12 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   boutique: 1400,
   'spare-blanket': 900,
   'boat-frame': 900,
+  // The village of Simmerdown: one bath house, one shop, and a street of ten houses.
+  'simmer-bathhouse': 1900,
+  'simmer-shop': 750,
+  'simmer-house': 1150,
+  // The upturned hulls of Flotsam Row, which people live in: three of them, and no more.
+  'keel-house': 1100,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -214,13 +222,27 @@ describe('the model files', () => {
             const floats = /^inside-(candle-|doubtful-|enough)/.test(model.name);
             expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : floats ? -1.7 : -1.1);
             expect(highY).toBeLessThanOrEqual(12);
+          } else if (
+            /^(isle-simmerdown|kettle)-/.test(model.name) &&
+            model.group.startsWith('islet-')
+          ) {
+            // A hill in terraces, so that some of its parts begin above the sea; and what hangs on a
+            // kettle as wide as a square, whose feet lie on its rim and not on the ground.
+            expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
+            expect(highY).toBeLessThanOrEqual(11);
+          } else if (model.name.startsWith('compromise-')) {
+            // A ship as long as a street, with her keel in the sand and her mast in the clouds.
+            expect(lowY).toBeGreaterThanOrEqual(-0.6);
+            expect(highY).toBeLessThanOrEqual(31);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.
             const hangs = ofHall || /^legs-(deck|stair|bridge)/.test(model.name);
             // A trunk that fell over a river is walked on, and hangs below its banks.
             const fell = model.name === 'log-bridge';
-            expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs ? -0.6 : -0.2);
+            // Guests in the hot sand, and what the sand of Hollowkeel has half swallowed.
+            const sunk = /^(simmer-buried|keel-(chest|coffin-boat))$/.test(model.name);
+            expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs || sunk ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
             // Held at the origin, its tip exactly where the line leaves it. `rodShapes.test.ts` holds its shape.

@@ -1,4 +1,4 @@
-import { BAITS, BOATS, DAWDLER, FISH, RAFTMARKET, SEA } from '@fishly/content';
+import { BAITS, BOATS, DAWDLER, FISH, placeNamed, RAFTMARKET, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { DawdlerRound, gapBeside, hitchedAt } from './dawdler.ts';
@@ -62,7 +62,7 @@ describe('where Raftmarket is', () => {
       // Both with boats tied up to them.
       expect(Math.min(...steps.map(away)), berth.id).toBeGreaterThan(48);
       for (const mist of SEA.mists) {
-        const place = SEA.places.find(({ id }) => id === mist.place);
+        const place = placeNamed(SEA, mist.place);
         if (place) expect(away(place), berth.id).toBeGreaterThan(mist.edge + 30);
       }
       expect(Math.hypot(berth.x, berth.z)).toBeLessThan(SEA.reach - 60);

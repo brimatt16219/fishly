@@ -1,4 +1,4 @@
-import { type Corner, DANGLES, SEA } from '@fishly/content';
+import { type Corner, DANGLES, placeNamed, SEA } from '@fishly/content';
 import { ISLETS, LANTERNQUAY_MAP } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import { PALETTE, type Paint } from '../models/palette';
@@ -70,7 +70,7 @@ function sheet(wide: number, texture: THREE.Texture, order: number): THREE.Mesh 
 
 /** A spot of the sea on the chart, in metres from the middle of the isles. */
 const onChart = (x: number, z: number): { x: number; z: number } => {
-  const home = SEA.places.find(({ id }) => id === DANGLES.place) ?? { x: 0, z: 0 };
+  const home = placeNamed(SEA, DANGLES.place) ?? { x: 0, z: 0 };
   return { x: FROM.x + (x - home.x) / SCALE, z: FROM.z + (z - home.z) / SCALE };
 };
 
@@ -106,7 +106,7 @@ function landOf(size: number): { land: Uint8Array; tops: Paint[] } {
   for (const islet of ISLETS) {
     const name = islet.part?.of ?? islet.id;
     // Rooms and what lies past the edge of the sea are on nobody's chart.
-    const place = SEA.places.find(({ id }) => id === name);
+    const place = placeNamed(SEA, name);
     if (!place || islet.sides || Math.hypot(place.x, place.z) > 1400) continue;
     const paint = TOPS[name] ?? 'grass';
     if (!tops.includes(paint)) tops.push(paint);

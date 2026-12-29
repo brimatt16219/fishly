@@ -1,7 +1,8 @@
+import { placeNamed } from '../districts.ts';
 import { SEA } from '../sea.ts';
 import type { LightRules, LightSpot } from '../types.ts';
 
-const FEN = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const FEN = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 
 /** A spot by the Fen's own metres, as its map is written: where the light lies, and where to stand for it. */
 const spot = (
