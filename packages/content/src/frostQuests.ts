@@ -316,7 +316,7 @@ export const FROST_QUESTS: readonly Quest[] = [
     steps: [
       {
         goal: 'Ask Juno Truck at Long Legs for rope',
-        waiting: 'At Long Legs, the village on stilts, far down the sea to the south.',
+        waiting: 'At Long Legs, the village on stilts at the west end of Rosewater.',
         task: {
           by: 'talk',
           person: 'juno',
