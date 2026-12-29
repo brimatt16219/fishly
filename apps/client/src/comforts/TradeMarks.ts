@@ -41,7 +41,7 @@ interface Spot {
 /** One picture for each trade, the same wherever it is plied. */
 const TRADES: readonly { picture: readonly string[]; spots: readonly Spot[] }[] = [
   { picture: COIN, spots: SHOPS.merchants },
-  { picture: TAB_PICTURES.rods, spots: SHOPS.rodShops.map(atDoor) },
+  { picture: TAB_PICTURES.rods, spots: SHOPS.rodShops.filter(({ behind }) => !behind).map(atDoor) },
   { picture: TAB_PICTURES.bait, spots: SHOPS.baitShops },
   { picture: TAB_PICTURES.top, spots: HAZARDS.shops },
   { picture: TAB_PICTURES.parts, spots: BENCH.benches },

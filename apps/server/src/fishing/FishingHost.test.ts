@@ -1251,6 +1251,42 @@ describe('a rod with something of its own', () => {
     expect(full.kept().turns).toBe(8);
   });
 
+  it('has a hand that gives one of its fish with each catch, and keeps them while the bag is full', () => {
+    const one = holding('old-hand-rod', { meals: 2 });
+    const fish = one.land();
+    expect(fish.helper).toBe('The Old Hand');
+    expect(fish.second).toBeDefined();
+    // It may have caught another in the same fight.
+    expect([1, 2]).toContain(one.kept().meals);
+    const full = holding('old-hand-rod', { meals: 2 }, { bagRoom: () => 1 });
+    expect(full.land().second).toBeUndefined();
+    expect(full.kept().meals).toBeGreaterThanOrEqual(2);
+    expect(holding('old-hand-rod').land().second).toBeUndefined();
+  });
+
+  it('calls its ship up after three clean catches in a row, once, and has a fish of it', () => {
+    const shown: string[] = [];
+    const one = holding('old-hand-rod', { turns: 2 }, { show: ({ type }) => shown.push(type) });
+    one.land();
+    expect(one.kept().turns).toBe(3);
+    expect(shown).not.toContain('ship');
+    const had = one.kept().meals;
+    one.bite();
+    expect(shown).toContain('ship');
+    expect(one.game.sent.find(({ type }) => type === 'fishing')).toMatchObject({ ship: true });
+    // Which fish it is stays untold, here as everywhere.
+    expect(JSON.stringify(one.game.sent)).not.toContain('fishId');
+    playFight(one.game, chase);
+    one.game.host.receive({ type: 'done' });
+    expect(one.kept().turns).toBe(0);
+    expect(one.kept().meals).toBe(had > 0 ? had : 1);
+    // One that gets away takes the count with it.
+    const lost = holding('old-hand-rod', { turns: 2 });
+    lost.bite();
+    lost.game.host.receive({ type: 'cancel' });
+    expect(lost.kept().turns).toBe(0);
+  });
+
   it('leaves its light where the bobber lay, with the third clean catch', () => {
     const left: { x: number; z: number }[] = [];
     const leave: HostOptions['leave'] = (_rodId, _leaves, spot) => {

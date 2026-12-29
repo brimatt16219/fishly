@@ -60,9 +60,9 @@ def last_round(m, v):
     round_plate(m, 1.08, -0.3, 0.06, "brass", 0.32, 6)
     round_plate(m, 0.72, -0.34, 0.09, "plankDark", 0.28, 6)
     # The fuse, and what is at the end of it.
-    bent(m, [(0.82, 0.16), (0.8, 0.28), (0.72, 0.34)], "rope", 0.04)
-    m.ball(0.075).at(0, 0.3, 0.68).paint("emberFilm").use("glow")
-    m.cone(0.06, 0.14, 4).at(0, 0.38, 0.66).paint("emberMid").use("glow")
+    bent(m, [(0.82, 0.16), (0.8, 0.24), (0.72, 0.29)], "rope", 0.04)
+    m.ball(0.075).at(0, 0.24, 0.68).paint("emberFilm").use("glow")
+    m.cone(0.06, 0.14, 4).at(0, 0.32, 0.66).paint("emberMid").use("glow")
     # The rammer, out of the mouth.
     stick(m, (1.5, 0.0), (TIP, 0.0), "woodPale", 0.05, 0.04, 6)
     ring_on(m, 1.68, "canvas", 0.085, 0.1)

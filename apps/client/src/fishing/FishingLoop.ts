@@ -12,6 +12,7 @@ import {
   calmOf,
   chargeAfter,
   type FightSign,
+  hasSecond,
   isHeld,
   isInTheAir,
   isStruck,
@@ -28,6 +29,7 @@ import {
   type Tell,
   type TrialEnd,
 } from '@fishly/shared';
+import { beforeStep, type MomentEvent, momentEvents } from './momentEvents';
 
 const TOO_SLOW = 'Too slow. It took the bait and left.';
 /** What got away here once is on the hook again. */
@@ -107,6 +109,10 @@ export interface FishingEvents {
   kept?: (kept: RodKept) => void;
   /** The fish bit a piece out of the bar, or the bar is whole again. */
   bitten?: (isGone: boolean) => void;
+  /** The rod in hand did what one can see (`momentEvents.ts`). */
+  moment?: (event: MomentEvent) => void;
+  /** What clean catches in a row call up is under the bobber. */
+  ship?: () => void;
   /** The bar fetched something bright, or the fish ran into the post. */
   gift?: (what: 'glint' | 'post') => void;
   /** The fish has grown calmer, and the bar wider. */
@@ -223,9 +229,11 @@ export class FishingLoop {
     }
   }
 
-  /** The second button went down: with a rod that has a beat it counts, and with any other it is nothing. */
+  /** The second button went down: with a rod that has a beat or a charge it counts, and with any other it is nothing. */
   beat(): void {
-    if (this.stage === 'fighting' && this.reel?.setup.beat) this.reel.beaten = true;
+    if (this.stage === 'fighting' && this.reel && hasSecond(this.reel.setup)) {
+      this.reel.beaten = true;
+    }
   }
 
   /** The button came up. */
@@ -337,6 +345,7 @@ export class FishingLoop {
         if (message.left) {
           this.events.note('You cast into what somebody left here. Fish bite sooner.');
         }
+        if (message.ship) this.events.ship?.();
         if (message.seen) this.events.beside?.(message.seen);
         break;
       case 'refused':
@@ -480,6 +489,8 @@ export class FishingLoop {
       reel.beaten = false;
       if (beaten) this.send({ type: 'beat', step: reel.state.step });
       const { hearts, step, bitten } = reel.state;
+      const waited = reel.state.asleep;
+      const moments = beforeStep(reel.state.moments);
       const before = reel.sign;
       const calm = calmOf(reel.state, reel.setup);
       const given = reel.state.ways?.givenAt;
@@ -490,6 +501,9 @@ export class FishingLoop {
         reel.struckAt = reel.state.step;
         this.events.struck?.(true);
       }
+      for (const event of momentEvents(reel.setup.moments, moments, reel.state.moments, step)) {
+        this.events.moment?.(event);
+      }
       if (reel.state.gifts?.tookAt === step) this.events.gift?.('glint');
       if (reel.state.gifts?.bumpedAt === step) this.events.gift?.('post');
       if (reel.state.bitten !== bitten) this.events.bitten?.(reel.state.bitten > bitten);
@@ -498,7 +512,9 @@ export class FishingLoop {
       if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);
       if (reel.state.ways && reel.state.ways.givenAt !== given) this.events.given?.();
       reel.inTheAir = isInTheAir(fish);
-      reel.held = (isAsleep && !reel.state.listening) || isHeld(fish);
+      // One that smoulders waits every other step, and is not held still.
+      const isSlow = waited <= 1 && step <= (reel.state.moments?.burnsUntil ?? -1);
+      reel.held = (isAsleep && !isSlow && !reel.state.listening) || isHeld(fish);
       if (isStruck(fish)) {
         reel.struckAt = reel.state.step;
         this.events.struck?.(reel.state.inside);

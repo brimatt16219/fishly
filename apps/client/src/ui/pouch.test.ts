@@ -1,4 +1,4 @@
-import { FISH, type GearGives, PARTS, RELICS } from '@fishly/content';
+import { FISH, type GearGives, PARTS, RELICS, RODS } from '@fishly/content';
 import type { CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { cameWithWords } from './cameWith';
@@ -82,6 +82,8 @@ describe('what gear gives, in words', () => {
     glints: { every: 3, stays: 2.2, seconds: 0.6 },
     peg: { at: 0.5, dart: 0.45, stops: 1.2, times: 3 },
     follows: 0.2,
+    moments: RODS.flatMap(({ gives }) => gives?.moments ?? []),
+    hand: { chance: 0.25, most: 3, who: 'The Old Hand', ship: { clean: 3, looks: 2 } },
     when: { time: ['dusk', 'night'], stats: { lure: 12 } },
     streak: { lure: 1.5, most: 10, back: 2 },
     strength: 4,

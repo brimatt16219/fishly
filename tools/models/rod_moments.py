@@ -22,21 +22,26 @@ def moment(name, variants=1):
 
 @moment("wave")
 def wave(m, v):
-    """A front of sea 3.4 m wide that curls over towards +z."""
-    profile = [(-0.7, 0.0), (-0.34, 0.5), (0.02, 0.94), (0.42, 1.06), (0.72, 0.8), (0.4, 0.78), (0.2, 0.5), (0.26, 0.0)]
-    rings = []
-    for i in range(7):
-        s = -1 + i / 3
-        high = 1 - 0.62 * s * s
-        rings.append([(s * 1.7, y * high, z * (0.7 + 0.3 * high) - 0.45 * s * s) for z, y in profile])
-    m.loft(rings).paint("stormShallow")
-    # Foam along the lip and at the foot.
-    for i in range(9):
-        s = -0.92 + i * 0.23
-        high = 1 - 0.62 * s * s
-        m.box(0.36, 0.2, 0.26).turn(20 * (i % 3)).at(s * 1.7, 0.86 * high, 0.5 * (0.7 + 0.3 * high) - 0.45 * s * s).paint("cloudWhite")
-        if i % 2 == 0:
-            m.box(0.4, 0.12, 0.3).turn(-15 * (i % 4)).at(s * 1.75, 0.0, 0.42 - 0.45 * s * s).paint("stormFoam")
+    """A front of sea 3.6 m wide and 1.8 high that curls over towards +z: deep, then light, then white."""
+    body = [(-1.0, 0.0), (-0.62, 0.55), (-0.3, 1.1), (0.0, 1.1), (0.02, 0.6), (0.2, 0.0)]
+    curl = [(-0.34, 1.02), (-0.08, 1.5), (0.4, 1.7), (0.82, 1.42), (0.62, 1.28), (0.28, 1.3), (0.06, 1.0)]
+    lip = [(0.3, 1.72), (0.62, 1.74), (1.0, 1.4), (0.92, 1.12), (0.7, 1.22), (0.6, 1.5)]
+
+    def front(profile, color, wide=1.8):
+        rings = []
+        for i in range(7):
+            s = -1 + i / 3
+            high = 1 - 0.55 * s * s
+            rings.append([(s * wide, y * high, z * (0.6 + 0.4 * high) - 0.5 * s * s) for z, y in profile])
+        m.loft(rings).paint(color)
+
+    front(body, "poolDeep")
+    front(curl, "poolTurquoise", 1.74)
+    front(lip, "cloudWhite", 1.62)
+    # Foam that it pushes along at its foot.
+    for i in range(4):
+        s = -0.75 + i * 0.5
+        m.box(0.42, 0.2, 0.3).turn(20 * (i % 3) - 15).at(s * 1.8, -0.02, 0.36 - 0.5 * s * s).paint("cloudWhite")
 
 
 @moment("ball")

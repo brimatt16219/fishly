@@ -17,6 +17,7 @@ import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type MomentEffect, momentRecipes } from './momentRecipes';
 import { type PetEffect, petRecipes } from './petRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type RarityEffect, rarityRecipes } from './rarityRecipes';
@@ -223,6 +224,7 @@ export type Effect =
   | BirdEffect
   | PetEffect
   | FightEffect
+  | MomentEffect
   | ArrivalEffect
   | EmberEffect
   | StormEffect
@@ -789,6 +791,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...birdRecipes(tone, hiss),
   ...petRecipes(tone, hiss),
   ...fightRecipes(tone, hiss),
+  ...momentRecipes(tone, hiss),
   ...arrivalRecipes(tone),
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),

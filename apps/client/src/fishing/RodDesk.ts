@@ -3,6 +3,7 @@ import type { LeftView, RodMessage, RodProblem } from '@fishly/shared';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 
 const PROBLEMS: Record<RodProblem, string> = {
+  away: 'You are too far from it.',
   rod: 'This rod does not eat.',
   fish: 'That fish is not one it eats.',
   kept: 'It would not take that one from you.',
@@ -21,6 +22,12 @@ export interface RodDeskOptions {
   /** And something over the game. */
   note: (words: string) => void;
   sound: (name: 'coin' | 'special') => void;
+  /** Somebody else's rod did what one can see. */
+  did: (message: Extract<RodMessage, { type: 'did' }>) => void;
+  /** A door that asks for something says how it stands. */
+  door: (message: Extract<RodMessage, { type: 'door' }>) => void;
+  /** Nothing in the bag is what the door by the player asks for. Whether there is such a door. */
+  offered: (problem: RodProblem) => boolean;
   /** How high the water stands at a spot. */
   heightAt: (x: number, z: number) => number;
 }
@@ -51,7 +58,13 @@ export class RodDesk {
         break;
       }
       case 'refused':
-        say(PROBLEMS[message.problem]);
+        if (!this.options.offered(message.problem)) say(PROBLEMS[message.problem]);
+        break;
+      case 'did':
+        this.options.did(message);
+        break;
+      case 'door':
+        this.options.door(message);
         break;
       case 'left':
         this.lay(message.all);

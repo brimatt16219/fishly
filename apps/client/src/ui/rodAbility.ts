@@ -40,7 +40,8 @@ export type PipKind =
   | 'drop'
   | 'gust'
   | 'post'
-  | 'bell';
+  | 'bell'
+  | 'ship';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -67,6 +68,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   drop: { rows: ['..#..', '..#..', '.###.', '#####', '.###.'], lit: BLUE },
   post: { rows: ['.###.', '#####', '.###.', '.###.', '.###.'], lit: CREAM },
   bell: { rows: ['..#..', '.###.', '.###.', '#####', '..#..'], lit: GOLD },
+  ship: { rows: ['..#..', '..##.', '..###', '#####', '.###.'], lit: GREEN },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -96,6 +98,7 @@ export function pipsOf(
     const { length } = gives.pieces;
     return { kind: 'bell', lit: (kept.turns % length) + 1, of: length };
   }
+  if (gives.hand) return { kind: 'ship', lit: kept.turns, of: gives.hand.ship.clean };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };
@@ -219,7 +222,7 @@ const times = (count: number, one: string, more: string): string =>
 /** What the rod in hand remembers, in words, for the bag. */
 export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
   if (!gives) return [];
-  const { hearts, falls, helper, leaves, grows, chill, sprouts, cup, chord } = gives;
+  const { hearts, falls, helper, leaves, grows, chill, sprouts, cup, chord, hand } = gives;
   const words: string[] = [];
   const last = FISH.find(({ id }) => id === kept.kinds?.at(-1))?.name;
   if (gives.refrain) words.push(last ? `Its tune now: ${last}` : 'It is waiting for a first verse');
@@ -230,6 +233,14 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
       kept.turns >= every
         ? 'The roll is done. The next bite comes at once'
         : `Clean catches: ${kept.turns} of ${every}`,
+    );
+  }
+  if (hand) {
+    words.push(`In the hand: ${kept.meals} of ${hand.most} fish`);
+    words.push(
+      kept.turns >= hand.ship.clean
+        ? 'Its ship comes up under the next cast'
+        : `Clean catches in a row: ${kept.turns} of ${hand.ship.clean}`,
     );
   }
   const piece = pieceNow(gives, kept);
