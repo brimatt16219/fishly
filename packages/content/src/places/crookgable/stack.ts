@@ -10,7 +10,7 @@ import { boxOf, edgesIn, houses, landOf, type Row, terracesOf } from './shape.ts
  */
 const { lawn: Y } = LEVEL;
 /** Its jetty leaves the shore here, to the north. */
-export const JETTY = { x: 54, z: -79 } as const;
+export const JETTY = { x: 53.4, z: -71.4 } as const;
 const onGround = (y: number): number => Math.round((y - ROCK + Y) * 100) / 100;
 
 const LAMPS: readonly Row[] = [
@@ -25,7 +25,7 @@ const THINGS: readonly Row[] = [
   ...houses(Y, -7, [57, 64.2, 71.4, 78.6]),
   ...houses(Y, -18.6, [59, 66.2, 73.4]),
   ...houses(Y, -31, [64.6, 71.8]),
-  ['landing-bell', JETTY.x + 3.6, Y, JETTY.z + 4.6, 160],
+  ['landing-bell', JETTY.x - 2.6, Y, JETTY.z + 4.4, 160],
   ...placed(
     'stack',
     [

@@ -51,14 +51,14 @@ export const CROOKGABLE: LargePlaceData = {
     },
     {
       x: SPOTS.evening.x,
-      z: SPOTS.evening.z + 13.2,
+      z: SPOTS.evening.z + 12.8,
       reach: 2.6,
       name: "Everybody's Evening",
       sells: false,
       ferry: true,
       moorings: [
         { x: SPOTS.evening.x - 4.8, z: SPOTS.evening.z + 14, turn: 0, length: 6.3, beam: 2.4 },
-        { x: SPOTS.evening.x, z: SPOTS.evening.z + 18.7, turn: -90, length: 15, beam: 4.7 },
+        { x: SPOTS.evening.x, z: SPOTS.evening.z + 18.3, turn: -90, length: 15, beam: 4.7 },
       ],
     },
   ],

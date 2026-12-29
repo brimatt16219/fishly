@@ -33,7 +33,7 @@ import { KIT_BLOCKING } from './kits.ts';
 import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
-import { LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
+import { LAWN, placements, type Row, SAND, TERRACE } from './rows.ts';
 
 /** What stands on an islet, round its own middle. */
 interface IsletRows {

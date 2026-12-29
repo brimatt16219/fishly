@@ -1,4 +1,4 @@
-import { LEVEL, onCrookgable, SPOTS } from '../places/crookgable/at.ts';
+import { LEVEL, onCrookgable } from '../places/crookgable/at.ts';
 import { WATCH_BOX } from '../places/crookgable/quay.ts';
 import { CISTERN, ROOF_STALL } from '../places/crookgable/slates.ts';
 import { TOWER } from '../places/crookgable/story.ts';
@@ -797,5 +797,3 @@ export const CITY_HIDDEN: readonly HiddenPlace[] = [
     prize: { coins: 260, xp: 420 },
   },
 ];
-/** The gate, for whoever writes about it. */
-export const BLIND_GATE = onCrookgable(SPOTS.market.x, SPOTS.market.z + 1);

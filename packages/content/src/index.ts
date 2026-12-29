@@ -341,6 +341,7 @@ export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { CANDLE_LEDGE } from './insides/candleInsides.ts';
+export { MARK as THIEVES_MARK } from './insides/crookgableInsides.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { ENOUGH_GROUND } from './insides/enoughInside.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';

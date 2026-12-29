@@ -20,7 +20,7 @@ const { lawn: Y } = LEVEL;
 
 const LAMPS: readonly Row[] = [
   ...placed('evening', [
-    ['lantern-post', 1.2, DECK, 13.4],
+    ['lantern-post', 1.2, DECK, 13],
     ['evening-lamp', -7.2, LAWN, -4.2],
     ['evening-lamp', 7.2, LAWN, -4.2],
     ['evening-lamp', -5, LAWN, 6.2],
@@ -60,7 +60,7 @@ export const EVENING: PlacePart = {
     ['isle-everybodys-evening', SPOTS.evening.x, 0, SPOTS.evening.z],
   ],
   walkways: [
-    ...placed('evening', [['dock-end', 0, 0, 13.7]]),
+    ...placed('evening', [['dock-end', 0, 0, 13.3]]),
     ['dock-straight', 51.4, 0, WAY_IN.z, 90],
     ['dock-straight', 48.6, 0, WAY_IN.z, 90],
   ],
