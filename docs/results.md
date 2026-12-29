@@ -633,12 +633,12 @@ At high quality on a desktop picture (1280 by 800) the lanes draw 163 to 192 thi
 
 Taken 2026-12-29 in the same way, five turns each, on a quiet computer.
 
-| Place                      | Least | Middle | Most |
-| -------------------------- | ----- | ------ | ---- |
-| Lanternquay, the old quay  | 1.67  | 1.67   | 1.74 |
-| Owlight, Nightcap Row      | 1.60  | 1.67   | 1.74 |
-| Owlight, the Perch         | 1.67  | 1.81   | 1.88 |
-| Owlight, over Toadstools   | 1.81  | 1.88   | 2.16 |
-| Owlight, a bridge          | 1.88  | 1.95   | 2.16 |
+| Place                     | Least | Middle | Most |
+| ------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay | 1.67  | 1.67   | 1.74 |
+| Owlight, Nightcap Row     | 1.60  | 1.67   | 1.74 |
+| Owlight, the Perch        | 1.67  | 1.81   | 1.88 |
+| Owlight, over Toadstools  | 1.81  | 1.88   | 2.16 |
+| Owlight, a bridge         | 1.88  | 1.95   | 2.16 |
 
 So the two dearest spots cost 0.2 to 0.3 ms more than the old quay. In a second round of four turns, with other work on the computer, the bridge took 2.00 to 2.26, the old quay 1.91 to 3.31 and the market square 1.83 to 2.44. Leaving out the leaves, what glows or the tall trees did not make a frame reliably cheaper.
