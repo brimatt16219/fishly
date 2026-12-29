@@ -54,6 +54,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'simmerdown', name: 'Simmerdown', x: 90, z: -240, radius: 119, levels: [5, 45] },
   { id: 'hollowkeel', name: 'Hollowkeel', x: -200, z: 143, radius: 112, levels: [1, 40] },
   { id: 'crookgable', name: 'Crookgable', x: -92, z: 398, radius: 100, levels: [60, 100] },
+  { id: 'owlight', name: 'Owlight', x: 318, z: 105, radius: 106, levels: [10, 50] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
@@ -75,14 +76,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
-  {
-    id: 'overnight-wood',
-    name: 'The Overnight Wood',
-    x: -459,
-    z: -58,
-    radius: 28,
-    levels: [15, 60],
-  },
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
@@ -132,14 +125,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [12, 30],
   },
   {
-    id: 'toadstools',
-    name: 'Toadstools',
-    x: 392,
-    z: 10,
-    radius: 30,
-    levels: [18, 40],
-  },
-  {
     id: 'the-lowering',
     name: 'The Lowering',
     x: 72,
@@ -184,7 +169,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [230, 570],
   [-80, -610],
   [-560, -260],
-  [410, 150],
+  [650, 270],
   [-390, 480],
   [225, -425],
 ];

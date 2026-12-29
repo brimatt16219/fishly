@@ -1,8 +1,8 @@
 /**
  * Windfall Orchard (task 4.3): crooked fruit trees over a slow stream, whose
- * fruit decides what bites (`orchard.ts`). Its outlines are in
- * `windfall-orchard.json`, which Blender reads too
- * (tools/models/place_windfall_orchard.py).
+ * fruit decides what bites (`orchard.ts`). It is the south-west corner of Owlight now
+ * (`owlight/old.ts`), and all here is round its own middle. Its outlines are in
+ * `windfallOrchard.json`, which Blender reads too (tools/models/place_owlight.py).
  *
  * The stream rises at a spring in the far corner, winds down towards the
  * viewer and falls into the sea beside the dock, so that the first picture,
@@ -23,13 +23,13 @@ import {
   TERRACE,
 } from '../maps/rows.ts';
 import type { Corner, Footprints, Placement } from '../types.ts';
-import type { PlaceData } from './types.ts';
+import { OLD_AT } from './owlight/at.ts';
 import shape from './windfallOrchard.json' with { type: 'json' };
 
 /** Its middle in the sea. */
-export const ORCHARD_AT = { x: 276, z: 96 } as const;
-/** How high the stream's water lies. */
-export const STREAM_WATER = 0.76;
+export const ORCHARD_AT = OLD_AT.orchard;
+/** How high the stream's water lies, between its kerbs of root and stone. */
+export const STREAM_WATER = 1.17;
 
 const land = shape.land as unknown as Record<'sand' | 'lawn' | 'knoll', readonly Corner[]>;
 const stream = shape.stream as unknown as readonly Corner[];
@@ -120,15 +120,8 @@ const THINGS: readonly Row[] = [
   // On the beach.
   ['fish-crate', 2.2, SAND, 20.4, 15],
   ['driftwood', -7.6, SAND, 19.4, 20],
-  ['driftwood', 23.2, SAND, 9.0, 70, 1],
   ['rowboat', -13.4, SAND, 17.6, 60, 1],
   ['shells', -3.4, SAND, 19.8, 0],
-  ['shells', 23.6, SAND, 1.4, 50, 1],
-  ['rock', 12.2, SAND - 0.3, 21.6, 0, 1],
-  ['rock', 19.2, SAND - 0.3, 21.4, 70, 3],
-  ['rock', 17.6, -0.3, 23.0, 20, 0],
-  ['gull', 23.4, SAND, 5.6, -50],
-  ['gull', -16.8, SAND, 16.8, 30],
 ];
 
 /** The young trees behind, in rows, and the wood at the back. */
@@ -148,7 +141,6 @@ const SAPLINGS: readonly Row[] = [
   ['bush', 20.2, LAWN, -4.2, 0, 2],
   ['bush', 13.2, LAWN, 18.0, 0, 0],
   ['bush', 18.9, LAWN, 16.8, 0, 1],
-  ['tree-round', -17.4, LAWN, -15.6, 0, 0],
 ];
 
 const PATHS = [
@@ -228,20 +220,9 @@ const asRow = ({ model, x, y, z, turn = 0, variant = 0, scale = 1 }: Placement):
   scale,
 ];
 
-export const WINDFALL_ORCHARD: PlaceData = {
-  sea: {
-    id: 'windfall-orchard',
-    name: 'Windfall Orchard',
-    note: 'Shake a tree over the stream, and see what comes up for the fruit.',
-    ...ORCHARD_AT,
-    radius: 36,
-  },
-  area: 'midway-isles',
-  shore: [
-    ['isle-windfall-orchard', 0, 0, 0],
-    ['isle-windfall-orchard-stream', 0, 0, 0],
-  ],
-  lawn: [['isle-windfall-orchard-green', 0, 0, 0]],
+/** All of the orchard round its own middle, for the island that it lies on. */
+export const WINDFALL_ORCHARD = {
+  knoll: land.knoll,
   walkways: WALKWAYS,
   lamps: LAMPS,
   things: [
@@ -255,16 +236,9 @@ export const WINDFALL_ORCHARD: PlaceData = {
         : [['orchard-trunk', tree.x, LAWN, tree.z, leanOf(tree), i % 3]],
     ),
   ],
-  afloat: [
-    ['buoy', 12, 0, 33],
-    ['rock', -27.6, -0.3, 11, 0, 1, 1.7],
-    ['rock', 27, -0.3, -10, 60, 3, 1.6],
-  ],
-  land,
   walls: [...edgeWalls(stream, openings), ...openings.flatMap((bridge) => sideWalls(bridge, 'z'))],
-  waters: [],
-  pools: [{ habitat: 'windfall-stream', y: STREAM_WATER, outline: stream, flow: STREAM_COURSE }],
-  falls: [{ x: 15.6, z: 20.35, out: 0.9, from: STREAM_WATER + 0.04, to: 0, width: 4.4 }],
+  stream,
+  fall: { x: 15.6, z: 20.35, out: 1.3, from: STREAM_WATER + 0.04, to: 0, width: 4.4 },
   blocking: {
     'orchard-trunk': 0.5,
     'orchard-trunk-old': 0.7,
@@ -282,16 +256,4 @@ export const WINDFALL_ORCHARD: PlaceData = {
     'scare-heron': 0.4,
     'washing-line': 1,
   },
-  dock: {
-    x: 6.4,
-    z: 21,
-    reach: 2.4,
-    name: 'Windfall Orchard',
-    sells: false,
-    ferry: true,
-    moorings: [
-      { x: -0.8, z: 26.6, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 4, z: 33.4, turn: -90, length: 15, beam: 4.7 },
-    ],
-  },
-};
+} as const;

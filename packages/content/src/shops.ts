@@ -14,6 +14,7 @@ import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
+import { EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
@@ -34,6 +35,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9 },
     // Before Aunt Nettle's boards, on the street of the first roofs of Crookgable.
     { area: 'lanternquay', ...NETTLES_BOARDS, reach: 1.9 },
+    // Mungo Eiderdown's counter in Nightcap Row, on Owlight.
+    { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',

@@ -11,99 +11,17 @@ so that the page can shake it. A crown's first version bears fruit and its
 second is bare. All of them lean towards +z, and are turned to face the stream.
 """
 
-import json
 import math
-import os
 
-from kit import grow, model
-
-_MAP = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "windfallOrchard.json",
-)
-with open(_MAP, encoding="utf-8") as _file:
-    SHAPE = json.load(_file)
+from kit import model
 
 GROUP = "islet-windfall-orchard"
-SAND_TOP = 0.5
-LAWN = 0.95
 FRUIT = {
     "apple": ("paintRed", "coralRed"),
     "pear": ("coralYellow", "lantern"),
     "plum": ("clothPurple", "coralLavender"),
     "golden": ("sunGold", "sparkWhite"),
 }
-
-
-def _outline(name):
-    return [tuple(corner) for corner in SHAPE["land"][name]]
-
-
-STREAM = [tuple(corner) for corner in SHAPE["stream"]]
-
-
-def _lawn_round_the_stream():
-    """The lawn with the stream cut out of it: along the coast, up one bank, and down the other."""
-    lawn = _outline("lawn")
-    # Where the coast passes the mouth: between its two southernmost corners past x = 12.
-    at = next(i for i, (x, z) in enumerate(lawn) if x > 12.5 and z > 20)
-    west, east = lawn[at], lawn[at + 1]
-    coast = lawn[at + 1:] + lawn[: at + 1]
-    banks = STREAM if abs(STREAM[0][0] - west[0]) < abs(STREAM[0][0] - east[0]) else STREAM[::-1]
-    return coast + banks
-
-
-def _uneven_coast(m, corners, count):
-    """Nudges the first `count` corners, which are coast, and leaves the banks where the water is."""
-    return [
-        (x + m.between(-0.25, 0.25), z + m.between(-0.25, 0.25)) if i < count else (x, z)
-        for i, (x, z) in enumerate(corners)
-    ]
-
-
-@model("isle-windfall-orchard", GROUP, sits="water")
-def isle_windfall_orchard(m, v):
-    sand = m.uneven(_outline("sand"), 2.6, 0.28)
-    m.land(sand, SAND_TOP, -1.1, 2.2).paint("sand")
-    m.land(grow(sand, 2.0), -1.1, -2.6, 4.5).paint("seabed")
-    m.land(grow(sand, 8.0), -2.6, -6.5, 9).paint("seabedDeep")
-
-
-@model("isle-windfall-orchard-green", GROUP, sits="water")
-def isle_windfall_orchard_green(m, v):
-    corners = _uneven_coast(m, _lawn_round_the_stream(), len(_outline("lawn")))
-    m.land(corners, LAWN, -0.2, 0.12).paint("grass")
-    knoll = m.uneven(_outline("knoll"), 2.4, 0.2)
-    m.land(knoll, 1.65, LAWN - 0.1, 0.6).paint("grassDark")
-
-
-@model("isle-windfall-orchard-stream", GROUP, sits="water")
-def isle_windfall_orchard_stream(m, v):
-    """The bed in bands of depth. The page draws what moves on it."""
-    for inward, top, colour in (
-        (0.0, 0.53, "peat"), (0.22, 0.555, "emberDeep"), (0.75, 0.58, "poolTurquoise"),
-        (1.35, 0.6, "poolDeep"),
-    ):
-        m.land(_narrower(inward), top, -0.2, 0).paint(colour)
-    # Stones in the bed and at the edges, with the water going round them.
-    for i in range(0, len(SHAPE["course"]) - 1, 3):
-        (x, z) = SHAPE["course"][i]
-        side = 1 if i % 2 else -1
-        m.rock(m.between(0.2, 0.34)).scale(1.3, 0.6, 1).at(x + side * m.between(1.2, 1.9), 0.55, z + m.between(-0.5, 0.5)).paint(
-            m.pick(("rock", "rockDark", "rockLight"))
-        )
-
-
-def _narrower(by):
-    """The stream with each bank moved in, the mouth staying where it is."""
-    out = []
-    course = SHAPE["course"]
-    for x, z in STREAM:
-        cx, cz = min(course, key=lambda c: (c[0] - x) ** 2 + (c[1] - z) ** 2)
-        away = math.hypot(x - cx, z - cz) or 1
-        share = max(0.0, away - by) / away
-        out.append((cx + (x - cx) * share, cz + (z - cz) * share))
-    return out
 
 
 # --- Trees --------------------------------------------------------------------

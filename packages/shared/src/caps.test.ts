@@ -1,11 +1,5 @@
 import { CAPS, TOWNSFOLK } from '@fishly/content';
-import {
-  SEA_MAP,
-  STEM_DOOR,
-  TOAD_CAPS,
-  TOADSTOOLS,
-  TOADSTOOLS_AT,
-} from '@fishly/content/lanternquay';
+import { SEA_MAP, STEM_DOOR, TOAD_CAPS, TOADSTOOLS_AT } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { capAt, capWater, pressedCaps, stepsDown } from './caps.ts';
@@ -13,8 +7,8 @@ import { catchTable } from './catch.ts';
 import { WalkMap } from './walk.ts';
 
 const walk = new WalkMap(SEA_MAP);
-const { sea, dock } = TOADSTOOLS;
-const ashore = { x: sea.x + dock.x, z: sea.z + dock.z };
+/** The end of the long jetty of Owlight, which the bog lies on. */
+const ashore = { x: 321, z: 195 };
 const at = (x: number, z: number) => ({ x: TOADSTOOLS_AT.x + x, z: TOADSTOOLS_AT.z + z });
 const bog = { area: 'midway-isles', habitat: 'cap-shade' } as const;
 
@@ -44,7 +38,7 @@ describe('the caps of Toadstools', () => {
     // One who dances about does not wake the other's cap.
     expect([...pressedCaps(CAPS, [on(0), on(60)])]).toEqual([cap.id]);
     expect(capAt(CAPS, cap.x, cap.z)?.id).toBe(cap.id);
-    expect(capAt(CAPS, sea.x, sea.z)).toBeUndefined();
+    expect(capAt(CAPS, ashore.x, ashore.z)).toBeUndefined();
     // The step on and off does not sink.
     const step = TOAD_CAPS.find(({ sinks }) => !sinks);
     if (!step) throw new Error('No step');
@@ -87,7 +81,7 @@ describe('the caps of Toadstools', () => {
 describe('Toadstools', () => {
   it('is gone round from cap to cap, over every one', () => {
     for (const { id, x, z } of TOAD_CAPS) {
-      expect(walk.route(ashore, at(x, z)), id).toBeDefined();
+      expect(walk.route(ashore, at(x, z), 0.5, 200), id).toBeDefined();
     }
     // Round without the bank: from the west cap over the back to the near one.
     const west = TOAD_CAPS.find(({ id }) => id === 'west');
@@ -113,7 +107,7 @@ describe('Toadstools', () => {
       for (const far of [0, 2, 3.4]) {
         const spot = at(Math.sin(a) * far - 0.4, Math.cos(a) * far - 0.6);
         if (walk.waterAt(spot.x, spot.z)) {
-          expect(walk.route(ashore, spot, 0.5), `${k} ${far}`).toBeUndefined();
+          expect(walk.route(ashore, spot, 0.5, 200), `${k} ${far}`).toBeUndefined();
         }
       }
     }
@@ -121,11 +115,15 @@ describe('Toadstools', () => {
   });
 
   it('has everybody within reach, and its door from the broad cap alone', () => {
+    // Whoever stands on the broad cap has come from the jetty (the test above).
+    const cap = TOAD_CAPS.find(({ id }) => id === 'broad');
+    if (!cap) throw new Error('No broad cap');
+    const broad = at(cap.x, cap.z);
     const near = (x: number, z: number, reach: number) =>
       Array.from({ length: 24 }, (_, k) => ({
         x: x + Math.cos((k * Math.PI) / 12) * (reach - 0.3),
         z: z + Math.sin((k * Math.PI) / 12) * (reach - 0.3),
-      })).filter((spot) => walk.fits(spot.x, spot.z) && walk.route(ashore, spot));
+      })).filter((spot) => walk.fits(spot.x, spot.z) && walk.route(broad, spot, 0.25, 30));
     for (const id of ['aldous', 'croke', 'hopkin', 'hyacinth']) {
       const person = TOWNSFOLK.people.find((one) => one.id === id);
       if (!person) throw new Error(id);

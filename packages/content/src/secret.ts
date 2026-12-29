@@ -164,6 +164,7 @@ import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { WOOD_SECRETS } from './secret/overnightWood.ts';
+import { OWLIGHT_SECRETS } from './secret/owlight.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
 import { PERSUASIONS } from './secret/persuasions.ts';
 import { PLUGHOLE_SECRETS } from './secret/plughole.ts';
@@ -370,6 +371,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SNUFFED_LIGHT_SECRETS,
   ...HOLLOWKEEL_SECRETS,
   ...CROOKGABLE_SECRETS,
+  ...OWLIGHT_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

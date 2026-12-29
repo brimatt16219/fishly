@@ -112,6 +112,9 @@ function roofOf(model) {
   return most(seen);
 }
 
+/** Ground that is blue in the evening light of its island, and on a chart would be taken for water: the moss it is made of. */
+const ON_A_CHART = { '2f4f68': '376a58', '36437c': '54548c' };
+
 /**
  * Each level of a ground, the lowest first: its height, the colour of the most of what lies flat
  * there, and how much there is of it in square metres. Its patches and ways lie a finger's breadth higher and count for the same level.
@@ -128,7 +131,11 @@ function groundOf(model) {
   }
   return levels
     .filter(({ all }) => all >= LEAST_GROUND)
-    .map(({ y, all, seen }) => [Math.round(y * 100) / 100, most(seen), Math.round(all)]);
+    .map(({ y, all, seen }) => [
+      Math.round(y * 100) / 100,
+      ON_A_CHART[most(seen)] ?? most(seen),
+      Math.round(all),
+    ]);
 }
 
 const roofs = {};

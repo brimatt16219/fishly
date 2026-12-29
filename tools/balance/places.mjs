@@ -371,6 +371,18 @@ export const PLACES = [
     waters: { 'lookaway-harbour': {} },
   },
   {
+    name: 'The Dimwater',
+    area: 'midway-isles',
+    levels: [18, 45],
+    waters: { dimwater: {} },
+  },
+  {
+    name: 'The Afterglow',
+    area: 'midway-isles',
+    levels: [25, 50],
+    waters: { 'afterglow-pool': {} },
+  },
+  {
     name: 'The roof cistern',
     area: 'midway-isles',
     levels: [60, 100],

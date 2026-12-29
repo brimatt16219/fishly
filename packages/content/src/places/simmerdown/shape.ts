@@ -107,7 +107,10 @@ const stairWalls = (stair: Stair): Corner[][] => {
 };
 
 /** The runs of an outline that lie where `keeps` says, cut into short lengths first. */
-function runs(walls: readonly Corner[][], keeps: (x: number, z: number) => boolean): Corner[][] {
+export function runs(
+  walls: readonly Corner[][],
+  keeps: (x: number, z: number) => boolean,
+): Corner[][] {
   const kept: Corner[][] = [];
   for (const wall of walls) {
     let run: Corner[] = [];
@@ -207,7 +210,7 @@ export const wallsOf = (part: PartId): Corner[][] =>
   runs(WALLS, (x, z) => within(boxOf(part), x, z));
 
 /** An outline cut to a part, which is a box: one side after another. */
-function cut(corners: Outline, [minX, minZ, maxX, maxZ]: Box): Corner[] {
+export function cut(corners: Outline, [minX, minZ, maxX, maxZ]: Box): Corner[] {
   const sides: readonly ((corner: Corner) => number)[] = [
     ([x]) => x - minX,
     ([x]) => maxX - x,
@@ -265,7 +268,7 @@ const OVER: Readonly<Record<Kind, readonly Outline[]>> = {
   knoll: [TERRACE],
 };
 const round = ({ x, z }: { x: number; z: number }, reach: number): Outline => clear(x, z, reach);
-const wide = (corners: Outline, by: number): Outline => {
+export const wide = (corners: Outline, by: number): Outline => {
   const [mx, mz] = [0, 1].map(
     (k) => corners.reduce((sum, corner) => sum + (corner[k] ?? 0), 0) / corners.length,
   );

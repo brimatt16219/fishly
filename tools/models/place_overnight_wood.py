@@ -9,74 +9,15 @@ The outlines are game data in packages/content/src/places/overnightWood.json, ro
 place's own middle; what stands where is in overnightWood.ts beside it.
 """
 
-import json
 import math
-import os
 
-from insides import slab
-from kit import grow, model
-
-_MAP = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "overnightWood.json",
-)
-with open(_MAP, encoding="utf-8") as _file:
-    SHAPE = json.load(_file)
+from kit import model
 
 GROUP = "islet-overnight-wood"
-LAWN = 0.95
 
 
 def here(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
-
-
-def within(outline, x, z):
-    inside = False
-    for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
-        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax:
-            inside = not inside
-    return inside
-
-
-@here("isle-overnight-wood", sits="water")
-def isle(m, v):
-    """Dark soft ground like a ploughed bed, a pond with a lip of moss, and roots that come out of the shore to drink."""
-    land = [tuple(c) for c in SHAPE["land"]]
-    pond = [tuple(c) for c in SHAPE["pond"]["outline"]]
-    m.land(m.uneven(grow(land, 4.2), 6, 0.9), -1.6, -6, 6).paint("seabedDeep")
-    m.land(m.uneven(grow(land, 1.5), 4, 0.4), -0.2, -2.6, 1.6).paint("leafLitterDark")
-    slab(m, grow(land, 0.42), LAWN - 0.3, 2.4, [grow(pond, 0.1)]).paint("peat")
-    slab(m, grow(land, 0.5), LAWN, 0.32, [pond]).paint("grassDark")
-    # The bed of the pond.
-    m.land(grow(pond, 0.3), -0.5, -1.2).paint("peat")
-    m.land(grow(pond, -1.6), -0.42, -0.8).paint("fenMoss")
-    for i, (x, z) in enumerate(pond):
-        if i % 2:
-            m.rock(m.between(0.26, 0.4)).at(x * 1.0 + (x - 1) * 0.09, LAWN - 0.05, z + (z + 3.6) * 0.09).paint(m.pick(("ruinMoss", "rock", "mossBlueDark")))
-    # Trodden ground: from the jetty to the board, the root and the mounds.
-    path = [(0, 12.6, 1.5), (-0.6, 10.4, 1.4), (-1.4, 8.4, 1.5), (-2.6, 6.8, 1.3), (-4.4, 3.4, 1.2), (-5.6, 1.2, 1.1), (-6, -1.2, 1.2), (2.6, 7, 1.2), (5.4, 5.6, 1.3)]
-    for x, z, r in path:
-        m.land(m.uneven([(x + math.cos(i / 7 * math.tau) * r, z + math.sin(i / 7 * math.tau) * r * 0.8) for i in range(7)], 9, 0.16), LAWN + 0.025, LAWN - 0.1).paint(m.pick(("fenRootTop", "leafLitterDark")))
-    # Patches of brighter grass and moss.
-    for _ in range(46):
-        x, z = m.between(-13, 13), m.between(-13, 12)
-        if not within(grow(land, -1.2), x, z) or within(grow(pond, 0.5), x, z):
-            continue
-        r = m.between(0.35, 0.9)
-        m.cylinder(r, 0.03, 6).turn(m.between(0, 60)).at(x, LAWN, z).paint(m.pick(("grass", "fenMoss", "mossBlueDark", "fenMossSun")))
-    # Roots over the edge, down to the sea.
-    for i, (ax, az) in enumerate(land):
-        bx, bz = land[(i + 1) % len(land)]
-        x, z = (ax + bx) / 2, (az + bz) / 2
-        if z > 12:
-            continue
-        a = math.degrees(math.atan2(x, z))
-        with m.group() as root:
-            m.box(0.3, 0.26, 1.3).at(0, LAWN - 0.08, -0.3).paint("trunk")
-            m.box(0.24, 1.3, 0.26).at(0, -0.42, 0.42).paint("fenRoot")
-            m.box(0.18, 0.2, 0.9).at(0.02, -0.5, 0.8).paint("bogWood")
-        root.turn(a + m.between(-24, 24)).at(x, 0, z)
 
 
 @here("wood-root")

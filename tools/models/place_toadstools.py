@@ -12,7 +12,7 @@ import math
 import os
 
 from bobbers import bobber
-from kit import grow, model
+from kit import model
 from kit_glim import cap
 from kit_growth import limb, polar
 from townsfolk import FRONT, HEAD, arm, body, eyes, hair_cap, legs, skull
@@ -25,55 +25,6 @@ with open(_MAP, encoding="utf-8") as _file:
     SHAPE = json.load(_file)
 
 GROUP = "islet-toadstools"
-LAWN = 0.95
-
-
-def _corners(outline):
-    return [tuple(c) for c in outline]
-
-
-def _round(cx, cz, r, sides=9):
-    return [(cx + r * math.sin(i / sides * math.tau), cz + r * math.cos(i / sides * math.tau)) for i in range(sides)]
-
-
-def _band(m, inner, outer, top, foot, colour):
-    """Ground between two rings of as many corners, its sides going down to `foot`."""
-    n = len(inner)
-    for i in range(n):
-        k = (i + 1) % n
-        quad = [inner[i], outer[i], outer[k], inner[k]]
-        m.loft([[(x, foot, z) for x, z in quad], [(x, top, z) for x, z in quad]]).paint(colour)
-
-
-@model("isle-toadstools", GROUP, sits="water")
-def isle_toadstools(m, v):
-    """The bank: peat with a wet foot, the bed of the bog in its middle, and what the caps grow out of."""
-    inner, outer = _corners(SHAPE["inner"]), _corners(SHAPE["outer"])
-    m.land(m.uneven(_round(0, 0, 25, 18), 6, 0.9), -1.6, -6, 6).paint("seabedDeep")
-    m.land(m.uneven(grow(outer, 1.5), 9, 0.3), -0.55, -2.4, 2.2).paint("glimMoss")
-    _band(m, grow(inner, 0.1), grow(outer, 0.45), 0.42, -1.4, "peat")
-    _band(m, inner, outer, LAWN, 0.3, "bogWood")
-    # Steps down to the light: the bed falls away towards the middle.
-    m.land(_round(0, 0, 15.6, 24), -0.9, -1.7, 0).paint("glimMoss")
-    for r, y, colour in ((11.4, -0.86, "poolDeep"), (7.6, -0.82, "glimMossTop"), (4.2, -0.78, "poolTurquoise")):
-        m.land(m.uneven(_round(-0.4, -0.6, r, 14), 9, 0.35), y, y - 0.3, 0.2).paint(colour)
-    # Roots that come out of the bank and go into the water.
-    for i in range(15):
-        a = i / 15 + m.between(-0.02, 0.02)
-        x0, _, z0 = polar(15.4, a)
-        x1, _, z1 = polar(m.between(12.6, 13.6), a + m.between(-0.02, 0.02))
-        limb(m, [(x0, 0.9, z0, 0.26), (x0 * 0.94, 0.62, z0 * 0.94, 0.2), (x1, -0.7, z1, 0.1)], "fenRoot" if i % 2 else "bogWood", 5)
-
-
-@model("isle-toadstools-green", GROUP, sits="water")
-def isle_toadstools_green(m, v):
-    """Blue moss over all of the bank, brighter where it is trodden least."""
-    inner, outer = _corners(SHAPE["inner"]), _corners(SHAPE["outer"])
-    _band(m, grow(inner, 0.35), grow(outer, -0.45), LAWN + 0.03, -0.1, "glimMoss")
-    for i in range(24):
-        a = i / 24 + m.between(-0.012, 0.012)
-        x, _, z = polar(m.between(16.6, 18.4), a)
-        m.land(m.uneven(_round(x, z, m.between(0.8, 1.7), 7), 3, 0.2), LAWN + 0.06, LAWN - 0.1, 0.1).paint("glimMossTop")
 
 
 @model("toad-cap", GROUP, variants=3, sits="water")

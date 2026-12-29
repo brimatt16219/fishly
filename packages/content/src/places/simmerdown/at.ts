@@ -66,7 +66,12 @@ export const JETTIES = {
   forts: { x: -101, z: 18, turn: -90 },
   landing: { x: 94.2, z: 45, turn: 90 },
 } as const;
-type Jetty = (typeof JETTIES)[keyof typeof JETTIES];
+/** Where a jetty leaves the shore of an island, and the way it goes. */
+export interface Jetty {
+  x: number;
+  z: number;
+  turn: number;
+}
 
 /** A spot so far out along a jetty, and so far to one side of it. */
 export const offJetty = ({ x, z, turn }: Jetty, side: number, out: number) => {
