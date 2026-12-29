@@ -2,6 +2,7 @@ import type {
   AreaId,
   BiteRules,
   CalmRules,
+  FishingHand,
   FruitId,
   GearGives,
   OutlineId,
@@ -32,6 +33,8 @@ import {
   type Gear,
   gearOf,
   type HauledFish,
+  handed,
+  hasSecond,
   headed,
   isCold,
   isLendable,
@@ -68,6 +71,7 @@ import {
   type ServerMessage,
   type Standing,
   saleValue,
+  shipComes,
   slagOf,
   startFight,
   streakAfter,
@@ -202,6 +206,8 @@ export type Sight =
   | { type: 'out'; x: number; z: number; bites: number; flown?: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
+  /** What clean catches call up is under the bobber. */
+  | { type: 'ship' }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
   /** `level`: the level the catch took the player to, when it raised it. */
@@ -358,6 +364,10 @@ interface Hooked {
   gear: Gear;
   /** Where the bobber lies. None for a fish that never took one. */
   spot?: Spot;
+  /** The ship of a hand that fishes for itself came up under it. */
+  ship?: true;
+  /** How often that hand snatched in the fight. */
+  snatched?: number;
   /** Its line was spliced once, and is not again. */
   spliced?: true;
 }
@@ -508,6 +518,11 @@ export class FishingHost {
     );
   }
 
+  /** A fish is on the line, and the player is at the reel. */
+  get fights(): boolean {
+    return this.stage === 'fighting';
+  }
+
   /** The line is in, and nothing is being cast. */
   get idle(): boolean {
     return this.stage === 'idle' && this.options.holding?.() !== true;
@@ -649,7 +664,9 @@ export class FishingHost {
       send({ type: 'refused', reason: 'What you told is in here, and too heavy for this rod.' });
       return;
     }
+    const calls = hunt || told || water.lone ? undefined : this.shipUnder();
     const usually =
+      (calls && this.rarestOf(calls.looks, conditions, seed)) ??
       (other && rollCatch(content, { ...conditions, habitat: other }, seed)) ??
       rollCatch(content, conditions, seed);
     const rolled = usually && back ? { ...usually, ...back } : usually;
@@ -682,6 +699,7 @@ export class FishingHost {
       worn,
       gear,
       spot: { x: hookX, z: hookZ },
+      ...(calls && { ship: true as const }),
     };
     this.stage = 'waiting';
     const { stowedAt } = this;
@@ -695,6 +713,7 @@ export class FishingHost {
       ...(light && { light }),
       ...(seen && { seen }),
       ...(water.gift && { left: true }),
+      ...(calls && { ship: true }),
       ...(isPerfect && { perfect: true }),
     });
     // The wait starts when the bobber lands.
@@ -706,10 +725,40 @@ export class FishingHost {
       bites: flight + fish.waitMs,
       ...(flown && { flown: power }),
     });
+    if (calls) this.options.show?.({ type: 'ship' });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
     this.after(flight + fish.waitMs, () => this.bite());
+  }
+
+  /** What comes up under this cast, if enough clean catches have called it. */
+  private shipUnder(): FishingHand['ship'] | undefined {
+    const { id, gives } = this.working;
+    const kept = this.options.kept?.(id);
+    return gives && shipComes(gives, kept) ? gives.hand?.ship : undefined;
+  }
+
+  /**
+   * The rarest of so many fish that might have bitten. It is as good as so many times the luck
+   * for once, so that much of what is lucky for a while in this water gives way to it.
+   */
+  private rarestOf(
+    looks: number,
+    conditions: ReturnType<typeof conditionsOf>,
+    seed: number,
+  ): Catch | undefined {
+    const { content } = this.options;
+    const rank = ({ rarity }: Catch): number =>
+      content.rarities.findIndex(({ id }) => id === rarity);
+    const temporaryLuck = Math.max(1, (conditions.temporaryLuck ?? 1) / looks);
+    let best: Catch | undefined;
+    for (let i = 0; i < looks; i++) {
+      const own = i === 0 ? seed : streamSeed(seed, `ship ${i}`);
+      const one = rollCatch(content, { ...conditions, temporaryLuck }, own);
+      if (one && (!best || rank(one) > rank(best))) best = one;
+    }
+    return best;
   }
 
   /** The fish that got away last, if this is its water and it takes the hook again. */
@@ -967,7 +1016,7 @@ export class FishingHost {
   private input(step: number, which: 'toggles' | 'beats'): void {
     const fighting = this.fighting;
     // A press on the beat with a rod that has none is nothing.
-    if (!fighting || (which === 'beats' && !fighting.setup.beat)) return;
+    if (!fighting || (which === 'beats' && !hasSecond(fighting.setup))) return;
     const steps = fighting[which];
     const last = steps[steps.length - 1] ?? -1;
     // Out of order, or on a step whose fish has not been sent yet: not a record this game makes.
@@ -1026,6 +1075,7 @@ export class FishingHost {
       return;
     }
     this.cool(result.steps / setup.stepsPerSecond);
+    if (this.hooked && result.snatched) this.hooked.snatched = result.snatched;
     this.land(result.clean, false, result.frosted === true, result.hearts);
   }
 
@@ -1192,14 +1242,19 @@ export class FishingHost {
    * has, and what to call once they did.
    */
   private remember(
-    { fish, gear, spot, water }: Hooked,
+    { fish, gear, spot, water, ship, snatched = 0, seed }: Hooked,
     clean: boolean,
     spent: number,
   ): { helped?: string; turn: () => void } {
     const { working: rod } = this;
     const { kept, keep, leave } = this.options;
     if (!kept || !remembers(rod.gives)) return NOT_REMEMBERED;
-    const landed = { clean, spent, fish: fish.fishId };
+    // Its hand has one for itself now and then where it snatched, and always from its ship.
+    const caught =
+      gear.hand !== undefined &&
+      !water.lone &&
+      (ship === true || (snatched > 0 && stream(seed, 'hand')() < gear.hand.chance));
+    const landed = { clean, spent, fish: fish.fishId, caught, ship: ship === true };
     const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, landed);
     const put = (next: RodKept): void => {
       keep?.(rod.id, next);
@@ -1210,6 +1265,7 @@ export class FishingHost {
     const turn = (): void => put(turned(after.kept));
     const { helper, leaves } = gear;
     if (helper) return { helped: helper.who, turn };
+    if (gear.hand) return { helped: gear.hand.who, turn: () => put(handed(after.kept)) };
     if (leaves && spot && !water.lone && leave?.(rod.id, leaves, spot)) turn();
     return NOT_REMEMBERED;
   }

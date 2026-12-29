@@ -17,6 +17,8 @@ const { sand: SAND, lawn: LAWN, hold: HOLD } = LEVEL;
 /** Where her masts and her inner doors are, for the tavern and the lookout (`insides/hollowkeelInsides.ts`). */
 export const TAVERN_DOOR = { x: -31.5, z: -11.9 } as const;
 export const MAST_FOOT = { x: 26, z: -13.5 } as const;
+/** The locker in the captain's half, against her far side, that asks for five fish (`offerings.ts`). */
+export const HOLD_LOCKER = { x: -25.3, y: HOLD, z: -17.6 } as const;
 /** The bell between the halves. */
 export const SHIPS_BELL = { x: -12, z: 4 } as const;
 
@@ -49,6 +51,7 @@ const THINGS: readonly Row[] = [
   ['bit-crate', -23, HOLD, -17.2, 10, 1],
   ['bit-crate', -21.8, HOLD, -17, 40, 0],
   ['bit-coil', -14.8, HOLD, -15.6],
+  ['compromise-locker', HOLD_LOCKER.x, HOLD, HOLD_LOCKER.z],
   // The mate's: slept in.
   ['compromise-crew-chest', 12.6, HOLD, -16.8],
   ['compromise-crew-chest', 19.4, HOLD, -17],
@@ -101,6 +104,7 @@ export const SHIP: PlacePart = {
   blocking: {
     'compromise-bell': 0.9,
     'compromise-cannon': 0.8,
+    'compromise-locker': 0.9,
     'compromise-crew-chest': 0.8,
     'keel-lamp': 0.8,
     'keel-thorn': 0.8,

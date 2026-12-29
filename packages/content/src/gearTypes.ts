@@ -1,3 +1,4 @@
+import type { FishingHand, RodMoment } from './momentTypes.ts';
 import type {
   AreaId,
   Earn,
@@ -219,6 +220,10 @@ export interface GearGives {
    * the same fish may be taken up again, with the reel so much fuller at the `start`.
    */
   splice?: { seconds: number; start: number };
+  /** What it does in a fight that one can see: on the track, on the water and in the hand (`rodMoments.ts`). */
+  moments?: readonly RodMoment[];
+  /** A hand that fishes for itself. */
+  hand?: FishingHand;
 }
 
 /** One piece of a rod that is made of several. */
@@ -251,7 +256,7 @@ export interface RodKept {
   hearts: number;
   /** Fish in a row that got away. */
   falls: number;
-  /** Fish it has eaten. For one that is a cup, since it was last empty. */
+  /** Fish it has eaten. For one that is a cup, since it was last empty; for a hand, those it holds. */
   meals: number;
   /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, or the piece of a rod whose turn it is. */
   turns: number;

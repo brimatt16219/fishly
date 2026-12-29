@@ -5,8 +5,10 @@ import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
+import { OFFERINGS } from './offerings.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
+import { sellsRod } from './shops.ts';
 import { STORM_DEEDS } from './stormTypes.ts';
 import { CAPS } from './toadstools.ts';
 import { TRAVEL_PAGE } from './travellers.ts';
@@ -832,7 +834,7 @@ function checkRods(content: Content, problems: string[]): void {
     if (rod.needs) checkEarn(entry, rod.needs, content);
     if (
       rod.soldIn !== null &&
-      !shops.rodShops.some((shop) => shop.wares === rod.soldIn) &&
+      !shops.rodShops.some((shop) => shop.wares === rod.soldIn && sellsRod(shop, rod)) &&
       !marketSells(content, 'rod', rod.id)
     ) {
       entry.fail(`it is sold in ${rod.soldIn}, where no rod shop sells it.`);
@@ -2244,9 +2246,18 @@ function checkDeck(entry: Entry, boat: Boat): void {
 function checkShops({ shops, areas, rarities, rods }: Content, problems: string[]): void {
   if (shops.merchants.length === 0) problems.push('Shops: there is no merchant to sell fish to.');
   if (shops.rodShops.length === 0) problems.push('Shops: there is no rod shop.');
-  for (const { name, wares } of shops.rodShops) {
-    if (!rods.some((rod) => rod.soldIn === wares)) {
+  for (const shop of shops.rodShops) {
+    const { name, wares, behind } = shop;
+    if (!rods.some((rod) => rod.soldIn === wares && sellsRod(shop, rod))) {
       problems.push(`Shops: "${name}" sells the rods of ${wares}, and there are none.`);
+    }
+    for (const id of shop.rods ?? []) {
+      if (!rods.some((rod) => rod.id === id && rod.soldIn === wares)) {
+        problems.push(`Shops: "${name}" sells ${id}, which is not a rod sold in ${wares}.`);
+      }
+    }
+    if (behind !== undefined && !OFFERINGS.some(({ id }) => id === behind)) {
+      problems.push(`Shops: "${name}" lies behind ${behind}, which is no door.`);
     }
   }
   for (const [kind, places] of [

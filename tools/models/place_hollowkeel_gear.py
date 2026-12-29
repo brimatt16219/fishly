@@ -10,7 +10,7 @@ import math
 from furniture import dyed, piece
 from kit import model
 from place_hollowkeel_folk import BONE, SHADE
-from rods import TIP, bent, grip, reel, ring_on, rod, stick
+from rods import TIP, bent, grip, length, plate, reel, ring_on, rod, round_plate, stick
 from wear_more import OUT, SIDE, hook, lamp, mask, tint, trim
 
 
@@ -39,6 +39,73 @@ def compromise_rod(m, v):
     grip(m, "bootLeather", 0.066)
     ring_on(m, 0.1, "verdigris", 0.09, 0.06)
     reel(m, "verdigris", "brass", 0.115, 0.24, -0.16)
+
+
+@rod("last-round-rod")
+def last_round(m, v):
+    """
+    The smallest gun of the Compromise, on its carriage, with the rammer still in it: the
+    rammer is what the line runs from. A fuse stands out of its back, lit.
+    """
+    stick(m, (0.1, 0.0), (0.72, 0.0), "wreckTar", 0.06, 0.06, 6)
+    # The barrel: a knob, a fat breech, a waist, and a mouth that opens.
+    m.ball(0.08).at(0, -0.08, 0.6).paint("iron")
+    for z0, z1, near, far in ((0.66, 0.74, 0.12, 0.19), (0.74, 1.02, 0.19, 0.17), (1.02, 1.42, 0.165, 0.125), (1.42, 1.54, 0.125, 0.18)):
+        length(m, near, far, z0, z1, "iron", 8)
+    for z, r in ((0.78, 0.21), (1.04, 0.19), (1.5, 0.195)):
+        ring_on(m, z, "brass", r, 0.06, 8)
+    # Its carriage and one wheel, which is all there was room for.
+    plate(m, [(0.7, -0.1), (1.24, -0.1), (1.18, -0.24), (0.64, -0.3)], "canvasRed", 0.22)
+    round_plate(m, 1.08, -0.3, 0.15, "plankDark", 0.28, 8)
+    round_plate(m, 1.08, -0.3, 0.06, "brass", 0.32, 6)
+    round_plate(m, 0.72, -0.34, 0.09, "plankDark", 0.28, 6)
+    # The fuse, and what is at the end of it.
+    bent(m, [(0.82, 0.16), (0.8, 0.28), (0.72, 0.34)], "rope", 0.04)
+    m.ball(0.075).at(0, 0.3, 0.68).paint("emberFilm").use("glow")
+    m.cone(0.06, 0.14, 4).at(0, 0.38, 0.66).paint("emberMid").use("glow")
+    # The rammer, out of the mouth.
+    stick(m, (1.5, 0.0), (TIP, 0.0), "woodPale", 0.05, 0.04, 6)
+    ring_on(m, 1.68, "canvas", 0.085, 0.1)
+    grip(m, "bootLeather", 0.066)
+    ring_on(m, 0.1, "brass", 0.09, 0.06)
+    reel(m, "iron", "brass", 0.115, 0.26, -0.16)
+
+
+@rod("old-hand-rod")
+def old_hand(m, v):
+    """
+    A boathook of black oak, and a hand that has not let go of it: from the cuff at the
+    middle five long bones reach round the shaft and on along it, with a green light in the
+    palm. A showpiece: it fills the half metre that a rod may have to each side.
+    """
+    stick(m, (0.1, 0.0), (1.0, 0.0), "wreckTar", 0.062, 0.06, 6)
+    stick(m, (1.0, 0.0), (TIP, 0.0), "wreckHullTop", 0.056, 0.04, 6)
+    # The sleeve, torn at its end, that hangs back from the wrist.
+    plate(m, [(0.66, -0.08), (0.98, -0.12), (0.92, -0.36), (0.74, -0.48), (0.7, -0.34), (0.58, -0.4)], "steamDark", 0.18)
+    plate(m, [(0.9, -0.08), (1.02, -0.1), (0.95, -0.38), (0.86, -0.36)], "brass", 0.22)
+    for i in range(2):
+        m.box(0.24, 0.05, 0.05).at(0, -0.24 - 0.08 * i, 0.8).paint("reedGlow").use("glow")
+    # The palm under the shaft, and the light that it keeps there.
+    plate(m, [(0.98, -0.14), (1.22, -0.16), (1.3, -0.3), (1.16, -0.42), (0.95, -0.32)], "spiritPale", 0.16).use("glow")
+    m.ball(0.09).at(0, -0.17, 1.2).paint("reedGlow").use("lamp")
+    # Four fingers, over the top of it or not quite, and a thumb.
+    for x, points in (
+        (0.05, [(1.2, -0.3), (1.42, -0.2), (1.52, 0.04), (1.44, 0.2)]),
+        (-0.05, [(1.12, -0.26), (1.24, 0.06), (1.38, 0.3), (1.56, 0.36)]),
+        (0.05, [(1.02, -0.2), (1.02, 0.1), (1.1, 0.36), (1.26, 0.46)]),
+        (-0.05, [(0.96, -0.18), (0.86, 0.06), (0.86, 0.28), (0.96, 0.42)]),
+        (0.0, [(1.24, -0.34), (1.44, -0.4), (1.62, -0.3)]),
+    ):
+        for (z0, y0), (z1, y1) in zip(points, points[1:]):
+            stick(m, (z0, y0), (z1, y1), "spiritPale", 0.05, 0.044, 4, x, x).use("glow")
+        for z, y in points[1:-1]:
+            m.box(0.12, 0.1, 0.1).at(x, y - 0.05, z).paint("moonWhite").use("glow")
+    # The hook, green with the sea, back from the tip.
+    bent(m, [(1.72, 0.0), (1.7, 0.16), (1.58, 0.18)], "verdigris", 0.045)
+    ring_on(m, 1.74, "verdigris", 0.075, 0.08)
+    grip(m, "bootLeatherDark", 0.066)
+    ring_on(m, 0.1, "verdigris", 0.09, 0.06)
+    reel(m, "verdigris", "reedGlow", 0.12, 0.28, -0.17)
 
 
 @model("keel-log-page", "quests")

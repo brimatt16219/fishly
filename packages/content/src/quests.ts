@@ -66,7 +66,7 @@ import { OWL_QUESTS } from './places/owlightTale.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
-import { SIMMER_QUESTS } from './places/simmerdownTale.ts';
+import { SIMMER_PUZZLES, SIMMER_QUESTS } from './places/simmerdownTale.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
@@ -1287,6 +1287,7 @@ export const PUZZLES: readonly Puzzle[] = [
   ...FROST_PUZZLES,
   ...SWELTER_PUZZLES,
   ...CANDLE_PUZZLES,
+  ...SIMMER_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',

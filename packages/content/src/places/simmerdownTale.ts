@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, Puzzle, Quest, Rod, Townsperson } from '../types.ts';
 import { KETTLE, LEVEL, onSimmerdown, SHRINE_Y, SPOTS } from './simmerdown/at.ts';
 import { BATHHOUSE_AT, SHOP_AT } from './simmerdown/village.ts';
 
@@ -502,12 +502,76 @@ const AFTER_HOURS: Quest = {
   prize: { coins: 600, xp: 900 },
 };
 
+/** How one comes by the lid: the smith shut the steam off, once, and has been sorry about it since. */
+const UNDER_PRESSURE: Quest = {
+  id: 'under-pressure',
+  name: 'Under Pressure',
+  kind: 'errand',
+  giver: 'berrin',
+  needs: { level: 45, quests: [TALE] },
+  ask: [
+    'You put the cosy back on, so I will tell you something. There were two lids. I made the small one first, to practise.',
+    'It sits under the kettle, shut in by its own steam. Five pipes go round to it. I turned them all wrong, on purpose.',
+  ],
+  replies: [
+    { say: 'On purpose?', answer: 'It BITES. You will see. No, you will hear.' },
+    { say: 'What is it good for?', answer: 'Coming down on things. It never wanted to be a lid.' },
+  ],
+  no: 'Very wise. It has waited this long. It can go on being cross by itself.',
+  steps: [
+    {
+      goal: 'Turn the five pipes round the kettle, so that each blows into the next',
+      waiting:
+        'Start by the embers, on the side where the sun comes up. Each looks at the next, and the last at the kettle.',
+      task: { by: 'solve', puzzle: 'steam-pipes' },
+    },
+    {
+      goal: 'Bring Berrin Hobday a Copperbottom, to keep the lid quiet',
+      waiting:
+        'It is up. Do not put a hand near it! It wants something to hold. A Copperbottom, out of the kettle.',
+      task: {
+        by: 'bring',
+        person: 'berrin',
+        fish: 'copperbottom',
+        count: 1,
+        lines: [
+          'There. Now it has hold of that, and I have hold of it. Quick, the poker! Through the knob!',
+          'A lid on a stick. Hold a fish still under it, count to five, and mind your toes. It has a temper. I am proud of it.',
+        ],
+      },
+    },
+  ],
+  prize: { coins: 4_000, xp: 9_000, rod: 'kettle-lid-rod' },
+};
+
 export const SIMMER_QUESTS: readonly Quest[] = [
   OFF_THE_BOIL,
   ONE_SHORT,
   OTHER_SLIPPER,
   HEELS_FIRST,
   AFTER_HOURS,
+  UNDER_PRESSURE,
+];
+
+/** Five pipes round the foot of the kettle. Each has to blow into the next, and the last under the kettle. */
+export const SIMMER_PUZZLES: readonly Puzzle[] = [
+  {
+    id: 'steam-pipes',
+    kind: 'turn',
+    label: 'Turn the steam pipe',
+    reach: 1.9,
+    model: 'kettle-pipe',
+    lift: 0,
+    pieces: (
+      [
+        ['embers', 28, -26, 5],
+        ['bench', 24, -10, 1],
+        ['walk', 8, -8, 3],
+        ['maples', -8, -8, 7],
+        ['forge', -8, -18, 0],
+      ] as const
+    ).map(([id, x, z, turn]) => ({ id, ...onSimmerdown(x, z), y: GARDEN, turn })),
+  },
 ];
 
 export const SIMMER_RODS: readonly Rod[] = [
@@ -521,6 +585,43 @@ export const SIMMER_RODS: readonly Rod[] = [
     worth: 4_600,
     level: 18,
     stats: { lure: 29, luck: 34, control: 14, calm: 15, strength: 900 },
+    gives: {
+      moments: [
+        { kind: 'falls', every: 3, drops: 0.9, stays: 2.1, seconds: 0.8, near: 0.1, far: 0.24 },
+      ],
+    },
+  },
+  // Hung out over Sidony's door, until people asked what it cost.
+  {
+    id: 'nine-lanterns-rod',
+    name: 'Nine Lanterns',
+    description: 'One for each lane of Simmerdown, and one for whoever counted the lanes.',
+    path: 'sidegrade',
+    soldIn: 'near-isles',
+    price: 32_000,
+    level: 26,
+    // The widest bar of its level, and slow to a bite: it has to be lit first.
+    stats: { lure: 24, luck: 66, control: 30, calm: 22, strength: 2_600 },
+    gives: { moments: [{ kind: 'lamps', count: 9, each: 0.6, seconds: 3, stops: 1.2 }] },
+    effect: { kind: 'embers', colors: [0xfff4c0, 0xffb347, 0xe0555c], rate: 3, burst: 9 },
+  },
+  // The smith made it first, to practise, and shut it in under the kettle (`UNDER_PRESSURE`).
+  {
+    id: 'kettle-lid-rod',
+    name: 'The Lid',
+    description:
+      'The great lid has a small sister. It never wanted to be a lid. It wanted to come down.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 140_000,
+    level: 45,
+    stats: { lure: 54, luck: 124, control: 28, calm: 30, strength: 14_000 },
+    gives: {
+      moments: [{ kind: 'slam', holds: 5, rests: 3, seconds: 2.6, stops: 2 }],
+      leaves: { every: 1, seconds: 45, radius: 3.5, wait: 0.9 },
+    },
+    effect: { kind: 'embers', colors: [0xffffff, 0xe6f6ff, 0xe2a060], rate: 4, burst: 16 },
   },
 ];
 

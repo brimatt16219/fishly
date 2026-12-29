@@ -240,7 +240,8 @@
   "islet-owlight-bank": "islet-owlight-bank.glb",
   "islet-owlight-moths": "islet-owlight-moths.glb",
   "islet-owlight-bog": "islet-owlight-bog.glb",
-  "islet-owlight": "islet-owlight.glb"
+  "islet-owlight": "islet-owlight.glb",
+  "moments": "moments.glb"
  },
  "models": [
   {
@@ -148354,6 +148355,55 @@
    ]
   },
   {
+   "name": "kettle-pipe",
+   "group": "islet-simmerdown-kettle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "kettle-pipe__0",
+     "triangles": 216,
+     "min": [
+      -0.323,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.323,
+      1.26,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "kettle-pipe__1",
+     "triangles": 276,
+     "min": [
+      -0.323,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.323,
+      1.26,
+      1.568
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-simmerdown-forts",
    "group": "islet-simmerdown-forts",
    "sits": "water",
@@ -187210,6 +187260,111 @@
    ]
   },
   {
+   "name": "compromise-locker",
+   "group": "islet-hollowkeel-ship",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "compromise-locker__0",
+     "triangles": 156,
+     "min": [
+      -1.0,
+      0.0,
+      -0.33
+     ],
+     "max": [
+      1.0,
+      2.88,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.3,
+      1.0,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "compromise-locker-door",
+   "group": "islet-hollowkeel-ship",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "compromise-locker-door__0",
+     "triangles": 124,
+     "min": [
+      0.0,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      1.5,
+      2.0,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "compromise-locker-finger",
+   "group": "islet-hollowkeel-ship",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "compromise-locker-finger__0",
+     "triangles": 36,
+     "min": [
+      -0.06,
+      0.0,
+      -0.065
+     ],
+     "max": [
+      0.06,
+      0.45,
+      0.065
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "compromise-locker-finger__1",
+     "triangles": 36,
+     "min": [
+      -0.065,
+      0.0,
+      -0.04
+     ],
+     "max": [
+      0.065,
+      0.26,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
    "name": "keel-grave",
    "group": "islet-hollowkeel-graves",
    "sits": "ground",
@@ -195047,6 +195202,118 @@
    ]
   },
   {
+   "name": "last-round-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "last-round-rod__0",
+     "triangles": 506,
+     "min": [
+      -0.194,
+      -0.45,
+      -0.28
+     ],
+     "max": [
+      0.194,
+      0.52,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.194,
+      -0.28,
+      0.194,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-hand-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "old-hand-rod__0",
+     "triangles": 552,
+     "min": [
+      -0.12,
+      -0.48,
+      -0.28
+     ],
+     "max": [
+      0.12,
+      0.486,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.28,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nine-lanterns-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "nine-lanterns-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.085,
+      -0.48,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.088,
+      1.901
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.901
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kettle-lid-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "kettle-lid-rod__0",
+     "triangles": 532,
+     "min": [
+      -0.287,
+      -0.38,
+      -0.28
+     ],
+     "max": [
+      0.287,
+      0.485,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.287,
+      -0.28,
+      0.287,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-owlight-landing",
    "group": "islet-owlight-landing",
    "sits": "water",
@@ -196354,6 +196621,305 @@
       -0.49,
       1.5,
       0.68
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-wave",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-wave__0",
+     "triangles": 276,
+     "min": [
+      -1.81,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      1.81,
+      1.06,
+      0.72
+     ],
+     "lights": [],
+     "feet": [
+      -1.81,
+      -1.02,
+      1.81,
+      0.72
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-ball",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-ball__0",
+     "triangles": 50,
+     "min": [
+      -0.179,
+      -0.2,
+      -0.88
+     ],
+     "max": [
+      0.179,
+      0.2,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.179,
+      -0.88,
+      0.179,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-flash",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-flash__0",
+     "triangles": 74,
+     "min": [
+      -1.13,
+      -0.34,
+      -1.13
+     ],
+     "max": [
+      1.13,
+      1.08,
+      1.13
+     ],
+     "lights": [],
+     "feet": [
+      -1.13,
+      -1.13,
+      1.13,
+      1.13
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-dumpling",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-dumpling__0",
+     "triangles": 174,
+     "min": [
+      -0.4,
+      -0.22,
+      -0.39
+     ],
+     "max": [
+      0.36,
+      0.38,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.39,
+      0.36,
+      0.39
+     ]
+    },
+    {
+     "node": "moment-dumpling__1",
+     "triangles": 174,
+     "min": [
+      -0.4,
+      -0.22,
+      -0.39
+     ],
+     "max": [
+      0.36,
+      0.38,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.39,
+      0.36,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-lantern",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-lantern__0",
+     "triangles": 152,
+     "min": [
+      -0.31,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.31,
+      0.74,
+      0.31
+     ],
+     "lights": [
+      [
+       0.0,
+       0.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.31,
+      -0.31,
+      0.31,
+      0.31
+     ]
+    },
+    {
+     "node": "moment-lantern__1",
+     "triangles": 152,
+     "min": [
+      -0.31,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.31,
+      0.74,
+      0.31
+     ],
+     "lights": [
+      [
+       0.0,
+       0.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.31,
+      -0.31,
+      0.31,
+      0.31
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-hand",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-hand__0",
+     "triangles": 598,
+     "min": [
+      -0.63,
+      -0.3,
+      -0.62
+     ],
+     "max": [
+      1.033,
+      2.515,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.63,
+      -0.62,
+      1.033,
+      0.62
+     ]
+    },
+    {
+     "node": "moment-hand__1",
+     "triangles": 598,
+     "min": [
+      -0.63,
+      -0.3,
+      -0.62
+     ],
+     "max": [
+      0.72,
+      2.069,
+      0.773
+     ],
+     "lights": [],
+     "feet": [
+      -0.63,
+      -0.62,
+      0.679,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-ship",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-ship__0",
+     "triangles": 584,
+     "min": [
+      -1.5,
+      -0.9,
+      -4.16
+     ],
+     "max": [
+      1.5,
+      6.6,
+      5.242
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -4.0,
+      1.25,
+      4.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-lid",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-lid__0",
+     "triangles": 488,
+     "min": [
+      -2.067,
+      -0.1,
+      -2.12
+     ],
+     "max": [
+      2.067,
+      1.56,
+      2.12
+     ],
+     "lights": [],
+     "feet": [
+      -2.067,
+      -2.12,
+      2.067,
+      2.12
      ]
     }
    ]

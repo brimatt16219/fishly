@@ -754,6 +754,15 @@ export {
 } from './messages.ts';
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
+export {
+  fallOn,
+  lampsLit,
+  type MomentKept,
+  type MomentStep,
+  type MomentsKept,
+  readyOf,
+  waveOn,
+} from './moments.ts';
 export * from './moths.ts';
 export * from './nibbles.ts';
 export {
@@ -926,6 +935,7 @@ export {
   fillSeconds,
   fishNext,
   HANDS_ON_SECONDS,
+  hasSecond,
   heatOf,
   NO_HELP,
   nextWay,
@@ -971,6 +981,7 @@ export {
   type Chill,
   chilled,
   eats,
+  handed,
   isHungry,
   isSeventh,
   keptAfterCatch,
@@ -987,6 +998,7 @@ export {
   readRodRequest,
   remembers,
   rodGrowth,
+  shipComes,
   turned,
   turnsNeeded,
   writeKept,

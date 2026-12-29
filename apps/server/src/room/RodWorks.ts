@@ -1,4 +1,4 @@
-import type { GearGives, RodKept } from '@fishly/content';
+import type { GearGives, RodKept, RodMomentKind } from '@fishly/content';
 import {
   eats,
   isHungry,
@@ -12,11 +12,17 @@ import {
   type RodProblem,
   readKept,
   readRodRequest,
+  remembers,
   rodGrowth,
   writeKept,
 } from '@fishly/shared';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
+
+/** Seconds from one moment of a rod to the next that others are shown, at the least. */
+const BETWEEN = 0.12;
+/** How far off others see them, in metres. */
+const SEEN_WITHIN = 60;
 
 interface Left {
   id: number;
@@ -37,6 +43,7 @@ export class RodWorks {
   private readonly kept = new Map<string, Map<string, RodKept>>();
   private left: Left[] = [];
   private ids = 0;
+  private readonly didAt = new Map<string, number>();
   private readonly room: Around;
   /** Seconds, by the room's clock. */
   private readonly now: () => number;
@@ -57,6 +64,7 @@ export class RodWorks {
   }
 
   gone(seat: Seat): void {
+    this.didAt.delete(seat.id);
     this.kept.delete(seat.id);
   }
 
@@ -78,11 +86,34 @@ export class RodWorks {
     if (seat) this.room.write(seat, (store, who) => store.setQuest(who, record));
   }
 
+  /** For looking at it: the rod in hand has had so many clean catches, and its hand is full. */
+  force(seat: Seat, turns: number): void {
+    const { id: rodId, gives } = seat.host.working;
+    if (!gives || !remembers(gives)) return;
+    const meals = gives.hand?.most ?? this.of(seat.id, rodId).meals;
+    this.keep(seat.id, rodId, { ...this.of(seat.id, rodId), turns, meals });
+    seat.host.showKept();
+  }
+
   // ------------------------------------------------------------ the one that eats
 
-  receive(seat: Seat, raw: unknown): void {
+  /** `offer`: what a door that asks for something says to the player (`Offerings.ts`). */
+  receive(
+    seat: Seat,
+    raw: unknown,
+    offer: (door: string) => RodProblem | undefined = () => 'away',
+  ): void {
     const request = readRodRequest(raw);
     if (!request) return;
+    if (request.type === 'did') {
+      this.did(seat, request.moment, request.n);
+      return;
+    }
+    if (request.type === 'offer') {
+      const refused = offer(request.door);
+      if (refused) this.tell(seat, { type: 'refused', problem: refused });
+      return;
+    }
     const problem = this.feed(seat, request.fish);
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
@@ -115,6 +146,33 @@ export class RodWorks {
       ...(gives.cup && meals >= gives.cup.fish && { full: true }),
     });
     return undefined;
+  }
+
+  // ------------------------------------------------------------ what others see of it
+
+  /**
+   * A rod did something at the reel that one can see. It is a look and decides nothing, so the
+   * room asks only whether it can be: a fish is on the line, and the rod does such things.
+   */
+  private did(seat: Seat, moment: RodMomentKind, n: number): void {
+    const { gives } = seat.host.working;
+    if (!seat.host.fights || !gives?.moments?.some(({ kind }) => kind === moment)) return;
+    const now = this.now();
+    if (now - (this.didAt.get(seat.id) ?? Number.NEGATIVE_INFINITY) < BETWEEN) return;
+    this.didAt.set(seat.id, now);
+    this.showMoment(seat.id, moment, n);
+  }
+
+  /** Everybody near sees it, but for whoever did it, whose page has it already. */
+  showMoment(by: string, moment: RodMomentKind | 'ship', n = 0): void {
+    const from = this.room.seat(by);
+    if (!from) return;
+    for (const seat of this.room.seats()) {
+      if (seat === from || seat.inside !== from.inside) continue;
+      const { x, z } = seat.placed;
+      if (Math.hypot(x - from.placed.x, z - from.placed.z) > SEEN_WITHIN) continue;
+      this.tell(seat, { type: 'did', by, moment, n });
+    }
   }
 
   // ------------------------------------------------------------ what lies in the water

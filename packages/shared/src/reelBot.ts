@@ -1,6 +1,8 @@
 import type { FishPath } from './fishPath.ts';
+import { fallOn } from './moments.ts';
 import {
   fishNext,
+  hasSecond,
   placeOf,
   type ReelResult,
   type ReelSetup,
@@ -42,6 +44,34 @@ function wantsSwap({ bar, way, holding }: ReelState, setup: ReelSetup, fish: num
   return Math.abs(off) > setup.barWidth / 6;
 }
 
+/**
+ * How far to the side of the fish it keeps its bar, to have something that lies there as well:
+ * only as far as the fish is still well inside, and only for what can be reached that way.
+ */
+function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
+  for (const [i, moment] of (setup.moments ?? []).entries()) {
+    const kept = state.moments?.each[i];
+    const thing = moment.kind === 'falls' && kept && fallOn(moment, kept, state.step);
+    if (!thing) continue;
+    const off = thing.at - fish;
+    const most = setup.barWidth * 0.3;
+    if (Math.abs(off) < most + setup.barWidth / 2) return Math.min(most, Math.max(-most, off));
+  }
+  return 0;
+}
+
+/** Whether a charge has been full for as long as it takes the stand-in to see it. */
+const fires = (state: ReelState, setup: ReelSetup, reactionSteps: number): boolean =>
+  setup.moments?.some((moment, i) => {
+    const kept = state.moments?.each[i];
+    return (
+      moment.kind === 'charge' &&
+      kept !== undefined &&
+      kept.held >= moment.holds &&
+      state.step - kept.near > reactionSteps
+    );
+  }) ?? false;
+
 export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number): BotRun {
   const state = startReel(setup);
   const seen: number[] = [];
@@ -53,7 +83,8 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     fish = fishNext(state, path, fish);
     const place = placeOf(state, fish);
     seen.push(place);
-    const late = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? place;
+    const saw = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? place;
+    const late = setup.moments ? saw + leansTo(state, setup, saw) : saw;
 
     // Where the bar would come to rest if the input changed now.
     const braking = state.barSpeed >= 0 ? setup.drift : setup.push;
@@ -67,14 +98,15 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     // Which beat it has in mind, and whether this is the step it takes for it.
     const near = beat ? Math.round(state.step / beat.every) : 0;
     const beaten =
-      beat !== undefined &&
-      near > 0 &&
-      !(beat.once && near > 1) &&
-      state.step === near * beat.every + beatMissedBy(near, reactionSteps);
+      fires(state, setup, reactionSteps) ||
+      (beat !== undefined &&
+        near > 0 &&
+        !(beat.once && near > 1) &&
+        state.step === near * beat.every + beatMissedBy(near, reactionSteps));
     if (beaten) beats.push(state.step);
     stepReel(state, setup, fish, holding, beaten);
   }
-  return { ...reelResult(state, setup), toggles, ...(setup.beat && { beats }) };
+  return { ...reelResult(state, setup), toggles, ...(hasSecond(setup) && { beats }) };
 }
 
 /** A player who never touches the input, or never lets go of it. */
