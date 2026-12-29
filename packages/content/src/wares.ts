@@ -46,7 +46,8 @@ export interface WareStand {
 
 const rodShop = (sells: string, wares: readonly Ware[]): WareStand[] =>
   SHOPS.rodShops
-    .filter((shop) => shop.wares === sells)
+    // A counter that names its own few rods does not put the wares of its sea before the door.
+    .filter((shop) => shop.wares === sells && !shop.rods)
     .map(({ x, z, reach }) => ({ shop: 'shop', sells, x, z, reach, wares }));
 
 /** A rod stands a little larger than in the hand, so that it is seen from across a square. */
@@ -195,6 +196,19 @@ export const WARES: readonly WareStand[] = [
     bobber('little-keg', -0.5, 0.95, 1.2),
     bait('treacle-toffee', 1, -0.8, 'bit-jar'),
   ]),
+  // Beside Amabel Sweet, who sells the one.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('crumbs-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'midway-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('crumbs-rod', -1.3, -0.5)],
+      }),
+    ),
   ...rodShop('mistmere-fen', [
     rod('bogoak-rod', -2.1, -0.95, 8, 45),
     rod('strayfire-rod', -2.4, -1.45, 8, 45),

@@ -164,8 +164,8 @@ const FLAMES = [
 ] as const;
 const CRUMB = ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'];
 /** Prickles all round, and a dark eye where it has come open. */
-const CONKER = ['#..#..#', '.#####.', '.#####.', '#######', '.#####.', '.#####.', '#..#..#'];
-const NUT = ['.......', '.......', '..###..', '..###..', '..###..', '.......', '.......'];
+const CONKER = ['#..#..#', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '#..#..#'];
+const NUT = ['.......', '.......', '.......', '..###..', '...#...', '.......', '.......'];
 /** One foot, heel down and toes up. */
 const FOOT = ['.##', '.##', '##.', '##.'];
 const SECOND = ['..###...#', '.#####.##', '#########', '.#####.##', '..###...#'];
@@ -249,7 +249,7 @@ export function drawMomentsUnder(
         left + room - 9,
         Math.max(left, left + Math.round(second.at * (room - 1)) - 4),
       );
-      edged(sprite, SECOND, PINK, [x, top + 3]);
+      edged(sprite, SECOND, CREAM, [x, top + 3]);
       fill(sprite, x + 2, top + 4, 1, 1, DARK);
       // Its own meter, over it.
       fill(sprite, x - 1, top - 1, 11, 3, DARK);

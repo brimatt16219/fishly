@@ -91,7 +91,7 @@ const CONKER = { from: 5.5, drops: 1.3 };
 const SHOES = { stays: 7, radius: 0.95, step: 0.42 };
 const SECOND = { stays: 90, radius: 1.5, jumps: 0.7 };
 const GRAPNEL = { over: 2.6, waits: 4, flies: 0.2, hauls: 0.9 };
-const OWLS = { count: 5, stays: 6, radius: 1.75, over: 1.9 };
+const OWLS = { count: 5, stays: 6, radius: 2.1, over: 1.9 };
 const DREAM = { stays: 90, over: 2.7 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
@@ -552,13 +552,14 @@ export class MomentShow {
       this.sound('momentConker', at, isOwn);
       const angle = between(0, Math.PI * 2);
       const [dx, dz] = [Math.cos(angle) * 0.9, Math.sin(angle) * 0.7];
-      this.add(who, 'dodge', 'moment-conker', 0, CONKER.drops + 0.25, at, (live) => {
+      this.add(who, 'dodge', 'moment-conker', 0, CONKER.drops + 0.25, at, (live, delta) => {
         const { bobber } = live.at;
         const t = share(live.age / CONKER.drops);
         const y = (1 - t * t) * CONKER.from;
         live.object.position.set(bobber.x + dx, this.level(bobber) + y, bobber.z + dz);
         live.object.rotation.set(live.age * 5, live.age * 3, 0);
-        live.object.scale.setScalar(1.2);
+        live.object.scale.setScalar(1.6);
+        if (random() < delta * 26 * this.options.sparks.share) this.mote(live.object, HUSK);
       });
       return;
     }
@@ -738,7 +739,7 @@ export class MomentShow {
         const hops = share((this.hops.get(`${who} ${i}`) ?? 0) - this.seconds);
         live.object.position.y += Math.sin((hops / 0.35) * Math.PI) * 0.3 * (hops < 0.35 ? 1 : 0);
         this.faces(live.object);
-        live.object.scale.setScalar(Math.max(0.01, up * (0.72 + i * 0.07)));
+        live.object.scale.setScalar(Math.max(0.01, up * (0.95 + i * 0.1)));
       });
     };
     if (n >= 12) {

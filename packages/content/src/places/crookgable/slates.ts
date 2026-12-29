@@ -15,7 +15,7 @@ export const CISTERN = { x: -38, z: -37, y: SHAPE.cistern.y } as const;
 export const ROOF_STALL = { x: 14.6, z: -26.6 } as const;
 
 /** The skylight with five keyholes (`offerings.ts`). */
-export const SKYLIGHT = { x: -20.5, y: Y, z: -31 } as const;
+export const SKYLIGHT = { x: -18.4, y: Y, z: -34 } as const;
 
 const LAMPS: readonly Row[] = [
   ...lit,
@@ -61,6 +61,7 @@ export const SLATES: PlacePart = {
     'gable-house': 0.96,
     'gable-slim': 0.96,
     'gable-roof-garden': 0.9,
+    'gable-skylight': 0.95,
     'gable-slates': 0.8,
     'gable-stall': 0.9,
   },
