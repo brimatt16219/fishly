@@ -496,7 +496,7 @@ import { Skyglass } from './skyglass/Skyglass';
 import { acrossHaze, forTheScales } from './smallPlaces/enough';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
-import { smallPlace } from './smallPlaces/look';
+import { opensAt, smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
@@ -5989,6 +5989,7 @@ async function start(): Promise<void> {
         rig.camera,
         line.state === 'floating' ? line.bobberPosition : undefined,
         true,
+        opensAt(player.position.x, player.position.z),
       );
       sparks.update(0, rig.camera, rig.pixelsPerMetre);
       toys.update(0, rig.camera, rig.pixelsPerMetre);
@@ -10800,6 +10801,7 @@ async function start(): Promise<void> {
       rig.camera,
       line.state === 'floating' ? line.bobberPosition : undefined,
       !views.landing.going,
+      opensAt(player.position.x, player.position.z),
     );
     if (bossShow) {
       bossShow.hook(bossHook);

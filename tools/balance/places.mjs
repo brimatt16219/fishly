@@ -364,6 +364,18 @@ export const PLACES = [
     waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
   },
   // Down there by night alone, and whoever is in may stay.
+  {
+    name: 'Lookaway Harbour',
+    area: 'midway-isles',
+    levels: [60, 100],
+    waters: { 'lookaway-harbour': {} },
+  },
+  {
+    name: 'The roof cistern',
+    area: 'midway-isles',
+    levels: [60, 100],
+    waters: { 'roof-cistern': {} },
+  },
   { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
   // Those that carry one about (task 5.17). A river one drifts down, and a mine by rail.
   {

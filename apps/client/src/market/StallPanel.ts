@@ -1,6 +1,7 @@
 import { BAITS, BOBBERS, lookId, type MarketWare, RELICS, RODS, STOCK } from '@fishly/content';
 import {
   type BagView,
+  comesAgain,
   type MarketProblem,
   type MarketRequest,
   MOST_BAIT,
@@ -106,12 +107,42 @@ export class StallPanel extends ListPanel {
       title: stall.name,
       line: stall.line,
       purse: bag.coins,
-      body: out.map((ware) => this.row(ware, bag)),
+      // Two nights are soon round. Of a longer round it is shown what comes, and when.
+      body: [
+        ...out.map((ware) => this.row(ware, bag)),
+        ...(stall.round === undefined
+          ? []
+          : comesAgain(stall, this.shown).map(({ ware, nights }) => this.later(ware, nights, bag))),
+      ],
       sides: stall.wares.some(({ kind }) => kind === 'bait') ? 3 : 1,
       grid: {},
       hint: stall.wares.some(({ night }) => night !== undefined)
-        ? 'Something else is out tomorrow night, and this again the night after.'
+        ? stall.round !== undefined
+          ? `Everything is out again every ${stall.round} nights. Nothing is ever gone.`
+          : 'Something else is out tomorrow night, and this again the night after.'
         : 'The same every night, and never sold out.',
+    };
+  }
+
+  /** Something that is not out tonight: what it is and costs, and when it can be bought. */
+  private later(ware: MarketWare, nights: number, bag: BagView): Row {
+    const when = nights === 1 ? 'Out tomorrow night' : `Out in ${nights} nights`;
+    const { cell, thing, details = [] } = this.row(ware, bag);
+    const isOwn = this.owns(ware, bag);
+    return {
+      key: ware.id,
+      ...(thing && { thing }),
+      name: wareName(ware),
+      count: isOwn ? 'Yours' : coinCount(ware.price),
+      details: isOwn ? details : [{ words: when, as: 'todo' }, ...details],
+      locked: true,
+      ...(cell && {
+        cell: {
+          ...(cell.art !== undefined && { art: cell.art }),
+          ...(cell.draw && { draw: cell.draw }),
+          ...(isOwn ? { foot: 'Yours', own: true } : { foot: `${nights} n.` }),
+        } as Cell,
+      }),
     };
   }
 

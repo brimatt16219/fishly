@@ -142,6 +142,8 @@ const LANTERNQUAY: PlaceParts = {
 
 /** The file of the island that a room is under, whose things may stand in it as well. */
 const packAround = (roomId: string): { alsoPack?: string } => {
+  // The head house of the Quiet Hands has the same stalls as its branch in Undersold.
+  if (roomId === 'blind-market') return { alsoPack: 'inside-undersold' };
   const island = INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of;
   // Home has none of its own: what stands on it is loaded with the page.
   if (island === LANTERNQUAY.id) return {};

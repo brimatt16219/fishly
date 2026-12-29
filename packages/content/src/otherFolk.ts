@@ -230,7 +230,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     name: 'Juniper Skerry',
     role: 'One stone, not for sale',
     // Beside the pedlar on her stack, with a mat of his own.
-    ...at(88.6, 189, 0.6, 30),
+    ...at(-37.4, 343, 0.95, 30),
     neck: 0.72,
     greeting: 'That one is not for sale.',
     lines: [

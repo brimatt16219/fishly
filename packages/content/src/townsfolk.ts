@@ -21,6 +21,7 @@ import { CANDLE_FOLK } from './insides/candleFolk.ts';
 import { CARRIED_FOLK } from './insides/carriedFolk.ts';
 import { CLOAKROOM_FOLK } from './insides/cloakroomFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
+import { CITY_FOLK } from './insides/crookgableTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { GEODE_FOLK } from './insides/geodeFolk.ts';
@@ -549,10 +550,10 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Tamsin Rook',
     role: 'Sea trader',
     area: 'lanternquay',
-    // On Pedlar's Stack, out at sea, between the hut and the jetty.
-    x: 98.6,
-    y: ROCK,
-    z: 189.6,
+    // On Pedlar's Stack, the corner of Crookgable nearest home, before her hut.
+    x: -27.4,
+    y: LAWN,
+    z: 343.6,
     turn: -30,
     reach: 2.0,
     greeting: 'A sail! Come and trade.',
@@ -1264,6 +1265,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...NEAR_FOLK,
   ...SIMMER_FOLK,
   ...KEEL_FOLK,
+  ...CITY_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

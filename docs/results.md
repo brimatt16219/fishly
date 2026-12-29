@@ -585,6 +585,17 @@ Taken 2026-12-28 after the owner found the larger islands slow: high quality, 12
 - Walking about Lanternquay takes 11 ms a frame, fishing 10 ms, and Coral Steps at 390 by 844 takes 9 ms.
 - `K` draws the picture several times over, so it finds what a picture costs and not what the page works out for each frame. A slow place wants the browser's own profiler.
 
+### The new Lanternquay and Simmerdown on a quiet computer (tasks 5.131 and 5.133)
+
+2026-12-29, High quality, WebGPU, noon, clear, the desktop size of the test browser, middle of five rounds of 24 frames, nothing else running. The 9.4 ms noted before for the new Lanternquay were taken on a busy computer.
+
+| Where                              | ms         | Triangles | Draws |
+| ---------------------------------- | ---------- | --------- | ----- |
+| Lanternquay, the old quay          | 3.63, 4.00 | 349,000   | 253   |
+| Lanternquay, below the tackle shop | 3.65       | 331,000   | 251   |
+| Simmerdown, Slipper Street         | 3.92       | 280,000   | 145   |
+| Simmerdown, by the kettle          | 3.96       | 370,000   | 196   |
+
 ### Hollowkeel beside Lanternquay (task 5.133)
 
 Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns six times. The computer did other work, so all of the numbers are high and only the comparison counts.
@@ -605,3 +616,15 @@ Again on the same day, after the ground between the districts was filled and wit
 | Hollowkeel, Sexton's Hill           | 1.2   | 1.2    | 1.3  |
 | Hollowkeel, the Diggings            | 1.3   | 1.4    | 1.8  |
 | Hollowkeel, the inquiry in the wood | 1.3   | 1.4    | 1.6  |
+
+### Crookgable beside Lanternquay (task 5.133)
+
+Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns seven times. The computer did other work, so only the comparison counts.
+
+| Place                      | Least | Middle | Most |
+| -------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay  | 2.9   | 3.6    | 7.8  |
+| Crookgable, Elbow Lanes    | 2.2   | 2.7    | 4.0  |
+| Crookgable, the Blind Gate | 2.4   | 2.8    | 5.4  |
+
+At high quality on a desktop picture (1280 by 800) the lanes draw 163 to 192 things and 470,000 to 510,000 triangles, and Lanternquay 294 to 321 things and 410,000 to 420,000 triangles.

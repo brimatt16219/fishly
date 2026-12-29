@@ -29,6 +29,7 @@ export const NOTICES: NoticeRules = {
     'A trap keeps its fish for as long as you like, also while you are away.',
     'A net needs a boat and a shoal. Look for the gulls, sail in, and let it down.',
     'Three places lie near home for any boat: the Open Palm to the east, Simmerdown to the north, where a kettle boils on top of a mountain, and to the west Hollowkeel, where a ship as large as a hill has run aground.',
+    'South of here lies Crookgable, a town with its hood up. The tavern and the pedlar are for anybody, in any boat. The rest is not there, and you did not read that here.',
     'Far to the west, and a little south, masts stand in the sea with a lamp on each. Follow them. Any boat will do, and any rod.',
     'On Skyglass Flats, far out to the south-east, you see the fish before you cast. Go softly.',
     'No boat yet? Hop aboard with anybody who has one. At every landing out there the bell brings you home for nothing.',

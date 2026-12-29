@@ -1,6 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { storesAt } from './camps.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
+import { NETTLES_BOARDS } from './insides/crookgableTale.ts';
 import { STANDS } from './insides/danglesInsides.ts';
 import { DABNEYS_COUNTER } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
@@ -31,6 +32,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...CLOGGS_COUNTER, reach: 1.9 },
     // Dabney Wrackley's counter in Flotsam Row, on Hollowkeel.
     { area: 'lanternquay', ...DABNEYS_COUNTER, reach: 1.9 },
+    // Before Aunt Nettle's boards, on the street of the first roofs of Crookgable.
+    { area: 'lanternquay', ...NETTLES_BOARDS, reach: 1.9 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -43,7 +46,7 @@ export const SHOPS: ShopRules = {
     // Under Magnus Squall's awning in Lee Harbour. One hears it from the quay.
     { area: 'lanternquay', ...onCrown(6.8, 140), reach: 2 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
-    { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
+    { area: 'lanternquay', x: -31.6, z: 342, reach: 1.9 },
     // The blue stall in the village on Coral Steps.
     { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
     // Una's stall on the floor of Long Legs.
@@ -209,7 +212,7 @@ export const SHOPS: ShopRules = {
   baitShops: [
     // The vat of oil and the barrel beside it, on the shelf below the Boot.
     { area: 'lanternquay', ...onReach(118.8, 86.4), reach: 1.7 },
-    { area: 'lanternquay', x: 91.4, z: 188.4, reach: 1.7 },
+    { area: 'lanternquay', x: -34.6, z: 342.4, reach: 1.7 },
     // The barrel with the cat on it, beside Una's stall.
     { area: 'lanternquay', x: -389.4, z: 57.4, reach: 1.6 },
     // The barrel past the paper umbrella on the quay of Mistmere Fen.

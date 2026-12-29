@@ -279,6 +279,11 @@ MODULES = (
     "place_simmerdown_things",
     "place_simmerdown_folk",
     "place_simmerdown_gear",
+    "place_crookgable",
+    "place_crookgable_things",
+    "place_crookgable_folk",
+    "place_crookgable_gear",
+    "inside_crookgable",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -16,7 +16,7 @@ const REEF = [
   spot('rib', -227.5, 140.4),
   spot('lee', -214.8, 143),
 ];
-const PEDLARS = [spot('rock', 87.2, 192), spot('steps', 99.9, 183.5), spot('back', 100, 177)];
+const PEDLARS = [spot('rock', -38.8, 346), spot('steps', -26.1, 337.5), spot('back', -25.4, 328.4)];
 const KNOLL = [
   spot('hem', 168.7, -278, SIMMER.knoll),
   spot('crown', 164.6, -286.6, SIMMER.garden),

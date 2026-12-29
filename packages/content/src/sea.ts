@@ -59,14 +59,6 @@ export const SEA: SeaRules = {
       radius: 62,
     },
     {
-      id: 'pedlars-stack',
-      name: "Pedlar's Stack",
-      note: 'Tamsin Rook buys fish and sells bait here.',
-      x: 96,
-      z: 186,
-      radius: 20,
-    },
-    {
       id: 'coral-steps',
       name: 'Coral Steps',
       note: 'A giant stair with pools on every step, and a village in it.',

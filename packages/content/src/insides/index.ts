@@ -4,6 +4,7 @@ import { CAVE_INSIDES } from './caveInsides.ts';
 import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
 import { CLOAKROOM_INSIDE } from './cloakroom.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
+import { CROOKGABLE_INSIDE } from './crookgableInsides.ts';
 import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
@@ -91,6 +92,7 @@ export const INSIDES: readonly Inside[] = [
   SHUT_BEACH_INSIDE,
   LENDING_INSIDE,
   HOLLOWKEEL_INSIDE,
+  CROOKGABLE_INSIDE,
   ...QUAY_SHOPS,
 ];
 

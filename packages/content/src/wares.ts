@@ -35,7 +35,9 @@ export interface WareStand {
   /** What the shop sells: the `wares` of a tackle shop, a stall of Undersold by its id, and nothing for the others. */
   sells?: string;
   /** The nights its things lie there, at Undersold: the even ones or the odd. */
-  night?: 0 | 1;
+  night?: number;
+  /** After how many nights they are out again: two if left out. */
+  round?: number;
   x: number;
   z: number;
   reach: number;
@@ -107,36 +109,38 @@ const BAIT_STALLS: readonly (readonly Ware[])[] = [
   campBait('camp-last', 'glow-grub', 'eel-strip'),
 ];
 
-/** What stands on the boards of Undersold, one stand for what is always there and one for each half of the nights. */
+/** What stands on the boards of Undersold, one stand for what is always there and one for each night of a stall's round. */
 const MARKET_STANDS: readonly WareStand[] = MARKET.stalls.flatMap(
-  ({ id: sells, x, z, reach, shelf, wares }) =>
-    ([undefined, 0, 1] as const).flatMap((night): WareStand[] => {
-      const out = wares.filter((ware) => ware.night === night);
-      if (out.length === 0) return [];
-      return [
-        {
-          shop: 'market',
-          sells,
-          x,
-          z,
-          reach,
-          ...(night !== undefined && { night }),
-          wares: out.map(({ kind, id }, i): Ware => {
-            const spot = shelf[i] ?? { x: 0, y: 0, z: 0 };
-            const isRod = kind === 'rod';
-            return {
-              kind,
-              id,
-              ...spot,
-              ...(isRod && { lean: i === 0 ? -8 : 8, turn: 90, scale: 1.3 }),
-              ...(kind === 'look' && { scale: 0.8 }),
-              ...(kind === 'decor' && { scale: 0.62 }),
-              ...(kind === 'bait' && { on: i === 0 ? 'bit-jar' : 'bit-basket' }),
-            };
-          }),
-        },
-      ];
-    }),
+  ({ id: sells, x, z, reach, shelf, round = 2, wares }) =>
+    [undefined, ...Array.from({ length: round }, (_, night) => night)].flatMap(
+      (night): WareStand[] => {
+        const out = wares.filter((ware) => ware.night === night);
+        if (out.length === 0) return [];
+        return [
+          {
+            shop: 'market',
+            sells,
+            x,
+            z,
+            reach,
+            ...(night !== undefined && { night, round }),
+            wares: out.map(({ kind, id }, i): Ware => {
+              const spot = shelf[i] ?? { x: 0, y: 0, z: 0 };
+              const isRod = kind === 'rod';
+              return {
+                kind,
+                id,
+                ...spot,
+                ...(isRod && { lean: i === 0 ? -8 : 8, turn: 90, scale: 1.3 }),
+                ...(kind === 'look' && { scale: 0.8 }),
+                ...(kind === 'decor' && { scale: 0.62 }),
+                ...(kind === 'bait' && { on: i === 0 ? 'bit-jar' : 'bit-basket' }),
+              };
+            }),
+          },
+        ];
+      },
+    ),
 );
 
 const SOLD_HERE = ['quayside-rod', 'lamplighter-rod'] as const;

@@ -256,7 +256,7 @@ describe('boats in the room', () => {
 });
 
 describe('the islets', () => {
-  const stack = BOAT_DOCKS.find((dock) => dock.name === "Pedlar's Stack");
+  const stack = BOAT_DOCKS.find((dock) => dock.name === 'The Open Palm');
   if (!stack) throw new Error('No landing');
 
   it('go on the chart when landed on, once, and stay there', async () => {
@@ -265,12 +265,12 @@ describe('the islets', () => {
     expect(page.charts[0]).toEqual({ visited: ['lanternquay'] });
     await page.landAt(stack);
     await until(() => page.charts.length > 1);
-    const visited = ['lanternquay', 'pedlars-stack'];
-    expect(page.charts[1]).toEqual({ visited, found: 'pedlars-stack' });
+    const visited = ['lanternquay', 'open-palm'];
+    expect(page.charts[1]).toEqual({ visited, found: 'open-palm' });
     await page.walkTo({ x: stack.x + 1, z: stack.z + 1 });
     expect(page.charts).toHaveLength(2);
     await page.inside.saved();
-    expect((await store.load(page.saved.id)).visited).toEqual(['pedlars-stack']);
+    expect((await store.load(page.saved.id)).visited).toEqual(['open-palm']);
     await page.room.leave();
     const again = await join('islet-lander');
     await until(() => again.charts.length > 0);

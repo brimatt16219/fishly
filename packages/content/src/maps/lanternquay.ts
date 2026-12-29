@@ -29,6 +29,7 @@ export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { BRUSHWORK_AT, BRUSHWORK_COVE } from '../places/brushworkCove.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
+export { EVENING_AT } from '../places/crookgable/at.ts';
 export {
   EBB_AT,
   EBB_BELL,
@@ -41,7 +42,6 @@ export {
   EBB_TUB_Y,
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
-export { EVENING_AT, EVERYBODYS_EVENING } from '../places/everybodysEvening.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
 export { LAMP_HEIGHT } from '../places/hollowkeel/light.ts';

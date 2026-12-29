@@ -11,7 +11,7 @@ import {
   RELICS,
   RODS,
 } from '@fishly/content';
-import { halfOf, type MarketProblem, wallOf } from '@fishly/shared';
+import { type MarketProblem, turnOf, wallOf } from '@fishly/shared';
 
 /** Why something at Undersold did not come off, as its window says it. */
 export const MARKET_PROBLEMS: Readonly<Record<MarketProblem, string>> = {
@@ -61,8 +61,9 @@ const inTurn = (words: readonly string[]): string =>
 
 /** What the notice board has of it: where tonight's word is, and two things that are out. In no other words than these. */
 export function marketNews(night: number, isOpen: boolean): string {
-  const out = MARKET.stalls.flatMap(({ wares }) =>
-    wares.filter((ware) => ware.night === halfOf(night) && ware.kind !== 'bait').slice(-1),
+  const here = MARKET.stalls.filter(({ town }) => !town);
+  const out = here.flatMap(({ wares, round }) =>
+    wares.filter((ware) => ware.night === turnOf(night, round) && ware.kind !== 'bait').slice(-1),
   );
   const when = isOpen ? 'Tonight' : 'After dusk';
   const some = inTurn(out.slice(1, 4).map(wareName));

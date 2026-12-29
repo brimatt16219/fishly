@@ -8,12 +8,12 @@ import {
 } from '@fishly/content';
 import {
   type BagView,
-  halfOf,
   type MarketMessage,
   type MarketRequest,
   type MarketWord,
   sayWord,
   timeOfDay,
+  turnOf,
   wallOf,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -155,8 +155,8 @@ export class MarketDesk {
   }
 
   /** Whether the things of a stand lie there tonight. */
-  lies({ night }: Pick<WareStand, 'night'>): boolean {
-    return night === undefined || halfOf(this.options.night()) === night;
+  lies({ night, round }: Pick<WareStand, 'night' | 'round'>): boolean {
+    return night === undefined || turnOf(this.options.night(), round) === night;
   }
 
   /** What the tag over something on a stall says. */

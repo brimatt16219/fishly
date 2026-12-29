@@ -1,8 +1,9 @@
-import { SEA } from '@fishly/content';
+import { placeNamed, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { bearings, chartOf, placeAt, placeSky } from './chart.ts';
 
-const [home, stack] = SEA.places;
+const home = SEA.places[0];
+const stack = placeNamed(SEA, 'coral-steps');
 if (!home || !stack) throw new Error('Two places are needed');
 
 describe('the sea chart', () => {
@@ -29,7 +30,7 @@ describe('the sea chart', () => {
     );
     const toStack = seen.find(({ place }) => place.id === stack.id);
     expect(seen[0]?.away).toBeCloseTo(130 - home.radius);
-    // Home lies towards -z, and the stack towards +x and +z.
+    // Home lies towards -z, and Coral Steps towards +x and +z.
     expect(Math.cos(seen[0]?.angle ?? 0)).toBeCloseTo(-1);
     expect(Math.sin(toStack?.angle ?? 0)).toBeGreaterThan(0);
     expect(Math.cos(toStack?.angle ?? 0)).toBeGreaterThan(0);

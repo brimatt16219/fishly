@@ -5,7 +5,6 @@ import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { EBB_STREET } from './ebbStreet.ts';
-import { EVERYBODYS_EVENING } from './everybodysEvening.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
@@ -84,7 +83,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
-  EVERYBODYS_EVENING,
   BRUSHWORK_COVE,
   LENDING_ROCKS,
 ];

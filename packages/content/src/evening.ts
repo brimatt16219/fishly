@@ -1,5 +1,6 @@
 import { LAWN } from './maps/rows.ts';
-import { EVENING_AT, EVENING_SHAPE } from './places/everybodysEvening.ts';
+import { EVENING_AT } from './places/crookgable/at.ts';
+import { EVENING_SHAPE } from './places/crookgable/evening.ts';
 import type { AreaId } from './types.ts';
 
 /** One stone of the pier, and the part that it plays: which of the sixteen steps of a bar sound, and how high. */

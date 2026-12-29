@@ -12,6 +12,7 @@ import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
 import { COPPERWOOD_FISH } from './fish/copperwood.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
+import { CROOKGABLE_FISH } from './fish/crookgable.ts';
 import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
@@ -341,6 +342,7 @@ export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { CANDLE_LEDGE } from './insides/candleInsides.ts';
+export { MARK as THIEVES_MARK } from './insides/crookgableInsides.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { ENOUGH_GROUND } from './insides/enoughInside.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
@@ -821,6 +823,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SIMMERDOWN_FISH,
   ...SNUFFED_LIGHT_FISH,
   ...HOLLOWKEEL_FISH,
+  ...CROOKGABLE_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

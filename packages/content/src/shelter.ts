@@ -458,7 +458,7 @@ const FULL_HOUSE = counted(
 
 /** The end of the boatyard's pier has its own waiters; he stands on the shore side of it. */
 const PIER = { ...at.boatDock(-0.6, 1.2), y: DECK, turn: 170 } as const;
-const STACK = { x: 99.4, y: 0.6, z: 192.4, turn: -20 } as const;
+const STACK = { x: -34.6, y: 0.95, z: 326.4, turn: -20 } as const;
 
 const ONLY_FOR_THE_EVENING: Quest = {
   id: 'only-for-the-evening',
@@ -494,7 +494,7 @@ const ONLY_FOR_THE_EVENING: Quest = {
         by: 'ride',
         person: 'jasper',
         from: PIER,
-        to: { x: 94, z: 200, reach: 18 },
+        to: { x: -37, z: 306, reach: 18 },
         aboard: "Take Jasper Lately to Pedlar's Stack",
         fast: 'Gently! I am late already. It would be a pity to be late AND wet.',
         says: [

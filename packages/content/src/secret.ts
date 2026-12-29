@@ -111,6 +111,7 @@ import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
 import { COPPERWOOD_SECRETS } from './secret/copperwood.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
+import { CROOKGABLE_SECRETS } from './secret/crookgable.ts';
 import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
@@ -368,6 +369,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SIMMERDOWN_SECRETS,
   ...SNUFFED_LIGHT_SECRETS,
   ...HOLLOWKEEL_SECRETS,
+  ...CROOKGABLE_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

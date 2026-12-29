@@ -1,0 +1,272 @@
+"""
+What Crookgable gives (task 5.133): the rod of the Quiet Hands, what the Blind Market has on
+its boards for a wardrobe, a line and an aquarium, and two pieces of furniture that are not
+what they look like.
+"""
+
+import math
+
+from aquarium import decor
+from bobbers import bobber
+from character import back, neck, straps
+from furniture import dyed, piece
+from kit import model
+from rods import TIP, grip, length, reel, ring_on, rod, stick
+from townsfolk import FRONT
+from wear_more import mask, tint, trim
+
+INK = "nightDeep"
+
+
+@rod("softshoe-rod")
+def softshoe_rod(m, v):
+    """Black from end to end and bound in cloth, so that it says nothing. The one ring that shines is behind the hand."""
+    for i, (a, b, r) in enumerate(((0.12, 0.52, 0.062), (0.52, 0.96, 0.052), (0.96, 1.42, 0.042), (1.42, TIP, 0.03))):
+        length(m, r, r * 0.84, a, b, (INK, "stormSlateDeep")[i % 2], 6)
+    for z in (0.52, 0.96, 1.42):
+        for k in range(3):
+            ring_on(m, z - 0.05 + k * 0.05, ("clothPurple", "glimCapDark")[k % 2], 0.078 - z * 0.014, 0.045)
+    # A slipper hung under it, sole down and toe up, where another rod would have a foot.
+    m.box(0.13, 0.05, 0.5).at(0, -0.27, 0.62).paint("feltRed")
+    m.box(0.12, 0.13, 0.22).at(0, -0.22, 0.5).paint(INK)
+    m.box(0.12, 0.08, 0.2).at(0, -0.22, 0.74).paint("clothPurple")
+    m.box(0.09, 0.09, 0.07).at(0, -0.17, 0.88).paint("feltRed")
+    for z in (0.44, 0.76):
+        m.box(0.03, 0.14, 0.04).at(0, -0.16, z).paint("glimCapDark")
+    # The end of a scarf, which moves when nothing else does.
+    stick(m, (1.36, -0.03), (1.1, -0.3), "clothPurple", 0.07, 0.03)
+    m.box(0.09, 0.11, 0.09).at(0, -0.12, 1.66).paint("paneViolet").use("lamp")
+    grip(m, "wreckTar", 0.07)
+    ring_on(m, 0.1, "brass", 0.086, 0.04)
+    reel(m, "stormSlateDeep", "paneViolet", 0.11, 0.24, -0.15)
+
+
+# --- What Seraphine Veil has ---------------------------------------------------------------
+
+
+@mask("deephood")
+def deephood(m, v):
+    """A hood with room in it for a second thought."""
+    tint(m.box(0.6, 0.16, 0.58).at(0, 0.43, -0.02), INK)
+    tint(m.box(0.6, 0.56, 0.12).at(0, -0.08, -0.27), INK)
+    for x in (-0.28, 0.28):
+        tint(m.box(0.08, 0.56, 0.66).at(x, -0.08, 0.04), INK)
+        trim(m.box(0.1, 0.54, 0.06).at(x, -0.07, 0.38), "clothPurple")
+    trim(m.box(0.6, 0.08, 0.06).at(0, 0.5, 0.38), "clothPurple")
+    tint(m.box(0.6, 0.12, 0.26).at(0, 0.45, 0.24), INK)
+    with m.group() as point:
+        tint(m.pyramid(0.44, 0.3, 0.44), INK)
+    point.at(0, 0.57, -0.12).tilt(x=-26)
+
+
+@mask("weathercock")
+def weathercock_hat(m, v):
+    """A small brass cock on a small black cap. It turns to whoever is not telling the truth."""
+    tint(m.lathe([(0.29, 0.4), (0.3, 0.48), (0.2, 0.58), (0.0, 0.6)], 9), INK)
+    trim(m.lathe([(0.305, 0.4), (0.305, 0.45)], 9), "clothPurple")
+    m.cylinder(0.025, 0.26, 5).at(0, 0.58, 0).paint("iron")
+    m.box(0.34, 0.03, 0.03).at(0, 0.7, 0).paint("iron")
+    m.box(0.03, 0.03, 0.34).at(0, 0.7, 0).paint("iron")
+    with m.group() as cock:
+        for outline, colour in (
+            ([(-0.12, 0), (0.08, -0.01), (0.18, 0.13), (0.14, 0.22), (0.02, 0.13), (-0.1, 0.16)], "brass"),
+            ([(-0.1, 0.05), (-0.08, 0.16), (-0.2, 0.32), (-0.31, 0.22), (-0.26, 0.09)], "crownGoldDark"),
+        ):
+            m.loft([[(x, y, z) for x, y in outline] for z in (-0.03, 0.03)]).paint(colour)
+        m.box(0.09, 0.07, 0.05).at(0.15, 0.21, 0).paint("canvasRed")
+        m.box(0.07, 0.04, 0.04).at(0.23, 0.14, 0).paint("lampYellow")
+    cock.at(0, 0.82, 0).turn(-35)
+
+
+@model("glasses-halfmask", "character", sits="joint")
+def halfmask(m, v):
+    """Half a mask. The other half is thought to be about the town somewhere."""
+    z = FRONT + 0.03
+    tint(m.box(0.48, 0.17, 0.05).at(0, 0.17, z), INK)
+    for x in (-0.11, 0.11):
+        m.box(0.11, 0.08, 0.03).at(x, 0.215, z + 0.025).paint("ivoryLight")
+        m.box(0.055, 0.08, 0.03).at(x, 0.215, z + 0.035).paint("eye")
+    for x in (-0.24, 0.24):
+        tint(m.box(0.1, 0.1, 0.05).at(x, 0.3, z).tilt(z=-30 if x > 0 else 30), INK)
+        tint(m.box(0.03, 0.05, 0.44).at(x, 0.23, 0), INK)
+    m.box(0.05, 0.05, 0.03).at(0, 0.31, z + 0.03).paint("paneViolet")
+
+
+@neck("hushscarf")
+def hushscarf(m, v):
+    """A scarf that comes up over the mouth. One is understood perfectly well without it."""
+    tint(m.box(0.58, 0.17, 0.5).at(0, 0.5, 0.0), "clothPurple")
+    tint(m.box(0.53, 0.2, 0.14).at(0, 0.6, 0.2), "clothPurple")
+    trim(m.box(0.54, 0.05, 0.145).at(0, 0.62, 0.2), INK)
+    with m.group() as tail:
+        tint(m.box(0.17, 0.52, 0.05).at(0, -0.52, 0), "clothPurple")
+        trim(m.box(0.175, 0.06, 0.055).at(0, -0.46, 0), INK)
+    tail.at(-0.12, 0.54, -0.26).tilt(x=12)
+
+
+@back("roofcloak")
+def roofcloak(m, v):
+    """A short cloak, cut like slates, for jumping in. It arrives a moment after its owner."""
+    for i in range(4):
+        y, wide = 0.44 - i * 0.16, 0.5 + i * 0.07
+        with m.group() as row:
+            (tint if i % 2 == 0 else trim)(m.box(wide, 0.2, 0.05), INK if i % 2 == 0 else "glimCapDark")
+            for k in range(3):
+                tint(m.box(wide / 3 - 0.03, 0.06, 0.05).at((k - 1) * wide / 3, -0.05, 0), INK)
+        row.at(0, y, -0.06 - i * 0.05).tilt(x=14)
+    tint(m.box(0.54, 0.1, 0.34).at(0, 0.56, 0.06), INK)
+    m.box(0.09, 0.09, 0.04).at(0, 0.54, 0.25).paint("paneViolet")
+    straps(m)
+
+
+# --- What floats at the end of a line -------------------------------------------------------
+
+
+@bobber("loose-brick")
+def loose_brick(m, v):
+    m.box(0.36, 0.17, 0.2).at(0, -0.06, 0).tilt(z=8).paint("foundryBrick")
+    m.box(0.37, 0.04, 0.21).at(0, 0.0, 0).tilt(z=8).paint("foundryBrickDark")
+    m.box(0.14, 0.05, 0.1).at(0.05, 0.12, 0).tilt(z=8).paint("ivoryShade")
+    m.cylinder(0.02, 0.1, 5).at(0, 0.13, 0).paint("iron")
+
+
+@bobber("spare-key")
+def spare_key(m, v):
+    m.cylinder(0.13, 0.08, 8).at(0, -0.06, 0).paint("woodPale")
+    m.box(0.07, 0.34, 0.06).at(0, 0.02, 0).paint("brass")
+    for y in (0.06, 0.15):
+        m.box(0.13, 0.05, 0.06).at(0.08, y, 0).paint("brass")
+    for x, y, w, h in ((-0.09, 0.36, 0.05, 0.16), (0.09, 0.36, 0.05, 0.16), (0, 0.34, 0.22, 0.05), (0, 0.5, 0.22, 0.05)):
+        m.box(w, h, 0.06).at(x, y, 0).paint("crownGold")
+
+
+@bobber("dark-lantern")
+def dark_lantern(m, v):
+    m.box(0.24, 0.05, 0.24).at(0, -0.06, 0).paint("iron")
+    m.box(0.18, 0.22, 0.18).at(0, -0.01, 0).paint("paneRose").use("lamp")
+    m.box(0.1, 0.22, 0.03).at(-0.05, -0.01, 0.1).paint("stormSlateDeep")
+    for x in (-0.1, 0.1):
+        m.box(0.03, 0.22, 0.2).at(x, -0.01, 0).paint("stormSlateDeep")
+    m.pyramid(0.28, 0.13, 0.28).at(0, 0.21, 0).paint("iron")
+    m.box(0.1, 0.03, 0.03).at(0, 0.36, 0).paint("brass")
+
+
+# --- What stands in a tank --------------------------------------------------------------------
+
+
+@decor("shut-door")
+def shut_door(m, v):
+    """A door, in its frame, with nothing on either side of it. The fish have stopped trying."""
+    m.box(1.0, 0.1, 0.5).paint("stormSlateLight")
+    for x in (-0.38, 0.38):
+        m.box(0.13, 1.14, 0.2).at(x, 0.08, 0).paint("stormSlateDark")
+    m.box(0.95, 0.15, 0.24).at(0, 1.2, 0).paint("stormSlateDark")
+    m.box(0.63, 1.12, 0.1).at(0, 0.09, 0).paint("glimCapDark")
+    for y in (0.34, 0.88):
+        m.box(0.56, 0.07, 0.13).at(0, y, 0).paint("iron")
+    m.box(0.1, 0.12, 0.14).at(0.18, 0.6, 0).paint("brass")
+    m.box(0.14, 0.08, 0.12).at(0, 1.04, 0).paint("eye")
+
+
+@decor("little-watch")
+def little_watch(m, v):
+    """The box of the Watch, a fish high, striped, and faced the wrong way."""
+    m.box(0.72, 0.08, 0.66).paint("stormSlateLight")
+    m.box(0.56, 0.72, 0.5).at(0, 0.08, 0).paint("clothNavy")
+    for x in (-0.2, 0.0, 0.2):
+        m.box(0.1, 0.72, 0.03).at(x, 0.08, -0.25).paint("ivoryShade")
+    m.box(0.26, 0.5, 0.03).at(0, 0.08, -0.265).paint("eye")
+    m.box(0.68, 0.07, 0.62).at(0, 0.8, 0).paint("clothNavy")
+    m.pyramid(0.66, 0.4, 0.6).at(0, 0.87, 0).paint("stormSlateDeep")
+    m.ball(0.05).at(0, 1.24, 0).paint("brass")
+    m.box(0.3, 0.2, 0.03).at(0, 0.42, 0.26).paint("lampPaper")
+    m.box(0.12, 0.12, 0.03).at(0, 0.46, 0.275).paint(INK)
+
+
+@decor("sack-of-names")
+def sack_of_names(m, v):
+    """A sack with labels on strings coming out of its neck: every name that somebody was glad to be rid of."""
+    m.lathe([(0.3, 0), (0.42, 0.2), (0.36, 0.5), (0.13, 0.68)], 9).paint("canvas")
+    m.lathe([(0.15, 0.66), (0.24, 0.84)], 9).paint("canvas")
+    m.cylinder(0.16, 0.06, 9).at(0, 0.64, 0).paint("inkRed")
+    for i in range(7):
+        a = i / 7 * math.tau
+        x, z, y = 0.44 * math.sin(a), 0.44 * math.cos(a), 0.14 + 0.13 * (i % 3)
+        with m.group() as label:
+            m.box(0.17, 0.12, 0.02).paint("lampPaper")
+            m.box(0.11, 0.02, 0.01).at(0, 0.05, 0.015).paint(INK)
+        label.turn(math.degrees(a)).at(x, y, z)
+
+
+@decor("purple-chimney")
+def purple_chimney(m, v):
+    """A chimney pot. What comes out of it in the water is light."""
+    m.box(0.56, 0.2, 0.56).paint("foundryBrickDark")
+    for i in range(3):
+        m.box(0.44, 0.22, 0.44).at(0.02 * i, 0.2 + i * 0.21, 0).turn(i * 6).paint(("foundryBrick", "foundryBrickDark")[i % 2])
+    m.box(0.56, 0.09, 0.56).at(0.03, 0.83, 0).turn(12).paint("stormSlateDark")
+    m.cylinder(0.16, 0.2, 8, top=0.13).at(0.03, 0.92, 0).paint("roof")
+    m.ball(0.14).at(0.03, 1.02, 0).paint("paneViolet").use("lamp")
+    m.ball(0.09).at(0.14, 1.26, 0.02).paint("glimCap").use("lamp")
+    m.light(0.03, 1.2, 0)
+
+
+@decor("short-story")
+def short_story(m, v):
+    """The Tall Story, cut short: three houses of the nine, and the lamp."""
+    y = 0.05
+    m.box(0.92, 0.06, 0.74).paint("stormSlateDark")
+    for i, (wide, high, turn, wall, tile) in enumerate(((0.78, 0.36, 0, "foundryBrick", "roofDark"), (0.6, 0.32, 8, "stormPlankPale", "giantHairDark"), (0.42, 0.3, -9, "slateViolet", "glimCapDark"))):
+        with m.group() as one:
+            m.box(wide, high, wide * 0.8).paint(wall)
+            m.box(wide + 0.14, 0.06, wide * 0.8 + 0.14).at(0, high, 0).paint(tile)
+            for x in (-wide * 0.26, wide * 0.26) if i < 2 else ():
+                m.box(0.13, 0.15, 0.03).at(x, 0.1, wide * 0.4).paint("windowLit").use("window")
+        one.at(0.03 * i, y, 0).turn(turn)
+        y += high + 0.05
+    m.box(0.24, 0.18, 0.05).at(0.09, y - 0.26, 0.17).turn(-9).paint("paneRose").use("lamp")
+    m.pyramid(0.6, 0.42, 0.52).at(0.06, y, 0).turn(-9).paint("glimCapDark")
+    m.light(0.09, y - 0.1, 0.3)
+
+
+# --- What stands in a house ---------------------------------------------------------------------
+
+
+@piece("false-bookcase")
+def false_bookcase(m, v):
+    """Shelves with a door's hinges on one side. One of the books is a handle, and it is a dull one."""
+    m.box(1.6, 1.9, 0.34).at(0, 0, -0.06).paint("bogWood")
+    for i in range(4):
+        y = 0.12 + i * 0.44
+        m.box(1.4, 0.36, 0.04).at(0, y, 0.1).paint("eye")
+        m.box(1.5, 0.07, 0.36).at(0, y - 0.07, 0.02).paint("wreckHull")
+        x, k = -0.66, i
+        while x < 0.6:
+            wide = 0.09 + 0.03 * (k % 3)
+            shape = m.box(wide - 0.01, 0.26 + 0.03 * (k * 5 % 4), 0.2).at(x + wide / 2, y, 0.1)
+            if k % 3 == 0:
+                dyed(shape)
+            else:
+                shape.paint(("clothNavy", "clothMustard", "steamDark", "ivoryShade", "clothPurple")[k * 7 % 5])
+            x, k = x + wide, k + 1
+    m.box(1.7, 0.12, 0.44).at(0, 1.9, -0.04).paint("wreckHull")
+    # The dull one, pulled out by a finger's breadth, and the gap that the draught comes through.
+    m.box(0.1, 0.3, 0.24).at(0.3, 1.0, 0.18).tilt(x=14).paint("stormPlankPale")
+    m.box(0.03, 1.8, 0.03).at(-0.74, 0.04, 0.125).paint("windowLit").use("window")
+    for y in (0.3, 1.5):
+        m.box(0.08, 0.16, 0.06).at(0.78, y, 0.13).paint("brass")
+
+
+@piece("red-lamp")
+def red_lamp(m, v):
+    """A lamp that means something to somebody."""
+    m.cylinder(0.2, 0.07, 8).paint("iron")
+    m.cylinder(0.035, 0.7, 6).at(0, 0.05, 0).paint("brass")
+    m.cylinder(0.09, 0.05, 8).at(0, 0.4, 0).paint("brass")
+    m.box(0.28, 0.34, 0.28).at(0, 0.75, 0).paint("paneRose").use("lamp")
+    for x in (-0.13, 0.13):
+        for z in (-0.13, 0.13):
+            m.box(0.04, 0.36, 0.04).at(x, 0.74, z).paint("iron")
+    dyed(m.pyramid(0.44, 0.24, 0.44).at(0, 1.09, 0))
+    m.box(0.34, 0.05, 0.34).at(0, 0.71, 0).paint("iron")
+    m.light(0, 0.92, 0)

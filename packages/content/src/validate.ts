@@ -2761,8 +2761,11 @@ function checkQuests(content: Content, problems: string[]): void {
     if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
     checkLines(entry, 'what is read there', place.lines);
-    const { places, wanderers } = content.sea;
-    if (!places.some(({ id }) => id === place.island) && !wanderers.includes(place.island)) {
+    const { places, districts, wanderers } = content.sea;
+    if (
+      ![...places, ...districts].some(({ id }) => id === place.island) &&
+      !wanderers.includes(place.island)
+    ) {
       entry.fail(`${show(place.island)} is no place in the sea.`);
     }
     if (place.on !== undefined && place.on !== content.drift.id) {

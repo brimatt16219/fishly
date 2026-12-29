@@ -22,6 +22,8 @@ interface SmallLook {
   water: PlaceWater;
   /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
   lamps?: number;
+  /** How many times as wide as usual what stands before a player opens, for a place of tall houses and narrow lanes. */
+  opens?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -300,7 +302,72 @@ const KEEL_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Crookgable: brick and slate under a dusky sky by day, violet by night, with purple smoke over it and red lamps in it. */
+const CROOK_DAY: PlaceLook = {
+  light: 0.92,
+  ambient: 1.06,
+  saturation: 0.92,
+  tint: [1.01, 0.96, 1.05],
+  sun: hex(0xf6dcc8),
+  sunShare: 0.5,
+  sky: hex(0xb4a4c4),
+  skyShare: 0.55,
+  shafts: 0.4,
+  mist: 0.3,
+  mistTop: 2.6,
+  mistColor: hex(0xc0b0d0),
+  glow: hex(0xc890e8),
+  glowShare: 0.3,
+  lanterns: 0.3,
+  houses: 0.3,
+  bell: 0,
+};
+const CROOK_DUSK: PlaceLook = {
+  ...CROOK_DAY,
+  light: 0.84,
+  tint: [1.04, 0.92, 1.05],
+  sun: hex(0xf0a088),
+  sky: hex(0x94689c),
+  mist: 0.45,
+  mistColor: hex(0xa47cb0),
+  lanterns: 0.85,
+  houses: 0.9,
+};
+const CROOK_NIGHT: PlaceLook = {
+  ...CROOK_DAY,
+  light: 0.92,
+  ambient: 1.2,
+  saturation: 0.96,
+  tint: [0.98, 0.92, 1.12],
+  sun: hex(0xb8a4ec),
+  sky: hex(0x48386c),
+  skyShare: 0.5,
+  mist: 0.5,
+  mistColor: hex(0x6c5494),
+  glowShare: 0.6,
+  lanterns: 1,
+  houses: 1,
+};
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
+  crookgable: {
+    day: CROOK_DAY,
+    dusk: CROOK_DUSK,
+    night: CROOK_NIGHT,
+    water: {
+      shallow: 0x98a8bc,
+      mid: 0x647094,
+      deep: 0x40487c,
+      abyss: 0x282c58,
+      foam: 0xece4f4,
+      limits: [0.6, 1.7, 3.2],
+      lively: 0.45,
+    },
+    lamps: 0xff7a7c,
+    opens: 1.7,
+    from: 150,
+    whole: 94,
+  },
   hush: {
     day: HUSH_DAY,
     dusk: HUSH_DUSK,
@@ -511,4 +578,15 @@ export function smallPlace(
     };
   }
   return undefined;
+}
+
+/** How many times as wide as usual what stands before a player at a spot opens: more in the middle of some places than elsewhere. */
+export function opensAt(x: number, z: number): number {
+  for (const { x: atX, z: atZ, look } of PLACED) {
+    if (look.opens === undefined) continue;
+    const far = Math.hypot(x - atX, z - atZ);
+    // It is as wide as it gets some way within the shore, and as ever at the water.
+    if (far < look.whole) return mix(1, look.opens, Math.min(1, (look.whole - far) / 24));
+  }
+  return 1;
 }

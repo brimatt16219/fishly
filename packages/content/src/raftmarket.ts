@@ -67,9 +67,9 @@ export const RAFTMARKET: RaftmarketRules = {
     { id: 'light', words: 'west of Hollowkeel', x: -347, z: 192 },
     { id: 'scales', words: 'off the Weighhouse', x: -431, z: 245 },
     { id: 'palm', words: 'off the Open Palm', x: 153, z: -7 },
-    { id: 'bar', words: 'off Gullwing Bar', x: -130, z: 278 },
+    { id: 'bar', words: 'south of Hollowkeel', x: -262, z: 298 },
     { id: 'knoll', words: 'off the sands of Simmerdown', x: 180, z: -120 },
-    { id: 'stack', words: "off Pedlar's Stack", x: 139, z: 194 },
+    { id: 'stack', words: "off Pedlar's Stack", x: 64, z: 270 },
     { id: 'clock', words: 'off Stopclock', x: 539, z: 67 },
   ],
   swaps: [

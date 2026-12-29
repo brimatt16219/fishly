@@ -53,6 +53,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   // The big islands that small ones grew into (task 5.133).
   { id: 'simmerdown', name: 'Simmerdown', x: 90, z: -240, radius: 119, levels: [5, 45] },
   { id: 'hollowkeel', name: 'Hollowkeel', x: -200, z: 143, radius: 112, levels: [1, 40] },
+  { id: 'crookgable', name: 'Crookgable', x: -92, z: 398, radius: 100, levels: [60, 100] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
@@ -74,14 +75,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
-  {
-    id: 'everybodys-evening',
-    name: "Everybody's Evening",
-    x: -2,
-    z: 304,
-    radius: 22,
-    levels: [1, 300],
-  },
   {
     id: 'overnight-wood',
     name: 'The Overnight Wood',
@@ -205,9 +198,13 @@ export const DRIFT_WAY: readonly Corner[] = [
   [-800, -80],
   [-640, 60],
   [-480, 140],
-  [-330, 235],
-  [-190, 335],
-  [0, 480],
+  [-345, 262],
+  [-262, 332],
+  [-240, 430],
+  [-190, 518],
+  [-60, 543],
+  [40, 512],
+  [130, 526],
   [160, 560],
   [320, 600],
   [480, 590],
@@ -237,7 +234,7 @@ export const SEA_MARKS: readonly Corner[] = [
   [-225, -75],
   [-312, -40],
   [176, 248],
-  [-152, 464],
+  [-260, 490],
   [-560, -390],
   [360, 712],
   [960, -420],

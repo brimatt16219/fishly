@@ -1,8 +1,7 @@
 /**
  * The islets between the big islands, and the big ones themselves (`coralSteps.ts`,
  * `mistmereFen.ts`): what stands on each, the shape of its
- * land and its waters (`islets.json`, which Blender also reads to build the
- * ground). Each is written round its own middle and moved to its place in the
+ * land and its waters. Each is written round its own middle and moved to its place in the
  * sea (`sea.ts`), so it can be moved without rewriting it.
  *
  * +z is the side a boat lands on: each has a landing bell there, which calls a
@@ -28,65 +27,11 @@ import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../typ
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import { type RoomSide, roomPlace } from './insideRooms.ts';
-import shapes from './islets.json' with { type: 'json' };
 import { KIT_BLOCKING } from './kits.ts';
 import { LANDING_BLOCKING, ownLanding } from './landings.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
-import { DECK, placements, ROCK, type Row, SAND } from './rows.ts';
-
-/** What stands on an islet, round its own middle. */
-interface IsletRows {
-  walkways: readonly Row[];
-  lamps: readonly Row[];
-  /** Buildings, people's things, rocks and plants: everything else on land. */
-  things: readonly Row[];
-  afloat: readonly Row[];
-}
-
-type IsletId = keyof typeof shapes;
-
-const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
-  // A flat rock with a hut under a tall stack, and a short jetty.
-  'pedlars-stack': {
-    walkways: [
-      ['dock-straight', 3, 0, 8.4],
-      ['dock-straight', 3, 0, 11.4],
-      ['dock-end', 3, 0, 14.7],
-    ],
-    lamps: [
-      ['lantern-post', 1.9, DECK, 10.4],
-      ['lantern-post', 4.2, DECK, 15.8],
-      ['lantern-post', -5.6, ROCK, 3.6],
-    ],
-    things: [
-      ['landing-bell', 6.2, ROCK, 5.0, -20],
-      ['touch-kettle-sign', 2.6, ROCK, -6.2, -20],
-      ['pedlar-hut', -1.6, ROCK, -0.6],
-      ['sea-stack', -2.4, ROCK - 0.1, -6.4],
-      ['sea-stack', 7.6, ROCK - 0.1, -4.6, 140, 0, 0.55],
-      ['net-rack', -7.8, ROCK, 0.4, 70],
-      ['fish-crate', 2.2, ROCK, 1.6, 15],
-      ['fish-crate', 2.4, ROCK, 0.6, -10],
-      ['barrel', -5.0, ROCK, 1.4],
-      ['crate', 2.6, ROCK, -1.4, 25, 1],
-      ['crab-trap', -6.6, ROCK, 5.0, 30],
-      ['rope-coil', 5.4, ROCK, 2.6],
-      ['bucket', 0.9, ROCK, 5.6, 40],
-      ['signpost', 4.9, ROCK, 6.0, 20],
-      ['rock', -9.6, ROCK, 4.0, 0, 1],
-      ['rock', 9.2, ROCK, 1.0, 60, 3],
-      ['boulder', -9.4, ROCK, -4.6, 30, 1],
-      ['gull', -8.9, ROCK, 2.8, 120],
-      ['gull', 9.4, ROCK, 3.0, -40],
-    ],
-    afloat: [
-      ['buoy', 15, 0, 13],
-      ['rock', -14.6, -0.3, 4.6, 0, 3, 1.6],
-      ['rock', 15.2, -0.3, -3.6, 80, 1, 1.8],
-    ],
-  },
-};
+import { placements, type Row } from './rows.ts';
 
 const placeOf = (id: string): SeaPlace => {
   const place = [...SEA.places, ...OFF_CHART].find((one) => one.id === id);
@@ -167,38 +112,6 @@ export interface Pool {
   dusk?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
-}
-
-function islet(id: IsletId): Islet {
-  const { x, z } = placeOf(id);
-  const rows = ISLET_ROWS[id];
-  const shape = shapes[id] as unknown as {
-    land: Record<string, Corner[]>;
-    walls: Corner[][];
-    waters: { habitat: string; outline: Corner[] }[];
-  };
-  const placed = (list: readonly Row[]): Placement[] =>
-    placements(list).map((spot) => ({ ...spot, x: spot.x + x, z: spot.z + z }));
-  const line = (corners: readonly Corner[]): Corner[] =>
-    corners.map(([cx, cz]) => [cx + x, cz + z] as const);
-  return {
-    id,
-    pack: `islet-${id}`,
-    ground: placed([[`isle-${id}`, 0, 0, 0]]),
-    walkways: placed(rows.walkways),
-    lamps: placed(rows.lamps),
-    things: placed(rows.things),
-    afloat: placed(rows.afloat),
-    land: Object.fromEntries(
-      Object.entries(shape.land).map(([name, outline]) => [name, line(outline)]),
-    ),
-    walls: shape.walls.map(line),
-    waters: shape.waters.map(({ habitat, outline }) => ({
-      habitat,
-      area: 'open-sea',
-      outline: line(outline),
-    })),
-  };
 }
 
 /** What is in a pool, if not water: its habitat says so. */
@@ -363,7 +276,6 @@ function withBowls(islet: Islet): Islet {
 }
 
 const EVERY: readonly Islet[] = [
-  ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
   bigIsland(EMBERJAW_CALDERA),

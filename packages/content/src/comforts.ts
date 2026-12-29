@@ -189,7 +189,7 @@ export const COMFORTS: ComfortRules = {
     // Near home, so that a first boat gets there before dawn from most of the sea.
     spots: [
       { place: 'lanternquay', ...at.beach(-21, -48) },
-      { place: 'pedlars-stack', x: -10.9, z: -0.4 },
+      { place: 'pedlars-stack', x: -8.6, z: 5.4 },
       { place: 'brokenback-reef', x: -13.6, z: 6 },
       { place: 'tidelight-knoll', x: -3.4, z: -10.4 },
       { place: 'drizzle-end', x: -12, z: -0.4 },
