@@ -551,3 +551,21 @@ Taken 2026-12-23 on the finished build (`vite build`), served from this computer
 - **Fetched on nearing a place:** each place's own models, 0.05 to 0.4 MB packed, the altar's, the aquarium's and Ithmere's.
 - **What is left takes the processor and not the line:** of the 16 seconds, about 2 go by before the code asks for the first model and 8 to 11 in building Lanternquay and the first picture, on a processor slowed to a quarter on a busy computer. The code is one file of 2.55 MB (0.8 packed), a good part of it Three.js.
 - The people of all places (0.33 MB) and all bobbers (0.24) still come at the start, though a player meets few of them at once. Splitting them would save about a quarter of the models and needs a new export from Blender, or a bobber that is there a moment later than its line. It was not done.
+
+### The busy islands, before and after the ground was looked up
+
+Taken 2026-12-28 after the owner found the larger islands slow: high quality, 1280 by 800, WebGPU, GTX 1080, a headless Chrome from the development server. The middle frame of 4 seconds, standing still:
+
+| Place             | Before  | After   |
+| ----------------- | ------- | ------- |
+| Coral Steps       | 107 ms  | 9 ms    |
+| Frostspire Reach  | 92 ms   | 9 ms    |
+| Lanternquay       | 76 ms   | 10 ms   |
+| Swelter           | 58 ms   | 9 ms    |
+| Mistmere Fen      | 20 ms   | 10 ms   |
+| Lashings          | 17 ms   | 10 ms   |
+
+- **The cause was one question,** how high the ground is at a spot, asked every frame for a wild pet, a festival's pole, a creature that asks for things and the marks over the traders. `Footing.topAt` dropped up to 130 lines for each answer, and each line tested every triangle of the land and docks whose box it went through. Drawing itself took about 5 ms.
+- **Now `apps/client/src/scene/GroundIndex.ts` sorts each shape once into squares seen from above,** and a spot tests only its own square. The answers are the same: a test holds it against `THREE.Raycaster`, and a player stands at the same height at 26 landings.
+- Walking about Lanternquay takes 11 ms a frame, fishing 10 ms, and Coral Steps at 390 by 844 takes 9 ms.
+- `K` draws the picture several times over, so it finds what a picture costs and not what the page works out for each frame. A slow place wants the browser's own profiler.

@@ -64,7 +64,7 @@ Scenery models are built in Blender by the Python scripts in `tools/models`, nev
 
 ## Process
 
-One task is one branch and one pull request on a private GitHub repository. A task is done when checks pass, Claude has looked at it running at desktop and portrait phone sizes, outcome-deciding code has tests, the docs still match, and the owner has accepted it.
+One task is one branch and one pull request on a public GitHub repository. A task is done when checks pass, Claude has looked at it running at desktop and portrait phone sizes, outcome-deciding code has tests, the docs still match, and the owner has accepted it.
 
 ## Commands
 

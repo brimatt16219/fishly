@@ -1,4 +1,5 @@
-import * as THREE from 'three/webgpu';
+import type * as THREE from 'three/webgpu';
+import { GroundIndex } from './GroundIndex';
 
 /** How far above the feet to start looking, so a step up is found. */
 const STEP_UP = 0.9;
@@ -33,9 +34,11 @@ const FEELERS: readonly (readonly [number, number])[] = [
  * checks too.
  */
 export class Footing {
-  private readonly ray = new THREE.Raycaster();
-  private readonly from = new THREE.Vector3();
-  private readonly down = new THREE.Vector3(0, -1, 0);
+  private readonly index = new GroundIndex();
+  /** How high the land and the decks are at the spot last asked about. */
+  private readonly land: number[] = [];
+  private readonly planks: number[] = [];
+
   /**
    * `decks` are docks, stairs and bridges: felt for from higher up than the
    * land. Both lists are read afresh each time, as islands come and go.
@@ -49,24 +52,16 @@ export class Footing {
 
   /** The ground's height under a spot, or `undefined` where there is none. */
   heightAt(x: number, feet: number, z: number): number | undefined {
-    let highest: number | undefined;
-    const more = this.more();
-    const decks = more.length > 0 ? [...this.decks, ...more] : this.decks;
-    for (const [dx, dz] of FEELERS) {
-      for (const height of [
-        this.feel(x + dx, feet, z + dz, STEP_UP, this.surfaces),
-        this.feel(x + dx, feet, z + dz, DECK_UP, decks),
-      ]) {
-        if (height !== undefined && (highest === undefined || height > highest)) highest = height;
-      }
-    }
-    return highest;
+    this.feel(x, z);
+    return this.under(feet);
   }
 
   /** The height of the land at a spot, however high it is, or `undefined` where there is none. */
   landAt(x: number, z: number): number | undefined {
+    this.land.length = 0;
+    this.index.add(this.surfaces, x, z, this.land);
     for (let feet = HIGHEST_LAND; feet > -STEP_DOWN; feet -= STEP_UP + STEP_DOWN) {
-      const height = this.feel(x, feet, z, STEP_UP, this.surfaces);
+      const height = highest(this.land, feet, STEP_UP);
       if (height !== undefined) return height;
     }
     return undefined;
@@ -77,23 +72,39 @@ export class Footing {
    * feet that the room has put somewhere else, which know no height to look from.
    */
   topAt(x: number, z: number): number | undefined {
+    this.feel(x, z);
     for (let feet = HIGHEST_LAND; feet > -STEP_DOWN; feet -= STEP_UP + STEP_DOWN) {
-      const height = this.heightAt(x, feet, z);
+      const height = this.under(feet);
       if (height !== undefined) return height;
     }
     return undefined;
   }
 
-  private feel(
-    x: number,
-    feet: number,
-    z: number,
-    up: number,
-    surfaces: THREE.Object3D[],
-  ): number | undefined {
-    if (surfaces.length === 0) return undefined;
-    this.ray.far = up + STEP_DOWN;
-    this.ray.set(this.from.set(x, feet + up, z), this.down);
-    return this.ray.intersectObjects(surfaces, true)[0]?.point.y;
+  /** Feels for all that lies under and over a pair of feet, once for every height asked about. */
+  private feel(x: number, z: number): void {
+    this.land.length = 0;
+    this.planks.length = 0;
+    const more = this.more();
+    for (const [dx, dz] of FEELERS) {
+      this.index.add(this.surfaces, x + dx, z + dz, this.land);
+      this.index.add(this.decks, x + dx, z + dz, this.planks);
+      this.index.add(more, x + dx, z + dz, this.planks);
+    }
   }
+
+  private under(feet: number): number | undefined {
+    const land = highest(this.land, feet, STEP_UP);
+    const deck = highest(this.planks, feet, DECK_UP);
+    return land === undefined || (deck !== undefined && deck > land) ? deck : land;
+  }
+}
+
+/** The highest of these that feet at a height can step up or down to. */
+function highest(heights: readonly number[], feet: number, up: number): number | undefined {
+  let best: number | undefined;
+  for (const height of heights) {
+    if (height > feet + up || height < feet - STEP_DOWN) continue;
+    if (best === undefined || height > best) best = height;
+  }
+  return best;
 }

@@ -371,7 +371,7 @@ Every panel over the game is a `GameWindow` (`apps/client/src/ui/GameWindow.ts`)
 
 ## 10. Code hosting and checks
 
-- A private GitHub repository. Private because the server holds the anti-cheat rules.
+- A public GitHub repository (the owner decided so, 2026-12-28). Anybody can read the server's anti-cheat rules and the secret half of the game data, so neither may lean on being unknown: the server decides, and no key or password is ever committed.
 - Every change goes through a pull request. Automatic checks run types, lint, unit tests and a build, and a failure blocks the merge.
 - The test copy of the game updates from the main branch. The public game updates only on a deliberate release.
 
@@ -414,7 +414,7 @@ To add when their part of the project starts:
 
 | Server                        | When                                                                                                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub                        | At setup, when the private repository is created. Needs authorising first                                                                                |
+| GitHub                        | At setup, when the repository is created. Needs authorising first                                                                                |
 | A PostgreSQL server           | Once the hosted database exists (task 1.16). The old official package is archived; choose a maintained one then. Not needed for the development database |
 | Sentry or similar             | Not planned: error reports stay in the game's own database (task 1.16)                                                                                   |
 | The hosting provider's server | Once a host is chosen                                                                                                                                    |
