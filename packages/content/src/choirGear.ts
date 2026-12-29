@@ -22,8 +22,8 @@ export const CHOIR_RODS: readonly Rod[] = [
   {
     // Whoever knows how it goes may begin a bar early.
     id: 'upbeat-rod',
-    name: 'The Upbeat',
-    description: 'It comes in one bar before the fish does.',
+    name: 'One Bar Early',
+    description: 'It comes in before the fish does, and is right.',
     path: 'sidegrade',
     soldIn: 'sunken-choir',
     price: 2_600_000,
