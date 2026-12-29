@@ -25,7 +25,7 @@ def _between(m, a, b, thick, colour, sides=4):
     return part.paint(colour)
 
 
-@model("touch-gull-vane", "islet-gullwing-bar")
+@model("touch-gull-vane", "islet-hollowkeel-bar")
 def gull_vane(m, v):
     """A gull of wicker as wide as a boat, up on a mast, that turns its head to the wind."""
     _pole(m, 6.2, 0.14, "woodPale")
@@ -96,7 +96,7 @@ def small_crane(m, v):
     m.stands(1.4)
 
 
-@model("touch-rain-glass", "islet-drizzle-end")
+@model("touch-rain-glass", "islet-hollowkeel-drizzle")
 def rain_glass(m, v):
     """All the rain of this year, kept in a tall glass, with the marks of other years on its frame."""
     m.box(1.2, 0.3, 1.2).paint("rockDark")

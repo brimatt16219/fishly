@@ -1,9 +1,9 @@
-import { SAND } from '../maps/rows.ts';
+import { LEVEL, onHollowkeel, SPOTS } from './hollowkeel/at.ts';
 
-/** Brokenback Reef's middle in the sea, as `sea.ts` has it: it cannot be read from there without a circle. */
-const REEF = { x: -216, z: 142 } as const;
-/** The hatch in the deck of its wreck, from the reef's own middle. */
-export const HATCH_ROW = { x: 0.5, y: SAND + 1.6, z: -3.9 } as const;
+/** Brokenback Reef's middle in the sea: it cannot be read from `sea.ts` without a circle. */
+const REEF = onHollowkeel(SPOTS.reef.x, SPOTS.reef.z);
+/** The hatch in the floor of the captain's half of the wreck, from the reef's own middle. */
+export const HATCH_ROW = { x: 0.5, y: LEVEL.hold, z: -3.9 } as const;
 
 /** The hatch down to the Low Hold (`hold.ts`), and how far in front of it one stands. */
 export const REEF_HATCH = {

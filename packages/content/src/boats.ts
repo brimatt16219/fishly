@@ -390,32 +390,6 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
   },
   {
     area: 'lanternquay',
-    x: -212.6,
-    z: 150,
-    reach: 2.4,
-    name: 'Brokenback Reef',
-    sells: false,
-    ferry: true,
-    moorings: [
-      { x: -212, z: 153.4, turn: -90, length: 6.3, beam: 2.4 },
-      { x: -214, z: 155.2, turn: -90, length: 15, beam: 4.7 },
-    ],
-  },
-  {
-    area: 'lanternquay',
-    x: -282,
-    z: 401.2,
-    reach: 2.4,
-    name: 'Gullwing Bar',
-    sells: false,
-    ferry: true,
-    moorings: [
-      { x: -280, z: 404.8, turn: -90, length: 6.3, beam: 2.4 },
-      { x: -282, z: 406.6, turn: -90, length: 15, beam: 4.7 },
-    ],
-  },
-  {
-    area: 'lanternquay',
     x: 102.2,
     z: 409.8,
     reach: 2.4,

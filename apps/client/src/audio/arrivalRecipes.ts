@@ -30,7 +30,6 @@ const MOODS = {
 /** Whatever is not listed is calm. */
 const MOOD_OF: Record<string, keyof typeof MOODS> = {
   lanternquay: 'bright',
-  'gullwing-bar': 'bright',
   'coral-steps': 'bright',
   'windfall-orchard': 'bright',
   'kitehook-bluff': 'bright',
@@ -53,7 +52,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'whistling-arches': 'odd',
   'mistmere-fen': 'dark',
   'emberjaw-caldera': 'dark',
-  'drizzle-end': 'dark',
+  hollowkeel: 'dark',
   'slagwater-cut': 'dark',
   lashings: 'dark',
   'stormcrown-isles': 'dark',

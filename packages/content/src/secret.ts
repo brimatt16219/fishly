@@ -135,6 +135,7 @@ import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
 import { HALF_PINT_UPPER_SECRETS } from './secret/halfPintUpper.ts';
+import { HOLLOWKEEL_SECRETS } from './secret/hollowkeel.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
@@ -254,6 +255,7 @@ export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { BONE_SEED } from './secret/bones.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
+export { OPENING_CATCH } from './secret/opening.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { WAKE_WAIT } from './secret/pod.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
@@ -365,6 +367,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...KETTLE_ROCK_SECRETS,
   ...SIMMERDOWN_SECRETS,
   ...SNUFFED_LIGHT_SECRETS,
+  ...HOLLOWKEEL_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

@@ -1,9 +1,9 @@
 import { ROCK } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
+import { SNUFFED_LIGHT_AT } from './hollowkeel/at.ts';
 import { OPEN_PALM, PALM } from './openPalm.ts';
-import { SNUFFED_LIGHT } from './snuffedLight.ts';
 
-const light = SNUFFED_LIGHT.sea;
+const light = SNUFFED_LIGHT_AT;
 
 /** What is asked for on the Near Isles, by the rules of `quests.ts`. */
 export const NEAR_QUESTS: readonly Quest[] = [
@@ -91,7 +91,7 @@ export const NEAR_QUESTS: readonly Quest[] = [
     // From when the first boat can be bought.
     needs: { level: 5 },
     ask: [
-      'There was a second light once, on rocks to the south. One night it went out, all at once, like a candle.',
+      'There was a second light once, on rocks off Hollowkeel. One night it went out, all at once, like a candle.',
       'Nothing wrong with the lamp. It is only dry. Take it a can of my oil, when next you have a boat.',
       'Light it after dusk, and follow the beam round. Fish have missed it as much as I have.',
     ],
@@ -99,7 +99,7 @@ export const NEAR_QUESTS: readonly Quest[] = [
       {
         goal: 'Fill the lamp of the Snuffed Light',
         waiting:
-          'South of here, a stub of a tower in a ring of rocks. The can is heavier than it looks.',
+          'West of here, off Hollowkeel: a stub of a tower in a ring of rocks. The can is heavier than it looks.',
         task: {
           by: 'find',
           label: 'Fill the lamp',

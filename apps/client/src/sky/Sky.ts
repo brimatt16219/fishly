@@ -65,6 +65,9 @@ const AIR_LIGHT = { day: new THREE.Color(0xffffff), night: new THREE.Color(0x849
 const CRESCENT_SPACING = 1.2;
 const CRESCENT_SHARE = 0.4;
 
+/** How much of a place there must be about the camera for its lamps to throw a light of its own. */
+const LAMPS_ARE_ITS_OWN = 0.25;
+
 /** The light of a room with no sky, if it is not an aquarium hall's. */
 export interface RoomLight {
   /** From overhead, and how strong. */
@@ -147,7 +150,7 @@ export class Sky {
   /** The hour the light is made from in a place where no sky is seen, whatever the clock says. */
   heldHour: number | undefined;
   /** The look of the place the player is in, where it has one of its own, and how much of it, 0 to 1. */
-  place: { look: PlaceLook; share: number } | undefined;
+  place: { look: PlaceLook; share: number; lamps?: number } | undefined;
 
   /** The player is in a room with no windows: the same lamplight at every hour. */
   indoors = false;
@@ -199,7 +202,9 @@ export class Sky {
   /** Advances the clock. `seconds` is the running game time, for drifting clouds. */
   update(deltaSeconds: number, seconds: number): void {
     this.seconds.value = seconds;
-    const usual = (this.indoors ? this.room?.lampColor : undefined) ?? LANTERN_COLOR;
+    const { place } = this;
+    const placeLamps = place && place.share > LAMPS_ARE_ITS_OWN ? place.lamps : undefined;
+    const usual = (this.indoors ? this.room?.lampColor : placeLamps) ?? LANTERN_COLOR;
     for (const { lantern, centre, color } of this.centres) {
       centre.value.copy(lantern.position);
       const own = lantern.userData.color as number | undefined;

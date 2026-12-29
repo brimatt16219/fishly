@@ -146,6 +146,21 @@ Taken 2026-12-23 with `fishly.measure(24, 10)` at low quality, in Chrome made to
 
 **No real phone was used.** This is the development desktop, a GTX 1080, while other copies of the project kept its processor 60 to 100% busy, which is why the rounds differ by up to three times. Such a spread is as large as anything between two places, so all the table says is that **no place stands out:** the Fen costs most, about 3.5 ms, the two under a roof least, and the Caldera and all of its neighbours no more than Lanternquay. As a player comes near, the longest that a frame spent building any of them was 24 ms.
 
+### The new Lanternquay against the old (task 5.131)
+
+Taken 2026-12-29 at high quality on a picture of 1280 by 800, at noon in clear weather, with WebGPU on a GTX 1080, five times each with `fishly.measure(24, 8)`. The old island is the commit before the new one was merged, run in the same way right after. Triangles and draws are for one frame with its shadows and its mirrored picture:
+
+| Island | Where             | Triangles | Draws | Quickest | Middle |
+| ------ | ----------------- | --------- | ----- | -------- | ------ |
+| Old    | The green         | 379,216   | 309   | 4.77     | 8.14   |
+| Old    | The market lane   | 384,688   | 327   | 5.34     | 10.68  |
+| New    | The pier          | 378,250   | 282   | 8.05     | 8.43   |
+| New    | The market street | 413,631   | 336   | 6.08     | 9.08   |
+| New    | The workshop yard | 358,444   | 276   | 5.62     | 7.85   |
+| New    | The harbour       | 382,641   | 277   | 5.99     | 7.02   |
+
+**The work is level again, the times are not settled.** The new island draws as much as the old, the market street 8% more. Before two savings it drew some 125,000 triangles more at the pier: paving and grass are drawn once and not again for shadows and mirrors, and what stands too far from any water to be mirrored is left out of the mirrored picture (`apps/client/src/scene/mirrored.ts`). **Other work ran on the computer throughout,** and one spot differed by twice between two rounds, so the milliseconds say nothing of which island is quicker. Take them again on a quiet computer.
+
 ### Lanternquay with all its people (task 5.115.1)
 
 Taken 2026-12-24 at low quality on a picture of 390 by 844, at 10:00 in clear weather, with WebGPU, four times each with the new people and without them, taking turns in one and the same page. Milliseconds for one frame, the mean of the four, with `fishly.measure(24, 10)`:
@@ -569,3 +584,14 @@ Taken 2026-12-28 after the owner found the larger islands slow: high quality, 12
 - **Now `apps/client/src/scene/GroundIndex.ts` sorts each shape once into squares seen from above,** and a spot tests only its own square. The answers are the same: a test holds it against `THREE.Raycaster`, and a player stands at the same height at 26 landings.
 - Walking about Lanternquay takes 11 ms a frame, fishing 10 ms, and Coral Steps at 390 by 844 takes 9 ms.
 - `K` draws the picture several times over, so it finds what a picture costs and not what the page works out for each frame. A slow place wants the browser's own profiler.
+
+### Hollowkeel beside Lanternquay (task 5.133)
+
+Taken 2026-12-29 with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, in clear weather at two in the afternoon. The places took turns six times. The computer did other work, so all of the numbers are high and only the comparison counts.
+
+| Place                             | Least | Middle | Most |
+| --------------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay         | 4.1   | 5.7    | 5.8  |
+| Hollowkeel, the stern of the ship | 4.5   | 4.8    | 6.7  |
+| Hollowkeel, Flotsam Row           | 3.6   | 4.7    | 6.8  |
+| Hollowkeel, Sexton's Hill         | 4.0   | 4.9    | 5.3  |

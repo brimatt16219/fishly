@@ -65,7 +65,7 @@ const CRABS: readonly Written[] = [
     up: 4.28,
     turn: 30,
     reach: 4.4,
-    hint: 'Somebody sits over the woodcutter, and was not asked up.',
+    hint: "Somebody sits on the woodcutter's roof, and was not asked.",
     line: 'It lifts its hat, holds it for as long as is polite, and puts it on again.',
   },
   {

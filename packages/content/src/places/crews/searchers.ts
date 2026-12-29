@@ -5,16 +5,16 @@ import { aboard, at, land, onQuay, parts, see, some, spot, tell, word } from './
 
 /** Crosses, on islands that everybody knows. None is a buried chest: those are somebody else's. */
 const GULLWING = [
-  spot('west', -298.8, 403.9),
-  spot('far-west', -303.1, 399.3),
-  spot('dip', -266.1, 398.7),
-  spot('east', -260.6, 405.3),
+  spot('west', -170.8, 225),
+  spot('far-west', -175.1, 221.9),
+  spot('dip', -138.1, 221.3),
+  spot('east', -132.6, 224.6),
 ];
 const REEF = [
-  spot('wreck', -226.4, 143.3),
-  spot('stern', -221.2, 133),
-  spot('rib', -218.5, 141.9),
-  spot('lee', -205.8, 144.8),
+  spot('wreck', -235.4, 143),
+  spot('stern', -230.2, 130),
+  spot('rib', -227.5, 140.4),
+  spot('lee', -214.8, 143),
 ];
 const PEDLARS = [spot('rock', 87.2, 192), spot('steps', 99.9, 183.5), spot('back', 100, 177)];
 const KNOLL = [

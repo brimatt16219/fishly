@@ -67,22 +67,6 @@ export const SEA: SeaRules = {
       radius: 20,
     },
     {
-      id: 'brokenback-reef',
-      name: 'Brokenback Reef',
-      note: 'A wreck to climb, and reef fish all round it.',
-      x: -216,
-      z: 142,
-      radius: 22,
-    },
-    {
-      id: 'gullwing-bar',
-      name: 'Gullwing Bar',
-      note: 'Bare sand. The last place to land before the deep.',
-      x: -282,
-      z: 398,
-      radius: 34,
-    },
-    {
       id: 'coral-steps',
       name: 'Coral Steps',
       note: 'A giant stair with pools on every step, and a village in it.',

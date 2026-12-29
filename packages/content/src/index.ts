@@ -32,6 +32,7 @@ import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
+import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { DRIFT_FISH } from './fish/lanternDrift.ts';
@@ -346,6 +347,7 @@ export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { LENDING_FLOOR } from './insides/lendingInsides.ts';
+export { QUAY_SHOPS } from './insides/quayShops.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { SHUT_BEACH } from './insides/shutBeachInside.ts';
 export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
@@ -408,6 +410,7 @@ export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './m
 export { NAMELESS_CARDS } from './namelessCards.ts';
 export { NOTICES } from './notices.ts';
 export { NUISANCE } from './nuisance.ts';
+export { OPENING } from './opening.ts';
 export {
   FRUIT_IDS,
   type FruitId,
@@ -618,6 +621,7 @@ export type {
   GrabRules,
   GrabThing,
   GuideDoneBy,
+  GuideLook,
   GuideMarker,
   GuideRules,
   GuideStep,
@@ -816,6 +820,7 @@ export const FISH: readonly FishSpecies[] = [
   ...KETTLE_ROCK_FISH,
   ...SIMMERDOWN_FISH,
   ...SNUFFED_LIGHT_FISH,
+  ...HOLLOWKEEL_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

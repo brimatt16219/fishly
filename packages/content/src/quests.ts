@@ -25,6 +25,7 @@ import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { GEODE_QUESTS } from './insides/geodeFolk.ts';
+import { KEEL_QUESTS } from './insides/hollowkeelTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { WINTER_QUESTS } from './insides/restOfWinterFolk.ts';
@@ -295,7 +296,7 @@ const ALL_QUESTS: readonly Quest[] = [
       {
         goal: 'Stand still by Gideon, as a tree would',
         waiting: 'Trees do not fidget. Stand quite still, and let me look at you.',
-        task: { by: 'still', ...at.woodcutter(3.6, 5.6), reach: 5, seconds: 8 },
+        task: { by: 'still', ...at.yard(1.45, 0.85), reach: 5, seconds: 8 },
       },
       {
         goal: 'Ask Gideon how you were',
@@ -571,7 +572,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Measure the footprint',
           reach: 4.5,
-          spots: [{ id: 'foot', x: -293, y: SAND, z: 400.5, turn: -80 }],
+          spots: [{ id: 'foot', x: -165, y: SAND, z: 223.1, turn: -80 }],
         },
       },
       {
@@ -930,7 +931,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Dig in the wet sand',
           reach: 2.4,
           time: ['dawn'],
-          spots: [{ id: 'bar', x: -276, y: SAND, z: 399.4 }],
+          spots: [{ id: 'bar', x: -148, y: SAND, z: 222 }],
           reads: [
             'A tin lamp with no wick. Scratched into its foot is half a name: "...LING".',
             '"She broke her back on a reef, and never let go of the other half."',
@@ -946,7 +947,7 @@ const ALL_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Read the name',
           reach: 2,
-          spots: [{ id: 'stern', x: -218.4, y: SAND, z: 141.6 }],
+          spots: [{ id: 'stern', x: -227.4, y: SAND, z: 138.6 }],
           reads: [
             '"STAR", and there the wood stops. The Starling. She carried lamps for a trader on a rock.',
             '"He kept one thing back. It has been under a counter ever since, for one coin."',
@@ -1199,6 +1200,7 @@ const ALL_QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...SIMMER_QUESTS,
+  ...KEEL_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

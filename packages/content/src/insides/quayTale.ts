@@ -4,9 +4,70 @@ import { LAWN, SAND } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { GRATING, LOW_DOOR, LOW_LIGHTS, OWN_HOOK, QUAY_FLOOR } from './quayInsides.ts';
+import { KEEPERS, SHOP_FLOOR } from './quayShops.ts';
 
 /** The lamplighter of Lanternquay, and the woman who keeps what the sea has lost. */
 export const QUAY_FOLK: readonly Townsperson[] = [
+  {
+    id: 'odette',
+    name: 'Odette Selvedge',
+    role: 'Dressmaker',
+    area: 'lanternquay',
+    // Behind the counter of the Last Peg.
+    ...inRoom(KEEPERS.peg.room, KEEPERS.peg.x, KEEPERS.peg.z),
+    y: SHOP_FLOOR,
+    turn: 0,
+    reach: 2.1,
+    pose: 'works',
+    greeting: 'You may look.',
+    lines: [
+      'The glass is behind the curtain. Try on whatever you like. It has never laughed.',
+      'What is yours is yours. Come in and change as often as you please. I only charge the first time.',
+      'People ask how the fitting room fits in here. It does not. I have never mentioned it to the landlord.',
+      'This is the finest shop on this sea. There is one peg left. I am waiting for a hat that deserves it.',
+      "The keeper at the aquarium sells a wardrobe for one's own hall. It is good. It has no curtain.",
+    ],
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        greet: 'Drip on the mat.',
+        line: 'Wet people buy hats. I have never once done anything about the leak over the door.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'At night I sew the buttons that people do not know they are going to lose.',
+      },
+    ],
+  },
+  {
+    id: 'corliss',
+    name: 'Corliss Ferrule',
+    role: 'Rod seller',
+    area: 'lanternquay',
+    // Behind the desk of the tackle shop.
+    ...inRoom(KEEPERS.rods.room, KEEPERS.rods.x, KEEPERS.rods.z),
+    y: SHOP_FLOOR,
+    turn: 0,
+    reach: 2.1,
+    greeting: 'Go on. Pick it up.',
+    lines: [
+      'The two on the stands are mine to sell. Those along the wall are from other shops. I only look.',
+      'A rod is a stick that has been listened to. Gideon does the listening, out in the yard.',
+      'Rods, bait, floats and bags. For fish you want the stall across the quay. I sell to the hopeful.',
+      'The one under my arm is not for sale. It is not very good, either. It was the first.',
+    ],
+    says: [
+      {
+        when: { rod: 'quayside-rod' },
+        greet: 'That one suits you.',
+        line: 'I had the Quayside in the window for a week before you came. I told everybody that it was taken.',
+      },
+      {
+        when: { weather: ['storm'] },
+        line: 'Not a day for it. They will all be in tomorrow, for a new one.',
+      },
+    ],
+  },
   {
     id: 'amos',
     name: 'Amos Gutteridge',
@@ -181,7 +242,8 @@ export const QUAY_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Take the tin cock to Gideon Burr',
-        waiting: 'The woodcutter, over by the stream. His roof has looked surprised since autumn.',
+        waiting:
+          'The woodcutter, in his yard beside the tackle shop. The roof of his cottage has looked surprised since autumn.',
         task: {
           by: 'talk',
           person: 'gideon',

@@ -451,6 +451,8 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
   'smoulder-minnow': 'It was a letter, once. Somebody was quite right to burn it.',
   mothfin: 'You blew it out. It thanked you, and went to find another.',
   snuffercap: 'It has lifted a corner to see whether it was still dark.',
+  bilgewink: 'That was a wink. It has not decided about you. It is thinking.',
+  'dead-reckoner': 'It points at you now. It has stopped telling anybody why.',
   thumbling: 'It has been down once, for a play that it did not care for.',
   'ringfinger-wrasse': 'It said. You are to keep it to yourself.',
   'knucklebone-goby': 'You played for it, five up. It cheats, but beautifully.',

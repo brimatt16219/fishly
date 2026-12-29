@@ -20,6 +20,8 @@ interface SmallLook {
   dusk: PlaceLook;
   night: PlaceLook;
   water: PlaceWater;
+  /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
+  lamps?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -251,6 +253,53 @@ const SIMMER_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Hollowkeel: a day that never quite came up, in grey-green mist, and green lanterns by night. */
+const KEEL_DAY: PlaceLook = {
+  light: 0.86,
+  ambient: 1.08,
+  saturation: 0.78,
+  tint: [0.93, 1.02, 0.96],
+  sun: hex(0xe4ecd8),
+  sunShare: 0.6,
+  sky: hex(0x9cb4ac),
+  skyShare: 0.6,
+  shafts: 0.35,
+  mist: 0.55,
+  mistTop: 2.4,
+  mistColor: hex(0xb4c8bc),
+  glow: hex(0x86f2b4),
+  glowShare: 0.3,
+  lanterns: 0.35,
+  houses: 0.2,
+  bell: 0,
+};
+const KEEL_DUSK: PlaceLook = {
+  ...KEEL_DAY,
+  light: 0.8,
+  tint: [0.96, 1, 0.95],
+  sun: hex(0xd8b488),
+  sky: hex(0x7c948c),
+  mist: 0.7,
+  mistColor: hex(0x98b0a4),
+  lanterns: 0.8,
+  houses: 0.8,
+};
+const KEEL_NIGHT: PlaceLook = {
+  ...KEEL_DAY,
+  light: 0.84,
+  ambient: 1.02,
+  saturation: 0.86,
+  tint: [0.88, 1.05, 0.98],
+  sun: hex(0xa8dcc8),
+  sky: hex(0x3c5c58),
+  skyShare: 0.5,
+  mist: 0.75,
+  mistColor: hex(0x5c8478),
+  glowShare: 0.6,
+  lanterns: 1,
+  houses: 1,
+};
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
   hush: {
     day: HUSH_DAY,
@@ -332,6 +381,23 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     },
     from: 170,
     whole: 119,
+  },
+  hollowkeel: {
+    day: KEEL_DAY,
+    dusk: KEEL_DUSK,
+    night: KEEL_NIGHT,
+    water: {
+      shallow: 0x9cc4ac,
+      mid: 0x5c9488,
+      deep: 0x34686c,
+      abyss: 0x204450,
+      foam: 0xe4f0e4,
+      limits: [0.6, 1.7, 3.2],
+      lively: 0.45,
+    },
+    lamps: 0x70e8a0,
+    from: 160,
+    whole: 104,
   },
   turnturtle: {
     day: TURTLE_DAY,
@@ -432,12 +498,17 @@ export function smallPlace(
   hour: number,
   x: number,
   z: number,
-): { look: PlaceLook; share: number; water: PlaceWater } | undefined {
+): { look: PlaceLook; share: number; water: PlaceWater; lamps?: number } | undefined {
   for (const { x: atX, z: atZ, look } of PLACED) {
     const far = Math.hypot(x - atX, z - atZ);
     if (far >= look.from) continue;
     const t = Math.min(1, (look.from - far) / (look.from - look.whole));
-    return { look: lookAt(look, hour), share: t * t * (3 - 2 * t), water: look.water };
+    return {
+      look: lookAt(look, hour),
+      share: t * t * (3 - 2 * t),
+      water: look.water,
+      ...(look.lamps !== undefined && { lamps: look.lamps }),
+    };
   }
   return undefined;
 }

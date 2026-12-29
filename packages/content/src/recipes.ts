@@ -20,8 +20,8 @@ export const BENCH: BenchRules = {
   level: 10,
   again: ['decor', 'bait', 'relic'],
   benches: [
-    // Before the woodcutter's cottage, by the west road.
-    { area: 'lanternquay', ...at.woodcutter(0.8, 5.1), reach: 2 },
+    // Under the roof of the workshop yard, beside the tackle shop.
+    { area: 'lanternquay', ...at.yard(-0.9, 1.1), reach: 2 },
     // In the village on Coral Steps, past Corin's stall.
     { area: 'lanternquay', x: 124.4, z: 389.4, reach: 2 },
     // Linnet's own in Mistmere Fen, on the Kiln Bank.

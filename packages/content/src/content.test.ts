@@ -290,10 +290,10 @@ describe('the sea', () => {
     );
     expect(
       changed((content) => {
-        const bar = placeNamed(content.sea, 'gullwing-bar');
-        if (bar) bar.z = 1240;
+        const steps = placeNamed(content.sea, 'coral-steps');
+        if (steps) steps.z = 1240;
       }),
-    ).toContain('Place "gullwing-bar": it is too near the edge of the sea to sail round.');
+    ).toContain('Place "coral-steps": it is too near the edge of the sea to sail round.');
   });
 });
 

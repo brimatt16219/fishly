@@ -148,16 +148,17 @@ export const FLIGHTS: readonly Flight[] = [
       [-6, 9, -2],
     ],
   },
-  { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
   {
-    place: 'brokenback-reef',
-    line: 'It came to stay',
-    seconds: 4.2,
+    place: 'hollowkeel',
+    line: 'She said port, he said starboard',
+    seconds: 5.6,
     stops: [
-      [14, 1.5, -8.5],
-      [0, 2.5, -4],
+      [-30, 3, 40],
+      [-18, 6, 14],
+      [4, 9, -6],
     ],
   },
+  { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
   // Up the street, over the baths and round the kettle to what its spout is for.
   {
     place: 'simmerdown',
@@ -168,27 +169,6 @@ export const FLIGHTS: readonly Flight[] = [
       [4, 8, 22],
       [2, 13, -14],
     ],
-  },
-  {
-    place: 'gullwing-bar',
-    line: 'The last place to stand before the Deep',
-    seconds: 4,
-    stops: [
-      [14, 0.5, 1],
-      [-12, 0.5, 2],
-    ],
-  },
-  {
-    place: 'drizzle-end',
-    line: 'One cloud, and it lives here',
-    seconds: 3.4,
-    stops: [[-1, 3, -1]],
-  },
-  {
-    place: 'snuffed-light',
-    line: 'Somebody very tall blew it out',
-    seconds: 3.6,
-    stops: [[0, 7, 0]],
   },
   { place: 'open-palm', line: 'Whose hand, nobody says', seconds: 3.6, stops: [[0, 2, -4.5]] },
   {

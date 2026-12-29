@@ -3,9 +3,9 @@ import { inRoom } from './insides/index.ts';
 import { BOW_WITHIN, ICE_BLOCK } from './insides/larderInside.ts';
 import { CINDERBLOOM_AT } from './places/cinderbloomBeds.ts';
 import { GLASSWRACK, KILN_MOUTH } from './places/glasswrack.ts';
+import { SNUFFED_LIGHT_AT } from './places/hollowkeel/at.ts';
 import { LONG_LEGS } from './places/longLegs.ts';
 import { SMITH_AT } from './places/simmerdown/at.ts';
-import { SNUFFED_LIGHT } from './places/snuffedLight.ts';
 import type { HiddenPlace, SeaPlace } from './types.ts';
 
 /** The floor of every cave. */
@@ -41,7 +41,7 @@ export const LARDER: LarderRules = {
       id: 'wax',
       name: 'warm wax',
       hint: 'The Snuffed Light: wax from the foot of the tower',
-      ...on(SNUFFED_LIGHT, -3.6, 2.6),
+      ...on({ sea: SNUFFED_LIGHT_AT }, -3.6, 2.6),
       reach: 1.7,
       label: 'Break off some wax',
       takes: 'It comes away soft. The tower was put out long ago, and nobody has told the wax.',

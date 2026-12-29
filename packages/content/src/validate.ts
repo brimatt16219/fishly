@@ -2336,8 +2336,19 @@ function checkGuide({ guide, townsfolk, rods }: Content, problems: string[]): vo
   const twice = repeated(guide.steps.map((step) => step.id));
   if (twice) problems.push(`Guide: two steps are called ${twice}.`);
   const rodName = rods.find((rod) => rod.id === guide.rod)?.name ?? '';
+  const ids = new Set(guide.steps.map(({ id }) => id));
+  const named = [guide.opens, ...Object.entries(guide.ashore).flat()];
+  for (const id of [...named, ...guide.steps.flatMap(({ next }) => next ?? [])]) {
+    if (!ids.has(id)) problems.push(`Guide: there is no step ${id}.`);
+  }
   for (const step of guide.steps) {
     const which = `Guide step ${step.id}`;
+    if ((step.doneBy === 'look') !== (step.looks !== undefined)) {
+      problems.push(`${which}: looks and doneBy look go together.`);
+    }
+    if (step.aboard && guide.ashore[step.id] === undefined) {
+      problems.push(`${which}: nothing says where it goes on ashore.`);
+    }
     if (!GUIDE_DONE_BY.includes(step.doneBy)) {
       problems.push(`${which}: doneBy ${step.doneBy} is not one of ${GUIDE_DONE_BY.join(', ')}.`);
     }

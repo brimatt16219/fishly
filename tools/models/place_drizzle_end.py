@@ -1,54 +1,20 @@
 """
 Drizzle End (task 4.2): a soggy green islet under one small grey cloud that
-never leaves. Its outlines are in packages/content/src/places/drizzleEnd.json
-and where everything stands is in drizzleEnd.ts beside it. The cloud is stood
+never leaves. Its ground is painted in place_hollowkeel.py, and where everything
+stands is in packages/content/src/places/hollowkeel/drizzle.ts. The cloud is stood
 over it by the page (apps/client/src/isles/Cloud.ts).
 """
 
 import math
 
-from kit import grow, model
-from near_kit import moved, outline, ring, sea_floor, shapes
+from kit import model
+from near_kit import ring
 
-_SHAPE = shapes("drizzleEnd")
-GROUP = "islet-drizzle-end"
-BANK = 0.5
-LAWN = 0.95
+GROUP = "islet-hollowkeel-drizzle"
 
 
 def drizzle(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
-
-
-@drizzle("isle-drizzle-end", sits="water")
-def isle_drizzle_end(m, v):
-    bank = m.uneven(outline(_SHAPE["land"]["bank"]), 2.2, 0.22)
-    m.land(grow(bank, 0.35), 0.24, -1.2, 1.6).paint("peat")
-    m.land(bank, BANK, 0.1, 0.35).paint("thatch")
-    lawn = m.uneven(outline(_SHAPE["land"]["lawn"]), 2.0, 0.2)
-    m.land(grow(lawn, 0.12), LAWN - 0.12, BANK - 0.1, 0.3).paint("fenRoot")
-    m.land(lawn, LAWN, LAWN - 0.14, 0.12).paint("grassDark")
-    # Brighter grass where the water has not lain so long.
-    for x, z, across, deep in ((6.6, -1.6, 2.6, 2.2), (-7.2, -1.6, 1.8, 2.8), (2.4, -5.8, 3.0, 1.3), (6.2, 2.6, 2.2, 1.2)):
-        patch = m.uneven([(x + px * across, z + pz * deep) for px, pz in ring(1, 8)], 9, 0.18)
-        m.land(patch, LAWN + 0.012, LAWN - 0.05, 0.05).paint("grass")
-    # The big puddle: a wet rim, and bands of depth the page's glints play over.
-    puddle = outline(_SHAPE["puddle"])
-    m.land(grow(puddle, 0.28), LAWN + 0.014, LAWN - 0.05, 0.04).paint("fenRootTop")
-    m.land(puddle, LAWN + 0.018, LAWN - 0.04, 0.02).paint("wallBlue")
-    m.land(grow(puddle, -0.5), LAWN + 0.021, LAWN - 0.04, 0.02).paint("fishBlue")
-    m.land(grow(puddle, -1.15), LAWN + 0.024, LAWN - 0.04, 0.02).paint("paintBlue")
-    # And the little ones, on grass and mud alike.
-    for x, z, size, top in (
-        (4.9, 3.5, 0.62, LAWN), (-7.6, 2.5, 0.75, LAWN), (8.9, -2.9, 0.55, LAWN), (0.9, 3.6, 0.45, LAWN),
-        (-1.6, -5.2, 0.6, LAWN), (-3.4, 6.5, 0.8, BANK), (9.4, 5.0, 0.6, BANK), (-11.9, -1.2, 0.5, BANK),
-        (0.9, 6.4, 0.5, BANK), (12.1, -2.4, 0.5, BANK),
-    ):
-        wet = m.uneven(moved(ring(1, 7, squash=0.72), x, z, size), 9, 0.08)
-        m.land(grow(wet, 0.12), top + 0.014, top - 0.04, 0.03).paint("fenRootTop")
-        m.land(wet, top + 0.02, top - 0.04, 0.02).paint("wallBlue")
-        m.land(grow(wet, -size * 0.42), top + 0.024, top - 0.04, 0.02).paint("fishBlue")
-    sea_floor(m, bank)
 
 
 @drizzle("drizzle-cloud", sits="air")

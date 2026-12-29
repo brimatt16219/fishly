@@ -250,7 +250,7 @@ describe('whoever was where nobody can simply come back to', () => {
     expect(kept.on).toBe('none');
     delete rider.seat.aboard;
     returning.back(rider.seat, kept);
-    isAt(rider, dockOf('Gullwing Bar'));
+    isAt(rider, dockOf('Flotsam Row'));
     await rider.leave();
     await owner.leave();
   });
@@ -291,7 +291,7 @@ describe('what going and coming back wins nobody', () => {
     expect(back.server.state.boats.has(back.id)).toBe(false);
     const { x, z } = back.seat.placed;
     expect(Math.hypot(x - FEN.x, z - FEN.z)).toBeGreaterThan(MIST.edge);
-    isAt(back, dockOf('Drizzle End'));
+    isAt(back, dockOf('The Snuffed Light'));
 
     // With one it lies as it lay, and may go in and out.
     await pages.store.setQuest(back.playerId, {

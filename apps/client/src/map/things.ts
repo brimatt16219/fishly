@@ -19,10 +19,13 @@ export interface OnMap {
 /** What nobody has a map of: ways in, which are to be found by looking. */
 const WAYS_IN = /door|gap\b|hole|hatch|stairhead|hidden/;
 const PLANTS =
-  /^(tree|birch|palm|orchard-trunk)|(tree|pine|palm|birch|cherry|maple|bamboo|willow|cycad|hedge|thicket)\b/;
+  /^(tree|birch|palm|orchard-trunk)|(tree|pine|palm|birch|cherry|maple|bamboo|willow|cycad|hedge|thicket|thorn)\b/;
 const HOUSES =
   /house|hut\b|shop|hall\b|shed\b|cottage|shack|harbour|kiosk|tent\b|cabin|booth|stall|kiln|home\b|pub\b|office|lodge|loft|tower|belfry|shrine|roof|forge/;
 const PAVING = /^flagstone|duckboard|paving|-path\b|guild-square/;
+/** Halves of a ship as large as a hill: a landmark, however much ground it covers. Its rigging would hide it. */
+const HULLS = /-(stern|bow)$/;
+const RIGGING = /-(foremast|mizzen)$/;
 const ROUND_ROCKS = /^(boulder|rock)$|sea-stack/;
 
 /** From how high a thing counts, in metres. A bush is no tree, and a bench no house. */
@@ -51,7 +54,13 @@ export function onMapOf(
     return { kind: 'path', colour: colour('path'), rim: colour('path'), box };
   }
   const covers = wide * long;
-  if (tall < TALL || covers > MOST || WAYS_IN.test(name)) return undefined;
+  if (
+    tall < TALL ||
+    (covers > MOST && !HULLS.test(name)) ||
+    WAYS_IN.test(name) ||
+    RIGGING.test(name)
+  )
+    return undefined;
   if (PLANTS.test(name) || isGrowth(name)) {
     const crown = Math.min(CROWN, (wide + long) / 4);
     const box = [-crown, -crown, crown, crown] as const;
@@ -60,6 +69,9 @@ export function onMapOf(
   const box = [lowX, lowZ, highX, highZ] as const;
   if (ROUND_ROCKS.test(name))
     return { kind: 'round', colour: colour('boulder'), rim: INK_EDGE, box };
+  if (HULLS.test(name) && covers > MOST) {
+    return { kind: 'box', colour: colour('wood'), rim: INK_EDGE, box };
+  }
   const isHouse = group === 'buildings' || HOUSES.test(name);
   if (!isHouse && covers < LEAST) return undefined;
   const hex = ROOFS[name];

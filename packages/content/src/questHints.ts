@@ -62,7 +62,7 @@ const HINTS: Readonly<Record<string, Readonly<Record<number, Hints>>>> = {
     2: [
       'A name is painted on both ends of a ship.',
       'One end of this one went down. The other is still up, for anybody who sails by.',
-      'Brokenback Reef. Go to the stern, and read what is left.',
+      'The big ship on Hollowkeel. Go to the half with the lanterns, in between her ribs, and read.',
     ],
     3: [
       'She sells what others have stopped looking for.',

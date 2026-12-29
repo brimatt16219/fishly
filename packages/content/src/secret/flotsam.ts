@@ -22,7 +22,7 @@ export const FLOTSAM_ODDS: FlotsamOdds = {
     'brokenback-reef': [
       [0.6, 5.2],
       [-10.2, 2.8],
-      [10, -0.8],
+      [10, 4],
     ],
     'tidelight-knoll': [
       [15, -9],
@@ -31,9 +31,9 @@ export const FLOTSAM_ODDS: FlotsamOdds = {
     ],
     'gullwing-bar': [
       [-18.6, 2.2],
-      [-8.6, -2.4],
+      [2, 4],
       [13.4, -1.6],
-      [24.8, 8.4],
+      [22, 3],
     ],
   },
 };

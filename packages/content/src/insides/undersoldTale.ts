@@ -98,7 +98,7 @@ export const UNDERSOLD_FOLK: readonly Townsperson[] = [
     greeting: 'That is a coat. I can hear it.',
     lines: [
       'I do not see well, and it has never held me back. Everybody looks exactly as I imagine them.',
-      'Put it on at the wardrobe by the market stalls upstairs. The mirror down here is mine, and it is shy.',
+      'Put it on at the Last Peg, by the market stalls upstairs. The mirror down here is mine, and it is shy.',
       'The shadow is second-hand. The last gentleman stood still too long, and it went home without him.',
     ],
     after: {

@@ -393,17 +393,31 @@ export function pieceSeats(
 /** How the ids of all the seats of a piece begin. */
 export const seatsOfPiece = (id: string): string => `piece-${id}-`;
 
+/** How far from a wardrobe at home one may change at it, in metres. */
+export const DRESSES_WITHIN = 1.1;
+
+/** The wardrobe that somebody stands at in a hall, given from the hall's own middle. */
+export const dresserNear = (
+  rules: AquariumRules,
+  pieces: readonly PlacedPiece[],
+  at: { x: number; z: number },
+  within = DRESSES_WITHIN,
+): { id: string; name: string } | undefined =>
+  pieceNear(rules, pieces, at, within, ({ dresses }) => dresses === true);
+
 /** The piece somebody stands beside, the nearest if there are several: by its edge, not its middle. */
 export function pieceNear(
   rules: AquariumRules,
   pieces: readonly PlacedPiece[],
   { x, z }: { x: number; z: number },
+  within = 0.6,
+  is: (kind: FurnitureKind) => boolean = () => true,
 ): { id: string; name: string } | undefined {
   let best: { id: string; name: string } | undefined;
-  let nearest = 0.6;
+  let nearest = within;
   for (const { id, kind: kindId, at } of pieces) {
     const kind = kindOfPiece(rules, kindId);
-    if (!kind) continue;
+    if (!kind || !is(kind)) continue;
     const [cos, sin] = [COS[at.turn] ?? 1, SIN[at.turn] ?? 0];
     const [dx, dz] = [x - at.x, z - at.z];
     const across = Math.max(0, Math.abs(dx * cos - dz * sin) - kind.size[0] / 2);

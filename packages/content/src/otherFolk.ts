@@ -168,8 +168,8 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     id: 'stickley',
     name: 'Mr Stickley',
     role: 'Sitting tenant',
-    // On his rock at the landing of the Snuffed Light.
-    ...at(-73.8, 222.9, 0.6, 15),
+    // On his rock by the Snuffed Light.
+    ...at(-139.8, 87.9, 0.6, 15),
     neck: 0.5,
     greeting: 'I was here first.',
     lines: [

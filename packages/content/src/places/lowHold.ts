@@ -22,14 +22,14 @@ const box = (x0: number, z0: number, x1: number, z1: number): Corner[] => [
 ];
 
 /**
- * The Low Hold, inside the wreck at Brokenback Reef. It lies past the edge of
+ * The Low Hold, under the hold of the Compromise, at Hollowkeel. It lies past the edge of
  * the sea, where nobody can sail and no chart shows it: the only way in is the
- * hatch in the wreck's deck, and the only way out the ladder (`hold.ts`).
+ * hatch in her floor, and the only way out the ladder (`hold.ts`).
  */
 export const LOW_HOLD_AT: SeaPlace = {
   id: 'low-hold',
   name: 'The Low Hold',
-  note: 'The flooded inside of the wreck at Brokenback Reef.',
+  note: 'The flooded bottom of the wreck at Hollowkeel.',
   x: 0,
   z: 1700,
   radius: 40,

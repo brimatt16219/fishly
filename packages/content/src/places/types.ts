@@ -109,6 +109,11 @@ export interface LargePlaceData {
   more?: readonly Omit<BoatDock, 'area'>[];
   /** By its shrine: where whoever is knocked out near here wakes. */
   wakes?: readonly Corner[];
+  /**
+   * The middles of its ways, for the maps. With them the maps also paint its ground in the colours
+   * of its own models, level by level (`apps/client/src/map/ground.ts`).
+   */
+  roads?: readonly (readonly Corner[])[];
   /** Where its gear against cold, storm or depth is sold. */
   gearShop?: Omit<GearShop, 'place'>;
   /** Those that lie nearest the dock first: they are built first for a player who is put down there. */

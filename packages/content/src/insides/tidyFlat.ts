@@ -1,5 +1,6 @@
 import { placeNamed } from '../districts.ts';
 import type { Inside, RoomShape } from '../insideTypes.ts';
+import { BAR_DOOR } from '../places/hollowkeel/at.ts';
 import { SEA } from '../sea.ts';
 import type { HiddenPlace } from '../types.ts';
 import shapes from './tidyFlat.json' with { type: 'json' };
@@ -24,13 +25,11 @@ const DESK = { x: 3.7, z: -1.9 } as const;
 const CLOCKS = { x: -0.7, z: -2.9 } as const;
 
 const bar = placeNamed(SEA, 'gullwing-bar') ?? { x: 0, z: 0 };
-/** The door, round the middle of the bar. */
-export const BAR_DOOR = { x: 2.4, z: -3.4 } as const;
 
 export const FLAT_INSIDE: Inside = {
   id: 'the-tidy-flat',
   name: 'The Tidy Flat',
-  of: 'gullwing-bar',
+  of: 'hollowkeel',
   pack: 'flat',
   rooms: [
     {
@@ -117,7 +116,7 @@ export const flatHidden = (
 ): readonly HiddenPlace[] => [
   {
     id: 'eight-tea-cosies',
-    island: 'gullwing-bar',
+    island: 'hollowkeel',
     name: 'Eight tea cosies',
     hint: 'Time was put to bed, behind a door without a house.',
     ...inRoom('tidy-flat', CLOCKS.x, CLOCKS.z + 1),
@@ -132,7 +131,7 @@ export const flatHidden = (
   },
   {
     id: 'a-neat-pile',
-    island: 'gullwing-bar',
+    island: 'hollowkeel',
     name: 'A neat pile of envelopes',
     hint: 'Not one of the envelopes has gone anywhere.',
     ...inRoom('tidy-flat', DESK.x - 1.2, DESK.z),
