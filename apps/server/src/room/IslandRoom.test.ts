@@ -1,6 +1,6 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, RARE_WEATHERS, SEA_MAP } from '@fishly/content';
+import { LOOKS, onQuay, RARE_WEATHERS, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type ClientMessage,
@@ -123,9 +123,9 @@ describe('the island room', () => {
   it('shows a walk to the others, and forgets a player who leaves', async () => {
     const walker = await join();
     const watcher = await join();
-    walker.room.send(ROOM.move, { x: 2.5, z: 12.3, facing: 1 });
-    await until(() => watcher.state().players.get(walker.room.sessionId)?.x === 2.5);
-    expect(watcher.state().players.get(walker.room.sessionId)?.z).toBeCloseTo(12.3, 5);
+    walker.room.send(ROOM.move, { x: SPAWN.x + 0.5, z: SPAWN.z + 0.3, facing: 1 });
+    await until(() => watcher.state().players.get(walker.room.sessionId)?.x === SPAWN.x + 0.5);
+    expect(watcher.state().players.get(walker.room.sessionId)?.z).toBeCloseTo(SPAWN.z + 0.3, 5);
     await walker.room.leave();
     await until(() => !watcher.state().players.has(walker.room.sessionId));
     await watcher.room.leave();
@@ -133,21 +133,21 @@ describe('the island room', () => {
 
   it('stops a move farther than walking allows, and tells the browser where it is', async () => {
     const player = await join();
-    // Along the dock, out to sea.
-    player.room.send(ROOM.move, { x: 2, z: 40, facing: 0 });
+    // Along the pier, out to sea.
+    player.room.send(ROOM.move, { x: SPAWN.x, z: SPAWN.z + 28, facing: 0 });
     await until(() => player.moved.length > 0);
     const corrected = player.moved[0] as { x: number; z: number };
-    expect(corrected.z).toBeGreaterThan(12);
-    expect(corrected.z).toBeLessThan(15);
+    expect(corrected.z).toBeGreaterThan(SPAWN.z);
+    expect(corrected.z).toBeLessThan(SPAWN.z + 3);
     await until(() => Math.abs(player.me().z - corrected.z) < 0.001);
     await player.room.leave();
   });
 
   it('keeps a player on the dock rather than the sea beside it', async () => {
     const player = await join();
-    player.room.send(ROOM.move, { x: 3.8, z: 12, facing: 0 });
+    player.room.send(ROOM.move, { x: SPAWN.x + 1.8, z: SPAWN.z, facing: 0 });
     await until(() => player.moved.length > 0);
-    expect(player.moved[0]).toEqual({ x: 2, z: 12, facing: 0 });
+    expect(player.moved[0]).toEqual({ x: SPAWN.x, z: SPAWN.z, facing: 0 });
     await player.room.leave();
   });
 
@@ -158,7 +158,7 @@ describe('the island room', () => {
     player.room.send(ROOM.look, { ...LOOKS.starting, hat: 'crown' });
     player.room.send(ROOM.look, { ...LOOKS.starting, top: -1 });
     await pause(150);
-    expect(player.me().x).toBe(2);
+    expect(player.me().x).toBe(SPAWN.x);
     expect(JSON.parse(player.me().look)).toEqual(LOOKS.starting);
     player.room.send(ROOM.look, { ...LOOKS.starting, hat: 'cap' });
     await until(() => JSON.parse(player.me().look).hat === 'cap');
@@ -175,12 +175,12 @@ describe('the island room', () => {
     const fisher = await join();
     const watcher = await join();
     // From the side of the dock, out to sea.
-    fisher.send({ type: 'cast', x: 2, z: 12, facing: Math.PI / 2, power: 1 });
+    fisher.send({ type: 'cast', x: SPAWN.x, z: SPAWN.z, facing: Math.PI / 2, power: 1 });
     await until(() => fisher.fishing.some((message) => message.type === 'fishing'));
     await until(() => watcher.state().players.get(fisher.room.sessionId)?.line === 'out');
     const seen = watcher.state().players.get(fisher.room.sessionId);
-    expect(seen?.bobberX).toBeCloseTo(11, 3);
-    expect(seen?.bobberZ).toBeCloseTo(12, 3);
+    expect(seen?.bobberX).toBeCloseTo(SPAWN.x + 9, 3);
+    expect(seen?.bobberZ).toBeCloseTo(SPAWN.z, 3);
     expect(seen?.casts).toBe(1);
     fisher.send({ type: 'cancel' });
     await until(() => watcher.state().players.get(fisher.room.sessionId)?.line === 'stowed');
@@ -231,8 +231,14 @@ describe('the island room', () => {
     // Colyseus's client normally waits five seconds after joining before it
     // will reconnect; a test has no time for that.
     fisher.room.reconnection.minUptime = 0;
-    fisher.room.send(ROOM.move, { x: 2.4, z: 12.5, facing: 0.5 });
-    fisher.send({ type: 'cast', x: 2.4, z: 12.5, facing: Math.PI / 2, power: 1 });
+    fisher.room.send(ROOM.move, { x: SPAWN.x + 0.4, z: SPAWN.z + 0.5, facing: 0.5 });
+    fisher.send({
+      type: 'cast',
+      x: SPAWN.x + 0.4,
+      z: SPAWN.z + 0.5,
+      facing: Math.PI / 2,
+      power: 1,
+    });
     const seen = () => watcher.state().players.get(fisher.room.sessionId);
     await until(() => seen()?.line === 'out');
     const name = seen()?.name;
@@ -259,7 +265,7 @@ describe('the island room', () => {
     // Back as the same player, in the same place, and greeted for fishing again.
     expect(seen()?.name).toBe(name);
     expect(JSON.parse(seen()?.look ?? '{}').hat).toBe('cap');
-    expect(seen()?.x).toBeCloseTo(2.4, 5);
+    expect(seen()?.x).toBeCloseTo(SPAWN.x + 0.4, 5);
     await until(() => fisher.fishing.filter((message) => message.type === 'welcome').length === 2);
     await fisher.room.leave();
     await watcher.room.leave();
@@ -377,23 +383,33 @@ describe('a move', () => {
 
   it('is taken as it is when walking could have done it', () => {
     // A tenth of a second at 3.2 metres a second, and some to spare.
-    const { placed, corrected } = acceptMove(from, { x: 2, z: 12.3, facing: 0 }, 100, 3.2);
+    const { placed, corrected } = acceptMove(
+      from,
+      { x: SPAWN.x, z: SPAWN.z + 0.3, facing: 0 },
+      100,
+      3.2,
+    );
     expect(corrected).toBe(false);
-    expect(placed).toMatchObject({ x: 2, z: 12.3, facing: 0, at: 100 });
+    expect(placed).toMatchObject({ x: SPAWN.x, z: SPAWN.z + 0.3, facing: 0, at: 100 });
   });
 
   it('stops where walking would have got to when it is too far', () => {
-    const { placed, corrected } = acceptMove(from, { x: 2, z: 30, facing: 0 }, 100, 3.2);
+    const { placed, corrected } = acceptMove(
+      from,
+      { x: SPAWN.x, z: SPAWN.z + 18, facing: 0 },
+      100,
+      3.2,
+    );
     expect(corrected).toBe(true);
     // 3.2 × 1.25 × (0.1 + 0.3) = 1.6 metres.
-    expect(placed.z).toBeCloseTo(13.6, 6);
-    expect(placed.x).toBeCloseTo(2, 6);
+    expect(placed.z).toBeCloseTo(SPAWN.z + 1.6, 6);
+    expect(placed.x).toBeCloseTo(SPAWN.x, 6);
   });
 
   it('saves up no more than a second of walking while standing still', () => {
-    const { placed } = acceptMove(from, { x: 2, z: 60, facing: 0 }, 60_000, 3.2);
+    const { placed } = acceptMove(from, { x: SPAWN.x, z: SPAWN.z + 48, facing: 0 }, 60_000, 3.2);
     // 3.2 × 1.25 × (1 + 0.3) = 5.2 metres.
-    expect(placed.z).toBeCloseTo(17.2, 6);
+    expect(placed.z).toBeCloseTo(SPAWN.z + 5.2, 6);
   });
 
   it('stays put rather than walk into deep water, a building or through a wall', () => {
@@ -401,18 +417,19 @@ describe('a move', () => {
     const step = (x: number, z: number, toX: number, toZ: number) =>
       acceptMove({ x, z, facing: 0, at: 0 }, { x: toX, z: toZ, facing: 0 }, 300, 3.2, walk);
     // Off the side of the dock.
-    expect(step(2, 12, 3.8, 12)).toMatchObject({
-      placed: { x: 2, z: 12, facing: 0, at: 300 },
+    expect(step(SPAWN.x, SPAWN.z, SPAWN.x + 1.8, SPAWN.z)).toMatchObject({
+      placed: { x: SPAWN.x, z: SPAWN.z, facing: 0, at: 300 },
       corrected: true,
     });
     // Into the tackle shop.
-    expect(step(-3.9, -1.5, -3.9, -2.4).corrected).toBe(true);
+    const shop = onQuay('tackle', 0, 0);
+    expect(step(shop.x, shop.z + 2.6, shop.x, shop.z + 1.4).corrected).toBe(true);
     // Up the bank beside the steps, which has a wall along its top.
-    expect(step(-1, 0, -1, -1.4).corrected).toBe(true);
+    expect(step(-7, 20.4, -7, 19).corrected).toBe(true);
     // Up the steps is fine.
-    expect(step(-3.4, 0.6, -3.4, -0.4).corrected).toBe(false);
+    expect(step(-10, 21.8, -10, 20.8).corrected).toBe(false);
     // A little past where the page would stop is fine too.
-    expect(step(2, 12, 3.05, 12).corrected).toBe(false);
+    expect(step(SPAWN.x, SPAWN.z, SPAWN.x + 1.05, SPAWN.z).corrected).toBe(false);
   });
 
   it('keeps the facing within one turn', () => {

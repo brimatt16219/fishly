@@ -3,6 +3,7 @@ import {
   FESTIVAL_PAGE,
   FESTIVALS,
   type Festival,
+  onQuay,
   SEA_EVENTS,
   SEA_MAP,
   SNOWED,
@@ -154,7 +155,8 @@ describe.each(FESTIVALS.map((one) => [one.name, one] as const))('the dress of %s
   const dressed = new WalkMap(SEA_MAP).with(
     openWays(SEA_MAP.ways, { ...plain, festival: fair.id }),
   );
-  const start = { x: 2, z: 12 };
+  // The middle of the street: the pier is a long way from everything.
+  const start = onQuay('market', 0, 3);
   /** Whether one can stand within reach of it, on any side, coming from the dock. */
   const reaches = (map: WalkMap, { x, z, reach }: { x: number; z: number; reach: number }) =>
     Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((turn) => {
@@ -230,13 +232,16 @@ describe.each(FESTIVALS.map((one) => [one.name, one] as const))('the dress of %s
 });
 
 it('the snow of Little Muffling lies on roofs that are there', () => {
-  for (const [building, , x, y, z, turn] of SNOWED) {
+  // It is laid on the island's own list of roofs, so none is left out and none is in the air.
+  expect(SNOWED.length).toBeGreaterThan(15);
+  for (const { x, y, z, turn = 0 } of SNOWED) {
     const under = SEA_MAP.obstacles.find(
-      (one) => one.model === building && Math.hypot(one.x - x, one.z - z) < 0.01,
+      (one) =>
+        Math.hypot(one.x - x, one.z - z) < 0.01 &&
+        Math.abs(one.y - y) < 0.01 &&
+        Math.abs((one.turn ?? 0) - turn) < 0.01,
     );
-    expect(under, `${building} at ${x}, ${z}`).toBeDefined();
-    expect(under?.y).toBeCloseTo(y);
-    expect(under?.turn ?? 0).toBeCloseTo((turn * Math.PI) / 180);
+    expect(under, `the roof at ${x}, ${z}`).toBeDefined();
   }
 });
 

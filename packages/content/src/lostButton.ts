@@ -36,11 +36,11 @@ const on = (place: string, spots: readonly (readonly [number, number])[]): Butto
 export const LOST_BUTTON: LostButtonRules = {
   spots: [
     ...on('lanternquay', [
-      [-6.7, -41.2],
-      [-25.6, -36.4],
-      [16.7, -43.2],
-      [28.8, -28.9],
-      [-40.1, -20.9],
+      [-6.7, -37.2],
+      [-32, -31],
+      [16.7, -39.2],
+      [39.4, -31.4],
+      [-47.4, -18.6],
     ]),
     ...on('coral-steps', [
       [-27.3, -27.3],

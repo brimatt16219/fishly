@@ -391,7 +391,15 @@ export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton
 export { CUTTING_ROD, LOVED_BAITS, LOVED_QUESTS } from './lovedFish.ts';
 export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
-export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
+export {
+  BLOCKING,
+  ISLAND_PATHS,
+  LANTERNQUAY_MAP,
+  onQuay,
+  QUAY_PLACES,
+  QUAY_SPAWN,
+  SEA_MAP,
+} from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
 export { MORE_BOATS } from './moreBoats.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';

@@ -16,9 +16,10 @@ import type { Corner, Footprints, IslandMap } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
 import { ISLET_BLOCKING, ISLETS } from './islets.ts';
 import shape from './lanternquay.json' with { type: 'json' };
+import { ARCHES } from './lanternquayIsland.ts';
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { QUAY_BLOCKING } from './quayThings.ts';
-import { placements } from './rows.ts';
+import { placements, type Row } from './rows.ts';
 
 export { PEGS } from '../insides/cloakroom.ts';
 export { BRIGHT_POOL } from '../insides/fleetingInsides.ts';
@@ -97,6 +98,7 @@ export { HULL_AFT, HULL_DECK, KIT, KIT_BLOCKING, kitDoor, kitShip } from './kits
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
 export { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
+export { onQuay, QUAY_PLACES, QUAY_SPAWN } from './quayPlaces.ts';
 export { placements } from './rows.ts';
 
 /**
@@ -145,6 +147,15 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   'tree-round': 1,
   'tree-pine': 0.2,
   'guild-desk': 1,
+  boutique: 1,
+  'spare-blanket': 1,
+  'district-lamp': 0.6,
+  'flower-tub': 0.9,
+  'garden-bed': 1,
+  hedge: 1,
+  'shop-hats': 0.9,
+  'boat-frame': 0.9,
+  'goods-heap': 0.9,
   ...Object.fromEntries(GUILDS.boards.map(({ id }) => [`guild-statue-${id}`, 1])),
   ...QUAY_BLOCKING,
   ...ISLET_BLOCKING,
@@ -158,6 +169,16 @@ export const TOWNSFOLK_PLACED = placements(
   TOWNSFOLK.people
     .filter(({ later, comes, travels, called }) => !later && !comes && !travels && !called)
     .map(({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const),
+);
+
+/** The two posts of every arch: what is between them is open, so its box says nothing. */
+const ARCH_POSTS = placements(
+  ARCHES.flatMap(([, x, y, z, turn = 0]) =>
+    [-2.3, 2.3].map((side): Row => {
+      const angle = (turn * Math.PI) / 180;
+      return ['dock-post', x + side * Math.cos(angle), y, z - side * Math.sin(angle)];
+    }),
+  ),
 );
 
 /** What the pieces of puzzles stand on, on every island. */
@@ -186,6 +207,7 @@ export const LANTERNQUAY_MAP: IslandMap = {
     ...PROPS,
     ...NATURE,
     ...AFLOAT,
+    ...ARCH_POSTS,
     ...TOWNSFOLK_PLACED,
     ...PUZZLES_PLACED,
   ].filter((spot) => spot.model in BLOCKING),

@@ -1,4 +1,4 @@
-import { CUPS, INSIDE_ROOMS, INSIDES, inRoom } from '@fishly/content';
+import { CUPS, INSIDE_ROOMS, INSIDES, inRoom, onQuay } from '@fishly/content';
 import {
   type CupMessage,
   cupAt,
@@ -123,7 +123,7 @@ describe('a room of an inside', () => {
       traps: { waterFor: (spot: { x: number; z: number }) => unknown };
     };
     expect(traps.waterFor(sink)).toBeUndefined();
-    expect(traps.waterFor({ x: 2, z: 32 })).toBeDefined();
+    expect(traps.waterFor(onQuay('pier', 0, 26))).toBeDefined();
   });
 
   it('finds what is hidden in it, and lets people be talked to', async () => {

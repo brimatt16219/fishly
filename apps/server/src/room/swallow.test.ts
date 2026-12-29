@@ -1,6 +1,6 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { SEA, SWALLOW } from '@fishly/content';
+import { onQuay, SEA, SWALLOW } from '@fishly/content';
 import { type ClockChange, ROOM, type SwallowMessage, toSea } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -11,6 +11,9 @@ import type { Insides } from './Insides.ts';
 import type { Seat } from './IslandRoom.ts';
 import type { Swallow } from './Swallow.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** The Swallow in a real room: in, about, out again, and what she does with whoever is on her. */
 const pages = new TestPages();
@@ -61,7 +64,7 @@ async function sailor(where: 'mouth' | 'side' = 'mouth'): Promise<Page> {
   const key = `swallow-${count++}`;
   await pages.store.give(await pages.player(key), [{ kind: 'boat', id: 'rowboat' }]);
   const page = await join(key);
-  page.stand(21, 7.6);
+  page.stand(YARD_DOCK.x, YARD_DOCK.z);
   expect(inner(page).handleBoat(page.seat, { type: 'call', boatId: 'rowboat' })).toBeUndefined();
   const afloat = boatOf(page);
   if (!afloat) throw new Error('No boat');

@@ -1,6 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { CANDLE_DOCK } from './insides/candleFolk.ts';
 import { JOKE_BOATS } from './jokeBoats.ts';
+import { at } from './maps/quayPlaces.ts';
 import { MORE_BOATS } from './moreBoats.ts';
 import { CREW_BOATS } from './places/crews/ships.ts';
 import { SMALL_PLACES } from './places/index.ts';
@@ -341,33 +342,36 @@ export const BOATS: readonly Boat[] = [
  */
 export const BOAT_DOCKS: readonly BoatDock[] = [
   {
-    // Beside Hattie, at the root of the boat dock.
+    // Beside Hattie, at the root of the boat dock. Its moorings are at both docks of the harbour.
     area: 'lanternquay',
-    x: 21,
-    z: 7.6,
+    ...at.boatDock(0, -0.8),
     reach: 2.6,
     name: 'Boatyard',
     sells: true,
     moorings: [
-      // Between the two berths, bow out; along the dock's far side; off its end; off the berths.
-      { x: 16.6, z: 13.9, turn: -90, length: 6.3, beam: 2.4 },
-      { x: 24.1, z: 12, turn: 0, length: 6.3, beam: 1.9 },
-      { x: 26, z: 18.4, turn: 0, length: 8, beam: 3.9 },
-      { x: 21, z: 22.5, turn: -90, length: 15, beam: 4.7 },
-      { x: 11.1, z: 18.8, turn: 0, length: 15, beam: 4.7 },
+      // Between the two berths of the boat dock, bow out, and between those of the east dock.
+      { ...at.boatDock(-4.4, 5.5), turn: -90, length: 6.3, beam: 2.4 },
+      { ...at.eastDock(4.4, 5.5), turn: 90, length: 6.3, beam: 2.4 },
+      // Along the inner sides of both docks.
+      { ...at.boatDock(4, 4), turn: 0, length: 6.3, beam: 1.9 },
+      { ...at.eastDock(-3.8, 3.6), turn: 0, length: 6.3, beam: 1.9 },
+      { ...at.boatDock(5.6, 13), turn: 0, length: 8, beam: 3.9 },
+      // Off the ends, and off the berths of the boat dock.
+      { ...at.boatDock(0, 14.1), turn: -90, length: 15, beam: 4.7 },
+      { ...at.boatDock(-9.6, 11.2), turn: 0, length: 15, beam: 4.7 },
+      { ...at.eastDock(0, 14.1), turn: 90, length: 15, beam: 4.7 },
     ],
   },
   {
-    // The end of the old quay's dock.
+    // The end of the old quay's pier.
     area: 'lanternquay',
-    x: 2,
-    z: 25,
+    ...at.pier(0, 17.6),
     reach: 2.8,
     name: 'Old quay',
     sells: false,
     moorings: [
-      { x: 4.5, z: 19, turn: 0, length: 6.3, beam: 1.9 },
-      { x: 2, z: 30, turn: -90, length: 15, beam: 4.7 },
+      { ...at.pier(2.5, 11.6), turn: 0, length: 6.3, beam: 1.9 },
+      { ...at.pier(0, 22.6), turn: -90, length: 15, beam: 4.7 },
     ],
   },
   // The landing bells on the islets, each with one mooring for a small boat and one for any.

@@ -114,7 +114,7 @@ export const CALDERA_QUESTS: readonly Quest[] = [
       {
         goal: 'Take the tie to Ambrose Tenley',
         waiting:
-          'By the big doors on the market lane at Lanternquay. Grey hair, grey coat, grey tie.',
+          'By the big doors on the market street at Lanternquay. Grey hair, grey coat, grey tie.',
         task: {
           by: 'talk',
           person: 'ambrose',

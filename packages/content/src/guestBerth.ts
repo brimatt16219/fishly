@@ -1,4 +1,5 @@
 import { VISITOR_FOLK, VISITOR_QUESTS } from './berthVisitors.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN, type Row } from './maps/rows.ts';
 import type { Quest, Townsperson } from './types.ts';
 
@@ -11,7 +12,7 @@ import type { Quest, Townsperson } from './types.ts';
  */
 
 /** The middle of the berth, on the lawn at the water's edge. */
-const BERTH = { x: 9.4, z: 5.9 } as const;
+const BERTH = at.guests();
 
 export const BERTH_THINGS: readonly Row[] = [
   ['guest-bench', BERTH.x - 1.5, LAWN, BERTH.z, 0],
@@ -22,7 +23,7 @@ export const BERTH_BLOCKING: Readonly<Record<string, number>> = {
   'guest-bell': 0.6,
 };
 /** What he came in: it lies before the bench. */
-export const BERTH_AFLOAT: readonly Row[] = [['guest-boat', BERTH.x - 1.7, 0, 11.1, 100]];
+export const BERTH_AFLOAT: readonly Row[] = [['guest-boat', BERTH.x - 1.7, 0, BERTH.z + 5.2, 100]];
 
 const MEETING: Quest = {
   id: 'one-word',

@@ -191,7 +191,7 @@ export const AREAS: readonly Area[] = [
       { id: 'dream-night', name: 'A Dream of Good Night' },
     ],
   },
-  // Under the market lane of Lanternquay (`insides/quayInsides.ts`): where its light has run down to.
+  // Under the market street of Lanternquay (`insides/quayInsides.ts`): where its light has run down to.
   {
     id: 'low-harbour',
     name: 'The Low Harbour',

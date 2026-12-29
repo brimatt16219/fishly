@@ -9,6 +9,7 @@ import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 import { GEM_RECIPES } from './gemGear.ts';
 import { GODSDEEP_RECIPES } from './godsdeepGear.ts';
 import { GEAR_KEYS } from './hazards.ts';
+import { at } from './maps/quayPlaces.ts';
 import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { PLUMMET } from './places/lookout.ts';
@@ -20,7 +21,7 @@ export const BENCH: BenchRules = {
   again: ['decor', 'bait', 'relic'],
   benches: [
     // Before the woodcutter's cottage, by the west road.
-    { area: 'lanternquay', x: -12.6, z: 1.9, reach: 2 },
+    { area: 'lanternquay', ...at.woodcutter(0.8, 5.1), reach: 2 },
     // In the village on Coral Steps, past Corin's stall.
     { area: 'lanternquay', x: 124.4, z: 389.4, reach: 2 },
     // Linnet's own in Mistmere Fen, on the Kiln Bank.

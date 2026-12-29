@@ -402,7 +402,7 @@ export class SocialSide {
         : []),
       {
         label: 'Visit aquarium',
-        ...(!world.isAtDoors() && { why: 'at the doors on the market lane' }),
+        ...(!world.isAtDoors() && { why: 'at the doors at the end of the market street' }),
         press: () => {
           people.close();
           world.visit(name);

@@ -1,6 +1,7 @@
 import { SLEEPER } from './caldera.ts';
 import { BELL_MARK, HIGH, LOW, STOPP } from './insides/choirInsides.ts';
 import { inRoom } from './insides/index.ts';
+import { at } from './maps/quayPlaces.ts';
 import { onSpire } from './places/choir/at.ts';
 import { SPIRE } from './places/choir/index.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
@@ -77,7 +78,7 @@ export const CHOIR_QUESTS: readonly Quest[] = [
           model: 'choir-suit-part',
           reach: 2.2,
           spots: [
-            { id: 'the-hat', x: 2.4, z: 15.6, y: 0.95 },
+            { id: 'the-hat', ...at.guests(-1.4, 2), y: 0.95 },
             { id: 'the-glove', x: 105.2, z: 405, y: 1 },
             { id: 'the-hose', x: -678.6, z: 345, y: 1 },
             { id: 'the-boot', ...onCrown(9.4, 156.2), y: 0.75 },

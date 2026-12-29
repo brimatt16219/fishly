@@ -60,7 +60,7 @@ describe('the animals of the room', () => {
     expect(await refusal(page, { type: 'hat', kind: 'cat', hat: 'paper' })).toBe('unknown');
 
     // From across the island it is not fed.
-    page.stand(2, 26);
+    page.stand(0, 50.6);
     expect(await refusal(page, { type: 'feed', kind: 'cat', itemId: sprat })).toBe('away');
     page.stand(DAY_SPOT.x + 1, DAY_SPOT.z);
 
@@ -166,8 +166,8 @@ describe('the animals of the room', () => {
     const [owner, other] = [await pages.join('animals-owner'), await pages.join('animals-other')];
     develop(owner, { pet: 'dog' });
     await until(() => mine(owner, 'dog') !== undefined, 'the dog');
-    owner.stand(2, 20);
-    other.stand(2, 21);
+    owner.stand(0, 44);
+    other.stand(0, 45);
     const stroke: PetRequest = { type: 'stroke', of: owner.id, kind: 'dog' };
     send(other, stroke);
     await until(() => owner.count(ROOM.pets, 'stroked') === 1, 'the stroke');
@@ -176,7 +176,7 @@ describe('the animals of the room', () => {
     send(owner, stroke);
     await until(() => other.count(ROOM.pets, 'stroked') === 3, 'two more');
     expect(mine(owner, 'dog')?.strokes).toBe(1);
-    other.stand(2, 12);
+    other.stand(0, 36.6);
     expect(await refusal(other, stroke)).toBe('away');
     expect(await refusal(other, { type: 'stroke', of: owner.id, kind: 'cat' })).toBe('unknown');
   }, 30_000);

@@ -197,7 +197,7 @@ export const FLEETING: FleetingRules = {
     room: 'brightfoot',
     area: 'midway-isles',
     weather: 'rainbow',
-    foot: { x: -17.5, z: -47 },
+    foot: { x: 37, z: -34 },
     turns: 2,
     lights: [
       {

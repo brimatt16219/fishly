@@ -1,5 +1,5 @@
 import { CloseCode } from '@colyseus/core';
-import { DAWDLER } from '@fishly/content';
+import { DAWDLER, onQuay } from '@fishly/content';
 import {
   type BoatMessage,
   hitchedAt,
@@ -13,6 +13,9 @@ import type { Dawdler } from './Dawdler.ts';
 import type { Fleet } from './Fleet.ts';
 import type { IslandState } from './IslandState.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** The place that walks: climbing onto it from a boat, being carried, fishing from it, and getting home. */
 const pages = new TestPages();
@@ -46,7 +49,7 @@ async function owner(key: string, ...boats: string[]): Promise<Page> {
 
 /** Puts a player at the helm of a boat of theirs that lies somewhere round the Dawdler. */
 async function sailBeside(page: Page, x: number, z: number, boatId = 'rowboat'): Promise<void> {
-  page.stand(21, 7.6);
+  page.stand(YARD_DOCK.x, YARD_DOCK.z);
   const { x: moorX, z: moorZ } = await page.ask<{ x: number; z: number }>(
     ROOM.boat,
     { type: 'call', boatId },

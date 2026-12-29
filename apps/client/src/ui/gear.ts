@@ -201,7 +201,7 @@ export function earnWords(earn: Earn): string {
       return `From the festival ${festival?.name ?? ''}, while it is on`;
     }
     case 'stall':
-      return 'Sold below the harbour, by night, every second one';
+      return 'Sold under the old boat on the market street, every second night';
     case 'crate':
       return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'wardrobe':

@@ -1,3 +1,4 @@
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import { QUAY_WATER } from './passengers.ts';
 import type { Quest, Title, Townsperson } from './types.ts';
@@ -10,8 +11,8 @@ import type { Quest, Title, Townsperson } from './types.ts';
  */
 export const POSTHASTE_QUEST = 'the-voyage-of-posthaste';
 
-const HOME = { x: 2.5, y: LAWN, z: 6.1, turn: 20 } as const;
-const WELL = { x: 3.6, y: LAWN, z: 0.5, turn: -60 } as const;
+const HOME = { x: -2.6, y: LAWN, z: 27, turn: 20 } as const;
+const WELL = { ...at.well(1.9, -0.8), y: LAWN, turn: -60 } as const;
 /** On the sand of Gullwing Bar, three steps from the landing. */
 const NEW_WORLD = { x: -278, y: 0.55, z: 400, turn: 40 } as const;
 

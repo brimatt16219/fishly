@@ -103,7 +103,7 @@ describe('the bucket', () => {
     let at: { x: number; z: number } | undefined;
     // The nearest water that a line from somewhere on the quay gets to.
     for (let i = 0; i < 4000 && !at; i++) {
-      const from = { x: 0, z: 10 + Math.floor(i / 200) };
+      const from = { x: 0, z: 34 + Math.floor(i / 200) };
       const [turn, far] = [i * 0.7, 4 + (i % 9)];
       const spot = { x: from.x + Math.sin(turn) * far, z: from.z + Math.cos(turn) * far };
       if (!walk.waterAt(spot.x, spot.z)) continue;

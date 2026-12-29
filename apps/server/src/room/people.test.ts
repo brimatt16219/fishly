@@ -364,10 +364,10 @@ describe('a link that brings friends', () => {
 describe('who may board a boat', () => {
   it('is for its owner to say, and nobody aboard is put off', async () => {
     const [a, b] = await two();
-    a.room.send(ROOM.clock, { afloat: { x: 8, z: 40, boat: 'fishing-boat' } });
+    a.room.send(ROOM.clock, { afloat: { x: 8, z: 64, boat: 'fishing-boat' } });
     await until(() => a.seat.aboard?.ownerId === a.id, 'the boat');
     const board = () => {
-      b.stand(8, 40);
+      b.stand(8, 64);
       return b.ask<{ problem?: string; aboard?: string }>(
         ROOM.boat,
         { type: 'board', ownerId: a.id },
@@ -383,7 +383,7 @@ describe('who may board a boat', () => {
     await choose('friends');
     expect((await board()).problem).toBe('friends');
     await befriend(a, b);
-    b.stand(8, 40);
+    b.stand(8, 64);
     b.room.send(ROOM.boat, { type: 'board', ownerId: a.id });
     await until(() => b.seat.aboard?.ownerId === a.id, 'a friend aboard');
     await choose('nobody');
@@ -423,7 +423,7 @@ describe('emotes, seats and holding up a catch', () => {
     expect(pose(b)).toMatch(/^sit:bench-/);
     expect(pose(a)).not.toBe(pose(b));
     // With no seat near, the ground will do.
-    a.stand(10, -3);
+    a.stand(-21.4, 8);
     a.room.send(ROOM.act, { type: 'emote', id: 'sit' });
     await until(() => pose(a) === 'sit');
   });

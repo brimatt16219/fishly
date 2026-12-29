@@ -1,5 +1,6 @@
 import { block, LINES } from './festivalDress.ts';
 import type { Festival, KnocksDeed } from './festivalTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN, placements, type Row } from './maps/rows.ts';
 
 /**
@@ -9,8 +10,8 @@ import { DECK, LAWN, placements, type Row } from './maps/rows.ts';
  * `tools/models/festival_hollow.py`.
  */
 
-const STALL = { x: -33.4, z: -12.6 } as const;
-const POT = { x: -29.6, z: -13 } as const;
+const STALL = at.clearing(-0.8, -1.6);
+const POT = at.clearing(2, 2.4);
 
 const DOORS: KnocksDeed = {
   kind: 'knocks',
@@ -24,91 +25,91 @@ const DOORS: KnocksDeed = {
     {
       id: 'red',
       where: 'By the old quay, and embarrassed about it',
-      x: -7,
-      z: 2.4,
+      x: -6.6,
+      z: 27,
       says: '"Who is it?" says the door. It is you. "I thought so," it says, and is pleased.',
     },
     {
       id: 'teal',
       where: 'Over the bridge on the west road',
-      x: -25.6,
-      z: -7.6,
+      x: -36.4,
+      z: 13.6,
       says: 'It opens a crack. Something hands you bait, and asks if it is still Tuesday.',
     },
     {
       id: 'purple',
       where: 'By the west beach',
-      x: -38.2,
-      z: -1.4,
+      x: -46.2,
+      z: 8.6,
       says: '"Nobody is in," says nobody, and gives you something for the road.',
     },
     {
       id: 'mustard',
       where: 'On the west shore, past the stall',
-      x: -38.6,
-      z: -16.8,
+      x: -47.6,
+      z: -11,
       says: 'Behind it is the same wood, the other way round. You are just leaving.',
     },
     {
       id: 'pale',
       where: 'Deep in the wood',
-      x: -27,
-      z: -31.4,
+      x: -38.4,
+      z: -28.4,
       says: '"You knock very well," it says. "Most people only shout."',
     },
     {
       id: 'mossy',
       where: 'Where the wood ends, on the south lawn',
-      x: -16.6,
-      z: -42.4,
+      x: -14.6,
+      z: -40.4,
       says: 'Behind it is another door. Behind that one somebody is laughing.',
     },
   ],
 };
 
 const TREES: readonly (readonly [x: number, z: number, version: number])[] = [
-  [-37.4, -12.2, 0],
-  [-26.4, -10.4, 1],
-  [-33.6, -18.6, 1],
-  [-29.6, -5.2, 0],
+  [-49.2, -6.6, 0],
+  [-43.8, -8.4, 1],
+  [-44, -16.4, 1],
+  [-49, 1.4, 0],
 ];
 
 const DRESS = placements([
-  ...LINES.filter(([, , z]) => z > -40).map((at): Row => ['hollow-line', ...at]),
+  ...LINES.filter(([, , z]) => z > -38).map((line): Row => ['hollow-line', ...line]),
   // Along the west road, and over the middle of it all.
-  ['hollow-line', -26.6, LAWN, 0.9, 0],
-  ['hollow-line', -33.4, LAWN, 1.4, 0],
-  ['hollow-line', -31.4, LAWN, -10.6, 0],
+  ['hollow-line', -37.6, LAWN, 16.6, 40],
+  ['hollow-line', -41.6, LAWN, 6.6, 0],
+  ['hollow-line', -44.6, LAWN, -1.4, 0],
   ...DOORS.doors.map(({ x, z }, i): Row => ['hollow-door', x, LAWN, z, 0, i]),
   ...TREES.map(([x, z, version]): Row => ['hollow-tree', x, LAWN, z, 0, version]),
   ['hollow-stall', STALL.x, LAWN, STALL.z, 0],
   ['hollow-keeper', STALL.x + 1.5, LAWN, STALL.z + 0.1, -8],
   // Gourds at doorsteps, at the end of the dock, and wherever somebody put one down.
-  ['hollow-gourd', -1.7, LAWN, 1.7, 20, 0],
-  ['hollow-gourd', 4.7, DECK, 24.8, 30, 0],
-  ['hollow-gourd', 7.3, LAWN, -5.9, 15, 1],
-  ['hollow-gourd', 5.9, LAWN, -18.7, 0, 0],
-  ['hollow-gourd', 15, LAWN, -19.2, -10, 2],
-  ['hollow-gourd', 23, LAWN, -17.4, -40, 0],
-  ['hollow-gourd', 22.9, LAWN, -20.2, -30, 1],
-  ['hollow-gourd', -0.9, LAWN, -25.4, 60, 2],
-  ['hollow-gourd', 2.4, LAWN, -36.6, -60, 0],
-  ['hollow-gourd', 17, LAWN, -36.8, 50, 1],
-  ['hollow-gourd', 19.2, LAWN, 6.2, 0, 0],
-  ['hollow-gourd', -16.2, LAWN, -0.4, 10, 0],
-  ['hollow-gourd', -25.4, LAWN, -1.2, 20, 1],
+  ['hollow-gourd', -8.6, LAWN, 21.3, 20, 0],
+  ['hollow-gourd', at.pier(2.7, 17.4).x, DECK, at.pier(2.7, 17.4).z, 30, 0],
+  ['hollow-gourd', -3.2, LAWN, 13.2, 15, 1],
+  ['hollow-gourd', -6.2, LAWN, -18.6, 0, 0],
+  ['hollow-gourd', 1.2, LAWN, -19.2, -10, 2],
+  ['hollow-gourd', 18, LAWN, -17.4, 40, 0],
+  ['hollow-gourd', 18.2, LAWN, -25.6, 30, 1],
+  ['hollow-gourd', 27.2, LAWN, -30.9, 20, 2],
+  ['hollow-gourd', 24.9, LAWN, -15.3, -20, 0],
+  ['hollow-gourd', 16.8, LAWN, -32.8, 50, 1],
+  ['hollow-gourd', 18, LAWN, 21.3, 0, 0],
+  ['hollow-gourd', -19.2, LAWN, 16.6, 10, 0],
+  ['hollow-gourd', -34, LAWN, 17.8, 20, 1],
   ['hollow-gourd', STALL.x - 1.5, LAWN, STALL.z + 0.6, 20, 0],
   ['hollow-gourd', POT.x + 1.7, LAWN, POT.z + 0.7, -20, 2],
-  ['hollow-gourd', -34, LAWN, -5.2, 10, 1],
+  ['hollow-gourd', -40, LAWN, 9.6, 10, 1],
   // Eyes, which are there after dark.
-  ['hollow-eyes', -10.6, LAWN, -11.9, 0, 0],
-  ['hollow-eyes', -24.9, LAWN, -13.4, 20, 1],
-  ['hollow-eyes', -36, LAWN, -20.4, 30, 0],
-  ['hollow-eyes', -31, LAWN, -23, 0, 1],
-  ['hollow-eyes', -24, LAWN, -29.4, -10, 0],
-  ['hollow-eyes', -8.6, LAWN, -22.2, 0, 1],
-  ['hollow-eyes', 28.6, LAWN, -29, -20, 0],
-  ['hollow-eyes', -21.6, LAWN, -38.6, 0, 1],
+  ['hollow-eyes', -11.4, LAWN, -20.6, 0, 0],
+  ['hollow-eyes', -24.4, LAWN, -13.2, 20, 1],
+  ['hollow-eyes', -46.4, LAWN, -19.6, 30, 0],
+  ['hollow-eyes', -41, LAWN, -25.6, 0, 1],
+  ['hollow-eyes', -33, LAWN, -32.4, -10, 0],
+  ['hollow-eyes', -18, LAWN, -25, 0, 1],
+  ['hollow-eyes', 36.4, LAWN, -33.4, -20, 0],
+  ['hollow-eyes', -22, LAWN, -35.6, 0, 1],
 ]);
 
 export const WHOS_THERE: Festival = {
@@ -140,7 +141,7 @@ export const WHOS_THERE: Festival = {
   ],
   stall: {
     name: 'Not a Disguise',
-    at: 'The stall in the west wood of Lanternquay',
+    at: 'The stall in the west clearing of Lanternquay',
     keeper: 'The one in the sheet',
     says: [
       'I am a ghost. I have come as a ghost. People say that the sheet is too much.',

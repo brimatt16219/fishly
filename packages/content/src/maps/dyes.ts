@@ -24,6 +24,12 @@ export const HULL_PAINTS = [
 ] as const;
 
 /**
+ * For roofs, so that the districts of a town are told apart from far off
+ * (`lanternquayIsland.ts`): slates by a harbour, moss in a quiet quarter, and thatch.
+ */
+export const ROOFS = ['slates', 'mossed', 'thatched'] as const;
+
+/**
  * For what grows, for old stone and for wood: `rust`, `chalk` and `drowned`
  * stone; `drowned` ships; the world before ours turned to `stone`; the plants
  * of the steam by `night` and in `lime`; mushrooms in `ember`.
@@ -37,6 +43,7 @@ export const DYES = [
   'lime',
   'ember',
   ...HULL_PAINTS,
+  ...ROOFS,
 ] as const;
 
 export type Dye = (typeof DYES)[number];

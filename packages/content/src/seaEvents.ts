@@ -1,3 +1,4 @@
+import { at } from './maps/quayPlaces.ts';
 import type { RarityId } from './types.ts';
 
 /**
@@ -136,7 +137,7 @@ export const SEA_EVENTS: SeaEventRules = {
   cake: {
     name: 'The cake of many fish',
     round: { every: 2 * HOUR, after: 38 * MINUTE, lasts: 20 * MINUTE },
-    table: { x: -27, z: -3.5, reach: 2.6 },
+    table: { ...at.clearing(1.6, 6.8), reach: 2.6 },
     needs: 8,
     each: 3,
     more: MINUTE,
@@ -166,7 +167,7 @@ export const SEA_EVENTS: SeaEventRules = {
         where: 'the west shore of Lanternquay',
         comes: 'Large fish are not invited.',
         asks: 'land some under 250 g',
-        pole: { x: -26, z: 5 },
+        pole: { x: -38.8, z: 19.8 },
         under: 250,
       },
       {
@@ -184,15 +185,15 @@ export const SEA_EVENTS: SeaEventRules = {
         where: 'the south beach of Lanternquay',
         comes: 'It is up again, and leans only a little.',
         asks: 'land anything',
-        pole: { x: 16, z: -43 },
+        pole: at.beach(16, -43),
         broken: {
           finds: 'A tiny festival has fallen over. Its parts lie about, and it wants them back.',
           mended: 'The last part is in. The fair stands, and pretends it always did.',
           parts: [
-            { x: -4, z: -41, name: 'the flags' },
-            { x: 20, z: -33, name: 'the lamps' },
-            { x: 10, z: -31, name: 'the drum' },
-            { x: 0, z: -35, name: 'the gold knob' },
+            { ...at.beach(-4, -41), name: 'the flags' },
+            { ...at.beach(20, -33), name: 'the lamps' },
+            { ...at.beach(10, -31), name: 'the drum' },
+            { ...at.beach(0, -35), name: 'the gold knob' },
           ],
         },
       },

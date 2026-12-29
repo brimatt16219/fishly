@@ -9,10 +9,11 @@ import {
   ISLAND_PATHS,
   ISLAND_PROPS,
   ISLAND_WALKWAYS,
+  PAVED,
 } from './lanternquayIsland.ts';
+import { cornersOn, laidOn } from './quayPlaces.ts';
 import {
   CLIFF,
-  DECK,
   LAWN,
   pathStones,
   placements,
@@ -20,30 +21,25 @@ import {
   SAND,
   type Scatter,
   scatter,
+  seeded,
   TERRACE,
 } from './rows.ts';
 
 /**
- * Where everything stands on Lanternquay. The old quay in the middle of the
- * north coast (the dock, the green, the tackle shop on its terrace) is listed
- * here; the rest of the island and its paths are in `lanternquayIsland.ts`;
- * the wood, meadows and rocks are scattered from a seed at the end of this
- * file. It is game data so that the room can tell where players may walk (see
- * `lanternquay.ts`); the page builds the scene from it in
- * `apps/client/src/scene/places.ts`.
+ * Where everything stands on Lanternquay, as lists of placements. What is built
+ * there is written district by district in `lanternquayIsland.ts`, round the
+ * places named in `quayPlaces.ts`; here are the trees and rocks, those placed by
+ * hand and those scattered from a seed. It is game data so that the room can
+ * tell where players may walk (see `lanternquay.ts`); the page builds the scene
+ * from it in `apps/client/src/scene/places.ts`.
  *
- * x runs to the right and z towards the viewer; the dock leaves the island at
- * x = 2 and runs towards +z. Turns are in degrees: 0 faces +z, the open sea,
- * and 90 faces +x.
+ * x runs east and z north, out to sea from the pier. Turns are in degrees: 0
+ * faces north and 90 east.
  */
 
 export { CLIFF, DECK, LAWN, SAND, TERRACE } from './rows.ts';
 
-/** The tops of the piles that stand up through the dock. */
-const PILE = 1.3;
-const END_PILE = 1.5;
-
-/** The wardrobe on Lanternquay, from the game data, among the market stalls, facing the lane. */
+/** The wardrobe on Lanternquay, from the game data, beside the door of the clothes shop until that opens. */
 function wardrobeRow(): Row {
   const wardrobe = LOOKS.wardrobes.find((one) => one.area === 'lanternquay');
   if (!wardrobe) throw new Error('Lanternquay has no wardrobe');
@@ -52,197 +48,133 @@ function wardrobeRow(): Row {
 
 /** The beach and the sea floor. */
 export const SHORE = placements([['isle-shore', 0, 0, 0]]);
-/** The cliff in the north-east corner, where the lighthouse stands. */
+/** The cliff in the east, where the lighthouse stands. */
 export const CLIFF_FACES = placements([['isle-cliffs', 0, 0, 0]]);
 /** The grass, which stands on the sand. */
 export const GREEN = placements([['isle-green', 0, SAND, 0]]);
 
 /** Built things that can be walked on. */
-export const WALKWAYS = placements([
-  ['quay', 2, 0, 7.4],
-  ['dock-straight', 2, 0, 10.4],
-  ['dock-straight', 2, 0, 13.4],
-  ['dock-straight', 2, 0, 16.4],
-  ['dock-straight', 2, 0, 19.4],
-  ['dock-straight', 2, 0, 22.4],
-  ['dock-end', 2, 0, 25.7],
-  ['stone-steps', -3.4, LAWN, 0.45],
-  ...ISLAND_WALKWAYS,
-]);
+export const WALKWAYS = placements(ISLAND_WALKWAYS);
 
 /**
  * Everything with a lamp, most important first: only the first few get a
  * light that shines on the ground, and how many depends on the quality level.
  * The rest still glow.
  */
-export const LAMPS = placements([
-  ['lantern-post', -0.4, DECK, 27.1],
-  ['lantern-post', 1.0, DECK, 16.4],
-  ['lantern-post', -0.9, DECK, 8.3],
-  ['lantern-line', 2, LAWN, 5.5],
-  ['lantern-post', 2.9, LAWN, 2.2],
-  ['lantern-line', -3.6, TERRACE, -1.25],
-  ['lantern-post', 3.0, DECK, 21.4],
-  ['lantern-post', 4.9, DECK, 8.3],
-  ['fishing-boat', -0.5, 0, 20.5],
-  ['lantern-post', 4.4, DECK, 24.3],
-  ['lantern-post', 3.3, LAWN, -1.7],
-  ['lighthouse', 37, CLIFF, -1, 20],
-  ['lantern-post', -8.4, LAWN, 1.2],
-  ...ISLAND_LAMPS,
-]);
+export const LAMPS = placements(ISLAND_LAMPS);
 
-export const BUILDINGS = placements([
-  ['tackle-shop', -3.9, TERRACE, -4.0],
-  // Set back from the green, so the market lane passes its front.
-  ['hut', 4.6, LAWN, -4.4, -35],
-  ['shack', 2.2, LAWN, -7.2, 8, 1],
-  ['well', 1.1, LAWN, 0.9, 20],
-  ['fish-stall', 5.6, LAWN, 2.9, -90],
-  ...ISLAND_BUILDINGS,
-]);
+export const BUILDINGS = placements(ISLAND_BUILDINGS);
 
-export const PROPS = placements([
-  // The end of the dock.
-  ['crate', 3.9, DECK, 25.0, 17, 0],
-  ['crate', 3.7, DECK, 26.1, -11, 1],
-  ['barrel', 0.2, DECK, 26.6],
-  ['fish-crate', 3.6, DECK, 27.1, 80],
-  ['bucket', 0.9, DECK, 26.9, 29],
-  ['rope-coil', -0.1, DECK, 25.4],
-  ['crab-trap', -0.2, DECK, 24.5, 15, 1],
-  ['gull', 4.6, END_PILE, 27.2, 140],
-  ['gull', 3.1, PILE, 15.2, -60],
-  ['gull', 0.9, PILE, 9.2, 100],
-  // Along the dock.
-  ['dock-post', 0.98, DECK, 12.6],
-  ['dock-post', 3.02, DECK, 17.8],
-  ['dock-post', 0.98, DECK, 22.8],
-  ['rope-coil', 2.9, DECK, 13.0, 40],
-  ['bucket', 1.1, DECK, 19.2, -50],
-  // The quay.
-  ['crate', -0.7, DECK, 6.6, 8, 0],
-  ['crate', 0.2, DECK, 6.4, 24, 1],
-  ['barrel', 4.7, DECK, 6.6],
-  ['barrel', 5.1, DECK, 7.4],
-  ['fish-crate', 3.9, DECK, 7.9, 10],
-  ['crab-trap', 0.1, DECK, 8.2, -8, 0],
-  ['anchor', 4.0, DECK, 6.3, 30],
-  // The green behind the quay.
-  ['signpost', 4.7, LAWN, 5.0, -20],
-  ['bench', -1.2, LAWN, 4.8],
-  // Where clothes are changed. Its place is game data: the server checks players stand by it.
-  [...wardrobeRow()],
-  ['bench', -0.6, LAWN, 0.9, 90],
-  ['barrel', 4.6, LAWN, 3.9],
-  ['fish-crate', 4.5, LAWN, 2.2, -80],
-  ['crate', 6.4, LAWN, 1.3, 40, 1],
-  ['fence', 7.2, LAWN, 0.2, 80],
-  ['fence', 6.9, LAWN, 4.6, 55],
-  ['bucket', 1.9, LAWN, 0.5, 10],
-  // The rise where the tackle shop stands.
-  ['fence', -6.75, TERRACE, -1.3, -27],
-  ['fence', -0.55, TERRACE, -1.6, 44],
-  ['barrel', -1.5, TERRACE, -2.5],
-  ['crate', -6.2, TERRACE, -1.9, -15, 0],
-  ['net-rack', 0.0, TERRACE, -4.6, 75],
-  // The beach to the west, where boats are pulled up.
-  ['net-rack', -5.0, SAND, 7.3, 12],
-  ['rowboat', -7.3, SAND + 0.16, 5.9, 125, 1, 1, 9],
-  ['anchor', -4.4, SAND, 6.4, -40],
-  ['crab-trap', -3.2, SAND, 7.6, 30, 1],
-  ['crab-trap', -2.2, SAND, 7.9, -20, 0],
-  ['barrel', -4.9, LAWN, 3.6],
-  ['log-pile', -8.0, LAWN, -2.4, -20],
-  ...ISLAND_PROPS,
-]);
+export const PROPS = placements([wardrobeRow(), ...ISLAND_PROPS]);
 
-/**
- * Paving stones: from the quay to the well, then to the shop's steps and the
- * hut; and the paths in `lanternquayIsland.ts`.
- */
-export const PATHS = placements([
-  ['flagstone', 2.0, LAWN, 5.3, 0, 0],
-  ['flagstone', 1.8, LAWN, 4.3, 70, 1],
-  ['flagstone', 2.2, LAWN, 3.4, 200, 2],
-  ['flagstone', 1.9, LAWN, 2.5, 130, 0],
-  ['flagstone', 0.4, LAWN, 2.4, 20, 1],
-  ['flagstone', -0.9, LAWN, 2.2, 300, 2],
-  ['flagstone', -2.0, LAWN, 1.5, 90, 0],
-  ['flagstone', -2.9, LAWN, 1.1, 160, 1],
-  ['flagstone', 3.2, LAWN, 1.4, 240, 2],
-  ['flagstone', 3.9, LAWN, 0.3, 40, 0],
-  ['flagstone', 4.0, LAWN, -0.9, 110, 1],
-  ['flagstone', 4.2, LAWN, -1.9, 10, 2],
-  ['flagstone', 3.9, LAWN, -2.8, 150, 0],
-  ['flagstone', 4.1, LAWN, 3.0, 280, 1],
-  ['flagstone', -3.5, TERRACE, -1.5, 60, 0],
-  ['flagstone', -3.8, TERRACE, -1.95, 190, 2],
-]).concat(ISLAND_PATHS.flatMap((path, index) => pathStones(path, LAWN, 100 + index)));
+/** The paved ground, piece by piece: cobbles are turned about, so that no two lie alike. */
+const PAVING = placements(
+  PAVED.flatMap(({ model, x, z, across, down, variant }, index) => {
+    const random = seeded(300 + index);
+    return Array.from({ length: across * down }, (_, i): Row => {
+      const [a, d] = [i % across, Math.floor(i / across)];
+      return [
+        model,
+        x + (a - (across - 1) / 2) * 3,
+        LAWN,
+        z + (d - (down - 1) / 2) * 3,
+        model === 'cobbles' ? Math.floor(random() * 4) * 90 : 0,
+        variant ?? Math.floor(random() * 3),
+      ];
+    });
+  }),
+);
+
+/** Whether a spot lies on paved ground, where a path needs no stones of its own. */
+const paved = (x: number, z: number): boolean =>
+  PAVING.some((one) => Math.abs(one.x - x) < 1.5 && Math.abs(one.z - z) < 1.5);
+
+/** The paved ground, and the stones of the paths between. */
+export const PATHS = [
+  ...PAVING,
+  ...ISLAND_PATHS.flatMap((path, index) => pathStones(path, LAWN, 100 + index)).filter(
+    ({ x, z }) => !paved(x, z),
+  ),
+];
 
 const PLACED_NATURE = placements([
-  // Broad trees on the green.
-  ['tree-round', 7.0, LAWN, 0.9, 0, 0],
-  ['tree-round', -8.4, LAWN, -0.6, 90, 1],
-  ['tree-round', 0.4, LAWN, -8.4, 200, 2],
-  ['tree-round', 3.6, LAWN, -11.4, 40, 0, 0.9],
-  ['tree-round', -4.2, LAWN, 4.3, 140, 1, 0.85],
-  // Pines behind the shop.
-  ['tree-pine', -7.3, TERRACE, -5.0, 0, 1],
-  ['tree-pine', -5.5, TERRACE, -6.9, 0, 0],
-  ['tree-pine', -1.2, TERRACE, -6.8, 0, 2],
-  ['tree-pine', -0.3, TERRACE, -4.0, 0, 0, 0.85],
-  ['tree-pine', -3.6, LAWN, -8.9, 0, 1, 0.9],
-  ['tree-pine', 4.4, LAWN, -8.4, 0, 2],
-  // Bushes and flowers.
-  ['bush', -7.5, TERRACE, -2.7, 0, 0],
-  ['bush', -0.2, TERRACE, -2.9, 80, 1],
-  ['bush', 3.1, LAWN, 4.7, 30, 1],
-  ['bush', 6.3, LAWN, 4.0, 200, 2],
-  ['bush', -2.7, LAWN, 3.1, 120, 0],
-  ['bush', 9.6, LAWN, -0.4, 60, 2],
-  ['bush', -8.7, LAWN, -4.2, 10, 1],
-  ['bush', 1.5, LAWN, -4.4, 250, 0],
-  ['bush', -5.6, LAWN, -9.0, 100, 2],
-  ['flowers', 0.2, LAWN, 0.3, 0, 0],
-  ['flowers', 2.0, LAWN, 1.6, 50, 2],
-  ['flowers', -1.9, LAWN, 2.6, 0, 1],
-  ['flowers', 3.3, LAWN, -2.6, 90, 0],
-  ['flowers', 8.4, LAWN, 0.9, 10, 2],
-  ['flowers', 5.2, LAWN, 4.9, 0, 1],
-  ['flowers', -5.3, TERRACE, -1.3, 0, 2],
-  ['flowers', -1.7, TERRACE, -1.3, 70, 0],
-  ['flowers', -6.6, LAWN, -0.6, 0, 1],
-  ['flowers', 0.9, LAWN, -5.6, 30, 2],
-  ['flowers', -3.4, LAWN, 5.2, 0, 0],
-  // Rocks along the shore, and boulders standing in the sea.
-  ['rock', 6.6, 0.35, 7.3, 60, 2],
-  ['rock', -2.6, 0.35, 8.9, 300, 3],
-  ['boulder', 9.8, -0.6, 9.9, 100, 2],
-  ['boulder', -6.4, -0.7, 11.6, 170, 2, 0.8],
-  // Boulders off the cliff and the open shores.
-  ['boulder', 33, -0.6, 13, 40, 0],
-  ['boulder', 44.4, -0.5, 4, 120, 1],
-  ['boulder', 43.6, -0.6, -18, 200, 2],
-  ['boulder', 41, -0.4, -36, 300, 1],
-  ['boulder', 30, -0.5, -50, 20, 0],
-  ['boulder', 14, -0.5, -55.6, 90, 2],
-  ['boulder', -16, -0.6, -55, 250, 1, 0.9],
-  ['boulder', -35, -0.5, -46, 10, 2],
-  ['boulder', -43.4, -0.6, -24, 160, 0],
-  ['boulder', -42.8, -0.4, -2, 70, 1],
-  ['boulder', -36, -0.5, 10.8, 130, 2, 0.8],
-  ['rock', 41.2, CLIFF, 1.4, 0, 1],
+  // The arrival quay: a tree on each side, and pines behind the tackle shop.
+  ['tree-round', -18.6, LAWN, 25.4, 90, 1],
+  ...laidOn<Row>('tackle', [
+    ['tree-pine', -1.6, TERRACE, -2.9, 0, 0, 0.85],
+    ['tree-pine', 2.7, TERRACE, -2.8, 0, 2, 0.9],
+    ['tree-pine', 0.3, LAWN, -4.9, 0, 1, 0.9],
+    ['bush', 3.7, TERRACE, -2.3, 0, 0],
+    ['flowers', -1.4, TERRACE, 2.7, 0, 2],
+    ['flowers', 2.2, TERRACE, 2.7, 70, 0],
+    ['flowers', -2.7, LAWN, 4.3, 0, 1],
+    ['flowers', 3, LAWN, 4.4, 0, 0],
+  ]),
+  ['bush', -2.6, LAWN, 29.2, 120, 0],
+  ['bush', 5.6, LAWN, 28.2, 30, 1],
+  ['flowers', -7.6, LAWN, 25.4, 0, 0],
+  ['flowers', 3.2, LAWN, 25.4, 50, 2],
+  ['flowers', 7, LAWN, 26.2, 10, 1],
+  // Behind the street's two sides.
+  ['tree-round', -8.2, LAWN, 9.2, 40, 0, 0.9],
+  ['tree-round', -8.4, LAWN, -0.4, 200, 2],
+  ['tree-round', 8.6, LAWN, -6.2, 0, 2],
+  ['bush', -9.8, LAWN, 7.4, 10, 1],
+  ['bush', 7.6, LAWN, 10.6, 250, 0],
+  ['flowers', 6.8, LAWN, 2.6, 0, 1],
+  ['flowers', -5.6, LAWN, 0.2, 40, 2],
+  // Round the guild square, one at each corner that no way leaves by.
+  ['tree-round', -10.4, LAWN, -18, 30, 0],
+  ['tree-round', 8.4, LAWN, -16.6, 90, 1],
+  ['tree-round', -8.8, LAWN, -6, 90, 1, 0.9],
+  // The low door's garden and the harbour lane.
+  ['tree-round', 16.6, LAWN, 13.4, 60, 2],
+  ['tree-round', 25.6, LAWN, 4, 0, 1],
+  ['tree-round', 17.8, LAWN, -5.2, 80, 0, 0.9],
+  ['bush', 24.6, LAWN, 0.6, 30, 1],
+  ['tree-pine', 32.6, LAWN, 4.6, 0, 2],
+  ['tree-pine', 31, LAWN, -1.8, 0, 0],
+  ['tree-pine', 33.6, LAWN, 9, 0, 1, 0.9],
+  ['bush', 29.4, LAWN, 7.4, 60, 2],
+  ['bush', 33.8, LAWN, -4.4, 200, 0],
+  // The quiet quarter: fruit trees in the gardens, and one broad tree to a corner of the green.
+  ['tree-round', 27.6, LAWN, -11, 0, 1, 0.9],
+  ['tree-round', 34.4, LAWN, -26, 120, 0, 0.85],
+  ['tree-round', 42.6, LAWN, -20.2, 0, 2],
+  ['tree-round', 41, LAWN, -32, 0, 1],
+  ['tree-round', 23.4, LAWN, -37.6, 0, 0],
+  ['tree-pine', 34.6, LAWN, -35.4, 0, 1],
+  ['tree-round', 10, LAWN, -21, 20, 2, 0.9],
+  ['bush', 38.6, LAWN, -15.8, 0, 1],
+  // Along the west road, between the caves' door and the wood.
+  ['tree-round', -46.4, LAWN, 9.6, 0, 1, 0.9],
+  ['tree-round', -37.6, LAWN, -1.4, 70, 2, 0.9],
+  ['tree-pine', -49.6, LAWN, 1.2, 0, 1, 0.9],
+  ['bush', -38.4, LAWN, -7.4, 30, 1],
+  ['flowers', -39.6, LAWN, 0.6, 0, 2],
+  ['flowers', -43, LAWN, -7, 0, 0],
+  // On the cliff, behind the bench.
+  ...laidOn<Row>('lighthouse', [['rock', 4.2, CLIFF, 2.4, 0, 1]]),
+  // Rocks along the shore, and boulders standing in the sea round the whole coast.
+  ['rock', 4.6, 0.35, 31, 60, 2],
+  ['rock', -9.8, 0.35, 29.8, 300, 3],
+  ['boulder', 7.4, -0.6, 34.8, 100, 2, 0.8],
+  ['boulder', -9.4, -0.7, 34.4, 170, 2, 0.8],
+  ['boulder', 49.6, -0.6, 24.6, 40, 0],
+  ['boulder', 52.4, -0.5, 6, 120, 1],
+  ['boulder', 52, -0.6, -16, 200, 2],
+  ['boulder', 49, -0.4, -34, 300, 1],
+  ['boulder', 35, -0.5, -46, 20, 0],
+  ['boulder', 14, -0.5, -51.6, 90, 2],
+  ['boulder', -16, -0.6, -51, 250, 1, 0.9],
+  ['boulder', -40, -0.5, -42, 10, 2],
+  ['boulder', -57, -0.6, -20, 160, 0],
+  ['boulder', -56.4, -0.4, 2, 70, 1],
+  ['boulder', -46.6, -0.5, 26, 130, 2, 0.8],
 ]);
 
 /** Boats and buoys, afloat. */
-export const AFLOAT = placements([
-  ['rowboat', 0.05, 0, 13.6, 0, 0],
-  ['buoy', 11.0, 0, 27.5],
-  ['buoy', -8.4, 0, 25.6],
-  ['buoy', -4.6, 0, 15.2],
-  ...ISLAND_AFLOAT,
-]);
+export const AFLOAT = placements(ISLAND_AFLOAT);
 
 /** Everything that stands before the wilds are scattered round it. */
 const BUILT = [...WALKWAYS, ...LAMPS, ...BUILDINGS, ...PROPS, ...PATHS, ...PLACED_NATURE];
@@ -252,108 +184,124 @@ const lawn = shape.land.lawn as unknown as Scatter['area'];
 const sand = shape.land.sand as unknown as Scatter['area'];
 const terrace = shape.land.terrace as unknown as Scatter['area'];
 /** The stream, the pond at its head and their sandy banks, where nothing grows. */
-const STREAM: Scatter['area'] = [
-  [-27, 8],
-  [-27, -4.8],
-  [-26.6, -10],
-  [-26.2, -14.8],
-  [-23.6, -19.6],
-  [-18.8, -20.8],
-  [-15.4, -21],
-  [-14.3, -20.3],
-  [-11.6, -22.9],
-  [-8, -23.9],
-  [-4.3, -22.9],
-  [-1.7, -20.3],
-  [-0.7, -16.6],
-  [-1.7, -13],
-  [-4.3, -10.3],
-  [-8, -9.3],
-  [-11.6, -10.3],
-  [-14.3, -13],
-  [-16.6, -12],
-  [-16.8, -10.4],
-  [-17.4, -5],
-  [-17, 8],
+const STREAMS: readonly Scatter['area'][] = [
+  [
+    [-34.2, 30],
+    [-22.4, 30],
+    [-22.6, 14],
+    [-25, 6],
+    [-26.6, 0],
+    [-35.8, 0],
+    [-35.8, 6],
+    [-34, 14],
+  ],
+  // The pond: a ring of corners round it.
+  cornersOn(
+    'pond',
+    Array.from({ length: 12 }, (_, i): [number, number] => [
+      Math.round(Math.cos((i / 6) * Math.PI) * 80) / 10,
+      Math.round(Math.sin((i / 6) * Math.PI) * 80) / 10,
+    ]),
+  ),
 ];
 const TREES = [
   ['tree-pine', 3],
   ['tree-round', 3],
 ] as const;
-/** The wood in the south-west, round the head of the stream. */
+/** The wood in the south-west, south of the pond and along the west shore. */
 const WOOD: Scatter['area'] = [
-  [-37, -6],
-  [-27.6, -6],
-  [-27, -14],
-  [-22, -19],
-  [-15, -14],
-  [-10, -20],
-  [-8.4, -30],
-  [-12, -40],
-  [-20, -43],
-  [-30, -38],
-  [-36.4, -28],
-  [-37.4, -16],
+  [-49, -7],
+  [-43, -7],
+  [-39, -14],
+  [-30, -14.6],
+  [-22, -11.6],
+  [-13.6, -17],
+  [-11.4, -27],
+  [-12, -36],
+  [-20, -39],
+  [-29, -36.6],
+  [-41, -29],
+  [-47.6, -20],
 ];
-/** A grove between the stream's mouth and the west coast. */
+/** A grove between the stream's mouth and the caves' door. */
 const GROVE: Scatter['area'] = [
-  [-35.4, 0.2],
-  [-31.6, 3.6],
-  [-28.4, 4.4],
-  [-28.4, -1],
-  [-33, -4.6],
-  [-36.6, -4],
+  [-47.6, 7],
+  [-44, 14],
+  [-39.4, 20],
+  [-35.6, 22.6],
+  [-34.6, 14],
+  [-36, 11],
+  [-43.4, 9.6],
 ];
-/** Before the door of the Lie-Down: no tree, or nobody sees who stands there. */
-const SHED_YARD: Scatter['area'] = [
-  [-41, -6],
-  [-32.6, -6],
-  [-32.6, 3.8],
-  [-41, 3.8],
+/** The clearings: before the Lie-Down no tree, or nobody sees who stands there, and the one by the west shore. */
+const CLEARINGS: readonly Scatter['area'][] = [
+  cornersOn('lieDown', [
+    [-4, -3],
+    [4, -3],
+    [4, 6.4],
+    [-4, 6.4],
+  ]),
+  cornersOn('clearing', [
+    [-5.4, -5],
+    [4, -5],
+    [4, 6],
+    [-5.4, 6],
+  ]),
 ];
-/** Open ground with a few trees: behind the old quay, east of the houses and south of the aquarium. */
+/** Open ground with a few trees. */
 const MEADOWS: readonly Scatter['area'][] = [
+  // Between the street and the pond.
   [
-    [-10, -9],
-    [-1, -9.6],
-    [-1.6, -22],
-    [-6.6, -24],
-    [-8, -34],
-    [-6, -41],
-    [-11, -41],
+    [-19.6, 10],
+    [-10, 12],
+    [-9.4, 4],
+    [-9.4, -9],
+    [-20, -5],
   ],
+  // South of the guild square, west of the hall.
   [
-    [28, -17],
-    [37, -17],
-    [37, -30],
-    [31, -38],
-    [24, -40],
-    [22.6, -32],
-    [28, -27],
+    [-10, -18],
+    [-9.4, -31],
+    [-4, -31.4],
+    [-1, -37.6],
+    [-11, -38.6],
+    [-12.4, -24],
   ],
+  // Between the hall and the quiet quarter.
   [
-    [3, -30],
-    [12, -30],
-    [12, -38],
-    [9, -42],
-    [3, -41],
+    [6.4, -13],
+    [10.6, -13],
+    [10.6, -34],
+    [8, -38],
+    [3.6, -38],
+    [6.6, -28],
+  ],
+  // The south-east coast.
+  [
+    [36, -31],
+    [43, -31],
+    [39, -35],
+    [30, -38.6],
+    [23, -39],
+    [24, -37],
+    [34, -36.8],
   ],
 ];
 /** The top of the cliff, inside its edge. */
-const CLIFF_TOP: Scatter['area'] = [
-  [31.2, -14],
-  [31.2, 6.4],
-  [39.6, 5.6],
-  [40.8, -11.6],
-];
+const CLIFF_TOP: Scatter['area'] = cornersOn('lighthouse', [
+  [-5.8, -13],
+  [-5.8, 7.4],
+  [2.6, 6.6],
+  [3.8, -10.6],
+]);
 
 const WILDS: readonly Scatter[] = [
   {
     models: TREES,
     area: WOOD,
-    avoid: [STREAM],
+    avoid: [...STREAMS, ...CLEARINGS],
     y: LAWN,
-    count: 46,
+    count: 50,
     // Trunks well apart, so players can walk between them and be seen.
     gap: 1.5,
     sizes: [0.85, 1.25],
@@ -362,7 +310,7 @@ const WILDS: readonly Scatter[] = [
   {
     models: TREES,
     area: GROVE,
-    avoid: [STREAM, SHED_YARD],
+    avoid: STREAMS,
     y: LAWN,
     count: 7,
     gap: 1.5,
@@ -376,7 +324,7 @@ const WILDS: readonly Scatter[] = [
       ['log-pile', 1],
     ],
     area: WOOD,
-    avoid: [STREAM],
+    avoid: [...STREAMS, ...CLEARINGS],
     y: LAWN,
     count: 22,
     gap: 0.3,
@@ -391,9 +339,9 @@ const WILDS: readonly Scatter[] = [
         ['bush', 3],
       ],
       area,
-      avoid: [STREAM],
+      avoid: [...STREAMS, ...CLEARINGS],
       y: LAWN,
-      count: 9,
+      count: 8,
       gap: 2.2,
       sizes: [0.85, 1.15],
       seed: 14 + index,
@@ -416,9 +364,9 @@ const WILDS: readonly Scatter[] = [
   {
     models: [['bush', 3]],
     area: lawn,
-    avoid: [STREAM, terrace, ...cliffs],
+    avoid: [...STREAMS, terrace, ...cliffs],
     y: LAWN,
-    count: 40,
+    count: 52,
     gap: 1,
     sizes: [0.85, 1.1],
     seed: 21,
@@ -426,9 +374,9 @@ const WILDS: readonly Scatter[] = [
   {
     models: [['flowers', 3]],
     area: lawn,
-    avoid: [STREAM, terrace, ...cliffs],
+    avoid: [...STREAMS, terrace, ...cliffs],
     y: LAWN,
-    count: 90,
+    count: 130,
     gap: 1,
     sizes: [0.9, 1.1],
     seed: 22,
@@ -437,7 +385,7 @@ const WILDS: readonly Scatter[] = [
   {
     models: [['rock', 4]],
     area: sand,
-    avoid: [lawn, STREAM, ...cliffs],
+    avoid: [lawn, ...STREAMS, ...cliffs],
     y: 0.35,
     count: 30,
     gap: 3,

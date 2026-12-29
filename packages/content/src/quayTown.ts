@@ -1,3 +1,4 @@
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import type { Knower } from './townTypes.ts';
 import type { Townsperson } from './types.ts';
@@ -15,10 +16,9 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
     role: 'Postman',
     area: 'lanternquay',
     // Beside the mailbox, his bag on his hip.
-    x: 16.6,
+    ...at.postOffice(-3.2, 3.2),
     y: LAWN,
-    z: 6.8,
-    turn: 20,
+    turn: 70,
     reach: 1.9,
     greeting: 'Nothing for me, I take it.',
     lines: [
@@ -81,11 +81,11 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
     name: 'Octavia Bunting',
     role: 'Knows it all',
     area: 'lanternquay',
-    // At the south end of the market lane, where all ways cross.
-    x: 12.6,
+    // At the south end of the market street, before the hall, where all ways cross.
+    x: 1.8,
     y: LAWN,
-    z: -17.4,
-    turn: -90,
+    z: -18.4,
+    turn: -15,
     reach: 2.2,
     pose: 'sits',
     neck: 1.02,
@@ -149,9 +149,8 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
     role: 'Harbourmaster',
     area: 'lanternquay',
     // Behind his own hut, where the queue is not.
-    x: 16.8,
+    ...at.harbourmaster(0.6, -2.9),
     y: LAWN,
-    z: 0.3,
     turn: 0,
     reach: 2,
     pose: 'away',

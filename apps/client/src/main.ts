@@ -89,6 +89,7 @@ import {
   PUNTS,
   PUZZLES,
   pageOf,
+  QUAY_SPAWN,
   QUESTS,
   type QuestSight,
   type QuestSpot,
@@ -858,8 +859,8 @@ const AIR_SHARES = { all: 1, few: 0.3, none: 0 } as const;
 const PAST_TITLE = 'fishly.past-title';
 /** How much of the title's bar the models fill. Building the world has the rest. */
 const LOADED_SHARE = 0.9;
-/** What the title stands before: the harbour, and how far the picture drifts there, in metres and seconds. */
-const TITLE_VIEW = { x: 2, z: 6, drifts: 7, takes: 80 } as const;
+/** What the title stands before: the quay with the town behind it, and how far the picture drifts there, in metres and seconds. */
+const TITLE_VIEW = { x: 1, z: 22, drifts: 7, takes: 80 } as const;
 
 async function start(): Promise<void> {
   // What the player chose on the Settings screen.
@@ -915,7 +916,7 @@ async function start(): Promise<void> {
   );
   // `?gallery` shows every model in rows instead of the sea and its islands.
   const gallery = params.has('gallery') ? buildGalleryScene(models, lampLevel) : undefined;
-  const world = gallery ? undefined : new SeaScene(models, wind, lampLevel, { x: 2, z: 12 });
+  const world = gallery ? undefined : new SeaScene(models, wind, lampLevel, QUAY_SPAWN);
   const drawn = gallery ?? world;
   if (!drawn) throw new Error('There is nothing to draw');
   const { scene, lamps, plants } = drawn;
@@ -10792,7 +10793,8 @@ async function start(): Promise<void> {
       !insides?.isWaiting(seconds);
     if (adriftUntil !== undefined && seconds >= adriftUntil) {
       adriftUntil = undefined;
-      player.position.set(2, landHeight(2, 12), 12);
+      const { x, z } = QUAY_SPAWN;
+      player.position.set(x, landHeight(x, z), z);
     }
     if (canSee && seconds >= wakesAt && !wasBelow) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));

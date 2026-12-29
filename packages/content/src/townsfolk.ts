@@ -34,6 +34,7 @@ import { JAW_TOWNSFOLK } from './jawTown.ts';
 import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
+import { at } from './maps/quayPlaces.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { withNoticed } from './noticed.ts';
 import { DOORMAN } from './nuisance.ts';
@@ -87,10 +88,9 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Hattie Oakum',
     role: 'Shipwright',
     area: 'lanternquay',
-    // At the root of the boat dock, by the crates, looking down the harbour road.
-    x: 22.6,
+    // At the root of the boat dock, looking along the harbour's front.
+    ...at.boatDock(1.8, -3.4),
     y: LAWN,
-    z: 5.0,
     turn: -90,
     reach: 2.2,
     pose: 'works',
@@ -146,10 +146,9 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Ida Fairlead',
     role: 'Guild clerk',
     area: 'lanternquay',
-    // Between the four statues, looking out to the harbour road.
-    x: 16.7,
+    // On the west side of the square of the four statues, looking across it.
+    ...at.guilds(-7.1),
     y: LAWN,
-    z: -14.9,
     turn: 90,
     // Her desk stands between.
     reach: 2.8,
@@ -206,9 +205,8 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Old fisher',
     area: 'lanternquay',
     // On the old quay's pier, at its west edge, a few steps from where players arrive.
-    x: 1.0,
+    ...at.pier(-1, 7.4),
     y: DECK,
-    z: 14.8,
     turn: 90,
     reach: 2.2,
     pose: 'sits',
@@ -266,15 +264,14 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Petra Sallow',
     role: 'Stallholder',
     area: 'lanternquay',
-    // Between the two stalls on the west side of the market lane.
-    x: 8.4,
+    // Between the two stalls on the west side of the market street.
+    ...at.market(-3.7, -3),
     y: LAWN,
-    z: -10.0,
     turn: 90,
     reach: 2.2,
     greeting: 'Fresh off the boats!',
     lines: [
-      'The fish stall on the green by the old quay buys whatever you land.',
+      'The fish stall on the quay buys whatever you land.',
       'Price goes by weight: a heavy fish of a kind fetches more than a light one.',
       'Mark your best fish as favourites in the bag, so you never sell one by mistake.',
     ],
@@ -309,9 +306,8 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Curator',
     area: 'lanternquay',
     // West of the aquarium hall's doors, far enough off that the doors keep their own button.
-    x: 6.2,
+    ...at.aquarium(-5, 5.4),
     y: LAWN,
-    z: -19.6,
     turn: 90,
     reach: 2.2,
     greeting: 'Open at last. Come and see!',
@@ -351,9 +347,8 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Lighthouse keeper',
     area: 'lanternquay',
     // On the cliff top, before the lighthouse, looking towards the stairs.
-    x: 34.4,
+    ...at.lighthouse(-2.6, 1.8),
     y: CLIFF,
-    z: 0.8,
     turn: -150,
     reach: 2.2,
     pose: 'away',
@@ -401,9 +396,8 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Woodcutter',
     area: 'lanternquay',
     // Before his cottage at the edge of the wood, by the west road.
-    x: -10.6,
+    ...at.woodcutter(3.6, 5.6),
     y: LAWN,
-    z: -0.6,
     turn: 0,
     reach: 2.2,
     pose: 'leans',
@@ -444,9 +438,8 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Beachcomber',
     area: 'lanternquay',
     // On the south beach, looking up towards the island.
-    x: 0.6,
+    ...at.beach(0.6, -48.4),
     y: SAND,
-    z: -48.4,
     turn: 10,
     reach: 2.2,
     greeting: 'Found anything good?',
@@ -488,11 +481,10 @@ const PEOPLE: readonly Townsperson[] = [
     name: 'Pip',
     role: 'Pond fisher',
     area: 'lanternquay',
-    // On the bank south-east of the pond, looking at the water.
-    x: -1.6,
+    // On the bank south-west of the pond, looking at the water.
+    ...at.pond(6.2, -4.8),
     y: LAWN,
-    z: -21.4,
-    turn: -53,
+    turn: 37,
     reach: 2.2,
     pose: 'away',
     neck: 0.64,

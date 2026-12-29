@@ -1,4 +1,5 @@
 import type { ParrotRules } from '../../crewTypes.ts';
+import { at as quay } from '../../maps/quayPlaces.ts';
 import type { Quest, QuestSpot, Townsperson } from '../../types.ts';
 import { onShip, QUAY } from '../lashings/at.ts';
 import { wreckAngle } from '../lashings/ships.ts';
@@ -363,11 +364,10 @@ export const CREW_QUESTS: readonly Quest[] = [
             },
             {
               id: 'quay',
-              goal: 'The end of the old quay, Lanternquay',
+              goal: 'The end of the pier, Lanternquay',
               task: {
                 by: 'visit',
-                x: 2,
-                z: 25,
+                ...quay.pier(0, 17),
                 reach: 6,
                 reads: [
                   'The Purser: "Here he bought me. For a hat. He said, to the end, that he had got the better of the man."',

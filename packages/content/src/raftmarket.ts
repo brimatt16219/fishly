@@ -60,7 +60,7 @@ export const RAFTMARKET: RaftmarketRules = {
   warns: 45,
   // Eleven, so that somebody who comes at the same hour every day meets them all.
   berths: [
-    { id: 'harbour', words: 'off the harbour of Lanternquay', x: 55, z: 66 },
+    { id: 'harbour', words: 'off the harbour of Lanternquay', x: 64, z: 74 },
     { id: 'coral', words: 'off Coral Steps', x: 113, z: 463 },
     { id: 'reef', words: 'off Brokenback Reef', x: -171, z: 150 },
     { id: 'arches', words: 'off the Whistling Arches', x: 371, z: -59 },

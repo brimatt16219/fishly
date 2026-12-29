@@ -6,6 +6,7 @@ import {
   INSIDE_ROOMS,
   INSIDES,
   NIGHT,
+  QUAY_SPAWN,
   RAIN_IDS,
   SEA_MAP,
   TOWNSFOLK,
@@ -34,7 +35,7 @@ const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 /** Where one steps ashore on each island that has insides. */
 const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
-  lanternquay: { x: 2, z: 20 },
+  lanternquay: QUAY_SPAWN,
   candlemouth: { x: -590, z: -57.8 },
   'gullwing-bar': { x: -282, z: 401.2 },
   'frostspire-reach': { x: 78.4, z: -873 },

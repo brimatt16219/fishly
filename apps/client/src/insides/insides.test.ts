@@ -62,7 +62,7 @@ describe('the insides, as the page has them', () => {
 
   it('have what lies behind a door ready before it is reached, and little else', () => {
     const { show } = setUp();
-    expect(show.wanted({ x: 2, z: 12 })).toEqual({ packs: [], rooms: { near: [] } });
+    expect(show.wanted({ x: -18, z: -8 })).toEqual({ packs: [], rooms: { near: [] } });
     const step = show.wanted({ x: 111.8, z: 386 });
     expect(step.packs).toEqual(['inside-coral']);
     expect(step.rooms.near).toContain('cup-house');

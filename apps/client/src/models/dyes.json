@@ -136,5 +136,18 @@
     "wreckHullTop": "inkIndigo",
     "wreckDeck": "ashDark",
     "wreckDeckDark": "slateViolet"
+  },
+  "slates": {
+    "roof": "stormSlateLight",
+    "roofDark": "stormSlate",
+    "roofBlue": "clothNavy"
+  },
+  "mossed": {
+    "roof": "ruinMoss",
+    "roofDark": "clothGreen"
+  },
+  "thatched": {
+    "roof": "thatch",
+    "roofDark": "thatchWet"
   }
 }

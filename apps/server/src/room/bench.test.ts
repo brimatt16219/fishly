@@ -145,7 +145,7 @@ describe('the workbench', () => {
   });
 
   it('says why not, and changes nothing', async () => {
-    const far = await join('bench-away', { at: { x: 2, z: 12 } });
+    const far = await join('bench-away', { at: { x: 0, z: 44 } });
     expect(await far.make('wicker-pot')).toEqual({ type: 'refused', problem: 'away' });
     const young = await join('bench-young', { xp: 0 });
     expect(await young.make('wicker-pot')).toEqual({ type: 'refused', problem: 'level' });

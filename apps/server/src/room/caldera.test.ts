@@ -1,4 +1,4 @@
-import { SEA, SEA_MAP, SLEEPER } from '@fishly/content';
+import { onQuay, SEA, SEA_MAP, SLEEPER } from '@fishly/content';
 import { turned } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { ROOM, type ServerMessage, WalkMap, WOULD_BURN } from '@fishly/shared';
@@ -145,7 +145,7 @@ describe('the lullaby', () => {
     for (const page of [one, other]) {
       expect(water(page, lava)).toMatchObject({ liquid: 'lava', wait: SLEEPER.wait });
       expect(water(page, at(-6, 53))).toMatchObject({ wait: SLEEPER.wait });
-      expect(water(page, { x: 2, z: 32 })?.wait).toBeUndefined();
+      expect(water(page, onQuay('pier', 0, 26))?.wait).toBeUndefined();
     }
     // Played out, it cannot be played on, and it begins again the next time he stirs.
     await strike(one, 0);

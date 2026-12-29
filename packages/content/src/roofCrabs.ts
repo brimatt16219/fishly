@@ -1,6 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import { onSpire } from './places/choir/at.ts';
 import { onDangles } from './places/dangles/at.ts';
@@ -58,7 +59,7 @@ const CRABS: readonly Written[] = [
   {
     town: 'lanternquay',
     name: 'Crab in a Straw Hat',
-    at: round('lanternquay')(-13.4, -3.2),
+    at: at.woodcutter(),
     ground: LAWN,
     up: 4.28,
     turn: 30,

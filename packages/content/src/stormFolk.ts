@@ -1,5 +1,5 @@
 import { onCrown } from './places/stormcrown/at.ts';
-import { BENCH, EYE } from './places/stormcrown/eye.ts';
+import { BENCH } from './places/stormcrown/eye.ts';
 import { LEVEL } from './places/stormcrown/shape.ts';
 import type { HiddenPlace, Townsperson } from './types.ts';
 

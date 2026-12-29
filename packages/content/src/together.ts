@@ -1,3 +1,5 @@
+import { at } from './maps/quayPlaces.ts';
+
 /**
  * Things to do with somebody else (task 5.59): the late bench, two errands for two friends,
  * a raft for whoever has sat about in company, and two games on the south beach. What needs
@@ -61,35 +63,28 @@ export interface CompanyRules {
 }
 
 export const TOGETHER: CompanyRules = {
-  board: { x: -9.6, z: -40.6, reach: 2 },
+  board: { ...at.beach(-9.6, -41.4), reach: 2 },
   // On the headland, under the lamp, looking out to sea.
-  bench: { x: 33.6, z: 7.6, from: 20, to: 5, seconds: 40, title: 'room-for-two' },
+  bench: { ...at.lighthouse(-3.4, 8.6), from: 20, to: 5, seconds: 40, title: 'room-for-two' },
   raft: { people: 4, near: 4, seconds: 60, boat: 'bench-raft' },
   errands: {
     rope: {
       name: 'Both Ends',
       words: 'A rope wants stretching. One friend to a post, and stand still.',
-      ends: [
-        { x: 6, z: -41 },
-        { x: 14, z: -41 },
-      ],
+      ends: [at.beach(3.4, -41), at.beach(10.6, -41)],
       reach: 1.8,
       seconds: 10,
     },
     wave: {
       name: 'Wave Back',
       words: 'Wave from the end of the old quay to the end of the boat dock.',
-      ends: [
-        { x: 2, z: 25.7 },
-        { x: 21, z: 17.7 },
-      ],
+      ends: [at.pier(0, 18.3), at.boatDock(0, 9.3)],
       reach: 3,
       seconds: 8,
     },
   },
   ball: {
-    x: -14,
-    z: -45,
+    ...at.beach(-14, -45),
     radius: 4,
     reach: 2.2,
     early: 0.5,
@@ -99,5 +94,5 @@ export const TOGETHER: CompanyRules = {
     least: 1.7,
     told: 10,
   },
-  castle: { x: -22.5, z: -46, reach: 2, towers: 6, highest: 4, seconds: 10, stands: 900 },
+  castle: { ...at.beach(-22.5, -46), reach: 2, towers: 6, highest: 4, seconds: 10, stands: 900 },
 };

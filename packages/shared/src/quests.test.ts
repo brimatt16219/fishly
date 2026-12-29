@@ -1,4 +1,4 @@
-import type { Puzzle, Quest } from '@fishly/content';
+import { onQuay, type Puzzle, type Quest } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { openWays } from './bell.ts';
@@ -194,8 +194,7 @@ describe('the steps of a quest', () => {
     const bow = {
       type: 'did',
       emote: 'bow',
-      x: 2,
-      z: 14.8,
+      ...onQuay('pier', -1, 7.4),
       time: 'day',
       weather: 'clear',
     } as const;
@@ -245,15 +244,14 @@ describe('the steps of a quest', () => {
 
   it('waits for the place and the hour', () => {
     const quest = questOf('the-shy-pond');
-    const at = (x: number, time: 'day' | 'night'): QuestEvent => ({
+    const at = (dx: number, time: 'day' | 'night'): QuestEvent => ({
       type: 'at',
-      x,
-      z: -20.5,
+      ...onQuay('pond', dx, -3.9),
       time,
       weather: 'clear',
     });
-    expect(having(quest, [at(-4.5, 'day'), at(20, 'night')]).step).toBe(0);
-    expect(having(quest, [at(-4, 'night')]).step).toBe(1);
+    expect(having(quest, [at(3.3, 'day'), at(20, 'night')]).step).toBe(0);
+    expect(having(quest, [at(3.8, 'night')]).step).toBe(1);
   });
 
   it('goes by the hour and the weather only where a step asks for them', () => {
@@ -382,8 +380,9 @@ describe('puzzles', () => {
 
   it('has each stone owl look at the lighthouse when it is solved', () => {
     const puzzle = puzzleOf('old-watchers');
+    const light = onQuay('lighthouse');
     puzzle.pieces.forEach(({ x, z }, i) => {
-      const eighths = Math.round(Math.atan2(37 - x, -1 - z) / (Math.PI / 4));
+      const eighths = Math.round(Math.atan2(light.x - x, light.z - z) / (Math.PI / 4));
       expect(answerOf(puzzle.id).pieces[i]).toBe((eighths + 8) % 8);
     });
   });
@@ -550,7 +549,7 @@ describe('the long riddle', () => {
 
 describe('steps to show, wait, gather, wave and keep still', () => {
   const water = { ...harbour, rod: 'driftwood-rod' };
-  const at = { x: 1.9, z: 26, time: 'dusk', weather: 'clear' } as const;
+  const at = { ...onQuay('pier', -0.1, 18.6), time: 'dusk', weather: 'clear' } as const;
 
   it('shows somebody a fish that they mean, and no other', () => {
     const quest = questOf('still-wet');
@@ -583,8 +582,7 @@ describe('steps to show, wait, gather, wave and keep still', () => {
     const bow = {
       type: 'did',
       emote: 'bow',
-      x: 17,
-      z: -15,
+      ...onQuay('guilds', 0, 0),
       time: 'day',
       weather: 'clear',
     } as const;

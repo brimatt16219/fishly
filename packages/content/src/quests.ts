@@ -33,6 +33,7 @@ import { CRUST_QUESTS } from './insides/upperCrustFolk.ts';
 import { LATE_QUESTS } from './lateFolk.ts';
 import { LOVED_QUESTS } from './lovedFish.ts';
 import { STEPS } from './maps/coralSteps.ts';
+import { at } from './maps/quayPlaces.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { CARD_QUESTS } from './namelessCards.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
@@ -128,11 +129,11 @@ const ALL_QUESTS: readonly Quest[] = [
           model: 'glass-float',
           reach: 1.6,
           spots: [
-            { id: 'west', x: -19, y: SAND, z: -47, turn: 20 },
-            { id: 'anchor', x: -12, y: SAND, z: -50, turn: 80 },
-            { id: 'nets', x: 9.5, y: SAND, z: -47.2, turn: 140 },
-            { id: 'traps', x: 17, y: SAND, z: -50.5, turn: 200 },
-            { id: 'east', x: 22.5, y: SAND, z: -45.5, turn: 310 },
+            { id: 'west', ...at.beach(-19, -47), y: SAND, turn: 20 },
+            { id: 'anchor', ...at.beach(-12, -50), y: SAND, turn: 80 },
+            { id: 'nets', ...at.beach(9.5, -47.2), y: SAND, turn: 140 },
+            { id: 'traps', ...at.beach(17, -50.5), y: SAND, turn: 200 },
+            { id: 'east', ...at.beach(22.5, -45.5), y: SAND, turn: 310 },
           ],
         },
       },
@@ -204,7 +205,7 @@ const ALL_QUESTS: readonly Quest[] = [
       {
         goal: 'Bow to the water beside Old Bascombe',
         waiting: 'Bow. You did not do it alone. There was a good deal of sea in it.',
-        task: { by: 'emote', emote: 'bow', x: 1, z: 14.8, reach: 5 },
+        task: { by: 'emote', emote: 'bow', ...at.pier(-1, 7.4), reach: 5 },
       },
       {
         goal: 'Tell Old Bascombe it is done',
@@ -232,12 +233,11 @@ const ALL_QUESTS: readonly Quest[] = [
         waiting: 'Go when it is dark! And tell me what you see.',
         task: {
           by: 'visit',
-          x: -4.5,
-          z: -20.5,
+          ...at.pond(3.3, -3.9),
           reach: 2.2,
           time: ['night'],
           // Over the water, beside whoever stands there.
-          sight: { kind: 'lights', x: -7, y: 0.85, z: -18.5 },
+          sight: { kind: 'lights', ...at.pond(0.8, -1.9), y: 0.85 },
         },
       },
       {
@@ -275,7 +275,7 @@ const ALL_QUESTS: readonly Quest[] = [
           model: 'lost-axe',
           leaves: 'stump',
           reach: 1.7,
-          spots: [{ id: 'axe', x: -34.75, y: LAWN, z: -24.5, turn: 35 }],
+          spots: [{ id: 'axe', x: -42.25, y: LAWN, z: -24, turn: 35 }],
         },
       },
       {
@@ -292,7 +292,7 @@ const ALL_QUESTS: readonly Quest[] = [
       {
         goal: 'Stand still by Gideon, as a tree would',
         waiting: 'Trees do not fidget. Stand quite still, and let me look at you.',
-        task: { by: 'still', x: -10.6, z: -0.6, reach: 5, seconds: 8 },
+        task: { by: 'still', ...at.woodcutter(3.6, 5.6), reach: 5, seconds: 8 },
       },
       {
         goal: 'Ask Gideon how you were',
@@ -386,12 +386,11 @@ const ALL_QUESTS: readonly Quest[] = [
         waiting: 'Come up here after dark and stand by the lamp. I want you to see it.',
         task: {
           by: 'visit',
-          x: 36.5,
-          z: -3.5,
+          ...at.lighthouse(-0.5, -2.5),
           reach: 2.4,
           time: ['night'],
           // At the lamp itself.
-          sight: { kind: 'flare', x: 37, y: CLIFF + 6.95, z: -1 },
+          sight: { kind: 'flare', ...at.lighthouse(), y: CLIFF + 6.95 },
         },
       },
       {
@@ -890,11 +889,10 @@ const ALL_QUESTS: readonly Quest[] = [
     needs: { level: 45, quests: ['a-light-that-answers', 'the-jugs-song'] },
     starts: {
       // On the footbridge, a little way from the pond.
-      x: -21.95,
-      z: 2.8,
+      ...at.bridge(),
       reach: 1.8,
       time: ['night'],
-      sight: { kind: 'lights', x: -21.95, y: 1.5, z: 4.6 },
+      sight: { kind: 'lights', ...at.bridge(0, 1.8), y: 1.5 },
     },
     ask: [
       'One light has left the others in the pond. It waits by the bridge until you are close, and then it speaks.',
@@ -909,11 +907,10 @@ const ALL_QUESTS: readonly Quest[] = [
           'Her sister? Only one lamp on this coast is called she. Come up when it is too thick for me to see her.',
         task: {
           by: 'visit',
-          x: 34.4,
-          z: 0.8,
+          ...at.lighthouse(-2.6, 1.8),
           reach: 4,
           weather: ['fog'],
-          sight: { kind: 'flare', x: 37, y: CLIFF + 6.95, z: -1 },
+          sight: { kind: 'flare', ...at.lighthouse(), y: CLIFF + 6.95 },
           reads: [
             'In fog the beam has something to lie on. It goes round once, and stops for a moment over the far bar.',
             '"Nobody lives there. Go while the sun is new, and dig where a wing would fold."',
@@ -1052,7 +1049,7 @@ const ALL_QUESTS: readonly Quest[] = [
           label: 'Hold it to the water',
           reach: 2.2,
           time: ['night'],
-          spots: [{ id: 'pond', x: -4.5, y: LAWN, z: -20.5 }],
+          spots: [{ id: 'pond', ...at.pond(3.3, -3.9), y: LAWN }],
           reads: [
             'Ten lights, and they stop going round. Under them the water has stairs in it. It always had.',
             '"It is only a step down," says the lamp. "Mind the first one."',
@@ -1288,11 +1285,11 @@ export const PUZZLES: readonly Puzzle[] = [
     model: 'stone-owl',
     lift: 0.55,
     pieces: [
-      { id: 'cliff', x: 30.25, y: CLIFF, z: 6, turn: 7 },
-      { id: 'market', x: -1.5, y: LAWN, z: -14, turn: 5 },
-      { id: 'wood', x: -31.5, y: LAWN, z: -20, turn: 6 },
-      { id: 'lane', x: 30.75, y: LAWN, z: -31.25, turn: 3 },
-      { id: 'beach', x: 3, y: LAWN, z: -40, turn: 4 },
+      { id: 'cliff', ...at.lighthouse(-6.75, 7), y: CLIFF, turn: 7 },
+      { id: 'market', x: -14, y: LAWN, z: -6.5, turn: 5 },
+      { id: 'wood', x: -31.5, y: LAWN, z: -27.5, turn: 6 },
+      { id: 'lane', x: 21.25, y: LAWN, z: -34.75, turn: 3 },
+      { id: 'beach', ...at.beach(3, -40), y: LAWN, turn: 4 },
     ],
   },
   {
@@ -1478,8 +1475,7 @@ export const PASSAGES: readonly Passage[] = [
     id: 'step-down',
     label: 'Step down',
     quest: 'a-step-down',
-    x: -4.5,
-    z: -20.5,
+    ...at.pond(3.3, -3.9),
     reach: 2.2,
     to: { x: ROOM_BELOW.x, z: ROOM_BELOW.z + 9 },
   },
@@ -1490,7 +1486,7 @@ export const PASSAGES: readonly Passage[] = [
     x: ROOM_BELOW.x,
     z: ROOM_BELOW.z + 10.4,
     reach: 1.8,
-    to: { x: -4.5, z: -20.5 },
+    to: at.pond(3.3, -3.9),
   },
   ...FROST_PASSAGES,
 ];

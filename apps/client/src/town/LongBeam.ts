@@ -1,11 +1,11 @@
-import { ISLES } from '@fishly/content';
+import { ISLES, onQuay } from '@fishly/content';
 import { abs, atan, length, positionLocal, step, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { fan } from '../isles/Beam';
 import { lay, overlay } from '../render/light';
 
-/** The lamp of the lighthouse on Lanternquay (`maps/lanternquayLayout.ts`): 6.95 m above its foot. */
-const LAMP = { x: 37, y: 9.35, z: -1 };
+/** The lamp of the lighthouse on Lanternquay (`maps/quayPlaces.ts`): 6.95 m above its foot. */
+const LAMP = { ...onQuay('lighthouse'), y: 9.35 };
 /** Half as wide as the beam of the Snuffed Light, and far longer: it goes out over the last marks. */
 const HALF = (7 * Math.PI) / 180;
 const FAR = 150;

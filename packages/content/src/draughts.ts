@@ -1,5 +1,7 @@
+import { at } from './maps/quayPlaces.ts';
+
 /**
- * The draughts board on the green behind the old quay (task 5.49). Two players, or one and a
+ * The draughts board on the green of the quiet quarter, before the inn (task 5.49). Two players, or one and a
  * townsperson who does not need to see it. Nothing is staked and nothing is won: to have
  * played one game to its end is one of the Firsts, once. The rules are in
  * `packages/shared/src/draughts.ts`, and the room keeps every board.
@@ -21,8 +23,7 @@ export interface DraughtsRules {
 }
 
 export const DRAUGHTS: DraughtsRules = {
-  x: -0.1,
-  z: 3.6,
+  ...at.green(-1.5, -0.5),
   reach: 2,
   leaves: 9,
   seconds: { player: 45, house: 300 },

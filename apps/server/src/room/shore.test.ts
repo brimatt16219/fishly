@@ -1,4 +1,4 @@
-import { CLAMS, SCHOOL_NET } from '@fishly/content';
+import { CLAMS, onQuay, SCHOOL_NET } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type CaughtFish,
@@ -18,7 +18,7 @@ beforeAll(() => pages.open(), 60_000);
 afterAll(() => pages.close());
 
 /** At the end of the old quay, over the harbour. */
-const QUAY = { x: 2, z: 26 };
+const QUAY = onQuay('pier', 0, 18.6);
 
 type Inner = {
   passers: Passers;

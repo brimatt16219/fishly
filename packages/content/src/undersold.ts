@@ -1,5 +1,6 @@
 import { inRoom } from './insides/index.ts';
 import { MARKET_DOOR, STALL_SPOTS } from './insides/undersoldInsides.ts';
+import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import type { ChalkWall, MarketRules, MarketStall } from './marketTypes.ts';
 
@@ -21,7 +22,12 @@ const boards = (many: number): MarketStall['shelf'] =>
   }));
 
 /** A wall whose face looks this way, with the chalk at a hand's breadth from it. */
-const wall = (id: string, words: string, x: number, z: number, turn: 0 | 90 | -90): ChalkWall => {
+const wall = (
+  id: string,
+  words: string,
+  { x, z }: { x: number; z: number },
+  turn: 0 | 90 | -90,
+): ChalkWall => {
   const way = (turn * Math.PI) / 180;
   return {
     id,
@@ -36,7 +42,7 @@ const wall = (id: string, words: string, x: number, z: number, turn: 0 | 90 | -9
 
 /**
  * Undersold: a market below the harbour that is there only by night. Whoever
- * knocks on an old boat on the sand is asked for the word of the night. It is
+ * knocks on the old boat in the market street is asked for the word of the night. It is
  * chalked on a wall somewhere on Lanternquay, another each night, and is the
  * same for everybody in one sea, so that whoever has read it can tell a friend.
  *
@@ -65,13 +71,13 @@ export const MARKET: MarketRules = {
   },
   // Seven, so that whoever comes every second night meets them all.
   walls: [
-    wall('warehouse', 'on the west side of the warehouse', 22.26, 0.4, -90),
-    wall('gideon', "on the far end of the woodcutter's cottage", -15.64, -2.8, -90),
-    wall('aquarium', 'on the west side of the aquarium hall', 5.66, -26, -90),
-    wall('narrow-house', 'on the narrow house by the beach lane', 25.4, -20.86, 0),
-    wall('tall-house', 'on the tall house by the cliff stairs', 26.6, -13.01, 0),
-    wall('aquarium-east', 'on the east side of the aquarium hall', 15.34, -26, 90),
-    wall('south-cottage', 'on the cottage nearest the long beach', 14.2, -32.56, 0),
+    wall('warehouse', 'on the west side of the warehouse', at.warehouse(-3.34, 2.6), -90),
+    wall('gideon', "on the far end of the woodcutter's cottage", at.woodcutter(-2.24, 0.4), -90),
+    wall('aquarium', 'on the west side of the aquarium hall', at.aquarium(-4.84, -1.4), -90),
+    wall('narrow-house', 'on the bakery by the beach lane', at.bakery(-1.74, 0.2), 0),
+    wall('tall-house', 'on the tall house by the green', at.tallHouse(2.39, -0.6), 90),
+    wall('aquarium-east', 'on the east side of the aquarium hall', at.aquarium(4.84, -1.4), 90),
+    wall('south-cottage', 'on the cottage nearest the long beach', at.cottage(-2.24), 0),
   ],
   wrong: { tries: 3, seconds: 20 },
   stalls: [

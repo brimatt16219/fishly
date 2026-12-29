@@ -1,5 +1,6 @@
 import { inRoom } from './insides/index.ts';
 import { LIE_DOWN_AT, LIE_DOWN_BEDS, LIE_DOWN_LIST, LIE_DOWN_STOVE } from './insides/lieDown.ts';
+import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import type { ShelterRules } from './shelterTypes.ts';
 import type { Quest, Title, Townsperson } from './types.ts';
@@ -203,9 +204,9 @@ export const SHELTER_FOLK: readonly Townsperson[] = [
     name: 'Jasper Lately',
     role: 'Here for the evening',
     area: 'lanternquay',
-    x: 1.4,
+    x: -23.4,
     y: LAWN,
-    z: -28.2,
+    z: -14.6,
     turn: -60,
     travels: true,
     later: HOME,
@@ -273,7 +274,7 @@ const NOT_QUITE_DRY: Quest = {
         name: 'The painted crab',
         model: 'painted-crab',
         label: 'Go in front',
-        from: { x: 1.9, y: LAWN, z: -17.6, turn: -60 },
+        from: { x: -22.6, y: LAWN, z: 3.4, turn: -60 },
         to: SHED,
         along: 'Lead the crab to the Lie-Down on dry land',
         says: [
@@ -347,7 +348,7 @@ const SOMEBODY_BEHIND_YOU = counted(
       {
         say: 'How do I know when one is about?',
         answer:
-          'It is on the notice board, in the market lane. The board is never sure what it is. It is sure where.',
+          'It is on the notice board, on the quay. The board is never sure what it is. It is sure where.',
       },
       {
         say: 'I have helped with one already.',
@@ -364,8 +365,7 @@ const SOMEBODY_BEHIND_YOU = counted(
   },
   {
     goal: 'Help in a hunt, and be followed home',
-    waiting:
-      'The notice board in the market lane says when and where. Being there and helping will do.',
+    waiting: 'The notice board on the quay says when and where. Being there and helping will do.',
     lines: [
       'You see? It did not even knock. It went in, and turned round three times, and that was that.',
       'I have put a bowl out, for the ones who are too tired to come as far as the door.',
@@ -457,7 +457,7 @@ const FULL_HOUSE = counted(
 );
 
 /** The end of the boatyard's pier has its own waiters; he stands on the shore side of it. */
-const PIER = { x: 20.4, y: DECK, z: 9.6, turn: 170 } as const;
+const PIER = { ...at.boatDock(-0.6, 1.2), y: DECK, turn: 170 } as const;
 const STACK = { x: 99.4, y: 0.6, z: 192.4, turn: -20 } as const;
 
 const ONLY_FOR_THE_EVENING: Quest = {

@@ -1,4 +1,5 @@
 import { LAMP_ROUND } from '../lamps.ts';
+import { at } from '../maps/quayPlaces.ts';
 import { LAWN, SAND } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
@@ -11,10 +12,9 @@ export const QUAY_FOLK: readonly Townsperson[] = [
     name: 'Amos Gutteridge',
     role: 'Lamplighter',
     area: 'lanternquay',
-    // By his barrow, at the mouth of the market lane.
-    x: 11,
+    // By his barrow, a step off the market street.
+    ...at.barrow(-2, 0.1),
     y: LAWN,
-    z: -3.5,
     turn: 25,
     reach: 2.1,
     greeting: 'Got a light?',
@@ -218,9 +218,9 @@ export const QUAY_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 260, xp: 300, bait: { id: 'shore-shrimp', count: 15 } },
     leaves: [
-      { id: 'toy-boat', model: 'toy-boat', x: -9, y: 0, z: -17.8, turn: 70 },
-      { id: 'tin-cock', model: 'tin-cock', x: -11.6, y: LAWN + 4.25, z: -3.2, turn: 20 },
-      { id: 'parasol', model: 'nells-parasol', x: 1.7, y: SAND, z: -49, turn: 0 },
+      { id: 'toy-boat', model: 'toy-boat', ...at.pond(-1.2, -1.2), y: 0, turn: 70 },
+      { id: 'tin-cock', model: 'tin-cock', ...at.woodcutter(1.8), y: LAWN + 4.25, turn: 20 },
+      { id: 'parasol', model: 'nells-parasol', ...at.beach(1.7, -49), y: SAND, turn: 0 },
     ],
   },
   {
@@ -380,12 +380,11 @@ export const QUAY_HIDDEN: readonly HiddenPlace[] = [
     name: 'Back in five',
     hint: 'The harbourmaster is back in five. So says the card.',
     label: 'Knock at the shutter',
-    x: 15.7,
+    ...at.harbourmaster(-0.5, 2.55),
     y: LAWN,
-    z: 5.75,
     reach: 1.4,
     hours: { from: 17, to: 18.5, else: 'A card in the window: "BACK IN FIVE." The ink has faded.' },
-    shows: { model: 'harbour-hand', x: 15.7, y: LAWN, z: 3.2, turn: 0 },
+    shows: { model: 'harbour-hand', ...at.harbourmaster(-0.5), y: LAWN, turn: 0 },
     lines: [
       "It is five o'clock. The shutter goes up a hand's breadth, and a hand puts out a cup of tea.",
       '"Harbour dues for one, standing: none. Evening too fine." It is stamped twice. The shutter comes down.',

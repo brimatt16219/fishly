@@ -1,4 +1,4 @@
-import { RAFTMARKET } from '@fishly/content';
+import { onQuay, RAFTMARKET } from '@fishly/content';
 import {
   type BoatMessage,
   hitchedAt,
@@ -13,6 +13,9 @@ import type { Fleet } from './Fleet.ts';
 import type { IslandState } from './IslandState.ts';
 import type { Raftmarket } from './Raftmarket.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** The rafts in a real room: coming aboard, what happens to everybody as they cast off, and the stalls. */
 const pages = new TestPages();
@@ -46,7 +49,7 @@ function lay(page: Page, x: number, z: number): void {
 
 /** Puts a player at the helm of a boat of theirs that lies beside the rafts. */
 async function sailBeside(page: Page, x: number, z: number): Promise<void> {
-  page.stand(21, 7.6);
+  page.stand(YARD_DOCK.x, YARD_DOCK.z);
   const { x: moorX, z: moorZ } = await page.ask<{ x: number; z: number }>(
     ROOM.boat,
     { type: 'call', boatId: 'rowboat' },

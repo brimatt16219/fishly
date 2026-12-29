@@ -5,6 +5,7 @@ import {
   PAST_FOLK,
   PUZZLES,
   type Puzzle,
+  QUAY_SPAWN,
   QUESTS,
   type Quest,
   type QuestStep,
@@ -74,7 +75,7 @@ const MINUTE = 60_000;
 /** The room's clock as each test begins. */
 const NOON = Date.UTC(2026, 11, 22, 12);
 /** Where players arrive on Lanternquay. */
-const QUAY = { x: 2, z: 12 };
+const QUAY = { x: QUAY_SPAWN.x, z: QUAY_SPAWN.z };
 
 /**
  * A log over the real game data, with the bag, the player and both clocks in

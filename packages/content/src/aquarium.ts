@@ -11,6 +11,7 @@ import { GUILDS } from './guilds.ts';
 import { CHOICE_DECOR } from './hallGuests.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
+import { at } from './maps/quayPlaces.ts';
 import { ORROWEN_DECOR } from './orrowenGear.ts';
 import { CRAB_EARN } from './roofCrabs.ts';
 import { STILL_DECOR } from './stillOnLineGear.ts';
@@ -49,7 +50,7 @@ const TROPHIES: readonly Decor[] = GUILDS.boards.flatMap((board) =>
  */
 export const AQUARIUM: AquariumRules = {
   level: 8,
-  doors: { area: 'lanternquay', x: 10.5, z: -19.2, reach: 2 },
+  doors: { area: 'lanternquay', ...at.aquarium(0, 5.4), reach: 2 },
   entrance: { x: 0, z: 4.9, facing: Math.PI },
   exitReach: 1.7,
   tankReach: 2,

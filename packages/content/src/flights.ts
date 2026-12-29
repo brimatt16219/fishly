@@ -28,9 +28,9 @@ export const FLIGHTS: readonly Flight[] = [
     line: 'The harbour town',
     seconds: 6,
     stops: [
-      [10.5, 1, -11],
-      [24, 2, -6],
-      [37, 6, -1],
+      [2, 1, 12],
+      [24, 2, 8],
+      [44, 6, 0],
     ],
   },
   {

@@ -1,3 +1,4 @@
+import { at as onPlace } from './maps/quayPlaces.ts';
 import joints from './petJoints.json' with { type: 'json' };
 import type { PetJoints, PetRules, PetSpot } from './petTypes.ts';
 import { POSTHASTE_QUEST } from './posthaste.ts';
@@ -31,7 +32,12 @@ export const PETS: PetRules = {
       tells: 'Has never caught a fish in its life, and has opinions on how you do it.',
       clue: 'It has four favourite places in Lanternquay, one for each part of the day.',
       meets: {
-        spots: [at(2, 8.6, 20), at(8, 3, 40), at(16, -5, 20), at(1.6, -22.2, 60)],
+        spots: [
+          { ...onPlace.pier(0, 1.2), turn: 20 },
+          at(3.6, 24, 40),
+          at(12, 3.4, 20),
+          at(6.8, -19.2, 60),
+        ],
         reach: 3.2,
         asks: { by: 'still', seconds: 4 },
         shy: 'A cat. It looks past you, as if waiting for somebody who can stand still.',
@@ -229,7 +235,7 @@ export const PETS: PetRules = {
       id: 'snail',
       name: 'Hero, Retired',
       tells: 'Posthaste, explorer. He travels by boat now, and is always at home when you call.',
-      clue: 'He is on the green of Lanternquay, at full speed, and means to cross the sea.',
+      clue: 'He is by the well of Lanternquay, at full speed, and means to cross the sea.',
       meets: {
         spots: [],
         reach: 2.2,

@@ -1,11 +1,14 @@
 import { CloseCode } from '@colyseus/core';
-import { LANTERN_DRIFT } from '@fishly/content';
+import { LANTERN_DRIFT, onQuay } from '@fishly/content';
 import { type MidwayMessage, ROOM, type ServerMessage, toSea } from '@fishly/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Fleet } from './Fleet.ts';
 import type { IslandState } from './IslandState.ts';
 import type { LanternDrift } from './LanternDrift.ts';
 import { type Page, TestPages, until } from './testPages.ts';
+
+/** Beside the shipwright, where boats are called. */
+const YARD_DOCK = onQuay('boatDock', 0, -0.8);
 
 /** The raft that goes with the lights: boarding it, setting a light down, fishing by one, and dawn. */
 const pages = new TestPages();
@@ -44,7 +47,7 @@ const standOn = (page: Page, x: number, z: number, facing = 0): void => {
 
 /** Lies beside the raft in a boat of theirs, and climbs over. */
 async function board(page: Page): Promise<void> {
-  page.stand(21, 7.6);
+  page.stand(YARD_DOCK.x, YARD_DOCK.z);
   const moored = await page.ask<{ x: number; z: number }>(
     ROOM.boat,
     { type: 'call', boatId: 'rowboat' },

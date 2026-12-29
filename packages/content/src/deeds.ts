@@ -6,6 +6,7 @@ import { NIGHT_DEED } from './godsdeepTale.ts';
 import { JURY_RIG_DEED } from './lashingsGear.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
+import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
 import { byRibs, LEVEL as REACH } from './places/frostspireReach/at.ts';
 import { KETTLE, KETTLE_ROCK } from './places/kettleRock.ts';
@@ -50,7 +51,7 @@ export const DEEDS: readonly Quest[] = [
     name: 'A Lamp for the Late',
     kind: 'deed',
     opens: 'lamplighter-rod',
-    stands: { x: 9.2, y: LAWN, z: -3.2, turn: 30 },
+    stands: { ...at.barrow(1.9, 1.4), y: LAWN, turn: 30 },
     giver: 'amos',
     needs: { level: 6 },
     soon: 'You have your eye on my old pole, in the tackle shop. Come by when you have a few more fish behind you.',
@@ -82,9 +83,9 @@ export const DEEDS: readonly Quest[] = [
           leaves: 'late-lamp',
           reach: 2.2,
           spots: [
-            { id: 'quay', x: 2.95, y: DECK, z: 26.6, turn: 20 },
-            { id: 'pond', x: -3.4, y: LAWN, z: -21.8, turn: 200 },
-            { id: 'beach', x: 3.4, y: SAND, z: -47.2, turn: 90 },
+            { id: 'quay', ...at.pier(0.4, 20.1), y: DECK, turn: 20 },
+            { id: 'pond', x: -28.6, y: LAWN, z: -13, turn: 200 },
+            { id: 'beach', ...at.beach(3.4, -47.2), y: SAND, turn: 90 },
           ],
           reads: [
             'Three small lights, and nobody under any of them yet.',
@@ -635,7 +636,7 @@ export const DEEDS: readonly Quest[] = [
           by: 'find',
           label: 'Quench the rod',
           reach: 3,
-          spots: [{ id: 'first-water', x: 1.9, y: DECK, z: 25 }],
+          spots: [{ id: 'first-water', ...at.pier(0.8, 12), y: DECK }],
           reads: [
             'Off the old quay, into water that you could draw from memory. It hardly hisses. A hundred.',
             'Old Bascombe looks at the rod, and then at you. "You came here with a stick," he says. "Good stick, that."',

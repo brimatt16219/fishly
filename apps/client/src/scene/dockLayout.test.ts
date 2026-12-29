@@ -47,11 +47,11 @@ describe('the dock scene layout', () => {
     const pieces = WALKWAYS.filter(
       (spot) => spot.model === 'dock-straight' || spot.model === 'dock-end',
     );
-    // Both docks run out to sea along z: the old dock and, further east, the boat dock.
+    // All three run out to sea along z: the pier and, further east, the two docks of the harbour.
     const docks = [...new Set(pieces.map((spot) => spot.x))].map((x) =>
       pieces.filter((spot) => spot.x === x),
     );
-    expect(docks).toHaveLength(2);
+    expect(docks).toHaveLength(3);
     for (const dock of docks) {
       const spans = dock
         .map((spot) => {

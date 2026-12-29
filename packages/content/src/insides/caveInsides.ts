@@ -7,6 +7,7 @@
 
 import type { Inside, InsideRoom, RoomShape } from '../insideTypes.ts';
 import { CUT_DOOR, onMoss } from '../maps/highMoss.ts';
+import { at } from '../maps/quayPlaces.ts';
 import { LAWN } from '../maps/rows.ts';
 import shapes from './caveInsides.json' with { type: 'json' };
 import { CUTTING_BANKS, CUTTING_HOOKS } from './cuttings.ts';
@@ -28,7 +29,7 @@ const CORAL = { x: 128, z: 380 } as const;
 
 /** What stands over each way down, out in the world, in the sea's metres. */
 export const CAVE_DOORS = {
-  rods: { x: -13.4, y: LAWN, z: 4.65 },
+  rods: { ...at.rodsDoor(), y: LAWN },
   light: { x: CORAL.x - 34.7, z: CORAL.z + 1.9 },
   // Under his chin, where the hem of the mattress shows. It looks straight out to sea.
   springs: { x: EMBER_AT.x - 1.2, z: EMBER_AT.z + 30.9 },

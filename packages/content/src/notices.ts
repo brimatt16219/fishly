@@ -1,12 +1,13 @@
+import { at } from './maps/quayPlaces.ts';
 import type { NoticeRules } from './types.ts';
 
 /**
- * What the notice board on the market lane says. Every tip must be true of
+ * What the notice board on the arrival quay says. Every tip must be true of
  * the game as it is: change a tip when the rule it describes changes.
  */
 export const NOTICES: NoticeRules = {
   // In front of the board among the stalls on the lane's east side, which faces west.
-  boards: [{ area: 'lanternquay', x: 12.6, z: -10.8, reach: 2.5 }],
+  boards: [{ area: 'lanternquay', ...at.notices(0, 1), reach: 2.5 }],
   tips: [
     "Hold to charge a cast and let go to throw it. A full second's hold throws furthest.",
     'Wait for the bobber to go right under. Pressing early, or walking off, pulls the line in.',
@@ -15,12 +16,12 @@ export const NOTICES: NoticeRules = {
     'Some fish bite more at dawn or dusk, some by day and some by night.',
     'The weather turns at every dawn and dusk. Now and then it turns to something nobody forecast.',
     'Some coats are found only in one kind of weather, or only in one season.',
-    'Sell your fish at the fish stall on the green by the old quay. The tackle shop has bigger bags.',
+    'Sell your fish at the fish stall, here on the quay. The tackle shop has bigger bags.',
     'Mark a fish as a favourite in your bag and it is never sold or let go by mistake.',
-    'Better rods are sold at the tackle shop on the rise behind the old quay, and better still at Coral Steps, out at sea.',
+    'Better rods are sold at the tackle shop on the rise beside this quay, and better still at Coral Steps, out at sea.',
     'Hattie sells boats at the boat dock. Stop anywhere on the water and cast from the deck.',
-    'From level 8 the doors at the end of the market lane lead to an aquarium hall of your own, with its first tank as a gift.',
-    'Change your clothes at the wardrobe here among the market stalls.',
+    'From level 8 the great doors at the end of the market street lead to an aquarium hall of your own, with its first tank as a gift.',
+    'Change your clothes at the wardrobe on the market street, beside the shop with the hat on its roof.',
     'A light has been seen far out to the west, in the mist. Ask Morwen Hale at the lighthouse.',
     'In Mistmere Fen, where the old boards stop short, ring the bell.',
     'From level 7 a fish may bring a crafting part up with it. The Parts tab of your bag says how soon the next is certain.',
@@ -31,7 +32,7 @@ export const NOTICES: NoticeRules = {
     'Far to the west, and a little south, masts stand in the sea with a lamp on each. Follow them. Any boat will do, and any rod.',
     'On Skyglass Flats, far out to the south-east, you see the fish before you cast. Go softly.',
     'No boat yet? Hop aboard with anybody who has one. At every landing out there the bell brings you home for nothing.',
-    'A mailbox and a board of odd jobs stand by the landing of every large town. Here they are by the boat dock.',
+    'A mailbox and a board of odd jobs stand in every large town. Here they are before the post office, through the green arch.',
     'From level 13 the Tide Table hangs here: nine jobs a week, in any order, and nothing lost by a week you miss.',
     'Under the shrine on Tidelight Knoll a stone whispers to rods from dusk to dawn. Bring a relic, from level 30.',
     'Gulls going round and round with no shoal under them are following something. It has a bench on it.',

@@ -1,6 +1,7 @@
 import { LONG_BENCH, LONG_BENCH_SEAT } from './halfMade.ts';
 import { inRoom } from './insides/index.ts';
 import { BILL } from './insides/lashInsides.ts';
+import { at } from './maps/quayPlaces.ts';
 import { FLATS } from './places/skyglassFlats.ts';
 import type {
   Emote,
@@ -233,19 +234,19 @@ const SEATS: SeatRules = {
       y: BILL + up,
       turn,
     })),
-    { id: 'quay-west-1', area: 'lanternquay', x: 0.9, y: 0.8, z: 11.7, turn: -90 },
-    { id: 'quay-west-2', area: 'lanternquay', x: 0.9, y: 0.8, z: 15.4, turn: -90 },
-    { id: 'quay-west-3', area: 'lanternquay', x: 0.9, y: 0.8, z: 18.2, turn: -90 },
-    { id: 'quay-west-4', area: 'lanternquay', x: 0.9, y: 0.8, z: 21.8, turn: -90 },
-    { id: 'quay-east-1', area: 'lanternquay', x: 3.1, y: 0.8, z: 11.7, turn: 90 },
-    { id: 'quay-east-2', area: 'lanternquay', x: 3.1, y: 0.8, z: 15.9, turn: 90 },
-    { id: 'quay-east-3', area: 'lanternquay', x: 3.1, y: 0.8, z: 19.2, turn: 90 },
-    { id: 'quay-east-4', area: 'lanternquay', x: 3.1, y: 0.8, z: 22.1, turn: 90 },
-    { id: 'quay-end-1', area: 'lanternquay', x: 1.4, y: 0.8, z: 27.35, turn: 0 },
-    { id: 'quay-end-2', area: 'lanternquay', x: 2.4, y: 0.8, z: 27.35, turn: 0 },
-    { id: 'boats-west-1', area: 'lanternquay', x: 19.9, y: 0.8, z: 13.6, turn: -90 },
-    { id: 'boats-east-1', area: 'lanternquay', x: 22.1, y: 0.8, z: 11.4, turn: 90 },
-    { id: 'boats-east-2', area: 'lanternquay', x: 22.1, y: 0.8, z: 15, turn: 90 },
+    { id: 'quay-west-1', area: 'lanternquay', ...at.pier(-1.1, 4.3), y: 0.8, turn: -90 },
+    { id: 'quay-west-2', area: 'lanternquay', ...at.pier(-1.1, 8), y: 0.8, turn: -90 },
+    { id: 'quay-west-3', area: 'lanternquay', ...at.pier(-1.1, 10.8), y: 0.8, turn: -90 },
+    { id: 'quay-west-4', area: 'lanternquay', ...at.pier(-1.1, 14.4), y: 0.8, turn: -90 },
+    { id: 'quay-east-1', area: 'lanternquay', ...at.pier(1.1, 4.3), y: 0.8, turn: 90 },
+    { id: 'quay-east-2', area: 'lanternquay', ...at.pier(1.1, 8.5), y: 0.8, turn: 90 },
+    { id: 'quay-east-3', area: 'lanternquay', ...at.pier(1.1, 11.8), y: 0.8, turn: 90 },
+    { id: 'quay-east-4', area: 'lanternquay', ...at.pier(1.1, 14.7), y: 0.8, turn: 90 },
+    { id: 'quay-end-1', area: 'lanternquay', ...at.pier(-0.6, 19.95), y: 0.8, turn: 0 },
+    { id: 'quay-end-2', area: 'lanternquay', ...at.pier(0.4, 19.95), y: 0.8, turn: 0 },
+    { id: 'boats-west-1', area: 'lanternquay', ...at.boatDock(-1.1, 5.2), y: 0.8, turn: -90 },
+    { id: 'boats-east-1', area: 'lanternquay', ...at.boatDock(1.1, 3), y: 0.8, turn: 90 },
+    { id: 'boats-east-2', area: 'lanternquay', ...at.boatDock(1.1, 6.6), y: 0.8, turn: 90 },
   ],
 };
 

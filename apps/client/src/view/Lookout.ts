@@ -1,14 +1,15 @@
+import { onQuay } from '@fishly/content';
 import type { Spot3 } from './flight';
 
 /** How fast the glass is swung over the island, in metres a second. */
 const SWINGS = 15;
 /** How far from the middle of the island it can be turned, in metres. */
-const REACHES = 62;
+const REACHES = 70;
 /** The same once the light goes as far as it used to. */
-const REACHES_FAR = 124;
-const MIDDLE = { x: 2, z: -14 };
+const REACHES_FAR = 140;
+const MIDDLE = { x: 0, z: -4 };
 /** Where it points first: down over the harbour, from where it stands. */
-const FIRST: Spot3 = { x: 20, y: 1, z: 6 };
+const FIRST: Spot3 = { ...onQuay('boatDock', 3, -4), y: 1 };
 
 /**
  * The spyglass on top of the lighthouse. While somebody looks through it the

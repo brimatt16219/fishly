@@ -1,5 +1,6 @@
 import { block, LINES } from './festivalDress.ts';
 import type { Festival, PassDeed } from './festivalTypes.ts';
+import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN, placements, type Row } from './maps/rows.ts';
 
 /**
@@ -10,14 +11,14 @@ import { DECK, LAWN, placements, type Row } from './maps/rows.ts';
  * `tools/models/festival_supper.py`.
  */
 
-const STALL = { x: -17.4, z: -40.7 } as const;
-const PIE = { x: 19.2, z: -39.6 } as const;
+const STALL = at.beach(-17.4, -40.7);
+const PIE = at.beach(20.6, -40.2);
 
-/** The parts of the table: down the lane, then along the lawn above the beach, with room to walk between them. */
-const LANE = [-24.4, -29.2] as const;
-const LANE_X = 17.4;
+/** The parts of the table: down the east side of the lane, away from the doors, then along the lawn above the beach, with room to walk between them. */
+const LANE = [-22.6, -27.2] as const;
+const LANE_X = 22.6;
 const LAWN_PARTS = [8.4, 3.6, -3.2, -8, -12.8, -17.6] as const;
-const LAWN_Z = -43.7;
+const LAWN_Z = at.beach(0, -43.7).z;
 /** From the middle of the table to a chair, and along it to the nearest and to the farthest. */
 const SEAT = 0.82;
 const NEAR = 0.44;
@@ -81,11 +82,11 @@ const SALT: PassDeed = {
 const GUESTS = [0, 2, 1, 3, 4, 5] as const;
 
 const MAPLES: readonly (readonly [x: number, z: number, version: number])[] = [
-  [22.6, -33.4, 0],
-  [12.4, -39.6, 1],
-  [-20.4, -46.2, 0],
-  [-12.6, -40.9, 1],
-  [0.6, -46.6, 0],
+  [20.6, -33, 0],
+  [11.6, -36.2, 1],
+  [-20.4, -42.2, 0],
+  [-12.6, -36.9, 1],
+  [0.6, -42.6, 0],
 ];
 
 const DRESS = placements([
@@ -104,26 +105,23 @@ const DRESS = placements([
     ({ x, z }, i): Row => ['seconds-guest', x, LAWN, z, x > 15 ? 90 : 0, GUESTS[i]],
   ),
   // Over the town, without those that would stand on the table, and with some across it.
-  ...LINES.filter(([x, , z]) => z > -40 && !(x > 17 && z < -20)).map(
-    (at): Row => ['seconds-line', ...at],
-  ),
-  ['seconds-line', 19.6, LAWN, -26.8, 0],
+  ...LINES.filter(([, , z]) => z > -38).map((line): Row => ['seconds-line', ...line]),
   ['seconds-line', -5.6, LAWN, LAWN_Z, 90],
   ['seconds-line', -10.4, LAWN, LAWN_Z, 90],
   ['seconds-line', -15.2, LAWN, LAWN_Z, 90],
   ...MAPLES.map(([x, z, version]): Row => ['seconds-maple', x, LAWN, z, 0, version]),
   ['seconds-stall', STALL.x, LAWN, STALL.z, 0],
   ['seconds-cook', STALL.x + 1.55, LAWN, STALL.z + 0.1, -10],
-  ['seconds-leaves', 3.6, LAWN, 6, 0, 0],
-  ['seconds-leaves', -2.7, LAWN, 3.6, 30, 2],
-  ['seconds-leaves', 8.4, LAWN, 0, 60, 1],
-  ['seconds-leaves', 14.6, LAWN, -5, 0, 1],
-  ['seconds-leaves', 3.4, LAWN, -20.8, 90, 1],
-  ['seconds-leaves', 22.6, LAWN, -13.6, 0, 2],
-  ['seconds-leaves', 22.4, LAWN, -25.6, 45, 0],
-  ['seconds-leaves', 21.6, LAWN, -41, 70, 0],
-  ['seconds-leaves', -6.4, LAWN, -37.6, 0, 1],
-  ['seconds-leaves', 0.2, DECK, 8, 0, 2],
+  ['seconds-leaves', 3.4, LAWN, 25.4, 0, 0],
+  ['seconds-leaves', -5.6, LAWN, 23, 30, 2],
+  ['seconds-leaves', 3.8, LAWN, 6.8, 60, 1],
+  ['seconds-leaves', 12.4, LAWN, 3.4, 0, 1],
+  ['seconds-leaves', 6.6, LAWN, -22.8, 90, 1],
+  ['seconds-leaves', 22.6, LAWN, -9.6, 0, 2],
+  ['seconds-leaves', 26, LAWN, -28.8, 45, 0],
+  ['seconds-leaves', 21.6, LAWN, -37.4, 70, 0],
+  ['seconds-leaves', -6.4, LAWN, -33.6, 0, 1],
+  ['seconds-leaves', at.pier(-1.8, 0.6).x, DECK, at.pier(-1.8, 0.6).z, 0, 2],
 ]);
 
 export const SECONDS: Festival = {

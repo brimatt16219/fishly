@@ -30,10 +30,10 @@ export const OLD_DOUSE: Hunt = {
   begins: { by: 'meter', catches: 60, eachMore: 35, rest: 25 },
   way: {
     corners: [
-      [7.4, 10.8],
-      [7.6, 14.6],
-      [7.2, 18.6],
-      [6.8, 22.8],
+      [4.8, 35.8],
+      [5.2, 39.6],
+      [5.6, 43.6],
+      [5.2, 47.4],
     ],
     stops: true,
     speed: 2.2,
@@ -43,10 +43,10 @@ export const OLD_DOUSE: Hunt = {
   thing: {
     kind: 'lamps',
     lamps: [
-      [3.15, 10.8],
-      [3.15, 14.6],
-      [3.1, 18.6],
-      [3, 22.8],
+      [1.25, 35.6],
+      [1.25, 39.6],
+      [1.25, 43.6],
+      [1.25, 47.2],
     ],
     reach: 1.7,
     basks: 17,

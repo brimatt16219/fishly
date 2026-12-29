@@ -49,6 +49,13 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-sunken-choir': 1050,
 };
 
+/** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
+const MOST_BY_MODEL: Readonly<Record<string, number>> = {
+  boutique: 1400,
+  'spare-blanket': 900,
+  'boat-frame': 900,
+};
+
 const folder = new URL('../../public/models/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('catalog.json', folder), 'utf8')) as Catalog;
 
@@ -160,7 +167,7 @@ describe('the model files', () => {
               ? MOST_TRIANGLES_OF_LAND
               : model.group.startsWith('inside-')
                 ? MOST_TRIANGLES_INDOORS
-                : (MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
+                : (MOST_BY_MODEL[model.name] ?? MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
           );
         });
 
