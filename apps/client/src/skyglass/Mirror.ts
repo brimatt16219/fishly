@@ -19,8 +19,10 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
+import { PIXELS_PER_METRE } from '../render/CameraRig';
 import { glows } from '../render/glow';
 import { inSteps } from '../render/light';
+import { settledView, TURN_SLIDES } from '../render/settledView';
 import type { Rgb } from '../sky/dayCycle';
 import { CLOUDS_SIZE, paintClouds } from './clouds';
 import type { MirroredSky } from './skyColors';
@@ -63,7 +65,8 @@ export interface MirrorWeather {
  * between: bands of sky set into each other by a pattern of dots, clouds that
  * drift by whole pixels, stars, the sun and the moon. Those lie infinitely far
  * off, so they keep their place on the screen as the player walks, as the moon in
- * a puddle does; the clouds follow at half the pace. What stands in the water is
+ * a puddle does; the clouds follow at half the pace. As the camera turns all of it
+ * goes by sideways, and as it comes nearer all of it grows from the middle. What stands in the water is
  * mirrored from the picture that the sea uses, which here is taken from the height
  * of this water. Only rings on the water move any of it, by a whole pixel.
  */
@@ -89,7 +92,14 @@ export class Mirror {
   /** How much of what is mirrored is there: none without a picture of it. */
   private readonly shows = uniform(0);
   private readonly seconds = uniform(0);
+  /** The small picture, and the same at the usual view, by which the sky is measured. */
   private readonly size = uniform(new THREE.Vector2(1, 1));
+  private readonly usual = uniform(new THREE.Vector2(1, 1));
+  /** How many pixels one of the sky covers when the camera has come close by whole times. */
+  private readonly coarse = uniform(1);
+  /** How far the sky has gone by, in whole pixels: what repeats, and the one place of the sun. */
+  private readonly passed = uniform(0);
+  private readonly bearing = uniform(0);
   /** Where the picture of the clouds lies, in whole pixels. */
   private readonly slid = uniform(new THREE.Vector2());
   /** Each is where it is, when it began, and how far it goes against a whole one. */
@@ -98,9 +108,6 @@ export class Mirror {
   );
   private nextRing = 0;
   private drifted = 0;
-  private readonly right = new THREE.Vector3();
-  private readonly up = new THREE.Vector3();
-  private readonly from = new THREE.Vector3();
 
   constructor(
     outline: readonly Corner[],
@@ -129,15 +136,11 @@ export class Mirror {
   }
 
   update(
-    {
-      delta,
-      seconds,
-      camera,
-    }: { delta: number; seconds: number; camera: THREE.OrthographicCamera },
+    { delta, seconds, magnified }: { delta: number; seconds: number; magnified: number },
     sky: MirroredSky,
     { across, isMoon }: { across: number; isMoon: boolean },
     weather: MirrorWeather,
-    picture: { width: number; height: number; mirrored: boolean },
+    picture: { width: number; height: number; mirrored: boolean; nearer: number },
   ): void {
     this.seconds.value = seconds;
     this.size.value.set(picture.width, picture.height);
@@ -166,20 +169,22 @@ export class Mirror {
     this.aurora.value = weather.aurora * sky.stars;
 
     // Low in the picture's upper half as it rises and sets, and higher between: nearer the player.
-    const { width, height } = picture;
+    const width = picture.width * picture.nearer;
+    const height = picture.height * picture.nearer;
+    this.usual.value.set(width, height);
+    this.coarse.value = magnified;
     this.discAt.value.set(
       Math.round(width * (0.5 + (across - 0.5) * 0.62)),
       Math.round(height * (0.16 + Math.sin(Math.min(1, across) * Math.PI) * 0.14)),
     );
-    // How far the camera has gone along the picture's own two ways, from the middle of the flat.
-    const perMetre = height / (camera.top - camera.bottom);
-    this.right.setFromMatrixColumn(camera.matrixWorld, 0);
-    this.up.setFromMatrixColumn(camera.matrixWorld, 1);
-    this.from.setFromMatrixPosition(camera.matrixWorld).sub(this.mesh.position);
+    const slides = TURN_SLIDES * PIXELS_PER_METRE;
+    this.passed.value = Math.round(settledView.turned * slides);
+    this.bearing.value = Math.round(settledView.bearing * slides);
     this.drifted += delta * DRIFTS * (0.6 + weather.wind * 2);
+    const { middle } = settledView;
     this.slid.value.set(
-      Math.round(this.from.dot(this.right) * perMetre * CLOUDS_FOLLOW + this.drifted),
-      Math.round(-this.from.dot(this.up) * perMetre * CLOUDS_FOLLOW),
+      Math.round(middle.x * PIXELS_PER_METRE * CLOUDS_FOLLOW + this.drifted),
+      Math.round(-middle.y * PIXELS_PER_METRE * CLOUDS_FOLLOW),
     );
   }
 
@@ -219,8 +224,15 @@ export class Mirror {
     const plain = floor(screenUV.mul(this.size));
     const gust = mx_noise_float(vec3(plain.x.mul(0.02), plain.y.mul(0.35), t.mul(0.8)));
     const aside = floor(gust.mul(this.ruffle).mul(3).add(0.5));
-    const pixel = plain.add(vec2(aside, ring.mul(2)));
-    const down = pixel.y.div(this.size.y);
+    const moved = plain.add(vec2(aside, ring.mul(2)));
+    // Counted from the middle of the picture, which is what a camera that comes nearer keeps.
+    const pixel = floor(moved.sub(floor(this.size.div(2))).div(this.coarse)).add(
+      floor(this.usual.div(2)),
+    );
+    const down = pixel.y.div(this.usual.y).clamp(0, 1);
+    /** The same pixel in what has gone by as the camera turned: all the sky, and the one sun. */
+    const passed = pixel.sub(vec2(this.passed, 0));
+    const once = pixel.sub(vec2(this.bearing, 0));
     // Far out lies the sky's edge, and at one's feet its height: three colours, set into each other.
     const level = floor(down.mul(BANDS).add(bayerThreshold().sub(0.5).mul(0.45)).add(0.5)).div(
       BANDS,
@@ -229,8 +241,8 @@ export class Mirror {
     let color: Vec3Node = mix(upper, this.high, level.mul(2).sub(1).clamp(0, 1)) as Vec3Node;
 
     // --- Stars ---
-    const cell = floor(pixel.div(STAR_CELL));
-    const inCell = pixel.sub(cell.mul(STAR_CELL));
+    const cell = floor(passed.div(STAR_CELL));
+    const inCell = passed.sub(cell.mul(STAR_CELL));
     const at = floor(vec2(chance(cell, 1.7), chance(cell, 5.3)).mul(STAR_CELL - 2)).add(1);
     const away = abs(inCell.sub(at));
     const bright = chance(cell, 9.1);
@@ -245,13 +257,13 @@ export class Mirror {
     color = mix(color, mix(this.lit, vec3(1, 1, 0.94), step(0.7, bright)), star) as Vec3Node;
 
     // --- The northern lights ---
-    const wave = mx_noise_float(vec3(pixel.x.mul(0.018), t.mul(0.06), 2)).mul(26);
+    const wave = mx_noise_float(vec3(passed.x.mul(0.018), t.mul(0.06), 2)).mul(26);
     const fall = fract(pixel.y.add(wave).div(76));
     // Rays stand in it, and in places it is not lit at all, or it would be a stripe from side to side.
-    const rays = mx_noise_float(vec3(pixel.x.mul(0.11), t.mul(0.16), 7))
+    const rays = mx_noise_float(vec3(passed.x.mul(0.11), t.mul(0.16), 7))
       .mul(0.8)
       .add(0.95);
-    const where = mx_noise_float(vec3(pixel.x.mul(0.012), pixel.y.div(76).floor(), t.mul(0.04)));
+    const where = mx_noise_float(vec3(passed.x.mul(0.012), pixel.y.div(76).floor(), t.mul(0.04)));
     const curtain = inSteps(
       float(1)
         .sub(fall.mul(1.5))
@@ -265,7 +277,7 @@ export class Mirror {
     color = mix(color, green, curtain.mul(0.6)) as Vec3Node;
 
     // --- The sun or the moon ---
-    const fromDisc = pixel.sub(this.discAt);
+    const fromDisc = once.sub(this.discAt);
     const far = length(fromDisc);
     const inDisc = step(far, DISC + 0.4).mul(this.discThere);
     // A few grey seas, for the moon alone.
@@ -281,7 +293,7 @@ export class Mirror {
 
     // --- Clouds ---
     const clouds = texture(cloudTexture()).sample(
-      pixel.add(this.slid).add(0.5).div(CLOUDS_SIZE),
+      passed.add(this.slid).add(0.5).div(CLOUDS_SIZE),
     ) as unknown as THREE.Node<'vec4'>;
     const inCloud = step(float(1.001).sub(this.cover), clouds.x);
     const tone = clouds.y.mul(255);
@@ -289,8 +301,8 @@ export class Mirror {
     color = mix(color, cloud, inCloud) as Vec3Node;
 
     // --- The rainbow, which water turns over ---
-    const bowAt = length(pixel.sub(vec2(this.size.x.mul(0.62), this.size.y.mul(-0.35))));
-    const band = bowAt.sub(this.size.y.mul(0.98)).div(3);
+    const bowAt = length(once.sub(vec2(this.usual.x.mul(0.62), this.usual.y.mul(-0.35))));
+    const band = bowAt.sub(this.usual.y.mul(0.98)).div(3);
     BOW.forEach((hex, index) => {
       const { r, g, b } = new THREE.Color(hex);
       const within = step(index, band)
