@@ -54,7 +54,7 @@ export const leanOf = ({ x, z, drop }: (typeof ORCHARD_TREES)[number]): number =
 
 const BRIDGES = [
   { x: -0.8, z: -0.45 },
-  { x: 9.4, z: 10.4 },
+  { x: 10.5, z: 10.4 },
 ] as const;
 const openings: Opening[] = BRIDGES.map(({ x, z }) => ({ x, z, width: 2.4, depth: 5.8 }));
 
@@ -166,7 +166,7 @@ const PATHS = [
   ),
   ...pathStones(
     [
-      [9.4, 14.2],
+      [10.5, 14.2],
       [6.4, 17.0],
       [4, 18],
     ],
