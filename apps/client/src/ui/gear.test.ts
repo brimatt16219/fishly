@@ -165,6 +165,7 @@ describe('gear on the page', () => {
       'After 3 blows the rod is in 4 pieces',
       'They lie on the track, one after another. Gather them with the bar',
       'With the last of them it is whole, and strikes again',
+      'Fish come heavier',
       'With a full tank the second key lets go, for 60 s',
       'Every second on a fish then counts 2.2 times',
       'Every fish you land fills its tank. After 10 it is full, and keeps',

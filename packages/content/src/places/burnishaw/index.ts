@@ -83,7 +83,7 @@ const PARTS: readonly PlacePart[] = [
 ];
 
 /** A landing with a jetty of three pieces: a small boat along its side, a large one off its end. */
-const landing = (name: string, jetty: (typeof JETTIES)[keyof typeof JETTIES]) =>
+const landing = (name: string, jetty: (typeof JETTIES)[keyof typeof JETTIES], side: 1 | -1 = -1) =>
   ({
     ...offJetty(jetty, 0, 6),
     reach: 2.6,
@@ -91,7 +91,7 @@ const landing = (name: string, jetty: (typeof JETTIES)[keyof typeof JETTIES]) =>
     sells: false,
     ferry: true,
     moorings: [
-      { ...offJetty(jetty, -4.5, 4.4), turn: jetty.turn, length: 6.3, beam: 2.4 },
+      { ...offJetty(jetty, 4.5 * side, 4.4), turn: jetty.turn, length: 6.3, beam: 2.4 },
       { ...offJetty(jetty, 0, 10.95), turn: jetty.turn - 90, length: 15, beam: 4.7 },
     ],
   }) satisfies Omit<BoatDock, 'area'>;
@@ -111,7 +111,8 @@ export const BURNISHAW: LargePlaceData = {
     radius: 118,
   },
   area: 'midway-isles',
-  dock: landing('Burnishaw, the Long Quay', JETTIES.landing),
+  // Its small boats lie on the side away from the platform of the train.
+  dock: landing('Burnishaw, the Long Quay', JETTIES.landing, 1),
   more: [landing('Burnishaw, the Basin', JETTIES.basin), ...OLD_DOCKS],
   wakes: [
     [-32, 60],

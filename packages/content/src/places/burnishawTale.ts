@@ -672,7 +672,7 @@ export const BURNISHAW_RODS: readonly Rod[] = [
     price: 0,
     worth: 520_000,
     level: 86,
-    stats: { lure: 88, luck: 262, control: 31, calm: 33, strength: 38_000 },
+    stats: { lure: 86, luck: 266, control: 31, calm: 33, strength: 38_000 },
     gives: {
       heavier: 1.2,
       tank: { every: 10, wait: 0.5, heavier: 1.35 },
