@@ -38,6 +38,30 @@ export type MomentStep =
   | { kind: 'pair'; holds: number; strays: number; swims: number; brings: number }
   | { kind: 'whirl'; holds: number; turns: number; pulls: number; brings: number }
   | { kind: 'shots'; holds: number; most: number; brings: number; stops: number }
+  | { kind: 'ring'; every: number; closes: number; window: number; most: number; brings: number }
+  | {
+      kind: 'breaks';
+      holds: number;
+      blows: number;
+      brings: number;
+      stops: number;
+      pieces: number;
+      stays: number;
+      near: number;
+      far: number;
+    }
+  | {
+      kind: 'parry';
+      every: number;
+      flies: number;
+      window: number;
+      brings: number;
+      costs: number;
+      near: number;
+      far: number;
+    }
+  /** `left`: steps of it from the start, let go before this fight. */
+  | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
       kind: 'tune';
       beat: number;
@@ -61,6 +85,8 @@ export interface MomentKept {
   near: number;
   /** Steps on the fish towards the next. For a tune the notes that were hit. */
   held: number;
+  /** A second count: for a ring the hits in a row, for a rod in pieces those still to be gathered. */
+  count: number;
   /** Where on the track the thing is that falls now, or the second fish. For a tune how near the fish is to nodding off for a step. */
   spot: number;
 }
@@ -75,7 +101,7 @@ export interface MomentsKept {
 }
 
 export const startMoments = (moments: readonly MomentStep[]): MomentsKept => ({
-  each: moments.map(() => ({ done: 0, at: NEVER, near: NEVER, held: 0, spot: 0.5 })),
+  each: moments.map(() => ({ done: 0, at: NEVER, near: NEVER, held: 0, count: 0, spot: 0.5 })),
   burnsUntil: NEVER,
   shift: 0,
   shove: 0,
@@ -164,6 +190,46 @@ export function momentSteps(
         const [holds, stops] = [steps(one.aims), steps(one.stops)];
         return { kind: 'shots', holds, most: one.most, brings, stops };
       }
+      case 'ring':
+        return {
+          kind: 'ring',
+          every: steps(one.every),
+          closes: steps(one.closes),
+          window: steps(one.window),
+          most: one.most,
+          brings,
+        };
+      case 'breaks':
+        return {
+          kind: 'breaks',
+          holds: steps(one.holds),
+          blows: one.blows,
+          brings,
+          stops: steps(one.stops),
+          pieces: one.pieces,
+          stays: steps(one.stays),
+          near: one.near,
+          far: one.far,
+        };
+      case 'parry':
+        return {
+          kind: 'parry',
+          every: steps(one.every),
+          flies: steps(one.flies),
+          window: steps(one.window),
+          brings,
+          costs: fill * rate * one.costs,
+          near: one.near,
+          far: one.far,
+        };
+      case 'steam':
+        // What it adds in each step on the fish.
+        return {
+          kind: 'steam',
+          lasts: steps(one.lasts),
+          brings: fill * one.seconds,
+          left: steps(one.left ?? 0),
+        };
       case 'tune':
         return {
           kind: 'tune',
@@ -277,7 +343,9 @@ export const tapsIn = ({ round }: Of<'taps'>, { done }: Pick<MomentKept, 'done'>
 
 /** How near a charge, a lid or a hand is to its moment, or a second fish to the pocket, from 0 to 1. */
 export const readyOf = (
-  { holds }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair' | 'whirl' | 'shots'>,
+  {
+    holds,
+  }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair' | 'whirl' | 'shots' | 'breaks'>,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
@@ -290,13 +358,65 @@ export function whirlOn(
   const age = step - near;
   return age >= 0 && age <= turns ? age / turns : undefined;
 }
+
+/** The ring that closes on a step: which it is, counted from 1, and how far it is from meeting, 1 to 0. Below 0 it has just met. */
+export function ringOn(
+  { every, closes, window }: Of<'ring'>,
+  { done }: Pick<MomentKept, 'done'>,
+  step: number,
+): { n: number; away: number; isNow: boolean } | undefined {
+  const n = Math.max(1, done + 1, Math.ceil((step - window) / every));
+  const until = n * every - step;
+  return until > closes ? undefined : { n, away: until / closes, isNow: Math.abs(until) <= window };
+}
+
+/** Blows struck since it was last whole. */
+export const blowsOf = ({ blows }: Of<'breaks'>, { done, count }: MomentKept): number =>
+  count > 0 ? blows : done % blows;
+
+/** How long the `n`th of what is to be parried flies: every second one is quicker. */
+const flightOf = ({ flies }: Of<'parry'>, n: number): number =>
+  n % 2 === 0 ? Math.round((flies * 2) / 3) : flies;
+/**
+ * What flies at the mark on a step: which it is, where the mark is, from which end it comes (1 from
+ * the right), how far it still is, 1 to 0, and whether a press is good. It arrives `flies` after its turn.
+ */
+export function parryOn(
+  moment: Of<'parry'>,
+  { done, spot }: Pick<MomentKept, 'done' | 'spot'>,
+  step: number,
+): { n: number; at: number; from: 1 | -1; away: number; isNow: boolean } | undefined {
+  const n = Math.floor(step / moment.every);
+  if (n < 1 || n <= done) return undefined;
+  const until = n * moment.every + moment.flies - step;
+  const flight = flightOf(moment, n);
+  if (until > flight || until < -moment.window) return undefined;
+  const isNow = Math.abs(until) <= moment.window;
+  return { n, at: spot, from: spot < 0.5 ? 1 : -1, away: Math.max(0, until / flight), isNow };
+}
+
+/** What is left of the steam that a rod blows off, in steps: 0 while none does. */
+export function steamLeft(
+  { lasts, left }: Of<'steam'>,
+  { done, at }: Pick<MomentKept, 'done' | 'at'>,
+  step: number,
+): number {
+  return Math.max(0, done > 0 ? at + lasts - step : left - step);
+}
+/** Whether there is a full tank that has not been let go. */
+export const isFull = ({ left }: Of<'steam'>, { done }: Pick<MomentKept, 'done'>): boolean =>
+  left === 0 && done === 0;
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
 
+const PRESSED = ['charge', 'tune', 'shots', 'ring', 'parry'] as const;
 /** Whether a press of the second button is of any use on a rod with these. */
 export const takesPress = (moments: readonly MomentStep[] | undefined): boolean =>
-  moments?.some(({ kind }) => kind === 'charge' || kind === 'tune' || kind === 'shots') ?? false;
+  moments?.some(
+    (one) => PRESSED.some((kind) => kind === one.kind) || (one.kind === 'steam' && one.left === 0),
+  ) ?? false;
 
 /** How often one of a kind has done what it does. */
 export function timesDone(
@@ -315,7 +435,11 @@ const spread = (n: number): number => n * STRIDE - Math.floor(n * STRIDE);
 const EDGE = 0.07;
 const inTrack = (at: number): number => Math.min(1 - EDGE, Math.max(EDGE, at));
 
-function spotFor({ near, far }: Of<'falls' | 'dodge'>, n: number, place: number): number {
+function spotFor(
+  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry'>,
+  n: number,
+  place: number,
+): number {
   const away = near + (far - near) * spread(n * 3 + 1);
   const side = spread(n) < 0.5 ? -1 : 1;
   const first = place + side * away;
@@ -358,9 +482,12 @@ export function playMoments(
     const own = kept.each[i];
     if (!own) return;
     if (stands(moment, own, now)) given.stops = Math.max(given.stops, 1);
+    if (moment.kind === 'steam' && steamLeft(moment, own, now.step) > 0) {
+      if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
+    }
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
-    given.brings += moment.brings;
+    given.brings += worthOf(moment, own);
     // Taps add up to one good wring.
     const stops = 'stops' in moment && (moment.kind !== 'taps' || tapsIn(moment, own) === 0);
     if (stops) given.stops = Math.max(given.stops, moment.stops);
@@ -375,6 +502,16 @@ export function playMoments(
     given.stops = 1;
   }
   return given;
+}
+
+/** What it brings at this very moment. */
+function worthOf(moment: MomentStep, { count }: MomentKept): number {
+  if (moment.kind === 'ring') return moment.brings * count;
+  // Letting go brings nothing by itself: what follows does.
+  if (moment.kind === 'steam') return 0;
+  // Sent back, or not.
+  if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
+  return moment.brings;
 }
 
 /** How much of its time a fish that is all but asleep stands. */
@@ -411,6 +548,9 @@ function swim({ strays, swims }: Of<'pair'>, own: MomentKept, { step, place }: M
   const off = goal - own.spot;
   own.spot += Math.min(swims, Math.max(-swims, off));
 }
+
+/** The share of its time in one place in which a piece is still coming down. */
+const SETTLES = 0.16;
 
 /** Whether one of them does what it does on this step. */
 function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: MomentNow): boolean {
@@ -500,6 +640,77 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       }
       if (holds && own.held < moment.holds && ++own.held === moment.holds) own.near = step;
       return false;
+    case 'ring': {
+      const ring = ringOn(moment, own, step);
+      const meets = (own.done + 1) * moment.every;
+      if (!now.pressed) {
+        // It has gone by: the row is over.
+        if (step - meets > moment.window) {
+          own.done++;
+          own.count = 0;
+        }
+        return false;
+      }
+      if (!ring) return false;
+      // Each is good for one press, however far off that is.
+      own.done = ring.n;
+      if (!holds || !ring.isNow) {
+        own.count = 0;
+        own.near = step;
+        return false;
+      }
+      own.count = Math.min(moment.most, own.count + 1);
+      return true;
+    }
+    case 'breaks': {
+      if (own.count === 0) {
+        if (!holds || ++own.held < moment.holds) return false;
+        own.held = 0;
+        own.done++;
+        if (own.done % moment.blows === 0) {
+          own.count = moment.pieces;
+          own.near = step;
+          own.spot = spotFor(moment, own.done * 5, place);
+        }
+        return true;
+      }
+      const lies = step - own.near;
+      if (lies >= moment.stays) {
+        own.near = step;
+        own.spot = spotFor(moment, own.done * 5 + own.count * 3 + (step % 7), place);
+        return false;
+      }
+      // One sees it fall before it can be had.
+      if (!helped || lies < moment.stays * SETTLES || Math.abs(own.spot - bar) > half) return false;
+      own.count--;
+      own.near = step;
+      own.spot = spotFor(moment, own.done * 5 + own.count * 3, place);
+      return false;
+    }
+    case 'parry': {
+      if (step >= moment.every && step % moment.every === 0) {
+        own.spot = spotFor(moment, step / moment.every, place);
+      }
+      const thing = parryOn(moment, own, step);
+      if (!thing) return false;
+      const isThere = Math.abs(thing.at - bar) <= half;
+      if (now.pressed) {
+        // Too early or too far from the mark, and it is spent.
+        own.done = thing.n;
+        own.count = thing.isNow && isThere && helped ? 1 : 0;
+        own.near = step;
+        return own.count > 0;
+      }
+      if (step < thing.n * moment.every + moment.flies + moment.window) return false;
+      own.done = thing.n;
+      own.count = 0;
+      own.near = step;
+      return isThere;
+    }
+    case 'steam':
+      if (!now.pressed || !isFull(moment, own)) return false;
+      own.done = 1;
+      return true;
     case 'dodge': {
       if (step >= moment.every && step % moment.every === 0) {
         own.spot = spotFor(moment, step / moment.every, place);

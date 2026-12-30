@@ -103,6 +103,12 @@ const GLASS = { over: 0.75, stays: 5.5 };
 const HALF = { stays: 8, over: 2.9 };
 const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
 const SPRAT = { flies: 0.42 };
+const HOOP = { opens: 2.6, shuts: 0.55, over: 0.3 };
+const HAMMER = { over: 3.2, falls: 0.14, stays: 0.75 };
+const PIECES = { count: 4, out: 0.7, stays: 14, radius: 1.5 };
+const PARCEL = { flies: 1.5, far: 6, back: 0.8 };
+const WHISTLE = { stays: 2.6 };
+const BRASS = ramp('sparkWhite', 'crownGoldLight', 'crownGold', 'emberDeep');
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
 type OverHead = 'drink' | 'copy' | 'gift' | 'find';
@@ -212,6 +218,18 @@ export class MomentShow {
       case 'half':
         this.half(who, here, isOwn);
         break;
+      case 'ring':
+        this.hoop(who, n, here, isOwn);
+        break;
+      case 'breaks':
+        this.breaks(who, n, here, isOwn);
+        break;
+      case 'parry':
+        this.parry(who, n, here, isOwn);
+        break;
+      case 'steam':
+        this.vents(who, n, here, isOwn);
+        break;
     }
   }
 
@@ -244,6 +262,165 @@ export class MomentShow {
       }
       one.move(one, delta);
     }
+  }
+
+  // ---------------------------------------------------------------- the four of Burnishaw
+
+  /** A brass hoop that shuts round the bobber, larger and brighter for each hit in a row. */
+  private hoop(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 0) {
+      this.sound('momentRow', at, isOwn);
+      return;
+    }
+    this.sound('momentRing', at, isOwn, { note: n });
+    this.flash(at, BRASS, 5 + n);
+    this.add(who, 'ring', 'moment-hoop', 0, HOOP.shuts, at, (live) => {
+      const { bobber } = live.at;
+      const t = live.age / live.lasts;
+      live.object.position.set(bobber.x, this.level(bobber) + HOOP.over, bobber.z);
+      live.object.rotation.y = t * 2;
+      const wide = 0.35 + (HOOP.opens + n * 0.12 - 0.35) * (1 - out(t));
+      live.object.scale.set(wide, 1, wide);
+    });
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, 5 + n * 3, BRASS, { up: 1.6 + n * 0.2, out: 1 + n * 0.12 });
+    if (n >= 7) this.options.splash(x, z, 22, 1.8);
+  }
+
+  private breaks(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const { x, y, z } = at.bobber;
+    const lying = this.live.filter((one) => one.who === who && one.object.name.includes('piece'));
+    if (n >= 2) {
+      this.sound(n === 2 ? 'momentPiece' : 'momentWhole', at, isOwn);
+      this.flash(at, BRASS, n === 2 ? 6 : 18);
+      // Out of the water and back to the rod: one of them, or all that are left.
+      for (const one of n === 2 ? lying.slice(0, 1) : lying) {
+        const from = one.object.position.clone();
+        one.object.name = 'gathered';
+        one.age = 0;
+        one.lasts = 0.4;
+        one.move = (live) => {
+          const t = live.age / live.lasts;
+          live.object.position.lerpVectors(from, live.at.tip, t);
+          live.object.position.y += Math.sin(t * Math.PI) * 0.8;
+          live.object.rotation.y = live.age * 14;
+          live.object.scale.setScalar(1.2 - t * 0.8);
+        };
+      }
+      return;
+    }
+    this.sound(n === 0 ? 'momentBlow' : 'momentBroken', at, isOwn);
+    let isDown = false;
+    this.add(who, 'breaks', 'moment-hammer', 0, HAMMER.falls + HAMMER.stays, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / HAMMER.falls);
+      const lifts = share((live.age - HAMMER.falls - 0.25) / 0.5);
+      live.object.position.set(
+        bobber.x,
+        this.level(bobber) + HAMMER.over * (1 - t * t) + lifts * 1.4,
+        bobber.z,
+      );
+      live.object.scale.setScalar(Math.max(0.01, 1 - lifts));
+      if (t < 1 || isDown) return;
+      isDown = true;
+      this.options.splash(bobber.x, bobber.z, 36, 2.5);
+      this.options.ripple(bobber.x, bobber.z);
+      if (isOwn) this.options.shake(2, 0.18);
+    });
+    this.spray(x, y + 0.3, z, n === 0 ? 14 : 26, BRASS, { up: 3, out: 2 });
+    if (n === 0) return;
+    for (let i = 0; i < PIECES.count; i++) {
+      const angle = (i / PIECES.count) * Math.PI * 2 + 0.6;
+      const [dx, dz] = [Math.cos(angle) * PIECES.radius, Math.sin(angle) * PIECES.radius * 0.8];
+      this.add(who, 'breaks', 'moment-piece', i, PIECES.stays, at, (live) => {
+        const { bobber } = live.at;
+        const t = share(live.age / PIECES.out);
+        const sinks = 1 - share((live.lasts - live.age) / 0.5);
+        const lies = t < 1 ? Math.sin(t * Math.PI) * 2 : Math.sin(live.age * 3 + i) * 0.05;
+        live.object.position.set(
+          bobber.x + dx * t,
+          this.level(bobber) + 0.1 + lies - sinks,
+          bobber.z + dz * t,
+        );
+        live.object.rotation.set((1 - t) * 6, live.age * 0.7 + i, 0.2);
+        live.object.scale.setScalar(1.2);
+      });
+      const piece = this.live.at(-1);
+      if (piece?.kind === 'breaks') piece.object.name = 'piece';
+    }
+  }
+
+  /** A parcel that flies at the line, and back the way it came if it is sent back. */
+  private parry(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const right = this.options.right().clone().setY(0).normalize();
+    if (n === 0) {
+      this.sound('momentThrown', at, isOwn);
+      const side = random() < 0.5 ? 1 : -1;
+      this.add(who, 'parry', 'moment-letter', 0, PARCEL.flies, at, (live) => {
+        const { bobber } = live.at;
+        const t = share(live.age / PARCEL.flies);
+        const far = (1 - t) * PARCEL.far * side;
+        live.object.position.set(
+          bobber.x + right.x * far,
+          this.level(bobber) + 0.5 + Math.sin(t * Math.PI) * 1.6,
+          bobber.z + right.z * far,
+        );
+        live.object.rotation.set(live.age * 4, turnTo(right.x, right.z), live.age * 3);
+        live.object.scale.setScalar(1.2);
+      });
+      return;
+    }
+    for (const one of this.live.filter((one) => one.who === who && one.kind === 'parry')) {
+      this.drop(one);
+    }
+    const { x, y, z } = at.bobber;
+    if (n === 2) {
+      this.sound('momentStruck', at, isOwn);
+      this.spray(x, y + 0.4, z, 8, SMOKE, { up: 1.6, out: 1.2 });
+      return;
+    }
+    this.sound('momentParried', at, isOwn);
+    this.flash(at, GHOST, 14);
+    this.spray(x, y + 0.6, z, 18, GHOST, { up: 2.4, out: 2.2 });
+    this.options.ripple(x, z);
+    const side = random() < 0.5 ? 1 : -1;
+    this.add(who, 'parry', 'moment-letter', 0, PARCEL.back, at, (live) => {
+      const t = live.age / live.lasts;
+      live.object.position.set(
+        x + right.x * t * PARCEL.far * 1.4 * side,
+        this.level(at.bobber) + 0.6 + t * 4,
+        z + right.z * t * PARCEL.far * 1.4 * side,
+      );
+      live.object.rotation.set(live.age * 11, 0, live.age * 9);
+      live.object.scale.setScalar(1.2 * (1 - t * t * 0.9));
+    });
+  }
+
+  /** The tank is let go: a brass whistle over the water, and a great deal of white steam. */
+  private vents(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (n === 1) {
+      this.sound('momentSteam', at, isOwn);
+      const { x, z } = at.bobber;
+      this.options.splash(x, z, 30, 2.2);
+      this.options.ripple(x, z);
+      if (isOwn) this.options.shake(2, 0.3);
+    }
+    this.flash(at, STEAM, n === 1 ? 24 : 10);
+    this.add(who, 'steam', 'moment-whistle', 0, WHISTLE.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const up = Math.min(out(live.age / 0.35), share((live.lasts - live.age) / 0.4));
+      live.object.position.set(bobber.x, this.level(bobber) - 0.6 + up * 0.6, bobber.z);
+      live.object.rotation.z = Math.sin(live.age * 46) * 0.04;
+      live.object.scale.setScalar(Math.max(0.01, up));
+      if (random() < delta * 60 * this.options.sparks.share) {
+        this.puff(
+          bobber.x + between(-0.9, 0.9),
+          this.level(bobber) + between(0.4, 2.2) * up,
+          bobber.z + between(-0.9, 0.9),
+        );
+      }
+    });
   }
 
   // ---------------------------------------------------------------- the six, and the ship

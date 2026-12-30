@@ -131,7 +131,9 @@ export type ServerMessage =
   | { type: 'trial'; quest: string; as: TrialEnd }
   | { type: 'equipped'; rodId: string }
   /** What a rod remembers now: as it is taken up, and whenever that changes. */
-  | { type: 'kept'; rodId: string; kept: RodKept };
+  | { type: 'kept'; rodId: string; kept: RodKept }
+  /** The tank of their rod was let go: milliseconds that it still blows off. */
+  | { type: 'steam'; left: number };
 
 /*
  * The game room. Besides fishing, which travels as the messages above, the

@@ -14,7 +14,7 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
     later: true,
     rarity: 'common',
     hint: 'It sits in a row with others, at equal distances.',
-    fact: 'A fish feels its neighbours through a line of pores along its side. So a shoal keeps its gaps.',
+    fact: 'Fish feel their neighbours through pores along the side. So a shoal keeps gaps.',
     weight: { min: 0.05, max: 0.9 },
     pricePerKg: 30,
     look: {
@@ -69,8 +69,8 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     later: true,
     rarity: 'rare',
-    hint: 'Round, warm and polished. You see yourself in it, a little wider.',
-    fact: 'The shine of a fish is no paint. It is stacks of clear crystals in the skin that mirror the light.',
+    hint: 'Round, warm and polished. In it you look a little wider.',
+    fact: 'The shine of a fish is no paint, but stacks of clear crystals in its skin.',
     weight: { min: 2, max: 13 },
     pricePerKg: 9.8,
     look: {
@@ -99,7 +99,7 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
     later: true,
     rarity: 'epic',
     hint: 'It waits in warm water, and is far too tight about it.',
-    fact: 'A pike can go from standing still to full speed within its own length, body bent like a spring.',
+    fact: 'A pike bends like a spring, and is at full speed within its own length.',
     weight: { min: 12, max: 64 },
     pricePerKg: 6.2,
     look: {
@@ -117,7 +117,7 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
       pelvic: 0.13,
       eye: 0.2,
       colors: { back: 0x34444c, side: 0x7c8c90, belly: 0xf4e4c0, fin: 0xd8803c, eye: 0xffd070 },
-      pattern: { kind: 'bars', color: 0xe0a458, amount: 9 },
+      pattern: { kind: 'bars', color: 0xe0a458, amount: 8 },
       marks: [{ color: 0xd84c34, from: 0.17, to: 0.2 }],
     },
   },
@@ -128,7 +128,7 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
     later: true,
     rarity: 'legendary',
     hint: 'All its windows are lit. It calls here only when we are.',
-    fact: 'Some deep fish carry rows of lights along their sides, and know their own kind by the pattern.',
+    fact: 'Some deep fish carry rows of lights, and know their own kind by the pattern.',
     weight: { min: 26, max: 110 },
     pricePerKg: 13,
     look: {

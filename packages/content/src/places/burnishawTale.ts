@@ -35,7 +35,7 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
     y: Y,
     turn: 20,
     reach: 2.4,
-    greeting: 'Mind the paint. It is always wet.',
+    greeting: 'Mind the paint. It is still wet.',
     lines: [
       'The train is free, and so are the lifts. The view is free as well. We are not at all sure how we live.',
       'Everything here goes by the big clock. You cannot be late: whatever you have missed comes round again.',
@@ -59,8 +59,8 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
     ],
   }),
   by(crane.x - 6.4, crane.z + 8.6, {
-    id: 'cornelius',
-    name: 'Cornelius Ratchet',
+    id: 'thaddeus',
+    name: 'Thaddeus Ratchet',
     role: 'Winds Grand Patience',
     y: Y,
     turn: 30,
@@ -86,7 +86,7 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
   by(SHOP.x + 4.4, SHOP.z - 3, {
     id: 'araminta',
     name: 'Araminta Spindle',
-    role: 'Brass, rods, and fish by weight',
+    role: 'Rods and brass by weight',
     y: Y,
     turn: 70,
     reach: 2.6,
@@ -163,11 +163,11 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
     turn: 15,
     reach: 2.2,
     neck: 0.92,
-    greeting: 'That was four hundred and eleven!',
+    greeting: 'Four hundred and eleven!',
     lines: [
       'The green one is first, and the blue one is first too, because it goes round. I have thought about it a lot.',
       'If you wave, the driver whistles. If you do not wave, he whistles as well. But it is not the same whistle.',
-      'It stops here, and at the Line, and at Brass Row, and the Landing, and the Long Quay. That is five. I have five fingers!',
+      'It stops here, at the Line, Brass Row, the Landing and the Long Quay. That is five. I have five fingers!',
     ],
     says: [
       {
@@ -194,7 +194,7 @@ const ONE_TOOTH_SHORT: Quest = {
   id: TALE,
   name: 'One Tooth Short',
   kind: 'chain',
-  giver: 'cornelius',
+  giver: 'thaddeus',
   needs: { level: 66 },
   soon: 'Do you hear it? No? Come back when you have listened to a few more fish. It is a question of ears.',
   ask: [
@@ -222,14 +222,18 @@ const ONE_TOOTH_SHORT: Quest = {
         person: 'araminta',
         lines: [
           'A tooth of Grand Patience? I would give my good hammer for it! I mean that I would use my good hammer.',
-          'But brass alone will not do. It wants a shape that is right, metal that has been round the world, and a cool head.',
+          'But brass alone will not do. It wants the right shape, metal that has been round the world, and a cool head.',
           'For the shape go to somebody who draws a thing until it fits. There is only one of those. She is never done.',
         ],
         replies: [
           {
-            say: 'Metal that has been round the world?',
+            say: 'What metal has been so far?',
             answer:
               'Something that thousands of people have held. It learns to be patient that way.',
+          },
+          {
+            say: 'And the cool head?',
+            answer: 'Yours, I hope. Mine is on fire twice a week.',
           },
         ],
       },
@@ -243,7 +247,7 @@ const ONE_TOOTH_SHORT: Quest = {
         person: 'lavinia-almost',
         lines: [
           'One tooth? A whole thing, that small? I could FINISH that. I have never finished anything on a Tuesday.',
-          '(She draws a line, looks at it for a long time, and puts down the pencil.) Take it. Quickly. Before I add to it.',
+          '(She draws a line, looks at it for a while, and puts down the pencil.) Take it. Quickly. Before I add to it.',
         ],
       },
     },
@@ -261,7 +265,7 @@ const ONE_TOOTH_SHORT: Quest = {
         person: 'bernard-points',
         lines: [
           'The first nine that we ever took. They are in this tin. I have been keeping them for something important.',
-          'I thought that it would be a statue of me. But a tooth in HER? They will go round and round. They will like that.',
+          'I thought that it would be a statue of me. But a tooth in HER? They will go round and round. They like that.',
         ],
       },
     },
@@ -290,11 +294,11 @@ const ONE_TOOTH_SHORT: Quest = {
       },
     },
     {
-      goal: 'Pour the tooth at the boiler on Patience Quay, from 18:00',
+      goal: 'Pour the tooth at the old boiler, from 18:00',
       waiting:
         'Araminta lights the small furnace by the old boiler when the day gets cooler. Bring all of it along.',
       hints: [
-        'It is a boiler of copper on the quay, at the corner west of the crane.',
+        'It is a boiler of copper on Patience Quay, at the corner west of the crane.',
         'The lift to the Upstairs is not far from it.',
         'It is lit at dusk and by night.',
       ],
@@ -305,13 +309,13 @@ const ONE_TOOTH_SHORT: Quest = {
         time: EVENING,
         spots: [{ id: 'the-furnace', ...onBurnishaw(-36.4, -15.6), y: Y }],
         reads: [
-          'Nine small kings look up at you, and then they are one small sun. It runs into the drawing as if it lived there.',
-          'Araminta says nothing. She blows on it twice, as one does with soup, and puts it into your hand. It is still warm.',
+          'Nine small kings look up at you, and then they are one small sun. It runs into its shape as if it lived there.',
+          'Araminta says nothing. She blows on it twice, as one does with soup, and gives it to you. It is still warm.',
         ],
       },
     },
     {
-      goal: 'Keep still under the clock for one whole breath',
+      goal: 'Keep still under the clock for a while',
       waiting:
         'It is in! She turned her head to look at me. Now go up to the clock and listen. Up there one hears everything.',
       hints: [
@@ -326,18 +330,18 @@ const ONE_TOOTH_SHORT: Quest = {
         seconds: 15,
         reads: [
           'The clock, the lifts, the little trains, and under all of them a slow, deep, even step.',
-          'You wait for the stumble. You go on waiting. All over the harbour people have stopped to look up, and do not know why.',
+          'You wait for the stumble. You go on waiting. All over the harbour people look up, and do not know why.',
         ],
       },
     },
     {
-      goal: 'Go back to Cornelius Ratchet',
+      goal: 'Go back to Thaddeus Ratchet',
       task: {
         by: 'talk',
-        person: 'cornelius',
+        person: 'thaddeus',
         lines: [
           'Ninety-six. (He takes off his cap, and then does not know what to do with it.) So it was not me.',
-          'Take this. It has a ring that closes, as she does it: one, and one, and one. You need only be there on the dot.',
+          'Take this. It has a ring that closes, as she does it: one, and one, and one. You need only be on the dot.',
           'And if you miss, it comes round again. Everything here does.',
         ],
       },
@@ -368,12 +372,12 @@ const THE_SIXTH_STOP: Quest = {
     sight: { kind: 'lights', ...onBurnishaw(18.4, -57.6), y: UP + 0.8 },
   },
   ask: [
-    'On the edge of the platform lies a ticket. It has no price on it, and no name of a place. It has five little squares.',
+    'On the edge of the platform lies a ticket. There is no price on it, and no place. It has five little squares.',
     'One of them is punched. As you pick it up, a bell rings somewhere along the line. There is no train.',
   ],
   steps: [
     {
-      goal: 'Have the ticket punched, the way the train goes',
+      goal: 'Punch the ticket, the way the train goes',
       hidden: true,
       waiting:
         'Five squares! And one is done. That is easy, you only have to ride along. I would, but it is past my bedtime.',
@@ -393,7 +397,7 @@ const THE_SIXTH_STOP: Quest = {
           y: UP,
         })),
         reads: [
-          'Click. The hole has the shape of a star, and through it you see the clock tower, very small and quite lit.',
+          'Click. The hole has the shape of a star. Through it you see the clock tower, very small and quite lit.',
           'Five squares, five stars. On the back there is writing now: "Change here. One breath after twelve."',
         ],
       },
@@ -416,7 +420,7 @@ const THE_SIXTH_STOP: Quest = {
         time: ['night'],
         reads: [
           'It strikes, and takes its breath, and strikes once more, so softly that it might be your own heart.',
-          'For that one stroke there is a sixth platform, with somebody on it in a cap, waving. Then there is only the cap.',
+          'For that one stroke there is a sixth platform. Somebody in a cap waves from it. Then there is only the cap.',
         ],
       },
     },
@@ -429,7 +433,7 @@ const A_FULL_HEAD: Quest = {
   id: STEAM,
   name: 'A Full Head',
   kind: 'riddle',
-  giver: 'cornelius',
+  giver: 'thaddeus',
   needs: { level: 86, quests: [TALE] },
   soon: 'There is one more thing, up in the glass. But it pushes back. Come when you are not so easily pushed.',
   ask: [
@@ -488,7 +492,7 @@ const A_FULL_HEAD: Quest = {
         by: 'emote',
         emote: 'cheer',
         ...onBurnishaw(crane.x, crane.z + 11),
-        reach: 9,
+        reach: 8,
         reads: [
           'You cheer. And from every pipe, whistle and chimney in the harbour it is given back, white and golden.',
           'When it has blown away, all the lamps are a little brighter, and somebody far up is wiping his glasses.',
@@ -496,10 +500,10 @@ const A_FULL_HEAD: Quest = {
       },
     },
     {
-      goal: 'Go back to Cornelius Ratchet',
+      goal: 'Go back to Thaddeus Ratchet',
       task: {
         by: 'talk',
-        person: 'cornelius',
+        person: 'thaddeus',
         lines: [
           'You see? One need not be strong all day long. One needs only to save it up, and to know when.',
           'This one has a small tank of its own. Fill it with good catches. When you let go, hold on to your hat.',
@@ -519,13 +523,17 @@ const NOT_KNOWN_HERE: Quest = {
   needs: { level: 74 },
   soon: 'I should ask you a favour. But it wants a quick eye, and you have a kind one. Look in again some time.',
   ask: [
-    'The airships let their parcels down on me. Every day! They see a man on a bridge, and think that it is an address.',
-    'I am too polite to duck. Would you find the last three, before they are trodden on? They are not mine. I do not know whose.',
+    'The airships let their parcels down on me. Every day! They see a man on a bridge, and take it for an address.',
+    'I am too polite to duck. Would you find the last three? They are not mine. I do not know whose they are.',
   ],
   replies: [
     {
       say: 'What is in them?',
       answer: 'One does not look. One wonders, of course. One of them purrs.',
+    },
+    {
+      say: 'Could you stand elsewhere?',
+      answer: 'And leave the bridge? They would only follow me.',
     },
   ],
   no: 'Of course. Pray do not think of it. (Something lands behind him.) There.',
@@ -564,7 +572,7 @@ const NOT_KNOWN_HERE: Quest = {
         lines: [
           'Another one! DUCK! No? (You have caught it on the end of your rod, and it has gone back up.) Good heavens.',
           'It is in their basket. They are WAVING. One can do that? One simply says no, thank you, with a stick?',
-          'This was my grandfather’s, for wasps. I think that you had better have it. I shall keep the purring one.',
+          "This was my grandfather's, for wasps. I think that you had better have it. I shall keep the purring one.",
         ],
       },
     },
@@ -579,15 +587,107 @@ export const BURNISHAW_QUESTS: readonly Quest[] = [
   NOT_KNOWN_HERE,
 ];
 
-export const BURNISHAW_RODS: readonly Rod[] = [];
+export const BURNISHAW_RODS: readonly Rod[] = [
+  {
+    id: 'on-the-dot-rod',
+    name: 'On the Dot',
+    description:
+      'A clock with one hand, on a stick. It closes, and closes again, and never hurries.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 225_000,
+    level: 66,
+    stats: { lure: 69, luck: 172, control: 28, calm: 29, strength: 18_000 },
+    gives: {
+      moments: [{ kind: 'ring', every: 1.7, closes: 1.3, window: 0.16, seconds: 0.15, most: 7 }],
+    },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe49a, 0xf2c14e], rate: 2, burst: 14 },
+  },
+  // Araminta's own. What cannot be taken to pieces has something to hide.
+  {
+    id: 'some-assembly-rod',
+    name: 'Some Assembly',
+    description:
+      'Three great blows, and it is in four pieces. That is not a fault. It is in the manual.',
+    path: 'sidegrade',
+    soldIn: 'midway-isles',
+    price: 240_000,
+    level: 62,
+    stats: { lure: 64, luck: 142, control: 28, calm: 26, strength: 16_000 },
+    gives: {
+      heavier: 1.08,
+      moments: [
+        {
+          kind: 'breaks',
+          holds: 2.6,
+          blows: 3,
+          seconds: 2.3,
+          stops: 0.9,
+          pieces: 4,
+          stays: 3.2,
+          near: 0.05,
+          far: 0.24,
+        },
+      ],
+    },
+    effect: { kind: 'embers', colors: [0xffffff, 0xffd070, 0xd8803c], rate: 2, burst: 16 },
+  },
+  // What the Glass Engine does all day, in the hand.
+  {
+    id: 'head-of-steam-rod',
+    name: 'Head of Steam',
+    description:
+      'It saves a little of every fish, and gives back all of it at once, when you like.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 520_000,
+    level: 86,
+    stats: { lure: 83, luck: 238, control: 31, calm: 33, strength: 38_000 },
+    gives: {
+      tank: { every: 10, wait: 0.55, heavier: 1.2 },
+      moments: [{ kind: 'steam', lasts: 60, seconds: 1.2 }],
+    },
+    effect: { kind: 'embers', colors: [0xffffff, 0xe8f0f0, 0xffd070], rate: 4, burst: 16 },
+  },
+  // For wasps, in the first place.
+  {
+    id: 'return-to-sender-rod',
+    name: 'Return to Sender',
+    description:
+      'It was made for saying no, thank you, to wasps. It says so to anything that flies.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 300_000,
+    level: 74,
+    stats: { lure: 74, luck: 198, control: 29, calm: 29, strength: 25_000 },
+    gives: {
+      moments: [
+        {
+          kind: 'parry',
+          every: 3,
+          flies: 1.7,
+          window: 0.17,
+          seconds: 1.75,
+          costs: 0.35,
+          near: 0.04,
+          far: 0.12,
+        },
+      ],
+    },
+    effect: { kind: 'glint', colors: [0xffffff, 0xbfeee4, 0xd84c34], rate: 2, burst: 16 },
+  },
+];
 
 export const BURNISHAW_HIDDEN: readonly HiddenPlace[] = [
   {
     id: 'the-key-of-patience',
     island: 'burnishaw',
     name: 'A key on a hook',
-    hint: 'She is wound up every morning. Something that size has to hang somewhere.',
-    label: 'Look behind the engine house',
+    hint: 'She is wound up daily. Such a key has to hang somewhere.',
+    label: 'Look behind the house',
     ...onBurnishaw(crane.x + 7.6, crane.z - 5.4),
     y: Y,
     reach: 1.9,
@@ -601,7 +701,7 @@ export const BURNISHAW_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-lost-hats',
     island: 'burnishaw',
     name: 'Eleven hats',
-    hint: 'The wind on the terrace takes what is not held on to. It is tidy about it.',
+    hint: 'The wind up there takes hats. It is tidy about it.',
     label: 'Look over the railing',
     ...onBurnishaw(-50, -13.4),
     y: UP,
@@ -616,7 +716,7 @@ export const BURNISHAW_HIDDEN: readonly HiddenPlace[] = [
     id: 'the-tin-timetable',
     island: 'burnishaw',
     name: 'The very first timetable',
-    hint: 'By the yard under the terrace somebody planned a railway, on the lid of a biscuit tin.',
+    hint: 'Somebody planned the railway on the lid of a biscuit tin.',
     label: 'Look between the crates',
     ...onBurnishaw(57.4, -26.6),
     y: Y,

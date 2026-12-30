@@ -286,16 +286,14 @@ def yard(m, v):
 def gallery(m, v):
     """The terrace before the glass hall."""
     terrace(m, "gallery")
-    band(m, "gallery", [(-20, -62.6), (40, -62.6)], 3.0, UP + 0.02, BRICKS, PALE)
+    band(m, "gallery", [(-46, -62.6), (40, -62.6)], 3.0, UP + 0.02, BRICKS, PALE)
     gearwheel(m, 12, -64.6, UP + 0.05, 3.4)
 
 
 @ground("court")
 def court(m, v):
     """The terrace in the west: the court with the fountain, and the clock over it."""
-    quays(m, "court")
     terrace(m, "court")
-    band(m, "court", [(-46, -62.6), (-20, -62.6)], 3.0, UP + 0.02, BRICKS, PALE)
     gearwheel(m, -62, -42, UP + 0.03, 9.4)
 
 
@@ -366,6 +364,8 @@ def railway(name):
     def rails(m, v):
         """The way of the little train: girders with a brass edge, sleepers and two rails."""
         box = SHAPE["boxes"][name]
+        # About the middle of its part, which is where it is put.
+        cx, cz = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
         # The corner by the Half-Made Island is nobody's quay, and hangs over the sea.
         for run in straight_runs(RAILS, (-80, box[1], box[2], 48) if name == "west" else (-80, 48, box[2], box[3]) if name == "south" else box):
             (ax, az), (bx, bz) = run[0], run[-1]
@@ -379,13 +379,13 @@ def railway(name):
                 n = max(1, round(long / 2))
                 for i in range(n):
                     m.box(1.8, 0.12, 0.34).at(0, -0.1, -long / 2 + long * (i + 0.5) / n).paint("plankDark")
-            piece.turn(math.degrees(math.atan2(bx - ax, bz - az))).at((ax + bx) / 2, UP, (az + bz) / 2)
+            piece.turn(math.degrees(math.atan2(bx - ax, bz - az))).at((ax + bx) / 2 - cx, UP, (az + bz) / 2 - cz)
         m.stands()
 
     return rails
 
 
-for _part in ("south", "west", "patience", "east", "yard", "court"):
+for _part in ("south", "west", "patience", "east", "yard"):
     railway(_part)
 
 

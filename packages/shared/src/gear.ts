@@ -6,6 +6,7 @@ import type {
   GearGives,
   RodForm,
   RodKept,
+  RodMoment,
   RodStats,
   Season,
   StatChange,
@@ -36,6 +37,8 @@ export interface Worn {
   rings?: number;
   /** Which of its dreams a rod that dreams has on this cast. Awake, if left out. */
   dream?: number;
+  /** Seconds for which the tank of a rod with one still blows off its steam. */
+  steam?: number;
   /** Who fishes beside one half of a pair on this cast: somebody, or the other half. Nobody, if left out. */
   beside?: Beside;
 }
@@ -301,7 +304,17 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const breathes = all.find((gives) => gives.breathes)?.breathes;
   const glints = all.find((gives) => gives.glints)?.glints;
   const peg = all.find((gives) => gives.peg)?.peg;
-  const moments = all.flatMap((gives) => gives.moments ?? []);
+  const tank = all.find((gives) => gives.tank)?.tank;
+  const steam = worn.steam ?? 0;
+  const blowing = steam > 0 ? tank : undefined;
+  const moments = all
+    .flatMap((gives) => gives.moments ?? [])
+    .flatMap((moment): RodMoment[] => {
+      if (moment.kind !== 'steam') return [moment];
+      if (steam > 0) return [{ ...moment, left: Math.min(moment.lasts, steam) }];
+      // There is nothing to let go of until the tank is full.
+      return tank && (kept?.turns ?? 0) >= tank.every ? [moment] : [];
+    });
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const last = kept?.kinds?.at(-1);
@@ -347,6 +360,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     heavier: Math.min(
       MOST_GEAR.heavier,
       times(all, (gives) => gives.heavier) *
+        (blowing?.heavier ?? 1) *
         times(all, (gives) => gives.risk && gives.risk.heavier ** riskAt(gives, kept, at.time)),
     ),
     luckier: times(all, (gives) => gives.luckier),
@@ -371,7 +385,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     asked: times(all, (gives) => gives.asked),
     mastery: Math.max(1, ...all.map((gives) => gives.mastery ?? 1)),
     refrain: refrain && last !== undefined ? { fishId: last, times: refrain } : undefined,
-    encore: encore && (kept?.turns ?? 0) >= encore.every ? encore.wait : 1,
+    encore: (encore && (kept?.turns ?? 0) >= encore.every ? encore.wait : 1) * (blowing?.wait ?? 1),
     returns: returns && last !== undefined ? { fishId: last, chance: returns } : undefined,
     company: all.find((gives) => gives.company)?.company,
     waters: all.find((gives) => gives.waters)?.waters,

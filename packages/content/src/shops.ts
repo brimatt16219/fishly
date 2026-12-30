@@ -8,6 +8,7 @@ import { inRoom } from './insides/index.ts';
 import { SHOWROOM } from './insides/quayShops.ts';
 import { at } from './maps/quayPlaces.ts';
 import { OFFERINGS } from './offerings.ts';
+import { BURNISHAW_COUNTER, BURNISHAW_STAND } from './places/burnishawTale.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
@@ -42,6 +43,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9, person: 'eiderdown' },
     // Corisande Blow's counter under the arcade of Rosewater.
     { area: 'lanternquay', ...ROSE_COUNTER, reach: 1.9, person: 'corisande' },
+    // Araminta Spindle's scales, in Brass Row of Burnishaw.
+    { area: 'lanternquay', ...BURNISHAW_COUNTER, reach: 1.9, person: 'araminta' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -146,6 +149,16 @@ export const SHOPS: ShopRules = {
       name: 'Under the arcade',
       wares: 'midway-isles',
       rods: ['finders-keepers-rod'],
+      bags: false,
+    },
+    // In Brass Row of Burnishaw, beside Araminta Spindle's door.
+    {
+      area: 'lanternquay',
+      ...BURNISHAW_STAND,
+      reach: 1.8,
+      name: 'Brass Row',
+      wares: 'midway-isles',
+      rods: ['some-assembly-rod'],
       bags: false,
     },
     // Under the skylight on the roofs of Crookgable, while it stands open.

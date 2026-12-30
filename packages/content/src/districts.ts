@@ -454,7 +454,7 @@ export const DISTRICTS: readonly District[] = [
     id: 'the-upstairs',
     of: 'burnishaw',
     name: 'The Upstairs',
-    note: 'A terrace with a fountain and a clock. The lift takes six seconds, and the stairs a little pride.',
+    note: 'A terrace with a fountain and a clock. The lift is quick, and the stairs take some pride.',
     ...onBurnishaw(-62, -46),
     radius: 30,
   },

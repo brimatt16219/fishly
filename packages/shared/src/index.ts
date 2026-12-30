@@ -760,17 +760,22 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  blowsOf,
   dodgeOn,
   fallOn,
   isDrowsy,
+  isFull,
   lampsLit,
   type MomentKept,
   type MomentStep,
   type MomentsKept,
   notesOn,
+  parryOn,
   readyOf,
+  ringOn,
   shotsLeft,
   sleepyOf,
+  steamLeft,
   tapsIn,
   waveOn,
   whirlOn,

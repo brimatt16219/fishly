@@ -147,6 +147,23 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'brass-samovar',
+      name: 'Brass Samovar',
+      description: 'From Burnishaw. It has been about to boil since you bought it, and likes it.',
+      price: 12_500,
+      size: [0.5, 0.5],
+      paint: 8,
+    },
+    {
+      id: 'little-patience',
+      name: 'Little Patience',
+      description:
+        'From Burnishaw. A crane as high as a cat. It lifts one biscuit, slowly, all day.',
+      price: 19_000,
+      size: [0.8, 0.8],
+      paint: 8,
+    },
+    {
       id: 'turned-down-bed',
       name: 'Turned-Down Bed',
       description: 'From Owlight. It has been ready for you for four hundred years.',

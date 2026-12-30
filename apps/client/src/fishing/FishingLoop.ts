@@ -109,6 +109,8 @@ export interface FishingEvents {
   perfect?: () => void;
   /** The rod in hand remembers something else now. */
   kept?: (kept: RodKept) => void;
+  /** The tank of the rod in hand is let go, and blows off for so many seconds. */
+  steam?: (seconds: number) => void;
   /** The fish bit a piece out of the bar, or the bar is whole again. */
   bitten?: (isGone: boolean) => void;
   /** The rod in hand did what one can see (`momentEvents.ts`). */
@@ -331,6 +333,9 @@ export class FishingLoop {
         if (message.rodId !== this.rodId && !this.isBorrowing) break;
         this.kept = message.kept;
         this.events.kept?.(message.kept);
+        break;
+      case 'steam':
+        this.events.steam?.(message.left);
         break;
       case 'equipped':
         this.rodId = message.rodId;

@@ -93,9 +93,10 @@ export const SHAFTS: readonly Row[] = [
   ['burn-shaft', GREAT_LIFT[0], 0, GREAT_LIFT[1], 0, 1],
 ];
 /** Its rails, a model to each part they go through, and the legs they stand on. */
-export const RAILS = (['south', 'west', 'patience', 'east', 'yard', 'court'] as const).map(
-  (part) => ({ part, row: [`burn-rails-${part}`, 0, 0, 0] as Row }),
-);
+export const RAILS = (['south', 'west', 'patience', 'east', 'yard'] as const).map((part) => {
+  const [minX, minZ, maxX, maxZ] = boxOf(part);
+  return { part, row: [`burn-rails-${part}`, (minX + maxX) / 2, 0, (minZ + maxZ) / 2] as Row };
+});
 const SEA_LEG = 1;
 const QUAY_LEG = 0;
 

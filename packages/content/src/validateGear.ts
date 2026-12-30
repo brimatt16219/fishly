@@ -179,6 +179,7 @@ function checkAbility(
     copies,
     gifts,
     finds,
+    tank,
     drinks,
     half,
   }: GearGives,
@@ -344,7 +345,16 @@ function checkAbility(
       entry.whole(`gives.finds.coins.${from}.most`, most, 1, 3_000);
     }
   }
-  if ([copies, gifts, finds].filter(Boolean).length > 1) {
+  const steam = moments?.find(({ kind }) => kind === 'steam');
+  if ((tank === undefined) !== (steam === undefined)) {
+    entry.fail('has a tank without steam, or steam without a tank.');
+  }
+  if (tank) {
+    entry.whole('gives.tank.every', tank.every, 5, 20);
+    entry.range('gives.tank.wait', tank.wait, 0.4, 1);
+    entry.range('gives.tank.heavier', tank.heavier, 1, 1.4);
+  }
+  if ([copies, gifts, finds, tank].filter(Boolean).length > 1) {
     entry.fail('counts its catches for more than one thing.');
   }
   if (half) {
@@ -416,6 +426,42 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     return;
   }
   entry.range(`${name}.seconds`, moment.seconds, 0.1, 5);
+  if (moment.kind === 'steam') {
+    entry.range(`${name}.lasts`, moment.lasts, 20, 90);
+    // It has to be earned with many fish, and so it may bring more than what is there all the time.
+    if (moment.seconds > 1.5) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'ring') {
+    entry.range(`${name}.closes`, moment.closes, 0.7, moment.every);
+    entry.range(`${name}.window`, moment.window, 0.1, 0.25);
+    entry.whole(`${name}.most`, moment.most, 2, 7);
+    // With a full row, that is: whoever never misses one.
+    if (moment.seconds * moment.most > moment.every * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'parry') {
+    entry.range(`${name}.flies`, moment.flies, 0.9, moment.every - 0.4);
+    entry.range(`${name}.window`, moment.window, 0.1, 0.25);
+    entry.range(`${name}.costs`, moment.costs, 0, 0.6);
+    entry.range(`${name}.near`, moment.near, 0, moment.far);
+    entry.range(`${name}.far`, moment.far, 0.02, 0.2);
+    if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'breaks') {
+    entry.whole(`${name}.blows`, moment.blows, 2, 5);
+    entry.whole(`${name}.pieces`, moment.pieces, 2, 6);
+    entry.range(`${name}.stays`, moment.stays, 1.5, 6);
+    entry.range(`${name}.near`, moment.near, 0, moment.far);
+    entry.range(`${name}.far`, moment.far, 0.1, 0.4);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    // It is whole for only a part of the fight, and its blows are great for that.
+    if (moment.seconds > moment.holds * 0.9) entry.fail(`${name} brings too much.`);
+    return;
+  }
   if (moment.kind === 'dodge') {
     entry.range(`${name}.drops`, moment.drops, 1, moment.every);
     entry.range(`${name}.near`, moment.near, 0.05, moment.far);

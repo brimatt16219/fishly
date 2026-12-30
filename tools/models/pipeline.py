@@ -288,6 +288,8 @@ MODULES = (
     "place_owlight_gear",
     "place_rosewater_folk",
     "place_rosewater_gear",
+    "place_burnishaw_folk",
+    "place_burnishaw_gear",
     "place_rosewater",
     "place_rosewater_things",
     # They are built with its stones, so they come after it.

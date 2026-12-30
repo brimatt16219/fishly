@@ -58,7 +58,7 @@ describe('Burnishaw on foot', () => {
         ),
       ),
     ];
-    expect(spots.length).toBeGreaterThan(6);
+    expect(spots.length).toBeGreaterThan(12);
     for (const { name, x, z, reach } of spots) {
       const ring = Array.from({ length: 48 }, (_, i) => {
         const far = (reach * 0.95 * ((i % 3) + 1)) / 3;
@@ -68,7 +68,7 @@ describe('Burnishaw on foot', () => {
       const reached = ring.some((spot) => walk.route(LANDING, spot, 0.5, 420));
       expect(reached, name).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('has a machine, a lift and a train that one can walk up to, and off again', () => {
     for (const { id, low, high } of HARBOUR.lifts.each) {

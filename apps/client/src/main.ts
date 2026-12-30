@@ -8619,6 +8619,10 @@ async function start(): Promise<void> {
         say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
+      steam: (seconds) => {
+        if (seconds < 3) return;
+        say(`Steam up! It blows off for ${seconds} s: quick bites, heavy fish.`, 4);
+      },
       bitten: (isGone) => {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');

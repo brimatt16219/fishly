@@ -96,6 +96,7 @@ describe('what gear gives, in words', () => {
       chest: 0.1,
       coins: { crate: { least: 90, most: 240 }, chest: { least: 1_100, most: 2_600 } },
     },
+    tank: { every: 10, wait: 0.55, heavier: 1.2 },
     half: {
       pair: 'curtains',
       of: 'night',
