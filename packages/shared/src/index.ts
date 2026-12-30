@@ -571,6 +571,7 @@ export {
   tankDistance,
 } from './hall.ts';
 export * from './hallGuests.ts';
+export * from './harbour.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   ailing,

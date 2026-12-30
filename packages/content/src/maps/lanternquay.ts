@@ -275,7 +275,7 @@ export const SEA_MAP: IslandMap = {
     deep: { habitat: 'deep', from: SEA.waters.deep, clear: SEA.waters.clear },
     places: SEA.places,
   },
-  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS },
+  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS, 'burn-courtesy': LOW_BOATS },
   walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
   obstacles: [
     ...LANTERNQUAY_MAP.obstacles,

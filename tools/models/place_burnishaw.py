@@ -63,8 +63,6 @@ def coast(m, part):
     """The wall of the quays under their coping: brick, a band of pale stone, brick again, and what is always wet."""
     box = SHAPE["boxes"][part]
     for a, b in edges(COAST):
-        if a[1] <= -80 or (a == (-80, 8) and b == (-80, -12)):
-            pass
         if (a, b) == (COAST[-1], COAST[0]):
             continue
         long, turn, nx, nz = frame(COAST, a, b)
@@ -161,58 +159,76 @@ def bay(m, wide, high, kind):
 
 
 def terrace(m, part):
+    """
+    The terrace itself: its paving, and a plain wall of brick with a coping round it. The bays
+    before that wall and the railing on it are the same few pieces many times over
+    (`packages/content/src/places/burnishaw/terrace.ts`), so that they cost little.
+    """
     box = SHAPE["boxes"][part]
     high = UP - QUAY
     for corners in SHAPE["parts"][part]["up"].values():
         corners = outline(corners)
         floor(m, corners, UP).paint(STONE)
-        setts(m, box, corners, UP, (WARM, PALE, BRICKS, "ruinTop"), 0.26)
+        setts(m, box, corners, UP, (WARM, PALE, BRICKS, "ruinTop"), 0.28, 3.4)
     for n, (a, b) in enumerate(edges(TERRACE)):
         long, turn, nx, nz = frame(TERRACE, a, b)
-        count = max(1, round(long / 4.0))
-        wide = long / count
-        for i in range(count):
-            t = (i + 0.5) / count
+        for u0, u1 in stretches(a, b, box, (nx * 0.6, nz * 0.6)):
+            t = (u0 + u1) / 2 / long
             x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            if not box_has(box, x - nx * 0.6, z - nz * 0.6):
-                continue
-            foot = -3 if n not in SHOWN else 0
+            wide = u1 - u0
+            foot = 0 if n in SHOWN else -3
             with m.group() as piece:
                 m.box(wide + 0.02, high - 0.5 - foot, 0.5).at(0, foot, -0.25).paint(BRICK)
                 m.box(wide + 0.02, 0.24, 0.8).at(0, high - 1.2, -0.05).paint(BRICKS)
                 m.box(wide + 0.02, 0.3, 1.0).at(0, high - 0.24, -0.1).paint(PALE)
-                if n in SHOWN and long > 10:
-                    bay(m, wide, high, ("lit", "green", "lit", "door", "lit")[(i * 2 + n) % 5])
-                elif n not in SHOWN:
-                    m.box(0.8, high - 0.6 - foot, 0.4).at(wide / 2, foot, 0.1).paint(BRICKS)
+                if n not in SHOWN:
+                    count = max(1, round(wide / 5))
+                    for i in range(count):
+                        m.box(0.8, high - 0.6 - foot, 0.4).at(-wide / 2 + wide * (i + 0.5) / count, foot, 0.1).paint(BRICKS)
             piece.turn(turn).at(x, QUAY, z)
-        if long > 3.4:
-            railing(m, box, a, b, UP, (nx * 0.1, nz * 0.1), HEADS)
 
 
-#: Where the edge of the terrace is open: the heads of the two stairs, and the stop of the railway.
-HEADS = lambda x, z: (abs(x + 72) < 3.6 and abs(z + 12) < 1) or (abs(x - 44) < 1 and abs(z + 78.2) < 1.7) or (abs(x - 14) < 4.6 and abs(z + 56) < 1)
-
-
-def railing(m, box, a, b, y, off=(0, 0), skip=lambda x, z: False):
-    """An iron railing with a brass rail, a post every two metres and a ball on it."""
+def stretches(a, b, box, out):
+    """How much of an edge lies in a part, as metres along it from a."""
     long = math.dist(a, b)
-    count = max(1, round(long / 2))
-    turn = -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    count = max(1, round(long / 0.5))
+    runs = []
     for i in range(count):
         t = (i + 0.5) / count
-        x, z = a[0] + (b[0] - a[0]) * t + off[0], a[1] + (b[1] - a[1]) * t + off[1]
-        if skip(x, z) or not box_has(box, x - off[0] * 4, z - off[1] * 4):
-            continue
-        with m.group() as piece:
-            wide = long / count
-            m.box(wide, 0.1, 0.14).at(0, 0.94, 0).paint(BRASS)
-            m.box(wide, 0.07, 0.08).at(0, 0.2, 0).paint(IRON)
-            m.box(0.18, 1.12, 0.18).at(wide / 2, 0, 0).paint(IRON)
-            m.box(0.24, 0.22, 0.24).at(wide / 2, 1.1, 0).paint(GOLD)
-            for k in (-0.25, 0.0, 0.25):
-                m.box(0.07, 0.72, 0.07).at(k * wide, 0.22, 0).paint(IRON)
-        piece.turn(turn).at(x, y, z)
+        if box_has(box, a[0] + (b[0] - a[0]) * t - out[0], a[1] + (b[1] - a[1]) * t - out[1]):
+            u0, u1 = long * i / count, long * (i + 1) / count
+            if runs and abs(runs[-1][1] - u0) < 0.01:
+                runs[-1][1] = u1
+            else:
+                runs.append([u0, u1])
+    return runs
+
+
+#: How long a bay of the terrace's wall and a piece of its railing are, in metres.
+BAY = 4.0
+
+
+@model("burn-bay", "islet-burnishaw", variants=3, sits="ground")
+def one_bay(m, v):
+    """One bay of the wall under the terrace, its back at z = 0: an arch with light behind it, one grown over with green, or one with a door."""
+    bay(m, BAY, UP - QUAY, ("lit", "green", "door")[v])
+    m.stands()
+
+
+@model("burn-railing", "islet-burnishaw", variants=2, sits="ground")
+def railing(m, v):
+    """The railing of the terrace along x: iron with a brass rail and gilt knobs. 0 is four metres long, 1 is two."""
+    n = 2 - v
+    wide = BAY * n / 2
+    m.box(wide + 0.06, 0.1, 0.14).at(0, 0.94, 0).paint(BRASS)
+    m.box(wide + 0.06, 0.07, 0.08).at(0, 0.2, 0).paint(IRON)
+    for i in range(n):
+        x = -wide / 2 + BAY / 2 * (i + 1)
+        m.box(0.18, 1.12, 0.18).at(x, 0, 0).paint(IRON)
+        m.box(0.24, 0.22, 0.24).at(x, 1.1, 0).paint(GOLD)
+        for k in (0.5, 1.0, 1.5):
+            m.box(0.07, 0.72, 0.07).at(x - k, 0.22, 0).paint(IRON)
+    m.stands()
 
 
 @ground("patience")
@@ -360,7 +376,7 @@ def railway(name):
                     m.box(0.3, 0.1, long + 0.1).at(s * 1.24, -0.14, 0).paint(BRASS)
                     m.box(0.1, 0.12, long + 0.1).at(s * 0.6, 0, 0).paint("fishSilver")
                 m.box(2.3, 0.1, long + 0.06).at(0, -0.3, 0).paint("steamDark")
-                n = max(1, round(long / 1.5))
+                n = max(1, round(long / 2))
                 for i in range(n):
                     m.box(1.8, 0.12, 0.34).at(0, -0.1, -long / 2 + long * (i + 0.5) / n).paint("plankDark")
             piece.turn(math.degrees(math.atan2(bx - ax, bz - az))).at((ax + bx) / 2, UP, (az + bz) / 2)

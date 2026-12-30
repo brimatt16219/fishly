@@ -227,6 +227,19 @@ export class Fleet {
     );
   }
 
+  /** The boats that are out on the water within reach of a spot. */
+  near({ x, z }: { x: number; z: number }, reach: number): [ownerId: string, afloat: Afloat][] {
+    return [...this.boats].filter(
+      ([, { at, berth }]) => berth === undefined && Math.hypot(at.x - x, at.z - z) <= reach,
+    );
+  }
+
+  /** A bridge is up, or down again, by its model: masts go through it or do not. */
+  raise(model: string, isRaised: boolean): void {
+    if (isRaised) this.sea.raised.add(model);
+    else this.sea.raised.delete(model);
+  }
+
   /** The first clear spot for a player's boat about a place, going outward from it. */
   clearNear(ownerId: string, boat: Boat, at: Pose): Pose | undefined {
     for (let away = 0; away <= OUT_MOST; away += OUT_STEP) {

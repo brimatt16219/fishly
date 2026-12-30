@@ -8,11 +8,12 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './burnishaw/at.ts';
 import shape from './ninepennyLine.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const NINEPENNY_AT = { x: 60, z: 584 } as const;
+/** Its middle in the sea: it is a district of Burnishaw. */
+export const NINEPENNY_AT = OLD_AT.line;
 export const NINEPENNY_SHAPE = shape;
 
 const platform = shape.platform as unknown as readonly Corner[];

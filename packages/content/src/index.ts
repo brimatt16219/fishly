@@ -242,6 +242,7 @@ export { FLEETING } from './fleeting.ts';
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
+export { HARBOUR } from './burnishaw.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
@@ -338,6 +339,7 @@ export {
   PRIZE_CHOICES,
   type PrizeChoice,
 } from './hallGuests.ts';
+export * from './harbourTypes.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';

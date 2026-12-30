@@ -20,6 +20,7 @@ import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
+import { HARBOUR } from './burnishaw.ts';
 import { SLEEPER } from './caldera.ts';
 import { CANDLEMOUTH_RULES } from './candlemouth.ts';
 import { CAST_RULES } from './cast.ts';
@@ -456,6 +457,7 @@ export const CONTENT: Content = {
   candle: CANDLEMOUTH_RULES,
   lock: OVERLOCK_RULES,
   lines: LINES,
+  harbour: HARBOUR,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

@@ -58,6 +58,7 @@ import type { HalfMadeRules } from './halfMadeTypes.ts';
 import type { HalfPintRules } from './halfPintTypes.ts';
 import type { HallGuest, PrizeChoice } from './hallGuests.ts';
 import type { HandRules } from './handActs.ts';
+import type { HarbourRules } from './harbourTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
@@ -1563,6 +1564,8 @@ export interface Content {
   /** The lift of the Overlock, and what carries one along a way of its own. */
   lock: LockRules;
   lines: readonly LineRules[];
+  /** What moves in Burnishaw (`burnishaw.ts`). */
+  harbour: HarbourRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */
@@ -1908,6 +1911,8 @@ export type WayKey =
   | { by: 'awake'; boss: string }
   /** The two isles of the Dangles that this bridge joins hang level, and still (`dangles.ts`). */
   | { by: 'level'; bridge: string }
+  /** The Courtesy of Burnishaw is down (`harbour.ts`). */
+  | { by: 'courtesy' }
   /** That a festival is not on: its dress is in the way only while it is. */
   | { by: 'plain'; festival: string }
   /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */

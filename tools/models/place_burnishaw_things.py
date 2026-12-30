@@ -213,9 +213,6 @@ def arcade(m, v):
     for i in range(11):
         x = -w / 2 + w * i / 10
         m.loft([[(x + a, y, 5.44), (x + a, y + 0.12, 5.44), (x + a, y + 0.82, 3), (x + a, y + 0.7, 3)] for a, y in ((-0.05, 3.24), (0.05, 3.24))]).paint(IRON)
-    for x in (-w / 2 + 0.7,):
-        for z in (-3.4, 0.6):
-            pass
     with m.group() as side:
         for x in (-2.4, 0, 2.4):
             pane(m, x, 1.3, 0, 1.2, 3.2)
