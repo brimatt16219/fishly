@@ -215,7 +215,8 @@ const ONE_TOOTH_SHORT: Quest = {
   steps: [
     {
       goal: 'Ask Araminta Spindle to make a tooth',
-      waiting: 'Under the arcade of Brass Row, on the east side. You will see yourself in the door.',
+      waiting:
+        'Under the arcade of Brass Row, on the east side. You will see yourself in the door.',
       task: {
         by: 'talk',
         person: 'araminta',
@@ -227,14 +228,16 @@ const ONE_TOOTH_SHORT: Quest = {
         replies: [
           {
             say: 'Metal that has been round the world?',
-            answer: 'Something that thousands of people have held. It learns to be patient that way.',
+            answer:
+              'Something that thousands of people have held. It learns to be patient that way.',
           },
         ],
       },
     },
     {
       goal: 'Ask Lavinia Almost for a drawing of it',
-      waiting: 'Over the gangway in the west, on the island that is not finished. She has a plan for everything.',
+      waiting:
+        'Over the gangway in the west, on the island that is not finished. She has a plan for everything.',
       task: {
         by: 'talk',
         person: 'lavinia-almost',
@@ -246,7 +249,8 @@ const ONE_TOOTH_SHORT: Quest = {
     },
     {
       goal: 'Ask Bernard Points for nine old pennies',
-      waiting: 'Metal that has been in a great many hands. Now, who here has ever taken money for anything?',
+      waiting:
+        'Metal that has been in a great many hands. Now, who here has ever taken money for anything?',
       hints: [
         'The first railway here cost ninepence.',
         'It still runs, round the rock in the north-east.',
@@ -263,16 +267,19 @@ const ONE_TOOTH_SHORT: Quest = {
     },
     {
       goal: 'Catch 3 Rivet Rudds',
-      waiting: 'And for the fitting I would ask the fish. They sit in rows, and never a hair out of line.',
+      waiting:
+        'And for the fitting I would ask the fish. They sit in rows, and never a hair out of line.',
       hints: [
         'They live in the Basin, and outside the quay as well.',
         'Any bait will do, and shore shrimp best.',
+        'Stand on Patience Quay and cast into the Basin beside you, by day.',
       ],
       task: { by: 'catch', count: 3, fish: 'rivet-rudd' },
     },
     {
       goal: 'Ask Effie Gasket how to keep the damp out',
-      waiting: 'It must not rust. Somebody in the yard in the south-east thinks about water all day long.',
+      waiting:
+        'It must not rust. Somebody in the yard in the south-east thinks about water all day long.',
       task: {
         by: 'talk',
         person: 'effie',
@@ -284,7 +291,8 @@ const ONE_TOOTH_SHORT: Quest = {
     },
     {
       goal: 'Pour the tooth at the boiler on Patience Quay, from 18:00',
-      waiting: 'Araminta lights the small furnace by the old boiler when the day gets cooler. Bring all of it along.',
+      waiting:
+        'Araminta lights the small furnace by the old boiler when the day gets cooler. Bring all of it along.',
       hints: [
         'It is a boiler of copper on the quay, at the corner west of the crane.',
         'The lift to the Upstairs is not far from it.',
@@ -367,7 +375,8 @@ const THE_SIXTH_STOP: Quest = {
     {
       goal: 'Have the ticket punched, the way the train goes',
       hidden: true,
-      waiting: 'Five squares! And one is done. That is easy, you only have to ride along. I would, but it is past my bedtime.',
+      waiting:
+        'Five squares! And one is done. That is easy, you only have to ride along. I would, but it is past my bedtime.',
       hints: [
         'At each of the other four stops hangs a small brass punch. Take them in the order that the train does.',
         'From the Upstairs it goes to the Ninepenny Line, then to Brass Row, the Landing and the Long Quay.',
@@ -392,7 +401,8 @@ const THE_SIXTH_STOP: Quest = {
     {
       goal: 'Wait where the ticket says',
       hidden: true,
-      waiting: 'One breath after TWELVE? I am never allowed up for that! You have to go. You have to tell me.',
+      waiting:
+        'One breath after TWELVE? I am never allowed up for that! You have to go. You have to tell me.',
       hints: [
         'What here strikes twelve?',
         'At the foot of the clock tower, in the court of the Upstairs, by night.',
@@ -456,17 +466,24 @@ const A_FULL_HEAD: Quest = {
     },
     {
       goal: 'Catch a Samovar Bream',
-      waiting: 'Now it is warm. One wants something that can keep warmth in, and not boast of it. I would ask a bream.',
+      waiting:
+        'Now it is warm. One wants something that can keep warmth in, and not boast of it. I would ask a bream.',
       hints: [
         'It lives in the warm water outside Brass Row, and in the Basin too.',
         'It likes dawn and dusk, and peeler crab.',
+        'Go up to Brass Row at dusk with a peeler crab, and cast where the water steams.',
       ],
       task: { by: 'catch', count: 1, fish: 'samovar-bream' },
     },
     {
       goal: 'Cheer before Grand Patience',
-      waiting: 'And now let go! Not with a valve. Go and stand before her, and be as loud as you like.',
-      hints: ['It is one of the emotes.', 'Stand on Patience Quay near the crane, and cheer.'],
+      waiting:
+        'And now let go! Not with a valve. Go and stand before her, and be as loud as you like.',
+      hints: [
+        'It is one of the emotes.',
+        'Stand on Patience Quay near the crane, and cheer.',
+        'Open the emotes, choose the cheer, and do it at the foot of the crane.',
+      ],
       task: {
         by: 'emote',
         emote: 'cheer',
@@ -535,7 +552,8 @@ const NOT_KNOWN_HERE: Quest = {
     },
     {
       goal: 'Land 8 fish in the Basin',
-      waiting: 'Now for the quick eye. The fish in the Basin throw themselves about like nothing else. Practise on them.',
+      waiting:
+        'Now for the quick eye. The fish in the Basin throw themselves about like nothing else. Practise on them.',
       task: { by: 'catch', count: 8, area: 'midway-isles', habitat: 'the-basin' },
     },
     {

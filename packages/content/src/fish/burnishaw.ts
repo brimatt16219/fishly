@@ -32,7 +32,7 @@ export const BURNISHAW_FISH: readonly FishSpecies[] = [
       pelvic: 0.11,
       eye: 0.26,
       colors: { back: 0x8a5a34, side: 0xe0a458, belly: 0xfbeed4, fin: 0xc84c3c, eye: 0x2c2018 },
-      pattern: { kind: 'dots', color: 0xfff0b8, amount: 0.4, rows: [1] },
+      pattern: { kind: 'dots', color: 0xfff0b8, amount: 0.4, rows: [1, 1] },
     },
   },
   {

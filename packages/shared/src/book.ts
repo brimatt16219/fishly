@@ -2,6 +2,7 @@ import {
   type AreaId,
   type BookRules,
   FESTIVAL_PAGE,
+  type FishOnly,
   type FishSpecies,
   type FruitId,
   GREAT_PAGE,

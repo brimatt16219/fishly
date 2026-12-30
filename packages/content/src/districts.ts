@@ -406,7 +406,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'Everybody builds here, one thing at a time. Bring a plank, a rope or a fish.',
     ...onBurnishaw(BURN.half.x, BURN.half.z),
     radius: 25,
-    trap: [-30, 0],
+    trap: [6, 34],
   },
   {
     id: 'ninepenny-line',
@@ -415,7 +415,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A railway round a rock. They dug paint here.',
     ...onBurnishaw(BURN.line.x, BURN.line.z),
     radius: 24,
-    trap: [30, 0],
+    trap: [6, 27],
   },
   {
     id: 'half-pint-yard',
@@ -424,7 +424,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A tin shed, a kettle, and a boat that is meant to sink.',
     ...onBurnishaw(BURN.pint.x, BURN.pint.z),
     radius: 20,
-    trap: [30, 8],
+    trap: [18, 2],
   },
   {
     id: 'the-long-quay',

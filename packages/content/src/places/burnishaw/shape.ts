@@ -48,8 +48,14 @@ export const GANGWAYS: readonly Row[] = shape.gangways.map(
   ([x = 0, z = 0]): Row => ['burn-gangway', x, LEVEL.quay - 0.02, z],
 );
 const GANGWAY = { width: 15.2, depth: 3 } as const;
+/** Where the gangways come ashore on the three old places, through what stops a player at their edges. */
+export const GANGWAY_GAPS: readonly Opening[] = shape.gangways.map(([x = 0, z = 0]) => ({
+  x,
+  z,
+  ...GANGWAY,
+}));
 const BRIDGES: readonly Opening[] = [
-  ...shape.gangways.map(([x = 0, z = 0]) => ({ x, z, ...GANGWAY })),
+  ...GANGWAY_GAPS,
   { x: COURTESY.x, z: COURTESY.z, width: COURTESY.long + 0.6, depth: COURTESY.half * 2 },
 ];
 

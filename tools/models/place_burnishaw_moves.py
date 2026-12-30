@@ -239,7 +239,7 @@ def loco(m, v):
     m.box(2.2, 0.16, 1.9).at(0, 3.06, -1.4).paint(COPPER)
     m.lathe([(0.24, 0), (0.3, 0.3)], 8).tilt(x=90).at(0, 1.7, 2.16).paint("lantern").use("lamp")
     m.box(2.0, 0.3, 0.2).at(0, 0.6, 2.3).paint("canvasRed")
-    m.light(0, 1.8, 2.8)
+    m.light(0, 1.8, 2.3)
 
 
 @here("carriage", variants=2, sits="ground")

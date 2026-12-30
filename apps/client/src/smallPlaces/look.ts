@@ -358,6 +358,55 @@ const ROSE_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Burnishaw: a clear and golden afternoon on brick, brass and white steam, a copper dusk, and a night of a thousand small lamps. */
+const BURN_DAY: PlaceLook = {
+  light: 1.05,
+  ambient: 1.03,
+  saturation: 1.06,
+  tint: [1.05, 1, 0.94],
+  sun: hex(0xffdc9c),
+  sunShare: 0.6,
+  sky: hex(0xc4dcdc),
+  skyShare: 0.35,
+  shafts: 0.6,
+  mist: 0,
+  mistTop: 1,
+  mistColor: hex(0xf8e8cc),
+  glow: hex(0xf4d8a0),
+  glowShare: 0.35,
+  lanterns: 0,
+  houses: 0,
+  bell: 0,
+};
+const BURN_DUSK: PlaceLook = {
+  ...BURN_DAY,
+  light: 0.98,
+  ambient: 1.06,
+  tint: [1.08, 0.97, 0.94],
+  sun: hex(0xff9c58),
+  sky: hex(0xc08c94),
+  skyShare: 0.45,
+  mistColor: hex(0xf4b088),
+  glow: hex(0xf4a468),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+const BURN_NIGHT: PlaceLook = {
+  ...BURN_DAY,
+  light: 0.92,
+  ambient: 1.14,
+  saturation: 1.02,
+  tint: [1.05, 0.98, 0.98],
+  sun: hex(0xc4c0e0),
+  sky: hex(0x40487c),
+  skyShare: 0.5,
+  glow: hex(0x8c5c5c),
+  glowShare: 0.5,
+  lanterns: 1,
+  houses: 1,
+};
+
 /** Crookgable: brick and slate under a dusky sky by day, violet by night, with purple smoke over it and red lamps in it. */
 const CROOK_DAY: PlaceLook = {
   light: 0.92,
@@ -441,6 +490,24 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     opens: 1.7,
     from: 158,
     whole: 100,
+  },
+  burnishaw: {
+    day: BURN_DAY,
+    dusk: BURN_DUSK,
+    night: BURN_NIGHT,
+    water: {
+      shallow: 0x9cdcc4,
+      mid: 0x54b4a4,
+      deep: 0x348c8c,
+      abyss: 0x2a6c7c,
+      foam: 0xfff4e0,
+      limits: [0.5, 1.5, 3.2],
+      lively: 0.45,
+      mirror: 0.6,
+    },
+    opens: 1.7,
+    from: 165,
+    whole: 104,
   },
   crookgable: {
     day: CROOK_DAY,

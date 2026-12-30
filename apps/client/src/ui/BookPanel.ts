@@ -6,6 +6,7 @@ import {
   BOSSES,
   type Boss,
   FISH,
+  type FishOnly,
   type FishSpecies,
   GREAT_PAGE,
   handActOf,
@@ -324,7 +325,9 @@ export function entryLines(entry: BookEntry): string[] {
       return `${name} ${percent(row.chance)}`;
     });
     const when = prefers.only
-      ? 'while it rings'
+      ? prefers.only === 'bell'
+        ? 'while it rings'
+        : 'while it is awake'
       : prefers.under
         ? 'among its fruit'
         : prefers.poured

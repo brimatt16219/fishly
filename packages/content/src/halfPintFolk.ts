@@ -203,15 +203,6 @@ export const HALF_PINT_TITLES: readonly Title[] = [
 
 export const HALF_PINT_FLIGHTS: readonly Flight[] = [
   {
-    place: 'half-pint-yard',
-    line: 'A boat that is meant to sink',
-    seconds: 4,
-    stops: [
-      [-5, 2.4, -5],
-      [13, 1, -1.6],
-    ],
-  },
-  {
     place: SMALL_CHANGE_HALL,
     line: 'Gold, and a very small crab',
     seconds: 3.6,

@@ -79,7 +79,7 @@ def barrel(m, wide, deep, y, colour, ribs=5, glass=False):
         z = -deep / 2 + deep * k / (ribs - 1)
         for (ax, ay), (bx, by) in zip(arc, arc[1:]):
             long = math.dist((ax, ay), (bx, by))
-            m.box(long + 0.06, 0.16, 0.2).tilt(z=-math.degrees(math.atan2(by - ay, bx - ax))).at((ax + bx) / 2, (ay + by) / 2 - 0.02, z).paint(BRASS if k in (0, ribs - 1) else IRON)
+            m.box(long + 0.06, 0.16, 0.2).tilt(z=math.degrees(math.atan((by - ay) / (bx - ax)))).at((ax + bx) / 2, (ay + by) / 2 - 0.02, z).paint(BRASS if k in (0, ribs - 1) else IRON)
 
 
 @here("works", variants=3)
@@ -255,9 +255,10 @@ def strings(m, v):
         a, b = i / n, (i + 1) / n
         ax, bx = -8 + 16 * a, -8 + 16 * b
         long = math.dist((ax, sag(a)), (bx, sag(b)))
-        m.box(long, 0.05, 0.05).tilt(z=-math.degrees(math.atan2(sag(b) - sag(a), bx - ax))).at((ax + bx) / 2, (sag(a) + sag(b)) / 2, 0).paint(IRON)
+        m.box(long, 0.05, 0.05).tilt(z=math.degrees(math.atan2(sag(b) - sag(a), bx - ax))).at((ax + bx) / 2, (sag(a) + sag(b)) / 2, 0).paint(IRON)
         if i:
             m.ball(0.15).at(ax, sag(a) - 0.34, 0).paint("lantern").use("lamp")
+    m.light(0, -1.8, 0)
     m.stands()
 
 
@@ -364,6 +365,7 @@ def kiosk(m, v):
     finial(m, 0, 4.0, 0, 0.5)
     m.lathe([(0.3, 0), (0.42, 0.2)], 7).at(-0.5, 1.24, 1.2).paint(BRASS)
     m.lathe([(0.26, 0), (0.2, 0.14)], 7).at(0.4, 1.24, 1.24).paint(("boxWoodDark", "porcelain")[v])
+    m.light(0, 1.9, 1.2)
     m.stands(2.9)
 
 
@@ -485,7 +487,7 @@ def engine(m, v):
         for i in range(8):
             a, b = math.pi * i / 8, math.pi * (i + 1) / 8
             ax, ay, bx, by = r * math.cos(a), r * math.sin(a), r * math.cos(b), r * math.sin(b)
-            m.box(math.dist((ax, ay), (bx, by)) + 0.08, 0.2, 0.2).tilt(z=-math.degrees(math.atan2(by - ay, bx - ax))).at((ax + bx) / 2, 4.6 + (ay + by) / 2, z + 0.06).paint(BRASS)
+            m.box(math.dist((ax, ay), (bx, by)) + 0.08, 0.2, 0.2).tilt(z=math.degrees(math.atan2(by - ay, bx - ax))).at((ax + bx) / 2, 4.6 + (ay + by) / 2, z + 0.06).paint(BRASS)
     m.box(11.4, 0.6, d + 3.4).at(0, 10.2, 0).paint(PALE)
     m.lathe([(5.0, 0), (5.0, 1.8)], 16).at(0, 10.8, 0).paint("glassPale").use("window")
     m.lathe([(5.3, 0), (5.3, 0.36)], 16).at(0, 12.5, 0).paint(BRASS)
@@ -499,7 +501,7 @@ def engine(m, v):
     m.lathe([(1.2, 0), (1.2, 0.3), (0.9, 0.4), (0.9, 1.6), (1.2, 1.7), (0.2, 2.7)], 8).at(0, 17.3, 0).paint(COPPER)
     finial(m, 0, 19.8, 0, 1.2)
     for x in (-14, 0, 14):
-        m.light(x, 5, d / 2 + 2)
+        m.light(x, 5, d / 2 + 1)
     m.stands(w, d + 2.4)
 
 
@@ -723,3 +725,135 @@ def buoy(m, v):
         m.box(0.08, 1.5, 0.08).at(0.26 * math.cos(a), 0.7, 0.26 * math.sin(a)).paint(BRASS)
     lamp(m, 0, 2.0, 0, 0.26)
     m.light(0, 2.4, 0)
+
+
+# --- What fills the quays and the Upstairs ------------------------------------------------
+
+
+@here("bandstand")
+def bandstand(m, v):
+    """The bandstand of the Upstairs: eight slim columns under a copper roof like a bell, on a round floor of brick."""
+    m.cylinder(3.7, 0.36, 16).paint(BRICKS)
+    m.cylinder(3.5, 0.12, 16).at(0, 0.34, 0).paint(PALE)
+    m.cylinder(1.6, 0.05, 12).at(0, 0.45, 0).paint(BRASS)
+    ring = [(3.1 * math.sin(k / 8 * math.tau + 0.39), 3.1 * math.cos(k / 8 * math.tau + 0.39)) for k in range(8)]
+    for k, (x, z) in enumerate(ring):
+        m.lathe([(0.2, 0), (0.1, 0.4), (0.09, 3.0), (0.24, 3.5)], 6).at(x, 0.4, z).paint(IRON)
+        lamp(m, x * 0.94, 2.9, z * 0.94, 0.17)
+        bx, bz = ring[(k + 1) % 8]
+        if k == 7:
+            continue
+        with m.group() as rail:
+            m.box(math.dist((x, z), (bx, bz)), 0.1, 0.1).at(0, 1.3, 0).paint(BRASS)
+            for i in (-0.7, 0, 0.7):
+                m.box(0.06, 0.9, 0.06).at(i, 0.44, 0).paint(IRON)
+        rail.turn(-math.degrees(math.atan2(bz - z, bx - x))).at((x + bx) / 2, 0, (z + bz) / 2)
+    m.lathe([(3.7, 0), (3.8, 0.26)], 16).at(0, 3.8, 0).paint(BRASS)
+    m.lathe([(3.7, 0), (3.1, 0.8), (1.7, 1.5), (1.0, 2.3), (0.8, 3.0), (0, 3.4)], 16).at(0, 4.04, 0).paint(GREEN)
+    for k in range(8):
+        a = k / 8 * math.tau
+        m.ball(0.2).at(3.7 * math.sin(a), 4.2, 3.7 * math.cos(a)).paint(GOLD)
+    finial(m, 0, 7.3, 0, 1.1)
+    m.light(0, 3.4, 0)
+    m.stands(7.4, 7.4)
+
+
+@here("lawn", variants=2)
+def lawn(m, v):
+    """A square of grass in a brass kerb, with a cog of clipped hedge on it, or a tree in the middle and flowers at its corners."""
+    m.box(6.2, 0.26, 6.2).paint(STONE)
+    m.box(6.0, 0.1, 6.0).at(0, 0.22, 0).paint(BRASS)
+    m.box(5.7, 0.12, 5.7).at(0, 0.24, 0).paint("springTurf")
+    if v == 0:
+        for k in range(10):
+            a = k / 10 * math.tau
+            m.box(1.1, 0.62, 0.6).turn(math.degrees(a)).at(1.75 * math.sin(a), 0.34, 1.75 * math.cos(a)).paint(("steamGreen", "steamBright")[k % 2]).use("leaves")
+        m.cylinder(0.95, 0.5, 9).at(0, 0.34, 0).paint("crownGoldLight").use("leaves")
+        m.cylinder(0.5, 0.74, 7).at(0, 0.34, 0).paint("canvasRed").use("leaves")
+    else:
+        m.cylinder(0.2, 1.9, 6).at(0, 0.3, 0).paint("trunk")
+        for x, y, z, r, c in ((0, 2.0, 0, 1.6, "steamGreen"), (0.7, 2.9, 0.5, 1.15, "steamBright"), (-0.6, 3.1, 0.2, 1.05, "leavesLight")):
+            m.ball(r, 1).at(x, y, z).paint(c).use("leaves")
+    for x in (-2.2, 2.2):
+        for z in (-2.2, 2.2):
+            m.box(0.9, 0.42, 0.9).at(x, 0.34, z).paint(("canvasRed" if v == 0 else "porcelain")).use("leaves")
+            m.box(0.5, 0.56, 0.5).at(x, 0.34, z).paint("crownGoldLight").use("leaves")
+    m.stands(6.2, 6.2)
+
+
+@here("table", variants=3)
+def table(m, v):
+    """A round brass table of the coffee house, under a striped parasol with a gold tip, and two stools."""
+    m.lathe([(0.4, 0), (0.08, 0.12), (0.06, 0.84)], 7).paint(IRON)
+    m.cylinder(0.66, 0.08, 10).at(0, 0.84, 0).paint(BRASS)
+    m.cylinder(0.05, 2.0, 5).at(0, 0.9, 0).paint(IRON)
+    cloth = ("canvasRed", "clothTeal", "crownGoldLight")[v]
+    for k in range(8):
+        a, b = k / 8 * math.tau, (k + 1) / 8 * math.tau
+        low, high = [], []
+        for y in (0.0, -0.07):
+            low.append([(1.5 * math.sin(a), 2.5 + y, 1.5 * math.cos(a)), (1.5 * math.sin(b), 2.5 + y, 1.5 * math.cos(b)), (0, 3.15 + y, 0)])
+        m.loft(low[::-1]).paint((cloth, "canvas")[k % 2])
+    m.ball(0.12).at(0, 3.14, 0).paint(GOLD)
+    m.lathe([(0.12, 0), (0.16, 0.26), (0.05, 0.36)], 6).at(0.2, 0.92, 0.2).paint(COPPER)
+    for s in (-1, 1):
+        m.cylinder(0.3, 0.1, 8).at(s * 1.05, 0.5, 0.2).paint(COPPER)
+        m.cylinder(0.07, 0.5, 5).at(s * 1.05, 0, 0.2).paint(IRON)
+    m.stands(2.6, 1.3)
+
+
+@here("screw")
+def screw(m, v):
+    """The screw of the first ship that was ever lifted here, twice as high as a man, polished every morning."""
+    m.box(3.0, 0.5, 2.0).paint(STONE)
+    m.box(2.5, 0.9, 1.5).at(0, 0.5, 0).paint(BRICKS)
+    m.box(2.7, 0.2, 1.7).at(0, 1.4, 0).paint(PALE)
+    with m.group() as whole:
+        m.cylinder(0.5, 1.1, 10).tilt(x=90).at(0, 0, -0.5).paint(BRASS)
+        m.cone(0.44, 0.6, 10).tilt(x=90).at(0, 0, 0.6).paint(GOLD)
+        for k in range(4):
+            with m.group() as blade:
+                m.loft([[(x * w, y, z * w * 0.45 + d) for x, z, d in ((-1, -1, -0.05), (1, 1, -0.05), (1, 1, 0.09), (-1, -1, 0.09))] for w, y in ((0.24, 0.3), (0.74, 1.1), (0.8, 1.6), (0.36, 2.1))]).paint((BRASS, GOLD)[k % 2])
+            blade.tilt(z=k * 90 + 20)
+    whole.at(0, 3.5, 0)
+    m.stands(3, 2)
+
+
+@here("winch")
+def winch(m, v):
+    """A steam winch at the edge of the quay: a drum of rope between two cogs, and a small upright boiler."""
+    m.box(2.6, 0.24, 1.7).paint(IRON)
+    m.cylinder(0.46, 1.3, 9).tilt(z=90).at(0.35, 0.9, 0).paint("rope")
+    for x in (-1.0, 0.45):
+        m.cylinder(0.72, 0.14, 12).tilt(z=90).at(x + 0.07, 0.95, 0).paint(BRASS)
+        m.box(0.12, 0.9, 0.5).at(x, 0.2, 0).paint(GREEN)
+    m.lathe([(0.4, 0), (0.4, 1.4), (0.14, 1.8), (0.14, 2.3)], 8).at(0.98, 0.2, 0).paint(COPPER)
+    m.lathe([(0.43, 0), (0.43, 0.12)], 8).at(0.98, 0.9, 0).paint(BRASS)
+    m.stands(2.7, 1.7)
+
+
+@here("stall", variants=3)
+def stall(m, v):
+    """A barrow of the quay market on two iron wheels, under striped cloth: oranges, copper pans, or toys that are wound up."""
+    m.box(2.6, 0.5, 1.2).at(0, 0.6, 0).paint((GREEN, BRICK, "clothTeal")[v])
+    m.box(2.8, 0.1, 1.4).at(0, 1.1, 0).paint(BRASS)
+    for x in (-0.8, 0.8):
+        m.cylinder(0.5, 0.12, 10).tilt(x=90).at(x, 0.5, 0.66).paint(IRON)
+        m.cylinder(0.16, 0.14, 7).tilt(x=90).at(x, 0.5, 0.7).paint(BRASS)
+    for x in (-1.25, 1.25):
+        for z in (-0.55, 0.55):
+            m.box(0.08, 1.5, 0.08).at(x, 1.1, z).paint(IRON)
+    pair = (("clothTeal", "canvas"), ("canvasRed", "canvas"), ("crownGoldLight", "canvas"))[v]
+    for i in range(6):
+        x = -1.45 + 2.9 * (i + 0.5) / 6
+        m.loft([[(x - 0.242, y, z) for y, z in ((2.55, -0.9), (2.65, -0.9), (2.45, 1.0), (2.2, 1.0))], [(x + 0.242, y, z) for y, z in ((2.55, -0.9), (2.65, -0.9), (2.45, 1.0), (2.2, 1.0))]]).paint(pair[i % 2])
+    for i in range(8):
+        x, z = -1.05 + (i % 4) * 0.7, (-0.3, 0.3)[i // 4]
+        if v == 0:
+            m.ball(0.22).at(x, 1.24, z).paint(("sunGold", COPPER)[i % 2])
+        elif v == 1:
+            m.lathe([(0.22, 0), (0.26, 0.24)], 7).at(x, 1.2, z).paint((COPPER, BRASS)[i % 2])
+        else:
+            m.box(0.3, 0.3, 0.24).at(x, 1.2, z).paint(("canvasRed", "clothTeal", BRASS)[i % 3])
+            m.ball(0.12).at(x, 1.56, z).paint(GOLD)
+    m.stands(2.8, 1.5)

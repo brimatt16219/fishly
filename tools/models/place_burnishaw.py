@@ -243,10 +243,8 @@ def patience(m, v):
 @ground("basin")
 def basin(m, v):
     """The bottom of the Basin, seen through clear water."""
-    ring = [(-19, -11), (33, -11), (33, 47), (-19, 47)]
-    m.land(m.uneven(ring, 9, 1.0), -3.6, -5.5, 3).paint("seabedDeep")
-    for x, z, r in ((-8, 6, 7), (18, 20, 9), (4, 36, 6)):
-        m.land(m.uneven([(x + r * math.sin(i / 9 * math.tau), z + r * 0.7 * math.cos(i / 9 * math.tau)) for i in range(9)], 5, 0.8), -3.0, -3.7, 2).paint("seabed")
+    ring = [(-27, -20), (41, -20), (41, 55), (-27, 55)]
+    m.land(ring, -1.9, -5.5, 0.5).paint("seabed")
 
 
 @ground("west")
@@ -367,7 +365,9 @@ def railway(name):
     @model("burn-rails-" + name, "islet-burnishaw-" + name, sits="water")
     def rails(m, v):
         """The way of the little train: girders with a brass edge, sleepers and two rails."""
-        for run in straight_runs(RAILS, SHAPE["boxes"][name]):
+        box = SHAPE["boxes"][name]
+        # The corner by the Half-Made Island is nobody's quay, and hangs over the sea.
+        for run in straight_runs(RAILS, (-80, box[1], box[2], 48) if name == "west" else (-80, 48, box[2], box[3]) if name == "south" else box):
             (ax, az), (bx, bz) = run[0], run[-1]
             long = math.dist((ax, az), (bx, bz))
             with m.group() as piece:

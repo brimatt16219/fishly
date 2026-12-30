@@ -1,5 +1,5 @@
 import type { Row } from '../../maps/rows.ts';
-import { LEVEL, SPOTS } from './at.ts';
+import { LEVEL, placed, SPOTS } from './at.ts';
 import { COURTESY, SHAPE } from './shape.ts';
 
 /**
@@ -21,14 +21,13 @@ const all = (model: string, y: number, spots: readonly Spot[]): Row[] =>
 const lampsAt = (y: number, spots: readonly (readonly [number, number, number])[]): Row[] =>
   spots.map(([x, z, variant]): Row => ['burn-lamp', x, y, z, 0, variant]);
 
-/** Whatever has a light in it. */
-export const TOWN_LAMPS: readonly Row[] = [
-  ['burn-crane-foot', crane.x, Y, crane.z],
-  ['burn-clock', clock.x, UP, clock.z],
-  ['burn-engine', engine.x, UP, engine.z],
-  // The two towers of the Courtesy, on the side that hides nothing.
-  ['burn-gatehouse', COURTESY.x - 11.4, Y, COURTESY.z - 5],
-  ['burn-gatehouse', COURTESY.x + 11.4, Y, COURTESY.z - 5],
+/** Its houses. Their windows are lit, but throw no light of their own. */
+const HOUSES: readonly Row[] = [
+  ...all('burn-boiler', Y, [
+    [57, -60.6, 0, 1],
+    [-39.4, -15.2, 0, 0],
+    [-60, -8.4, 0, 1],
+  ]),
   ...all('burn-works', Y, [
     // Along the Long Quay, with their fronts to the water.
     [-51, 14.4, 90, 1],
@@ -62,17 +61,22 @@ export const TOWN_LAMPS: readonly Row[] = [
     [48.6, -9.4, 90, 0],
     [SHOP.x, SHOP.z, 90, 1],
   ]),
+];
+
+/** Whatever has a light in it. */
+export const TOWN_LAMPS: readonly Row[] = [
+  ['burn-crane-foot', crane.x, Y, crane.z],
+  ['burn-clock', clock.x, UP, clock.z],
+  ['burn-engine', engine.x, UP, engine.z],
+  // The two towers of the Courtesy, on the side that hides nothing.
+  ['burn-gatehouse', COURTESY.x - 11.4, Y, COURTESY.z - 5],
+  ['burn-gatehouse', COURTESY.x + 11.4, Y, COURTESY.z - 5],
   ...all('burn-kiosk', Y, [
     [-17, 60.6, 0, 0],
     [30, 55, 0, 1],
     [-8, -51.4, 0, 1],
   ]),
   ...all('burn-kiosk', UP, [[-50, -50, 0, 0]]),
-  ...all('burn-boiler', Y, [
-    [57, -60.6, 0, 1],
-    [-39.4, -15.2, 0, 0],
-    [-60, -8.4, 0, 1],
-  ]),
   // Lamps along the water, where each is seen twice.
   ...lampsAt(Y, [
     [-29.4, 5, 0],
@@ -126,6 +130,23 @@ export const TOWN_LAMPS: readonly Row[] = [
     [28, -66.6, 0],
     [40, -66.6, 0],
   ]),
+  ['burn-bandstand', -36, UP, -72.4],
+  // The three old places stand under the lamps of the harbour now.
+  ...placed('half', [
+    ['burn-lamp', 5, Y, 11.4, 0, 1],
+    ['burn-lamp', -5, Y, -12.4, 0, 1],
+    ['burn-lamp', 17.4, Y, -6, 0, 0],
+  ]),
+  ...placed('line', [
+    ['burn-lamp', -11.2, Y, 15, 0, 0],
+    ['burn-lamp', 3.4, Y, 19.6, 0, 1],
+  ]),
+  ...placed('pint', [
+    ['burn-lamp', -9.4, Y, 8.2, 0, 0],
+    ['burn-lamp', 8.6, Y, 9.4, 0, 0],
+    ['burn-lamp', 9.4, Y, -9, 0, 0],
+    ['burn-lamp', -9.8, Y, -8.8, 0, 1],
+  ]),
   // Lines of small lamps from mast to mast, over the quays and the court.
   ...(
     [
@@ -141,6 +162,7 @@ export const TOWN_LAMPS: readonly Row[] = [
 
 const mast = (x: number, y: number, z: number): Row => ['burn-mast', x, y, z];
 export const TOWN_THINGS: readonly Row[] = [
+  ...HOUSES,
   ...(
     [
       [-46, Y, 15],
@@ -242,6 +264,43 @@ export const TOWN_THINGS: readonly Row[] = [
       [57.4, Y, 47, 90, 1],
     ] as const
   ).map(([x, y, z, turn, variant]): Row => ['burn-crates', x, y, z, turn, variant]),
+  // Squares of grass round the bandstand, below the fountain and behind the Long Quay.
+  ...(
+    [
+      [-46.4, UP, -77, 0],
+      [-46.4, UP, -67.6, 1],
+      [-25.6, UP, -77, 1],
+      [-25.6, UP, -67.6, 0],
+      [-68, UP, -21, 1],
+      [-56, UP, -21, 0],
+      [-62, Y, 15, 1],
+      [-62, Y, 32, 0],
+      [-34, Y, -29, 1],
+    ] as const
+  ).map(([x, y, z, variant]): Row => ['burn-lawn', x, y, z, 0, variant]),
+  // The coffee house under the arches of Patience Quay, and the one before the houses of the court.
+  ...(
+    [
+      [-32, Y, -48, 0],
+      [-28.4, Y, -45.8, 1],
+      [-24.4, Y, -48, 2],
+      [-20.6, Y, -45.8, 0],
+      [-68.4, UP, -57.4, 1],
+      [-66, UP, -26.6, 2],
+      [40, Y, 57, 1],
+    ] as const
+  ).map(([x, y, z, variant]): Row => ['burn-table', x, y, z, 0, variant]),
+  ['burn-stall', 7.4, Y, -46.6, 0, 0],
+  ['burn-stall', 20.4, Y, -46.6, 0, 1],
+  ['burn-stall', 26, Y, -46.6, 0, 2],
+  ['burn-screw', -22, Y, -33, 0],
+  ['burn-winch', -19.6, Y, -24, 0],
+  ['burn-winch', 19.6, Y, -24, 180],
+  ...placed('pint', [
+    ['burn-tree', -5.4, Y, 10.8, 0, 0],
+    ['burn-bed', -11.6, Y, -1.6, 90, 1],
+  ]),
+  ...placed('line', [['burn-tree', 11.2, Y, 14.6, 0, 1]]),
   ['landing-bell', -26.4, Y, 63.6, -20],
   ['gull', -33.6, Y, 64.8, 60],
   ['gull', 25, Y, 58, 160],
@@ -283,6 +342,12 @@ export const TOWN_BLOCKING: Readonly<Record<string, number>> = {
   'burn-fountain': 0.96,
   'burn-cradle': 0.9,
   'burn-shoppe': 0.94,
+  'burn-bandstand': 0.96,
+  'burn-lawn': 0.96,
+  'burn-table': 0.9,
+  'burn-stall': 0.94,
+  'burn-screw': 0.94,
+  'burn-winch': 0.92,
   'burn-shaft': 1,
   'burn-leg': 1,
 };

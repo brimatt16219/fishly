@@ -7,6 +7,7 @@
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
 import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
+import { BURNISHAW_FISH } from './fish/burnishaw.ts';
 import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
@@ -70,7 +71,6 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { REHEARSAL_FISH } from './fish/rehearsal.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
-import { BURNISHAW_FISH } from './fish/burnishaw.ts';
 import { ROSEWATER_FISH } from './fish/rosewater.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
@@ -635,6 +635,7 @@ export type {
   FishColors,
   FishFood,
   FishLook,
+  FishOnly,
   FishSpecies,
   Flight,
   FlightStop,

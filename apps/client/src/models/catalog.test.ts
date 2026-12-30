@@ -54,6 +54,19 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   // and its landmark in three pieces, with the hall beside it.
   'islet-rosewater-tower': 6500,
   'islet-rosewater-hall': 3500,
+  // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
+  'islet-burnishaw': 2500,
+  // the great crane's foot, the clock and the Glass Engine, of which there is one each,
+  'islet-burnishaw-patience': 3000,
+  'islet-burnishaw-court': 2200,
+  'islet-burnishaw-gallery': 3600,
+  // what moves there, seen from everywhere,
+  'islet-burnishaw-moves': 2900,
+  // and the rails of a whole district in one piece each.
+  'islet-burnishaw-south': 2700,
+  'islet-burnishaw-west': 2000,
+  'islet-burnishaw-east': 2500,
+  'islet-burnishaw-yard': 2000,
   // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
   'islet-hollowkeel-ship': 1500,
 };
@@ -255,6 +268,19 @@ describe('the model files', () => {
             // and the two upper pieces of a tower that is one model in three.
             expect(lowY).toBeGreaterThanOrEqual(-4);
             expect(highY).toBeLessThanOrEqual(50);
+          } else if (/^isle-burnishaw-/.test(model.name)) {
+            // Terraces up to ten metres over the sea.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(11.5);
+          } else if (/^burn-(stair|rails|leg|lights|engine|gangway|shaft)/.test(model.name)) {
+            // What joins two floors ten metres apart, lies on the upper one or hangs over a street;
+            // and the Glass Engine, whose cellar shows.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(26);
+          } else if (model.group === 'islet-burnishaw-moves') {
+            // What rides, hangs, turns or flies has its middle where it is held, not where it stands.
+            expect(lowY).toBeGreaterThanOrEqual(-12);
+            expect(highY).toBeLessThanOrEqual(26);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.
