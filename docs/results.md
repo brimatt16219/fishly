@@ -729,11 +729,11 @@ The fights of `pnpm reel` on 2026-12-30, 300 for each fish, played in parts. Eac
 | 66    | **On the Dot**                       | 99.4%, 8.2  | 95.3%, 8.5  | 73.3%, 10.5 |
 | 70    | Evening Gun                          | 100%, 6.3   | 99.6%, 6.5  | 93.2%, 7.1  |
 | 74    | **Return to Sender**, at first       | 97.8%, 8.2  | 89.3%, 8.5  | 64.1%, 9.5  |
-| 74    | **Return to Sender**, as it is now   | 98.0%, 8.2  | 89.6%, 8.5  | 64.9%, 9.3  |
+| 74    | **Return to Sender**, as it is now   | 98.0%, 8.1  | 90.0%, 8.4  | 65.1%, 9.4  |
 | 75    | Softshoe                             | 99.9%, 9.8  | 99.0%, 10.0 | 91.1%, 10.5 |
 | 78    | Slow Waltz                           | 99.9%, 8.8  | 98.9%, 9.0  | 89.7%, 9.4  |
 | 80    | Second Knock                         | 96.4%, 10.3 | 86.2%, 10.7 | 56.8%, 12.3 |
 | 86    | **Head of Steam**, without its steam | 99.5%, 10.0 | 95.7%, 10.3 | 79.0%, 11.1 |
 | 88    | Clearpane                            | 85.4%, 10.7 | 65.2%, 11.6 | 29.8%, 15.6 |
 
-Return to Sender was given a wider window (0.20 s for 0.17), a smaller cost (0.25 s for 0.35) and more luck (215 for 198). That helps the slow stand-in a little and the other two not at all, who met every parcel in time already. Its coins went from 12,450 to 12,460 an hour on the Midway Isles, so it still brings less than the Evening Gun of level 70 (13,500 in the same run).
+Return to Sender was made stronger: fish 12% heavier, a parcel sent back brings 1.85 s (1.75 before, and 1.86 is the most the rules of a moment allow), and one that lands costs 0.25 s (0.35 before). Its coins went from 12,450 to 13,020 an hour on the Midway Isles, where the Evening Gun of level 70 brings 13,500 in the same run and Some Assembly 12,520. A wider window (0.20 s for 0.17) was tried and left out: it helped only the slow stand-in, since the other two met every parcel in time already. So was luck of 215 for 198, which brought some 14 coins.
