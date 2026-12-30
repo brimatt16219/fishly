@@ -13,6 +13,7 @@ import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
+import { HIGHLORN_COUNTER, HIGHLORN_STAND } from './places/highlornTale.ts';
 import { onBluff } from './places/kitehookBluff.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
@@ -46,6 +47,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...ROSE_COUNTER, reach: 1.9, person: 'corisande' },
     // Araminta Spindle's scales, in Brass Row of Burnishaw.
     { area: 'lanternquay', ...BURNISHAW_COUNTER, reach: 1.9, person: 'araminta' },
+    // Rurik Stane's scales, before his house in Stillsteps on Highlorn.
+    { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -160,6 +163,16 @@ export const SHOPS: ShopRules = {
       name: 'Brass Row',
       wares: 'midway-isles',
       rods: ['some-assembly-rod'],
+      bags: false,
+    },
+    // Before Rurik Stane's house in Stillsteps on Highlorn: what is too round for a wall.
+    {
+      area: 'lanternquay',
+      ...HIGHLORN_STAND,
+      reach: 1.8,
+      name: 'Round stones',
+      wares: 'midway-isles',
+      rods: ['stones-throw-rod'],
       bags: false,
     },
     // Under the skylight on the roofs of Crookgable, while it stands open.

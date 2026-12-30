@@ -164,6 +164,22 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'evening-bell',
+      name: 'Evening Bell',
+      description: 'From Highlorn. It rings once at dusk, and then it listens.',
+      price: 13_500,
+      size: [0.6, 0.5],
+      paint: 8,
+    },
+    {
+      id: 'stone-by-itself',
+      name: 'Stone by Itself',
+      description: 'From Highlorn. It stood on a mountain. Now it stands here, just as well.',
+      price: 9_000,
+      size: [0.6, 0.6],
+      paint: 8,
+    },
+    {
       id: 'turned-down-bed',
       name: 'Turned-Down Bed',
       description: 'From Owlight. It has been ready for you for four hundred years.',

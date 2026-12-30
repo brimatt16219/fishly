@@ -217,6 +217,8 @@ export type Sight =
   | { type: 'dream'; n: number }
   /** The two halves of a pair fish side by side. */
   | { type: 'half' }
+  /** A perfect cast, with a rod that is the better for it. */
+  | { type: 'answer' }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
   /** `level`: the level the catch took the player to, when it raised it. */
@@ -660,7 +662,13 @@ export class FishingHost {
     const { hunt, told } = asCast;
     const dream = hunt || told ? undefined : dreamOf(this.working, seed);
     const awake = hunt || told ? this.bare() : this.worn();
-    const worn = dream === undefined ? awake : { ...awake, dream };
+    // A kite and a line let down are not thrown, and what is great comes in its own time.
+    const isPerfect = !flown && !hunt && !asCast.depth && isPerfectCast(power, content.cast);
+    const worn = {
+      ...awake,
+      ...(dream !== undefined && { dream }),
+      ...(isPerfect && !told && { perfect: true as const }),
+    };
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
     const gifted = water.gift
@@ -711,8 +719,6 @@ export class FishingHost {
     }
     const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
-    // A kite and a line let down are not thrown, and what is great comes in its own time.
-    const isPerfect = !flown && !hunt && !water.depth && isPerfectCast(power, content.cast);
     const waits = Math.round(
       rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1) * gear.encore,
     );
@@ -764,6 +770,7 @@ export class FishingHost {
     if (calls) this.options.show?.({ type: 'ship' });
     if (dream !== undefined) this.options.show?.({ type: 'dream', n: dream });
     if (worn.beside === 'whole') this.options.show?.({ type: 'half' });
+    if (worn.perfect && this.working.gives?.perfect) this.options.show?.({ type: 'answer' });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }

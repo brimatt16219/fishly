@@ -2569,6 +2569,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (lying) {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
+          if (lying.luck) whole.temporaryLuck = (whole.temporaryLuck ?? 1) * lying.luck;
         }
         const cold = isCold(whole.area, this.state.season);
         const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id, cold);
@@ -8230,6 +8231,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       case 'dream':
         this.rodWorks.showMoment(id, 'dream', sight.n);
+        break;
+      case 'answer':
+        this.rodWorks.showMoment(id, 'answer');
         break;
       case 'half':
         this.rodWorks.showMoment(id, 'half');

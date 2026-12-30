@@ -207,6 +207,10 @@ export interface GearGives {
     radius: number;
     wait: number;
     coat?: { id: string; chance: number };
+    /** Times the luck in it, for whoever fishes there: it counts towards the ceiling of all that is temporary. */
+    luck?: number;
+    /** What it is, if not light in the water: a small storm that stands over it. The rule is the same. */
+    of?: 'storm';
   };
   /**
    * It is made of so many pieces, and one of them does the work at a time: each fish landed on it
@@ -265,6 +269,8 @@ export interface GearGives {
    * lasts bites come in `wait` times the time, and what bites is `heavier`.
    */
   tank?: { every: number; wait: number; heavier: number };
+  /** What it gives besides after a perfect cast (`CAST.perfect`), and only then. */
+  perfect?: Pick<GearGives, 'stats' | 'heavier'>;
   /** One half of a pair. */
   half?: RodHalf;
 }

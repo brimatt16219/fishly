@@ -1,4 +1,5 @@
 import {
+  ballOn,
   dodgeOn,
   fallOn,
   isFull,
@@ -47,6 +48,8 @@ export interface MomentPicture {
   ready?: {
     kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'shots' | 'breaks';
     share: number;
+    /** The curtains are those of the day, and open instead. */
+    isDay?: true;
   };
   /** Suds: how many taps have counted, whether the next would, and whether one just has. */
   taps?: { done: number; of: number; isReady: boolean; isHit: boolean };
@@ -56,6 +59,10 @@ export interface MomentPicture {
   piece?: { at: number; high: number; isGoing: boolean };
   /** What flies at a mark: where that is, from which side it comes, and how far it still is, 1 to 0. */
   parry?: { at: number; from: 1 | -1; away: number; isNow: boolean };
+  /** A stone in the air: where it comes down, where it is, how high, whether it is about to land, and bounces in a row. */
+  ball?: { lands: number; at: number; high: number; isNear: boolean; row: number };
+  /** A small storm: where it is, how near its thunder, and whether the fish is under it. */
+  storm?: { at: number; share: number; isOver: boolean; puff: 0 | 1 };
   /** The tank: full and waiting for the hand, or what is left of the steam, 1 to 0, and which of two pictures. */
   steam?: { isFull: boolean; left: number; puff: 0 | 1 };
   /** The fish smoulders: which of two pictures of it. */
@@ -76,7 +83,10 @@ export interface MomentPicture {
       | 'ring'
       | 'breaks'
       | 'parry'
-      | 'steam';
+      | 'steam'
+      | 'bounce'
+      | 'bolt'
+      | 'day';
   };
 }
 
@@ -163,8 +173,31 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
         return;
       }
     }
+    if (moment.kind === 'bounce') {
+      const ball = ballOn(moment, own, step);
+      if (ball) {
+        picture.ball = {
+          lands: ball.lands,
+          at: Math.round(ball.at * 100) / 100,
+          high: Math.ceil(ball.high * FINE) / FINE,
+          isNear: ball.until < 0.45 * stepsPerSecond,
+          row: own.count,
+        };
+      }
+    }
     if (since >= 0 && since < 1) {
-      picture.burst = { share: Math.floor(since * 8) / 8, by: moment.kind };
+      const by = moment.kind === 'drapes' && moment.of === 'day' ? 'day' : moment.kind;
+      picture.burst = { share: Math.floor(since * 8) / 8, by };
+    }
+    if (moment.kind === 'bounce') return;
+    if (moment.kind === 'bolt') {
+      picture.storm = {
+        at: Math.round(own.spot * 100) / 100,
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+        isOver: state.inside && Math.abs(state.bar - own.spot) <= moment.reach,
+        puff: Math.floor((step / stepsPerSecond) * 3) % 2 === 0 ? 0 : 1,
+      };
+      return;
     }
     if (moment.kind === 'parry') return;
     if (moment.kind === 'ring') {
@@ -205,7 +238,11 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
       picture.lamps = { lit, of: moment.count };
     } else {
       const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
-      picture.ready = { kind: moment.kind, share };
+      picture.ready = {
+        kind: moment.kind,
+        share,
+        ...(moment.kind === 'drapes' && moment.of && { isDay: true as const }),
+      };
     }
   });
   if (step < kept.burnsUntil) {
@@ -398,7 +435,7 @@ export function drawMomentsUnder(
     fill(sprite, left, top, room, 1, DARK);
     fill(sprite, left + Math.floor(room / 2) - half, top, half * 2, 1, ORANGE);
   }
-  if (ready?.kind === 'drapes') drawCurtains(sprite, ready.share, { left, top, room, tall });
+  if (ready?.kind === 'drapes') drawCurtains(sprite, ready, { left, top, room, tall });
   if (taps) {
     // Suds along the upper edge, one for each tap.
     const step = room / taps.of;
@@ -452,6 +489,8 @@ export function drawMomentsOver(
     piece,
     parry,
     steam,
+    ball,
+    storm,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -514,6 +553,8 @@ export function drawMomentsOver(
     drawGauge(sprite, 1, lies);
     edged(sprite, PUFFS[steam.puff], CREAM, [middle - 3, Math.max(1, top - 6)]);
   }
+  if (storm) drawStorm(sprite, storm, lies);
+  if (ball) drawBall(sprite, ball, lies);
   if (ring) drawRing(sprite, ring, lies, fish);
   if (parry) drawParry(sprite, parry, lies);
   if (piece) {
@@ -622,6 +663,54 @@ function drawParry(
   }
 }
 
+/** A round stone, and a small cloud in two pictures. */
+const STONE = ['.###.', '#####', '#####', '#####', '.###.'];
+const CLOUDS = [
+  ['...###.....', '.#######...', '###########', '###########', '.#########.'],
+  ['....###....', '..#######..', '###########', '###########', '.#########.'],
+] as const;
+const SPARK = ['..##', '.##.', '####', '.##.', '##..', '#...'];
+
+/** Where the stone comes down, and the stone. Marks beside the spot say how many times it has bounced. */
+function drawBall(
+  sprite: Sprite,
+  { lands, at, high, isNear, row }: NonNullable<MomentPicture['ball']>,
+  { left, top, room, tall }: Track,
+): void {
+  const inside = (share: number, wide: number) =>
+    Math.min(left + room - wide, Math.max(left, left + Math.round(share * room) - (wide >> 1)));
+  const spot = inside(lands, 11);
+  const colour = isNear ? GREEN : CREAM;
+  fill(sprite, spot - 1, top + tall - 3, 13, 3, DARK);
+  fill(sprite, spot, top + tall - 2, 11, 1, colour);
+  for (const x of [spot, spot + 10]) fill(sprite, x, top + tall - 4, 1, 3, colour);
+  for (let i = 0; i < Math.min(row, 5); i++)
+    fill(sprite, spot + 1 + i * 2, top + tall - 1, 1, 1, GOLD);
+  const y = Math.round((top + tall - STONE.length - 1) * (1 - high));
+  edged(sprite, STONE, isNear ? GREEN : CREAM, [inside(at, 5), y]);
+}
+
+/** The storm over the track, rain under it while the fish is there, and how near its thunder is. */
+function drawStorm(
+  sprite: Sprite,
+  { at, share, isOver, puff }: NonNullable<MomentPicture['storm']>,
+  lies: Track,
+): void {
+  const { left, top, room, tall } = lies;
+  const wide = 11;
+  const x = Math.min(left + room - wide, Math.max(left, left + Math.round(at * room) - 5));
+  drawGauge(sprite, share, lies);
+  if (isOver) {
+    for (let i = 0; i < 4; i++) {
+      const fall = (i * 3 + puff * 2) % Math.max(2, tall - 3);
+      fill(sprite, x + 1 + i * 3, top + 1 + fall, 1, 2, BLUE);
+    }
+  }
+  const y = Math.max(1, top - 5);
+  if (share >= 0.7) edged(sprite, SPARK, GOLD, [x + 4, y + 4]);
+  edged(sprite, CLOUDS[puff], isOver ? CREAM : BLUE, [x, y]);
+}
+
 /** How far off a note is first seen, in pixels. */
 const RUNS = 40;
 /** Notes that run to the fish from both sides, and how near it is to sleep. */
@@ -669,8 +758,14 @@ function drawGauge(sprite: Sprite, share: number, { left, top, room, tall }: Tra
 }
 
 /** Two halves of a curtain that come in from the ends, on rings, with a few stars sewn on. */
-function drawCurtains(sprite: Sprite, share: number, { left, top, room }: Track): void {
-  const wide = Math.round((share * room) / 2);
+function drawCurtains(
+  sprite: Sprite,
+  { share, isDay }: NonNullable<MomentPicture['ready']>,
+  { left, top, room }: Track,
+): void {
+  // Those of the day are shut at first, and go back to both sides.
+  const wide = Math.round(((isDay ? 1 - share : share) * room) / 2);
+  const cloth = isDay ? GOLD : BLUE;
   if (wide < 3) return;
   fill(sprite, left, top, room, 1, GOLD);
   for (const side of [0, 1]) {
@@ -679,7 +774,7 @@ function drawCurtains(sprite: Sprite, share: number, { left, top, room }: Track)
       const isHem = i === wide - 1;
       // Folds, by their length and their shade, so that it is cloth without colour as well. Short, so that the bar is seen under them.
       const long = 3 + (i % 6 < 3 ? 1 : 0);
-      fill(sprite, x, top + 1, 1, long, isHem ? CREAM : i % 6 < 3 ? BLUE : DARK);
+      fill(sprite, x, top + 1, 1, long, isHem ? CREAM : i % 6 < 3 ? cloth : isDay ? ORANGE : DARK);
       if (i % 12 === 7) fill(sprite, x, top + 2, 1, 1, GOLD);
     }
   }
@@ -715,7 +810,7 @@ function drawBurst(
         ? ORANGE
         : by === 'grapnel' || by === 'taps' || by === 'whirl'
           ? BLUE
-          : by === 'steam'
+          : by === 'steam' || by === 'bolt'
             ? CREAM
             : by === 'parry'
               ? GREEN

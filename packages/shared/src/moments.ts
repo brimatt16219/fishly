@@ -31,7 +31,7 @@ export type MomentStep =
   | { kind: 'slam'; holds: number; rests: number; brings: number; stops: number }
   | { kind: 'hand'; holds: number; brings: number; stops: number }
   | { kind: 'grapnel'; holds: number; brings: number; stops: number }
-  | { kind: 'drapes'; holds: number; brings: number; stops: number }
+  | { kind: 'drapes'; holds: number; brings: number; stops: number; of?: 'day' }
   | { kind: 'taps'; apart: number; round: number; brings: number; stops: number }
   | { kind: 'dodge'; every: number; drops: number; brings: number; near: number; far: number }
   | { kind: 'tiptoe'; from: number; brings: number }
@@ -62,6 +62,17 @@ export type MomentStep =
     }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
+  | {
+      kind: 'bounce';
+      flies: number;
+      rests: number;
+      most: number;
+      brings: number;
+      near: number;
+      far: number;
+    }
+  /** `drifts` is how far the cloud goes in one step. */
+  | { kind: 'bolt'; holds: number; drifts: number; reach: number; brings: number; stops: number }
   | {
       kind: 'tune';
       beat: number;
@@ -230,6 +241,25 @@ export function momentSteps(
           brings: fill * one.seconds,
           left: steps(one.left ?? 0),
         };
+      case 'bounce':
+        return {
+          kind: 'bounce',
+          flies: steps(one.flies),
+          rests: steps(one.rests),
+          most: one.most,
+          brings,
+          near: one.near,
+          far: one.far,
+        };
+      case 'bolt':
+        return {
+          kind: 'bolt',
+          holds: steps(one.holds),
+          drifts: one.drifts / rate,
+          reach: one.reach,
+          brings,
+          stops: steps(one.stops),
+        };
       case 'tune':
         return {
           kind: 'tune',
@@ -345,7 +375,18 @@ export const tapsIn = ({ round }: Of<'taps'>, { done }: Pick<MomentKept, 'done'>
 export const readyOf = (
   {
     holds,
-  }: Of<'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'pair' | 'whirl' | 'shots' | 'breaks'>,
+  }: Of<
+    | 'bolt'
+    | 'charge'
+    | 'slam'
+    | 'hand'
+    | 'grapnel'
+    | 'drapes'
+    | 'pair'
+    | 'whirl'
+    | 'shots'
+    | 'breaks'
+  >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
@@ -395,6 +436,32 @@ export function parryOn(
   return { n, at: spot, from: spot < 0.5 ? 1 : -1, away: Math.max(0, until / flight), isNow };
 }
 
+/** The step on which the ball of a rod that has one was last thrown or bounced: the first after a rest. */
+const thrownAt = ({ rests }: Of<'bounce'>, { near }: Pick<MomentKept, 'near'>): number =>
+  Math.max(rests, near);
+/**
+ * The ball on a step: where it will come down, where it is over the track now, and how high, 1 to 0.
+ * It goes over from where it bounced before, which is in `held`. Nothing while there is none.
+ */
+export function ballOn(
+  ball: Of<'bounce'>,
+  own: Pick<MomentKept, 'near' | 'spot' | 'held' | 'count'>,
+  step: number,
+): { lands: number; at: number; high: number; until: number } | undefined {
+  const age = step - thrownAt(ball, own);
+  if (age < 0) return undefined;
+  const share = Math.min(1, age / ball.flies);
+  // One that is thrown anew comes from above, and one that has bounced goes up first.
+  const high = own.count > 0 ? 4 * share * (1 - share) : 1 - share * share;
+  const from = own.count > 0 ? own.held : own.spot;
+  return {
+    lands: own.spot,
+    at: from + (own.spot - from) * share,
+    high,
+    until: ball.flies - age,
+  };
+}
+
 /** What is left of the steam that a rod blows off, in steps: 0 while none does. */
 export function steamLeft(
   { lasts, left }: Of<'steam'>,
@@ -436,7 +503,7 @@ const EDGE = 0.07;
 const inTrack = (at: number): number => Math.min(1 - EDGE, Math.max(EDGE, at));
 
 function spotFor(
-  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry'>,
+  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry' | 'bounce'>,
   n: number,
   place: number,
 ): number {
@@ -506,7 +573,7 @@ export function playMoments(
 
 /** What it brings at this very moment. */
 function worthOf(moment: MomentStep, { count }: MomentKept): number {
-  if (moment.kind === 'ring') return moment.brings * count;
+  if (moment.kind === 'ring' || moment.kind === 'bounce') return moment.brings * count;
   // Letting go brings nothing by itself: what follows does.
   if (moment.kind === 'steam') return 0;
   // Sent back, or not.
@@ -551,6 +618,9 @@ function swim({ strays, swims }: Of<'pair'>, own: MomentKept, { step, place }: M
 
 /** The share of its time in one place in which a piece is still coming down. */
 const SETTLES = 0.16;
+
+/** How far a small storm starts back when it has thundered, as a share of the track. */
+const STARTS = 0.3;
 
 /** Whether one of them does what it does on this step. */
 function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: MomentNow): boolean {
@@ -706,6 +776,35 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.count = 0;
       own.near = step;
       return isThere;
+    }
+    case 'bounce': {
+      const thrown = thrownAt(moment, own);
+      if (step === thrown - 1 && own.count === 0)
+        own.spot = spotFor(moment, own.done * 5 + 1, place);
+      if (step < thrown + moment.flies) return false;
+      own.held = own.spot;
+      if (!helped || Math.abs(own.spot - bar) > half) {
+        // It rolls away, and there are more stones where that one came from.
+        own.count = 0;
+        own.done++;
+        own.near = step + moment.rests;
+        return false;
+      }
+      own.count = Math.min(moment.most, own.count + 1);
+      own.done++;
+      own.near = step;
+      own.spot = spotFor(moment, own.done * 5 + 1, place);
+      return true;
+    }
+    case 'bolt': {
+      const off = place - own.spot;
+      own.spot += Math.min(moment.drifts, Math.max(-moment.drifts, off));
+      if (!holds || Math.abs(off) > moment.reach || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.done++;
+      // It starts at its own thunder, to the farther side.
+      own.spot = inTrack(place < 0.5 ? place + STARTS : place - STARTS);
+      return true;
     }
     case 'steam':
       if (!now.pressed || !isFull(moment, own)) return false;

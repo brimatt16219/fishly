@@ -123,6 +123,10 @@ export const THINGS: readonly Row[] = [
   ['lorn-bench', -15.4, TOP, -14.4, 180],
   // The Needle.
   ['lorn-cairn', 58.4, LAST, -50.8, 0, 0],
+  // The two bells that the tale is about (`BELLS` in `highlornTale.ts`), and what blew up to the Crown.
+  ['lorn-bell', -55, LEDGE, -17.4, -90],
+  ['lorn-bell', 59.6, LAST, -58, 0],
+  ['lorn-curtain', 13.4, TOP, -34.6, 0],
   // Where the wind goes up, and the posts that the ropes are made fast to.
   ...Object.values(WINDS).map(({ from: [x, y, z] }): Row => ['lorn-ring', x, y, z]),
   ...Object.values(ROPES).flatMap(({ from, to }): Row[] => {
@@ -294,4 +298,6 @@ export const HIGHLORN_BLOCKING: Readonly<Record<string, number>> = {
   'lorn-wall': 1,
   'lorn-bench': 0.9,
   'lorn-rope-post': 1,
+  'lorn-bell': 0.95,
+  'lorn-curtain': 0.95,
 };

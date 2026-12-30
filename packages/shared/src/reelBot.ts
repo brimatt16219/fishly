@@ -1,5 +1,5 @@
 import type { FishPath } from './fishPath.ts';
-import { dodgeOn, fallOn, isFull, noteAfter, noteAt, parryOn } from './moments.ts';
+import { ballOn, dodgeOn, fallOn, isFull, noteAfter, noteAt, parryOn } from './moments.ts';
 import {
   fishNext,
   hasSecond,
@@ -68,7 +68,9 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
         ? kept.spot
         : kept && moment.kind === 'parry'
           ? parryOn(moment, kept, state.step)?.at
-          : undefined;
+          : kept && moment.kind === 'bounce'
+            ? ballOn(moment, kept, state.step)?.lands
+            : undefined;
     if (mark !== undefined) {
       const off = mark - fish;
       const most = setup.barWidth * 0.3;

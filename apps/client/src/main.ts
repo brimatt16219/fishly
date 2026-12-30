@@ -360,6 +360,7 @@ import {
   toldBurst,
 } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
+import { LyingStorms } from './effects/moments/LyingStorm';
 import { MomentShow } from './effects/moments/MomentShow';
 import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
@@ -3561,6 +3562,13 @@ async function start(): Promise<void> {
     isCalm: () => settings.lessFlashing,
   });
   scene.add(rodMoments.group);
+  const lyingStorms = new LyingStorms({
+    models,
+    sparks,
+    heightAt: (x, z) => poolLevel(x, z) ?? 0,
+    right: () => rig.rightward(seenRight),
+  });
+  scene.add(lyingStorms.group);
   /** The doors that ask for something: in the hold of the Compromise, and on the roofs of Crookgable. */
   const lockers = new LockerShow({
     models,
@@ -3571,6 +3579,7 @@ async function start(): Promise<void> {
   });
   if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
+    storms: (all) => lyingStorms.set(all),
     did: ({ by, moment, n }) => {
       // What came up with a catch waits for the card of it.
       if (by === link.id && (moment === 'gift' || moment === 'find')) {
@@ -8637,7 +8646,11 @@ async function start(): Promise<void> {
       perfect: () => {
         sound.play('castPerfect');
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 10, 1.2);
-        say('A perfect cast!', 1.6);
+        // A rod with a bell is answered, and its answer is heard instead.
+        if (RODS.find(({ id }) => id === loop.rodId)?.gives?.perfect) {
+          rodMoments.show(link.id ?? '', 'answer', 0, true);
+          say('A perfect cast! And an answer.', 2.4);
+        } else say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
       steam: (seconds) => {
@@ -11142,6 +11155,7 @@ async function start(): Promise<void> {
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();
+    lyingStorms.update(drawnDelta);
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);
     if (statues && island) {

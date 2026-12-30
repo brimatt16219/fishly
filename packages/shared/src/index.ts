@@ -760,6 +760,7 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  ballOn,
   blowsOf,
   dodgeOn,
   fallOn,

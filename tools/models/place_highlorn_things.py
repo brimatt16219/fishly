@@ -380,3 +380,44 @@ def cloud(m, v):
         head = m.ball(r, 2)
         (head if v == 3 else head.cut_below(r)).scale(1.14, tall, 1).at(x, -r * tall, z).turn(i * 40 + v * 25).paint(pale[i % 3])
     m.stands()
+
+
+@thing("lorn-bell")
+def bell(m, v):
+    """A bell of bronze in a gate of two great stones with a third across them, and a rope to ring it by."""
+    m.box(2.5, 0.16, 1.1).paint("ruinStone")
+    for s in (-1, 1):
+        m.loft([
+            [(s * 1.0 - 0.27, 0.1, -0.3), (s * 1.0 + 0.27, 0.1, -0.3), (s * 1.0 + 0.27, 0.1, 0.3), (s * 1.0 - 0.27, 0.1, 0.3)],
+            [(s * 0.9 - 0.2, 2.5, -0.22), (s * 0.9 + 0.2, 2.5, -0.22), (s * 0.9 + 0.2, 2.5, 0.22), (s * 0.9 - 0.2, 2.5, 0.22)],
+        ]).paint(("rock", "rockLight")[s > 0])
+    m.box(2.7, 0.36, 0.56).at(0, 2.48, 0).paint("rockDark")
+    m.box(2.5, 0.16, 0.5).at(0.05, 2.82, 0).paint(SNOW)
+    m.box(0.12, 0.3, 0.12).at(0, 2.22, 0).paint("iron")
+    m.lathe([(0.05, 1.12), (0.27, 1.05), (0.33, 0.7), (0.42, 0.4), (0.6, 0.14), (0.6, 0.06)], 11).at(0, 1.18, 0).paint("bellBronze")
+    m.lathe([(0.63, 0.05), (0.63, 0.17)], 11).at(0, 1.18, 0).paint("bellGold")
+    m.lathe([(0.38, 0.62), (0.38, 0.7)], 11).at(0, 1.18, 0).paint("bellGold")
+    m.box(0.05, 0.5, 0.05).at(0, 0.78, 0).paint("rope")
+    m.ball(0.08).at(0, 0.7, 0).paint("feltRed")
+    m.stands(2.5, 0.9)
+
+
+@thing("lorn-curtain")
+def day_curtain(m, v):
+    """A pole of gold between two heaps of stone, with half a pair of curtains on it: the morning."""
+    for s in (-1, 1):
+        for i in range(4):
+            r = 0.36 - i * 0.07
+            m.box(r * 1.9, 0.24, r * 1.7).turn(20 * i + 12 * s).at(s * 1.1, i * 0.22, 0).paint(STONES[(i + (s > 0)) % 5])
+        m.cylinder(0.05, 1.5, 6).at(s * 1.1, 0.8, 0).paint("boxWoodDark")
+    m.cylinder(0.05, 2.7, 7).tilt(z=90).at(1.35, 2.28, 0).paint("crownGold")
+    for s in (-1, 1):
+        m.ball(0.1).at(s * 1.36, 2.18, 0).paint("crownGoldLight")
+    # One curtain, on the right. On the left there are only the rings.
+    for i in range(6):
+        x = 0.08 + i * 0.17
+        m.box(0.18, 1.62, 0.1).at(x, 0.6, 0.05 if i % 2 else -0.04).tilt(z=(5 - i) * 0.9).paint(("sunGold", "crownGoldPale")[i % 2])
+        m.box(0.19, 0.09, 0.12).at(x, 0.55, 0.05 if i % 2 else -0.04).paint("crownGoldLight")
+    for x in (-0.9, -0.65, -0.4, 0.1, 0.45, 0.8):
+        m.lathe([(0.075, 0), (0.075, 0.03)], 7).tilt(z=90).at(x, 2.28, 0).paint("crownGoldLight")
+    m.stands(2.9, 0.6)

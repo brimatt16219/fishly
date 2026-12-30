@@ -10,7 +10,15 @@ import { endsOf, freeBefore, stairEnds, Ways } from './ways.ts';
  * each district is nowhere under 2 m. `pnpm island <id>` measures finer, and says where it is.
  * A new big island goes into this list when it is done.
  */
-const FINISHED = ['hollowkeel', 'simmerdown', 'crookgable', 'owlight', 'rosewater', 'burnishaw'];
+const FINISHED = [
+  'hollowkeel',
+  'simmerdown',
+  'crookgable',
+  'owlight',
+  'rosewater',
+  'burnishaw',
+  'highlorn',
+];
 const walk = new WalkMap(SEA_MAP);
 const island = (id: string) => {
   const place = placeNamed(SEA, id);

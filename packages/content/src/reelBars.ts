@@ -939,6 +939,92 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Highlorn
+  // A gold pole and cloth as yellow as an egg, drawn back, with the sun between.
+  'wide-awake-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.cloth,
+    mark: 'W',
+    fish: FISH.round,
+    cap: art(
+      'GGGGGG/.g.g.g/yhyhyh/yhyhyh/yGyhyh/yhyhyh/yhyhGh/yhyhyh/yhyhy./yhGhy./yhyhy./gggg../yhyh../yhyhy./yhyGyh/yhyhyh/gggggg',
+    ),
+    crest: [
+      art(
+        'gGGGGGGGGGGGGGg/.yhy...g...yhy./.yhyh..g..hyhy./.yGy.g.y.g.yGy./.yhy..yyy..yhy./.yh..gyyyg..hy./.yg...yyy...gy./.yh..g.y.g..hy./.yhy...g...yhy.',
+      ),
+    ],
+  },
+  // Dry stone, a rope, and a bell under a small roof of snow.
+  'far-answer-rod': {
+    rim: 'A',
+    track: 'N',
+    rest: 'c',
+    fill: 'a',
+    grain: 's',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '..WW../.WWWW./WWAAWW/.A..A./.AggA./.AggA./.gggg./.gGGg./..GG../.A..A./aAaAaA/AaAaAa/aAaAaA/AaAaAa/AAAAAA',
+    ),
+    crest: [
+      art(
+        '....WWWWWWW..../..WWWWWWWWWWW../...A...g...A.../...A..ggg..A.../...A..ggg..A.../...A.ggggg.A.../...A.GGGGG.A.../..aaa..G..aaa../.aaaaaaaaaaaaa.',
+      ),
+      art(
+        '....WWWWWWW..../..WWWWWWWWWWW../...A...g...A.../...A.ggg...A.../...Aggg....A.../...ggggg...A.../...AGGGG...A.../..aaaG....aaa../.aaaaaaaaaaaaa.',
+      ),
+    ],
+  },
+  // A wall without mortar, and the one stone that would not stay in it.
+  'stones-throw-rod': {
+    rim: 'A',
+    track: 'K',
+    rest: 'e',
+    fill: 's',
+    grain: 'a',
+    weave: WEAVE.brick,
+    mark: 'W',
+    fish: FISH.plain,
+    cap: art(
+      '..ss../.sWss./.ssss./..ss../....../AAAAAA/AsAaaA/AAAAAA/AaaAsA/AAAAAA/AsAaaA/AAAAAA/AaaAsA/AAAAAA',
+    ),
+    crest: [
+      art(
+        '......sss....../.....sWsss...../.....sssss...../......sss....../.............../.aaa.sss.aa.sss/AAAAAAAAAAAAAAA/sss.aaaa.sss.aa',
+      ),
+      art(
+        '.............../......sss....../.....sWsss...../.....sssss...../......sss....../.aaa.sss.aa.sss/AAAAAAAAAAAAAAA/sss.aaaa.sss.aa',
+      ),
+    ],
+  },
+  // A small storm that sits on it as a cat does.
+  'weather-permitting-rod': {
+    rim: 'A',
+    track: 'K',
+    rest: 'J',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.slant,
+    mark: 'y',
+    fish: FISH.finned,
+    cap: art(
+      '..WW../.WWWW./WWWWWW/aWWWWa/.aaaa./.y..I./yy.I../.y..I./y..I../..I..I/.I..I./II.III/IjIjIj/jIjIjI/IjIjIj',
+    ),
+    crest: [
+      art(
+        '.....WWWW....../...WWWWWWWW..../.WWWWWWWWWWWWW./WWWWWWWWWWWWWWW/aaWWWaaaWWWWaaa/..aaaa.aaaaa.../..I..yy..I..I../.I..yy..I..I.../.....y..I..I...',
+      ),
+      art(
+        '.....WWWW....../...WWWWWWWW..../.WWWWWWWWWWWWW./WWWWWWWWWWWWWWW/aaWWWaaaWWWWaaa/..aaaa.aaaaa.../...I..I..I..I../..I..I..I..I.../.I..I..I..I....',
+      ),
+    ],
+  },
   // ------------------------------------------------ Burnishaw
   'on-the-dot-rod': {
     rim: 'G',

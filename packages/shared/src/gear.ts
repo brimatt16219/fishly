@@ -41,6 +41,8 @@ export interface Worn {
   steam?: number;
   /** Who fishes beside one half of a pair on this cast: somebody, or the other half. Nobody, if left out. */
   beside?: Beside;
+  /** The bobber went out with a perfect cast. */
+  perfect?: true;
 }
 
 export type Beside = 'near' | 'whole';
@@ -64,6 +66,7 @@ export function givesNow(
   time?: TimeOfDay,
   dream?: number,
   beside?: Beside,
+  perfect?: true,
 ): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
   const { cup } = gives;
@@ -76,6 +79,7 @@ export function givesNow(
     ...(formAt(gives, time) ? [formAt(gives, time)?.gives ?? {}] : []),
     ...(dream === undefined ? [] : [gives.dreams?.[dream]?.gives ?? {}]),
     ...(gives.half && beside ? [gives.half[beside]] : []),
+    ...(gives.perfect && perfect ? [gives.perfect] : []),
   ];
 }
 
@@ -247,7 +251,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     gives,
   }));
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
-    gives ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream, worn.beside) : [],
+    gives
+      ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream, worn.beside, worn.perfect)
+      : [],
   );
   for (const { pieces } of [...all]) {
     const now = pieces && pieceNow({ pieces }, kept);

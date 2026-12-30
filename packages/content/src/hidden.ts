@@ -59,6 +59,7 @@ import { FAR_HIDDEN } from './places/farQuests.ts';
 import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
 import { FORT_HIDDEN } from './places/fortFolk.ts';
 import { GLASS_HIDDEN } from './places/glassFolk.ts';
+import { HIGHLORN_HIDDEN } from './places/highlornTale.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { LENDING_HIDDEN, LENDING_TITLES } from './places/lendingFolk.ts';
 import { LODESTONE_HIDDEN } from './places/lodestoneFolk.ts';
@@ -212,6 +213,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...OWL_HIDDEN,
   ...ROSE_HIDDEN,
   ...BURNISHAW_HIDDEN,
+  ...HIGHLORN_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,
