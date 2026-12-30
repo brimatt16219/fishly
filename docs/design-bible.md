@@ -319,7 +319,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
      w: a column of wind up      :  a rope down
 ```
 
-- **Where:** round (474, -108), radius 93, some 140 m east of where the Whistling Arches lay and about half way to Kitehook. It is a little smaller than the others, since its neighbours leave no more room; it makes up for that by lying in five levels one above the other.
+- **Where:** round (477, -114), radius 89, some 140 m east of where the Whistling Arches lay and about half way to Kitehook. It is a little smaller than the others, since its neighbours leave no more room; it makes up for that by lying in five levels one above the other.
 - **Levels:** about 15 to 90, by its three old places: 15 to 45 at the arches in the sea, 15 to 60 at the Upbeat, 40 to 80 in the new clouds, 75 to 90 at Kitehook. Its ground is open to everybody.
 - **Its parts, from below:** the Lee, a small shore with the landing (1.2 m); Stillsteps, a village of a few stone houses (9 m); the Cloudbrink, a long ledge over the clouds with a line of shrines (17 m); the Crown, a high bowl among the peaks with a dark tarn in it (26.4 m); the Windgate, the great arch, which one walks over; and the Needle, a peak that stands alone in the sea, with the last shrine on its ledge.
 - **The old places:** the Whistling Arches stand in the sea below the village, with their course and its times. The Upbeat lies in the tarn, so that its storm turns round the top of the mountain. Kitehook Bluff is the low headland in the south-east, at the end of a hanging bridge, with its cloud, its kites and its horn.

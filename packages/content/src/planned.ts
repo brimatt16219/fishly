@@ -57,6 +57,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'owlight', name: 'Owlight', x: 318, z: 105, radius: 106, levels: [10, 50] },
   { id: 'rosewater', name: 'Rosewater', x: -10, z: -566, radius: 110, levels: [20, 100] },
   { id: 'burnishaw', name: 'Burnishaw', x: 340, z: 580, radius: 118, levels: [45, 110] },
+  { id: 'highlorn', name: 'Highlorn', x: 477, z: -114, radius: 89, levels: [15, 90] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
@@ -65,7 +66,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'toll-rock', name: 'The Toll Rock', x: -760, z: -330, radius: 24, levels: [150, 300] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },
   { id: 'hush', name: 'Hush', x: -880, z: 470, radius: 20, levels: [200, 280] },
-  { id: 'the-upbeat', name: 'The Upbeat', x: 94, z: 703, radius: 36, levels: [15, 60] },
   { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
@@ -140,7 +140,7 @@ export const PLANNED: readonly PlannedPlace[] = [
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */
 export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-600, 120],
-  [520, -240],
+  [240, -650],
   [-410, -50],
   [-170, -670],
   [-560, -260],

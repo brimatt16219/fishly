@@ -54,6 +54,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   // and its landmark in three pieces, with the hall beside it.
   'islet-rosewater-tower': 6500,
   'islet-rosewater-hall': 3500,
+  // Highlorn: two hanging bridges of ten and sixteen metres, and what is drawn many times at once.
+  'islet-highlorn': 1150,
   // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
   'islet-burnishaw': 2500,
   // the great crane's foot, the clock and the Glass Engine, of which there is one each,
@@ -257,6 +259,15 @@ describe('the model files', () => {
             // kettle as wide as a square, whose feet lie on its rim and not on the ground.
             expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
             expect(highY).toBeLessThanOrEqual(11);
+          } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
+            // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
+            // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.
+            const ofCloud = model.name === 'lorn-cloud';
+            expect(lowY).toBeGreaterThanOrEqual(
+              ofCloud ? -21 : model.sits === 'water' ? -6.6 : -4.2,
+            );
+            expect(lowY).toBeLessThanOrEqual(model.sits === 'ground' ? 0.4 : 13);
+            expect(highY).toBeLessThanOrEqual(model.name.startsWith('isle-') ? 64 : 13);
           } else if (model.name.startsWith('compromise-')) {
             // A ship as long as a street, with her keel in the sand and her mast in the clouds.
             expect(lowY).toBeGreaterThanOrEqual(-0.6);

@@ -300,6 +300,8 @@ MODULES = (
     "place_burnishaw",
     "place_burnishaw_things",
     "place_burnishaw_moves",
+    "place_highlorn",
+    "place_highlorn_things",
     "inside_glass_engine",
     "rod_moments",
 )

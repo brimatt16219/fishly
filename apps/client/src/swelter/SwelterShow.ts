@@ -162,6 +162,7 @@ function rimShape(): THREE.BufferGeometry {
   shape.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   shape.setAttribute('edge', new THREE.Float32BufferAttribute(edges, 1));
   shape.setAttribute('share', new THREE.Float32BufferAttribute(shares, 1));
+  shape.setAttribute('cold', new THREE.Float32BufferAttribute(new Float32Array(shares.length), 1));
   shape.setIndex(index);
   shape.computeVertexNormals();
   return shape;

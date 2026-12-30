@@ -1,5 +1,6 @@
-import { DECK, LAWN, type Row, SAND } from '../maps/rows.ts';
+import { LAWN, type Row, SAND } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT, UP } from './highlorn/at.ts';
 import shape from './theUpbeat.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
@@ -10,7 +11,9 @@ import type { PlaceData } from './types.ts';
  * middle. Something under there hums for the last hour before the song of the Choir changes
  * (`hum` in `src/isles.ts`), and other fish come up to it. Any rod does here, and any boat.
  */
-export const UPBEAT_AT = { x: 94, z: 703 } as const;
+export const UPBEAT_AT = OLD_AT.upbeat;
+/** It lies in the tarn at the top of Highlorn: so high is its water. */
+export const UPBEAT_UP = UP.upbeat;
 export const UPBEAT_SHAPE = shape;
 
 type Outline = readonly Corner[];
@@ -48,8 +51,8 @@ export const THE_UPBEAT: PlaceData = {
   area: 'midway-isles',
   shore: [['isle-the-upbeat', 0, 0, 0]],
   walkways: [
-    ['dock-straight', 0, 0, 24.2],
-    ['dock-end', 0, 0, 27.5],
+    // From the shore of the tarn.
+    ['dock-straight', 0, 0, 24],
     ['upbeat-podium', 0, 0, 0],
     ...WAYS.flatMap((turn) =>
       PIECES.map((far): Row => {
@@ -59,7 +62,6 @@ export const THE_UPBEAT: PlaceData = {
     ),
   ],
   lamps: [
-    ['lantern-post', 1.2, DECK, 27.2],
     ['upbeat-lamp', 3.6, LAWN, 13],
     ['upbeat-lamp', -10.4, LAWN, -11.4],
     ['upbeat-lamp', 10.4, LAWN, -11.4],
@@ -79,7 +81,6 @@ export const THE_UPBEAT: PlaceData = {
     ['bush', -17.8, LAWN, -5, 0, 1],
   ],
   afloat: [
-    ['buoy', 9, 0, 27],
     ['rock', -24, -0.3, 6, 0, 3, 1.4],
     ['rock', 23, -0.3, 8, 80, 1, 1.3],
   ],

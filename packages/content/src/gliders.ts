@@ -1,3 +1,4 @@
+import { KITEHOOK_AT } from './places/kitehookBluff.ts';
 import type { AreaId, LookStyle } from './types.ts';
 
 /**
@@ -56,7 +57,7 @@ export const GLIDES: GlideRules = {
   gather: 1.2,
   settle: 1.6,
   courses: [
-    round(226, -566, {
+    round(KITEHOOK_AT.x, KITEHOOK_AT.z, {
       id: 'kitehook',
       area: 'ember-isles',
       name: 'The Drying Line',

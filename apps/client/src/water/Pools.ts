@@ -37,6 +37,7 @@ import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 const FOAM = 0xfffdf2;
 const LIGHT = 0xd3f5e6;
+const COLD_FALL = { body: 0x9cbcd4, streak: 0xd4e6f4 } as const;
 const FALL_COLORS = { body: 0x7fd9d0, streak: 0xc9f2e0, foam: 0xfffdf2 } as const;
 /** The most falls whose landing is seen at once. */
 const MOST_LANDINGS = 12;
@@ -157,6 +158,7 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
   const across = uv().x;
   const down = uv().y;
   const edge = attribute('edge', 'float') as unknown as FloatNode;
+  const cold = attribute('cold', 'float') as unknown as FloatNode;
   const t = seconds;
   // Streaks as wide as two game pixels, each falling at its own pace.
   const strand = floor(across.mul(8));
@@ -171,7 +173,11 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
   );
   const white = bright.max(lip).max(foot);
   material.colorNode = mix(
-    mix(colour(FALL_COLORS.body), colour(FALL_COLORS.streak), streak),
+    mix(
+      mix(colour(FALL_COLORS.body), colour(COLD_FALL.body), cold),
+      mix(colour(FALL_COLORS.streak), colour(COLD_FALL.streak), cold),
+      streak,
+    ),
     colour(FALL_COLORS.foam),
     white,
   );
@@ -313,8 +319,9 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   const uvs: number[] = [];
   const edges: number[] = [];
   const shares: number[] = [];
+  const colds: number[] = [];
   const indices: number[] = [];
-  for (const { x, z, out, from, to, width } of falls) {
+  for (const { x, z, out, from, to, width, cold } of falls) {
     const start = positions.length / 3;
     for (let i = 0; i <= FALL_PIECES; i++) {
       const share = i / FALL_PIECES;
@@ -330,6 +337,7 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
         uvs.push((side + 0.5) * width + x, (from - to) * share);
         edges.push(edge);
         shares.push(share);
+        colds.push(cold ? 1 : 0);
       }
       if (i === FALL_PIECES) continue;
       const row = start + i * 3;
@@ -342,6 +350,7 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('edge', new THREE.Float32BufferAttribute(edges, 1));
+  geometry.setAttribute('cold', new THREE.Float32BufferAttribute(colds, 1));
   geometry.setAttribute('share', new THREE.Float32BufferAttribute(shares, 1));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();

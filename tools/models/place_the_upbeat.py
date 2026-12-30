@@ -30,12 +30,12 @@ def isle_the_upbeat(m, v):
         m.land(bank, BANK, 0.1, 0.3).paint("rock")
         lawn = m.uneven(outline(_SHAPE["lawn"][name]), 1.8, 0.18)
         m.land(grow(lawn, 0.12), LAWN - 0.12, BANK - 0.1, 0.25).paint("fenRoot")
-        m.land(lawn, LAWN, LAWN - 0.14, 0.1).paint("grassDark")
+        m.land(lawn, LAWN, LAWN - 0.14, 0.1).paint("stormMoss")
         cx = sum(x for x, _ in lawn) / len(lawn)
         cz = sum(z for _, z in lawn) / len(lawn)
         for x, z, size in ((1.8, 1.4, 1.5), (-2.4, -0.6, 1.2), (0.4, -2.6, 1.0)):
             patch = m.uneven(moved(ring(1, 8, squash=0.7), cx + x, cz + z, size), 9, 0.12)
-            m.land(patch, LAWN + 0.012, LAWN - 0.05, 0.04).paint("grass")
+            m.land(patch, LAWN + 0.012, LAWN - 0.05, 0.04).paint("stormMossLight")
         # Rain that has lain down.
         for x, z, size in ((-1.4, 2.6, 0.6), (2.9, -1.4, 0.5)):
             wet = m.uneven(moved(ring(1, 7, squash=0.72), cx + x, cz + z, size), 9, 0.08)

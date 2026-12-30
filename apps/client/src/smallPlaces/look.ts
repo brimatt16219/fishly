@@ -407,6 +407,58 @@ const BURN_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Highlorn: thin clear light on snow by day, a cold violet hour, and a night as blue as deep ice, with mist on the sea below. */
+const LORN_DAY: PlaceLook = {
+  light: 1,
+  ambient: 1.02,
+  saturation: 0.9,
+  tint: [0.97, 0.99, 1.05],
+  sun: hex(0xfff0dc),
+  sunShare: 0.55,
+  sky: hex(0xb4c8e4),
+  skyShare: 0.5,
+  shafts: 0.5,
+  mist: 0.26,
+  mistTop: 1.8,
+  mistColor: hex(0xdce6f2),
+  glow: hex(0xdce8f6),
+  glowShare: 0.4,
+  lanterns: 0,
+  houses: 0.4,
+  bell: 0,
+};
+const LORN_DUSK: PlaceLook = {
+  ...LORN_DAY,
+  light: 0.95,
+  ambient: 1.05,
+  saturation: 0.98,
+  tint: [1.04, 0.95, 1.04],
+  sun: hex(0xffa488),
+  sky: hex(0x9c88bc),
+  mist: 0.34,
+  mistColor: hex(0xd8b4cc),
+  glow: hex(0xf0b0b0),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+const LORN_NIGHT: PlaceLook = {
+  ...LORN_DAY,
+  light: 0.9,
+  ambient: 1.12,
+  saturation: 0.95,
+  tint: [0.92, 0.98, 1.1],
+  sun: hex(0xb8ccf4),
+  sky: hex(0x34487c),
+  skyShare: 0.55,
+  mist: 0.32,
+  mistColor: hex(0x5c74a4),
+  glow: hex(0x50689c),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+
 /** Crookgable: brick and slate under a dusky sky by day, violet by night, with purple smoke over it and red lamps in it. */
 const CROOK_DAY: PlaceLook = {
   light: 0.92,
@@ -508,6 +560,24 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     opens: 1.7,
     from: 165,
     whole: 104,
+  },
+  highlorn: {
+    day: LORN_DAY,
+    dusk: LORN_DUSK,
+    night: LORN_NIGHT,
+    water: {
+      shallow: 0x94b4c0,
+      mid: 0x547c98,
+      deep: 0x34587c,
+      abyss: 0x243c60,
+      foam: 0xf2f8ff,
+      limits: [0.6, 1.8, 3.4],
+      lively: 0.5,
+      mirror: 0.6,
+    },
+    opens: 1.5,
+    from: 140,
+    whole: 86,
   },
   crookgable: {
     day: CROOK_DAY,
