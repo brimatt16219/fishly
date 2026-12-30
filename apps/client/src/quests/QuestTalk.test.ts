@@ -1,5 +1,6 @@
 import {
   DAWDLER,
+  DISTRICTS,
   FISH,
   LANTERN_DRIFT,
   PAST_FOLK,
@@ -549,7 +550,8 @@ describe('everything anybody can say', () => {
     for (const quest of QUESTS) {
       const page = island();
       // Whoever has been everywhere may be asked anything.
-      Object.assign(page.player, { level: 300, visited: SEA.places.map(({ id }) => id) });
+      const been = [...SEA.places, ...DISTRICTS].map(({ id }) => id);
+      Object.assign(page.player, { level: 300, visited: been });
       if (quest.exams) Object.assign(page.player, { rods: [quest.exams] });
       // Nobody has more than a few things to ask at a time.
       const before = QUESTS.filter(

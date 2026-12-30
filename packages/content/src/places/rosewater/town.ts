@@ -29,7 +29,6 @@ const all = (model: string, y: number, spots: readonly Spot[]): Row[] =>
 export const TOWN_LAMPS: readonly Row[] = [
   // The tower and the hall, over the Mirror Square.
   ['rose-tower-foot', tower.x, Y, tower.z],
-  ['rose-tower-middle', tower.x, Y, tower.z],
   ['rose-tower-top', tower.x, Y, tower.z],
   ['rose-hall', fountain.x + 0.4, Y, -50.6],
   // Palaces, with their fronts two metres out in the canals.
@@ -125,6 +124,8 @@ export const TOWN_LAMPS: readonly Row[] = [
 
 const tub = (x: number, z: number, variant: number): Row => ['rose-tub', x, Y, z, 0, variant];
 export const TOWN_THINGS: readonly Row[] = [
+  // The middle of the tower has windows and no lamp of its own.
+  ['rose-tower-middle', tower.x, Y, tower.z],
   ['rose-fountain', fountain.x, LOW, fountain.z],
   ['rose-cafe', -24, LOW, -18, 20, 0],
   ['rose-cafe', -24.6, LOW, -23.4, -15, 1],

@@ -291,6 +291,7 @@ MODULES = (
     "place_rosewater",
     "place_rosewater_things",
     # They are built with its stones, so they come after it.
+    "rose_terrace",
     "place_ebb_street",
     "place_the_lowering",
     "place_rosewater_tower",

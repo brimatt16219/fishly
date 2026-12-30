@@ -16,7 +16,7 @@ from insides import Room, boards, slab, studs
 from kit import grow, model
 from place_rosewater import rosette
 from place_rosewater_things import PALE, arcade_front, arch, climber
-from rose_terrace import bed, broad_stair, niches, quay, terrace
+from rose_terrace import bed, broad_stair, quay, terrace
 from townsfolk import FRONT, HEAD, arm, beard, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 _MAP = os.path.join(
@@ -74,20 +74,8 @@ def _courses(m, box, top, low, colours, stair):
                 u += wide
 
 
-def _carved(m, box, top, low, stair, i):
-    """What comes to light as the water goes: small arches in the faces to the north and the west, and a white lip along each."""
-    (x0, x1), (z0, z1) = box["x"], box["z"]
-    high = top - low
-    for along, a, b, fixed in (("x", x0, x1, z0), ("z", z0, z1, x0)):
-        count = round((b - a) / 1.7)
-        for k in range(count):
-            u = a + (b - a) * (k + 0.5) / count
-            if (stair["to"] == "x") == (along == "z") and abs(u - stair["x" if along == "x" else "z"]) < 1.9:
-                continue
-            with m.group() as one:
-                arch(m, 0, 0.05, 0.12, 1.1, high - 0.12, 0.07).paint(PALE)
-                arch(m, 0, 0.05, 0.16, 0.8, high - 0.26, 0.05).paint(("lampRose", "poolTurquoise", "wallPink", "clothTeal")[i])
-            one.turn(0 if along == "x" else 90).at(u if along == "x" else fixed, low, fixed if along == "x" else u)
+def _lip(m, low, i):
+    """A white lip along each ledge, which comes to light as the water goes. The arches in the faces are `quarry-arch`."""
     inner = SHAPE["ledges"][i]["inner"]
     (a0, a1), (b0, b1) = inner["x"], inner["z"]
     for x, z, w, d in (((a0 + a1) / 2, b0 - 0.2, a1 - a0 + 0.8, 0.4), ((a0 + a1) / 2, b1 + 0.2, a1 - a0 + 0.8, 0.4), (a0 - 0.2, (b0 + b1) / 2, 0.4, b1 - b0), (a1 + 0.2, (b0 + b1) / 2, 0.4, b1 - b0)):
@@ -118,7 +106,6 @@ def isle_the_lowering(m, v):
     pit = _square(SHAPE["pit"])
     ramp = SHAPE["ramp"]
     terrace(m, rim, pit, RIM, ramp)
-    niches(m, rim, 1.9, lambda x, z: z > 17 and -9 < x < 11)
     for corners in BEDS:
         bed(m, corners, RIM)
     quay(m, quay_, LAWN)
@@ -130,7 +117,7 @@ def isle_the_lowering(m, v):
         colours = STONE[i]
         slab(m, _square(box), ledge["y"], 0.9, [_square(ledge["inner"])]).paint(colours[0])
         _courses(m, box, top, ledge["y"], (colours[1], colours[2], colours[1]), ledge["stair"])
-        _carved(m, box, top, ledge["y"], ledge["stair"], i)
+        _lip(m, ledge["y"], i)
         _stair(m, ledge["stair"], top, ledge["y"], colours[1])
         box, top = ledge["inner"], ledge["y"]
     # The sump: what is under the last of the water.
@@ -152,12 +139,11 @@ def isle_the_lowering(m, v):
 
 @model("quarry-colonnade", GROUP)
 def quarry_colonnade(m, v):
-    """A colonnade beside the water: five pointed arches under a white cornice, with a lamp in every other one, and roses."""
+    """A colonnade beside the water: its wall and white cornice, two lamps, and roses. Its five arches are `quarry-arcade`, at the same spot."""
     m.box(11.6, 0.14, 2.0).paint("ivoryLight")
     m.box(11.4, 3.6, 0.3).at(0, 0.1, -0.78).paint("lampRose")
     for i in range(5):
         arch(m, (i - 2) * 2.24, 0.5, -0.62, 1.3, 2.4, 0.06, pointed=True).paint(("wallPink", "ivoryWarm")[i % 2])
-    arcade_front(m, 11.2, 5, 0.1, 3.6, 0.66, "ivoryLight", pointed=True, r=0.15)
     m.box(12.0, 0.22, 2.2).at(0, 3.68, 0).paint(PALE)
     m.loft([
         [(-5.9, 3.9, -1.0), (5.9, 3.9, -1.0), (5.9, 3.9, 1.0), (-5.9, 3.9, 1.0)],
@@ -172,6 +158,23 @@ def quarry_colonnade(m, v):
         m.lathe([(0.1, 0), (0.2, 0.2), (0.14, 0.4)], 6).at(x, 2.6, 0).paint("lampRose").use("lamp")
         m.light(x, 2.6, 0.9)
     m.stands(11.4, 1.7)
+
+
+@model("quarry-arcade", GROUP)
+def quarry_arcade(m, v):
+    """The five pointed arches in front of a colonnade."""
+    arcade_front(m, 11.2, 5, 0, 3.7, 0.66, "ivoryLight", pointed=True, r=0.15)
+    m.stands()
+
+
+@model("quarry-arch", GROUP, variants=4)
+def quarry_arch(m, v):
+    """A small blind arch in the face over a ledge, one kind for each: pale stone, and colour in it that the water has kept."""
+    ledges = SHAPE["ledges"]
+    high = (RIM if v == 0 else ledges[v - 1]["y"]) - ledges[v]["y"]
+    arch(m, 0, 0, 0.12, 1.1, high - 0.07, 0.07).paint(PALE)
+    arch(m, 0, 0, 0.16, 0.8, high - 0.21, 0.05).paint(("lampRose", "poolTurquoise", "wallPink", "clothTeal")[v])
+    m.stands()
 
 
 @model("quarry-gauge", GROUP)

@@ -60,13 +60,13 @@ def finders_keepers_rod(m, v):
         ring_on(m, b, "crownGoldLight", r + 0.02, 0.06, 8)
     length(m, 0.034, 0.026, 1.46, TIP, "woodPale", 6)
     # The hook over it and the magnet under it.
-    bent(m, [(1.5, 0.03), (1.58, 0.24), (1.74, 0.3), (1.84, 0.2)], "crownGold", 0.036, 0.02)
+    bent(m, [(1.46, 0.03), (1.52, 0.24), (1.66, 0.3), (1.76, 0.2)], "crownGold", 0.036, 0.02)
     outline = around(1.62, -0.2, 0.19, 6, 0, 180) + around(1.62, -0.2, 0.1, 6, 0, 180)[::-1]
     plate(m, outline, "feltRed", 0.1)
     for z in (1.475, 1.765):
         plate(m, [(z - 0.05, -0.2), (z + 0.05, -0.2), (z + 0.05, -0.34), (z - 0.05, -0.34)], "fishSilver", 0.1)
     # What it has found today, on the magnet.
-    for z, y, colour in ((1.47, -0.4, "crownGoldLight"), (1.77, -0.39, "bronze"), (1.7, -0.44, "crownGoldLight")):
+    for z, y, colour in ((1.47, -0.4, "crownGoldLight"), (1.75, -0.39, "bronze"), (1.7, -0.44, "crownGoldLight")):
         plate(m, around(z, y, 0.05, 6), colour, 0.05)
     # The chest, and the light in it.
     for z in (0.66, 1.0):
@@ -113,7 +113,7 @@ def slow_waltz_rod(m, v):
     for z, y, colour in ((0.945, 0.325, "hairDark"), (1.115, 0.33, "hairGinger")):
         plate(m, around(z, y, 0.045, 5), colour, 0.08)
     stick(m, (0.98, 0.22), (1.1, 0.21), "pillowWhite", 0.018)
-    m.box(0.06, 0.06, 0.06).tilt(x=45).at(0, 0.12, 1.78).paint("sparkWhite").use("glow")
+    m.box(0.06, 0.06, 0.06).tilt(x=45).at(0, 0.12, 1.74).paint("sparkWhite").use("glow")
     grip(m, "pillowWhite", 0.064)
     for z in (-0.16, 0.0, 0.12):
         ring_on(m, z, "crownGoldLight", 0.078, 0.03, 6)
@@ -130,7 +130,7 @@ def evening_gun_rod(m, v):
     for z, r in ((0.16, 0.12), (0.42, 0.115), (1.34, 0.118)):
         ring_on(m, z, "crownGoldLight", r, 0.045, 7)
     # A wreath of roses on it, since it says something kind.
-    for z, y, colour in ((0.52, 0.12, "coralPink"), (0.62, 0.13, "blossomLight"), (0.72, 0.12, "coralPink")):
+    for z, y, colour in ((0.86, 0.12, "coralPink"), (0.96, 0.13, "blossomLight"), (1.06, 0.12, "coralPink")):
         blossom(m, z, y, 0.065, colour, rounds=2)
     # The sprat: head and shoulders out of the muzzle, and the line in its mouth.
     plate(m, [(1.32, 0.07), (1.5, 0.095), (1.66, 0.03), (1.66, -0.03), (1.5, -0.09), (1.32, -0.07)], "fishSilver", 0.12)
@@ -138,15 +138,16 @@ def evening_gun_rod(m, v):
     m.box(0.15, 0.055, 0.055).at(0, 0.0, 1.555).paint("sparkWhite").use("glow")
     m.box(0.16, 0.03, 0.03).at(0, 0.012, 1.56).paint("eye")
     stick(m, (1.64, 0.0), (TIP, 0.0), "woodPale", 0.026, 0.02)
-    # The carriage, the wheel, and three more that wait in a rack.
-    plate(m, [(0.34, -0.09), (1.04, -0.09), (0.9, -0.26), (0.4, -0.3)], "feltRed", 0.13)
-    plate(m, around(0.92, -0.31, 0.17, 9), "boxWoodDark", 0.24)
-    plate(m, around(0.92, -0.31, 0.12, 6), "sunGold", 0.26)
-    m.box(0.3, 0.07, 0.07).at(0, -0.345, 0.92).paint("crownGold")
+    # A slim carriage with a trail, and one large wheel.
+    plate(m, [(0.34, -0.09), (1.1, -0.09), (1.0, -0.17), (0.5, -0.15)], "feltRed", 0.13)
+    plate(m, around(1.02, -0.24, 0.21, 10), "boxWoodDark", 0.24)
+    plate(m, around(1.02, -0.24, 0.15, 6), "sunGold", 0.26)
+    m.box(0.3, 0.07, 0.07).at(0, -0.275, 1.02).paint("crownGold")
+    # Two more wait in a rack over the breech, heads down and tails up.
     for i in range(2):
-        z = 0.48 + i * 0.14
-        plate(m, [(z - 0.03, -0.28), (z + 0.03, -0.28), (z + 0.035, -0.37), (z, -0.43), (z - 0.035, -0.37)], "fishSilver", 0.1)
-        plate(m, [(z, -0.42), (z + 0.045, -0.49), (z - 0.045, -0.49)], "canvasBlue", 0.09)
+        z = 0.48 + i * 0.17
+        plate(m, [(z - 0.03, 0.09), (z + 0.03, 0.09), (z + 0.045, 0.22), (z, 0.34), (z - 0.045, 0.22)], "fishSilver", 0.1)
+        plate(m, [(z, 0.32), (z + 0.055, 0.42), (z - 0.055, 0.42)], "canvasBlue", 0.09)
     # The fuse, alight.
     stick(m, (0.24, 0.09), (0.16, 0.22), "rope", 0.018)
     m.ball(0.05).at(0, 0.24, 0.15).paint("emberGold").use("lamp")

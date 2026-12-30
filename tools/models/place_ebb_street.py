@@ -13,7 +13,7 @@ import os
 
 from insides import slab
 from kit import grow, model
-from rose_terrace import bed, broad_stair, niches, quay, terrace
+from rose_terrace import bed, broad_stair, quay, terrace
 from townsfolk import FRONT, HEAD, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 _MAP = os.path.join(
@@ -78,7 +78,6 @@ def isle_ebb_street(m, v):
     (x0, x1), (z0, z1) = SHAPE["pit"]["x"], SHAPE["pit"]["z"]
     ramp = SHAPE["ramp"]
     terrace(m, rim, pit, RIM, ramp)
-    niches(m, rim, 1.9, lambda x, z: z > 17 and -9 < x < 11)
     for corners in BEDS:
         bed(m, corners, RIM)
     quay(m, quay_, LAWN)

@@ -13,6 +13,7 @@ import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './ebbStreet.json' with { type: 'json' };
 import { OLD_AT } from './rosewater/at.ts';
+import { terraceRows } from './rosewater/terrace.ts';
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea: it is a district of Rosewater. */
@@ -89,6 +90,7 @@ const LAMPS: readonly Row[] = [
 ];
 
 const THINGS: readonly Row[] = [
+  ...terraceRows(rim, RIM, way, LAWN),
   ['ebb-dial', EBB_DIAL.x, RIM, EBB_DIAL.z, 0],
   ['ebb-bell', EBB_BELL.x, RIM, EBB_BELL.z, 0],
   ['ebb-gate', 15.4, FLOOR, -5.5, -90],
