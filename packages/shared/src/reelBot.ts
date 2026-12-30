@@ -1,5 +1,5 @@
 import type { FishPath } from './fishPath.ts';
-import { dodgeOn, fallOn, noteAfter, noteAt } from './moments.ts';
+import { dodgeOn, fallOn, isFull, noteAfter, noteAt, parryOn } from './moments.ts';
 import {
   fishNext,
   hasSecond,
@@ -62,6 +62,18 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
       const off = kept.spot - fish;
       if (Math.abs(off) < setup.barWidth * 0.85) return off / 2;
     }
+    // To a piece of the rod that lies there, or to the mark that something flies at.
+    const mark =
+      kept && moment.kind === 'breaks' && kept.count > 0
+        ? kept.spot
+        : kept && moment.kind === 'parry'
+          ? parryOn(moment, kept, state.step)?.at
+          : undefined;
+    if (mark !== undefined) {
+      const off = mark - fish;
+      const most = setup.barWidth * 0.3;
+      if (Math.abs(off) < most + setup.barWidth / 2) return Math.min(most, Math.max(-most, off));
+    }
     const thing = moment.kind === 'falls' && kept && fallOn(moment, kept, state.step);
     if (!thing) continue;
     const off = thing.at - fish;
@@ -80,6 +92,21 @@ const fires = (state: ReelState, setup: ReelSetup, reactionSteps: number): boole
       kept !== undefined &&
       kept.held >= moment.holds &&
       state.step - kept.near > reactionSteps
+    );
+  }) ?? false;
+
+/** Whether it presses for a ring that meets, for what flies at a mark, or to let go of a full tank. */
+const meets = (state: ReelState, setup: ReelSetup, reactionSteps: number): boolean =>
+  setup.moments?.some((moment, i) => {
+    const kept = state.moments?.each[i];
+    if (!kept) return false;
+    if (moment.kind === 'steam') return isFull(moment, kept) && state.step > 60 + reactionSteps;
+    if (moment.kind !== 'ring' && moment.kind !== 'parry') return false;
+    const after = moment.kind === 'parry' ? moment.flies : 0;
+    const near = Math.round((state.step - after) / moment.every);
+    return [near - 1, near, near + 1].some(
+      (n) =>
+        n > kept.done && state.step === n * moment.every + after + beatMissedBy(n, reactionSteps),
     );
   }) ?? false;
 
@@ -121,6 +148,7 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     const beaten =
       fires(state, setup, reactionSteps) ||
       plucks(state, setup, reactionSteps) ||
+      meets(state, setup, reactionSteps) ||
       (beat !== undefined &&
         near > 0 &&
         !(beat.once && near > 1) &&

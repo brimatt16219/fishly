@@ -51,17 +51,17 @@ def rails(m, path, y, every=0.9, wide=0.42, sleeper="plankDark"):
 
 @here("isle-ninepenny-line", sits="water")
 def platform(m, v):
-    """The platform before the rock, of the grey that was left over, with a white edge that one is to stand behind."""
+    """The platform before the rock: brick under pale stone since the harbour grew round it, with a brass edge that one is to stand behind."""
     land = [tuple(c) for c in SHAPE["platform"]]
     m.land(m.uneven(grow(land, 4), 6, 0.6), -1.9, -6, 4).paint("seabedDeep")
-    m.land(grow(land, 0.4), LAWN - 0.3, -1.9, 0.6).paint("rockDark")
-    m.land(grow(land, 0.05), LAWN, LAWN - 0.4, 0.1).paint("ashWarm")
+    m.land(grow(land, 0.4), LAWN - 0.3, -1.9, 0.6).paint("kilnBrick")
+    m.land(grow(land, 0.05), LAWN, LAWN - 0.4, 0.1).paint("ivoryLight")
     for i in range(12):
         for j in range(4):
             x, z = -12.1 + i * 2.2, 14.8 + j * 1.6
             if all(within(land, x + dx, z + dz) for dx in (-0.9, 0.9) for dz in (-0.6, 0.6)):
-                m.box(2.0, 0.06, 1.4).at(x, LAWN - 0.02, z).paint(("ashLight", "ashWarm", "clothGrey")[(i * 5 + j * 3) % 3])
-    m.box(18, 0.05, 0.3).at(0, LAWN + 0.03, 13.9).paint("paintWhite")
+                m.box(2.0, 0.06, 1.4).at(x, LAWN - 0.02, z).paint(("ivoryWarm", "ivoryWarm", "rustStone", "ruinTop")[(i * 5 + j * 3) % 4])
+    m.box(18, 0.05, 0.3).at(0, LAWN + 0.03, 13.9).paint("brass")
 
 
 @here("isle-ninepenny-line-rock", sits="water")
@@ -116,21 +116,21 @@ def trestle(m, v):
             (ax, az), (bx, bz) = path[i - 1], path[i + 1]
             with m.group() as leg:
                 for side in (-1, 1):
-                    m.box(0.22, 4.2, 0.22).tilt(z=side * 9).at(side * 1.0, -3.3, 0).paint("post")
-                m.box(1.9, 0.2, 0.24).at(0, 0.72, 0).paint("plankDark")
-                m.box(2.3, 0.14, 0.14).tilt(z=14).at(0.25, -0.5, 0.16).paint("plank")
+                    m.box(0.22, 4.2, 0.22).tilt(z=side * 9).at(side * 1.0, -3.3, 0).paint("clothNavy")
+                m.box(1.9, 0.2, 0.24).at(0, 0.72, 0).paint("brass")
+                m.box(2.3, 0.14, 0.14).tilt(z=14).at(0.25, -0.5, 0.16).paint("clothNavy")
             leg.turn(math.degrees(math.atan2(bx - ax, bz - az))).at(x, 0, z)
 
 
 @here("nl-booth")
 def booth(m, v):
-    """The booth: grey, with a shelf, a slot for ninepence, and a list of colours that are out."""
-    m.box(2.0, 1.1, 1.4).paint("clothGrey")
-    m.box(2.2, 0.12, 1.7).at(0, 1.1, 0.1).paint("plank")
+    """The booth: brick and brass now, with a shelf, a slot for ninepence, and a list of colours that are out."""
+    m.box(2.0, 1.1, 1.4).paint("kilnBrick")
+    m.box(2.2, 0.12, 1.7).at(0, 1.1, 0.1).paint("brass")
     for x in (-0.92, 0.92):
-        m.box(0.14, 1.2, 0.14).at(x, 1.2, 0.5).paint("ashWarm")
-    m.box(2.0, 1.2, 0.12).at(0, 1.2, -0.62).paint("ashDark")
-    m.prism(2.2, 0.8, 2.5).turn(90).at(0, 2.4, 0).paint("rockDark")
+        m.box(0.14, 1.2, 0.14).at(x, 1.2, 0.5).paint("clothNavy")
+    m.box(2.0, 1.2, 0.12).at(0, 1.2, -0.62).paint("rustStoneDark")
+    m.prism(2.2, 0.8, 2.5).turn(90).at(0, 2.4, 0).paint("copperGreen")
     m.box(0.8, 0.6, 0.06).at(0, 1.6, -0.52).paint("paintWhite")
     for i, colour in enumerate(("paintBlue", "crownGold", "canvasRed")):
         m.box(0.12, 0.1, 0.03).at(-0.26, 2.02 - i * 0.17, -0.48).paint(colour)

@@ -115,6 +115,8 @@ interface Block {
   maxZ: number;
   /** The boats that go under it, if any do. */
   lets?: 'all' | readonly string[];
+  /** Its model, where that can be raised out of the way. */
+  model?: string;
 }
 
 /** How far a spot is outside a block, or, below nothing, how deep inside. */
@@ -202,6 +204,8 @@ export class SeaMap {
   private readonly wide = new Map<number, number>();
   /** Nobody sails farther than this from the middle of the sea, but in the halls that boats go into. */
   readonly reach: number;
+  /** The bridges, by their models, that are up just now, so that every boat goes through (`harbour.ts`). */
+  readonly raised = new Set<string>();
   private readonly basins: NonNullable<IslandMap['basins']>;
 
   constructor(map: IslandMap, walk: WalkMap) {
@@ -232,7 +236,7 @@ export class SeaMap {
     this.blocks = [
       ...map.walkways.map((spot) => {
         const lets = map.spans?.[spot.model];
-        return { ...block(spot, 1), ...(lets && { lets }) };
+        return { ...block(spot, 1), ...(lets && { lets, model: spot.model }) };
       }),
       ...map.obstacles
         .filter((spot) => stands(spot) && inWater(spot))
@@ -279,6 +283,7 @@ export class SeaMap {
     for (const shore of shores) least = Math.min(least, fromShore(shore, x, z));
     for (const block of blocks) {
       if (block.lets === 'all' || block.lets?.includes(boat)) continue;
+      if (block.model !== undefined && this.raised.has(block.model)) continue;
       least = Math.min(least, fromBlock(block, x, z));
     }
     return least;

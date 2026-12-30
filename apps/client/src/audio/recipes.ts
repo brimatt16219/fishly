@@ -13,6 +13,7 @@ import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type FightEffect, fightRecipes } from './fightRecipes';
 import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
 import { type HalfPintEffect, halfPintRecipes } from './halfPintRecipes';
+import { type HarbourEffect, harbourRecipes } from './harbourRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
@@ -214,6 +215,7 @@ export type Effect =
   | BellowsEffect
   | CaveEffect
   | WorksEffect
+  | HarbourEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
@@ -802,6 +804,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...callRecipes(tone, hiss),
   ...bobberRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
+  ...harbourRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

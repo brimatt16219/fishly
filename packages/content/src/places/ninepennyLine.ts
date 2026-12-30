@@ -8,11 +8,12 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './burnishaw/at.ts';
 import shape from './ninepennyLine.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const NINEPENNY_AT = { x: 60, z: 584 } as const;
+/** Its middle in the sea: it is a district of Burnishaw. */
+export const NINEPENNY_AT = OLD_AT.line;
 export const NINEPENNY_SHAPE = shape;
 
 const platform = shape.platform as unknown as readonly Corner[];
@@ -40,11 +41,11 @@ export const NINEPENNY_LINE_PLACE: PlaceData = {
   ],
   walkways: [['dock-end', 0, 0, 22.4]],
   lamps: [
-    ['bit-lamp-post', -8.6, LAWN, 14.8],
+    ['bit-lamp-post', -2.6, LAWN, 14.4],
     ['bit-lamp-post', 8.6, LAWN, 14.8],
   ],
   things: [
-    ['nl-booth', -8.4, LAWN, 17.4, 30],
+    ['nl-booth', -7.4, LAWN, 14.9, 10],
     ['nl-sign', 5.6, LAWN, 14.6, 0],
     ['nl-bench', 9.4, LAWN, 16.8, 200],
     ['nl-pots', 6.4, LAWN, 19, 15],

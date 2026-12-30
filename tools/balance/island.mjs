@@ -6,12 +6,23 @@
 //   - every spot on the island that nobody can walk to from its landing (`pnpm island hollowkeel`,
 //     with `all` to see the others too). A spot out on the water is meant for boats, as a rule;
 //   - how near all that moves comes to it: the Dawdler, Raftmarket, the Lantern Drift, the strays;
-//   - the way in seconds on foot from its landing to each of its districts and people.
+//   - the way in seconds on foot from its landing to each of its districts and people;
+//   - how wide that way is where it is narrowest: a main way is 3 m, a lane 2 m, and less is marked;
+//   - every bridge, flight and door without 2.5 m of free level ground before it. A flight that is
+//     part of the ground, and not a walkway of its own, is only known at Rosewater: walk the others.
 
 import * as C from '../../packages/content/src/index.ts';
 import { DRIFT_WAY } from '../../packages/content/src/planned.ts';
 import * as SECRET from '../../packages/content/src/secret.ts';
 import { DawdlerRound, strayAt, WalkMap } from '../../packages/shared/src/index.ts';
+import {
+  doorsOf,
+  endsOf,
+  freeBefore,
+  LEVEL_GROUND,
+  stairEnds,
+  Ways,
+} from '../../packages/shared/src/ways.ts';
 
 const [id, what] = process.argv.slice(2);
 const { SEA, DISTRICTS, OLD_PLACES, DAWDLER, RAFTMARKET, STRAYS } = C;
@@ -114,6 +125,14 @@ const wayTo = (x, z, reach) => {
   return best;
 };
 console.log(`${island.name}: ${Math.round(reached.size * STEP * STEP)} square metres to walk on`);
+const ways = new Ways(walk, island, dock);
+/** A spot from the island's own middle, as its files have it. */
+const own = ({ x, z }) => `${(x - island.x).toFixed(1)}, ${(z - island.z).toFixed(1)}`;
+const widthTo = (one) => {
+  const way = parts.includes(one) ? (ways.to(one, 12) ?? ways.to(one, 24)) : ways.to(one);
+  if (!way) return '';
+  return `${way.wide.toFixed(1)} m wide${way.wide < 2 ? ` TOO NARROW at ${own(way.at)}` : ''}`;
+};
 for (const one of [
   ...parts,
   ...C.TOWNSFOLK.people.filter(
@@ -126,7 +145,23 @@ for (const one of [
     ' ',
     one.name.padEnd(22),
     way === undefined ? 'NOT REACHED' : `${Math.round((way * 0.82) / PACE)} s from the landing`,
+    widthTo(one),
   );
+}
+console.log(`\nStairs, bridges and doors with less than ${LEVEL_GROUND} m free before them:`);
+const near = ({ x, z }) => Math.hypot(x - island.x, z - island.z) < island.radius;
+for (const end of [
+  ...endsOf(C.SEA_MAP, island),
+  ...C.BROAD_STAIRS.flatMap(stairEnds).filter(near),
+  ...doorsOf(
+    C.INSIDES.flatMap(({ doors }) => doors),
+    island,
+  ),
+]) {
+  const free = freeBefore(walk, end);
+  if (free < LEVEL_GROUND - 0.15) {
+    console.log(' ', end.name.padEnd(24), own(end).padEnd(16), `${free.toFixed(1)} m`);
+  }
 }
 console.log('\nSpots that nobody walks to within 1.6 m:');
 for (const { x, z, words } of spotsWithin([[island.x, island.z, island.radius]])) {

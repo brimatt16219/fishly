@@ -163,6 +163,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 - **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
 - **The windy heights, decided by the owner, 2026-12-30:** lonely and majestic, grand and still, and no bright land of kites. The landmark is a giant natural arch between two peaks, with waterfalls dropping from it. To use: columns of wind that lift one to the next ledge, ropes to slide down, and fishing in the sea of clouds from the edge of a cliff, which grows out of the kites and the nine cloud fish that Kitehook Bluff has already. No gliding with a kite and no kites to buy. The old places keep their ideas: the gates to sail through, the kites of Kitehook Bluff, few and quiet, and the storm of The Upbeat, far up.
 - **Order:** nearest to home first.
+- **Room to walk (decided by the owner, 2026-12-30).** On every island, old and new, a main way is 3 m wide and free and a side lane 2 m, measured between whatever stops a player. Nothing stands in the line of a way. A stair, a bridge and a door have 2.5 m of free level ground before them, at both ends. No paving leads into a wall, a way that looks open is open, and no corner of a house hangs over the water. `pnpm island <id>` measures it, and a test fails for a main way under 2 m.
 - **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools. **Both built** in task 5.131: see "What one goes into" under Lanternquay's districts.
 
 - **The Toe goes** and an asteroid takes its place (decided 2026-12-29). The owner does not like it.
@@ -248,7 +249,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
               ~    dock       S     T the Evenglass   / \ the Halfmoon Bridge
 ```
 
-- **The canals.** The Grand Canal comes in from the south, bends round the Mirror Square and goes out to the east, wide enough for every boat of the game. **The Halfmoon Bridge** goes over it in one arch as high as a mast, and on a still evening the water makes it a whole moon. Four quiet canals and two short ones run off it through all of the city, each with a walk along it. Every other bridge is one low, round arch: boats without a mast go under (rowboats, rafts, the odd teapot), and whatever has one stops there. They are the first bridges of the game that are walked over and sailed under.
+- **The canals.** The Grand Canal comes in from the south, bends round the Mirror Square and goes out to the east, wide enough for every boat of the game. **The Halfmoon Bridge** goes over it in one arch as high as a mast, and on a still evening the water makes it a whole moon. Four quiet canals and two short ones run off it through all of the city, each with a walk along one side at least; on the other the houses may stand in the water. Every other bridge is one low, round arch: boats without a mast go under (rowboats, rafts, the odd teapot), and whatever has one stops there. They are the first bridges of the game that are walked over and sailed under.
 - **The landmark** is the Evenglass, a slender tower of rose plaster and white arcades with a room of rose glass under a green dome, about 48 m high. Before it lie the Mirror Square, a hand under the sea, and the Hall of Waters with its three domes, which looks at itself in it.
 - **Its parts:** the Lily Banks (landing and homes on both sides of the Lily Canal, roses up to the roofs), the Mirror Square, the Orange Quays (arcades, a market, small orange trees), the Garden Islets (three gardens with water for a wall, wisteria, cypresses, a white temple) and the three old places as districts. Long Legs stands in the open water on the west side, at the end of a pale walk. Ebb Street is the oldest quarter, the one that dries out twice a day. The Lowering is where the pale stone of the city was cut. All that they do is as it was, and all three wear the city's look: Ebb Street and the Lowering have its pale stone and white edges, balustrades, a broad stair, roses in the arches of their quay walls, arcades, orange trees and cypresses, and the Lowering is a sunken water court whose carved ledges come to light as it empties. Long Legs stays timber, the quarter of the fishermen, with awnings, lamps and flowers of the city.
 - **Palaces** stand in the canals with an open arcade that the water comes into. Paper lamps hang over the quiet canals, slender boats lie before the doors, and stairs go down into clear water, where one can stand to the knees.
@@ -260,6 +261,42 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **To wear and for the house:** the Rose boater (18,000), the Canal cape (16,000), the Rose mask from the secret, a lamp of rose glass and an orange tree in a pot.
 - **Four rods,** by the table in "Rods with a moment".
 - **Makes way for it:** the way of the stray snow, one spot of Doubtful Isle, one of the Swallow's five places and one mark in the open sea.
+
+#### Burnishaw, the machine harbour (theme decided 2026-12-29; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-29:** warm and grand. Shining brass and copper, red brick, glass halls, white steam in golden light, thousands of small lamps at night. A proud, handsome harbour: not dark, not sooty, not a joke. Its landmark is a giant clockwork crane that really turns and lifts ships out of the water. The Ninepenny Line becomes a small steam train round the island; steam lifts go between the levels; a bridge opens when big boats come in; levers and valves wake parts of the harbour for a while; small airships drift between the towers and now and then drop a parcel. The name and everything else here is **proposed**. Built in task 5.138.
+
+```
+        N    .---------------- Upstairs (10.6 m) --------------.
+             | clock   o fountain     [  the Glass Engine  ]   |\\ stair   ( ) Ninepenny
+             | tower   | court        '-- station ---- lift ---'         #===( )  Line
+             '--------.|=====rails==========o==============.   |
+     stair //  square ||   Patience Quay   [CRANE]  cradle |   o station
+      .-----.  .------'~~~~~~(berth)~~~~~~~~~~~~~~'--------|   |
+     ( Half- )=|  Long |                          | Brass  |===(The Half-Pint)~slip
+     ( Made  ) o  Quay |        the Basin         | Row    o   |
+      '-----'  |      .'~~~~~~~~~~~.  .~~~~~~~~~~~'.       |   |
+               '------ landing ----==  ==------------------'   |
+        rails  o===================== || =======================
+                                      || the Courtesy        S
+```
+
+- **Where:** round (340, 580), radius 118, near where the Ninepenny Line lay. The Lantern Drift goes round it by the north, and one spot of Doubtful Isle and one stray's way make room.
+- **Its parts:** the Long Quay in the west with the landing, Patience Quay under the crane, Brass Row in the east (shops and packing houses), the Upstairs, a terrace ten metres up with the Glass Engine, a clock tower and a fountain court, and the three old places, each at the end of an iron gangway: the Half-Made Island in the west, the Ninepenny Line in the north-east, the yard of the Half-Pint in the south-east. All that they do is as it was.
+- **Room to walk** (the owner's rule of 2026-12-30, after Rosewater): along the bands of brick in its paving 3 m are free from end to end, and before each stair, bridge, gangway, jetty, lift and the door of the hall 2.5 m of level ground, as wide as the thing itself. Houses stand wall to wall or with a real lane between them. `packages/shared/src/burnishaw.test.ts` holds it to that.
+- **The landmark** is Grand Patience, a clockwork crane about 56 m high on the quay by the Basin. By the room's clock it lowers its hook, lifts a ship out of the water, swings her over the Basin and sets her in a cradle, and later back.
+- **The train** goes round on slender iron arches, 10.6 m up, so that nobody is ever in its way and every boat goes under. Two trains, five stops, about two minutes round. One gets on where it stands and off at any stop; whoever leaves the game aboard wakes on the landing that is nearest to the last stop.
+- **Five steam lifts,** one at each stop and one to the Upstairs, go up and down by themselves. Two broad stairs go up as well.
+- **The Courtesy** is the bridge over the way in. Boats without a mast go under. For one with a mast it rises, once nobody stands on it, and it never comes down while a boat is under it. There is always the way round the Basin on foot.
+- **Machines:** a lever and two valves. Each wakes its part for everybody for four minutes (the great lamps, hung from mast to mast along the quays and before the glass hall; the fountains; the warm outflow), and some fish bite only then.
+- **Airships:** three, slowly between the towers. Now and then one drops a parcel into the water near by, inside the limits of what floats by.
+- **Two waters,** the Basin and the warm outflow, and five fish: Rivet Rudd (Common), Spring Tench (Uncommon, while the fountains are awake), Samovar Bream (Rare), Overwound Pike (Epic) and **The Night Express** (Legendary), a long fish with a row of lit windows. Tench, pike and Express bite only while a machine is awake.
+- **An inside,** the Glass Engine: a winter garden with an engine in it, or the other way round. Two wheels turn there, a boiler breathes out, palms stand in copper tubs, and the pool that cools the engine is water of the Basin, to be fished in.
+- **Seven people:** Pippa Callow, who meets the boats; Thaddeus Ratchet, who winds the crane; Araminta Spindle with rods and brass by weight; Bartle Tock of the clock; Goodwin Latch, who minds the bridge; Fernanda Dew, who waters the palms; and Dot Ember, nine, who counts the trains.
+- **The tale,** One Tooth Short (level 66, eight steps): once in every round the crane stumbles, for as long as one blinks. The new tooth takes a drawing from the Half-Made Island, nine old pennies from the Ninepenny Line and three coats of paint from the Half-Pint, and at the end one stands under the clock and hears nothing at all.
+- **The secret,** The Sixth Stop (level 25): there are five stops, and by night one hears six bells. **A Full Head** (level 86) is the way to the showpiece, by four valves before the glass hall, and **Not Known Here** an errand of Goodwin Latch's, on whose head the parcels land. Three small finds: a key on a hook, eleven hats, and the very first timetable.
+- **To wear and for the house:** the Brass lenses (15,000), the Wind-up key (22,000), the cap of the Sixth Stop from the secret, a brass samovar (12,500) and Little Patience, a crane for the shelf (19,000).
+- **Four rods,** by the table in "Rods with a moment".
 
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
@@ -1987,6 +2024,19 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | Finders Keepers, shop       | 55    | 58 / 70 / 26 / 24 / 11,000        | 8,320 of fish and about 3,600 of what it finds | 210,000 coins under the arcade                               |
 | One for Each, tale          | 60    | 68 / 156 / 27 / 30 / 14,000       | 10,990, and the gifts are for others           | A Light for the Canals                                       |
 | The Evening Gun, the fourth | 70    | 69 / 184 / 27 / 28 / 22,000       | 13,670 (11,190 without its shots)              | The Evening Gun, an errand of Hector Boom's                  |
+
+**Built, the four of Burnishaw** (task 5.138; names, levels, ways and numbers proposed), measured in the same way, where the Slow Waltz brings 16,070 and Day Job 19,610:
+
+| Rod                          | Level | Lure / luck / Control / Calm / kg | Coins an hour                                                    | Its way                                      |
+| ---------------------------- | ----- | --------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| Head of Steam, showpiece     | 86    | 86 / 266 / 31 / 33 / 38,000       | 13,810, and 20,660 while it blows off: about 17,000 on the whole | A Full Head, a riddle of Thaddeus Ratchet's  |
+| Some Assembly, shop          | 62    | 64 / 142 / 28 / 26 / 16,000       | 12,520                                                           | 240,000 coins on Brass Row                   |
+| On the Dot, tale             | 66    | 69 / 172 / 28 / 29 / 18,000       | 11,680                                                           | One Tooth Short                              |
+| Return to Sender, the fourth | 74    | 74 / 198 / 29 / 29 / 25,000       | 12,450                                                           | Not Known Here, an errand of Goodwin Latch's |
+
+- **Head of Steam** takes ten catches to fill, and keeps what it has. Let go with the second button, it blows off for a minute: every second on the fish counts 2.2 times, bites come in half the time, and fish are 35% heavier.
+- **Some Assembly** strikes three great blows by itself, breaks into four pieces that lie on the track, and is whole again once the bar has been over them all.
+- **On the Dot** and **Return to Sender** want the second button at the right moment. A ring that is missed, or a parcel that lands, costs a little of the row or of the track, and never the fish.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.

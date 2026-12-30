@@ -53,6 +53,8 @@ export interface WaysOpenBy {
   level?: readonly string[];
   /** The ledges of the Lowering and the stairs of Ebb Street that are dry, and the open hedges of the Unmoved, by their ids. */
   drained?: readonly string[];
+  /** The Courtesy of Burnishaw is up, and nobody walks over it (`harbour.ts`): it is down if left out. */
+  raised?: boolean;
   /** The festival that is on, if one is: its dress stands in the way. */
   festival?: string | undefined;
   /** Whether a quest has come as far as a step, for ways that open on the way through one. */
@@ -72,6 +74,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     level = [],
     drained = [],
     awake,
+    raised = false,
     festival,
     quests,
     puzzles,
@@ -82,6 +85,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     if (key.by === 'breath') return breath;
     if (key.by === 'turtle') return turtle === 'either' || key.up === (turtle === 'up');
     if (key.by === 'song') return isLaidDry(songs, key.fills);
+    if (key.by === 'courtesy') return !raised;
     if (key.by === 'level') return level.includes(key.bridge);
     if (key.by === 'drained') return drained.includes(key.ledge);
     if (key.by === 'awake') return key.boss === awake;

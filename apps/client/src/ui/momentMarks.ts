@@ -1,12 +1,16 @@
 import {
   dodgeOn,
   fallOn,
+  isFull,
   lampsLit,
   notesOn,
+  parryOn,
   type ReelSetup,
   type ReelState,
   readyOf,
+  ringOn,
   sleepyOf,
+  steamLeft,
   tapsIn,
   waveOn,
   whirlOn,
@@ -41,17 +45,38 @@ export interface MomentPicture {
   whirl?: { at: number; share: number; turn: number };
   /** How near a charge, a lid or a hand is, in steps of a share, and what it is. */
   ready?: {
-    kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'shots';
+    kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'shots' | 'breaks';
     share: number;
   };
   /** Suds: how many taps have counted, whether the next would, and whether one just has. */
   taps?: { done: number; of: number; isReady: boolean; isHit: boolean };
+  /** A ring that closes round the fish: how far it still is, 1 to 0, whether a press is good, and hits in a row. */
+  ring?: { away: number; isNow: boolean; row: number };
+  /** A piece of the rod that lies on the track, and how high it still is. */
+  piece?: { at: number; high: number; isGoing: boolean };
+  /** What flies at a mark: where that is, from which side it comes, and how far it still is, 1 to 0. */
+  parry?: { at: number; from: 1 | -1; away: number; isNow: boolean };
+  /** The tank: full and waiting for the hand, or what is left of the steam, 1 to 0, and which of two pictures. */
+  steam?: { isFull: boolean; left: number; puff: 0 | 1 };
   /** The fish smoulders: which of two pictures of it. */
   burns?: 0 | 1;
   /** Just struck: how far the ring round the fish has gone, 0 to 1. */
   burst?: {
     share: number;
-    by: 'charge' | 'lamps' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'taps' | 'whirl' | 'shots';
+    by:
+      | 'charge'
+      | 'lamps'
+      | 'slam'
+      | 'hand'
+      | 'grapnel'
+      | 'drapes'
+      | 'taps'
+      | 'whirl'
+      | 'shots'
+      | 'ring'
+      | 'breaks'
+      | 'parry'
+      | 'steam';
   };
 }
 
@@ -127,8 +152,42 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
       };
       return;
     }
+    if (moment.kind === 'parry') {
+      const thing = parryOn(moment, own, step);
+      if (thing) {
+        const { at, from, isNow } = thing;
+        picture.parry = { at, from, isNow, away: Math.ceil(thing.away * 40) / 40 };
+      }
+      if (own.count === 0) {
+        if (step - own.at < HIT * stepsPerSecond) picture.isHit = true;
+        return;
+      }
+    }
     if (since >= 0 && since < 1) {
       picture.burst = { share: Math.floor(since * 8) / 8, by: moment.kind };
+    }
+    if (moment.kind === 'parry') return;
+    if (moment.kind === 'ring') {
+      const ring = ringOn(moment, own, step);
+      if (ring) {
+        const away = Math.max(0, Math.ceil(ring.away * 24) / 24);
+        picture.ring = { away, isNow: ring.isNow, row: own.count };
+      }
+      return;
+    }
+    if (moment.kind === 'steam') {
+      const left = steamLeft(moment, own, step) / moment.lasts;
+      const puff = Math.floor((step / stepsPerSecond) * 4) % 2 === 0 ? 0 : 1;
+      if (left > 0 || isFull(moment, own)) {
+        picture.steam = { isFull: left <= 0, left: Math.ceil(left * FINE) / FINE, puff };
+      }
+      return;
+    }
+    if (moment.kind === 'breaks' && own.count > 0) {
+      const lies = (step - own.near) / moment.stays;
+      const high = Math.max(0, 1 - lies / 0.16);
+      picture.piece = { at: own.spot, high: Math.ceil(high * 10) / 10, isGoing: lies > 0.75 };
+      return;
     }
     if (moment.kind === 'whirl') {
       const share = whirlOn(moment, own, step);
@@ -154,6 +213,25 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
   }
   return picture;
 }
+
+/** A cogwheel, for a piece of a rod. */
+const COG = ['..#.#..', '.#####.', '###.###', '.#...#.', '###.###', '.#####.', '..#.#..'];
+/** A great hammer, head down. */
+const HAMMER = [
+  '....#....',
+  '....#....',
+  '....#....',
+  '#########',
+  '#########',
+  '#########',
+  '.#######.',
+];
+/** A parcel with a string round it. */
+const PARCEL = ['#######', '###.###', '###.###', '.......', '###.###', '###.###', '#######'];
+const PUFFS = [
+  ['..##...', '.####..', '######.', '.######', '..###..'],
+  ['...##..', '..####.', '.######', '######.', '..###..'],
+] as const;
 
 interface Track {
   left: number;
@@ -287,7 +365,7 @@ function drawWhirl(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit, taps, ready, whirl }: MomentPicture,
+  { wave, lamps, second, isHit, taps, ready, whirl, steam }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
@@ -302,6 +380,23 @@ export function drawMomentsUnder(
       if (isLit) fill(sprite, x + 1, top + 1, 1, 3, CREAM);
       else fill(sprite, x + 1, top + 2, 1, 1, DARK);
     }
+  }
+  if (steam && !steam.isFull) {
+    // Clouds out of both ends of the track, and what is left of it along the upper edge.
+    const rows = PUFFS[steam.puff];
+    for (const [i, off] of [1, 8].entries()) {
+      put(sprite, rows, i === steam.puff ? CREAM : LIFT, [left + off, top + 1 + i]);
+      put(
+        sprite,
+        rows,
+        i === steam.puff ? CREAM : LIFT,
+        [left + room - off - 7, top + 1 + i],
+        true,
+      );
+    }
+    const half = Math.round((steam.left * room) / 2);
+    fill(sprite, left, top, room, 1, DARK);
+    fill(sprite, left + Math.floor(room / 2) - half, top, half * 2, 1, ORANGE);
   }
   if (ready?.kind === 'drapes') drawCurtains(sprite, ready.share, { left, top, room, tall });
   if (taps) {
@@ -344,7 +439,20 @@ export function drawMomentsUnder(
 /** Over the fish. `lies` is where the track is, `fish` where its marker. */
 export function drawMomentsOver(
   sprite: Sprite,
-  { fall, ready, burns, burst, conker, tiptoe, tune, taps }: MomentPicture,
+  {
+    fall,
+    ready,
+    burns,
+    burst,
+    conker,
+    tiptoe,
+    tune,
+    taps,
+    ring,
+    piece,
+    parry,
+    steam,
+  }: MomentPicture,
   lies: Track,
   fish: Box,
 ): void {
@@ -394,6 +502,29 @@ export function drawMomentsOver(
     if (ready.share >= 1) edged(sprite, SPRAT, CREAM, [middle - 2, Math.max(1, top - 6)]);
   }
   if (ready?.kind === 'charge') drawGauge(sprite, ready.share, lies);
+  if (ready?.kind === 'breaks') {
+    // The hammer comes nearer the longer the fish is held.
+    if (ready.share >= 0.4) {
+      edged(sprite, HAMMER, GOLD, [middle - 4, Math.round(ready.share * (top - HAMMER.length))]);
+    }
+    drawGauge(sprite, ready.share, lies);
+  }
+  if (steam?.isFull) {
+    // Full, and a cloud over the fish that asks to be let out.
+    drawGauge(sprite, 1, lies);
+    edged(sprite, PUFFS[steam.puff], CREAM, [middle - 3, Math.max(1, top - 6)]);
+  }
+  if (ring) drawRing(sprite, ring, lies, fish);
+  if (parry) drawParry(sprite, parry, lies);
+  if (piece) {
+    const x = Math.min(left + room - 7, Math.max(left, left + Math.round(piece.at * room) - 3));
+    const y = Math.round((top + tall - COG.length) * (1 - piece.high));
+    if (piece.high > 0) {
+      fill(sprite, x, top + tall - 2, 7, 2, DARK);
+      fill(sprite, x + 1, top + tall - 1, 5, 1, CREAM);
+    }
+    edged(sprite, COG, piece.isGoing ? ORANGE : GOLD, [x, y]);
+  }
   if (burst) drawBurst(sprite, burst, lies, fish);
   if (conker) {
     const x = Math.min(left + room - 7, Math.max(left, left + Math.round(conker.at * room) - 3));
@@ -425,6 +556,69 @@ export function drawMomentsOver(
     }
     edged(sprite, DUMPLING, fall.isGoing ? SHADE : CREAM, [x, y]);
     put(sprite, PLEATS, fall.isGoing ? CREAM : ORANGE, [x, y]);
+  }
+}
+
+/** How far out a ring is first seen, in pixels. */
+const OPENS = 26;
+/** A ring with its corners cut that closes round the fish. It is thick and pale while a press is good. */
+function drawRing(
+  sprite: Sprite,
+  { away, isNow }: NonNullable<MomentPicture['ring']>,
+  { left, top, room, tall }: Track,
+  fish: Box,
+): void {
+  const apart = Math.round(away * OPENS) + 1;
+  const [from, to] = [fish.left - 1 - apart, fish.left + fish.width + apart];
+  const colour = isNow ? CREAM : GOLD;
+  // Where it is to be: two short marks above and below the fish.
+  for (const y of [top, top + tall - 1]) fill(sprite, fish.left, y, fish.width, 1, LIFT);
+  for (const [x, inwards] of [
+    [from, 1],
+    [to, -1],
+  ] as const) {
+    if (x < left || x >= left + room) continue;
+    fill(sprite, x - 1, top, 3, tall, DARK);
+    fill(sprite, x, top + 2, 1, tall - 4, colour);
+    // The bend at both ends of each side.
+    for (const y of [top + 1, top + tall - 2]) fill(sprite, x + inwards, y, 1, 1, colour);
+    for (const y of [top, top + tall - 1]) {
+      fill(sprite, inwards > 0 ? x + 2 : x - 4, y, 3, 1, colour);
+    }
+    if (isNow) fill(sprite, x + inwards, top + 2, 1, tall - 4, colour);
+  }
+}
+
+/** The mark, and a parcel that flies at it from the far end. Both light up while a press is good. */
+function drawParry(
+  sprite: Sprite,
+  { at, from, away, isNow }: NonNullable<MomentPicture['parry']>,
+  { left, top, room, tall }: Track,
+): void {
+  const inside = (x: number, wide: number) => Math.min(left + room - wide, Math.max(left, x));
+  const mark = inside(left + Math.round(at * room) - 5, 11);
+  const colour = isNow ? GREEN : CREAM;
+  // Four corners round the spot.
+  for (const x of [mark, mark + 8]) {
+    for (const y of [top, top + tall - 1]) {
+      fill(sprite, x - 1, y === top ? y : y - 1, 5, 2, DARK);
+      fill(sprite, x, y, 3, 1, colour);
+    }
+  }
+  for (const x of [mark, mark + 10]) {
+    fill(sprite, x, top + 1, 1, 2, colour);
+    fill(sprite, x, top + tall - 3, 1, 2, colour);
+  }
+  const end = from > 0 ? left + room : left - 7;
+  const x = inside(Math.round(mark + 2 + (end - mark - 2) * away), 7);
+  const y = top + Math.floor((tall - PARCEL.length) / 2);
+  edged(sprite, PARCEL, isNow ? CREAM : ORANGE, [x, y]);
+  // Lines behind it say which way it goes.
+  if (away > 0.05) {
+    for (const [i, row] of [1, 5].entries()) {
+      const tail = from > 0 ? x + 9 + i : x - 5 - i;
+      if (tail >= left && tail + 3 <= left + room) fill(sprite, tail, y + row, 3, 1, CREAM);
+    }
   }
 }
 
@@ -521,12 +715,18 @@ function drawBurst(
         ? ORANGE
         : by === 'grapnel' || by === 'taps' || by === 'whirl'
           ? BLUE
-          : GOLD;
+          : by === 'steam'
+            ? CREAM
+            : by === 'parry'
+              ? GREEN
+              : GOLD;
   // The whole track rings.
   if (share < 0.5) {
     for (const y of [top, top + tall - 1]) fill(sprite, left, y, room, 1, colour);
   }
-  const reach = Math.round(3 + share * (by === 'slam' ? 34 : 24));
+  const reach = Math.round(
+    3 + share * (by === 'slam' || by === 'breaks' || by === 'steam' ? 34 : 24),
+  );
   for (const side of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
       const away = reach - i * 4;
@@ -544,6 +744,9 @@ function drawBurst(
   if (by === 'drapes') {
     // It is night, all along.
     for (let x = left + 6; x < left + room - 6; x += 18) edged(sprite, STAR, CREAM, [x, top + 1]);
+  }
+  if (by === 'breaks') {
+    edged(sprite, HAMMER, GOLD, [fish.left + Math.floor(fish.width / 2) - 4, top - 2]);
   }
   // The lid is down on it.
   if (by === 'slam')

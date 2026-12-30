@@ -131,7 +131,9 @@ export type ServerMessage =
   | { type: 'trial'; quest: string; as: TrialEnd }
   | { type: 'equipped'; rodId: string }
   /** What a rod remembers now: as it is taken up, and whenever that changes. */
-  | { type: 'kept'; rodId: string; kept: RodKept };
+  | { type: 'kept'; rodId: string; kept: RodKept }
+  /** The tank of their rod was let go: milliseconds that it still blows off. */
+  | { type: 'steam'; left: number };
 
 /*
  * The game room. Besides fishing, which travels as the messages above, the
@@ -328,6 +330,8 @@ export const ROOM = {
   candle: 'candle',
   /** Browser to room: a LineRequest, on the Ninepenny Line or the Long Way Down. Room to browser: a LineMessage (`line.ts`). */
   line: 'line',
+  /** Browser to room: a HarbourRequest, in Burnishaw. Room to browser: a HarbourMessage (`harbour.ts`). */
+  harbour: 'harbour',
   /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
   lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */

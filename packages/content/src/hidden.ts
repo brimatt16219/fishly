@@ -48,6 +48,7 @@ import { DOORMAN_TITLES } from './nuisance.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { BRUSHWORK_HIDDEN } from './places/brushworkFolk.ts';
+import { BURNISHAW_HIDDEN } from './places/burnishawTale.ts';
 import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
@@ -210,6 +211,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CITY_HIDDEN,
   ...OWL_HIDDEN,
   ...ROSE_HIDDEN,
+  ...BURNISHAW_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

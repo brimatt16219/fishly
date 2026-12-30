@@ -259,6 +259,12 @@ export interface GearGives {
     chest: number;
     coins: Record<'crate' | 'chest', { least: number; most: number }>;
   };
+  /**
+   * A tank. Each fish landed on it fills it a little, and after `every` of them it is full. Then its
+   * player lets go of all of it when they like, at the reel (the moment `steam`): for as long as that
+   * lasts bites come in `wait` times the time, and what bites is `heavier`.
+   */
+  tank?: { every: number; wait: number; heavier: number };
   /** One half of a pair. */
   half?: RodHalf;
 }

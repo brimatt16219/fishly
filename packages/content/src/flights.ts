@@ -170,6 +170,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'burnishaw',
+    line: 'Everything turns, and nobody is in a hurry',
+    seconds: 5.8,
+    // In past the bridge towers, up to the arm of the great crane, and on to the clock.
+    stops: [
+      [6, 6, 84],
+      [6, 38, -14],
+      [-52, 26, -50],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -243,16 +254,6 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   // Round the rock with the rails, and down to the platform.
-  {
-    place: 'ninepenny-line',
-    line: 'Ninepence, painted over',
-    seconds: 4.8,
-    stops: [
-      [13, 5, -2],
-      [-10, 5, 4],
-      [0, 2, 14],
-    ],
-  },
   // Up the ropes, and over the edge of the shelf.
   {
     place: 'overlock',
@@ -265,16 +266,6 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   // From the pencil, over whatever stands on the slip, to the paint.
-  {
-    place: 'half-made-island',
-    line: 'Nearly there',
-    seconds: 4.8,
-    stops: [
-      [-16, 4, 8],
-      [-1, 5, 5],
-      [13, 3.5, 6],
-    ],
-  },
   // Over the brink, and round after the water.
   {
     place: 'plughole',
