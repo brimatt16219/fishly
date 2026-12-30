@@ -25,6 +25,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `place_owlight*.py`                                 | Owlight: its ground, the Perch and the wood, houses and lamps, people, rod and wares. Outlines: `shape_owlight.py`                |
 | `place_rosewater*.py`                               | Rosewater: its quays, canals and bridges, the Evenglass, houses and boats, people, rods and wares. Outlines: `shape_rosewater.py` |
 | `rose_terrace.py`                                   | Quays, beds, stairs of Ebb Street and The Lowering; balustrade and arches as pieces (`places/rosewater/terrace.ts` lays them)     |
+| `place_burnishaw*.py`, `inside_glass_engine.py` | Burnishaw: its quays, brick and glass, all that moves there, people, rods and wares, and the hall of the Glass Engine. Outlines: `shape_burnishaw.py` |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                       |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                     |
 | `furniture.py`                                      | What players set out in their halls: `piece-<id>`, with the slot `tint` for its paint                                             |
