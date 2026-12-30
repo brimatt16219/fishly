@@ -2449,6 +2449,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           : (this.reach.lands(this.seats.get(id), x, z, facing) ??
             this.deep.lands(this.seats.get(id), x, z) ??
             this.ember.lands(x, z, facing)),
+      runsOn: (from, to) => this.walk.runsOn(from, to),
       waterAt: (x, z, from, power) => {
         // Out of the Half-Pint a line goes down in the layer that she is in, and nowhere else.
         const under = this.halfPint.water(this.seats.get(id));

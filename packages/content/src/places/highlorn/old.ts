@@ -4,7 +4,7 @@ import { KITEHOOK_BLUFF } from '../kitehookBluff.ts';
 import { THE_UPBEAT, UPBEAT_SHAPE } from '../theUpbeat.ts';
 import type { PlaceData } from '../types.ts';
 import { WHISTLING_ARCHES } from '../whistlingArches.ts';
-import { LEVEL, moved, type OldSpot, placed, SPOTS } from './at.ts';
+import { LEVEL, moved, type OldSpot, onHighlorn, placed, SPOTS } from './at.ts';
 import { SHORE_GAPS, TARN_WATER } from './shape.ts';
 
 /**
@@ -32,13 +32,26 @@ const put = (at: OldSpot, place: PlaceData) => ({
   terraces: (place.terraces ?? []).map((one) => ({ ...one, outline: moved(at, one.outline) })),
   blocking: place.blocking ?? {},
 });
+/** Two rims lie a step farther out than Highlorn itself reaches: one is stopped just before. */
+const RIMS: Record<'gates' | 'bluff', readonly Corner[]> = {
+  gates: [
+    [-55, 69.5],
+    [-45, 76.3],
+  ],
+  bluff: [
+    [80.4, 37.2],
+    [75.6, 46.2],
+  ],
+};
 /** The bait hangs over the young cloud down here alone. */
 const kitehook = put('kitehook', KITEHOOK_BLUFF);
 export const KITEHOOK = {
   ...kitehook,
+  walls: [...kitehook.walls, RIMS.bluff],
   pools: kitehook.pools.map((pool) => ({ ...pool, area: KITEHOOK_BLUFF.area })),
 };
-export const ARCHES = put('arches', WHISTLING_ARCHES);
+const arches = put('arches', WHISTLING_ARCHES);
+export const ARCHES = { ...arches, walls: [...arches.walls, RIMS.gates] };
 
 const upbeat = put('upbeat', THE_UPBEAT);
 /** Its two waters lie in the tarn now: the dry middle of the storm, and all that is under the cloud. */

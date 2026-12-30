@@ -639,7 +639,7 @@ const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How far over the sea the picture reaches past what it looks at, in metres, before what lies out there is built for it. */
 const HIGH_UP = 12;
 /** How far the heads of the old cloud stand up out of it, in metres, at the most. */
-const CLOUD_HEADS = 0.3;
+const CLOUD_HEADS = 0.4;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
@@ -8295,7 +8295,7 @@ async function start(): Promise<void> {
     if (hole) return { x: hole.x, z: hole.z };
     const edge = sinksAt();
     if (edge) return { x: edge.x, z: edge.z };
-    return castLanding(
+    const thrown = castLanding(
       player.position.x,
       player.position.z,
       facing,
@@ -8305,6 +8305,7 @@ async function start(): Promise<void> {
         RODS.find(({ id }) => id === loop.rodId),
       ),
     );
+    return walk?.runsOn(player.position, thrown) ?? thrown;
   };
   /** How a line on a kite hangs with this much string. */
   const flownBy = (out: number): Flown => ({

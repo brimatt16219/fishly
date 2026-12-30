@@ -167,7 +167,7 @@ FALLS = [
     # Two from the lip of the great arch and one from under it, turned as the arch is.
     {"x": 40.4, "z": -35.6, "out": 2.4, "from": 36.2, "to": 0, "width": 3.0, "turn": 45},
     {"x": 42.3, "z": -37.3, "out": 3.0, "from": 37.0, "to": 0, "width": 3.4, "turn": 45},
-    {"x": 50.6, "z": -46.8, "out": 2.2, "from": 35.2, "to": 0, "width": 2.6, "turn": 45},
+    {"x": 51.3, "z": -46.2, "out": 3.0, "from": 36.9, "to": 0, "width": 2.6, "turn": 45},
     {"x": 45.4, "z": -47.4, "out": 0.4, "from": 33.2, "to": 0, "width": 1.6, "turn": 45},
 ]
 SLABS = [(-30, -18.6), (-30, -1), (-26, 24.4)]

@@ -43,6 +43,8 @@ export interface GroundData {
     moves?: true;
     /** No water at all, but cloud, which its model draws whole. */
     cloud?: true;
+    /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
+    below?: true;
   }[];
   /** Water falling from one level to the next, for the page to draw. */
   falls?: readonly Fall[];

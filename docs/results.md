@@ -710,14 +710,14 @@ The crane is the dearest spot, and level with the old quay at most. Trains, lift
 
 Taken 2026-12-30 in the same way (`fishly.measure(24, 8)`, five turns, high quality, WebGPU, clear weather), at 1600 by 1000. The old quay was measured at the start and the end of both runs.
 
-| Place                            | Middle | The old quay in that run | Triangles | Draws |
-| -------------------------------- | ------ | ------------------------ | --------- | ----- |
-| Highlorn, the brink              | 3.46   | 3.94, 4.41               | 231,000   | 136   |
-| Highlorn, the crest of the arch  | 3.38   | 3.94, 4.41               | 120,000   | 94    |
-| Highlorn, the landing            | 4.31   | 3.94, 4.41               | 238,000   | 210   |
-| Highlorn, the village            | 4.31   | 3.93, 4.50               | 264,000   | 214   |
-| Highlorn, by the tarn            | 3.94   | 3.93, 4.50               | 222,000   | 187   |
-| Highlorn, the Needle             | 3.19   | 3.93, 4.50               | 119,000   | 77    |
-| The brink, at 20:36              | 3.56   | 3.93, 4.50               | 237,000   | 144   |
+| Place                           | Middle | The old quay in that run | Triangles | Draws |
+| ------------------------------- | ------ | ------------------------ | --------- | ----- |
+| Highlorn, the brink             | 3.46   | 3.94, 4.41               | 231,000   | 136   |
+| Highlorn, the crest of the arch | 3.38   | 3.94, 4.41               | 120,000   | 94    |
+| Highlorn, the landing           | 4.31   | 3.94, 4.41               | 238,000   | 210   |
+| Highlorn, the village           | 4.31   | 3.93, 4.50               | 264,000   | 214   |
+| Highlorn, by the tarn           | 3.94   | 3.93, 4.50               | 222,000   | 187   |
+| Highlorn, the Needle            | 3.19   | 3.93, 4.50               | 119,000   | 77    |
+| The brink, at 20:36             | 3.56   | 3.93, 4.50               | 237,000   | 144   |
 
 No spot is dearer than the old quay. From the brink and the arch, where one sees farthest, most of the picture is sea.

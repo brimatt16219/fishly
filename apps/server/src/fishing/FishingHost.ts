@@ -274,6 +274,11 @@ export interface HostOptions {
   ) => Water | undefined;
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
+  /** Where a throw comes to rest that falls short of a cloud under a cliff (`WalkMap.runsOn`). */
+  runsOn?: (
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+  ) => { x: number; z: number };
   /**
    * Where a bobber has got to after so many seconds that does not stay where it came down, and
    * which water it is in there. What takes it is a fish of that water.
@@ -624,8 +629,8 @@ export class FishingHost {
       return;
     }
     const flown = this.options.lands?.(x, z, facing);
-    const spot =
-      flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.working));
+    const thrown = castLanding(x, z, facing, power, castRulesWith(content.cast, this.working));
+    const spot = flown ?? this.options.runsOn?.({ x, z }, thrown) ?? thrown;
     const post = this.options.posts?.(spot.x, spot.z);
     if (post) {
       this.after(content.cast.flightSeconds * 1000, () =>

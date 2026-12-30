@@ -259,7 +259,7 @@ export const SEA_MAP: IslandMap = {
   ],
   pools: ISLETS.flatMap(({ pools = [] }) =>
     pools.map(
-      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt }) => ({
+      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt, below }) => ({
         habitat,
         area,
         y,
@@ -267,6 +267,7 @@ export const SEA_MAP: IslandMap = {
         ...(liquid && { liquid }),
         ...(drains && { drains }),
         ...(dreamt && { dreamt }),
+        ...(below && { below }),
       }),
     ),
   ),

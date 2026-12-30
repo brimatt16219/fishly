@@ -164,7 +164,7 @@ export const PETS: PetRules = {
       tells: 'It has eaten two kites, a ladder, and a letter of complaint about the ladder.',
       clue: 'It keeps to Kitehook Bluff, and goes higher whenever somebody comes near.',
       meets: {
-        spots: [onKitehook(0, -24, 0), onKitehook(14, -16, 200), onKitehook(-7, 4, 90)],
+        spots: [onKitehook(0, -24, 0), onKitehook(15, -21, 200), onKitehook(-7, 4, 90)],
         reach: 3.2,
         asks: { by: 'leads' },
         shy: 'A goat, chewing part of a kite. It goes on up, and looks back to see if you can.',

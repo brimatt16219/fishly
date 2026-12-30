@@ -221,6 +221,8 @@ export class Outlines<T extends { outline: readonly Corner[] }> {
 
 /** How far around a spot anything is looked for: a body, the slack and some spare. */
 const LOOK = 1;
+/** How far a throw over a cliff runs on to find a cloud: 20 steps of a quarter of a metre. */
+const RUNS_ON = { steps: 20, step: 0.25 } as const;
 
 /** The box a thing on a map stands in, as its model takes it up. */
 function footprintOf(map: IslandMap, spot: Placement): readonly number[] {
@@ -652,6 +654,28 @@ export class WalkMap {
   /** Whether a line thrown from one spot can land at another: not up onto a step higher than its thrower's. */
   castReaches(fromX: number, fromZ: number, x: number, z: number): boolean {
     return this.terraceAt(x, z) <= this.terraceAt(fromX, fromZ);
+  }
+
+  /**
+   * Where a throw comes to rest that went over the edge of a cliff and would fall short of a cloud
+   * under it: it runs on ahead until it lies on that cloud, or stays where it was if there is none.
+   */
+  runsOn(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number } {
+    const long = Math.hypot(to.x - from.x, to.z - from.z);
+    const top = this.terraceAt(from.x, from.z);
+    if (long === 0 || this.poolAt(to.x, to.z) || this.terraceAt(to.x, to.z) >= top) return to;
+    const [aheadX, aheadZ] = [(to.x - from.x) / long, (to.z - from.z) / long];
+    for (let i = 1; i <= RUNS_ON.steps; i++) {
+      const at = {
+        x: to.x + aheadX * i * RUNS_ON.step,
+        z: to.z + aheadZ * i * RUNS_ON.step,
+      };
+      // Not up onto another ledge, nor through it.
+      if (this.terraceAt(at.x, at.z) >= top) return to;
+      const pool = this.poolAt(at.x, at.z);
+      if (pool?.below) return pool.y < top ? at : to;
+    }
+    return to;
   }
 
   /**

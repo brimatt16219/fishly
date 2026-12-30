@@ -38,18 +38,21 @@ const NEEDLE_FOOT = line(shape.needleFoot);
 const SHOULDER = line(shape.shoulder);
 const MASSIF = [line(shape.massif.south), line(shape.massif.north)] as const;
 
-/** Its land. The clouds are land for a boat, and nobody ever stands on them. */
+/**
+ * Its land. The clouds are land for a boat, and nobody ever stands on them. The names are those
+ * that maps and charts know a colour for (`landColour`): without one it would be sand.
+ */
 const LANDS: Readonly<Record<string, Outline>> = {
-  lee: LEE,
-  village: VILLAGE,
-  brink: BRINK,
-  'clouds-west': CLOUDS[0],
-  crown: CROWN,
-  'massif-south': MASSIF[0],
-  'massif-north': MASSIF[1],
-  'clouds-north': CLOUDS[1],
-  shoulder: SHOULDER,
-  needle: NEEDLE_FOOT,
+  cliff: LEE,
+  rock: VILLAGE,
+  'snow-brink': BRINK,
+  'snow-clouds-west': CLOUDS[0],
+  'snow-crown': CROWN,
+  'snow-south': MASSIF[0],
+  'snow-north': MASSIF[1],
+  'snow-clouds-north': CLOUDS[1],
+  'snow-shoulder': SHOULDER,
+  'snow-needle': NEEDLE_FOOT,
 };
 /** What of an outline lies in a part, cut along its sides. */
 const cutTo = (outline: Outline, [minX, minZ, maxX, maxZ]: Box): Corner[] => {
@@ -248,7 +251,13 @@ const streamed = (
 export const POOLS: Partial<Record<PartId, NonNullable<GroundData['pools']>>> = {
   // A float lies on the heads of the clouds, which stand up out of them.
   brink: [
-    { habitat: CLOUD_WATER, y: LEVEL.cloud + 0.6, outline: line(shape.cloudWater), cloud: true },
+    {
+      habitat: CLOUD_WATER,
+      y: LEVEL.cloud + 0.6,
+      outline: line(shape.cloudWater),
+      cloud: true,
+      below: true,
+    },
   ],
   crown: [
     streamed('crown', 'crown', LEVEL.crown + 0.16, [
