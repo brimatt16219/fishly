@@ -11,7 +11,7 @@ const PITCH = CAMERA_PITCH;
 /** How far the camera stands from what it looks at, at the least, in metres. */
 const DISTANCE = 60;
 /** The tallest thing that is still whole at the foot of the picture, in metres (the peaks of Highlorn), and how far past the middle is drawn. */
-const TALLEST = 64;
+const TALLEST = 74;
 const BEYOND = 100;
 const YAW_STEP = Math.PI / 4;
 const TURN_SECONDS = 0.28;

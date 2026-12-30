@@ -14,6 +14,7 @@ from big_ground import box_has
 from big_shape import cut
 from kit import Part, grow, model, to_blender
 from near_kit import outline, shapes
+from shape_highlorn import cloud_height
 from place_frostspire import blotches, flat, inside
 from place_old_daylight import floor
 from place_swelter import smooth, way
@@ -61,6 +62,16 @@ def outward(points, closed, body):
     return out
 
 
+#: The beds the whole mountain lies in, from the sea up, each so many metres thick.
+BED = 4.3
+BEDS = ("rockDark", "stormSlateLight", "rock", "stormSlateTop", "rock", "rockLight", "stormSlateTop", "rock", "stormSlateLight", "rockLight", "rock", "stormSlateTop", "rock", "rockLight", "stormSlateTop", "rock", "stormSlateLight", "rock")
+
+
+def stone(x, y, z):
+    """The grey of the bed of stone that a spot lies in. All of them dip a little towards the south."""
+    return BEDS[max(0, min(len(BEDS) - 1, int((y + 2 + 0.05 * z - 0.03 * x + 3) // BED)))]
+
+
 def mesh_of(m, colours):
     """Faces gathered by their colour, each colour one piece of the model."""
     for colour, faces in colours.items():
@@ -79,14 +90,14 @@ def crag(m, line, body, top, foot, box, flare=0.4, closed=False, lip=SNOW, rows=
     The face of a cliff under a line: ledges of grey rock, each a little out of true, with snow on the
     upper ones. `foot` is a height or gives one for a spot. `flare` is how far its foot stands out.
     """
-    points = spots_on(line, closed)
+    points = spots_on(line, closed, 3.6)
     ways = outward(points, closed, body)
     colours = {}
     foot_at = foot if callable(foot) else (lambda x, z: foot)
     grid = []
     for (x, z), (nx, nz) in zip(points, ways):
         low = foot_at(x, z)
-        n = rows or max(2, round((top - LEVEL["lee"]) / 3.1))
+        n = rows or max(2, round((top - LEVEL["lee"]) / 4.6))
         column = [(x, top, z)]
         reach = flare(x, z) if callable(flare) else flare
         for k in range(1, n + 1):
@@ -111,54 +122,91 @@ def crag(m, line, body, top, foot, box, flare=0.4, closed=False, lip=SNOW, rows=
                 q.reverse()
             y = (a[k][1] + a[k + 1][1]) / 2
             slopes = math.hypot(a[k + 1][0] - a[k][0], a[k + 1][2] - a[k][2])
-            draw = dice(mx, mz, k + 9)
-            # Beds of stone one over another, and here and there a block that is not like its bed.
-            colour = ("rockDark", "rock", "rockLight", "rock", "rockDark", "rock")[(k + (dice(math.floor(mx / 9), math.floor(mz / 9)) > 0.5)) % 6] if draw > 0.34 else ROCKS[int(draw * 17) % 6]
+            colour = stone(mx, y, mz)
             if k == 0:
                 colour = lip
-            elif wet and y < 1.4:
-                colour = "fenStoneWet" if draw < 0.4 else "rockDark"
-            elif lip == SNOW and slopes > 0.42 and k < 3 and dice(math.floor((mx + mz) / 5), k, 4) < 0.62:
+            elif wet and y < 2.2:
+                colour = "rockDark"
+            elif lip == SNOW and k == 1 and slopes > 0.42 and dice(math.floor((mx + mz) / 9), k, 4) < 0.5:
                 colour = SHADE
             for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
                 colours.setdefault(colour, []).append(tri)
     mesh_of(m, colours)
 
 
-def peak(m, x, z, across, high, foot, seed, snow=30.0, sides=10):
-    """A peak: ridges that run up to a point a little out of the middle, with snow above a line that is not straight."""
-    turn = dice(seed, 3) * math.tau
-    rings, n = [], max(4, round((high - foot) / 5))
-    lean = ((dice(seed, 1) - 0.5) * across * 0.5, (dice(seed, 2) - 0.5) * across * 0.5)
-    for k in range(n):
-        t = k / n
-        ring = []
-        for i in range(sides):
-            a = turn + i / sides * math.tau
-            # Spurs run down from the top, each of its own length, with a couloir between every two.
-            ridge = 1.22 + 0.3 * dice(seed, i, 7) if i % 2 else 0.7
-            step = 0.07 * (k % 2) * (1 - t)
-            r = across * ((1 - t) ** 1.22 + step) * (1 + (ridge - 1) * min(1, 0.55 + t)) * (0.9 + 0.2 * dice(seed + i, k))
-            ring.append((x + lean[0] * t + r * math.sin(a), foot + (high - foot) * t + ((dice(seed + i, k, 5) - 0.5) * 2.4 + (1.3 if i % 2 else -1.0)) * (k > 0), z + lean[1] * t + r * math.cos(a)))
-        rings.append(ring)
-    tip = (x + lean[0], high, z + lean[1])
+def away(corners, x, z):
+    """How far a spot is from an outline: over 0 outside it, under 0 in it."""
+    least = 1e9
+    for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
+        dx, dz = bx - ax, bz - az
+        t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+        least = min(least, math.hypot(x - ax - dx * t, z - az - dz * t))
+    return -least if inside(corners, x, z) else least
+
+
+def mountain(m, crest, region, foot, kept, cell=3.7, snow=32.0):
+    """
+    A mountain of large faces. Its crest is a line with a height at every corner; from there it comes
+    down to the edge of its region, and to whatever is kept free: outlines, each with its height. So its
+    feet are as broad as there is room for. Spurs run down from the crest with gullies between them.
+    """
+    long = [0]
+    for (ax, az, _), (bx, bz, _) in zip(crest, crest[1:]):
+        long.append(long[-1] + math.hypot(bx - ax, bz - az))
+
+    def height(x, z):
+        far, top, run = 1e9, 0, 0
+        for i, ((ax, az, ah), (bx, bz, bh)) in enumerate(zip(crest, crest[1:])):
+            dx, dz = bx - ax, bz - az
+            t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+            d = math.hypot(x - ax - dx * t, z - az - dz * t)
+            if d < far:
+                far, top, run = d, ah + (bh - ah) * t, long[i] + (long[i + 1] - long[i]) * t
+        spur = math.cos(run * 0.62) + 0.6 * math.cos(run * 0.27 + 1)
+        high = 99
+        for corners, level, side in [(region, foot, -1), *[(c, y, 1) for c, y in kept]]:
+            room = side * away(corners, x, z)
+            if room <= 0:
+                high = min(high, level - (4 if side < 0 else 1.2))
+                continue
+            # The crest itself is a few metres broad.
+            share = room / (room + max(0, far - 1.8) * (1.12 - 0.3 * spur) + 1e-6)
+            high = min(high, level + (top - level) * share ** 0.8)
+        return high + (dice(round(x * 3), round(z * 3), 2) - 0.5) * 1.6 * min(1, far / 4), spur
+
+    xs, zs = [p[0] for p in region], [p[1] for p in region]
+    row = cell * 0.87
+    cols, rows = int((max(xs) - min(xs)) / cell) + 4, int((max(zs) - min(zs)) / row) + 4
+    spots = {}
+    for j in range(rows):
+        for i in range(cols):
+            x = min(xs) - cell * 1.5 + cell * (i + 0.5 * (j % 2)) + (dice(i, j, 1) - 0.5) * cell * 0.45
+            z = min(zs) - row * 1.5 + row * j + (dice(i, j, 2) - 0.5) * cell * 0.45
+            spots[i, j] = (x, z)
+    # The highest point of each is a corner of the net.
+    for sx, sz, *_ in crest:
+        spots[min(spots, key=lambda k: math.dist(spots[k], (sx, sz)))] = (sx, sz)
+    heights = {k: height(x, z) for k, (x, z) in spots.items()}
+    gully = {k: spur < -0.25 for k, (_, spur) in heights.items()}
+    at = {k: (x, max(foot - 3, heights[k][0]), z) for k, (x, z) in spots.items()}
+    for sx, sz, top in crest:
+        k = min(spots, key=lambda k: math.dist(spots[k], (sx, sz)))
+        at[k] = (sx, top, sz)
     colours = {}
-    for k in range(n):
-        for i in range(sides):
-            j = (i + 1) % sides
-            a, b = rings[k][i], rings[k][j]
-            if k + 1 < n:
-                c, d = rings[k + 1][j], rings[k + 1][i]
-                tris = ((a, b, c), (a, c, d))
-            else:
-                tris = ((a, b, tip),)
-            for s, tri in enumerate(tris):
-                y = sum(p[1] for p in tri) / 3
-                draw = dice(seed + i, k, s + 2)
-                # It lies longest where the sun does not come, and the ridges are blown bare.
-                line = snow + (draw - 0.5) * 12 + (7 if (i + s) % 2 else -5)
-                mid = (sum(p[0] for p in tri) / 3 - x, sum(p[2] for p in tri) / 3 - z)
-                colour = (SHADE if mid[0] < mid[1] * 0.3 and draw < 0.7 else SNOW) if y > line else ROCKS[int(draw * len(ROCKS))]
+    for j in range(rows - 1):
+        for i in range(cols - 1):
+            a, b, c, d = at[i, j], at[i + 1, j], at[i, j + 1], at[i + 1, j + 1]
+            hollow = sum(gully[k] for k in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1))) > 2
+            for tri in ((a, c, b), (b, c, d)) if j % 2 == 0 else ((a, c, d), (a, d, b)):
+                if all(p[1] <= foot - 2.4 for p in tri):
+                    continue
+                u, w = [[q[k] - tri[0][k] for k in range(3)] for q in tri[1:]]
+                nx, ny, nz = u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]
+                long = math.sqrt(nx * nx + ny * ny + nz * nz) or 1
+                x, y, z = (sum(p[k] for p in tri) / 3 for k in range(3))
+                # Snow lies where it can: on whatever is not too steep, and more of it the higher.
+                lies = ny / long > max(0.08, (0.24 if hollow else 0.4) - max(0, y - snow) * 0.016)
+                colour = (SNOW if nx + nz > -0.25 * long else SHADE) if y > snow - 5 and lies else "rockDark" if y < 2 else stone(x, y, z)
                 colours.setdefault(colour, []).append(tri)
     mesh_of(m, colours)
 
@@ -222,6 +270,7 @@ def water_bed(m, corners, y, deep=0.7):
 STREAMS = {key: outline(corners) for key, corners in SHAPE["streams"].items()}
 CLOUD = LEVEL["cloud"]
 VILLAGE, BRINK, CROWN, LEE = LEVEL["village"], LEVEL["brink"], LEVEL["crown"], LEVEL["lee"]
+NEEDLE = LEVEL["needle"]
 FLAGS = ("rockLight", "ashLight", "ivoryCool", "dawnAsh")
 
 
@@ -290,7 +339,7 @@ def brink(m, v):
     terrace(m, "brink", "brink", BRINK, "rockLight", ("weedGrey", "rock", SNOW, "fenStone", SHADE), 44, only=["brink", "step"], trail=("dawnAsh", "rockDark"))
     crag(m, outline(SHAPE["brink"]), pieces_all("brink"), BRINK, brink_foot, (-93, -50, -50, 31), lambda x, z: 0.35 if x > -55.4 else 1.0)
     flags(m, "brink", "brink", BRINK + 0.06, FLAGS)
-    floor(m, outline(SHAPE["clouds"]["west"]), CLOUD - 0.12).paint("cloudBlue")
+    clouds(m, "west")
     village_side = [p for p in outline(SHAPE["village"])]
     crag(m, village_side, pieces_all("village"), VILLAGE, -1.6, box, 1.4, lip="weedGrey", wet=True)
 
@@ -319,7 +368,7 @@ def step(m, v):
 def crown_foot(x, z):
     if z > -20 and x < 14 or x < -52 and z > -47:
         return BRINK - 0.2
-    return -1.8 if x > 14 and z > -52 else CLOUD - 3
+    return -1.8 if x > -40 else CLOUD - 3
 
 
 def crown_cliff(m, box):
@@ -338,41 +387,63 @@ def crown(m, v):
     channel(m, "crown", "crown", CROWN)
     trails(m, "crown", CROWN + 0.03, ["crown", "upbeat", "arch"], "dawnAshLight", "rock")
     flags(m, "crown", "crown", CROWN + 0.06, FLAGS)
-    crown_cliff(m, (-60, -80, 22, -17.4))
-    for x, z, across, high, seed in SHAPE["peaks"]:
-        if -54 < x < 20 and z > -73:
-            peak(m, x, z, across, high, CROWN - 0.6, seed)
+    crown_cliff(m, (-60, -48, 22, -17.4))
+    sheltered = [(-57, -6), (-57, -42), (-49, -48), (-43, -42), (-43, -22), (6, -22), (8, -42), (12, -45), (18, -41), (19, -8)]
+    mountain(m, SHAPE["crests"]["massif"], [tuple(p) for p in MASSIF], -1.8, [(grow(tarn, 0.7), LEVEL["tarn"]), (sheltered, CROWN)], 4.0)
 
 
-@ground("north")
-def north(m, v):
-    """The clouds behind the mountain."""
-    floor(m, outline(SHAPE["clouds"]["north"]), CLOUD - 0.12).paint("cloudBlue")
-    for x, z, across, high, seed in SHAPE["peaks"]:
-        if -54 < x < 20 and z <= -73:
-            peak(m, x, z, across, high, CLOUD - 1, seed)
+MASSIF = [(-60, -45), (-62, -56), (-57, -68), (-47, -77), (-33, -84), (-20, -87.8), (-8, -87), (1, -80), (7, -73), (12, -62), (15, -52), (4, -46), (-44, -46)]
+
+
+def clouds(m, key):
+    """What the heads of the clouds lie on: level under the cliff, and sloping off to the sea."""
+    corners = [tuple(p) for p in SHAPE["clouds"][key]]
+    # A little under the rock it lies against.
+    wide = grow(corners, 0.8)
+    xs, zs = [p[0] for p in wide], [p[1] for p in wide]
+    cell, colours = 3.0, {}
+    at = lambda i, j: (min(xs) + cell * i, min(zs) + cell * j)
+    top = lambda x, z: (x, cloud_height(x, z) - 0.35, z)
+    for i in range(int((max(xs) - min(xs)) / cell) + 1):
+        for j in range(int((max(zs) - min(zs)) / cell) + 1):
+            if not inside(wide, *at(i + 0.5, j + 0.5)):
+                continue
+            a, b, c, d = (top(*at(i + u, j + w)) for u, w in ((0, 0), (0, 1), (1, 1), (1, 0)))
+            y = (a[1] + c[1]) / 2
+            colours.setdefault("cloudWhite" if (i + j) % 3 == 0 and y > 1 else "cloudBlue", []).extend([(a, b, c), (a, c, d)])
+    mesh_of(m, colours)
 
 
 @ground("west")
 def west(m, v):
-    """The peak in the west, whose foot is in the clouds."""
-    for x, z, across, high, seed in SHAPE["peaks"]:
-        if box_has(SHAPE["boxes"]["west"], x, z):
-            peak(m, x, z, across, high, CLOUD - 1, seed)
+    """The clouds north of the Cloudbrink, against the back of the mountain."""
+    clouds(m, "north")
+
+
+@ground("arch")
+def shoulder(m, v):
+    """What the great arch springs from on the side of the mountain: a buttress that comes up out of the sea."""
+    stair = SHAPE["archStair"]
+    x, z, half = stair["x"], stair["z"], stair["half"] + 0.7
+    step = lambda a, b, y: ([(a, z - half), (b, z - half), (b, z + half), (a, z + half)], y)
+    kept = [step(x - 12.5, x - 8, CROWN), step(x - 8, x - 4, CROWN + 2.4), step(x - 4, x, CROWN + 5), ([(x, z - 2.6), (33, -37), (38, -33), (32, -28), (x, z + 2.6)], NEEDLE + 0.4)]
+    kept.append(([(8, -14), (18.4, -14), (18.4, -42), (8, -46)], CROWN))
+    region = [tuple(p) for p in SHAPE["shoulder"]] + [(14, -50), (13, -20)]
+    mountain(m, SHAPE["crests"]["shoulder"], region, -1.8, kept, 3.4, 36)
+    m.land(grow([tuple(p) for p in SHAPE["shoulder"]], 1.0), -1.0, -3.0, 2.4).paint("fenStoneWet")
 
 
 @ground("needle")
 def needle(m, v):
     """The Needle: a peak that stands alone in the sea, and the ledge with the last shrine on it."""
-    box = (40, -93, 93, 2)
     ledge, foot = CLOSED["needle"], CLOSED["needleFoot"]
-    floor(m, ledge, CROWN).paint(SNOW)
-    blotches(m, ledge, CROWN, ("rockLight", SHADE, "rock", "weedGrey"), 20, (0.9, 2.6))
-    trails(m, "needle", CROWN + 0.03, ["arch"], "dawnAshLight", "rock")
-    crag(m, ledge, ledge, CROWN, -1.8, box, 3.4, closed=True, wet=True)
-    for x, z, across, high, seed in SHAPE["peaks"]:
-        if x > 45:
-            peak(m, x, z, across, high, -1.8 if x > 60 else 8, seed, sides=10)
+    floor(m, ledge, NEEDLE).paint(SNOW)
+    blotches(m, ledge, NEEDLE, ("rockLight", SHADE, "rock", "weedGrey"), 16, (0.8, 2.0))
+    trails(m, "needle", NEEDLE + 0.03, ["crest"], "dawnAshLight", "rock")
+    mountain(m, SHAPE["crests"]["needle"], foot, -1.8, [(ledge, NEEDLE - 0.1)], 3.3, 40)
+    crag(m, ledge, ledge, NEEDLE, -1.8, (40, -93, 93, 2), 3.0, closed=True, wet=True)
+    rim = grow(ledge, 0.5)
+    m.land(rim, NEEDLE - 0.04, NEEDLE - 2.6, 0.9).paint(SHADE)
     m.land(grow(foot, 1.0), -1.0, -3.0, 2.4).paint("fenStoneWet")
     m.land(grow(foot, 3.4), -2.4, -6, 4).paint("seabedDeep")
 
@@ -380,51 +451,70 @@ def needle(m, v):
 # --- The great arch ------------------------------------------------------------------------------
 
 
+def between(table, t):
+    """What a table of (share, value, ...) gives at a share."""
+    for lower, upper in zip(table, table[1:]):
+        if t <= upper[0]:
+            k = (t - lower[0]) / (upper[0] - lower[0])
+            return [a + (b - a) * k for a, b in zip(lower[1:], upper[1:])]
+    return list(table[-1][1:])
+
+
 @model("highlorn-arch", "islet-highlorn-arch", sits="water")
 def windgate(m, v):
-    """The Windgate: one arch of living rock, thirty metres from peak to peak, which one walks over. Its middle is at x = 0."""
-    count, half = 22, 15.4
-    colours = {}
+    """
+    The Windgate: one arch of living rock that springs from peak to peak, thick at its feet, with steps
+    over its crest. It runs along x, with its middle at x = 0.
+    """
+    arch = SHAPE["arch"]
+    half, high, under = arch["half"], arch["high"], arch["under"]
+    crest = lambda x: high - (high - NEEDLE) * min(1.1, abs(x) / half) ** 1.7
+    # From a foot to the middle: the inner line, the outer line, and how thick it is there.
+    inner = [(0, 12.9, -3.2), (0.2, 12.9, 9), (0.36, 12.2, 18), (0.52, 10.6, 24.6), (0.68, 7.8, 29.3), (0.84, 4.1, 32.4), (1, 0, under)]
+    outer = [(0, 23.0, -3.2), (0.16, 20.8, 14), (0.3, 18.6, 27), (0.4, half + 0.9, NEEDLE - 0.3), (0.42, half, NEEDLE), (1, 0, high)]
+    thick = [(0, 8.6), (0.16, 7.0), (0.36, 5.0), (0.6, 3.9), (1, 3.3)]
+    steps = 17
     rings = []
-    for i in range(count + 1):
-        x = -half + 2 * half * i / count
-        t = abs(x) / 13.4
-        under = 21.8 * (1 - t**2.4) ** 0.62 if t < 1 else -3.0
-        under = max(-3.0, under - 0.9 * dice(i, 4))
-        thick = CROWN - under
-        w = 3.1 + 0.3 * (dice(i, 1) - 0.5)
-        belly = w + 0.7 + min(2.6, thick * 0.1) * (0.8 + 0.4 * dice(i, 2))
-        foot = max(1.8, w - 0.9) + (2.4 * max(0, thick - 12) / 17)
-        mid = CROWN - max(1.7, thick * 0.42)
-        side = lambda s: [(x, CROWN, s * w), (x, CROWN - 0.7, s * (w + 0.45)), (x, mid, s * belly * (0.94 + 0.12 * dice(i, s))), (x, under, s * foot)]
-        rings.append(side(1) + side(-1)[::-1])
-    for i in range(count):
+    for i in range(-steps, steps + 1):
+        t, s = 1 - abs(i) / steps, 1 if i > 0 else -1
+        (ix, iy), (ox, oy), (w,) = between(inner, t), between(outer, t), between(thick, t)
+        if t > 0.42:
+            oy = crest(ox)
+        w *= 0.94 + 0.12 * dice(i, 3)
+        ring = []
+        # From the crest down the one side, under it, and up the other. Over the crest it is even, to walk on.
+        for share, out in ((0, 0.86), (0.1, 1.0), (0.38, 1.1), (0.7, 1.0), (1, 0.7)):
+            wide = max(2.9, w * out) if share == 0 else w * out * (0.93 + 0.14 * dice(i, share * 10, 1))
+            k = share + (0 if share in (0, 1) else (dice(i, share * 10, 2) - 0.5) * 0.1)
+            ring.append((s * (ox + (ix - ox) * k), oy + (iy - oy) * k - (0.55 if share == 0.1 else 0), wide))
+        rings.append([(x, y, z) for x, y, z in ring] + [(x, y, -z * (0.92 + 0.16 * dice(i, k, 6) if 0 < k < 4 else 1)) for k, (x, y, z) in reversed(list(enumerate(ring)))])
+    count = len(rings[0])
+    colours = {}
+    for i in range(len(rings) - 1):
         a, b = rings[i], rings[i + 1]
-        for k in range(8):
-            j = (k + 1) % 8
-            draw = dice(i, k, 7)
-            colour = ROCKS[int(draw * 6)]
-            if k == 7:
-                colour = SNOW if draw < 0.62 else "rockLight"
-            elif k in (0, 6):
-                colour = SNOW if draw < 0.7 else SHADE
-            elif k == 3:
-                colour = "rockDark" if draw < 0.6 else "fenStoneWet"
+        for k in range(count):
+            j = (k + 1) % count
+            y = (a[k][1] + a[j][1] + b[k][1] + b[j][1]) / 4
+            x = (a[k][0] + b[j][0]) / 2
+            if k == count - 1:
+                colour = "rockLight"
+            elif k in (0, count - 2):
+                colour = SNOW if y > 20 else stone(40 + x * 0.7, y, -40 - x * 0.7)
+            elif k == count // 2 - 1:
+                colour = "rockDark"
+            else:
+                colour = "rockDark" if y < 2 else stone(40 + x * 0.7, y, -40 - x * 0.7)
             for tri in ((a[k], a[j], b[j]), (a[k], b[j], b[k])):
                 colours.setdefault(colour, []).append(tri)
     mesh_of(m, colours)
-    # The springs come out of its side, under the snow, and drop all the way to the sea.
-    for fall in SHAPE["falls"]:
-        if fall["z"] != -30.2:
-            continue
-        x, wide = fall["x"] - SHAPE["arch"]["x"], fall["width"]
-        m.box(wide + 0.5, 1.5, 1.2).at(x, CROWN - 2.3, 3.2).paint("rockDark")
-        m.box(wide + 1.0, 0.45, 1.6).at(x, CROWN - 0.95, 3.35).paint(SHADE)
+    # Steps over the crest, worn in the middle, with snow blown against both sides of the way.
+    n = 28
+    for i in range(n):
+        x = -half + 2 * half * (i + 0.5) / n
+        m.box(2 * half / n * 0.96, 0.5, 4.3 + 0.3 * dice(i, 8)).at(x, crest(x) - 0.4, 0).paint(("rockLight", "dawnAshLight", "rockLight", "stormSlateTop", "rockLight")[(i * 3) % 5])
+    for i in range(12):
+        x = -half + 2 * half * (i + 0.5) / 12
         for s in (-1, 1):
-            m.box(0.5, 1.7, 1.5).turn(s * 8).at(x + s * (wide / 2 + 0.35), CROWN - 2.5, 3.3).paint("rockLight")
-    for x in range(-13, 15, 2):
-        for s in (-0.55, 0.55):
-            ring = [(x - 0.8, s * 1.7 - 0.46), (x - 0.7, s * 1.7 + 0.44), (x + 0.8, s * 1.7 + 0.5), (x + 0.72, s * 1.7 - 0.4)]
-            if m.rng.random() < 0.8:
-                flat(m, ring, CROWN + 0.03).paint(m.pick(FLAGS))
-    m.stands(30, 6.4)
+            if dice(i, s, 3) < 0.7:
+                m.rock(0.5 + 0.35 * dice(i, s, 4), 0.24).at(x + 0.9 * s, crest(x) + 0.05, s * 2.85).paint((SNOW, "rock", SHADE)[(i + (s > 0)) % 3])
+    m.stands(2 * half + 5, 2 * arch["wide"])

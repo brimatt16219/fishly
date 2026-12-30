@@ -296,6 +296,16 @@ def stair_crown(m, v):
     m.box(s["half"] * 2 + 0.7, 0.14, s["landing"] + 0.1).at(0, RISES["crown"] - 0.14, -s["landing"] / 2).paint("rockLight")
 
 
+@thing("lorn-stair-arch", group="islet-highlorn-arch")
+def stair_arch(m, v):
+    """The stair from the Crown up to where the great arch springs, with the landing at its head."""
+    s = SHAPE["archStair"]
+    high = LEVEL["needle"] - LEVEL["crown"]
+    flight(m, s["half"] * 2, s["long"], high)
+    m.box(s["half"] * 2 + 1.4, 1.6, 3.4).at(0.3, high - 1.6, -1.6).paint("rockDark")
+    m.box(s["half"] * 2 + 1.6, 0.14, 3.6).at(0.3, high - 0.14, -1.6).paint("rockLight")
+
+
 def hanging(m, long, wide, start, end, sag):
     """A bridge of planks on ropes along z, from `start` high at -z to `end` at +z."""
     n = round(long / 0.62)
@@ -348,18 +358,15 @@ def slab(m, v):
 
 @thing("lorn-cloud", 4, sits="water")
 def cloud(m, v):
-    """Heads of the sea of clouds, their feet left out: 0 to 2 lie in it, and 3 is a tall one of its rim."""
+    """Low round heads of the sea of clouds, their feet left out. 3 is a dark one, of the storm over the Upbeat."""
     heads = (
-        ((0, 0, 2.2, 0.24), (2.2, 0.6, 1.5, 0.26), (-2.0, -0.4, 1.6, 0.22)),
-        ((0, 0, 1.7, 0.22), (1.6, -0.7, 1.2, 0.3)),
-        ((0, 0, 2.7, 0.2), (-2.3, 0.9, 1.7, 0.3), (2.3, 1.0, 1.5, 0.24), (0.4, -1.9, 1.5, 0.3)),
-        ((0, 0, 2.6, 0.62), (2.0, 0.7, 1.8, 0.7), (-1.9, 0.5, 2.0, 0.6)),
+        ((0, 0, 2.6, 0.26), (2.4, 0.7, 1.8, 0.27), (-2.3, -0.5, 1.9, 0.24)),
+        ((0, 0, 2.2, 0.25), (1.9, -0.8, 1.5, 0.3)),
+        ((0, 0, 3.0, 0.22), (-2.6, 1.0, 1.9, 0.29), (2.6, 1.1, 1.7, 0.26), (0.5, -2.1, 1.7, 0.28)),
+        ((0, 0, 2.6, 0.5), (2.6, 0.5, 2.0, 0.5), (-2.6, 0.3, 2.2, 0.46)),
     )[v]
+    pale = ("stormSlate", "stormSlateDark", "stormSlateLight") if v == 3 else ("cloudWhite", "cloudBlue", "cloudWhite")
     for i, (x, z, r, tall) in enumerate(heads):
-        head = m.ball(r, 2 if i == 0 else 1)
-        # Whole at the rim, where one sees under it.
-        (head if v == 3 else head.cut_below(r)).scale(1.14, tall, 1).at(x, -r * tall, z).turn(i * 40 + v * 25).paint("cloudWhite" if i % 3 != 1 else "cloudBlue")
-    if v == 3:
-        for i, (x, y, z, r) in enumerate(((1.4, -2.6, 1.6, 3.0), (-1.7, -3.4, 1.9, 2.9), (0.4, -6.0, 2.8, 3.3), (-2.2, -8.4, 3.0, 2.9), (2.2, -9.4, 3.3, 3.1), (0, -12.4, 4.0, 3.4))):
-            m.ball(r, 1).scale(1.12, 0.94, 1).at(x, y - r * 0.6, z).turn(i * 50).paint(("cloudWhite", "cloudBlue", "cloudBlue", "cloudShade", "cloudBlue", "cloudShade")[i])
+        head = m.ball(r, 2)
+        (head if v == 3 else head.cut_below(r)).scale(1.14, tall, 1).at(x, -r * tall, z).turn(i * 40 + v * 25).paint(pale[i % 3])
     m.stands()

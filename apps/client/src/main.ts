@@ -416,6 +416,7 @@ import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
+import { Tarn } from './highlorn/Tarn';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
 import { bindings, KEYS_STORE, keyName } from './input/bindings';
@@ -1038,6 +1039,7 @@ async function start(): Promise<void> {
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (tarn?.covers(x, z)) tarn.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
@@ -2650,6 +2652,9 @@ async function start(): Promise<void> {
   scene.add(shelter.group, leads.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
+  /** The black water on top of Highlorn. */
+  const tarn = world ? new Tarn(pipeline.reflection) : undefined;
+  if (tarn) isles?.group.add(tarn.mesh);
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
   /** The giant's chest, behind the forge of Emberjaw. */
@@ -3075,6 +3080,7 @@ async function start(): Promise<void> {
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
+    ...(tarn ? [tarn.mesh] : []),
     ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
@@ -10309,10 +10315,26 @@ async function start(): Promise<void> {
           nearer: pipeline.nearer,
         },
       });
-      pipeline.reflection.level = skyglass.level;
+      tarn?.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        player: player.position,
+        magnified: rig.magnified,
+        weather: weatherShow.look,
+        picture: {
+          ...pipeline.internal,
+          mirrored: pipeline.reflections,
+          nearer: pipeline.nearer,
+        },
+      });
+      pipeline.reflection.level = tarn?.near ? tarn.level : skyglass.level;
+      // From up there the sea is far below, and what is mirrored is not mirrored in it.
+      water.setMirrors(tarn?.near !== true);
+      const mirrors = skyglass.near || tarn?.near === true;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
-      if (quality === 'medium' && skyglass.near !== pipeline.reflections && !sky.indoors) {
-        pipeline.reflections = skyglass.near;
+      if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
+        pipeline.reflections = mirrors;
       }
       if (!toldSoftly && !crew.aboard && skyglass.covers(player.position.x, player.position.z)) {
         toldSoftly = true;

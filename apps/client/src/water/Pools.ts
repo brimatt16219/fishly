@@ -92,8 +92,11 @@ export function landFalls(falls: readonly Fall[], x: number, z: number): void {
       : [...falls].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
   landings.array.forEach((landing, index) => {
     const fall = index < MOST_LANDINGS ? nearest[index] : undefined;
-    if (fall) (landing as THREE.Vector3).set(fall.x, fall.z + fall.out, fall.width / 2);
-    else (landing as THREE.Vector3).set(1e5, 1e5, 0);
+    if (fall) {
+      const turn = ((fall.turn ?? 0) * Math.PI) / 180;
+      const [x, z] = [fall.x + Math.sin(turn) * fall.out, fall.z + Math.cos(turn) * fall.out];
+      (landing as THREE.Vector3).set(x, z, fall.width / 2);
+    } else (landing as THREE.Vector3).set(1e5, 1e5, 0);
   });
 }
 
@@ -321,19 +324,21 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   const shares: number[] = [];
   const colds: number[] = [];
   const indices: number[] = [];
-  for (const { x, z, out, from, to, width, cold } of falls) {
+  for (const { x, z, out, from, to, width, cold, turn = 0 } of falls) {
+    const [sin, cos] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
     const start = positions.length / 3;
     for (let i = 0; i <= FALL_PIECES; i++) {
       const share = i / FALL_PIECES;
       // Thrown water: as far out as the square root of how far it has dropped.
       const y = from + (to - from) * share;
-      const at = z + out * Math.sqrt(share);
+      const far = out * Math.sqrt(share);
       for (const [side, edge] of [
         [-0.5, 0],
         [0, width / 2],
         [0.5, 0],
       ] as const) {
-        positions.push(x + side * width, y, at);
+        const aside = side * width;
+        positions.push(x + aside * cos + far * sin, y, z - aside * sin + far * cos);
         uvs.push((side + 0.5) * width + x, (from - to) * share);
         edges.push(edge);
         shares.push(share);

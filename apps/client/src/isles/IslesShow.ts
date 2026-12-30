@@ -6,6 +6,7 @@ import { Sleeper } from '../caldera/Sleeper';
 import { GardenEmbers } from '../cinderbloom/GardenEmbers';
 import type { Sparks } from '../effects/Sparks';
 import { KilnSmoke } from '../glasswrack/KilnSmoke';
+import { HighlornShow } from '../highlorn/HighlornShow';
 import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Crust } from '../slagwater/Crust';
@@ -102,6 +103,7 @@ export class IslesShow {
       ...at('weighhouse', (place) => new Scales(models, place, events, works)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
       ...at('the-upbeat', (place) => new Upbeat(place, events)),
+      ...at('highlorn', (place) => new HighlornShow(models, place)),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

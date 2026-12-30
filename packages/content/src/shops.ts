@@ -13,6 +13,7 @@ import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
+import { onBluff } from './places/kitehookBluff.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onLegs } from './places/longLegs.ts';
@@ -67,7 +68,7 @@ export const SHOPS: ShopRules = {
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
     // Before Dorcas's scale on Kitehook Bluff.
-    { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
+    { area: 'lanternquay', ...onBluff(0.8, 5), reach: 1.8 },
     // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
     { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9, person: 'maud' },
     // Before the Purser's counter on the red ship of Lashings.
@@ -207,8 +208,7 @@ export const SHOPS: ShopRules = {
     // The rack of kites at the brink of Kitehook Bluff.
     {
       area: 'lanternquay',
-      x: 230.2,
-      z: -569.4,
+      ...onBluff(4.2, -3.4),
       reach: 1.7,
       name: "Swithin's rack",
       wares: 'ember-isles',

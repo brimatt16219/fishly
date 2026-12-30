@@ -35,24 +35,59 @@ export const LEE = line(shape.lee);
 const CLOUDS = [line(shape.clouds.west), line(shape.clouds.north)] as const;
 export const NEEDLE = line(shape.needle);
 const NEEDLE_FOOT = line(shape.needleFoot);
+const SHOULDER = line(shape.shoulder);
+const MASSIF = [line(shape.massif.south), line(shape.massif.north)] as const;
 
-/** Its land by part. The clouds are land for a boat, and nobody ever stands on them. */
-export const LANDS: Partial<Record<PartId, Readonly<Record<string, Outline>>>> = {
-  lee: { lee: LEE },
-  village: { village: VILLAGE },
-  step: { brink: BRINK },
-  brink: { 'clouds-west': CLOUDS[0] },
-  crown: { crown: CROWN },
-  north: { 'clouds-north': CLOUDS[1] },
-  needle: { needle: NEEDLE_FOOT, ledge: NEEDLE },
+/** Its land. The clouds are land for a boat, and nobody ever stands on them. */
+const LANDS: Readonly<Record<string, Outline>> = {
+  lee: LEE,
+  village: VILLAGE,
+  brink: BRINK,
+  'clouds-west': CLOUDS[0],
+  crown: CROWN,
+  'massif-south': MASSIF[0],
+  'massif-north': MASSIF[1],
+  'clouds-north': CLOUDS[1],
+  shoulder: SHOULDER,
+  needle: NEEDLE_FOOT,
 };
+/** What of an outline lies in a part, cut along its sides. */
+const cutTo = (outline: Outline, [minX, minZ, maxX, maxZ]: Box): Corner[] => {
+  const sides = [
+    [0, minX, 1],
+    [0, maxX, -1],
+    [1, minZ, 1],
+    [1, maxZ, -1],
+  ] as const;
+  let corners: Corner[] = outline.map(([x, z]) => [x, z]);
+  for (const [axis, edge, sign] of sides) {
+    const inIt = (corner: Corner) => (corner[axis] - edge) * sign >= 0;
+    corners = corners.flatMap((to, i): Corner[] => {
+      const from = corners.at(i - 1) as Corner;
+      if (inIt(from) === inIt(to)) return inIt(to) ? [to] : [];
+      const share = (edge - from[axis]) / (to[axis] - from[axis]);
+      const other = from[1 - axis] as number;
+      const at = Math.round((other + ((to[1 - axis] as number) - other) * share) * 100) / 100;
+      const cut: Corner = axis === 0 ? [edge, at] : [at, edge];
+      return inIt(to) ? [cut, to] : [cut];
+    });
+  }
+  return corners;
+};
+/** The land of a part: every outline is written whole, and each part has its piece of it. */
+export const landsOf = (part: PartId): Record<string, Outline> =>
+  Object.fromEntries(
+    Object.entries(LANDS)
+      .map(([name, outline]) => [name, cutTo(outline, boxOf(part))] as const)
+      .filter(([, corners]) => corners.length > 2),
+  );
 /** Raised ground: nobody casts up onto it from below, and from it one casts down on the clouds. */
 export const TERRACES: Partial<Record<PartId, NonNullable<GroundData['terraces']>>> = {
   crown: [{ y: LEVEL.crown, outline: line(shape.crown) }],
-  needle: [{ y: LEVEL.crown, outline: NEEDLE }],
+  needle: [{ y: LEVEL.needle, outline: NEEDLE }],
   step: [{ y: LEVEL.brink, outline: BRINK }],
   brink: [{ y: LEVEL.cloud, outline: CLOUDS[0] }],
-  north: [{ y: LEVEL.cloud, outline: CLOUDS[1] }],
+  west: [{ y: LEVEL.cloud, outline: CLOUDS[1] }],
   village: [{ y: LEVEL.village, outline: VILLAGE }],
 };
 
@@ -60,17 +95,18 @@ export const TERRACES: Partial<Record<PartId, NonNullable<GroundData['terraces']
 
 const { lee, village, crown } = shape.stairs;
 const { bluff, gates } = shape.bridges;
-const { arch, gateStair } = shape;
+const { arch, archStair, gateStair } = shape;
 export const STAIRS: readonly Row[] = [
   ['lorn-stair', lee.x, LEVEL.lee, lee.z, 0, 0],
   ['lorn-stair', village.x, LEVEL.village, village.z, 0, 1],
   ['lorn-stair-crown', crown.x, LEVEL.brink, crown.z, -90],
+  ['lorn-stair-arch', archStair.x, LEVEL.crown, archStair.z, -90],
   ['lorn-gate-stair', gateStair.x, 0.62, gateStair.z],
 ];
 export const BRIDGES: readonly Row[] = [
   ['lorn-bridge', bluff.x, 0, bluff.z, 90, 0],
   ['lorn-bridge', gates.x, 0, gates.z, 0, 1],
-  ['highlorn-arch', arch.x, 0, arch.z],
+  ['highlorn-arch', arch.x, 0, arch.z, arch.turn],
 ];
 export const SLABS: readonly Row[] = shape.slabs.map(([x = 0, z = 0], i): Row => {
   const y = [LEVEL.crown, LEVEL.brink, LEVEL.village][i] ?? 0;
@@ -79,7 +115,14 @@ export const SLABS: readonly Row[] = shape.slabs.map(([x = 0, z = 0], i): Row =>
 const OVER = {
   bluff: { x: bluff.x, z: bluff.z, width: bluff.long + 0.8, depth: bluff.half * 2 },
   gates: { x: gates.x, z: gates.z, width: gates.half * 2, depth: gates.long + 1 },
-  arch: { x: arch.x, z: arch.z, width: arch.long + 1.2, depth: arch.half * 2 },
+  archStair: {
+    x: archStair.x - archStair.long / 2,
+    z: archStair.z,
+    width: archStair.long + 4,
+    depth: archStair.half * 2,
+  },
+  // Its far end, on the ledge of the Needle.
+  arch: { x: 53, z: -55, width: 6.6, depth: 6.6 },
   gateStair: {
     x: gateStair.x,
     z: gateStair.z + (gateStair.long - gateStair.landing) / 2,
@@ -108,17 +151,35 @@ const slabGaps: readonly Opening[] = shape.slabs.map(([x = 0, z = 0]) => ({
   width: 5,
   depth: 3,
 }));
-const ring = (x: number, z: number, r: number): Outline =>
-  Array.from({ length: 10 }, (_, i): Corner => {
-    const a = (i / 10) * Math.PI * 2;
-    return [x + Math.sin(a) * r, z + Math.cos(a) * r];
-  });
-/** The foot of every peak where somebody might walk: how wide it still is at that height. */
-const PEAK_WALLS = shape.peaks.flatMap(([x = 0, z = 0, across = 0, high = 0]) => {
-  const foot = z <= -73 ? LEVEL.cloud - 1 : x > 60 ? -1.8 : x > 45 ? 8 : LEVEL.crown - 0.6;
-  const t = Math.max(0, (LEVEL.crown + 1 - foot) / (high - foot));
-  return edgeWalls(ring(x, z, across * (1 - t) ** 1.22 * 1.22), []);
-});
+/** Where the mountain comes down to the Crown, on both sides of the tarn. */
+const SLOPES: readonly Corner[][] = [
+  [
+    [-57, -42.4],
+    [-49, -47.6],
+    [-43.6, -42.6],
+  ],
+  [
+    [5, -44],
+    [8.6, -41.6],
+    [12, -44.6],
+    [19, -40.6],
+  ],
+];
+/** Both sides of the way over the great arch, from the foot of its stair to the Needle. */
+const ARCH_SIDES: readonly Corner[][] = [
+  [
+    [17, -35.2],
+    [28.9, -35.2],
+    [52.3, -57.6],
+  ],
+  [
+    [17, -31.8],
+    [28.4, -31.8],
+    [30.4, -30],
+    [32.7, -31.4],
+    [55.6, -54.3],
+  ],
+];
 const stairAlong: Opening = {
   x: crown.x + (crown.landing - crown.long) / 2,
   z: crown.z,
@@ -130,12 +191,15 @@ const WALLS: readonly Corner[][] = [
   ...barrier(line(shape.lee), [JETTY_GAP]),
   ...barrier(line(shape.village), [...HEADS, OVER.bluff, OVER.gates]),
   ...barrier(line(shape.brink), HEADS),
-  ...edgeWalls(line(shape.crown), [...HEADS, OVER.arch]),
+  ...edgeWalls(line(shape.crown), [...HEADS, OVER.archStair]),
   ...edgeWalls(line(shape.tarn), [{ x: -20, z: -21.8, width: 2.5, depth: 5 }]),
   ...edgeWalls(NEEDLE, [OVER.arch]),
   ...edgeWalls(NEEDLE_FOOT, [OVER.arch]),
+  ...edgeWalls(SHOULDER, [OVER.archStair, { x: 31, z: -33.4, width: 9, depth: 9 }]),
+  ...MASSIF.flatMap((back) => edgeWalls(back, [])),
   ...CLOUDS.flatMap((cloud) => edgeWalls(cloud, [])),
-  ...PEAK_WALLS,
+  ...SLOPES,
+  ...ARCH_SIDES,
   // A stream is stepped over on its slabs. The cliff behind its lip has walls of its own.
   ...STREAMS.flatMap((stream) => edgeWalls(stream, slabGaps)),
   ...shape.slabs.flatMap(([x = 0, z = 0]) => sideWalls({ x, z, width: 2.7, depth: 3 }, 'x')),
@@ -156,7 +220,6 @@ const WALLS: readonly Corner[][] = [
   ],
   ...sideWalls(OVER.bluff, 'x'),
   ...sideWalls(OVER.gates, 'z'),
-  ...sideWalls(OVER.arch, 'x'),
   ...sideWalls(OVER.gateStair, 'z'),
 ];
 export const wallsOf = (part: PartId): Corner[][] =>
@@ -171,29 +234,33 @@ export const ROADS: readonly (readonly Corner[])[] = Object.values(shape.ways).m
 export const CLOUD_WATER = 'old-cloud';
 /** The stream that comes down through the whole island. */
 export const STAIR_WATER = 'stair-water';
-const streamed = (key: keyof typeof shape.streams, y: number, flow: readonly Corner[]) => ({
+const streamed = (
+  key: keyof typeof shape.streams,
+  part: PartId,
+  y: number,
+  flow: readonly Corner[],
+) => ({
   habitat: STAIR_WATER,
   y,
-  outline: line(shape.streams[key]),
+  outline: cutTo(line(shape.streams[key]), boxOf(part)),
   flow,
 });
 export const POOLS: Partial<Record<PartId, NonNullable<GroundData['pools']>>> = {
-  brink: [{ habitat: CLOUD_WATER, y: LEVEL.cloud, outline: CLOUDS[0], cloud: true }],
-  north: [{ habitat: CLOUD_WATER, y: LEVEL.cloud, outline: CLOUDS[1], cloud: true }],
+  brink: [{ habitat: CLOUD_WATER, y: LEVEL.cloud, outline: line(shape.cloudWater), cloud: true }],
   crown: [
-    streamed('crown', LEVEL.crown + 0.16, [
+    streamed('crown', 'crown', LEVEL.crown + 0.16, [
       [-30, -23.4],
       [-30, -15],
     ]),
   ],
   step: [
-    streamed('brink', LEVEL.brink + 0.16, [
+    streamed('brink', 'step', LEVEL.brink + 0.16, [
       [-30, -12],
       [-30, 2.2],
     ]),
   ],
   village: [
-    streamed('village', LEVEL.village + 0.16, [
+    streamed('village', 'village', LEVEL.village + 0.16, [
       [-30, 3.4],
       [-30, 11],
       [-28.6, 15.4],
@@ -211,6 +278,7 @@ export const FALLS: Partial<Record<PartId, GroundData['falls']>> = {
   step: fallsIn('step'),
   village: fallsIn('village'),
   arch: fallsIn('arch'),
+  needle: fallsIn('needle'),
 };
 /** Every ship goes under the great arch and the two hanging bridges. */
 export const HIGHLORN_SPANS = { 'highlorn-arch': 'all', 'lorn-bridge': 'all' } as const;

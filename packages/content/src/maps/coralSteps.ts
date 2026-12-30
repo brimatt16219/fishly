@@ -111,6 +111,8 @@ export interface Fall {
   from: number;
   to: number;
   width: number;
+  /** Which way it falls, in degrees; else towards +z. */
+  turn?: number;
   /** Water from the snow: grey and white, not green. */
   cold?: boolean;
 }

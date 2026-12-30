@@ -1229,9 +1229,9 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Timekeeper',
     area: 'lanternquay',
     // Beside the slate, where she can hear all three arches.
-    x: ARCHES_AT.x - 7.9,
+    x: ARCHES_AT.x - 6,
     y: ROCK,
-    z: ARCHES_AT.z + 2.9,
+    z: ARCHES_AT.z + 5.4,
     turn: 10,
     reach: 2.2,
     greeting: 'Hush a moment. There.',

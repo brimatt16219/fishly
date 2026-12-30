@@ -52,12 +52,12 @@ export const THE_UPBEAT: PlaceData = {
   shore: [['isle-the-upbeat', 0, 0, 0]],
   walkways: [
     // From the shore of the tarn.
-    ['dock-straight', 0, 0, 24],
+    ['upbeat-way', 0, 0, 24],
     ['upbeat-podium', 0, 0, 0],
     ...WAYS.flatMap((turn) =>
       PIECES.map((far): Row => {
         const [x, z] = out(turn, far);
-        return ['dock-straight', x, 0, z, turn];
+        return ['upbeat-way', x, 0, z, turn];
       }),
     ),
   ],

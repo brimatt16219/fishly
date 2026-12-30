@@ -52,7 +52,7 @@ export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   stopclock: 'marble',
   'upturned-glass': 'salt',
   turnturtle: 'salt',
-  'highlorn/crown': 'stripe',
+  'highlorn/crown': 'slate',
   'moon-basin': 'marble',
   overlock: 'iron',
   'lodestone-rock': 'slate',

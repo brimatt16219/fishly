@@ -270,7 +270,6 @@
   "islet-highlorn-brink": "islet-highlorn-brink.glb",
   "islet-highlorn-step": "islet-highlorn-step.glb",
   "islet-highlorn-crown": "islet-highlorn-crown.glb",
-  "islet-highlorn-north": "islet-highlorn-north.glb",
   "islet-highlorn-west": "islet-highlorn-west.glb",
   "islet-highlorn-needle": "islet-highlorn-needle.glb",
   "islet-highlorn-arch": "islet-highlorn-arch.glb",
@@ -108223,23 +108222,23 @@
    "variants": [
     {
      "node": "isle-the-upbeat__0",
-     "triangles": 2276,
+     "triangles": 1684,
      "min": [
-      -34.579,
-      -6.5,
-      -29.696
+      -22.993,
+      -1.2,
+      -17.419
      ],
      "max": [
-      35.904,
+      23.368,
       0.97,
-      37.07
+      25.162
      ],
      "lights": [],
      "feet": [
-      -34.579,
-      -29.696,
-      35.904,
-      37.07
+      -22.993,
+      -17.419,
+      23.368,
+      25.162
      ]
     }
    ]
@@ -108477,6 +108476,34 @@
       -0.185,
       0.185,
       0.54
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-way",
+   "group": "islet-the-upbeat",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "upbeat-way__0",
+     "triangles": 176,
+     "min": [
+      -1.446,
+      -2.3,
+      -1.503
+     ],
+     "max": [
+      1.439,
+      0.98,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.446,
+      -1.503,
+      1.439,
+      1.5
      ]
     }
    ]
@@ -204761,7 +204788,7 @@
    "variants": [
     {
      "node": "isle-highlorn-lee__0",
-     "triangles": 967,
+     "triangles": 903,
      "min": [
       -23.974,
       -5.5,
@@ -204789,23 +204816,23 @@
    "variants": [
     {
      "node": "isle-highlorn-village__0",
-     "triangles": 2438,
+     "triangles": 2248,
      "min": [
-      -56.246,
+      -56.065,
       -1.6,
-      -0.024
+      -0.02
      ],
      "max": [
-      16.299,
+      16.028,
       9.12,
-      34.295
+      33.514
      ],
      "lights": [],
      "feet": [
-      -56.246,
-      -0.024,
-      16.299,
-      34.295
+      -56.065,
+      -0.02,
+      16.028,
+      33.291
      ]
     }
    ]
@@ -204817,23 +204844,23 @@
    "variants": [
     {
      "node": "isle-highlorn-brink__0",
-     "triangles": 2887,
+     "triangles": 2865,
      "min": [
-      -88.0,
-      -1.6,
-      -48.401
+      -88.803,
+      -0.35,
+      -48.205
      ],
      "max": [
-      -50.484,
+      -48.956,
       17.075,
-      28.0
+      31.2
      ],
      "lights": [],
      "feet": [
-      -55.797,
-      24.519,
-      -55.258,
-      26.661
+      -88.803,
+      -46.8,
+      -58.803,
+      31.2
      ]
     }
    ]
@@ -204845,23 +204872,23 @@
    "variants": [
     {
      "node": "isle-highlorn-step__0",
-     "triangles": 2627,
+     "triangles": 2009,
      "min": [
-      -55.351,
+      -55.445,
       -1.8,
-      -18.383
+      -18.0
      ],
      "max": [
-      18.61,
+      18.294,
       26.475,
       8.0
      ],
      "lights": [],
      "feet": [
-      11.942,
-      -17.042,
-      17.884,
-      0.04
+      13.175,
+      -16.933,
+      18.212,
+      -1.084
      ]
     }
    ]
@@ -204901,46 +204928,24 @@
    "variants": [
     {
      "node": "isle-highlorn-crown__0",
-     "triangles": 3616,
+     "triangles": 2801,
      "min": [
-      -56.539,
-      -1.8,
-      -81.329
+      -66.162,
+      -4.8,
+      -90.371
      ],
      "max": [
-      30.68,
-      62.0,
+      19.945,
+      73.0,
       -14.56
      ],
      "lights": [],
      "feet": [
-      17.884,
-      -52.18,
-      19.758,
-      -17.042
+      -66.162,
+      -90.371,
+      19.945,
+      -16.933
      ]
-    }
-   ]
-  },
-  {
-   "name": "isle-highlorn-north",
-   "group": "islet-highlorn-north",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-highlorn-north__0",
-     "triangles": 346,
-     "min": [
-      -79.0,
-      12.0,
-      -91.717
-     ],
-     "max": [
-      23.0,
-      46.0,
-      -46.0
-     ],
-     "lights": []
     }
    ]
   },
@@ -204953,16 +204958,22 @@
      "node": "isle-highlorn-west__0",
      "triangles": 70,
      "min": [
-      -67.456,
-      12.0,
-      -63.969
+      -74.417,
+      -0.348,
+      -70.442
      ],
      "max": [
-      -50.056,
-      34.0,
-      -46.435
+      -53.417,
+      7.65,
+      -46.442
      ],
-     "lights": []
+     "lights": [],
+     "feet": [
+      -74.417,
+      -70.442,
+      -53.417,
+      -46.442
+     ]
     }
    ]
   },
@@ -204973,23 +204984,23 @@
    "variants": [
     {
      "node": "isle-highlorn-needle__0",
-     "triangles": 1536,
+     "triangles": 797,
      "min": [
-      36.2,
+      38.042,
       -6.0,
-      -69.521
+      -77.871
      ],
      "max": [
-      82.659,
-      58.0,
-      -8.699
+      79.802,
+      55.0,
+      -36.438
      ],
      "lights": [],
      "feet": [
-      36.2,
-      -69.521,
-      82.659,
-      -8.699
+      38.042,
+      -77.871,
+      79.802,
+      -36.438
      ]
     }
    ]
@@ -205001,23 +205012,79 @@
    "variants": [
     {
      "node": "highlorn-arch__0",
-     "triangles": 488,
+     "triangles": 1548,
      "min": [
-      -15.4,
-      -3.0,
-      -6.82
+      -23.0,
+      -3.75,
+      -9.384
      ],
      "max": [
-      15.4,
-      26.43,
-      6.778
+      23.0,
+      40.557,
+      10.064
      ],
      "lights": [],
      "feet": [
-      -15.0,
-      -3.2,
-      15.0,
-      3.2
+      -18.7,
+      -2.3,
+      18.7,
+      2.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-highlorn-arch",
+   "group": "islet-highlorn-arch",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-highlorn-arch__0",
+     "triangles": 161,
+     "min": [
+      9.462,
+      -4.8,
+      -56.523
+     ],
+     "max": [
+      43.177,
+      43.0,
+      -15.406
+     ],
+     "lights": [],
+     "feet": [
+      9.462,
+      -56.523,
+      43.177,
+      -15.406
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lorn-stair-arch",
+   "group": "islet-highlorn-arch",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lorn-stair-arch__0",
+     "triangles": 408,
+     "min": [
+      -2.31,
+      -0.3,
+      -3.4
+     ],
+     "max": [
+      2.8,
+      8.29,
+      11.85
+     ],
+     "lights": [],
+     "feet": [
+      -2.31,
+      -0.05,
+      2.31,
+      11.85
      ]
     }
    ]
@@ -205883,16 +205950,16 @@
    "variants": [
     {
      "node": "lorn-cloud__0",
-     "triangles": 104,
+     "triangles": 144,
      "min": [
-      -3.34,
-      0.0,
-      -2.2
+      -4.171,
+      -0.0,
+      -2.631
      ],
      "max": [
-      3.518,
-      0.528,
-      2.2
+      4.26,
+      0.676,
+      2.6
      ],
      "lights": [],
      "feet": [
@@ -205904,16 +205971,16 @@
     },
     {
      "node": "lorn-cloud__1",
-     "triangles": 76,
+     "triangles": 96,
      "min": [
-      -1.892,
+      -2.449,
       0.0,
-      -1.836
+      -2.47
      ],
      "max": [
-      2.685,
-      0.374,
-      1.728
+      3.425,
+      0.55,
+      2.236
      ],
      "lights": [],
      "feet": [
@@ -205925,16 +205992,16 @@
     },
     {
      "node": "lorn-cloud__2",
-     "triangles": 132,
+     "triangles": 192,
      "min": [
-      -3.746,
+      -4.5,
       -0.0,
-      -3.239
+      -3.774
      ],
      "max": [
-      3.699,
-      0.54,
-      2.79
+      4.386,
+      0.66,
+      3.1
      ],
      "lights": [],
      "feet": [
@@ -205948,14 +206015,14 @@
      "node": "lorn-cloud__3",
      "triangles": 240,
      "min": [
-      -4.998,
-      -14.44,
+      -5.049,
+      -1.3,
       -2.931
      ],
      "max": [
-      5.118,
-      1.612,
-      7.201
+      4.633,
+      1.3,
+      2.931
      ],
      "lights": [],
      "feet": [

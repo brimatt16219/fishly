@@ -473,7 +473,7 @@ export const DISTRICTS: readonly District[] = [
     name: 'The Whistling Arches',
     note: 'Three arches, tall enough for a mast. Fish lie under whichever hums.',
     ...onHighlorn(LORN.arches.x, LORN.arches.z),
-    radius: 28,
+    radius: 25,
     trap: [6, 14],
   },
   {
@@ -517,7 +517,7 @@ export const DISTRICTS: readonly District[] = [
     of: 'highlorn',
     name: 'The Windgate',
     note: 'One arch from peak to peak. Every ship goes under it, and it has never been in a hurry.',
-    ...onHighlorn(32, -34),
+    ...onHighlorn(42.5, -44.5),
     radius: 20,
   },
   {

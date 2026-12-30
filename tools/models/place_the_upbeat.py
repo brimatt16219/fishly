@@ -9,7 +9,7 @@ place's own middle; what stands where is in theUpbeat.ts beside it.
 """
 
 from kit import grow, model
-from near_kit import moved, outline, ring, sea_floor, shapes
+from near_kit import moved, outline, ring, shapes
 from townsfolk import FRONT, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 _SHAPE = shapes("theUpbeat")
@@ -41,17 +41,28 @@ def isle_the_upbeat(m, v):
             wet = m.uneven(moved(ring(1, 7, squash=0.72), cx + x, cz + z, size), 9, 0.08)
             m.land(grow(wet, 0.12), LAWN + 0.014, LAWN - 0.04, 0.03).paint("fenRootTop")
             m.land(wet, LAWN + 0.02, LAWN - 0.04, 0.02).paint("wallBlue")
-        sea_floor(m, bank, near=1.2, far=3.0)
+
+
+@here("upbeat-way", sits="water")
+def upbeat_way(m, v):
+    """A piece of a way over the tarn: old grey boards on posts, wide enough for two."""
+    for i in range(6):
+        z = -1.25 + i * 0.5
+        m.box(2.75 + 0.2 * m.between(-1, 1), 0.12, 0.45).at(m.between(-0.06, 0.06), 0.68, z).turn(m.between(-1.5, 1.5)).paint(m.pick(("ruinTop", "stormSlateTop", "ruinStone", "stormSlateTop")))
+    for x in (-1.15, 1.15):
+        m.box(0.16, 0.18, 3.0).at(x, 0.5, 0).paint("plankDark")
+        m.cylinder(0.13, 3.2, 6).at(x * 1.12, -2.3, -1.1).paint("plankDark")
+        m.cylinder(0.16, 0.08, 6).at(x * 1.12, 0.9, -1.1).paint("snow")
 
 
 @here("upbeat-podium", sits="water")
 def upbeat_podium(m, v):
     """Where somebody stood: eight-sided, level with the ways to it, and pale, because it is dry."""
-    m.cylinder(2.7, 0.2, 8).at(0, 0.6, 0).turn(22.5).paint("dustWhite")
-    m.cylinder(2.35, 0.03, 8).at(0, 0.8, 0).turn(22.5).paint("sand")
-    m.cylinder(1.1, 0.02, 8).at(0, 0.83, 0).turn(22.5).paint("roof")
-    m.cylinder(0.85, 0.02, 8).at(0, 0.85, 0).turn(22.5).paint("sand")
-    m.cylinder(1.5, 2.6, 8, top=1.9).at(0, -2.0, 0).paint("rockLight")
+    m.cylinder(2.7, 0.2, 8).at(0, 0.6, 0).turn(22.5).paint("ruinTop")
+    m.cylinder(2.35, 0.03, 8).at(0, 0.8, 0).turn(22.5).paint("dawnAshLight")
+    m.cylinder(1.1, 0.02, 8).at(0, 0.83, 0).turn(22.5).paint("rustStoneDark")
+    m.cylinder(0.85, 0.02, 8).at(0, 0.85, 0).turn(22.5).paint("dawnAshLight")
+    m.cylinder(1.5, 2.6, 8, top=1.9).at(0, -2.0, 0).paint("ruinStone")
     # A stick lies there still, exactly where it was put down.
     m.box(0.05, 0.05, 0.8).at(0.3, 0.87, -0.5).turn(35).paint("dustWhite")
     m.ball(0.08, 1).at(0.07, 0.89, -0.83).paint("plankDark")

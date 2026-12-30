@@ -2,8 +2,8 @@
 The outlines of Highlorn, the windy heights (task 5.139). See `big_shape.py`.
 
 A mountain in five levels: the Lee by the sea, the village Stillsteps, the Cloudbrink, and the
-Crown, a bowl among the peaks with a tarn in it. From there the great arch goes over to the
-Needle, a peak that stands alone. In the west and the north a sea of clouds lies against its
+Crown, a bowl under the summit with a tarn in it. From there the great arch goes over to the
+Needle, a peak that stands alone. In the west a sea of clouds lies against its
 cliffs. The camera looks from the south-east at first, so the ground climbs to the north-west.
 """
 
@@ -19,15 +19,15 @@ BOXES = {
     "brink": (-93, -46, -54, 31),
     "step": (-54, -16, 28, 2),
     "crown": (-54, -72, 18, -16),
-    "north": (-93, -93, 45, -72),
-    "west": (-93, -72, -54, -46),
+    "north": (-54, -93, 45, -72),
+    "west": (-93, -93, -54, -46),
     "arch": (18, -72, 45, -16),
     "needle": (45, -93, 93, 2),
     "bluff": (28, 2, 93, 93),
     "gates": (-93, 31, -16, 93),
 }
-LEVELS = {"lee": 1.2, "village": 9.0, "brink": 17.0, "crown": 26.4, "cloud": 13.0, "tarn": 25.4}
-UPBEAT, KITEHOOK, ARCHES = (-20, -46), (52, 30), (-40, 62)
+LEVELS = {"lee": 1.2, "village": 9.0, "brink": 17.0, "crown": 26.4, "cloud": 8.0, "tarn": 25.4, "needle": 34.0}
+UPBEAT, KITEHOOK, ARCHES = (-20, -46), (52, 30), (-39.5, 60.3)
 
 # --- The stairs: the middle of the head, how far down, half their width -----------------------
 STAIRS = {
@@ -39,14 +39,18 @@ STAIRS = {
 # Hanging bridges, along which way, and how high each end is.
 BRIDGES = {
     "bluff": {"x": 24.3, "z": 24, "long": 20.6, "half": 1.5, "along": "x", "from": 9.0, "to": 4.4},
-    "gates": {"x": -48.45, "z": 41.2, "long": 22.4, "half": 1.5, "along": "z", "from": 9.0, "to": 9.0},
+    "gates": {"x": -47.95, "z": 39.5, "long": 22.4, "half": 1.5, "along": "z", "from": 9.0, "to": 9.0},
 }
 # From the hole in the pier down to the spit.
-GATE_STAIR = {"x": -48.45, "z": 56.3, "half": 1.25, "long": 7.4, "high": 9.0, "landing": 4.0}
-ARCH = {"x": 32, "z": -34, "long": 30, "half": 2.4}
+GATE_STAIR = {"x": -47.95, "z": 54.6, "half": 1.25, "long": 7.4, "high": 9.0, "landing": 4.0}
+# The great arch runs from the south-west to the north-east, so that the usual camera looks through
+# it at the open sea. Its middle, half the way over its crest, how high that is, and how high the opening.
+ARCH = {"x": 42.5, "z": -44.5, "turn": 45, "half": 16.2, "wide": 2.3, "high": 39.6, "under": 33.4}
+# From the Crown up to where it springs.
+ARCH_STAIR = {"x": 28.5, "z": -33.5, "half": 1.7, "long": 11.5}
 
 # --- The ground ----------------------------------------------------------------------------------
-KEEP = [(-8, 30, 5), (-44, 2, 5), (10, -13, 6), (14, 24, 5), (-48.45, 30, 5), (18, -34, 6), (46, -34, 6), (-30, -14.5, 7), (-30, 2, 4), (-24, 30, 4), (7.5, 50, 4)]
+KEEP = [(-8, 30, 5), (-44, 2, 5), (10, -13, 6), (14, 24, 5), (-47.95, 30, 5), (18, -33.5, 5), (-30, -14.5, 7), (-30, 2, 4), (-24, 30, 4), (7.5, 50, 4)]
 _r = lambda corners, seed, by=0.7: rough(corners, seed, 4.4, by, KEEP)
 
 
@@ -58,18 +62,26 @@ def open_edge(corners, seed, by=0.6):
 
 LEE_EDGE = open_edge([(14.4, 26), (15.4, 38), (12, 47), (10, 50), (5, 50), (-4, 50.4), (-12, 48), (-16, 40), (-15.4, 29)], 3, 0.5)
 VILLAGE_EDGE = open_edge([(14, 0), (14, 21), (14, 27), (1, 27.4), (-1, 30), (-15, 30), (-22, 29), (-26, 30), (-30, 30), (-37, 32), (-45, 30), (-52, 30), (-54.6, 24)], 11)
-BRINK_EDGE = open_edge([(14, -14), (15, -5), (9, 0), (0, 3.4), (-12, 5), (-20, 3), (-26, 2), (-34, 2), (-39, 2), (-49, 2), (-54, 5), (-53, 15), (-57, 23), (-62, 23), (-67, 12), (-69, -4), (-68, -20), (-65, -34), (-60, -44), (-54, -48)], 23)
+BRINK_EDGE = open_edge([(14, -14), (15, -5), (9, 0), (0, 3.4), (-12, 5), (-20, 3), (-26, 2), (-34, 2), (-39, 2), (-49, 2), (-54, 5), (-53, 15), (-57, 23), (-61, 23), (-64.6, 12), (-66.4, -4), (-65.6, -20), (-63.6, -34), (-59.4, -44), (-54, -48)], 23)
 # The Crown goes back over the cave, whose mouth is behind the water that falls from its lip.
-CROWN = _r([(18, -38), (18, -30), (18, -22), (15, -13), (12.6, -13), (-6, -13), (-14, -11.4), (-22, -12), (-26.6, -13), (-26.6, -16), (-33.4, -16), (-33.4, -13), (-41, -10.6), (-50, -11.6), (-55, -16), (-53, -30), (-54, -46), (-50, -58), (-41, -67), (-24, -71), (-6, -71), (6, -68), (15, -60), (18, -48)], 37, 0.6)
-NEEDLE = [(45, -39), (45, -29), (49, -23), (58, -21.4), (65, -26), (66, -36), (59, -43), (50, -43)]
-NEEDLE_FOOT = [(43.6, -42), (43.6, -27), (49, -18), (61, -16.4), (71, -23), (75, -38), (71, -53), (60, -61), (49, -56)]
+CROWN = _r([(18, -38), (18, -30), (18, -22), (15, -13), (12.6, -13), (-6, -13), (-14, -11.4), (-22, -12), (-26.6, -13), (-26.6, -16), (-33.4, -16), (-33.4, -13), (-41, -10.6), (-50, -11.6), (-55, -16), (-53, -30), (-52, -46), (-48, -54), (-41.6, -62), (-32, -67), (-20, -69.2), (-8, -66.8), (1.4, -61.4), (8, -54.6), (14.6, -49)], 37, 0.6)
+NEEDLE = [(52, -58), (56, -54), (57, -49.4), (62, -47.4), (67, -50), (66.4, -55.6), (61, -58.4), (55, -60.6)]
+#: What stands in the sea: the two feet of the arch with their peaks, and the back of the mountain in two pieces.
+NEEDLE_FOOT = [(46.4, -59), (56.8, -48.6), (59, -44.6), (67.4, -46), (71, -52), (66.5, -58.5), (61.5, -64), (55, -69.4), (48.8, -67)]
+SHOULDER = [(18, -19), (27, -19.5), (35, -24), (38.8, -29.6), (28.2, -40.4), (23, -47), (18, -50.5)]
+MASSIF_SOUTH = [(-54, -47), (-54, -69), (-50, -72), (6, -72), (9, -66), (12, -59), (0, -62), (-20, -66), (-40, -62), (-46, -52)]
+MASSIF_NORTH = [(-50, -72), (6, -72), (0, -79), (-8, -85.5), (-20, -86.5), (-32, -82.5), (-42, -78)]
 
 
 def oval(x, z, rx, rz, count, turn=0.0):
     return [(x + rx * math.sin((i + turn) / count * math.tau), z + rz * math.cos((i + turn) / count * math.tau)) for i in range(count)]
 
 
-TARN = rough(oval(-20, -43.4, 25.6, 21.8, 18), 5, 5, 0.5, [(-30, -22, 5), (-20, -21.6, 5)])
+# Its shore goes in and out, but where the stream leaves it and where one goes over to the Upbeat.
+TARN = rough(
+    [(x + (x + 20) * k, z + (z + 43.4) * k) for (x, z), k in zip(oval(-20, -43.4, 25.6, 21.8, 18), (0.02, 0, 0.05, -0.05, -0.02, 0.07, 0.03, -0.05, 0.04, 0.08, 0.0, 0.06, -0.03, 0.06, 0.0, -0.05, 0.04, 0.0))],
+    5, 4, 0.7, [(-30, -22, 5), (-20, -21.6, 5)],
+)
 
 
 def area(corners):
@@ -88,9 +100,57 @@ def keyhole(outer, holes):
 
 with open(os.path.join(_PLACES, "theUpbeat.json"), encoding="utf-8") as _file:
     ISLETS = [[(x + UPBEAT[0], z + UPBEAT[1]) for x, z in one] for one in json.load(_file)["land"].values()]
-# The clouds: from the cliffs out, in two pieces that lie flush.
-CLOUD_WEST = [(-54, 26), (-57.4, 24), (-62.6, 24), (-67.8, 12), (-70, -4), (-69, -20), (-66, -34), (-61, -45), (-60, -46), (-79, -46), (-84, -34), (-88, -14), (-87, 4), (-81, 19), (-70, 28)]
-CLOUD_NORTH = [(-79, -46), (-60, -46), (-54, -49), (-51, -59), (-41.6, -68.2), (-24, -72.2), (-6, -72.2), (6.4, -69.2), (16, -61), (19, -52), (22, -58), (23, -70), (18, -81), (4, -87), (-20, -88), (-42, -80), (-58, -69), (-71, -56)]
+# The clouds: from the cliffs out to where they thin out over the water, in two pieces that lie flush,
+# and how far from the cliff a line can be thrown on them.
+CLOUD_WEST = [(-54, 27), (-57.4, 24), (-61.6, 24), (-65.4, 12), (-67.4, -4), (-66.6, -20), (-64.6, -34), (-60.4, -45), (-59, -46), (-76, -46), (-83, -31), (-88, -13), (-87.6, 4), (-82, 20), (-72, 31), (-60, 31)]
+CLOUD_NORTH = [(-76, -46), (-59, -46), (-54, -49), (-54, -69), (-64, -61), (-70.6, -53.8)]
+CLOUD_WATER = [(-55, 26), (-57.4, 24), (-61.6, 24), (-65.4, 12), (-67.4, -4), (-66.6, -20), (-64.6, -34), (-60.4, -45), (-59, -46), (-70, -46), (-75, -33), (-78, -20), (-79, -4), (-77.4, 10), (-73, 21), (-66, 28)]
+
+RIM = CLOUD_WEST[9:]
+RIM_NORTH = [CLOUD_NORTH[0], *CLOUD_NORTH[:2:-1]]
+
+
+def to_line(line, x, z):
+    """How far a spot is from a line."""
+    least = 1e9
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        dx, dz = bx - ax, bz - az
+        t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+        least = min(least, math.hypot(x - ax - dx * t, z - az - dz * t))
+    return least
+
+
+def cloud_height(x, z):
+    """The clouds lie level under the cliff, and slope away to nothing over the water."""
+    share = min(1, to_line([*reversed(RIM_NORTH), *RIM[1:]], x, z) / 11)
+    return LEVELS["cloud"] * share * share * (3 - 2 * share)
+
+
+def within(corners, x, z):
+    odd = False
+    for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1]):
+        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax:
+            odd = not odd
+    return odd
+
+
+def cloud_heads():
+    """Where the round heads of the clouds lie: wide and close under the cliff, small at the rim, and a few loose ones on the sea."""
+    out = []
+    for i in range(1, 2600):
+        x, z = -97 + (i * 0.7548776662 % 1) * 46, -74 + (i * 0.5698402909 % 1) * 112
+        over = within(CLOUD_WEST, x, z) or within(CLOUD_NORTH, x, z)
+        rim = to_line([*reversed(RIM_NORTH), *RIM[1:]], x, z)
+        if not over and (rim > 9 or math.hypot(x, z) > 97 or math.hypot(x, z) < 86 or i % 3):
+            continue
+        size = (0.62 + 0.72 * min(1, rim / 12)) * (0.86 + 0.3 * (i * 0.381 % 1)) if over else 0.5 - rim * 0.028
+        apart = 2.2 if over else 6.4
+        if any(math.hypot(x - a, z - b) < (size + c) * apart / 1.35 for a, _, b, _, _, c in out):
+            continue
+        y = cloud_height(x, z) + 0.05 if over else -0.12
+        out.append([round(x, 2), round(y, 2), round(z, 2), i * 47 % 360, i % 3, round(size, 2)])
+    return out
+
 
 # One stream through all of it: out of the tarn, and a basin under each fall.
 STREAMS = {
@@ -103,29 +163,36 @@ FALLS = [
     {"x": -30, "z": -13, "out": 0.6, "from": 25.3, "to": 16.6, "width": 2.6},
     {"x": -30, "z": 2, "out": 1.8, "from": 16.6, "to": 8.6, "width": 2.6},
     {"x": -26, "z": 30, "out": 1.6, "from": 8.6, "to": 0, "width": 2.6},
-    {"x": 25.6, "z": -30.2, "out": 3.4, "from": 24.7, "to": 0, "width": 3.2},
-    {"x": 38.6, "z": -30.2, "out": 3.4, "from": 24.7, "to": 0, "width": 2.2},
+    # Two from the lip of the great arch and one from under it, turned as the arch is.
+    {"x": 40.4, "z": -35.6, "out": 2.4, "from": 36.2, "to": 0, "width": 3.0, "turn": 45},
+    {"x": 42.3, "z": -37.3, "out": 3.0, "from": 37.0, "to": 0, "width": 3.4, "turn": 45},
+    {"x": 50.6, "z": -46.8, "out": 2.2, "from": 35.2, "to": 0, "width": 2.6, "turn": 45},
+    {"x": 45.4, "z": -47.4, "out": 0.4, "from": 33.2, "to": 0, "width": 1.6, "turn": 45},
 ]
 SLABS = [(-30, -18.6), (-30, -1), (-26, 24.4)]
 
-# Peaks: where, how far across and how high over the sea.
-PEAKS = [
-    (15, -64, 14, 62, 1), (3, -76, 10, 41, 2), (-46, -70, 9.5, 45, 3), (-33, -78, 9, 37, 4), (-59, -56, 7.5, 34, 5),
-    (62, -48, 14, 58, 6), (72, -36, 9.5, 40, 7), (50, -52, 8.5, 38, 8), (-14, -80, 9.5, 46, 9),
-]
-SPOTS = {"upbeat": UPBEAT, "kitehook": KITEHOOK, "arches": ARCHES, "square": (-12, 14), "shrine": (-60, -8), "needle": (56, -33)}
+# The crests of the mountain: the line each runs along, with how high it is over the sea there.
+CRESTS = {
+    # Round the back of the tarn, with the summit above all the rest.
+    "massif": [(-56, -52, 31), (-52, -61, 40), (-46, -68.6, 47), (-38, -74.6, 60), (-29, -76.6, 73), (-20, -77, 62), (-12, -77, 52), (-4, -74.6, 46), (3, -67.6, 35)],
+    # What the arch springs from.
+    "shoulder": [(20.6, -47, 34), (22, -42, 43), (25, -38, 38.5), (31, -32.6, 33.6)],
+    "needle": [(50.8, -63, 38), (55.4, -64, 47), (60, -61.8, 55), (65, -57.4, 43)],
+}
+SPOTS = {"upbeat": UPBEAT, "kitehook": KITEHOOK, "arches": ARCHES, "square": (-12, 14), "shrine": (-59, -8), "needle": (61, -53)}
 
 WAYS = {
     "landing": [(7.5, 56), (7.5, 48), (2, 46), (-8, 45), (-8, 28), (-10, 23.6)],
     "village": [(12, 24), (0, 23.4), (-12, 23.6), (-26, 24.4), (-38, 24.6), (-44, 21), (-44, 0), (-46, -4)],
     "lane": [(-10, 23.6), (-11, 14), (-20, 9), (-24, 16), (-24, 23)],
-    "gates": [(-44, 23), (-48.4, 26), (-48.4, 32)],
-    "brink": [(-61, 18), (-62, 6), (-62, -6), (-61, -20), (-59, -32)],
-    "step": [(-62, -2), (-52, -5), (-44, -4), (-30, -1), (-18, -4), (-8, -7), (-6, -11)],
+    "gates": [(-44, 23), (-47.9, 26), (-47.9, 32)],
+    "brink": [(-59.6, 18), (-60, 6), (-60, -6), (-59.6, -20), (-58, -32)],
+    "step": [(-60, -2), (-52, -5), (-44, -4), (-30, -1), (-18, -4), (-8, -7), (-6, -11)],
     "cave": [(-24, -4), (-24.6, -9), (-26, -13.4), (-30, -14.2)],
     "crown": [(10.8, -10), (10.8, -17), (0, -17.6), (-20, -17.4), (-30, -18.6), (-44, -18), (-50, -26), (-50, -40)],
     "upbeat": [(-20, -17.4), (-20, -24)],
-    "arch": [(10.8, -17), (13, -26), (16, -34), (24, -34), (46, -34), (54, -33)],
+    "arch": [(10.8, -17), (12.6, -26), (15, -33.5), (29, -33.5)],
+    "crest": [(31, -33), (54, -56), (61, -53)],
 }
 
 if __name__ == "__main__":
@@ -146,14 +213,19 @@ if __name__ == "__main__":
         needle=NEEDLE,
         needleFoot=NEEDLE_FOOT,
         tarn=TARN,
+        shoulder=SHOULDER,
+        massif={"south": MASSIF_SOUTH, "north": MASSIF_NORTH},
         clouds={"west": CLOUD_WEST, "north": CLOUD_NORTH},
+        cloudWater=CLOUD_WATER,
+        cloudHeads=cloud_heads(),
         streams=STREAMS,
         falls=FALLS,
         slabs=SLABS,
-        peaks=PEAKS,
+        crests=CRESTS,
         spots=SPOTS,
         stairs=STAIRS,
         gateStair=GATE_STAIR,
+        archStair=ARCH_STAIR,
         bridges=BRIDGES,
         arch=ARCH,
         ways=WAYS,

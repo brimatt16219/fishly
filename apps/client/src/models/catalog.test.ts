@@ -75,6 +75,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
 const MOST_BY_MODEL: Readonly<Record<string, number>> = {
+  // The great arch of Highlorn, 40 m high with steps all over its crest: it is ground.
+  'highlorn-arch': 1600,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,
   'peg-rails': 1950,
@@ -267,7 +269,7 @@ describe('the model files', () => {
               ofCloud ? -21 : model.sits === 'water' ? -6.6 : -4.2,
             );
             expect(lowY).toBeLessThanOrEqual(model.sits === 'ground' ? 0.4 : 13);
-            expect(highY).toBeLessThanOrEqual(model.name.startsWith('isle-') ? 64 : 13);
+            expect(highY).toBeLessThanOrEqual(model.name.startsWith('isle-') ? 74 : 13);
           } else if (model.name.startsWith('compromise-')) {
             // A ship as long as a street, with her keel in the sand and her mast in the clouds.
             expect(lowY).toBeGreaterThanOrEqual(-0.6);

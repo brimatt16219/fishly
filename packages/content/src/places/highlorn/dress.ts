@@ -20,7 +20,7 @@ import {
  * What stands on Highlorn. There is little of it, and room round everything: four houses, shrines
  * along the brink, stone lanterns by the ways, and what grows or lies where no way goes.
  */
-const { lee: SHORE, village: VILLAGE, brink: LEDGE, crown: TOP, cloud: CLOUD } = LEVEL;
+const { lee: SHORE, village: VILLAGE, brink: LEDGE, crown: TOP, needle: LAST } = LEVEL;
 
 /** Where the columns of wind stand and where they set one down, and both ends of each rope. */
 export const WINDS = {
@@ -29,7 +29,7 @@ export const WINDS = {
   brink: { from: [-59, LEDGE, -32], to: [-49.6, TOP, -33] },
 } as const;
 export const ROPES = {
-  needle: { from: [57, TOP, -25], to: [44.4, 4.4, 37.4] },
+  needle: { from: [62.4, LAST, -49.6], to: [44.4, 4.4, 37.4] },
   crown: { from: [4.6, TOP, -15.6], to: [2.6, SHORE, 47] },
   brink: { from: [-59.4, LEDGE, 19.6], to: [-35.4, VILLAGE, 27] },
 } as const;
@@ -38,17 +38,8 @@ const lampsAt = (y: number, spots: readonly Corner[]): Row[] =>
   spots.map(([x, z]): Row => ['lorn-lamp', x, y, z]);
 /** Whatever has a light in it. */
 export const LAMPS: readonly Row[] = [
-  ['lorn-house', 1.6, VILLAGE, 9.6, 0, 2],
-  ['lorn-house', -17, VILLAGE, 15.4, 0, 0],
-  ['lorn-house', -38, VILLAGE, 12, 0, 1],
-  ['lorn-house', 10.4, VILLAGE, 6.6, 0, 1],
   ['lorn-shrine', -57.6, LEDGE, -20.6, 0, 0],
-  ['lorn-shrine', 58.4, TOP, -36.4, 0, 0],
-  ['lorn-shrine', -66.2, LEDGE, 3.6, 90, 1],
-  ['lorn-shrine', -67.2, LEDGE, -9.6, 90, 1],
-  ['lorn-shrine', -65.6, LEDGE, -24.4, 90, 1],
-  ['lorn-shrine', -51.4, TOP, -21.4, 60, 1],
-  ['lorn-shrine', 12.6, SHORE, 28.4, 0, 1],
+  ['lorn-shrine', 62.6, LAST, -55.4, 0, 0],
   ...lampsAt(SHORE, [
     [-4.4, 43],
     [4.6, 43],
@@ -62,10 +53,10 @@ export const LAMPS: readonly Row[] = [
     [-41, 17],
   ]),
   ...lampsAt(LEDGE, [
-    [-64.4, 13],
-    [-65, -3],
-    [-64, -17],
-    [-62.4, -36],
+    [-62.6, 14],
+    [-64, -3],
+    [-63.2, -17],
+    [-61, -36],
     [-38, -7.4],
     [-20, -7.6],
     [6, -4.6],
@@ -75,13 +66,38 @@ export const LAMPS: readonly Row[] = [
     [-37, -14.4],
     [14.8, -18],
     [-51.6, -41],
-    [15.4, -39.4],
-    [49.6, -39],
-    [62.6, -28],
+    [15.6, -38.6],
+    [-46.6, -45.4],
+  ]),
+  ...lampsAt(LAST - 0.02, [
+    [57.6, -58],
+    [64.8, -51.4],
+  ]),
+  // Small ones along the edge of the cliff, to be seen from the sea.
+  ...lampsAt(LEDGE, [
+    [12.6, -7.4],
+    [-63, 8.6],
+    [-62, -29],
+  ]),
+  ...lampsAt(TOP, [
+    [16.4, -23.4],
+    [2, -14.4],
+    [-52.8, -31],
   ]),
 ];
 
 export const THINGS: readonly Row[] = [
+  ['lorn-shrine', -64.4, LEDGE, 3.6, 90, 1],
+  ['lorn-shrine', -64.8, LEDGE, -9.6, 90, 1],
+  ['lorn-shrine', -63.6, LEDGE, -24.4, 90, 1],
+  ['lorn-shrine', -51.4, TOP, -21.4, 60, 1],
+  ['lorn-shrine', 16.2, TOP, -29.6, -60, 1],
+  ['lorn-shrine', -62.2, LEDGE, 18.6, 60, 1],
+  ['lorn-shrine', 12.6, SHORE, 28.4, 0, 1],
+  ['lorn-house', 1.6, VILLAGE, 9.6, 0, 2],
+  ['lorn-house', -17, VILLAGE, 15.4, 0, 0],
+  ['lorn-house', -38, VILLAGE, 12, 0, 1],
+  ['lorn-house', 10.4, VILLAGE, 6.6, 0, 1],
   // The Lee.
   ['landing-bell', JETTY.x + 2.8, SHORE, JETTY.z - 4, -20],
   ['lorn-bench', -11.6, SHORE, 45.6, 200],
@@ -104,22 +120,20 @@ export const THINGS: readonly Row[] = [
   ['lorn-stone', -57, LEDGE, 2.4, 80, 2],
   ['lorn-stone', -56.6, LEDGE, -9.4, 95, 0],
   ['lorn-stone', -58.6, LEDGE, -40, 60, 1],
-  ['lorn-bench', -66.6, LEDGE, 8.4, 90],
-  ['lorn-bench', -66.6, LEDGE, -16, 90],
+  ['lorn-bench', -64, LEDGE, 11, 90],
+  ['lorn-bench', -64, LEDGE, -14, 90],
   ['lorn-cairn', -61.6, LEDGE, -42, 0, 0],
   ['lorn-cairn', 11.4, LEDGE, -4.6, 0, 0],
   ['lorn-pine', -51, LEDGE, -9, 0, 1],
   ['lorn-pine', -18, LEDGE, 1.8, 10, 0],
   ['lorn-rock', -37, LEDGE, -9.6, 60, 2],
   // The Crown.
-  ['lorn-stone', 10.4, TOP, -46, -40, 2],
-  ['lorn-stone', 14.6, TOP, -43.4, -60, 1],
+  ['lorn-stone', 9.4, TOP, -36, -40, 2],
   ['lorn-stone', -40, TOP, -20, 10, 0],
   ['lorn-cairn', 14.4, TOP, -27.6, 0, 0],
   ['lorn-bench', -15.4, TOP, -14.4, 180],
   // The Needle.
-  ['lorn-cairn', 48.6, TOP, -26.4, 0, 0],
-  ['lorn-stone', 63, TOP, -34, -60, 0],
+  ['lorn-cairn', 58.4, LAST, -50.8, 0, 0],
   // Where the wind goes up, and the posts that the ropes are made fast to.
   ...Object.values(WINDS).map(({ from: [x, y, z] }): Row => ['lorn-ring', x, y, z]),
   ...Object.values(ROPES).flatMap(({ from, to }): Row[] => {
@@ -195,9 +209,12 @@ const HEIGHTS: readonly Outline[] = [line(SHAPE.crown)];
 function line(corners: readonly (readonly number[])[]): Outline {
   return corners as unknown as Outline;
 }
-const PEAKS: readonly Outline[] = SHAPE.peaks.map(([x = 0, z = 0, across = 0]) =>
-  clear(x, z, across * 0.8),
-);
+/** What the mountain covers of the Crown, and the last ledge under its peak. */
+const PEAKS: readonly Outline[] = [
+  clear(-20, -72, 40, 14),
+  clear(-52, -56, 8, 12),
+  clear(14, -53, 9, 10),
+];
 export const STREWN: readonly Row[] = [
   ...strewn(
     LEE,
@@ -250,7 +267,7 @@ export const STREWN: readonly Row[] = [
   ),
   ...strewn(
     NEEDLE,
-    TOP,
+    LAST,
     [
       ['lorn-rock', 4],
       ['lorn-drift', 2],
@@ -264,55 +281,18 @@ export const STREWN: readonly Row[] = [
 
 // --- The sea of clouds ------------------------------------------------------------------------
 
-const { west, north } = SHAPE.clouds;
-/** The outer edge of the clouds, where they roll over and down to the sea. */
-const RIM: readonly (readonly Corner[])[] = [
-  [[-55, 27], ...line(west).slice(9).reverse().slice(0, 6)],
-  line(north).slice(10),
-];
-const heads = (area: Outline, count: number, seed: number): Row[] =>
-  scatter(
-    {
-      models: [['lorn-cloud', 3]],
-      area,
-      avoid: [],
-      y: CLOUD,
-      count,
-      gap: 1.7,
-      sizes: [0.85, 1.35],
-      seed,
-    },
-    [],
-    FOOTPRINTS,
-  ).map(
-    ({ model, x, y, z, turn = 0, variant = 0, scale = 1 }): Row => [
-      model,
-      x,
-      y,
-      z,
-      (turn * 180) / Math.PI,
-      variant,
-      scale,
-    ],
-  );
-export const CLOUDS: readonly Row[] = [
-  ...heads(line(west), 40, 17),
-  ...heads(line(north), 62, 19),
-  ...RIM.flatMap((edge) =>
-    edge.slice(1).flatMap(([bx, bz], i): Row[] => {
-      const [ax, az] = edge[i] ?? [bx, bz];
-      const long = Math.hypot(bx - ax, bz - az);
-      const count = Math.max(1, Math.round(long / 3.9));
-      return Array.from({ length: count }, (_, k): Row => {
-        const t = (k + 0.5) / count;
-        const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
-        // Its broad side looks out, away from the mountain.
-        const out = (Math.atan2(x + 20, z + 20) * 180) / Math.PI;
-        return ['lorn-cloud', x, CLOUD + 0.2, z, out, 3, 0.95 + ((i * 7 + k * 5) % 4) * 0.08];
-      });
-    }),
-  ),
-];
+/** Low heads of cloud, close and wide under the cliff, small where it thins out, and a few loose ones on the sea. */
+export const CLOUDS: readonly Row[] = SHAPE.cloudHeads.map(
+  ([x = 0, y = 0, z = 0, turn = 0, variant = 0, scale = 1]): Row => [
+    'lorn-cloud',
+    x,
+    y,
+    z,
+    turn,
+    variant,
+    scale,
+  ],
+);
 
 export const HIGHLORN_BLOCKING: Readonly<Record<string, number>> = {
   'lorn-house': 0.96,

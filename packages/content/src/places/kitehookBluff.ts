@@ -10,6 +10,11 @@ type Outline = readonly Corner[];
 
 /** Its middle in the sea. */
 export const KITEHOOK_AT = OLD_AT.kitehook;
+/** A spot of it in the sea, from its own middle. */
+export const onBluff = (x: number, z: number): { x: number; z: number } => ({
+  x: Math.round((KITEHOOK_AT.x + x) * 100) / 100,
+  z: Math.round((KITEHOOK_AT.z + z) * 100) / 100,
+});
 /** How high the top of the headland lies over the sea, and the cloud at its foot. */
 export const BLUFF = { top: 4.4, cloud: 2 } as const;
 export const BLUFF_TOP = shape.top as unknown as Outline;

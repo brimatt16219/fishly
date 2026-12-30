@@ -17,7 +17,7 @@ export const UPBEAT_FOLK: readonly Townsperson[] = [
     id: 'ambrose-tacet',
     name: 'Ambrose Tacet',
     role: 'Second cymbal',
-    ...at(-13.2, -6),
+    ...at(-11.8, -6.8),
     y: HIGH,
     turn: 40,
     reach: 2.4,

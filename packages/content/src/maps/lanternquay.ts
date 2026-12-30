@@ -50,6 +50,7 @@ export {
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
 export { HIGHLORN_AT, LEVEL as HIGHLORN_LEVEL } from '../places/highlorn/at.ts';
+export { SHAPE as HIGHLORN_SHAPE, TARN_WATER } from '../places/highlorn/shape.ts';
 export { LAMP_HEIGHT } from '../places/hollowkeel/light.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
