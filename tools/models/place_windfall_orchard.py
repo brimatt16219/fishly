@@ -281,15 +281,15 @@ def orchard_cottage(m, v):
 
 @model("orchard-bridge", GROUP)
 def orchard_bridge(m, v):
-    """A bridge along z, 5.8 m long, of split logs on two bent boughs, 1.7 m wide between its rails."""
+    """A bridge along z, 5.8 m long, of split logs on two bent boughs, 2.4 m wide between its rails."""
     half = 2.9
     rise = lambda z: 0.42 * (1 - (z / half) ** 2)
     for i in range(16):
         z = -half + (i + 0.5) * (2 * half / 16)
-        m.box(1.95, 0.1, 0.36).tilt(x=math.degrees(math.atan(0.84 * z / half ** 2))).at(0, rise(z) - 0.08, z).paint(
+        m.box(2.65, 0.1, 0.36).tilt(x=math.degrees(math.atan(0.84 * z / half ** 2))).at(0, rise(z) - 0.08, z).paint(
             ("plank", "crate", "plank", "woodPale")[i % 4]
         )
-    for x in (-0.95, 0.95):
+    for x in (-1.3, 1.3):
         for z in (-2.7, -1.35, 0, 1.35, 2.7):
             m.box(0.12, 0.85, 0.12).at(x, rise(z) - 0.1, z).paint("trunk")
         for a, b in zip((-2.7, -1.35, 0, 1.35), (-1.35, 0, 1.35, 2.7)):

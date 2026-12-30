@@ -128,10 +128,10 @@ def legs_stair(m, v):
     for i in range(steps):
         y = rise - (i + 1) * rise / steps + rise / steps
         z = (i + 0.5) * run / steps
-        m.box(1.9, 0.1, run / steps + 0.06).at(0, y - 0.1, z).paint(PLANKS[(i * 2 + v) % len(PLANKS)])
+        m.box(2.5, 0.1, run / steps + 0.06).at(0, y - 0.1, z).paint(PLANKS[(i * 2 + v) % len(PLANKS)])
     angle = math.degrees(math.atan2(rise, run))
     long = math.hypot(rise, run)
-    for x in (-1.0, 1.0):
+    for x in (-1.3, 1.3):
         with m.group() as side:
             m.box(0.12, 0.3, long).at(0, -0.36, long / 2).paint("post")
         side.tilt(x=angle).at(x, rise, 0)
@@ -150,8 +150,8 @@ def legs_bridge(m, v):
     count = 11
     for i in range(count):
         t = (i + 0.5) / count * 2 - 1
-        m.box(0.32, 0.1, 1.8).at(t * 2.2, -0.12 - 0.12 * (1 - t * t), 0).paint(("woodPale", "ivoryWarm")[i % 2])
-    for z in (-0.92, 0.92):
+        m.box(0.32, 0.1, 2.4).at(t * 2.2, -0.12 - 0.12 * (1 - t * t), 0).paint(("woodPale", "ivoryWarm")[i % 2])
+    for z in (-1.22, 1.22):
         points = [(-2.2, 0), (-1.1, -0.09), (0, -0.12), (1.1, -0.09), (2.2, 0)]
         for (ax, ay), (bx, by) in zip(points, points[1:]):
             angle = math.degrees(math.atan2(by - ay, bx - ax))
@@ -161,7 +161,7 @@ def legs_bridge(m, v):
         for x in (-2.15, 2.15):
             m.box(0.16, 1.15, 0.16).at(x, -0.1, z).paint("porcelain")
     # Boxes of roses hung on it, two on each side.
-    for z in (-1.06, 1.06):
+    for z in (-1.36, 1.36):
         for x in (-1.1, 1.1):
             m.box(1.0, 0.2, 0.24).at(x, 0.42, z).paint("rustStone")
             for i in range(3):

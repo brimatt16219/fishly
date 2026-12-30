@@ -79,7 +79,7 @@ const RIM = shape.rim;
 
 /** The hut on the third ledge, whose chimney is all that shows of it at dawn, and the hatch that its ladder comes up at. */
 export const SNAP_HUT = { x: -6.9, z: -6.9, y: LEDGE_3 } as const;
-export const SNAP_HATCH = { x: -18.4, z: -8.6, y: RIM } as const;
+export const SNAP_HATCH = { x: -19.6, z: -8.6, y: RIM } as const;
 /** What they were quarrying round. */
 export const KEEPSTONE = { x: -0.9, z: 1.4, y: FLOOR } as const;
 
@@ -120,11 +120,11 @@ const ARCHES: readonly Row[] = steps.slice(0, -1).flatMap((box, i): Row[] => {
 const LAMPS: readonly Row[] = [
   ['rose-lamp', 1.2, DECK, 28.2, 0, 1],
   ['rose-lamp', 9, RIM, 14.6, 0, 0],
-  ['rose-lamp', 17, RIM, -6.4, 90, 0],
+  ['rose-lamp', 20.6, RIM, -6.6, 90, 0],
   // Columns round the water, where the camera looks: to its west and its north.
   ['quarry-colonnade', -19.7, RIM, 0.8, 90],
   ['quarry-colonnade', -8.6, RIM, -19.8, 0],
-  ['quarry-office', -10.4, RIM, 16.1, 160],
+  ['quarry-office', -18.1, RIM, 14.8, 135],
   ['rose-lamp', 17.4, RIM, -17.2, 0, 0],
 ];
 
@@ -134,17 +134,17 @@ const THINGS: readonly Row[] = [
   ['quarry-arcade', -19.7, RIM, 0.8, 90],
   ['quarry-arcade', -8.6, RIM, -19.8, 0],
   ['quarry-gauge', 0.4, RIM, 13.9, 180],
-  ['quarry-pump', -4.6, RIM, 15.3, 180],
+  ['quarry-pump', -4.6, RIM, 17.1, 180],
   ['quarry-derrick', 9.4, RIM, -17.8, 0],
   // Blocks that were cut, and stayed.
-  ['quarry-block', 18.2, RIM, -12, 8, 0],
-  ['quarry-block', 18, RIM, -8.8, -6, 1],
-  ['quarry-block', 17.9, RIM + 1.1, -10.6, 14, 2],
-  ['quarry-block', -5.4, LAWN, 19.6, 95, 1],
+  ['quarry-block', 19.7, RIM, -12.3, 8, 0],
+  ['quarry-block', 19.6, RIM, -9.1, -6, 1],
+  ['quarry-block', 19.5, RIM + 1.1, -10.9, 14, 2],
+  ['quarry-block', 1.6, LAWN, 19.3, 4, 1],
   ['quarry-hatch', SNAP_HATCH.x, RIM, SNAP_HATCH.z, 90],
   ['quarry-barrow', -18.4, RIM, 9.2, 40],
-  ['quarry-barrow', 17, RIM, 8.8, 200],
-  ['bit-bucket', -6.6, RIM, 15, 0, 0],
+  ['quarry-barrow', 19.4, RIM, 9.2, 200],
+  ['bit-bucket', -6.2, RIM, 16.9, 0, 0],
   ['rose-cypress', -0.6, RIM, -19.4, 0, 0],
   ['rose-tub', 1.6, RIM, -19.4, 0, 2],
   ['rose-cypress', 3.8, RIM, -19.4, 0, 1],
@@ -158,9 +158,9 @@ const THINGS: readonly Row[] = [
   ['rose-tub', 18.6, RIM, 13, 0, 2],
   ['rose-hedge', 13, RIM, 16.5, 0, 0],
   ['rose-tub', -14.7, RIM, 16.6, 0, 2],
-  ['rose-tub', -18.6, RIM, 12.6, 0, 0],
+  ['rose-tub', -10.6, RIM, 17.2, 0, 0],
   ['rose-tub', 8.8, LAWN, 19, 0, 2],
-  ['rose-tub', -6.2, LAWN, 21.4, 0, 0],
+  ['rose-tub', -2.6, LAWN, 19.1, 0, 0],
   // On the first ledge: rails, and a truck that has not been anywhere.
   ['quarry-rail', -4.4, LEDGE_1, -14, 90],
   ['quarry-rail', -0.4, LEDGE_1, -14, 90],
@@ -172,12 +172,12 @@ const THINGS: readonly Row[] = [
   ['bit-boot', -10.8, LEDGE_2, 5.2, 20, 0],
   ['bit-boot', -10.7, LEDGE_2, 6, 40, 0],
   ['bit-coil', 8.6, LEDGE_2, -10.6, 0, 0],
-  ['quarry-block', -1, LEDGE_2, -10.7, 90, 1],
+  ['quarry-block', -1, LEDGE_2, -10.75, 0, 1],
   // On the third, the hut with its chimney.
   ['quarry-snap-hut', SNAP_HUT.x, LEDGE_3, SNAP_HUT.z, 0],
   ['bit-stool', -7.4, LEDGE_3, -4.4, 0, 0],
   ['ruin-rubble', -7, LEDGE_3, 7.6, 40, 0],
-  ['quarry-block', 7.6, LEDGE_3, -7.2, 84, 0],
+  ['quarry-block', 7.6, LEDGE_3, -7.3, 0, 0],
   // And on the floor what they were cutting round.
   ['quarry-keepstone', KEEPSTONE.x, FLOOR, KEEPSTONE.z, 0],
   ['quarry-chisels', 7.2, FLOOR, -3.2, 20],
