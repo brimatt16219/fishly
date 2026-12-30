@@ -147,11 +147,13 @@ import {
   BURNISHAW_AT,
   BURNISHAW_LEVEL,
   COGS,
+  ENGINE_HALL,
   FLATS,
   JETS,
   KITEHOOK_AT,
   STACKS,
   STRINGS,
+  VALVE,
 } from '@fishly/content/lanternquay';
 import {
   abroad,
@@ -1260,6 +1262,8 @@ async function start(): Promise<void> {
         jets: JETS,
         strings: STRINGS,
         stacks: STACKS,
+        hall: ENGINE_HALL,
+        valve: VALVE,
         outflow: { x: BURNISHAW_AT.x + 52, z: BURNISHAW_AT.z + 72 },
         models,
         ask: (request) => link.askHarbour(request),

@@ -28,6 +28,8 @@ const SENT_WITHIN = 250;
 const DRAWN_WITHIN = 118 + SEEN_FAR + 40;
 /** From this near something small is moved and drawn, in metres. */
 const NEAR = SEEN_FAR + 26;
+/** So near its middle one is in the hall of the Glass Engine. */
+const HALL = 16;
 /** Metres over its foot at which the top of the crane turns, from the ship's middle up to the hook, and to its rail. */
 const TURNS = 31;
 const SLUNG = 6.7;
@@ -76,6 +78,9 @@ export interface HarbourShowOptions {
   /** Stacks that breathe white steam. */
   stacks: readonly (readonly [x: number, y: number, z: number])[];
   outflow: HarbourSpot;
+  /** The hall of the Glass Engine, far off the chart, and where its boiler breathes out. */
+  hall: HarbourSpot;
+  valve: readonly [x: number, y: number, z: number];
   models: ModelLibrary;
   ask: (request: HarbourRequest) => void;
   say: (words: string, lasts?: number) => void;
@@ -387,8 +392,9 @@ export class HarbourShow {
 
   /** The files to have ready. */
   wanted(x: number, z: number): string[] {
-    const { middle } = this.options;
-    return Math.hypot(middle.x - x, middle.z - z) < SENT_WITHIN ? [PACK] : [];
+    const { middle, hall } = this.options;
+    const isBy = (spot: HarbourSpot, reach: number) => Math.hypot(spot.x - x, spot.z - z) < reach;
+    return isBy(middle, SENT_WITHIN) || isBy(hall, HALL) ? [PACK] : [];
   }
 
   // ------------------------------------------------------------ drawing
@@ -475,10 +481,12 @@ export class HarbourShow {
   }
 
   update(delta: number, seconds: number, player: { x: number; z: number }): void {
-    const { rules, middle } = this.options;
+    const { rules, middle, hall } = this.options;
     this.player = { x: player.x, z: player.z };
     this.group.visible =
-      this.offset !== undefined && this.isNear(middle.x, middle.z, DRAWN_WITHIN) && this.build();
+      this.offset !== undefined &&
+      (this.isNear(middle.x, middle.z, DRAWN_WITHIN) || this.isNear(hall.x, hall.z, HALL)) &&
+      this.build();
     if (!this.group.visible) return;
     const { clock } = this;
     const shows = (root: THREE.Object3D, reach = NEAR): boolean => {
@@ -602,6 +610,11 @@ export class HarbourShow {
       for (const [x, y, z] of stacks) {
         if (Math.random() > 0.3 || !this.isNear(x, z, NEAR)) continue;
         this.steam.add({ x, y, z, vx: 0.5, vy: 1, vz: -0.3, life: 4.5, from: 0.4, to: 1.4 });
+      }
+      const [valveX, valveY, valveZ] = this.options.valve;
+      if (Math.random() < 0.4 && this.isNear(valveX, valveZ, HALL)) {
+        const [x, y, z] = [valveX, valveY, valveZ];
+        this.steam.add({ x, y, z, vx: 0.1, vy: 0.8, vz: 0, life: 2, from: 0.2, to: 0.7 });
       }
       if (this.isAwake('outflow') && this.isNear(outflow.x, outflow.z, NEAR)) {
         const [x, z] = [

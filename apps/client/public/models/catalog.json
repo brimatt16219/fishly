@@ -263,7 +263,8 @@
   "islet-burnishaw-gallery": "islet-burnishaw-gallery.glb",
   "islet-burnishaw-court": "islet-burnishaw-court.glb",
   "islet-burnishaw-half": "islet-burnishaw-half.glb",
-  "islet-burnishaw-moves": "islet-burnishaw-moves.glb"
+  "islet-burnishaw-moves": "islet-burnishaw-moves.glb",
+  "inside-glass-engine": "inside-glass-engine.glb"
  },
  "models": [
   {
@@ -204208,6 +204209,537 @@
       -0.28,
       0.085,
       1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-fernanda-dew",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-fernanda-dew__0",
+     "triangles": 330,
+     "min": [
+      -0.41,
+      0.0,
+      -0.364
+     ],
+     "max": [
+      0.504,
+      1.28,
+      1.039
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.364,
+      0.504,
+      1.039
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-fernanda-dew-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-fernanda-dew-head__0",
+     "triangles": 140,
+     "min": [
+      -0.31,
+      -0.04,
+      -0.305
+     ],
+     "max": [
+      0.31,
+      0.78,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.305,
+      0.31,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine__0",
+     "triangles": 2420,
+     "min": [
+      -11.36,
+      -0.1,
+      -7.76
+     ],
+     "max": [
+      11.36,
+      1.24,
+      7.76
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -7.76,
+      11.36,
+      7.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-0",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-0__0",
+     "triangles": 288,
+     "min": [
+      -8.753,
+      1.0,
+      -7.82
+     ],
+     "max": [
+      8.753,
+      6.74,
+      -7.28
+     ],
+     "lights": [],
+     "feet": [
+      -8.753,
+      -7.76,
+      8.753,
+      -7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-1",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-1__0",
+     "triangles": 120,
+     "min": [
+      -11.405,
+      1.0,
+      -7.805
+     ],
+     "max": [
+      -8.407,
+      6.74,
+      -4.807
+     ],
+     "lights": [],
+     "feet": [
+      -11.363,
+      -7.763,
+      -8.492,
+      -4.892
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-2",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-2__0",
+     "triangles": 216,
+     "min": [
+      -11.42,
+      1.0,
+      -5.153
+     ],
+     "max": [
+      -10.88,
+      6.74,
+      5.153
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -5.153,
+      -11.0,
+      5.153
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-3",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-3__0",
+     "triangles": 120,
+     "min": [
+      -11.405,
+      1.0,
+      4.807
+     ],
+     "max": [
+      -8.407,
+      6.74,
+      7.805
+     ],
+     "lights": [],
+     "feet": [
+      -11.363,
+      4.892,
+      -8.492,
+      7.763
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-4",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-4__0",
+     "triangles": 288,
+     "min": [
+      -8.753,
+      1.0,
+      7.28
+     ],
+     "max": [
+      8.753,
+      6.74,
+      7.82
+     ],
+     "lights": [],
+     "feet": [
+      -8.753,
+      7.4,
+      8.753,
+      7.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-5",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-5__0",
+     "triangles": 120,
+     "min": [
+      8.407,
+      1.0,
+      4.807
+     ],
+     "max": [
+      11.405,
+      6.74,
+      7.805
+     ],
+     "lights": [],
+     "feet": [
+      8.492,
+      4.892,
+      11.363,
+      7.763
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-6",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-6__0",
+     "triangles": 216,
+     "min": [
+      10.88,
+      1.0,
+      -5.153
+     ],
+     "max": [
+      11.42,
+      6.74,
+      5.153
+     ],
+     "lights": [],
+     "feet": [
+      11.0,
+      -5.153,
+      11.36,
+      5.153
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-7",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-7__0",
+     "triangles": 120,
+     "min": [
+      8.407,
+      1.0,
+      -7.805
+     ],
+     "max": [
+      11.405,
+      6.74,
+      -4.807
+     ],
+     "lights": [],
+     "feet": [
+      8.492,
+      -7.763,
+      11.363,
+      -4.892
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-bed",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-bed__0",
+     "triangles": 428,
+     "min": [
+      -4.0,
+      0.0,
+      -0.95
+     ],
+     "max": [
+      4.0,
+      4.36,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      -4.0,
+      -0.95,
+      4.0,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-boiler",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-boiler__0",
+     "triangles": 500,
+     "min": [
+      -2.475,
+      0.0,
+      -1.488
+     ],
+     "max": [
+      1.488,
+      4.6,
+      1.67
+     ],
+     "lights": [
+      [
+       0.0,
+       1.1,
+       1.5
+      ]
+     ],
+     "feet": [
+      -1.5,
+      -1.5,
+      1.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-palm",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-palm__0",
+     "triangles": 388,
+     "min": [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.0,
+      3.73,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "engine-palm__1",
+     "triangles": 388,
+     "min": [
+      -0.77,
+      0.0,
+      -1.12
+     ],
+     "max": [
+      1.47,
+      4.53,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-bench",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-bench__0",
+     "triangles": 108,
+     "min": [
+      -1.0,
+      0.0,
+      -0.33
+     ],
+     "max": [
+      1.0,
+      1.18,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.35,
+      1.0,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-table",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-table__0",
+     "triangles": 380,
+     "min": [
+      -1.21,
+      0.0,
+      -0.56
+     ],
+     "max": [
+      1.21,
+      1.0,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.6,
+      1.2,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-carpet",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-carpet__0",
+     "triangles": 48,
+     "min": [
+      -1.2,
+      -0.02,
+      -1.8
+     ],
+     "max": [
+      1.2,
+      0.05,
+      1.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -1.8,
+      1.2,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-lamp",
+   "group": "inside-glass-engine",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "engine-lamp__0",
+     "triangles": 124,
+     "min": [
+      -0.593,
+      2.5,
+      0.03
+     ],
+     "max": [
+      0.593,
+      3.5,
+      0.5
+     ],
+     "lights": [
+      [
+       0.0,
+       3.1,
+       0.4
+      ]
      ]
     }
    ]

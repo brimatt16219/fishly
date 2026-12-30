@@ -39,6 +39,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   candlemouth: { x: -590, z: -57.8 },
   hollowkeel: { x: -239.4, z: 209 },
   crookgable: { x: -88, z: 454 },
+  burnishaw: { x: 310, z: 643 },
   'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },

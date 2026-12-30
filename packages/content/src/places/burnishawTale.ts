@@ -1,3 +1,5 @@
+import { ENGINE_FLOOR, ENGINE_ROOM } from '../insides/glassEngine.ts';
+import { inRoom } from '../insides/index.ts';
 import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onBurnishaw, SPOTS } from './burnishaw/at.ts';
 import { COURTESY, STOPS, type StopId } from './burnishaw/shape.ts';
@@ -155,6 +157,32 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
+  {
+    ...inRoom(ENGINE_ROOM, -6.9, -3.4),
+    area: 'lanternquay',
+    id: 'fernanda-dew',
+    name: 'Fernanda Dew',
+    role: 'Waters the palms',
+    y: ENGINE_FLOOR,
+    turn: 40,
+    reach: 2.5,
+    greeting: 'Warm in here, is it not?',
+    lines: [
+      'They built the engine first, and it was warm. So somebody put a palm beside it. Now there are tea tables.',
+      'The water comes in from the Basin, cools the engine, and goes out again. Some of the fish come twice a day.',
+      'The big wheel turns the crane, and the small one turns the big one. What turns the small one? Good manners.',
+    ],
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        line: 'Listen to it on the glass! This is the very best weather for a palm. She thinks that it is applause.',
+      },
+      {
+        when: { done: STEAM },
+        line: 'The needle has been to the star, they say. I was at my watering. I did wonder why the leaves clapped.',
+      },
+    ],
+  },
   by(6.4, -58.6, {
     id: 'dot-ember',
     name: 'Dot Ember',

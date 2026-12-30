@@ -1,3 +1,5 @@
+import { ENGINE_ROOM, ENGINE_VALVE, ENGINE_WHEELS } from '../../insides/glassEngine.ts';
+import { inRoom } from '../../insides/index.ts';
 import { LEVEL, onBurnishaw, SPOTS } from './at.ts';
 
 /** What the page adds to Burnishaw that moves or comes and goes: `apps/client/src/burnishaw`. All of it round the middle of the harbour. */
@@ -29,7 +31,14 @@ export const COGS: readonly Cog[] = [
   // Beside the doors of the Glass Engine.
   cog(engine.x - 15.4, UP + 3.4, engine.z + 9.4, 0, 1, 0.3),
   cog(engine.x + 15.4, UP + 3.4, engine.z + 9.4, 0, 1, -0.3),
+  // And within, on the engine itself.
+  ...ENGINE_WHEELS.map(([x, y, z, variant, speed]): Cog => {
+    const spot = inRoom(ENGINE_ROOM, x, z);
+    return [spot.x, y, spot.z, 0, variant, speed];
+  }),
 ];
+/** The middle of the hall of the Glass Engine: from in there its wheels are seen, and nothing else of the harbour. */
+export const ENGINE_HALL = inRoom(ENGINE_ROOM, 0, 0);
 
 /** Where water stands up while the fountains are awake, and how fast it goes. */
 export const JETS: readonly { x: number; y: number; z: number; up: number }[] = (
@@ -82,3 +91,6 @@ export const STACKS: readonly (readonly [x: number, y: number, z: number])[] = (
   const [seaX, seaZ] = at(x, z);
   return [seaX, y, seaZ];
 });
+const valve = inRoom(ENGINE_ROOM, ENGINE_VALVE[0], ENGINE_VALVE[2]);
+/** Where the boiler of the Glass Engine breathes out, within: a little, and often. */
+export const VALVE = [valve.x, ENGINE_VALVE[1], valve.z] as const;

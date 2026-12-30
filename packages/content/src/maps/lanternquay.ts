@@ -30,7 +30,7 @@ export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { BRUSHWORK_AT, BRUSHWORK_COVE } from '../places/brushworkCove.ts';
 export { BURNISHAW_AT, LEVEL as BURNISHAW_LEVEL } from '../places/burnishaw/at.ts';
-export { COGS, JETS, STACKS, STRINGS } from '../places/burnishaw/dress.ts';
+export { COGS, ENGINE_HALL, JETS, STACKS, STRINGS, VALVE } from '../places/burnishaw/dress.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export { EVENING_AT } from '../places/crookgable/at.ts';

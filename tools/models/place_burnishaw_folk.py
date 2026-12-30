@@ -207,6 +207,40 @@ def goodwin_head(m, v):
     m.box(0.4, 0.04, 0.18).at(0, 0.37, 0.3).paint("bootLeatherDark")
 
 
+@townsperson("fernanda-dew")
+def fernanda(m, v):
+    """Fernanda Dew, who waters the palms: a long green coat, a cream apron with a deep pocket, and a copper can with a very thin spout."""
+    legs(m, "clothNavy", "bootLeatherDark", leg=0.17)
+    m.lathe([(0.37, 0.3), (0.27, HIP + 0.1)], 9).paint("leavesLight")
+    body(m, "leavesLight", width=0.5, depth=0.32, belt="bootLeather")
+    m.box(0.36, 0.72, 0.06).at(0, 0.38, 0.27).tilt(x=-7).paint(WHITE)
+    m.box(0.24, 0.16, 0.05).at(0, 0.58, 0.31).paint("woodPale")
+    for x in (-0.06, 0.05):
+        m.box(0.05, 0.16, 0.03).at(x, 0.66, 0.34).paint("palmLeaf")
+    m.box(0.44, 0.12, 0.36).at(0, HIP + 0.5, 0).paint(WHITE)
+    arm(m, -1, "leavesLight", "skinDark", width=0.52, forward=14, bend=30)
+    hand = arm(m, 1, "leavesLight", "skinDark", width=0.52, forward=30, bend=58)
+    with hand, m.group() as can:
+        m.lathe([(0.17, 0), (0.17, 0.26), (0.12, 0.32)], 9).paint("rustStone")
+        m.lathe([(0.18, 0.05), (0.18, 0.09)], 9).paint(GOLD)
+        m.box(0.04, 0.05, 0.42).at(0, 0.2, 0.32).tilt(x=-32).paint("rustStone")
+        m.box(0.1, 0.1, 0.05).at(0, 0.33, 0.52).paint(GOLD)
+        m.box(0.04, 0.04, 0.3).at(0, 0.4, -0.04).paint(GOLD)
+    can.tilt(x=88).at(0, -0.36, -0.44)
+
+
+@head_of("fernanda-dew")
+def fernanda_head(m, v):
+    skull(m, "skinDark")
+    eyes(m)
+    hair_cap(m, "hairDark", back=0.26)
+    m.ball(0.17).at(0, 0.44, -0.16).paint("hairDark")
+    # A leaf that she has forgotten there.
+    m.box(0.07, 0.03, 0.3).at(0.12, 0.52, -0.06).turn(30).tilt(z=12).paint("palmLeaf")
+    for x in (-0.29, 0.29):
+        m.box(0.04, 0.09, 0.05).at(x, -0.04, 0.04).paint(GOLD)
+
+
 @townsperson("dot-ember")
 def dot(m, v):
     """Dot Ember, who is nine: an engine driver's blue overalls, a red scarf, and a slate with a great many strokes."""
