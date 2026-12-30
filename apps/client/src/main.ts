@@ -638,6 +638,8 @@ const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
 /** How far over the sea the picture reaches past what it looks at, in metres, before what lies out there is built for it. */
 const HIGH_UP = 12;
+/** How far the heads of the old cloud stand up out of it, in metres, at the most. */
+const CLOUD_HEADS = 0.3;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
@@ -4013,7 +4015,9 @@ async function start(): Promise<void> {
     if (level === undefined) return ground === undefined;
     const { x: fromX, z: fromZ } = player.position;
     // Nothing may stand in the pool there, and it may not be on a step over the player's.
-    return (ground ?? level) <= level + 0.06 && walk?.castReaches(fromX, fromZ, x, z) === true;
+    // The old cloud under Highlorn has heads that stand up out of it, and a float lies on those too.
+    const softly = inside(OLD_CLOUD, x, z) ? CLOUD_HEADS : 0.06;
+    return (ground ?? level) <= level + softly && walk?.castReaches(fromX, fromZ, x, z) === true;
   };
 
   // --- Fishing ---

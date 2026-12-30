@@ -26,7 +26,7 @@ BOXES = {
     "bluff": (28, 2, 93, 93),
     "gates": (-93, 31, -16, 93),
 }
-LEVELS = {"lee": 1.2, "village": 9.0, "brink": 17.0, "crown": 26.4, "cloud": 8.0, "tarn": 25.4, "needle": 34.0}
+LEVELS = {"lee": 1.2, "village": 9.0, "brink": 17.0, "crown": 26.4, "cloud": 13.0, "tarn": 25.4, "needle": 34.0}
 UPBEAT, KITEHOOK, ARCHES = (-20, -46), (52, 30), (-39.5, 60.3)
 
 # --- The stairs: the middle of the head, how far down, half their width -----------------------
@@ -101,12 +101,13 @@ def keyhole(outer, holes):
 with open(os.path.join(_PLACES, "theUpbeat.json"), encoding="utf-8") as _file:
     ISLETS = [[(x + UPBEAT[0], z + UPBEAT[1]) for x, z in one] for one in json.load(_file)["land"].values()]
 # The clouds: from the cliffs out to where they thin out over the water, in two pieces that lie flush,
-# and how far from the cliff a line can be thrown on them.
+# and where a line can be thrown on them: right under the rock nobody would see the float.
 CLOUD_WEST = [(-54, 27), (-57.4, 24), (-61.6, 24), (-65.4, 12), (-67.4, -4), (-66.6, -20), (-64.6, -34), (-60.4, -45), (-59, -46), (-76, -46), (-83, -31), (-88, -13), (-87.6, 4), (-82, 20), (-72, 31), (-60, 31)]
 CLOUD_NORTH = [(-76, -46), (-59, -46), (-54, -49), (-54, -69), (-64, -61), (-70.6, -53.8)]
-CLOUD_WATER = [(-55, 26), (-57.4, 24), (-61.6, 24), (-65.4, 12), (-67.4, -4), (-66.6, -20), (-64.6, -34), (-60.4, -45), (-59, -46), (-70, -46), (-75, -33), (-78, -20), (-79, -4), (-77.4, 10), (-73, 21), (-66, 28)]
+CLOUD_WATER = [(-66.4, 17.6), (-67.8, 12), (-69.6, -4), (-68.8, -20), (-66.8, -34), (-64.6, -42), (-67, -42), (-72.4, -31), (-77.4, -15), (-79, -4), (-77.4, 6), (-73, 16), (-69, 20)]
 
-RIM = CLOUD_WEST[9:]
+# Down at the village they are thin too, or they would stand over it like a wall.
+RIM = [*CLOUD_WEST[9:], CLOUD_WEST[0]]
 RIM_NORTH = [CLOUD_NORTH[0], *CLOUD_NORTH[:2:-1]]
 
 

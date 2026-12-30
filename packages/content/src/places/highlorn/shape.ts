@@ -246,7 +246,10 @@ const streamed = (
   flow,
 });
 export const POOLS: Partial<Record<PartId, NonNullable<GroundData['pools']>>> = {
-  brink: [{ habitat: CLOUD_WATER, y: LEVEL.cloud, outline: line(shape.cloudWater), cloud: true }],
+  // A float lies on the heads of the clouds, which stand up out of them.
+  brink: [
+    { habitat: CLOUD_WATER, y: LEVEL.cloud + 0.6, outline: line(shape.cloudWater), cloud: true },
+  ],
   crown: [
     streamed('crown', 'crown', LEVEL.crown + 0.16, [
       [-30, -23.4],
