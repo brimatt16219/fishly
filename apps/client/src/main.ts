@@ -7527,6 +7527,8 @@ async function start(): Promise<void> {
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
     footing?.heightAt(x, SHORE_HEIGHT + 2, z) ??
+    // Where there is nothing so low, such as on the platforms of Burnishaw: whatever there is.
+    footing?.topAt(x, z) ??
     SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
   const landAt = (x: number, z: number): void => {

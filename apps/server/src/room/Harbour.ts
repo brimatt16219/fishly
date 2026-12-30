@@ -201,8 +201,12 @@ export class Harbour {
     const { train } = this.rules;
     const stop = train.stops.find((one) => one.id === id);
     if (!stop || !this.room.stands(seat, stop.platform, train.reach + REACH_SLACK)) return 'away';
-    const next = this.railway.nextAt(this.host.clock() - LATE, id);
-    if (!next.stands) return 'gone';
+    // It stands there now, or did when the page sent this.
+    const clock = this.host.clock();
+    const next = [clock, clock - LATE]
+      .map((at) => this.railway.nextAt(at, id))
+      .find(({ stands }) => stands);
+    if (!next) return 'gone';
     for (let carriage = 0; carriage < train.carriages; carriage++) {
       if (!this.sit(seat, carriageId(next.train, carriage), train.body)) continue;
       this.rides.set(seat.id, { on: 'train', train: next.train, from: id, leaves: false });
@@ -214,8 +218,9 @@ export class Harbour {
   private boardLift(seat: Seat, id: string): HarbourProblem | undefined {
     const { lifts } = this.rules;
     const lift = lifts.each.find((one) => one.id === id);
-    const at = lift && liftAt(lifts, lift, this.host.clock() - LATE).at;
     if (!lift) return 'away';
+    const clock = this.host.clock();
+    const at = liftAt(lifts, lift, clock).at ?? liftAt(lifts, lift, clock - LATE).at;
     const isBy = (end: 'low' | 'high') =>
       this.room.stands(seat, lift[end], lifts.reach + REACH_SLACK);
     if (!isBy('low') && !isBy('high')) return 'away';

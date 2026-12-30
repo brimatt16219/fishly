@@ -35,10 +35,10 @@ const stopOf = (id: string) => {
   if (!stop) throw new Error(`no stop ${id}`);
   return stop;
 };
-/** A second after a train has come to a stop. */
+/** The very moment at which a train has come to a stop. */
 const standsAt = (id: string): number => {
-  for (let at = 0; at < train.round * 2; at += 0.5) {
-    if (railway.nextAt(at, id).stands && !railway.nextAt(at - 0.5, id).stands) return at + 1;
+  for (let at = 0; at < train.round * 2; at += 0.1) {
+    if (railway.nextAt(at, id).stands && !railway.nextAt(at - 0.1, id).stands) return at;
   }
   throw new Error(`no train at ${id}`);
 };
@@ -129,7 +129,7 @@ describe('the lifts of Burnishaw', () => {
   const standsLow = (): number => {
     for (let at = 40; at < 200; at += 0.5) {
       if (liftAt(lifts, lift, at).at === 'low' && liftAt(lifts, lift, at - 0.5).at !== 'low')
-        return at + 1;
+        return at;
     }
     throw new Error('it never comes down');
   };
