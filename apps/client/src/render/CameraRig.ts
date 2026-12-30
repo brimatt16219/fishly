@@ -84,8 +84,22 @@ export class CameraRig {
       DISTANCE,
       Math.ceil(halfHeight / Math.tan(PITCH) + TALLEST / Math.sin(PITCH)),
     );
-    this.camera.far = this.distance + BEYOND;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** How much farther off than what it looks at the sea in the middle of the picture lies, level with the sea: a long way from the top of a mountain. */
+  get overlook(): number {
+    return Math.max(0, this.focus.y) / Math.tan(PITCH);
+  }
+
+  /** The spot of the sea in the middle of the picture, or, by a share, one on the way there from what the camera looks at. */
+  seaInView(into: THREE.Vector3, share = 1): THREE.Vector3 {
+    const past = this.overlook * share;
+    return into.set(
+      this.focus.x - Math.sin(this.yaw) * past,
+      0,
+      this.focus.z - Math.cos(this.yaw) * past,
+    );
   }
 
   /** Which way the camera looks from, about the upright axis, in radians. */
@@ -199,6 +213,14 @@ export class CameraRig {
       const t = this.turnTime / TURN_SECONDS;
       const eased = t * t * (3 - 2 * t);
       this.yaw = this.turnFrom + (this.turnTo - this.turnFrom) * eased;
+    }
+
+    // From high up the sea lies deeper in the picture, and is drawn all the same.
+    const deeper = Math.ceil(Math.max(0, this.focus.y) / Math.sin(PITCH) / 10) * 10;
+    const far = this.distance + BEYOND + deeper;
+    if (this.camera.far !== far) {
+      this.camera.far = far;
+      this.camera.updateProjectionMatrix();
     }
 
     const cosPitch = Math.cos(PITCH);

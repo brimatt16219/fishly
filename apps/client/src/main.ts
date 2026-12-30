@@ -636,6 +636,8 @@ import { WorksDesk } from './works/WorksDesk';
 
 const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
+/** How far over the sea the picture reaches past what it looks at, in metres, before what lies out there is built for it. */
+const HIGH_UP = 12;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
@@ -1525,6 +1527,8 @@ async function start(): Promise<void> {
     write: writeStored,
   });
   const rig = new CameraRig();
+  const seaMiddle = new THREE.Vector3();
+  const farInView = new THREE.Vector3();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
   if (world) world.prepare = (thing) => pipeline.prepare(thing);
@@ -6172,10 +6176,10 @@ async function start(): Promise<void> {
       auras.update(0, rig.camera, rig.pixelsPerMetre);
       gearAuras.update(0, rig.camera, rig.pixelsPerMetre, rig.focus);
       weatherShow.update(weatherFrame(0));
-      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
       if (world) castNearView(world.cells, rig.camera);
       sun.update(rig.focus);
-      water.update(rig.focus, seconds);
+      water.update(rig.seaInView(seaMiddle), seconds);
       world?.faceCamera(rig.yawAngle);
       pipeline.render(offset);
     },
@@ -10912,10 +10916,13 @@ async function start(): Promise<void> {
           ],
         },
       }),
-      // A flight over a place looks at what is far from the player.
-      ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),
+      // A flight over a place looks at what is far from the player, and so does whoever
+      // stands high on a mountain: from there the picture reaches out over the sea.
+      ...((views.landing.going || photo.isOpen || rig.overlook > HIGH_UP) && {
+        seen: rig.seaInView(farInView, 0.5),
+      }),
     });
-    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -11542,7 +11549,7 @@ async function start(): Promise<void> {
       bobbers: afloat(),
       shoal: seaShoals.shadows(player.position.x, player.position.z),
     });
-    water.update(rig.focus, seconds);
+    water.update(rig.seaInView(seaMiddle), seconds);
     runPools(seconds);
     runDusk(sky.dark);
     // Whatever floats in lava lies in a dark patch it has cooled, which grows from the moment it lands.

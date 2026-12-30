@@ -357,12 +357,19 @@ def step(m, v):
     terrace(m, "step", "crown", CROWN, SNOW, (SHADE, "rockLight", SHADE), 20, only=["crown"], trail=("dawnAshLight", "rock"))
     crown_cliff(m, (-56, -17.4, 28, 2))
     # The mouth of the cave, behind the water: the rock hangs over it, and the stream runs out to its lip.
-    for x in (-32.9, -27.1):
+    for x in (-34.7, -25.3):
         m.box(1.1, CROWN - BRINK - 1.0, 3.2).at(x, BRINK - 0.1, -14.5).paint("rockDark")
-    m.box(7.4, 1.3, 3.6).at(-30, CROWN - 1.45, -14.6).paint("rock")
-    m.box(6.4, 0.12, 3.4).at(-30, CROWN - 0.15, -14.6).paint(SNOW)
+    m.box(11.0, 1.3, 3.6).at(-30, CROWN - 1.45, -14.6).paint("rock")
+    m.box(10.0, 0.12, 3.4).at(-30, CROWN - 0.15, -14.6).paint(SNOW)
     m.box(2.6, 0.1, 3.7).at(-30, CROWN - 0.1, -14.6).paint("fenStoneWet")
-    flat(m, [(-32.4, -16.02 + 0.0), (-32.4, -15.96), (-27.6, -15.96), (-27.6, -16.02)], BRINK + 0.02).paint("rockDark")
+    # An arch of old stones round it, and dark within.
+    m.box(2.6, 2.7, 0.24).at(-30, BRINK, -15.95).paint("voidBlack")
+    m.box(1.7, 0.5, 0.24).at(-30, BRINK + 2.7, -15.95).paint("voidBlack")
+    for s in (-1, 1):
+        for i in range(4):
+            m.box(0.66 - 0.05 * (i % 2), 0.68, 0.6).at(-30 + s * 1.62, BRINK + i * 0.68, -15.8).paint(("ruinStone", "ruinTop")[(i + (s > 0)) % 2])
+        m.box(0.8, 0.6, 0.6).tilt(z=s * 34).at(-30 + s * 1.2, BRINK + 2.7, -15.8).paint("ruinTop")
+    m.box(1.3, 0.56, 0.66).at(-30, BRINK + 3.18, -15.78).paint("ruinStone")
 
 
 def crown_foot(x, z):

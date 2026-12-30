@@ -25,8 +25,8 @@ const HALF = 'gone-ahead';
 
 /** The low bell on the Cloudbrink and the high one on the Needle, and where whoever rings them stands. */
 export const BELLS = {
-  low: { x: -55, z: -17.4, y: LEDGE, turn: 90, ring: { x: -57.2, z: -17.4 } },
-  high: { x: 59.6, z: -58, y: LAST, turn: 0, ring: { x: 59.6, z: -56 } },
+  low: { x: -64.2, z: -19.4, y: LEDGE, turn: 90, ring: { x: -62.2, z: -19.4 } },
+  high: { x: 59.8, z: -57.6, y: LAST, turn: 0, ring: { x: 59.8, z: -55.6 } },
 } as const;
 /** Where half a pair of curtains has blown to, on a pole that nobody put there. */
 export const DAY_CURTAIN = { x: 13.4, z: -32.8, y: TOP } as const;
@@ -62,12 +62,12 @@ export const HIGHLORN_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  by(-57.2, -19.6, {
+  by(-62.8, -22, {
     id: 'ingrith-fell',
     name: 'Ingrith Fell',
     role: 'Keeper of the low bell',
     y: LEDGE,
-    turn: 270,
+    turn: 110,
     reach: 2.2,
     greeting: 'Stand here. You see more.',
     lines: [
@@ -399,10 +399,10 @@ const THOSE_WHO_WAIT: Quest = {
   giver: 'sigrun-hale',
   needs: { level: 20 },
   starts: {
-    ...onHighlorn(-62, -22),
+    ...onHighlorn(-62.4, -12.4),
     reach: 2,
     time: ['dawn'],
-    sight: { kind: 'lights', ...onHighlorn(-62, -22), y: LEDGE + 0.7 },
+    sight: { kind: 'lights', ...onHighlorn(-64, -14), y: LEDGE + 0.7 },
   },
   ask: [
     'Five small lights lie on the stone, in a row. As you bend down, one after another goes out. The highest first.',

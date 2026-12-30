@@ -205559,9 +205559,9 @@
    "variants": [
     {
      "node": "isle-highlorn-step__0",
-     "triangles": 2009,
+     "triangles": 2162,
      "min": [
-      -55.445,
+      -55.456,
       -1.8,
       -18.0
      ],
@@ -205615,7 +205615,7 @@
    "variants": [
     {
      "node": "isle-highlorn-crown__0",
-     "triangles": 2801,
+     "triangles": 2775,
      "min": [
       -66.162,
       -4.8,

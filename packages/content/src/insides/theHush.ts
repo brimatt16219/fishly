@@ -73,9 +73,9 @@ export const THE_HUSH: Inside = {
       kind: 'door',
       a: {
         ...mouth,
-        reach: 1.5,
+        reach: 1.9,
         label: 'Behind the water',
-        stand: { x: mouth.x, z: mouth.z + 1.2, facing: 0 },
+        stand: { x: mouth.x, z: mouth.z + 1.4, facing: 0 },
       },
       b: {
         room: HUSH_ROOM,

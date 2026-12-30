@@ -28,7 +28,7 @@ const lampsAt = (y: number, spots: readonly Corner[]): Row[] =>
 /** Whatever has a light in it. */
 export const LAMPS: readonly Row[] = [
   ['lorn-shrine', -57.6, LEDGE, -20.6, 0, 0],
-  ['lorn-shrine', 62.6, LAST, -55.4, 0, 0],
+  ['lorn-shrine', 62.6, LAST, -57.9, 0, 0],
   ...lampsAt(SHORE, [
     [-4.4, 43],
     [4.6, 43],
@@ -42,6 +42,8 @@ export const LAMPS: readonly Row[] = [
     [-41, 17],
   ]),
   ...lampsAt(LEDGE, [
+    [-32.5, -15.2],
+    [-27.5, -15.2],
     [-62.6, 14],
     [-64, -3],
     [-63.2, -17],
@@ -59,7 +61,7 @@ export const LAMPS: readonly Row[] = [
     [-46.6, -45.4],
   ]),
   ...lampsAt(LAST - 0.02, [
-    [57.6, -58],
+    [57.2, -59.6],
     [64.8, -51.4],
   ]),
   // Small ones along the edge of the cliff, to be seen from the sea.
@@ -124,8 +126,8 @@ export const THINGS: readonly Row[] = [
   // The Needle.
   ['lorn-cairn', 58.4, LAST, -50.8, 0, 0],
   // The two bells that the tale is about (`BELLS` in `highlornTale.ts`), and what blew up to the Crown.
-  ['lorn-bell', -55, LEDGE, -17.4, -90],
-  ['lorn-bell', 59.6, LAST, -58, 0],
+  ['lorn-bell', -64.2, LEDGE, -19.4, 90],
+  ['lorn-bell', 59.8, LAST, -57.6, 0],
   ['lorn-curtain', 13.4, TOP, -34.6, 0],
   // Where the wind goes up, and the posts that the ropes are made fast to.
   ...Object.values(WINDS).map(({ from: [x, y, z] }): Row => ['lorn-ring', x, y, z]),
