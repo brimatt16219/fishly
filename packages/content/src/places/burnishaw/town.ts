@@ -160,6 +160,26 @@ export const TOWN_LAMPS: readonly Row[] = [
   ).map(([x, y, z, turn]): Row => ['burn-lights', x, y + 4.6, z, turn]),
 ];
 
+/** Where the great lamps hang that the lever wakes, each line 16 m from mast to mast. The first two are by the lever itself. */
+export const LAMP_LINES: readonly (readonly [x: number, y: number, z: number, turn: 0 | 90])[] = [
+  [-28, Y, -12, 90],
+  [-28, Y, 4, 90],
+  [-28, Y, 20, 90],
+  [-28, Y, 36, 90],
+  [40, Y, 4, 90],
+  [40, Y, 20, 90],
+  [40, Y, 36, 90],
+  [-14, Y, -22, 0],
+  [18, Y, -22, 0],
+  [-24, UP, -62, 0],
+  [12, UP, -62, 0],
+  [36, UP, -62, 0],
+];
+/** The masts at both ends of those lines, one where two of them meet. */
+const LAMP_MASTS = LAMP_LINES.flatMap(([x, y, z, turn]) =>
+  [-8, 8].map((end) => (turn === 90 ? ([x, y, z + end] as const) : ([x + end, y, z] as const))),
+).filter(([x, , z], i, all) => all.findIndex((one) => one[0] === x && one[2] === z) === i);
+
 const mast = (x: number, y: number, z: number): Row => ['burn-mast', x, y, z];
 export const TOWN_THINGS: readonly Row[] = [
   ...HOUSES,
@@ -179,6 +199,7 @@ export const TOWN_THINGS: readonly Row[] = [
       [-54, UP, -53.4],
     ] as const
   ).map(([x, y, z]) => mast(x, y, z)),
+  ...LAMP_MASTS.map(([x, y, z]) => mast(x, y, z)),
   // What wakes the lamps, the fountains and the warm outflow (`../../burnishaw.ts`).
   ['burn-engine-works', -31.4, Y, -5, 0, 0],
   ['burn-engine-works', -48.6, UP, -30.6, 0, 1],

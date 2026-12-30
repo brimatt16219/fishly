@@ -1,6 +1,7 @@
 import { ENGINE_ROOM, ENGINE_VALVE, ENGINE_WHEELS } from '../../insides/glassEngine.ts';
 import { inRoom } from '../../insides/index.ts';
 import { LEVEL, onBurnishaw, SPOTS } from './at.ts';
+import { LAMP_LINES } from './town.ts';
 
 /** What the page adds to Burnishaw that moves or comes and goes: `apps/client/src/burnishaw`. All of it round the middle of the harbour. */
 const { quay: Y, up: UP } = LEVEL;
@@ -61,23 +62,10 @@ export const JETS: readonly { x: number; y: number; z: number; up: number }[] = 
 });
 
 type Hung = readonly [x: number, y: number, z: number, turn: number];
-/** Strings of lamps that are lit only while the great lamps are awake: over the walks by the water. */
-export const STRINGS: readonly Hung[] = (
-  [
-    [-28, Y + 6.4, 20, 90],
-    [-28, Y + 6.4, 36, 90],
-    [38, Y + 6.4, 4, 90],
-    [38, Y + 6.4, 20, 90],
-    [38, Y + 6.4, 36, 90],
-    [-14, Y + 6.4, -22, 0],
-    [18, Y + 6.4, -22, 0],
-    [-24, UP + 6, -58, 0],
-    [12, UP + 6, -58, 0],
-    [36, UP + 6, -58, 0],
-  ] as const
-).map(([x, y, z, turn]) => {
+/** Strings of lamps that are lit only while the great lamps are awake: from mast to mast over the walks by the water. */
+export const STRINGS: readonly Hung[] = LAMP_LINES.map(([x, y, z, turn]) => {
   const [seaX, seaZ] = at(x, z);
-  return [seaX, y, seaZ, turn];
+  return [seaX, y + 4.6, seaZ, turn];
 });
 
 /** The tops of the stacks that breathe white steam. */

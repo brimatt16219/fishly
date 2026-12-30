@@ -285,7 +285,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The train** goes round on slender iron arches, 10.6 m up, so that nobody is ever in its way and every boat goes under. Two trains, five stops, about two minutes round. One gets on where it stands and off at any stop; whoever leaves the game aboard wakes on the landing that is nearest to the last stop.
 - **Five steam lifts,** one at each stop and one to the Upstairs, go up and down by themselves. Two broad stairs go up as well.
 - **The Courtesy** is the bridge over the way in. Boats without a mast go under. For one with a mast it rises, once nobody stands on it, and it never comes down while a boat is under it. There is always the way round the Basin on foot.
-- **Machines:** a lever and two valves. Each wakes its part for everybody for four minutes (all the great lamps; the fountains; the warm outflow), and some fish bite only then.
+- **Machines:** a lever and two valves. Each wakes its part for everybody for four minutes (the great lamps, hung from mast to mast along the quays and before the glass hall; the fountains; the warm outflow), and some fish bite only then.
 - **Airships:** three, slowly between the towers. Now and then one drops a parcel into the water near by, inside the limits of what floats by.
 - **Two waters,** the Basin and the warm outflow, and five fish: Rivet Rudd (Common), Spring Tench (Uncommon, while the fountains are awake), Samovar Bream (Rare), Overwound Pike (Epic) and **The Night Express** (Legendary), a long fish with a row of lit windows. Tench, pike and Express bite only while a machine is awake.
 - **An inside,** the Glass Engine: a winter garden with an engine in it, or the other way round. Two wheels turn there, a boiler breathes out, palms stand in copper tubs, and the pool that cools the engine is water of the Basin, to be fished in.
@@ -2024,12 +2024,12 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 **Built, the four of Burnishaw** (task 5.138; names, levels, ways and numbers proposed), measured in the same way, where the Slow Waltz brings 16,070 and Day Job 19,610:
 
-| Rod                          | Level | Lure / luck / Control / Calm / kg | Coins an hour                                             | Its way                                     |
-| ---------------------------- | ----- | --------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| Head of Steam, showpiece     | 86    | 86 / 266 / 31 / 33 / 38,000       | 13,810, and 20,660 while it blows off: about 17,000 on the whole | A Full Head, a riddle of Thaddeus Ratchet's |
-| Some Assembly, shop          | 62    | 64 / 142 / 28 / 26 / 16,000       | 12,520                                                    | 240,000 coins on Brass Row                  |
-| On the Dot, tale             | 66    | 69 / 172 / 28 / 29 / 18,000       | 11,680                                                    | One Tooth Short                             |
-| Return to Sender, the fourth | 74    | 74 / 198 / 29 / 29 / 25,000       | 12,450                                                    | Not Known Here, an errand of Goodwin Latch's |
+| Rod                          | Level | Lure / luck / Control / Calm / kg | Coins an hour                                                    | Its way                                      |
+| ---------------------------- | ----- | --------------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| Head of Steam, showpiece     | 86    | 86 / 266 / 31 / 33 / 38,000       | 13,810, and 20,660 while it blows off: about 17,000 on the whole | A Full Head, a riddle of Thaddeus Ratchet's  |
+| Some Assembly, shop          | 62    | 64 / 142 / 28 / 26 / 16,000       | 12,520                                                           | 240,000 coins on Brass Row                   |
+| On the Dot, tale             | 66    | 69 / 172 / 28 / 29 / 18,000       | 11,680                                                           | One Tooth Short                              |
+| Return to Sender, the fourth | 74    | 74 / 198 / 29 / 29 / 25,000       | 12,450                                                           | Not Known Here, an errand of Goodwin Latch's |
 
 - **Head of Steam** takes ten catches to fill, and keeps what it has. Let go with the second button, it blows off for a minute: every second on the fish counts 2.2 times, bites come in half the time, and fish are 35% heavier.
 - **Some Assembly** strikes three great blows by itself, breaks into four pieces that lie on the track, and is whole again once the bar has been over them all.

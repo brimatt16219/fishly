@@ -684,3 +684,22 @@ Ebb Street and The Lowering once more, after their balustrades had become repeat
 | Ebb Street, at 20:36                | 2.97  | 3.04   | 4.09 | 279,000   | 121   |
 | Ebb Street, at 20:36, again         | 2.93  | 3.01   | 3.11 | 279,000   | 121   |
 | The Lowering, at 20:36              | 3.37  | 3.40   | 3.48 | 305,000   | 159   |
+
+### Burnishaw beside Lanternquay (task 5.138)
+
+Taken 2026-12-29 in the same way (`fishly.measure(24, 8)`, five turns, high quality, 1280 by 800, WebGPU, clear weather). Other work ran on the computer, so each row stands beside the old quay of Lanternquay from the same run, and turns that this work plainly spoiled (the old quay itself at 5.5 to 7.3 ms, the crane once at 6.3) were taken again or left out.
+
+| Place                                   | Middle     | The old quay in that run | Triangles | Draws |
+| --------------------------------------- | ---------- | ------------------------ | --------- | ----- |
+| Burnishaw, the landing                  | 4.20       | 4.78                     | 209,000   | 163   |
+| Burnishaw, under the crane, first turn  | 3.98       | 3.98                     | 328,000   | 183   |
+| Burnishaw, under the crane, second turn | 3.73       | 4.20                     | 329,000   | 187   |
+| Burnishaw, under the crane, third turn  | 3.91       | 4.24                     | 328,000   | 183   |
+| Burnishaw, the fountain court           | 3.33       | 4.85                     | 260,000   | 143   |
+| Burnishaw, before the Glass Engine      | 4.20       | 4.78                     | 242,000   | 146   |
+| The landing, at 20:36                   | 3.62       | 4.35                     | 208,000   | 161   |
+| Under the crane, at 20:36, two turns    | 3.98, 3.95 | 4.13, 4.38               | 342,000   | 206   |
+| Brass Row, at 20:36                     | 3.95       | 4.20                     | 268,000   | 178   |
+| Before the Glass Engine, at 20:36       | 3.80       | 4.35                     | 251,000   | 153   |
+
+The crane is the dearest spot, and level with the old quay at most. Trains, lifts, crane and airships were moving throughout.

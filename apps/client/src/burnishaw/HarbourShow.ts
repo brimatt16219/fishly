@@ -399,9 +399,21 @@ export class HarbourShow {
 
   // ------------------------------------------------------------ drawing
 
+  /** The strings of lamps come in the town's own file, which may arrive after the moving things. */
+  private hang(): void {
+    const { models, strings } = this.options;
+    if (this.strings.children.length || !models.ready('burn-lights')) return;
+    for (const [x, y, z, turn] of strings) {
+      const root = models.spawn('burn-lights');
+      root.position.set(x, y, z);
+      root.rotation.y = (turn * Math.PI) / 180;
+      this.strings.add(root);
+    }
+  }
+
   private build(): boolean {
     if (this.isBuilt) return true;
-    const { models, rules, quay, cogs, strings } = this.options;
+    const { models, rules, quay, cogs } = this.options;
     if (!models.holds(PACK)) return false;
     this.isBuilt = true;
     const { top, hook, cable, ship } = this.crane;
@@ -434,14 +446,6 @@ export class HarbourShow {
       root.rotation.y = (turn * Math.PI) / 180;
       this.cogs.push(root);
       this.group.add(root);
-    }
-    if (models.ready('burn-lights')) {
-      for (const [x, y, z, turn] of strings) {
-        const root = models.spawn('burn-lights');
-        root.position.set(x, y, z);
-        root.rotation.y = (turn * Math.PI) / 180;
-        this.strings.add(root);
-      }
     }
     return true;
   }
@@ -549,6 +553,7 @@ export class HarbourShow {
       if (root && shows(root)) root.rotation.z = ((clock % 3600) * speed) % (Math.PI * 2);
     });
     this.strings.visible = this.isAwake('lamps');
+    if (this.strings.visible) this.hang();
     this.fall(delta);
     this.breathe(delta, seconds);
   }
