@@ -298,6 +298,39 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **To wear and for the house:** the Brass lenses (15,000), the Wind-up key (22,000), the cap of the Sixth Stop from the secret, a brass samovar (12,500) and Little Patience, a crane for the shelf (19,000).
 - **Four rods,** by the table in "Rods with a moment".
 
+#### Highlorn, the windy heights (theme decided 2026-12-30; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-30:** lonely and majestic. Grey peaks with snow on them, mist, eagles, quiet stone shrines, high above a sea of clouds. Grand and still: not cheerful and not a joke. Its landmark, seen from far out at sea, is one enormous natural stone arch between two peaks, tall enough for every ship to sail under, with waterfalls dropping from it. What one uses there: columns of wind that lift one to the next ledge, ropes to slide down, and fishing in the sea of clouds from the edge of a cliff, for fish that are found nowhere else. No gliding with a kite, and no kites for sale. The name and everything else here is **proposed**. Built in task 5.139.
+
+```
+   N     ~ ~ ~ ~ ~ clouds (13 m) ~ ~ ~ ~ ~
+      ~ ~ .-----------------------.  /\ peak          /\
+    ~ ~  /    ( )  THE CROWN  ( )  \/  \             /  \  the Needle
+   ~ ~ .-|      the Upbeat, in     |====THE WINDGATE====| shrine
+   ~ ~ | |      its tarn  26.4 m   |==== 26.4 m ========|_|
+   ~ ~ | '--w--------+=stair-------'  ships go under   :
+   ~ ~ | the Cloudbrink  17 m  (cave) |    ~ ~ ~     : rope
+   ~ ~ '-w-=stair=-----|fall|---------'            :
+    ~ ~ | Stillsteps, the village 9 m |=bridge=.---------.
+        '-------------=stair=--w------'  ~ ~  ( Kitehook  )~ cloud
+      ~ ~ ~ ~ ~ ~ ~  | the Lee  |     ~ ~     ( Bluff     )~ 2 m
+     #   #    #   #  '---==-----'              '---==----'
+    the Whistling Arches  landing                         S
+     w: a column of wind up      :  a rope down
+```
+
+- **Where:** round (474, -108), radius 93, some 140 m east of where the Whistling Arches lay and about half way to Kitehook. It is a little smaller than the others, since its neighbours leave no more room; it makes up for that by lying in five levels one above the other.
+- **Levels:** about 15 to 90, by its three old places: 15 to 45 at the arches in the sea, 15 to 60 at the Upbeat, 40 to 80 in the new clouds, 75 to 90 at Kitehook. Its ground is open to everybody.
+- **Its parts, from below:** the Lee, a small shore with the landing (1.2 m); Stillsteps, a village of a few stone houses (9 m); the Cloudbrink, a long ledge over the clouds with a line of shrines (17 m); the Crown, a high bowl among the peaks with a dark tarn in it (26.4 m); the Windgate, the great arch, which one walks over; and the Needle, a peak that stands alone in the sea, with the last shrine on its ledge.
+- **The old places:** the Whistling Arches stand in the sea below the village, with their course and its times. The Upbeat lies in the tarn, so that its storm turns round the top of the mountain. Kitehook Bluff is the low headland in the south-east, at the end of a hanging bridge, with its cloud, its kites and its horn.
+- **Room to walk:** main ways 3 m, lanes 2 m, and 2.5 m of free level ground at both ends of every stair, bridge, column of wind and rope. Every ledge has an edge that holds whoever walks: nobody falls.
+- **On foot everywhere.** Three stairs go from the shore to the Crown. The wind and the ropes are the quick and the beautiful way, never the only one.
+- **Columns of wind:** one from each ledge to the next, seen by the leaves and the snow that go up in them. One steps in and is carried up.
+- **Ropes:** from the Needle down over the sea to Kitehook, from the Crown to the village, and from the Cloudbrink to the shore.
+- **Fishing the clouds:** from the brink one casts as one would into any water. The old cloud up here lies so thick that a float rides on it; the young one at Kitehook does not carry one, and there the bait still hangs from a kite. A sea in the sky, if there is ever one, would be sailed on; this is only ever fished from its shore.
+- **One stream** ties the levels together: it leaves the tarn, falls to the Cloudbrink before the mouth of a cave, falls again into the village and at last into the sea.
+- **Four rods,** by the table in "Rods with a moment".
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
