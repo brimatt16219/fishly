@@ -671,3 +671,16 @@ The old quarters after they were given the look of the city, taken the same way 
 | Long Legs                        | 3.47  | 3.56   | 3.65 | 321,000   | 194   |
 | Ebb Street, at 20:36             | 2.89  | 2.90   | 3.09 | 326,000   | 128   |
 | The Lowering, at 20:36           | 3.18  | 3.37   | 3.37 | 299,000   | 152   |
+
+Ebb Street and The Lowering once more, after their balustrades had become repeated pieces, taken the same way on the evening of that day. A first round at noon was disturbed by other work on the computer (single turns of up to 11 ms, on the old quay too) and is left out:
+
+| Place                               | Least | Middle | Most | Triangles | Draws |
+| ----------------------------------- | ----- | ------ | ---- | --------- | ----- |
+| Lanternquay, the old quay           | 4.31  | 4.42   | 4.56 | 349,000   | 245   |
+| Ebb Street                          | 3.44  | 3.51   | 4.20 | 368,000   | 161   |
+| Ebb Street, again                   | 3.48  | 3.51   | 4.02 | 367,000   | 161   |
+| The Lowering                        | 3.48  | 3.66   | 4.93 | 312,000   | 159   |
+| Lanternquay, the old quay, at 20:36 | 4.24  | 4.27   | 4.42 | 347,000   | 258   |
+| Ebb Street, at 20:36                | 2.97  | 3.04   | 4.09 | 279,000   | 121   |
+| Ebb Street, at 20:36, again         | 2.93  | 3.01   | 3.11 | 279,000   | 121   |
+| The Lowering, at 20:36              | 3.37  | 3.40   | 3.48 | 305,000   | 159   |
