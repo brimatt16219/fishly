@@ -260,6 +260,35 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **Four rods,** by the table in "Rods with a moment".
 - **Makes way for it:** the way of the stray snow, one spot of Doubtful Isle, one of the Swallow's five places and one mark in the open sea.
 
+#### Burnishaw, the machine harbour (theme decided 2026-12-29; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-29:** warm and grand. Shining brass and copper, red brick, glass halls, white steam in golden light, thousands of small lamps at night. A proud, handsome harbour: not dark, not sooty, not a joke. Its landmark is a giant clockwork crane that really turns and lifts ships out of the water. The Ninepenny Line becomes a small steam train round the island; steam lifts go between the levels; a bridge opens when big boats come in; levers and valves wake parts of the harbour for a while; small airships drift between the towers and now and then drop a parcel. The name and everything else here is **proposed**. Built in task 5.138.
+
+```
+        N    .---------------- Upstairs (10.6 m) --------------.
+             | clock   o fountain     [  the Glass Engine  ]   |\\ stair   ( ) Ninepenny
+             | tower   | court        '-- station ---- lift ---'         #===( )  Line
+             '--------.|=====rails==========o==============.   |
+     stair //  square ||   Patience Quay   [CRANE]  cradle |   o station
+      .-----.  .------'~~~~~~(berth)~~~~~~~~~~~~~~'--------|   |
+     ( Half- )=|  Long |                          | Brass  |===(The Half-Pint)~slip
+     ( Made  ) o  Quay |        the Basin         | Row    o   |
+      '-----'  |      .'~~~~~~~~~~~.  .~~~~~~~~~~~'.       |   |
+               '------ landing ----==  ==------------------'   |
+        rails  o===================== || =======================
+                                      || the Courtesy        S
+```
+
+- **Where:** round (340, 580), radius 118, near where the Ninepenny Line lay. The Lantern Drift goes round it by the north, and one spot of Doubtful Isle and one stray's way make room.
+- **Its parts:** the Long Quay in the west with the landing, Patience Quay under the crane, Brass Row in the east (shops and packing houses), the Upstairs, a terrace ten metres up with the Glass Engine, a clock tower and a fountain court, and the three old places, each at the end of an iron gangway: the Half-Made Island in the west, the Ninepenny Line in the north-east, the yard of the Half-Pint in the south-east. All that they do is as it was.
+- **The landmark** is Grand Patience, a clockwork crane about 56 m high on the quay by the Basin. By the room's clock it lowers its hook, lifts a ship out of the water, swings her over the Basin and sets her in a cradle, and later back.
+- **The train** goes round on slender iron arches, 10.6 m up, so that nobody is ever in its way and every boat goes under. Two trains, five stops, about two minutes round. One gets on where it stands and off at any stop; whoever leaves the game aboard wakes at the last stop.
+- **Five steam lifts,** one at each stop and one to the Upstairs, go up and down by themselves. Two broad stairs go up as well.
+- **The Courtesy** is the bridge over the way in. Boats without a mast go under. For one with a mast it rises, once nobody stands on it, and it never comes down while a boat is under it. There is always the way round the Basin on foot.
+- **Machines:** a lever and two valves. Each wakes its part for everybody for four minutes (all the great lamps; the fountains; the warm outflow), and some fish bite only then.
+- **Airships:** three, slowly between the towers. Now and then one drops a parcel into the water near by, inside the limits of what floats by.
+- **Two waters,** the Basin and the warm outflow, five fish, one of them very rare; a tale of eight steps; a secret; clothes and things for the house; an inside, the Glass Engine; four rods, by the table in "Rods with a moment".
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
