@@ -16,8 +16,15 @@ const ROOM = 7;
 
 describe('the travelling whales', () => {
   it('keep to the open sea, clear of every place, mark, mooring and berth', () => {
-    const places = [...SEA.places, ...SEA.keptClear, ...SEA_MARKS_RULES.marks];
-    const berths = RAFTMARKET.berths;
+    // Each with the room that a whale leaves it. Asked once for each whale, for its nearest: a million questions take too long.
+    const kept = [
+      ...[...SEA.places, ...SEA.keptClear, ...SEA_MARKS_RULES.marks].map((place) => ({
+        at: place,
+        room: ('radius' in place ? place.radius : 0) + ROOM,
+      })),
+      ...RAFTMARKET.berths.map((at) => ({ at, room: RAFTMARKET.radius + ROOM })),
+      ...CONTENT.boatDocks.flatMap(({ moorings }) => moorings).map((at) => ({ at, room: 20 })),
+    ];
     for (const crossing of crossings) {
       for (let into = 0; into < road.takes; into += 5) {
         const now = road.at(road.into(crossing, into));
@@ -25,18 +32,8 @@ describe('the travelling whales', () => {
         for (const { x, z } of now ? road.whales(now) : []) {
           const spot = `${crossing} at ${into}: ${x.toFixed()} ${z.toFixed()}`;
           expect(walk.waterAt(x, z)?.area, spot).toBe('open-sea');
-          for (const place of places) {
-            const radius = 'radius' in place ? place.radius : 0;
-            const away = Math.hypot(place.x - x, place.z - z) - radius;
-            expect(away, `${spot} by ${place.x} ${place.z}`).toBeGreaterThan(ROOM);
-          }
-          for (const berth of berths) {
-            const away = Math.hypot(berth.x - x, berth.z - z) - RAFTMARKET.radius;
-            expect(away, `${spot} by a berth`).toBeGreaterThan(ROOM);
-          }
-          for (const { x: mx, z: mz } of CONTENT.boatDocks.flatMap(({ moorings }) => moorings)) {
-            expect(Math.hypot(mx - x, mz - z), `${spot} by a mooring`).toBeGreaterThan(20);
-          }
+          const near = kept.find(({ at, room }) => Math.hypot(at.x - x, at.z - z) <= room);
+          expect(near, spot).toBeUndefined();
         }
       }
     }

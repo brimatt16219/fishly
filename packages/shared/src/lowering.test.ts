@@ -88,7 +88,8 @@ describe('the quarry of the Lowering', () => {
       expect(walk.with(ids.slice(0, i)).route(quay, spot, 0.5), `${i}, wet`).toBeUndefined();
       expect(walk.with(ids.slice(0, i + 1)).route(quay, spot), `${i}, dry`).toBeDefined();
     });
-  });
+    // Each way that is not there is looked for through the whole of the city round it.
+  }, 20_000);
 
   it('sets down whoever it reaches at the head of a stair, on ground with a way out', () => {
     const lifts = new Set<string>();

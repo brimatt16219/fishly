@@ -33,13 +33,17 @@ export const SWALLOW_JOINTS = {
 
 /** The corners of her way from each place to the next, by the order of `SWALLOW_SPOTS`: she goes round what stands between. */
 const VIA: readonly (readonly Corner[])[] = [
-  // Past the warm shore of Emberjaw Caldera.
-  [[430, -350]],
+  // Between Simmerdown and Rosewater, and past the warm shore of Emberjaw Caldera.
+  [
+    [20, -390],
+    [200, -395],
+    [430, -350],
+  ],
   // Round the Lending Rocks, and past Coral Steps.
   [
     [505, 165],
-    [430, 420],
-    [210, 470],
+    [420, 405],
+    [205, 445],
   ],
   // Round the Sunken Choir.
   [[-300, 1060]],
@@ -54,7 +58,7 @@ const VIA: readonly (readonly Corner[])[] = [
   ],
 ];
 const WORDS = [
-  'north of Lanternquay, short of the ice',
+  'north of Lanternquay, west of Simmerdown',
   'far out east, past Emberjaw',
   'far south, below Coral Steps',
   'out in the west, beyond the Choir',

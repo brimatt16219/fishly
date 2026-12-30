@@ -14,6 +14,7 @@ import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import { OLD_AT } from './rosewater/at.ts';
+import { terraceRows } from './rosewater/terrace.ts';
 import shape from './theLowering.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
@@ -91,6 +92,31 @@ const way: Opening = {
   depth: ramp.from - ramp.to,
 };
 
+const [FIRST = { y: 0, stair: { x: 0, z: 0, to: 'x' } }] = shape.ledges;
+/** The small arches in the faces to the north and the west of each step down, but where its stair is. */
+const ARCHES: readonly Row[] = steps.slice(0, -1).flatMap((box, i): Row[] => {
+  const { y, stair } = shape.ledges[i] ?? FIRST;
+  const [x0 = 0, x1 = 0] = box.x;
+  const [z0 = 0, z1 = 0] = box.z;
+  const face = (from: number, to: number, stairAt: number | undefined, at: (u: number) => Row) => {
+    const count = Math.round((to - from) / 1.7);
+    return Array.from({ length: count }, (_, k) => from + ((to - from) * (k + 0.5)) / count)
+      .filter((u) => stairAt === undefined || Math.abs(u - stairAt) >= 1.9)
+      .map(at);
+  };
+  return [
+    ...face(x0, x1, stair.to === 'z' ? stair.x : undefined, (x) => ['quarry-arch', x, y, z0, 0, i]),
+    ...face(z0, z1, stair.to === 'x' ? stair.z : undefined, (z) => [
+      'quarry-arch',
+      x0,
+      y,
+      z,
+      90,
+      i,
+    ]),
+  ];
+});
+
 const LAMPS: readonly Row[] = [
   ['rose-lamp', 1.2, DECK, 28.2, 0, 1],
   ['rose-lamp', 9, RIM, 14.6, 0, 0],
@@ -103,6 +129,10 @@ const LAMPS: readonly Row[] = [
 ];
 
 const THINGS: readonly Row[] = [
+  ...terraceRows(rim, RIM, way, LAWN),
+  ...ARCHES,
+  ['quarry-arcade', -19.7, RIM, 0.8, 90],
+  ['quarry-arcade', -8.6, RIM, -19.8, 0],
   ['quarry-gauge', 0.4, RIM, 13.9, 180],
   ['quarry-pump', -4.6, RIM, 15.3, 180],
   ['quarry-derrick', 9.4, RIM, -17.8, 0],
