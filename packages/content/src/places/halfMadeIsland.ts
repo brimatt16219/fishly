@@ -8,11 +8,12 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './burnishaw/at.ts';
 import shape from './halfMadeIsland.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const HALF_AT = { x: -330, z: -440 } as const;
+/** Its middle in the sea: it is a district of Burnishaw. */
+export const HALF_AT = OLD_AT.half;
 /** What there is to go to, round the middle of the place. */
 export const HALF_SPOTS = shape;
 

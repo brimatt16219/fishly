@@ -54,9 +54,9 @@ export const leanOf = ({ x, z, drop }: (typeof ORCHARD_TREES)[number]): number =
 
 const BRIDGES = [
   { x: -0.8, z: -0.45 },
-  { x: 9.4, z: 10.4 },
+  { x: 10.5, z: 10.4 },
 ] as const;
-const openings: Opening[] = BRIDGES.map(({ x, z }) => ({ x, z, width: 1.7, depth: 5.8 }));
+const openings: Opening[] = BRIDGES.map(({ x, z }) => ({ x, z, width: 2.4, depth: 5.8 }));
 
 const WALKWAYS: readonly Row[] = [
   ['dock-straight', 4, 0, 22.2],
@@ -100,7 +100,7 @@ const THINGS: readonly Row[] = [
   ['bee-skep', -20.4, LAWN, 0.6, 96, 1],
   ['bee-skep', -19.0, LAWN, -7.2, 66, 0],
   // At the foot of the trees.
-  ['fruit-ladder', -0.3, LAWN, 4.9, 60],
+  ['fruit-ladder', 0.9, LAWN, 5.3, 60],
   ['fruit-ladder', -12.8, LAWN, -5.8, 100],
   ['fruit-basket', 0.4, LAWN, 6.6, 0, 0],
   ['fruit-basket', -8.6, LAWN, -12.4, 0, 1],
@@ -166,7 +166,7 @@ const PATHS = [
   ),
   ...pathStones(
     [
-      [9.4, 14.2],
+      [10.5, 14.2],
       [6.4, 17.0],
       [4, 18],
     ],

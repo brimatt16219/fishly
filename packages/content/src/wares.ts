@@ -212,6 +212,19 @@ export const WARES: readonly WareStand[] = [
         ],
       }),
     ),
+  // In Brass Row of Burnishaw: the rod that comes in four pieces, and something to keep them in.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('some-assembly-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'midway-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('some-assembly-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
+      }),
+    ),
   // Beside Amabel Wick, who sells the one rod, and something that sticks.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('crumbs-rod'))

@@ -1,3 +1,4 @@
+import { BURNISHAW } from './burnishaw/index.ts';
 import { SUNKEN_CHOIR } from './choir/index.ts';
 import { CROOKGABLE } from './crookgable/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
@@ -34,6 +35,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   CROOKGABLE,
   OWLIGHT,
   ROSEWATER,
+  BURNISHAW,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

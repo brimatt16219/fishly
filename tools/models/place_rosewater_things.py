@@ -243,6 +243,8 @@ def palace(m, v):
     # The hall and the arcade.
     m.box(wide, 4.0, deep - 2.2).at(0, 0, -1.1).paint(wall)
     m.box(wide, 1.6, 2.2).at(0, -2.0, front - 1.1).paint("ivoryWarm")
+    # What it stands on, down past the water, where a corner of it is beyond its quay.
+    m.box(wide - 0.1, 2.0, deep - 2.3).at(0, -2.0, -1.1).paint("ivoryWet")
     for i in range(3):
         m.box(wide - 1.2, 0.26 * (3 - i), 0.42).at(0, -0.4, back + 0.2 + i * 0.4).paint((PALE, "ivoryLight", "ivoryWarm")[i])
     for i in range(5):

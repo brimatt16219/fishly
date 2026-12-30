@@ -29,6 +29,8 @@ export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { BRUSHWORK_AT, BRUSHWORK_COVE } from '../places/brushworkCove.ts';
+export { BURNISHAW_AT, LEVEL as BURNISHAW_LEVEL } from '../places/burnishaw/at.ts';
+export { COGS, ENGINE_HALL, JETS, STACKS, STRINGS, VALVE } from '../places/burnishaw/dress.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export { EVENING_AT } from '../places/crookgable/at.ts';
@@ -275,7 +277,7 @@ export const SEA_MAP: IslandMap = {
     deep: { habitat: 'deep', from: SEA.waters.deep, clear: SEA.waters.clear },
     places: SEA.places,
   },
-  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS },
+  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS, 'burn-courtesy': LOW_BOATS },
   walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
   obstacles: [
     ...LANTERNQUAY_MAP.obstacles,

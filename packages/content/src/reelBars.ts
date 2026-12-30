@@ -939,6 +939,88 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Burnishaw
+  'on-the-dot-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.gggg./gwkwwg/gwkwwg/gwkkwg/gwwwwg/.gggg./..GG../GGGGGG/rRrRrR/RrRrRr/GGGGGG/..GG../..GG../.GGGG.',
+    ),
+    crest: [
+      art(
+        '.....ggggg...../....gwwkwwg..../...gwwwkwwwg.../gggwwwwkwwwwggg/...gwwwkkkwg.../....gwwwwwg..../.....ggggg.....',
+      ),
+      art(
+        '.....ggggg...../....gwwwwwg..../...gwwwwwwwg.../gggwwwwkkkkwggg/...gwwwkwwwg.../....gwwkwwg..../.....ggggg.....',
+      ),
+    ],
+  },
+  'some-assembly-rod': {
+    rim: 'O',
+    track: 'E',
+    rest: 'e',
+    fill: 'o',
+    grain: 'b',
+    weave: WEAVE.rungs,
+    mark: 'i',
+    fish: FISH.plain,
+    cap: art(
+      '.a..a./.aaaa./..aa../..aa../OOOOOO/oOoOoO/OOOOOO/..AA../..AA../OOOOOO/OoOoOo/OOOOOO/.a..a./.aaaa.',
+    ),
+    crest: [
+      art(
+        '..a.a.....g.g../.aaaaa...ggggg./aaA.Aaa.ggG.Ggg/.aA.AaaaagG.Gg./aaA.Aaa.ggG.Ggg/.aaaaa...ggggg./..a.a.....g.g..',
+      ),
+      art(
+        '.a...a....g.g../..aaa....ggggg./.aA.Aa..ggG.Ggg/aaA.Aaaa.gG.Gg./.aA.Aa..ggG.Ggg/..aaa....ggggg./.a...a....g.g..',
+      ),
+    ],
+  },
+  'head-of-steam-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      '..WW../.WWWW./..WW../...W../..oo../..OO../gggggg/oOoOoO/oOoOoO/gggggg/RRooRR/RogyoR/RRooRR/gggggg/G....G/G....G',
+    ),
+    crest: [
+      art(
+        '..W.........W../.WWW...W...WWW./..W...WWW...W../..o..ggggg..o../.oOogwwkwwgoOo./.oOogwwkwwgoOo./.oOogwkwwwgoOo./oooooogggoooooo',
+      ),
+      art(
+        '.WW...W.W...WW./WWW..WWWWW..WWW/.W....W.W....W./..o..ggggg..o../.oOogwwwwwgoOo./.oOogwwkkkgoOo./.oOogwwwwwgoOo./oooooogggoooooo',
+      ),
+    ],
+  },
+  'return-to-sender-rod': {
+    rim: 't',
+    track: 'N',
+    rest: 'U',
+    fill: 'F',
+    grain: 'i',
+    weave: WEAVE.slant,
+    mark: 'p',
+    fish: FISH.long,
+    cap: art(
+      '.tttt./tFuFut/tuFuFt/tFuFut/tuFuFt/tFuFut/.tttt./..cc../..cc../..BB../..BB../..BB../.gggg.',
+    ),
+    crest: [
+      art(
+        'wwwwwwwwwwwwwww/wswwwwwwwwwwwsw/wwswwwwwwwwwsww/wwwsswwwwwssww./wwwwwssrssw..../wwwwwwrrrw...../.sssssssss.....',
+      ),
+    ],
+  },
   // ------------------------------------------------ Rosewater
   'one-for-each-rod': {
     rim: 'g',

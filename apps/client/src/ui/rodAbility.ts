@@ -1,6 +1,7 @@
 import { FISH, type GearGives, type Rod, type RodKept, VARIANTS } from '@fishly/content';
 import {
   type BagFish,
+  blowsOf,
   chillStats,
   eats,
   glintAt,
@@ -12,6 +13,7 @@ import {
   type ReelState,
   rodGrowth,
   shotsLeft,
+  steamLeft,
   turnsNeeded,
   untilBeat,
 } from '@fishly/shared';
@@ -47,7 +49,9 @@ export type PipKind =
   | 'page'
   | 'parcel'
   | 'crate'
-  | 'sprat';
+  | 'sprat'
+  | 'cog'
+  | 'steam';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -80,6 +84,8 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   parcel: { rows: ['.#.#.', '..#..', '##.##', '##.##', '##.##'], lit: PINK },
   crate: { rows: ['#####', '#.#.#', '#####', '#.#.#', '#####'], lit: ORANGE },
   sprat: { rows: ['.....', '.##.#', '#####', '.##.#', '.....'], lit: CREAM },
+  cog: { rows: ['.#.#.', '#####', '.#.#.', '#####', '.#.#.'], lit: GOLD },
+  steam: { rows: ['.##..', '####.', '.####', '..##.', '.#...'], lit: CREAM },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -103,6 +109,20 @@ export function pipsOf(
   if (loaded?.kind === 'shots' && fired) {
     return { kind: 'sprat', lit: shotsLeft(loaded, fired), of: loaded.most };
   }
+  for (const [i, moment] of (setup.moments ?? []).entries()) {
+    const own = state.moments?.each[i];
+    if (!own) continue;
+    if (moment.kind === 'ring') return { kind: 'bell', lit: own.count, of: moment.most };
+    if (moment.kind === 'breaks') {
+      return own.count > 0
+        ? { kind: 'cog', lit: moment.pieces - own.count, of: moment.pieces }
+        : { kind: 'hammer', lit: blowsOf(moment, own), of: moment.blows };
+    }
+    if (moment.kind === 'steam') {
+      const left = steamLeft(moment, own, state.step);
+      if (left > 0) return { kind: 'steam', lit: Math.ceil((left / moment.lasts) * 10), of: 10 };
+    }
+  }
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
@@ -120,6 +140,7 @@ export function pipsOf(
   if (gives.copies) return { kind: 'page', lit: kept.turns, of: gives.copies.every };
   if (gives.gifts) return { kind: 'parcel', lit: kept.turns, of: gives.gifts.every };
   if (gives.finds) return { kind: 'crate', lit: kept.turns, of: gives.finds.every };
+  if (gives.tank) return { kind: 'steam', lit: kept.turns, of: gives.tank.every };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };

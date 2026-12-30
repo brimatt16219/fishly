@@ -5,14 +5,11 @@ import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { GLASSWRACK } from './glasswrack.ts';
-import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
-import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { MOON_BASIN } from './moonBasin.ts';
-import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
@@ -59,14 +56,11 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   MOON_BASIN,
   TOLL_ROCK,
   THE_TOE,
-  HALF_PINT_YARD,
   THE_DANGLES,
   THE_UNMOVED,
   CANDLEMOUTH,
-  NINEPENNY_LINE_PLACE,
   OVERLOCK,
   PLUGHOLE,
-  HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
   BRUSHWORK_COVE,

@@ -153,6 +153,31 @@ function momentWords(moment: RodMoment): string[] {
         `The big one stops for ${moment.stops} s. The small one is gone for good`,
         'Never a favourite, a Rare fish, or one that somebody asked you for',
       ];
+    case 'ring':
+      return [
+        `Every ${moment.every} s a ring closes round the fish`,
+        `Press the second key as they meet: ${worth}`,
+        `Hits in a row are worth more, up to ${moment.most} times as much`,
+        'A miss costs you the row, and no more',
+      ];
+    case 'breaks':
+      return [
+        `${moment.holds} s on a fish, and a great blow falls: ${worth}`,
+        `After ${moment.blows} blows the rod is in ${moment.pieces} pieces`,
+        'They lie on the track, one after another. Gather them with the bar',
+        'With the last of them it is whole, and strikes again',
+      ];
+    case 'parry':
+      return [
+        `Every ${moment.every} s something flies at a mark near the fish`,
+        `Have the bar there and press the second key: ${worth}`,
+        `If it hits your bar you lose ${moment.costs} s. Off the mark it goes by`,
+      ];
+    case 'steam':
+      return [
+        `With a full tank the second key lets go, for ${moment.lasts} s`,
+        `Every second on a fish then counts ${(1 + moment.seconds).toFixed(1)} times`,
+      ];
   }
 }
 
@@ -385,6 +410,10 @@ const WORDS: Words = {
     `After ${every} catches something else comes up as well`,
     `A crate, a bottle with a map (${percent(bottle)}) or a chest (${percent(chest)})`,
     'It counts towards the finds of the hour',
+  ],
+  tank: ({ every, wait, heavier }) => [
+    `Every fish you land fills its tank. After ${every} it is full, and keeps`,
+    `While it blows off, bites take ${percent(1 - wait)} less time and fish are ${percent(heavier - 1)} heavier`,
   ],
   half: ({ of, radius, near, whole }) => [
     `One half of a pair: the ${of}`,

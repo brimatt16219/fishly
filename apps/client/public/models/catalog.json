@@ -252,7 +252,19 @@
   "islet-rosewater": "islet-rosewater.glb",
   "islet-rosewater-tower": "islet-rosewater-tower.glb",
   "islet-rosewater-hall": "islet-rosewater-hall.glb",
-  "islet-rosewater-terrace": "islet-rosewater-terrace.glb"
+  "islet-rosewater-terrace": "islet-rosewater-terrace.glb",
+  "islet-burnishaw": "islet-burnishaw.glb",
+  "islet-burnishaw-patience": "islet-burnishaw-patience.glb",
+  "islet-burnishaw-basin": "islet-burnishaw-basin.glb",
+  "islet-burnishaw-west": "islet-burnishaw-west.glb",
+  "islet-burnishaw-south": "islet-burnishaw-south.glb",
+  "islet-burnishaw-east": "islet-burnishaw-east.glb",
+  "islet-burnishaw-yard": "islet-burnishaw-yard.glb",
+  "islet-burnishaw-gallery": "islet-burnishaw-gallery.glb",
+  "islet-burnishaw-court": "islet-burnishaw-court.glb",
+  "islet-burnishaw-half": "islet-burnishaw-half.glb",
+  "islet-burnishaw-moves": "islet-burnishaw-moves.glb",
+  "inside-glass-engine": "inside-glass-engine.glb"
  },
  "models": [
   {
@@ -15951,20 +15963,20 @@
      "node": "orchard-bridge__0",
      "triangles": 408,
      "min": [
-      -1.01,
+      -1.36,
       -0.076,
       -2.919
      ],
      "max": [
-      1.01,
+      1.36,
       1.222,
       2.919
      ],
      "lights": [],
      "feet": [
-      -1.01,
+      -1.36,
       -2.919,
-      1.01,
+      1.36,
       2.919
      ]
     }
@@ -16495,20 +16507,20 @@
      "node": "legs-stair__0",
      "triangles": 300,
      "min": [
-      -1.08,
+      -1.38,
       -0.31,
       -0.183
      ],
      "max": [
-      1.08,
+      1.38,
       3.396,
       4.43
      ],
      "lights": [],
      "feet": [
-      -1.08,
+      -1.38,
       0.01,
-      1.08,
+      1.38,
       4.43
      ]
     },
@@ -16516,20 +16528,20 @@
      "node": "legs-stair__1",
      "triangles": 288,
      "min": [
-      -1.08,
+      -1.38,
       -0.336,
       -0.13
      ],
      "max": [
-      1.08,
+      1.38,
       3.213,
       6.23
      ],
      "lights": [],
      "feet": [
-      -1.08,
+      -1.38,
       0.01,
-      1.08,
+      1.38,
       6.23
      ]
     },
@@ -16537,20 +16549,20 @@
      "node": "legs-stair__2",
      "triangles": 288,
      "min": [
-      -1.08,
+      -1.38,
       -0.342,
       -0.112
      ],
      "max": [
-      1.08,
+      1.38,
       3.215,
       7.33
      ],
      "lights": [],
      "feet": [
-      -1.08,
+      -1.38,
       0.01,
-      1.08,
+      1.38,
       7.33
      ]
     }
@@ -16567,19 +16579,19 @@
      "min": [
       -2.23,
       -0.24,
-      -1.22
+      -1.52
      ],
      "max": [
       2.23,
       1.05,
-      1.22
+      1.52
      ],
      "lights": [],
      "feet": [
       -2.23,
-      -1.22,
+      -1.52,
       2.23,
-      1.22
+      1.52
      ]
     }
    ]
@@ -100277,7 +100289,7 @@
    "variants": [
     {
      "node": "isle-the-lowering__0",
-     "triangles": 4548,
+     "triangles": 4605,
      "min": [
       -32.442,
       -6.0,
@@ -100286,14 +100298,14 @@
      "max": [
       32.187,
       4.4,
-      29.63
+      31.4
      ],
      "lights": [],
      "feet": [
       -32.442,
       -32.807,
       32.187,
-      29.63
+      31.4
      ]
     }
    ]
@@ -104862,7 +104874,7 @@
    "variants": [
     {
      "node": "isle-ebb-street__0",
-     "triangles": 4842,
+     "triangles": 4899,
      "min": [
       -32.088,
       -6.0,
@@ -104871,14 +104883,14 @@
      "max": [
       32.001,
       3.834,
-      29.4
+      31.4
      ],
      "lights": [],
      "feet": [
       -32.088,
       -30.815,
       32.001,
-      29.4
+      31.4
      ]
     }
    ]
@@ -134098,7 +134110,7 @@
    "variants": [
     {
      "node": "isle-half-made__0",
-     "triangles": 2416,
+     "triangles": 2464,
      "min": [
       -30.593,
       -6.0,
@@ -198424,7 +198436,7 @@
    "variants": [
     {
      "node": "isle-rosewater-front__0",
-     "triangles": 2970,
+     "triangles": 2959,
      "min": [
       -50.0,
       -5.5,
@@ -198452,7 +198464,7 @@
    "variants": [
     {
      "node": "isle-rosewater-arcade__0",
-     "triangles": 2204,
+     "triangles": 2217,
      "min": [
       3.0,
       -5.5,
@@ -198799,7 +198811,7 @@
    "variants": [
     {
      "node": "rose-palace__0",
-     "triangles": 4964,
+     "triangles": 4976,
      "min": [
       -5.94,
       -2.0,
@@ -198831,7 +198843,7 @@
     },
     {
      "node": "rose-palace__1",
-     "triangles": 5156,
+     "triangles": 5168,
      "min": [
       -5.94,
       -2.0,
@@ -198863,7 +198875,7 @@
     },
     {
      "node": "rose-palace__2",
-     "triangles": 4796,
+     "triangles": 4808,
      "min": [
       -5.94,
       -2.0,
@@ -200823,6 +200835,3911 @@
       0.0,
       0.0,
       0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-bay",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-bay__0",
+     "triangles": 200,
+     "min": [
+      -1.8,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      2.55,
+      8.8,
+      0.79
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "burn-bay__1",
+     "triangles": 212,
+     "min": [
+      -1.8,
+      -0.078,
+      -0.16
+     ],
+     "max": [
+      2.55,
+      8.8,
+      0.79
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "burn-bay__2",
+     "triangles": 236,
+     "min": [
+      -1.8,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      2.55,
+      8.8,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-railing",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-railing__0",
+     "triangles": 144,
+     "min": [
+      -2.03,
+      0.0,
+      -0.12
+     ],
+     "max": [
+      2.12,
+      1.32,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "burn-railing__1",
+     "triangles": 84,
+     "min": [
+      -1.03,
+      0.0,
+      -0.12
+     ],
+     "max": [
+      1.12,
+      1.32,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-patience",
+   "group": "islet-burnishaw-patience",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-patience__0",
+     "triangles": 2676,
+     "min": [
+      -48.8,
+      -5.5,
+      -60.8
+     ],
+     "max": [
+      44.8,
+      1.16,
+      -7.2
+     ],
+     "lights": [],
+     "feet": [
+      -48.8,
+      -60.8,
+      44.8,
+      -7.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-basin",
+   "group": "islet-burnishaw-basin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-basin__0",
+     "triangles": 12,
+     "min": [
+      -27.5,
+      -5.5,
+      -20.5
+     ],
+     "max": [
+      41.5,
+      -1.9,
+      55.5
+     ],
+     "lights": [],
+     "feet": [
+      -27.5,
+      -20.5,
+      41.5,
+      55.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-west",
+   "group": "islet-burnishaw-west",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-west__0",
+     "triangles": 2920,
+     "min": [
+      -72.8,
+      -5.5,
+      -16.8
+     ],
+     "max": [
+      -23.2,
+      1.172,
+      52.8
+     ],
+     "lights": [],
+     "feet": [
+      -72.8,
+      -16.8,
+      -23.2,
+      52.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-south",
+   "group": "islet-burnishaw-south",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-south__0",
+     "triangles": 3472,
+     "min": [
+      -50.8,
+      -5.5,
+      43.2
+     ],
+     "max": [
+      38.8,
+      1.172,
+      70.8
+     ],
+     "lights": [],
+     "feet": [
+      -50.8,
+      43.2,
+      38.8,
+      70.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-east",
+   "group": "islet-burnishaw-east",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-east__0",
+     "triangles": 4169,
+     "min": [
+      29.2,
+      -5.5,
+      -16.8
+     ],
+     "max": [
+      64.8,
+      1.172,
+      70.8
+     ],
+     "lights": [],
+     "feet": [
+      29.2,
+      -16.8,
+      64.8,
+      70.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-yard",
+   "group": "islet-burnishaw-yard",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-yard__0",
+     "triangles": 2205,
+     "min": [
+      35.2,
+      -5.5,
+      -88.0
+     ],
+     "max": [
+      64.8,
+      10.66,
+      -7.2
+     ],
+     "lights": [],
+     "feet": [
+      35.2,
+      -87.578,
+      64.8,
+      -7.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-gallery",
+   "group": "islet-burnishaw-gallery",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-gallery__0",
+     "triangles": 873,
+     "min": [
+      -44.01,
+      -1.9,
+      -94.4
+     ],
+     "max": [
+      40.718,
+      10.672,
+      -55.6
+     ],
+     "lights": [],
+     "feet": [
+      -44.01,
+      -94.3,
+      40.436,
+      -55.99
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-court",
+   "group": "islet-burnishaw-court",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-court__0",
+     "triangles": 774,
+     "min": [
+      -80.4,
+      -1.9,
+      -94.4
+     ],
+     "max": [
+      -43.6,
+      10.66,
+      -11.6
+     ],
+     "lights": [],
+     "feet": [
+      -80.3,
+      -94.3,
+      -43.99,
+      -11.99
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-burnishaw-half",
+   "group": "islet-burnishaw-half",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-burnishaw-half__0",
+     "triangles": 784,
+     "min": [
+      -84.8,
+      -5.5,
+      -16.8
+     ],
+     "max": [
+      -63.2,
+      1.16,
+      12.8
+     ],
+     "lights": [],
+     "feet": [
+      -84.8,
+      -16.8,
+      -63.2,
+      12.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-stair",
+   "group": "islet-burnishaw-court",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-stair__0",
+     "triangles": 696,
+     "min": [
+      -4.14,
+      -0.3,
+      -0.1
+     ],
+     "max": [
+      4.14,
+      10.58,
+      15.6
+     ],
+     "lights": [
+      [
+       -3.74,
+       3.0,
+       15.4
+      ],
+      [
+       3.74,
+       3.0,
+       15.4
+      ]
+     ],
+     "feet": [
+      -4.14,
+      -0.01,
+      4.14,
+      15.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-stair-yard",
+   "group": "islet-burnishaw-yard",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-stair-yard__0",
+     "triangles": 708,
+     "min": [
+      -2.54,
+      -0.3,
+      -3.65
+     ],
+     "max": [
+      2.54,
+      10.58,
+      15.2
+     ],
+     "lights": [
+      [
+       -2.14,
+       3.0,
+       15.0
+      ],
+      [
+       2.14,
+       3.0,
+       15.0
+      ]
+     ],
+     "feet": [
+      -2.54,
+      -3.6,
+      2.54,
+      15.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-rails-south",
+   "group": "islet-burnishaw-south",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-rails-south__0",
+     "triangles": 2496,
+     "min": [
+      -57.79,
+      9.86,
+      -24.64
+     ],
+     "max": [
+      39.49,
+      10.72,
+      0.79
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-rails-west",
+   "group": "islet-burnishaw-west",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-rails-west__0",
+     "triangles": 1956,
+     "min": [
+      -19.79,
+      9.86,
+      -30.544
+     ],
+     "max": [
+      2.578,
+      10.72,
+      30.46
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-rails-patience",
+   "group": "islet-burnishaw-patience",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-rails-patience__0",
+     "triangles": 2856,
+     "min": [
+      -41.913,
+      9.86,
+      -21.39
+     ],
+     "max": [
+      41.52,
+      10.72,
+      22.859
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-rails-east",
+   "group": "islet-burnishaw-east",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-rails-east__0",
+     "triangles": 2472,
+     "min": [
+      -20.11,
+      9.86,
+      -54.93
+     ],
+     "max": [
+      14.29,
+      10.72,
+      30.79
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-rails-yard",
+   "group": "islet-burnishaw-yard",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-rails-yard__0",
+     "triangles": 1932,
+     "min": [
+      -16.58,
+      9.86,
+      6.61
+     ],
+     "max": [
+      11.79,
+      10.72,
+      50.17
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-leg",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-leg__0",
+     "triangles": 236,
+     "min": [
+      -1.26,
+      1.0,
+      -2.41
+     ],
+     "max": [
+      1.26,
+      9.9,
+      2.41
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.55,
+      0.65,
+      0.55
+     ]
+    },
+    {
+     "node": "burn-leg__1",
+     "triangles": 236,
+     "min": [
+      -1.26,
+      -3.2,
+      -2.41
+     ],
+     "max": [
+      1.26,
+      9.9,
+      2.41
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.55,
+      0.65,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-works",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-works__0",
+     "triangles": 956,
+     "min": [
+      -5.1,
+      0.0,
+      -4.9
+     ],
+     "max": [
+      5.1,
+      15.4,
+      5.2
+     ],
+     "lights": [],
+     "feet": [
+      -4.95,
+      -4.75,
+      4.95,
+      4.75
+     ]
+    },
+    {
+     "node": "burn-works__1",
+     "triangles": 1408,
+     "min": [
+      -5.313,
+      0.0,
+      -4.75
+     ],
+     "max": [
+      5.313,
+      14.6,
+      5.2
+     ],
+     "lights": [],
+     "feet": [
+      -5.25,
+      -4.75,
+      5.25,
+      4.75
+     ]
+    },
+    {
+     "node": "burn-works__2",
+     "triangles": 992,
+     "min": [
+      -6.25,
+      0.0,
+      -4.6
+     ],
+     "max": [
+      6.25,
+      15.0,
+      5.16
+     ],
+     "lights": [],
+     "feet": [
+      -6.25,
+      -4.55,
+      6.25,
+      4.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-house",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-house__0",
+     "triangles": 988,
+     "min": [
+      -3.4,
+      0.0,
+      -3.6
+     ],
+     "max": [
+      3.4,
+      12.3,
+      4.339
+     ],
+     "lights": [],
+     "feet": [
+      -3.15,
+      -3.35,
+      3.15,
+      3.36
+     ]
+    },
+    {
+     "node": "burn-house__1",
+     "triangles": 756,
+     "min": [
+      -3.15,
+      0.0,
+      -3.65
+     ],
+     "max": [
+      3.15,
+      11.1,
+      3.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.95,
+      -3.35,
+      2.95,
+      3.38
+     ]
+    },
+    {
+     "node": "burn-house__2",
+     "triangles": 1000,
+     "min": [
+      -3.6,
+      0.0,
+      -3.6
+     ],
+     "max": [
+      3.6,
+      13.9,
+      4.339
+     ],
+     "lights": [],
+     "feet": [
+      -3.35,
+      -3.35,
+      3.35,
+      3.36
+     ]
+    },
+    {
+     "node": "burn-house__3",
+     "triangles": 744,
+     "min": [
+      -3.35,
+      0.0,
+      -3.65
+     ],
+     "max": [
+      3.35,
+      10.5,
+      3.8
+     ],
+     "lights": [],
+     "feet": [
+      -3.15,
+      -3.35,
+      3.15,
+      3.38
+     ]
+    },
+    {
+     "node": "burn-house__4",
+     "triangles": 988,
+     "min": [
+      -3.9,
+      0.0,
+      -3.7
+     ],
+     "max": [
+      3.9,
+      12.7,
+      4.439
+     ],
+     "lights": [],
+     "feet": [
+      -3.65,
+      -3.45,
+      3.65,
+      3.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-arcade",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-arcade__0",
+     "triangles": 2216,
+     "min": [
+      -7.75,
+      0.0,
+      -5.263
+     ],
+     "max": [
+      7.75,
+      9.823,
+      5.6
+     ],
+     "lights": [],
+     "feet": [
+      -7.6,
+      -5.2,
+      7.6,
+      5.4
+     ]
+    },
+    {
+     "node": "burn-arcade__1",
+     "triangles": 2364,
+     "min": [
+      -7.75,
+      0.0,
+      -5.263
+     ],
+     "max": [
+      7.75,
+      14.4,
+      5.6
+     ],
+     "lights": [],
+     "feet": [
+      -7.6,
+      -5.2,
+      7.6,
+      5.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-lamp",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-lamp__0",
+     "triangles": 198,
+     "min": [
+      -0.756,
+      0.0,
+      -0.331
+     ],
+     "max": [
+      0.756,
+      4.12,
+      0.331
+     ],
+     "lights": [
+      [
+       0.0,
+       3.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "burn-lamp__1",
+     "triangles": 120,
+     "min": [
+      -0.34,
+      0.0,
+      -0.331
+     ],
+     "max": [
+      0.322,
+      4.16,
+      0.331
+     ],
+     "lights": [
+      [
+       0.0,
+       3.5,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-lights",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-lights__0",
+     "triangles": 428,
+     "min": [
+      -8.0,
+      -1.84,
+      -0.128
+     ],
+     "max": [
+      8.0,
+      0.047,
+      0.128
+     ],
+     "lights": [
+      [
+       0.0,
+       -1.8,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-mast",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-mast__0",
+     "triangles": 84,
+     "min": [
+      -0.26,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      1.0,
+      6.68,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-tree",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-tree__0",
+     "triangles": 156,
+     "min": [
+      -0.85,
+      0.0,
+      -0.808
+     ],
+     "max": [
+      0.85,
+      3.74,
+      0.808
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "node": "burn-tree__1",
+     "triangles": 136,
+     "min": [
+      -0.85,
+      0.0,
+      -0.829
+     ],
+     "max": [
+      0.766,
+      3.3,
+      0.829
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-bed",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-bed__0",
+     "triangles": 216,
+     "min": [
+      -2.15,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      2.15,
+      1.052,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -0.75,
+      2.1,
+      0.75
+     ]
+    },
+    {
+     "node": "burn-bed__1",
+     "triangles": 216,
+     "min": [
+      -2.15,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      2.15,
+      1.049,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -0.75,
+      2.1,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-bench",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-bench__0",
+     "triangles": 120,
+     "min": [
+      -1.15,
+      0.0,
+      -0.444
+     ],
+     "max": [
+      1.15,
+      1.135,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.4,
+      1.2,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-boiler",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-boiler__0",
+     "triangles": 340,
+     "min": [
+      -2.2,
+      0.0,
+      -1.16
+     ],
+     "max": [
+      2.2,
+      4.1,
+      1.26
+     ],
+     "lights": [],
+     "feet": [
+      -2.25,
+      -1.2,
+      2.25,
+      1.2
+     ]
+    },
+    {
+     "node": "burn-boiler__1",
+     "triangles": 336,
+     "min": [
+      -1.427,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.55,
+      5.4,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.45,
+      -1.45,
+      1.45,
+      1.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-crates",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-crates__0",
+     "triangles": 72,
+     "min": [
+      -1.392,
+      0.0,
+      -0.714
+     ],
+     "max": [
+      1.402,
+      2.2,
+      0.784
+     ],
+     "lights": [],
+     "feet": [
+      -1.35,
+      -0.7,
+      1.35,
+      0.7
+     ]
+    },
+    {
+     "node": "burn-crates__1",
+     "triangles": 288,
+     "min": [
+      -1.392,
+      0.0,
+      -1.116
+     ],
+     "max": [
+      2.716,
+      2.2,
+      0.784
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -1.0,
+      2.5,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-kiosk",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-kiosk__0",
+     "triangles": 358,
+     "min": [
+      -1.755,
+      0.0,
+      -1.755
+     ],
+     "max": [
+      1.755,
+      5.0,
+      1.755
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       1.2
+      ]
+     ],
+     "feet": [
+      -1.45,
+      -1.45,
+      1.45,
+      1.45
+     ]
+    },
+    {
+     "node": "burn-kiosk__1",
+     "triangles": 358,
+     "min": [
+      -1.755,
+      0.0,
+      -1.755
+     ],
+     "max": [
+      1.755,
+      5.0,
+      1.755
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       1.2
+      ]
+     ],
+     "feet": [
+      -1.45,
+      -1.45,
+      1.45,
+      1.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-dome",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-dome__0",
+     "triangles": 1118,
+     "min": [
+      -5.394,
+      0.0,
+      -5.394
+     ],
+     "max": [
+      5.394,
+      14.7,
+      5.394
+     ],
+     "lights": [],
+     "feet": [
+      -5.3,
+      -5.3,
+      5.3,
+      5.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-clock",
+   "group": "islet-burnishaw-court",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-clock__0",
+     "triangles": 1962,
+     "min": [
+      -4.379,
+      0.0,
+      -4.5
+     ],
+     "max": [
+      4.379,
+      35.4,
+      4.5
+     ],
+     "lights": [
+      [
+       0.0,
+       30.0,
+       -0.0
+      ],
+      [
+       0.0,
+       22.0,
+       4.4
+      ]
+     ],
+     "feet": [
+      -4.1,
+      -4.1,
+      4.1,
+      4.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-engine",
+   "group": "islet-burnishaw-gallery",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-engine__0",
+     "triangles": 3454,
+     "min": [
+      -22.17,
+      0.0,
+      -9.2
+     ],
+     "max": [
+      22.17,
+      22.2,
+      9.2
+     ],
+     "lights": [
+      [
+       -14.0,
+       5.0,
+       8.5
+      ],
+      [
+       0.0,
+       5.0,
+       8.5
+      ],
+      [
+       14.0,
+       5.0,
+       8.5
+      ]
+     ],
+     "feet": [
+      -22.0,
+      -8.7,
+      22.0,
+      8.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-fountain",
+   "group": "islet-burnishaw-court",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-fountain__0",
+     "triangles": 594,
+     "min": [
+      -4.512,
+      0.0,
+      -4.512
+     ],
+     "max": [
+      4.512,
+      6.1,
+      4.512
+     ],
+     "lights": [],
+     "feet": [
+      -4.6,
+      -4.6,
+      4.6,
+      4.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-engine-works",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-engine-works__0",
+     "triangles": 100,
+     "min": [
+      -0.959,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      0.75,
+      3.06,
+      0.6
+     ],
+     "lights": [
+      [
+       0.4,
+       1.6,
+       0.6
+      ]
+     ],
+     "feet": [
+      -0.75,
+      -0.6,
+      0.75,
+      0.6
+     ]
+    },
+    {
+     "node": "burn-engine-works__1",
+     "triangles": 188,
+     "min": [
+      -0.75,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      0.924,
+      2.479,
+      0.6
+     ],
+     "lights": [
+      [
+       0.4,
+       1.6,
+       0.6
+      ]
+     ],
+     "feet": [
+      -0.75,
+      -0.6,
+      0.75,
+      0.6
+     ]
+    },
+    {
+     "node": "burn-engine-works__2",
+     "triangles": 160,
+     "min": [
+      -0.75,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      0.75,
+      3.1,
+      0.6
+     ],
+     "lights": [
+      [
+       0.4,
+       1.6,
+       0.6
+      ]
+     ],
+     "feet": [
+      -0.75,
+      -0.6,
+      0.75,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-gangway",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-gangway__0",
+     "triangles": 1256,
+     "min": [
+      -7.65,
+      -4.6,
+      -1.807
+     ],
+     "max": [
+      7.6,
+      3.352,
+      1.807
+     ],
+     "lights": [],
+     "feet": [
+      -7.6,
+      -1.5,
+      7.6,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-stop",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-stop__0",
+     "triangles": 572,
+     "min": [
+      -4.833,
+      -3.2,
+      -1.471
+     ],
+     "max": [
+      4.833,
+      13.62,
+      1.42
+     ],
+     "lights": [
+      [
+       -4.6,
+       13.3,
+       -1.0
+      ],
+      [
+       4.6,
+       13.3,
+       -1.0
+      ]
+     ],
+     "feet": [
+      -4.7,
+      -1.35,
+      4.7,
+      1.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-shaft",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-shaft__0",
+     "triangles": 722,
+     "min": [
+      -1.94,
+      -3.2,
+      -1.94
+     ],
+     "max": [
+      1.94,
+      16.6,
+      1.94
+     ],
+     "lights": [
+      [
+       0.0,
+       4.1,
+       1.8
+      ]
+     ],
+     "feet": [
+      -1.45,
+      -1.4,
+      1.45,
+      1.4
+     ]
+    },
+    {
+     "node": "burn-shaft__1",
+     "triangles": 698,
+     "min": [
+      -1.94,
+      1.1,
+      -1.94
+     ],
+     "max": [
+      1.94,
+      16.6,
+      1.94
+     ],
+     "lights": [
+      [
+       0.0,
+       4.1,
+       1.8
+      ]
+     ],
+     "feet": [
+      -1.45,
+      -1.4,
+      1.45,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-gatehouse",
+   "group": "islet-burnishaw-south",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-gatehouse__0",
+     "triangles": 898,
+     "min": [
+      -3.381,
+      0.0,
+      -3.381
+     ],
+     "max": [
+      3.381,
+      20.2,
+      3.381
+     ],
+     "lights": [
+      [
+       0.0,
+       12.0,
+       3.0
+      ]
+     ],
+     "feet": [
+      -2.8,
+      -2.8,
+      2.8,
+      2.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-courtesy",
+   "group": "islet-burnishaw-south",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-courtesy__0",
+     "triangles": 336,
+     "min": [
+      -9.25,
+      -4.2,
+      -3.4
+     ],
+     "max": [
+      9.25,
+      1.369,
+      3.44
+     ],
+     "lights": [],
+     "feet": [
+      -8.0,
+      -2.6,
+      8.0,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-cradle",
+   "group": "islet-burnishaw-patience",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-cradle__0",
+     "triangles": 360,
+     "min": [
+      -2.66,
+      0.0,
+      -5.5
+     ],
+     "max": [
+      3.677,
+      2.24,
+      5.5
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -5.7,
+      3.0,
+      5.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-boat",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-boat__0",
+     "triangles": 248,
+     "min": [
+      -1.197,
+      -0.4,
+      -2.768
+     ],
+     "max": [
+      1.197,
+      2.7,
+      3.46
+     ],
+     "lights": [],
+     "feet": [
+      -1.197,
+      -2.768,
+      1.197,
+      3.46
+     ]
+    },
+    {
+     "node": "burn-boat__1",
+     "triangles": 248,
+     "min": [
+      -1.197,
+      -0.4,
+      -2.768
+     ],
+     "max": [
+      1.197,
+      2.7,
+      3.46
+     ],
+     "lights": [],
+     "feet": [
+      -1.197,
+      -2.768,
+      1.197,
+      3.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-shoppe",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-shoppe__0",
+     "triangles": 208,
+     "min": [
+      -1.2,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.2,
+      3.092,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -0.55,
+      1.15,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-buoy",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-buoy__0",
+     "triangles": 168,
+     "min": [
+      -0.831,
+      -0.8,
+      -0.831
+     ],
+     "max": [
+      0.831,
+      2.676,
+      0.831
+     ],
+     "lights": [
+      [
+       0.0,
+       2.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.831,
+      -0.831,
+      0.831,
+      0.831
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-bandstand",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-bandstand__0",
+     "triangles": 1636,
+     "min": [
+      -3.879,
+      0.0,
+      -3.87
+     ],
+     "max": [
+      3.879,
+      9.5,
+      3.87
+     ],
+     "lights": [
+      [
+       0.0,
+       3.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -3.7,
+      -3.7,
+      3.7,
+      3.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-lawn",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-lawn__0",
+     "triangles": 308,
+     "min": [
+      -3.1,
+      0.0,
+      -3.1
+     ],
+     "max": [
+      3.1,
+      1.08,
+      3.1
+     ],
+     "lights": [],
+     "feet": [
+      -3.1,
+      -3.1,
+      3.1,
+      3.1
+     ]
+    },
+    {
+     "node": "burn-lawn__1",
+     "triangles": 212,
+     "min": [
+      -3.1,
+      0.0,
+      -3.1
+     ],
+     "max": [
+      3.1,
+      5.2,
+      3.1
+     ],
+     "lights": [],
+     "feet": [
+      -3.1,
+      -3.1,
+      3.1,
+      3.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-table",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-table__0",
+     "triangles": 294,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      3.38,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.65,
+      1.3,
+      0.65
+     ]
+    },
+    {
+     "node": "burn-table__1",
+     "triangles": 294,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      3.38,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.65,
+      1.3,
+      0.65
+     ]
+    },
+    {
+     "node": "burn-table__2",
+     "triangles": 294,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      3.38,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.65,
+      1.3,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-screw",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-screw__0",
+     "triangles": 202,
+     "min": [
+      -2.096,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      2.096,
+      5.596,
+      1.2
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -1.0,
+      1.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-winch",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-winch__0",
+     "triangles": 244,
+     "min": [
+      -1.3,
+      0.0,
+      -0.85
+     ],
+     "max": [
+      1.377,
+      2.5,
+      0.85
+     ],
+     "lights": [],
+     "feet": [
+      -1.35,
+      -0.85,
+      1.35,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-stall",
+   "group": "islet-burnishaw",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-stall__0",
+     "triangles": 424,
+     "min": [
+      -1.45,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.45,
+      2.65,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.75,
+      1.4,
+      0.75
+     ]
+    },
+    {
+     "node": "burn-stall__1",
+     "triangles": 456,
+     "min": [
+      -1.45,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.45,
+      2.65,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.75,
+      1.4,
+      0.75
+     ]
+    },
+    {
+     "node": "burn-stall__2",
+     "triangles": 520,
+     "min": [
+      -1.45,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.45,
+      2.65,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.75,
+      1.4,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-crane-foot",
+   "group": "islet-burnishaw-patience",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-crane-foot__0",
+     "triangles": 1808,
+     "min": [
+      -6.098,
+      0.0,
+      -6.098
+     ],
+     "max": [
+      6.098,
+      30.9,
+      6.098
+     ],
+     "lights": [
+      [
+       0.0,
+       14.0,
+       4.0
+      ],
+      [
+       0.0,
+       22.0,
+       4.0
+      ]
+     ],
+     "feet": [
+      -6.2,
+      -6.2,
+      6.2,
+      6.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-crane-top",
+   "group": "islet-burnishaw-moves",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-crane-top__0",
+     "triangles": 2742,
+     "min": [
+      -3.6,
+      0.0,
+      -13.3
+     ],
+     "max": [
+      3.6,
+      25.8,
+      29.24
+     ],
+     "lights": [
+      [
+       0.0,
+       4.0,
+       5.0
+      ]
+     ],
+     "feet": [
+      -3.381,
+      -3.381,
+      3.381,
+      3.381
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-cog",
+   "group": "islet-burnishaw-moves",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "burn-cog__0",
+     "triangles": 412,
+     "min": [
+      -1.5,
+      -1.5,
+      -0.3
+     ],
+     "max": [
+      1.5,
+      1.5,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.3,
+      1.5,
+      0.3
+     ]
+    },
+    {
+     "node": "burn-cog__1",
+     "triangles": 484,
+     "min": [
+      -2.5,
+      -2.505,
+      -0.3
+     ],
+     "max": [
+      2.5,
+      2.505,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -2.5,
+      -0.3,
+      2.5,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-hook",
+   "group": "islet-burnishaw-moves",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "burn-hook__0",
+     "triangles": 160,
+     "min": [
+      -1.95,
+      -5.434,
+      -3.7
+     ],
+     "max": [
+      1.95,
+      -0.1,
+      3.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.95,
+      -3.7,
+      1.95,
+      3.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-cable",
+   "group": "islet-burnishaw-moves",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "burn-cable__0",
+     "triangles": 24,
+     "min": [
+      -0.29,
+      -1.0,
+      -0.05
+     ],
+     "max": [
+      0.29,
+      0.0,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.29,
+      -0.05,
+      0.29,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-ship",
+   "group": "islet-burnishaw-moves",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-ship__0",
+     "triangles": 650,
+     "min": [
+      -2.26,
+      -1.847,
+      -7.04
+     ],
+     "max": [
+      2.26,
+      6.4,
+      7.04
+     ],
+     "lights": [],
+     "feet": [
+      -2.26,
+      -7.04,
+      2.26,
+      6.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-engine-small",
+   "group": "islet-burnishaw-moves",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-engine-small__0",
+     "triangles": 780,
+     "min": [
+      -1.1,
+      0.143,
+      -2.35
+     ],
+     "max": [
+      1.1,
+      3.7,
+      2.46
+     ],
+     "lights": [
+      [
+       0.0,
+       1.8,
+       2.3
+      ]
+     ],
+     "feet": [
+      -1.0,
+      -2.2,
+      1.0,
+      2.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-carriage",
+   "group": "islet-burnishaw-moves",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-carriage__0",
+     "triangles": 536,
+     "min": [
+      -1.087,
+      0.138,
+      -2.43
+     ],
+     "max": [
+      1.087,
+      3.242,
+      2.43
+     ],
+     "lights": [],
+     "feet": [
+      -1.08,
+      -2.38,
+      1.08,
+      2.38
+     ]
+    },
+    {
+     "node": "burn-carriage__1",
+     "triangles": 536,
+     "min": [
+      -1.087,
+      0.138,
+      -2.43
+     ],
+     "max": [
+      1.087,
+      3.242,
+      2.43
+     ],
+     "lights": [],
+     "feet": [
+      -1.08,
+      -2.38,
+      1.08,
+      2.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-cage",
+   "group": "islet-burnishaw-moves",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-cage__0",
+     "triangles": 120,
+     "min": [
+      -1.1,
+      -0.2,
+      -1.05
+     ],
+     "max": [
+      1.1,
+      1.1,
+      1.05
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -1.05,
+      1.1,
+      1.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-leaf",
+   "group": "islet-burnishaw-moves",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "burn-leaf__0",
+     "triangles": 452,
+     "min": [
+      0.0,
+      -0.66,
+      -2.67
+     ],
+     "max": [
+      8.0,
+      1.46,
+      2.67
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -2.67,
+      8.0,
+      2.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-airship",
+   "group": "islet-burnishaw-moves",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "burn-airship__0",
+     "triangles": 832,
+     "min": [
+      -2.1,
+      -4.8,
+      -5.4
+     ],
+     "max": [
+      2.1,
+      2.1,
+      4.9
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -5.4,
+      2.1,
+      4.9
+     ]
+    },
+    {
+     "node": "burn-airship__1",
+     "triangles": 832,
+     "min": [
+      -2.1,
+      -4.8,
+      -5.4
+     ],
+     "max": [
+      2.1,
+      2.1,
+      4.9
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -5.4,
+      2.1,
+      4.9
+     ]
+    },
+    {
+     "node": "burn-airship__2",
+     "triangles": 832,
+     "min": [
+      -2.1,
+      -4.8,
+      -5.4
+     ],
+     "max": [
+      2.1,
+      2.1,
+      4.9
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -5.4,
+      2.1,
+      4.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-parcel",
+   "group": "islet-burnishaw-moves",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "burn-parcel__0",
+     "triangles": 116,
+     "min": [
+      -1.4,
+      0.0,
+      -1.4
+     ],
+     "max": [
+      1.4,
+      3.0,
+      1.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.42,
+      0.42,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "burn-berth",
+   "group": "islet-burnishaw",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "burn-berth__0",
+     "triangles": 896,
+     "min": [
+      -4.547,
+      -0.6,
+      -9.047
+     ],
+     "max": [
+      4.547,
+      1.82,
+      9.047
+     ],
+     "lights": [],
+     "feet": [
+      -4.3,
+      -8.8,
+      4.3,
+      8.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-pippa-callow",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-pippa-callow__0",
+     "triangles": 368,
+     "min": [
+      -0.42,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.533,
+      1.623,
+      0.599
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.355,
+      0.42,
+      0.54
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-pippa-callow-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-pippa-callow-head__0",
+     "triangles": 236,
+     "min": [
+      -0.295,
+      0.02,
+      -0.441
+     ],
+     "max": [
+      0.295,
+      0.59,
+      0.365
+     ],
+     "lights": [],
+     "feet": [
+      -0.295,
+      -0.441,
+      0.295,
+      0.365
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-thaddeus",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-thaddeus__0",
+     "triangles": 352,
+     "min": [
+      -0.52,
+      0.0,
+      -0.235
+     ],
+     "max": [
+      0.76,
+      1.7,
+      1.311
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.235,
+      0.76,
+      1.204
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-thaddeus-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-thaddeus-head__0",
+     "triangles": 250,
+     "min": [
+      -0.323,
+      -0.02,
+      -0.36
+     ],
+     "max": [
+      0.544,
+      0.64,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -0.323,
+      -0.36,
+      0.544,
+      0.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-araminta",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-araminta__0",
+     "triangles": 396,
+     "min": [
+      -0.43,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.5,
+      1.571,
+      0.698
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.355,
+      0.5,
+      0.698
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-araminta-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-araminta-head__0",
+     "triangles": 252,
+     "min": [
+      -0.334,
+      0.02,
+      -0.316
+     ],
+     "max": [
+      0.34,
+      0.816,
+      0.275
+     ],
+     "lights": [],
+     "feet": [
+      -0.334,
+      -0.316,
+      0.34,
+      0.275
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-bartle-tock",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-bartle-tock__0",
+     "triangles": 384,
+     "min": [
+      -0.429,
+      0.0,
+      -0.227
+     ],
+     "max": [
+      0.429,
+      1.26,
+      0.675
+     ],
+     "lights": [],
+     "feet": [
+      -0.429,
+      -0.227,
+      0.429,
+      0.675
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-bartle-tock-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-bartle-tock-head__0",
+     "triangles": 276,
+     "min": [
+      -0.399,
+      -0.02,
+      -0.34
+     ],
+     "max": [
+      0.399,
+      0.74,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.399,
+      -0.34,
+      0.399,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-goodwin-latch",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-goodwin-latch__0",
+     "triangles": 316,
+     "min": [
+      -0.555,
+      0.0,
+      -0.364
+     ],
+     "max": [
+      0.49,
+      1.749,
+      0.783
+     ],
+     "lights": [],
+     "feet": [
+      -0.555,
+      -0.364,
+      0.49,
+      0.783
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-goodwin-latch-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-goodwin-latch-head__0",
+     "triangles": 156,
+     "min": [
+      -0.31,
+      0.02,
+      -0.3
+     ],
+     "max": [
+      0.31,
+      0.54,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.3,
+      0.31,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dot-ember",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-dot-ember__0",
+     "triangles": 288,
+     "min": [
+      -0.465,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.4,
+      1.593,
+      0.649
+     ],
+     "lights": [],
+     "feet": [
+      -0.465,
+      -0.18,
+      0.4,
+      0.649
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dot-ember-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-dot-ember-head__0",
+     "triangles": 270,
+     "min": [
+      -0.417,
+      0.02,
+      -0.39
+     ],
+     "max": [
+      0.417,
+      0.65,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.417,
+      -0.39,
+      0.417,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-sixthcap",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-sixthcap__0",
+     "triangles": 266,
+     "min": [
+      -0.377,
+      0.39,
+      -0.407
+     ],
+     "max": [
+      0.377,
+      0.685,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.377,
+      -0.407,
+      0.377,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glasses-brassgoggles",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "glasses-brassgoggles__0",
+     "triangles": 244,
+     "min": [
+      -0.285,
+      0.167,
+      -0.285
+     ],
+     "max": [
+      0.375,
+      0.565,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.285,
+      0.375,
+      0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-windupkey",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-windupkey__0",
+     "triangles": 248,
+     "min": [
+      -0.41,
+      0.12,
+      -0.635
+     ],
+     "max": [
+      0.402,
+      0.56,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.635,
+      0.402,
+      0.005
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-hoop",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-hoop__0",
+     "triangles": 384,
+     "min": [
+      -1.06,
+      0.0,
+      -1.06
+     ],
+     "max": [
+      1.06,
+      0.19,
+      1.06
+     ],
+     "lights": [],
+     "feet": [
+      -1.06,
+      -1.06,
+      1.06,
+      1.06
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-hammer",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-hammer__0",
+     "triangles": 196,
+     "min": [
+      -0.62,
+      0.0,
+      -0.47
+     ],
+     "max": [
+      0.62,
+      1.94,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.47,
+      0.62,
+      0.47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-piece",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-piece__0",
+     "triangles": 152,
+     "min": [
+      -0.365,
+      0.0,
+      -0.365
+     ],
+     "max": [
+      0.365,
+      0.15,
+      0.365
+     ],
+     "lights": [],
+     "feet": [
+      -0.365,
+      -0.365,
+      0.365,
+      0.365
+     ]
+    },
+    {
+     "node": "moment-piece__1",
+     "triangles": 124,
+     "min": [
+      -0.285,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.34,
+      0.46,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.3,
+      0.34,
+      0.3
+     ]
+    },
+    {
+     "node": "moment-piece__2",
+     "triangles": 80,
+     "min": [
+      -0.461,
+      -0.043,
+      -0.11
+     ],
+     "max": [
+      0.42,
+      0.322,
+      0.11
+     ],
+     "lights": [],
+     "feet": [
+      -0.461,
+      -0.11,
+      0.42,
+      0.11
+     ]
+    },
+    {
+     "node": "moment-piece__3",
+     "triangles": 144,
+     "min": [
+      -0.241,
+      0.0,
+      -0.215
+     ],
+     "max": [
+      0.241,
+      0.545,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.241,
+      -0.215,
+      0.241,
+      0.215
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-letter",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-letter__0",
+     "triangles": 72,
+     "min": [
+      -0.33,
+      -0.22,
+      -0.24
+     ],
+     "max": [
+      0.33,
+      0.346,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.24,
+      0.33,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-whistle",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-whistle__0",
+     "triangles": 408,
+     "min": [
+      -0.93,
+      -0.3,
+      -0.93
+     ],
+     "max": [
+      0.93,
+      2.08,
+      0.93
+     ],
+     "lights": [],
+     "feet": [
+      -0.93,
+      -0.93,
+      0.93,
+      0.93
+     ]
+    }
+   ]
+  },
+  {
+   "name": "piece-brass-samovar",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "piece-brass-samovar__0",
+     "triangles": 524,
+     "min": [
+      -0.375,
+      0.0,
+      -0.277
+     ],
+     "max": [
+      0.375,
+      1.37,
+      0.415
+     ],
+     "lights": [],
+     "feet": [
+      -0.375,
+      -0.277,
+      0.375,
+      0.415
+     ]
+    }
+   ]
+  },
+  {
+   "name": "piece-little-patience",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "piece-little-patience__0",
+     "triangles": 262,
+     "min": [
+      -0.33,
+      0.0,
+      -0.33
+     ],
+     "max": [
+      0.654,
+      1.157,
+      0.33
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.33,
+      0.654,
+      0.33
+     ]
+    }
+   ]
+  },
+  {
+   "name": "on-the-dot-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "on-the-dot-rod__0",
+     "triangles": 580,
+     "min": [
+      -0.125,
+      -0.49,
+      -0.28
+     ],
+     "max": [
+      0.125,
+      0.48,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.28,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "some-assembly-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "some-assembly-rod__0",
+     "triangles": 548,
+     "min": [
+      -0.1,
+      -0.482,
+      -0.28
+     ],
+     "max": [
+      0.1,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.28,
+      0.1,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head-of-steam-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "head-of-steam-rod__0",
+     "triangles": 524,
+     "min": [
+      -0.205,
+      -0.293,
+      -0.28
+     ],
+     "max": [
+      0.205,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.205,
+      -0.28,
+      0.205,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "return-to-sender-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "return-to-sender-rod__0",
+     "triangles": 556,
+     "min": [
+      -0.085,
+      -0.486,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.38,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-fernanda-dew",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-fernanda-dew__0",
+     "triangles": 330,
+     "min": [
+      -0.41,
+      0.0,
+      -0.364
+     ],
+     "max": [
+      0.504,
+      1.28,
+      1.039
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.364,
+      0.504,
+      1.039
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-fernanda-dew-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-fernanda-dew-head__0",
+     "triangles": 140,
+     "min": [
+      -0.31,
+      -0.04,
+      -0.305
+     ],
+     "max": [
+      0.31,
+      0.78,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.305,
+      0.31,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine__0",
+     "triangles": 2420,
+     "min": [
+      -11.36,
+      -0.1,
+      -7.76
+     ],
+     "max": [
+      11.36,
+      1.24,
+      7.76
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -7.76,
+      11.36,
+      7.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-0",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-0__0",
+     "triangles": 288,
+     "min": [
+      -8.753,
+      1.0,
+      -7.82
+     ],
+     "max": [
+      8.753,
+      6.74,
+      -7.28
+     ],
+     "lights": [],
+     "feet": [
+      -8.753,
+      -7.76,
+      8.753,
+      -7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-1",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-1__0",
+     "triangles": 120,
+     "min": [
+      -11.405,
+      1.0,
+      -7.805
+     ],
+     "max": [
+      -8.407,
+      6.74,
+      -4.807
+     ],
+     "lights": [],
+     "feet": [
+      -11.363,
+      -7.763,
+      -8.492,
+      -4.892
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-2",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-2__0",
+     "triangles": 216,
+     "min": [
+      -11.42,
+      1.0,
+      -5.153
+     ],
+     "max": [
+      -10.88,
+      6.74,
+      5.153
+     ],
+     "lights": [],
+     "feet": [
+      -11.36,
+      -5.153,
+      -11.0,
+      5.153
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-3",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-3__0",
+     "triangles": 120,
+     "min": [
+      -11.405,
+      1.0,
+      4.807
+     ],
+     "max": [
+      -8.407,
+      6.74,
+      7.805
+     ],
+     "lights": [],
+     "feet": [
+      -11.363,
+      4.892,
+      -8.492,
+      7.763
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-4",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-4__0",
+     "triangles": 288,
+     "min": [
+      -8.753,
+      1.0,
+      7.28
+     ],
+     "max": [
+      8.753,
+      6.74,
+      7.82
+     ],
+     "lights": [],
+     "feet": [
+      -8.753,
+      7.4,
+      8.753,
+      7.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-5",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-5__0",
+     "triangles": 120,
+     "min": [
+      8.407,
+      1.0,
+      4.807
+     ],
+     "max": [
+      11.405,
+      6.74,
+      7.805
+     ],
+     "lights": [],
+     "feet": [
+      8.492,
+      4.892,
+      11.363,
+      7.763
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-6",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-6__0",
+     "triangles": 216,
+     "min": [
+      10.88,
+      1.0,
+      -5.153
+     ],
+     "max": [
+      11.42,
+      6.74,
+      5.153
+     ],
+     "lights": [],
+     "feet": [
+      11.0,
+      -5.153,
+      11.36,
+      5.153
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-glass-engine-wall-7",
+   "group": "inside-glass-engine",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-glass-engine-wall-7__0",
+     "triangles": 120,
+     "min": [
+      8.407,
+      1.0,
+      -7.805
+     ],
+     "max": [
+      11.405,
+      6.74,
+      -4.807
+     ],
+     "lights": [],
+     "feet": [
+      8.492,
+      -7.763,
+      11.363,
+      -4.892
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-bed",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-bed__0",
+     "triangles": 428,
+     "min": [
+      -4.0,
+      0.0,
+      -0.95
+     ],
+     "max": [
+      4.0,
+      4.36,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      -4.0,
+      -0.95,
+      4.0,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-boiler",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-boiler__0",
+     "triangles": 500,
+     "min": [
+      -2.475,
+      0.0,
+      -1.488
+     ],
+     "max": [
+      1.488,
+      4.6,
+      1.67
+     ],
+     "lights": [
+      [
+       0.0,
+       1.1,
+       1.5
+      ]
+     ],
+     "feet": [
+      -1.5,
+      -1.5,
+      1.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-palm",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-palm__0",
+     "triangles": 388,
+     "min": [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.0,
+      3.73,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "engine-palm__1",
+     "triangles": 388,
+     "min": [
+      -0.77,
+      0.0,
+      -1.12
+     ],
+     "max": [
+      1.47,
+      4.53,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-bench",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-bench__0",
+     "triangles": 108,
+     "min": [
+      -1.0,
+      0.0,
+      -0.33
+     ],
+     "max": [
+      1.0,
+      1.18,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.35,
+      1.0,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-table",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-table__0",
+     "triangles": 380,
+     "min": [
+      -1.21,
+      0.0,
+      -0.56
+     ],
+     "max": [
+      1.21,
+      1.0,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.6,
+      1.2,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-carpet",
+   "group": "inside-glass-engine",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "engine-carpet__0",
+     "triangles": 48,
+     "min": [
+      -1.2,
+      -0.02,
+      -1.8
+     ],
+     "max": [
+      1.2,
+      0.05,
+      1.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -1.8,
+      1.2,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "engine-lamp",
+   "group": "inside-glass-engine",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "engine-lamp__0",
+     "triangles": 124,
+     "min": [
+      -0.593,
+      2.5,
+      0.03
+     ],
+     "max": [
+      0.593,
+      3.5,
+      0.5
+     ],
+     "lights": [
+      [
+       0.0,
+       3.1,
+       0.4
+      ]
      ]
     }
    ]

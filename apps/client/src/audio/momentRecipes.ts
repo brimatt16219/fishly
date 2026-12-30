@@ -37,7 +37,17 @@ export type MomentEffect =
   | 'momentLoaded'
   | 'momentSprat'
   | 'momentGift'
-  | 'momentFind';
+  | 'momentFind'
+  | 'momentRing'
+  | 'momentRow'
+  | 'momentBlow'
+  | 'momentBroken'
+  | 'momentPiece'
+  | 'momentWhole'
+  | 'momentThrown'
+  | 'momentParried'
+  | 'momentStruck'
+  | 'momentSteam';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -47,6 +57,9 @@ type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) =
 const LAMPS = [392, 440, 523, 587, 659, 784, 880, 1047, 1175];
 
 /** The lullaby, in two rounds of five: down like a stair, to the lowest step but one, and back up. */
+/** One step higher for each hit in a row, up to seven. */
+const ROW = [523, 587, 659, 784, 880, 1047, 1319];
+
 const LULLABY = [880, 784, 659, 523, 587, 523, 587, 659, 784, 1047];
 
 export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Recipe> {
@@ -389,6 +402,87 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         tone(kit, out, when + i * 0.1, { wave: 'triangle', from, peak: 0.08, decay: 1.1 });
       }
       return when + 1.6;
+    },
+    momentRing: (kit, out, when, { note = 1 }) => {
+      const from = ROW[Math.min(ROW.length, Math.max(1, note)) - 1] ?? 523;
+      hiss(kit, out, when, { filter: 'highpass', from: 5200, peak: 0.05, decay: 0.05 });
+      tone(kit, out, when, { wave: 'triangle', from, peak: 0.16, decay: 0.5 });
+      return tone(kit, out, when, { wave: 'sine', from: from * 2.76, peak: 0.04, decay: 0.35 });
+    },
+    momentRow: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'triangle', from: 392, to: 262, peak: 0.08, decay: 0.35 }),
+    momentBlow: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1800, to: 160, peak: 0.24, decay: 0.3 });
+      tone(kit, out, when, { wave: 'sine', from: 150, to: 48, peak: 0.34, decay: 0.35 });
+      return tone(kit, out, when, { wave: 'triangle', from: 1240, peak: 0.07, decay: 0.7 });
+    },
+    momentBroken: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 170, to: 44, peak: 0.34, decay: 0.4 });
+      for (const [i, from] of [1568, 1175, 1397, 988, 784].entries()) {
+        tone(kit, out, when + 0.05 + i * 0.09, { wave: 'square', from, peak: 0.03, decay: 0.09 });
+      }
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2600,
+        to: 700,
+        peak: 0.13,
+        decay: 0.55,
+      });
+    },
+    momentPiece: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 4200, peak: 0.05, decay: 0.05 });
+      return tone(kit, out, when, { wave: 'triangle', from: 988, peak: 0.1, decay: 0.2 });
+    },
+    momentWhole: (kit, out, when) => {
+      for (const [i, from] of [784, 988, 1319].entries()) {
+        hiss(kit, out, when + i * 0.08, {
+          filter: 'highpass',
+          from: 4200,
+          peak: 0.04,
+          decay: 0.04,
+        });
+        tone(kit, out, when + i * 0.08, { wave: 'triangle', from, peak: 0.1, decay: 0.4 });
+      }
+      return when + 0.6;
+    },
+    momentThrown: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 500,
+        to: 1900,
+        peak: 0.08,
+        attack: 0.3,
+        decay: 0.5,
+      }),
+    momentParried: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 6000, peak: 0.09, decay: 0.08 });
+      tone(kit, out, when, { wave: 'triangle', from: 1760, peak: 0.13, decay: 0.6 });
+      return tone(kit, out, when, { wave: 'sine', from: 2637, peak: 0.06, decay: 0.45 });
+    },
+    momentStruck: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, to: 200, peak: 0.14, decay: 0.15 });
+      return tone(kit, out, when, { wave: 'sine', from: 130, to: 70, peak: 0.18, decay: 0.18 });
+    },
+    momentSteam: (kit, out, when) => {
+      // A great whistle in two voices, and all of the steam after it.
+      for (const from of [587, 740]) {
+        tone(kit, out, when, {
+          wave: 'triangle',
+          from: from * 0.94,
+          to: from,
+          peak: 0.1,
+          attack: 0.08,
+          decay: 1.1,
+        });
+      }
+      return hiss(kit, out, when + 0.05, {
+        filter: 'highpass',
+        from: 1800,
+        to: 3600,
+        peak: 0.15,
+        attack: 0.1,
+        decay: 1.9,
+      });
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

@@ -22,7 +22,7 @@ export type LandingMake =
  */
 export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   dullstone: 'stone',
-  'half-pint-yard': 'stripe',
+  'burnishaw/pint': 'stripe',
   'the-toe': 'log',
   candlemouth: 'lamp',
   'owlight/mounds': 'log',
@@ -38,7 +38,9 @@ export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   weighhouse: 'iron',
   hush: 'turf',
   'toll-rock': 'stone',
-  'half-made-island': 'log',
+  'burnishaw/half': 'log',
+  'burnishaw/south': 'iron',
+  'burnishaw/patience': 'iron',
   'simmerdown/street': 'lamp',
   'simmerdown/sands': 'iron',
   'simmerdown/back': 'iron',

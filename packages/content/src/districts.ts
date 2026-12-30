@@ -1,3 +1,4 @@
+import { SPOTS as BURN, onBurnishaw } from './places/burnishaw/at.ts';
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
@@ -397,6 +398,73 @@ export const DISTRICTS: readonly District[] = [
     note: 'Three gardens with water for a wall. The wisteria is as old as the bridges.',
     ...onRosewater(-22, -82),
     radius: 26,
+  },
+  {
+    id: 'half-made-island',
+    of: 'burnishaw',
+    name: 'The Half-Made Island',
+    note: 'Everybody builds here, one thing at a time. Bring a plank, a rope or a fish.',
+    ...onBurnishaw(BURN.half.x, BURN.half.z),
+    radius: 25,
+    trap: [6, 34],
+  },
+  {
+    id: 'ninepenny-line',
+    of: 'burnishaw',
+    name: 'The Ninepenny Line',
+    note: 'A railway round a rock. They dug paint here.',
+    ...onBurnishaw(BURN.line.x, BURN.line.z),
+    radius: 24,
+    trap: [6, 27],
+  },
+  {
+    id: 'half-pint-yard',
+    of: 'burnishaw',
+    name: 'The Half-Pint',
+    note: 'A tin shed, a kettle, and a boat that is meant to sink.',
+    ...onBurnishaw(BURN.pint.x, BURN.pint.z),
+    radius: 20,
+    trap: [18, 2],
+  },
+  {
+    id: 'the-long-quay',
+    of: 'burnishaw',
+    name: 'The Long Quay',
+    note: 'Engine houses with green doors, and a walk by the water under small lamps.',
+    ...onBurnishaw(-40, 32),
+    radius: 32,
+  },
+  {
+    id: 'patience-quay',
+    of: 'burnishaw',
+    name: 'Patience Quay',
+    note: 'A crane as tall as a hill lifts a ship here, and puts her back.',
+    ...onBurnishaw(BURN.crane.x, BURN.crane.z),
+    radius: 28,
+  },
+  {
+    id: 'brass-row',
+    of: 'burnishaw',
+    name: 'Brass Row',
+    note: 'Shops behind glass, with a train over the street.',
+    ...onBurnishaw(48, 14),
+    radius: 32,
+  },
+  {
+    id: 'the-upstairs',
+    of: 'burnishaw',
+    name: 'The Upstairs',
+    note: 'A terrace with a fountain and a clock. The lift is quick, and the stairs take some pride.',
+    ...onBurnishaw(-62, -46),
+    radius: 30,
+  },
+  {
+    id: 'the-glass-engine',
+    of: 'burnishaw',
+    name: 'The Glass Engine',
+    note: 'A hall of glass with a wheel in it that drives all the others.',
+    ...onBurnishaw(BURN.engine.x, BURN.engine.z),
+    radius: 24,
   },
 ];
 

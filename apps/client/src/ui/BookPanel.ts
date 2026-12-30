@@ -6,6 +6,7 @@ import {
   BOSSES,
   type Boss,
   FISH,
+  type FishOnly,
   type FishSpecies,
   GREAT_PAGE,
   handActOf,
@@ -117,6 +118,14 @@ const UNTOLD: readonly string[] = [
 const FIRSTS_PAGE = 'firsts';
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
+
+/** What a fish bites only during, for the line that says so and the shorter one by its hours. */
+const ONLY_WORDS: Readonly<Record<FishOnly, string>> = {
+  bell: 'while the Spirit Bell rings',
+  lamps: 'while the great lamps of Burnishaw are awake',
+  fountains: 'while the fountains of Burnishaw are up',
+  outflow: 'while the warm valve of Burnishaw is open',
+};
 
 /** Words for a list of preferences: "dusk or night", or `any` for none. */
 export function either(words: readonly string[], any: string): string {
@@ -296,7 +305,7 @@ export function entryLines(entry: BookEntry): string[] {
   // It bites at nothing in particular and is never sold.
   if (seaAnimalOf(entry.fishId)) return lines;
   const prefers = entry.prefers ?? {};
-  if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
+  if (prefers.only) lines.push(`Bites only ${ONLY_WORDS[prefers.only]}`);
   if (prefers.under)
     lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
   if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
@@ -316,7 +325,9 @@ export function entryLines(entry: BookEntry): string[] {
       return `${name} ${percent(row.chance)}`;
     });
     const when = prefers.only
-      ? 'while it rings'
+      ? prefers.only === 'bell'
+        ? 'while it rings'
+        : 'while it is awake'
       : prefers.under
         ? 'among its fruit'
         : prefers.poured

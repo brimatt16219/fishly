@@ -29,20 +29,20 @@ def hers(name, variants=1, sits="free"):
 
 @yard("isle-half-pint-yard", sits="water")
 def isle(m, v):
-    """A low flat rock, swept, with plates of old iron let into it as a floor."""
+    """A low quay of brick with a pale edge, swept, and in its floor plates of copper and brass among the stone."""
     edge = outline(YARD["outer"])
     sea_floor(m, edge)
-    m.land(m.uneven(grow(edge, 0.8), 4, 0.35), 0.2, -1.9, 1.5).paint("stormSlateDeep")
-    m.land(m.uneven(grow(edge, 0.3), 4, 0.2), 0.6, -0.4, 0.5).paint("stormSlateDark")
-    m.land(edge, LAWN, 0.1, 0.35).paint("stormSlateLight")
+    m.land(m.uneven(grow(edge, 0.8), 4, 0.35), 0.2, -1.9, 1.5).paint("rustStoneDark")
+    m.land(m.uneven(grow(edge, 0.3), 4, 0.2), 0.6, -0.4, 0.5).paint("kilnBrick")
+    m.land(edge, LAWN, 0.1, 0.35).paint("ivoryWarm")
     for i in range(-3, 4):
         for j in range(-3, 4):
             x, z = i * 3.1 + 0.6, j * 2.9 - 0.4
             if math.hypot(x, z) > 9.6 or (i * 5 + j * 3) % 4 == 0:
                 continue
-            m.box(2.9, 0.06, 2.7).at(x, LAWN - 0.03, z).paint(("stormSlateTop", "stormSlate", "rustStoneTop")[(i * 2 + j) % 3])
+            m.box(2.9, 0.06, 2.7).at(x, LAWN - 0.03, z).paint(("ivoryLight", "ruinTop", "rustStoneTop")[(i * 2 + j) % 3])
             for a in (-1.25, 1.25):
-                m.box(0.14, 0.05, 0.14).at(x + a, LAWN + 0.03, z + 1.1).paint("bronzeDark")
+                m.box(0.14, 0.05, 0.14).at(x + a, LAWN + 0.03, z + 1.1).paint("brass")
 
 
 @yard("pint-slip", sits="water")

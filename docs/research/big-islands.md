@@ -23,6 +23,16 @@ How the 46 small places become 13 big islands (task 5.133), one island at a time
 9. **Words.** Search for the old names beside north, south, east and west. Then the notice board, the hints, the flights, Raftmarket's berths, the travellers.
 10. **Pictures, then the docs.**
 
+## Room to walk (decided by the owner, 2026-12-30)
+
+- **A main way is 3 m wide and free, a side lane 2 m,** between whatever stops a player. No tub, crate, lamp, bench or person stands in the line of one.
+- **2.5 m of free level ground** before each door and at both ends of each stair and bridge, as wide as itself.
+- **No paving leads into a wall or a house.** What is closed looks closed. A lane behind a row of houses that ends nowhere is better filled: put the houses back to the water.
+- **`pnpm island <id>`** prints how wide the best way to each district and person is, where it is narrowest, and every bridge, flight and door without its free ground. A stair that is part of the ground is known to it only where the data says so (`BROAD_STAIRS`): walk the others, with the camera turned to all four sides.
+- **`packages/shared/src/ways.test.ts`** fails for a finished island with a main way under 2 m. Add a new island to its list when it is done.
+- In Rosewater the bridges were laid out before the houses, and six of them ended at a wall. Draw both on one plan, with the 2.5 m before each end, before the ground is built.
+- **Compare each house with the ground under it:** a front that is moved to a slanting quay leaves a corner in the air, and from the south-east one does not see it.
+
 ## Shops of its own
 
 A wardrobe may be somebody's (`of` and `name` in `LOOKS.wardrobes`), and a look sold `at` them is sold nowhere else, which the server checks. Everything else is sold there too. A stall that buys fish is one line in `SHOPS.merchants`.

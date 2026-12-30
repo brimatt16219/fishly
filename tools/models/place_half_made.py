@@ -68,8 +68,9 @@ def isle(m, v):
     west, east = SHAPE["seams"]
     m.land(m.uneven(grow(land, 4.4), 6, 0.9), -1.6, -6, 6).paint("seabedDeep")
     paper, planks, paint = strip(land, -40, west), strip(land, west, east), strip(land, east, 40)
-    # Paper, on a board.
-    slab(m, grow(paper, 0.3), LAWN - 0.12, 2.4).paint("woodPale")
+    # Paper, on a quay of brick like that of the harbour beside it.
+    slab(m, grow(paper, 0.3), LAWN - 0.12, 0.24).paint("ivoryLight")
+    slab(m, grow(paper, 0.2), LAWN - 0.34, 2.2).paint("kilnBrick")
     slab(m, paper, LAWN, 0.16).paint("paintWhite")
     for k in range(-19, -6, 2):
         zs = [z for z in (i * 0.5 for i in range(-30, 30)) if within(grow(paper, -0.3), k, z)]
@@ -106,7 +107,8 @@ def isle(m, v):
         z += 0.9
         n += 1
     # Paint: grass, laid on with a wide brush, and a path that somebody has gone over by mistake.
-    slab(m, grow(paint, 0.35), LAWN - 0.2, 2.4).paint("woodPale")
+    slab(m, grow(paint, 0.35), LAWN - 0.2, 0.24).paint("ivoryLight")
+    slab(m, grow(paint, 0.25), LAWN - 0.42, 2.2).paint("kilnBrick")
     slab(m, paint, LAWN, 0.24).paint("springTurf")
     for i in range(26):
         x, z = m.between(east + 1, 19), m.between(-12.6, 11)

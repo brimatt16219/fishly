@@ -33,6 +33,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'coral-steps': 'bright',
   owlight: 'odd',
   rosewater: 'bright',
+  burnishaw: 'bright',
   'kitehook-bluff': 'bright',
   dullstone: 'dark',
   'upturned-glass': 'bright',

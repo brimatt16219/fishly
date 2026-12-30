@@ -54,6 +54,7 @@ import {
   type GuideLook,
   HALF_PINT,
   HANDS,
+  HARBOUR,
   HAZARDS,
   HIDDEN_PLACES,
   HOLD_RULES,
@@ -140,7 +141,20 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternquay';
+import {
+  BLUFF,
+  BLUFF_CLOUD,
+  BURNISHAW_AT,
+  BURNISHAW_LEVEL,
+  COGS,
+  ENGINE_HALL,
+  FLATS,
+  JETS,
+  KITEHOOK_AT,
+  STACKS,
+  STRINGS,
+  VALVE,
+} from '@fishly/content/lanternquay';
 import {
   abroad,
   anvilNext,
@@ -283,6 +297,7 @@ import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { RayShow } from './boss/RayShow';
 import { StillShow } from './boss/StillShow';
+import { HarbourShow } from './burnishaw/HarbourShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
@@ -953,6 +968,7 @@ async function start(): Promise<void> {
         ...(small?.deck ?? []),
         ...(caves?.turtle.deck ?? []),
         ...(dangles?.deck ?? []),
+        ...(harbour?.deck ?? []),
       ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
@@ -1234,6 +1250,35 @@ async function start(): Promise<void> {
         },
       })
     : undefined;
+  /** Where boats go, as this page has it: the bridge of Burnishaw is lifted out of it. */
+  const crewSea = new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP));
+  /** What moves in Burnishaw. */
+  const harbour = world
+    ? new HarbourShow({
+        rules: HARBOUR,
+        middle: BURNISHAW_AT,
+        quay: BURNISHAW_LEVEL.quay,
+        cogs: COGS,
+        jets: JETS,
+        strings: STRINGS,
+        stacks: STACKS,
+        hall: ENGINE_HALL,
+        valve: VALVE,
+        outflow: { x: BURNISHAW_AT.x + 52, z: BURNISHAW_AT.z + 72 },
+        models,
+        ask: (request) => link.askHarbour(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z) => sound.playAt(effect, x, z),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        stopFishing: () => loop.walk(),
+        raise: (model, isRaised) => {
+          if (isRaised) crewSea.raised.add(model);
+          else crewSea.raised.delete(model);
+        },
+      })
+    : undefined;
+  if (harbour) scene.add(harbour.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -1285,7 +1330,7 @@ async function start(): Promise<void> {
     // Those that carry players and no boats come after those that boats are tied to.
     [
       ...[...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
-      ...[...(lineShow?.backs ?? []), ...(punts?.hulls ?? []), opening],
+      ...[...(lineShow?.backs ?? []), ...(harbour?.backs ?? []), ...(punts?.hulls ?? []), opening],
     ],
   );
   scene.add(boats.group);
@@ -3731,6 +3776,7 @@ async function start(): Promise<void> {
         // A bobber falls through the light of a lamp, and lies on a warm cell.
         child !== candle?.group &&
         child !== lineShow?.group &&
+        child !== harbour?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -3790,7 +3836,7 @@ async function start(): Promise<void> {
     ownId: () => link.id,
     boat: (ownerId) => boats.of(ownerId),
     ask: (request) => link.askBoat(request),
-    sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
+    sea: crewSea,
     mists: crewMists,
     letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.ithmere.awake !== undefined,
     turnedBack: (mist) => {
@@ -5515,6 +5561,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
+      raised: harbour?.isRaised === true,
       drained: small?.open(sky.hour) ?? [],
       festival: festival.id,
     });
@@ -7355,6 +7402,10 @@ async function start(): Promise<void> {
       const ride = lineShow.use(aboard.ownerId);
       return ride && { ...ride, places: [], away: 0 };
     }
+    if (aboard && harbour?.carries(aboard.ownerId)) {
+      const ride = harbour.use(aboard.ownerId);
+      return ride && { ...ride, places: [], away: 0 };
+    }
     if (lockShow?.holds(aboard?.ownerId) || opening.carries(aboard?.ownerId)) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
@@ -7480,6 +7531,8 @@ async function start(): Promise<void> {
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
     footing?.heightAt(x, SHORE_HEIGHT + 2, z) ??
+    // Where there is nothing so low, such as on the platforms of Burnishaw: whatever there is.
+    footing?.topAt(x, z) ??
     SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
   const landAt = (x: number, z: number): void => {
@@ -7516,6 +7569,7 @@ async function start(): Promise<void> {
     small?.clear();
     candle?.clear();
     lineShow?.clear();
+    harbour?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7719,6 +7773,7 @@ async function start(): Promise<void> {
     shore: (message) => shore.hear(message, player.position),
     passers: (message) => passers.hear(message),
     candle: (message) => candle?.hear(message),
+    harbour: (message) => harbour?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -8570,6 +8625,10 @@ async function start(): Promise<void> {
         say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
+      steam: (seconds) => {
+        if (seconds < 3) return;
+        say(`Steam up! It blows off for ${seconds} s: quick bites, heavy fish.`, 4);
+      },
       bitten: (isGone) => {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
@@ -9130,6 +9189,8 @@ async function start(): Promise<void> {
       // The next press of anything calls the bird up, and none is a cast.
     } else if (lineShow?.chase?.isOn) {
       if (!actionWasHeld && (actionHeld || tapped)) say(LONG_WAY_DOWN.chase?.words.line ?? '');
+    } else if (harbour?.carries(crew.aboard?.ownerId)) {
+      if (!actionWasHeld && (actionHeld || tapped)) say('Not from up here. Get off first.');
     } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
@@ -9458,6 +9519,7 @@ async function start(): Promise<void> {
       lookedFrom = looksFrom === undefined ? undefined : rig.yawAngle;
       rig.face(looksFrom ?? back ?? rig.yawAngle);
     }
+    harbour?.walk(crew.aboard?.ownerId);
     for (const one of lineShow?.backs ?? []) {
       if (!one.told) continue;
       if (carriedBy?.id === one.id) line.carry(one.takes);
@@ -9558,6 +9620,7 @@ async function start(): Promise<void> {
       showDeep();
     }
     lockShow?.update(performance.now() / 1000, player.position);
+    harbour?.update(delta, seconds, player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
     // The way in is looked at, not worked: what is of no use yet comes with the shore.
     document.body.classList.toggle('rowed-in', opening.isOn);
@@ -9592,6 +9655,7 @@ async function start(): Promise<void> {
         const isHigh =
           daylight?.under(ownerId) ||
           lineShow?.carries(ownerId) ||
+          harbour?.carries(ownerId) ||
           punts?.carries(ownerId) ||
           lockShow?.holds(ownerId);
         const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
@@ -10574,6 +10638,7 @@ async function start(): Promise<void> {
           ? kit.use(player.position)
           : undefined
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
+          harbour?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
@@ -10784,6 +10849,7 @@ async function start(): Promise<void> {
       ...(innWants?.packs ?? []),
       ...(candleWants?.packs ?? []),
       ...(lineWants?.packs ?? []),
+      ...(harbour?.wanted(player.position.x, player.position.z) ?? []),
       ...(lockWants?.packs ?? []),
       ...(pint?.packs ?? []),
     ])
@@ -11413,6 +11479,7 @@ async function start(): Promise<void> {
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
+          ...(harbour?.lamps ?? []),
           ...(candle?.lamps ?? []),
           ...(pint?.lamps ?? []),
           ...festival.lamps,
