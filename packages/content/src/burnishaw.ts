@@ -137,6 +137,7 @@ export const HARBOUR: HarbourRules = {
     beam: LEVEL.quay + 38.6,
     berth: turnTo(berth),
     cradle: turnTo(cradle),
+    lies: [90, 180],
     floats: 0,
     stood: 2.9,
     swung: 15,

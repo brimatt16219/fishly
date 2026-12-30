@@ -80,6 +80,8 @@ import {
   type HallRequest,
   type HandsMessage,
   type HandsRequest,
+  type HarbourMessage,
+  type HarbourRequest,
   type HazardMessage,
   type HazardRequest,
   type HomeMessage,
@@ -502,6 +504,8 @@ export interface RoomEvents {
   midway(message: MidwayMessage): void;
   /** The lamps, the stubs, the seals and the gates of Candlemouth. */
   candle(message: CandleMessage): void;
+  /** Of the trains, the bridge and the machines of Burnishaw. */
+  harbour(message: HarbourMessage): void;
   /** The cars and rafts that carry players, and the lift of the Overlock. */
   line(message: LineMessage): void;
   lock(message: LockMessage): void;
@@ -704,6 +708,11 @@ export class Connection implements FishingLink {
   /** Gets on or off a car or raft, or does something on it. */
   askLine(request: LineRequest): void {
     if (this.available) this.room?.send(ROOM.line, request);
+  }
+
+  /** Gets on or off a train or a lift of Burnishaw, or wakes a machine. */
+  askHarbour(request: HarbourRequest): void {
+    if (this.available) this.room?.send(ROOM.harbour, request);
   }
 
   /** Hangs or buys a lamp in Candlemouth, lights a stub, or leaves a seal. */
@@ -1184,6 +1193,7 @@ export class Connection implements FishingLink {
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
     on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
+    on(ROOM.harbour, (message: HarbourMessage) => this.events.harbour(message));
     on(ROOM.line, (message: LineMessage) => this.events.line(message));
     on(ROOM.lock, (message: LockMessage) => this.events.lock(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));

@@ -68,6 +68,8 @@ export interface HarbourCrane extends HarbourSpot {
   /** Which way it points over the ship's berth and over her cradle, in degrees from +z towards +x. */
   berth: number;
   cradle: number;
+  /** Which way the ship's bow points in the water and in the cradle, in degrees the same way. */
+  lies: readonly [afloat: number, stood: number];
   /** How high her keel is over the sea in the water, in the cradle, and while she is swung. */
   floats: number;
   stood: number;

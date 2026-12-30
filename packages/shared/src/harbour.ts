@@ -254,10 +254,11 @@ export function craneAt(rules: HarbourCrane, clock: number): CraneNow {
   const [low, end] = isBack ? [stood, floats] : [floats, stood];
   const { lowers, holds, lifts, swings, sets, lets } = CRANE_STEPS;
   const share = (a: number, b: number) => eased((t - a) / (b - a));
-  // Her bow keeps to the beam while she hangs, a quarter turn from it.
   const spot = (turn: number) => {
     const a = (turn * Math.PI) / 180;
-    return { x: rules.x + Math.sin(a) * reach, z: rules.z + Math.cos(a) * reach, turn: turn + 90 };
+    const [afloat, stood] = rules.lies;
+    const way = afloat + ((stood - afloat) * (turn - berth)) / (cradle - berth);
+    return { x: rules.x + Math.sin(a) * reach, z: rules.z + Math.cos(a) * reach, turn: way };
   };
   const at = (turn: number, y: number, on: CraneNow['ship']['on']) => ({ ...spot(turn), y, on });
   const [start, rest] = isBack ? (['cradle', 'water'] as const) : (['water', 'cradle'] as const);

@@ -328,3 +328,19 @@ def parcel(m, v):
     for i in range(8):
         a, b = i / 8 * math.tau, (i + 1) / 8 * math.tau
         m.loft([[(0, 3.0, 0)] * 3, [(1.4 * math.cos(a), 2.2, 1.4 * math.sin(a)), (1.4 * math.cos(b), 2.2, 1.4 * math.sin(b)), (0, 2.5, 0)]]).paint(("canvasRed", "canvas")[i % 2])
+
+
+@model("burn-berth", "islet-burnishaw", sits="water")
+def berth(m, v):
+    """Where the crane's ship lies: floating booms round the water, striped, with a lamp at each corner. She lies along z."""
+    w, l = 3.9, 8.4
+    for s in (-1, 1):
+        for i in range(6):
+            m.cylinder(0.26, 2.5, 7).tilt(x=90).at(s * w, 0.02, -l + 0.15 + i * 2.8).paint(("canvasRed", "porcelain")[i % 2])
+        for i in range(3):
+            m.cylinder(0.26, 2.3, 7).tilt(z=90).at(w - 0.15 - i * 2.6, 0.02, s * l).paint(("porcelain", "canvasRed")[i % 2])
+        for t in (-1, 1):
+            m.lathe([(0.3, -0.6), (0.7, -0.1), (0.7, 0.3), (0.2, 0.6)], 8).at(s * w, 0, t * l).paint(BRASS)
+            m.box(0.1, 0.8, 0.1).at(s * w, 0.5, t * l).paint(IRON)
+            lamp(m, s * w, 1.3, t * l, 0.2)
+    m.stands(8.6, 17.6)

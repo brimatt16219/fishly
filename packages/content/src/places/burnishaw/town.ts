@@ -9,6 +9,7 @@ import { COURTESY, SHAPE } from './shape.ts';
  */
 const { quay: Y, up: UP } = LEVEL;
 const { crane, clock, fountain, engine } = SPOTS;
+const [berthX = 0, berthZ = 0] = SHAPE.crane.berth;
 const [cradleX = 0, cradleZ = 0] = SHAPE.crane.cradle;
 
 /** The shop of the harbour, in an arcade of Brass Row, and where whoever buys stands. */
@@ -156,6 +157,10 @@ export const TOWN_THINGS: readonly Row[] = [
       [-54, UP, -53.4],
     ] as const
   ).map(([x, y, z]) => mast(x, y, z)),
+  // What wakes the lamps, the fountains and the warm outflow (`../../burnishaw.ts`).
+  ['burn-engine-works', -31.4, Y, -5, 0, 0],
+  ['burn-engine-works', -48.6, UP, -30.6, 0, 1],
+  ['burn-engine-works', 55.4, Y, 57, 0, 2],
   ['burn-cradle', cradleX, Y, cradleZ, 0],
   ['burn-fountain', fountain.x, UP, fountain.z],
   ['burn-dome', -72, UP, -84.4, 0],
@@ -243,6 +248,8 @@ export const TOWN_THINGS: readonly Row[] = [
 ];
 
 export const TOWN_AFLOAT: readonly Row[] = [
+  // Booms round where the crane takes its ship, so that no boat lies under her.
+  ['burn-berth', berthX, 0, berthZ, 90],
   ...all('burn-boat', 0, [
     [-26.2, 11, 0, 0],
     [-26.2, 28, 180, 1],
@@ -256,6 +263,7 @@ export const TOWN_AFLOAT: readonly Row[] = [
 ];
 
 export const TOWN_BLOCKING: Readonly<Record<string, number>> = {
+  'burn-engine-works': 0.9,
   'burn-crane-foot': 0.96,
   'burn-clock': 1,
   'burn-engine': 1,

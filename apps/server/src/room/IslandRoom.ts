@@ -5297,7 +5297,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ownerId = seat.aboard?.ownerId;
     const moving = ownerId !== undefined && this.fleet.underWay(ownerId, performance.now());
     const boat = moving ? this.fleet.of(ownerId)?.at : undefined;
-    if (seat.finds.pass(passed, boat, hourNow())) this.sendFinds(seat);
+    let parcel: ReturnType<Harbour['dropsBy']>;
+    const dropped = () => {
+      parcel = boat && this.harbour.dropsBy(boat);
+      return parcel;
+    };
+    if (!seat.finds.pass(passed, boat, hourNow(), dropped)) return;
+    this.sendFinds(seat);
+    if (parcel && this.walk.waterAt(parcel.x, parcel.z)) this.harbour.dropped(seat, parcel);
   }
 
   /** Takes in whatever of a player's own floats by the boat they are aboard. */

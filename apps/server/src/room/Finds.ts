@@ -93,9 +93,15 @@ export class Finds {
   /**
    * Some seconds pass. `boat` is where the player's boat is while it is under
    * way: only then does the next find come nearer. Says whether anything
-   * afloat came or sank.
+   * afloat came or sank. `dropped`: where an airship lets a crate down for them, if one is near:
+   * it is one of the same finds, and counts among those of the hour (`Harbour.ts`).
    */
-  pass(seconds: number, boat: Pose | undefined, hour: number): boolean {
+  pass(
+    seconds: number,
+    boat: Pose | undefined,
+    hour: number,
+    dropped?: () => { x: number; z: number } | undefined,
+  ): boolean {
     const before = this.afloat.length;
     this.afloat = this.afloat.filter((find) => {
       find.left -= seconds;
@@ -110,7 +116,17 @@ export class Finds {
     const taken = this.count.hour === hour ? this.count.finds : 0;
     if (taken + this.afloat.length >= this.content.flotsam.hourly) return sank;
     const bottled = this.burial !== null || this.afloat.some(({ kind }) => kind === 'bottle');
+    const spot = dropped?.();
+    if (spot && this.walk.waterAt(spot.x, spot.z)) {
+      this.put('crate', spot);
+      return true;
+    }
     return this.float(boat, rollFindKind(this.content, bottled, this.seed())) || sank;
+  }
+
+  private put(kind: FindKind, { x, z }: { x: number; z: number }): void {
+    this.made++;
+    this.afloat.push({ id: this.made, kind, x, z, left: this.content.flotsamOdds.lasts });
   }
 
   /** Puts a find ahead of a boat, if there is open sea there. */
@@ -119,8 +135,7 @@ export class Finds {
       const spot = rollFindSpot(this.content, boat, this.seed());
       const out = Math.hypot(spot.x, spot.z) > this.content.sea.reach - 10;
       if (out || this.walk.waterAt(spot.x, spot.z)?.area !== 'open-sea') continue;
-      this.made++;
-      this.afloat.push({ id: this.made, kind, ...spot, left: this.content.flotsamOdds.lasts });
+      this.put(kind, spot);
       return true;
     }
     return false;

@@ -369,6 +369,11 @@ export class Harbour {
     };
   }
 
+  /** Their page shows it come down. */
+  dropped(seat: Seat, parcel: { airship: number; x: number; z: number }): void {
+    this.tell(seat, { type: 'parcel', ...parcel });
+  }
+
   // ------------------------------------------------------------ messages
 
   private now(): HarbourMessage {
