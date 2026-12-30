@@ -116,7 +116,6 @@ const THINGS: readonly Row[] = [
   ['rose-hedge', 13.2, RIM, 16.5, 0, 0],
   ['rose-tub', 10.2, RIM, 16.4, 0, 2],
   ['rose-tub', 8.8, LAWN, 19, 0, 2],
-  ['rose-tub', -6.4, LAWN, 18.6, 0, 2],
   ['rose-tub', -6, LAWN, 21.8, 0, 0],
   // On the street, where it was left.
   ['ebb-postbox', -10.4, FLOOR, -7.2, 0],

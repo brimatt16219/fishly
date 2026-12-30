@@ -659,3 +659,15 @@ Taken 2026-12-29 with `fishly.measure(24, 8)`, five turns at each place, at high
 | Rosewater, the Mirror Square, at 20:36 | 3.37  | 3.38   | 3.47 | 424,000   | 175   |
 
 No spot costs more than the old quay.
+
+The old quarters after they were given the look of the city, taken the same way later that day:
+
+| Place                            | Least | Middle | Most | Triangles | Draws |
+| -------------------------------- | ----- | ------ | ---- | --------- | ----- |
+| Lanternquay, the old quay, first | 3.74  | 3.84   | 4.03 | 350,000   | 243   |
+| Lanternquay, the old quay, last  | 4.02  | 4.03   | 4.12 | 349,000   | 253   |
+| Ebb Street                       | 3.09  | 3.09   | 3.19 | 337,000   | 131   |
+| The Lowering                     | 3.28  | 3.38   | 3.47 | 301,000   | 152   |
+| Long Legs                        | 3.47  | 3.56   | 3.65 | 321,000   | 194   |
+| Ebb Street, at 20:36             | 2.89  | 2.90   | 3.09 | 326,000   | 128   |
+| The Lowering, at 20:36           | 3.18  | 3.37   | 3.37 | 299,000   | 152   |
