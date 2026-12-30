@@ -693,14 +693,15 @@ export const BURNISHAW_RODS: readonly Rod[] = [
     level: 74,
     stats: { lure: 74, luck: 198, control: 29, calm: 29, strength: 25_000 },
     gives: {
+      heavier: 1.12,
       moments: [
         {
           kind: 'parry',
           every: 3,
           flies: 1.7,
           window: 0.17,
-          seconds: 1.75,
-          costs: 0.35,
+          seconds: 1.85,
+          costs: 0.25,
           near: 0.04,
           far: 0.12,
         },
