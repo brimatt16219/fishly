@@ -2031,7 +2031,7 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | Head of Steam, showpiece     | 86    | 86 / 266 / 31 / 33 / 38,000       | 13,810, and 20,660 while it blows off: about 17,000 on the whole | A Full Head, a riddle of Thaddeus Ratchet's  |
 | Some Assembly, shop          | 62    | 64 / 142 / 28 / 26 / 16,000       | 12,520                                                           | 240,000 coins on Brass Row                   |
 | On the Dot, tale             | 66    | 69 / 172 / 28 / 29 / 18,000       | 11,680                                                           | One Tooth Short                              |
-| Return to Sender, the fourth | 74    | 74 / 198 / 29 / 29 / 25,000       | 12,450                                                           | Not Known Here, an errand of Goodwin Latch's |
+| Return to Sender, the fourth | 74    | 74 / 215 / 29 / 29 / 25,000       | 12,460                                                           | Not Known Here, an errand of Goodwin Latch's |
 
 - **Head of Steam** takes ten catches to fill, and keeps what it has. Let go with the second button, it blows off for a minute: every second on the fish counts 2.2 times, bites come in half the time, and fish are 35% heavier.
 - **Some Assembly** strikes three great blows by itself, breaks into four pieces that lie on the track, and is whole again once the bar has been over them all.
