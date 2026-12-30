@@ -161,6 +161,7 @@ import {
   abroad,
   anvilNext,
   ashoreFrom,
+  BEGINS,
   type BirdView,
   BOARD_REACH,
   type BoardsRequest,
@@ -5654,12 +5655,13 @@ async function start(): Promise<void> {
   let questSky = '';
   /** When the other bell answers from far down, for whoever gave back its tongue. */
   let deepBellAt = Number.POSITIVE_INFINITY;
+  const skyAsSeen = () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() });
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
     // Some things are there only from a few seconds after the stroke on.
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()}`;
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;
@@ -7192,6 +7194,11 @@ async function start(): Promise<void> {
     const things = questLog.things().filter(({ open }) => open);
     const pieces = questLog.pieces().filter(({ open }) => open);
     return [
+      ...questLog
+        .toBegin(skyAsSeen())
+        .map(({ label, quest, x, z, reach }) =>
+          seeTo(label, { id: BEGINS, x, y: 0, z }, reach, { type: 'use', quest, spot: BEGINS }),
+        ),
       ...things.map(({ label, spot, reach, quest }) =>
         seeTo(label, spot, reach, { type: 'use', quest, spot: spot.id }),
       ),

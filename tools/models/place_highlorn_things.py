@@ -299,21 +299,17 @@ def stair(m, v):
 
 @thing("lorn-stair-crown", group="islet-highlorn-step")
 def stair_crown(m, v):
-    """The stair along the wall of the Crown, with the landing at its head."""
+    """The stair along the wall of the Crown."""
     s = STAIRS["crown"]
     flight(m, s["half"] * 2, s["long"], RISES["crown"])
-    m.box(s["half"] * 2 + 0.6, RISES["crown"] + 0.2, s["landing"]).at(0, -0.2, -s["landing"] / 2).paint("rockDark")
-    m.box(s["half"] * 2 + 0.7, 0.14, s["landing"] + 0.1).at(0, RISES["crown"] - 0.14, -s["landing"] / 2).paint("rockLight")
 
 
 @thing("lorn-stair-arch", group="islet-highlorn-arch")
 def stair_arch(m, v):
-    """The stair from the Crown up to where the great arch springs, with the landing at its head."""
+    """The stair from the Crown up to where the great arch springs."""
     s = SHAPE["archStair"]
     high = LEVEL["needle"] - LEVEL["crown"]
     flight(m, s["half"] * 2, s["long"], high)
-    m.box(s["half"] * 2 + 1.4, 1.6, 3.4).at(0.3, high - 1.6, -1.6).paint("rockDark")
-    m.box(s["half"] * 2 + 1.6, 0.14, 3.6).at(0.3, high - 0.14, -1.6).paint("rockLight")
 
 
 def hanging(m, long, wide, start, end, sag):

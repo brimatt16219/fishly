@@ -55,6 +55,7 @@ import {
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  BEGINS,
   type BellMessage,
   type BellProblem,
   type BenchMessage,
@@ -7802,6 +7803,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return undefined;
       }
       case 'use': {
+        if (request.spot === BEGINS) {
+          const begins = content.quests.find(({ id }) => id === request.quest)?.starts;
+          if (!begins?.use) return 'unknown';
+          if (!this.stands(seat, begins, begins.reach)) return 'away';
+          const { x, z } = begins;
+          const at = { x, z, time: timeOfDay(this.state.hour), weather: this.state.weather };
+          if (!holdsNow(begins, at)) return 'now';
+          const standing = { level: seat.host.level, visited: seat.visited };
+          const begun = quests.beginBy(request.quest, at, standing);
+          if (!begun) return 'unknown';
+          this.write(seat, (store, who) => store.setQuest(who, begun));
+          return undefined;
+        }
         const task = quests.stepOf(request.quest)?.step.task;
         const spot =
           task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;

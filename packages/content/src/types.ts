@@ -2834,6 +2834,8 @@ export interface Quest {
     x: number;
     z: number;
     reach: number;
+    /** What the button says, where the player has to use what is there: merely coming by does not begin it. */
+    use?: string;
     time?: readonly TimeOfDay[];
     weather?: readonly Weather[];
     sight: QuestSight;

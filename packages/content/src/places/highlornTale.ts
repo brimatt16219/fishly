@@ -29,7 +29,7 @@ export const BELLS = {
   high: { x: 59.8, z: -57.6, y: LAST, turn: 0, ring: { x: 59.8, z: -55.6 } },
 } as const;
 /** Where half a pair of curtains has blown to, on a pole that nobody put there. */
-export const DAY_CURTAIN = { x: 13.4, z: -32.8, y: TOP } as const;
+export const DAY_CURTAIN = { x: 9.4, z: -29.6, y: TOP } as const;
 
 export const HIGHLORN_FOLK: readonly Townsperson[] = [
   by(2, 38, {
@@ -561,6 +561,7 @@ const GONE_AHEAD: Quest = {
   starts: {
     ...onHighlorn(DAY_CURTAIN.x, DAY_CURTAIN.z),
     reach: 1.9,
+    use: 'Draw the curtain',
     time: ['dawn', 'day'],
     sight: { kind: 'lights', ...onHighlorn(DAY_CURTAIN.x, DAY_CURTAIN.z), y: TOP + 1.4 },
   },

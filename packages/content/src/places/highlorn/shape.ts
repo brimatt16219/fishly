@@ -145,7 +145,7 @@ export const SHORE_GAPS: readonly Opening[] = [
 const HEADS: readonly Opening[] = [
   { x: lee.x, z: lee.z, width: lee.half * 2, depth: 2 },
   { x: village.x, z: village.z, width: village.half * 2, depth: 2 },
-  { x: crown.x + crown.landing / 2, z: -13, width: crown.landing - 0.5, depth: 1.6 },
+  { x: crown.x, z: crown.z, width: 1.6, depth: crown.half * 2 },
 ];
 const JETTY_GAP: Opening = { x: 7.5, z: 50, width: 2.6, depth: 4 };
 const slabGaps: readonly Opening[] = shape.slabs.map(([x = 0, z = 0]) => ({
@@ -171,22 +171,25 @@ const SLOPES: readonly Corner[][] = [
 /** Both sides of the way over the great arch, from the foot of its stair to the Needle. */
 const ARCH_SIDES: readonly Corner[][] = [
   [
-    [17, -35.2],
-    [28.9, -35.2],
+    [16, -35.2],
+    [26.6, -35.2],
+    [27, -35.9],
+    [29.6, -35.9],
     [52.3, -57.6],
   ],
   [
-    [17, -31.8],
-    [28.4, -31.8],
-    [30.4, -30],
+    [16, -31.8],
+    [26.6, -31.8],
+    [28.2, -30],
+    [31.2, -29.8],
     [32.7, -31.4],
     [55.6, -54.3],
   ],
 ];
 const stairAlong: Opening = {
-  x: crown.x + (crown.landing - crown.long) / 2,
+  x: crown.x - crown.long / 2,
   z: crown.z,
-  width: crown.long + crown.landing,
+  width: crown.long,
   depth: crown.half * 2,
 };
 const STREAMS = Object.values(shape.streams).map(line);
@@ -212,15 +215,7 @@ const WALLS: readonly Corner[][] = [
     { x: village.x, z: village.z + village.long / 2, width: village.half * 2, depth: village.long },
     'z',
   ),
-  [
-    [stairAlong.x - stairAlong.width / 2, crown.z + crown.half],
-    [stairAlong.x + stairAlong.width / 2, crown.z + crown.half],
-    [stairAlong.x + stairAlong.width / 2, crown.z - crown.half],
-  ],
-  [
-    [stairAlong.x - stairAlong.width / 2, crown.z - crown.half],
-    [crown.x, crown.z - crown.half],
-  ],
+  ...sideWalls(stairAlong, 'x'),
   ...sideWalls(OVER.bluff, 'x'),
   ...sideWalls(OVER.gates, 'z'),
   ...sideWalls(OVER.gateStair, 'z'),

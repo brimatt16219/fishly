@@ -706,6 +706,38 @@ The crane is the dearest spot, and level with the old quay at most. Trains, lift
 
 `pnpm load 60` on 2026-12-30, with everything that moves in Burnishaw in the room and other work on the computer: busy 5.9% typical and 18.6% at most, event loop delay 34 ms at the 99th percentile and 235 ms at worst, 1.2 kB a second to each player, no bite missed and no fish lost as late. The room was not measured without the harbour on the same evening, so this says that it is well, not what the harbour costs.
 
+`pnpm load slow` on the same day, three of its six round trips, 6 stand-ins for 2 minutes each, with the slowest taken twice:
+
+| Round trip     | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| -------------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 200 ms         | 31     | 87%    | 0%      | 0%           | 0 of 31      | 0.59 s                  |
+| 1000 ms        | 25     | 100%   | 0%      | 0%           | 0 of 25      | 1.48 s                  |
+| 1600 ms        | 24     | 79%    | 13%     | 0%           | 0 of 25      | 2.18 s                  |
+| 1600 ms, again | 21     | 95%    | 5%      | 0%           | 0 of 22      | 2.16 s                  |
+
+Nothing is lost as late and no bite is missed. At 1.6 seconds 4 of 45 fights escaped, where 0 of 21 did on 2026-12-23: too few to say that it has become worse, and the cause was not looked for. In the first of those two runs two connections closed while joining, and were tried again.
+
+### The rods of Burnishaw at the reel (task 5.138)
+
+The fights of `pnpm reel` on 2026-12-30, 300 for each fish, played in parts. Each rod has the same 245 fish, every fourth of the game. A cell is the share landed cleanly and the seconds of a fight; every rod landed all of them with all three stand-ins.
+
+| Level | Rod                                  | Sharp       | Steady      | Slow        |
+| ----- | ------------------------------------ | ----------- | ----------- | ----------- |
+| 60    | One for Each                         | 98.6%, 10.1 | 92.0%, 10.5 | 69.4%, 11.5 |
+| 60    | Moonrake                             | 98.5%, 10.1 | 91.6%, 10.5 | 68.5%, 11.6 |
+| 62    | **Some Assembly**                    | 100%, 6.1   | 99.4%, 6.2  | 92.9%, 6.6  |
+| 66    | **On the Dot**                       | 99.4%, 8.2  | 95.3%, 8.5  | 73.3%, 10.5 |
+| 70    | Evening Gun                          | 100%, 6.3   | 99.6%, 6.5  | 93.2%, 7.1  |
+| 74    | **Return to Sender**, at first       | 97.8%, 8.2  | 89.3%, 8.5  | 64.1%, 9.5  |
+| 74    | **Return to Sender**, as it is now   | 98.0%, 8.1  | 90.0%, 8.4  | 65.1%, 9.4  |
+| 75    | Softshoe                             | 99.9%, 9.8  | 99.0%, 10.0 | 91.1%, 10.5 |
+| 78    | Slow Waltz                           | 99.9%, 8.8  | 98.9%, 9.0  | 89.7%, 9.4  |
+| 80    | Second Knock                         | 96.4%, 10.3 | 86.2%, 10.7 | 56.8%, 12.3 |
+| 86    | **Head of Steam**, without its steam | 99.5%, 10.0 | 95.7%, 10.3 | 79.0%, 11.1 |
+| 88    | Clearpane                            | 85.4%, 10.7 | 65.2%, 11.6 | 29.8%, 15.6 |
+
+Return to Sender was made stronger: fish 12% heavier, a parcel sent back brings 1.85 s (1.75 before, and 1.86 is the most the rules of a moment allow), and one that lands costs 0.25 s (0.35 before). Its coins went from 12,450 to 13,020 an hour on the Midway Isles, where the Evening Gun of level 70 brings 13,500 in the same run and Some Assembly 12,520. A wider window (0.20 s for 0.17) was tried and left out: it helped only the slow stand-in, since the other two met every parcel in time already. So was luck of 215 for 198, which brought some 14 coins.
+
 ### Highlorn beside Lanternquay (task 5.139)
 
 Taken 2026-12-30 in the same way (`fishly.measure(24, 8)`, five turns, high quality, WebGPU, clear weather), at 1600 by 1000. The old quay was measured at the start and the end of both runs.

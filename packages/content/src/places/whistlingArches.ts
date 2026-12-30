@@ -35,7 +35,7 @@ export const WHISTLING_ARCHES: PlaceData = {
   ],
   things: [
     ['arch-vane', -10.6, ROCK, 0.2],
-    ['course-slate', -6.2, ROCK, 2.6, -12],
+    ['course-slate', -5.4, ROCK, 0.2, -40],
     ['landing-bell', -5.8, ROCK, 10.4, -15],
     ['rope-coil', -10.4, ROCK, 10.4],
     ['crate', -11.2, ROCK, 8.4, 20, 1],

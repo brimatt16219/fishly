@@ -53,4 +53,14 @@ describe('the ways of the finished islands', () => {
       expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);
     }
   });
+
+  it('has free level ground at both ends of every stair and bridge of Highlorn', () => {
+    const { place } = island('highlorn');
+    const ends = endsOf(SEA_MAP, place);
+    expect(ends.length).toBeGreaterThan(8);
+    for (const end of ends) {
+      const where = `${end.name} at ${end.x - place.x}, ${end.z - place.z}`;
+      expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);
+    }
+  });
 });

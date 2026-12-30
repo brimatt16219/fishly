@@ -433,10 +433,15 @@ def shoulder(m, v):
     stair = SHAPE["archStair"]
     x, z, half = stair["x"], stair["z"], stair["half"] + 0.7
     step = lambda a, b, y: ([(a, z - half), (b, z - half), (b, z + half), (a, z + half)], y)
-    kept = [step(x - 12.5, x - 8, CROWN), step(x - 8, x - 4, CROWN + 2.4), step(x - 4, x, CROWN + 5), ([(x, z - 2.6), (33, -37), (38, -33), (32, -28), (x, z + 2.6)], NEEDLE + 0.4)]
+    kept = [step(x - 12.5, x - 8, CROWN), step(x - 8, x - 4, CROWN + 2.4), step(x - 4, x, CROWN + 5), ([(x, z - 3.2), (29, -37.4), (33, -37), (38, -33), (32, -28), (x, z + 3.2)], NEEDLE + 0.4)]
     kept.append(([(8, -14), (18.4, -14), (18.4, -42), (8, -46)], CROWN))
     region = [tuple(p) for p in SHAPE["shoulder"]] + [(14, -50), (13, -20)]
     mountain(m, SHAPE["crests"]["shoulder"], region, -1.8, kept, 3.4, 36)
+    # Level rock at the head of the stair, where the way turns on to the arch.
+    level = [tuple(p) for p in SHAPE["archLanding"]]
+    m.land(level, NEEDLE - 0.1, NEEDLE - 3.0, 1.0).paint("rock")
+    m.land(level, NEEDLE + 0.02, NEEDLE - 0.12, 0.05).paint("rockLight")
+    m.land([(28.2, -30.2), (31.2, -30), (32.2, -31), (30.4, -30.9)], NEEDLE + 0.05, NEEDLE, 0.02).paint(SNOW)
     m.land(grow([tuple(p) for p in SHAPE["shoulder"]], 1.0), -1.0, -3.0, 2.4).paint("fenStoneWet")
 
 

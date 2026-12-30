@@ -119,7 +119,7 @@ export const THINGS: readonly Row[] = [
   ['lorn-pine', -18, LEDGE, 1.8, 10, 0],
   ['lorn-rock', -37, LEDGE, -9.6, 60, 2],
   // The Crown.
-  ['lorn-stone', 9.4, TOP, -36, -40, 2],
+  ['lorn-stone', 9.4, TOP, -37.4, -40, 2],
   ['lorn-stone', -40, TOP, -20, 10, 0],
   ['lorn-cairn', 14.4, TOP, -27.6, 0, 0],
   ['lorn-bench', -15.4, TOP, -14.4, 180],
@@ -128,7 +128,7 @@ export const THINGS: readonly Row[] = [
   // The two bells that the tale is about (`BELLS` in `highlornTale.ts`), and what blew up to the Crown.
   ['lorn-bell', -64.2, LEDGE, -19.4, 90],
   ['lorn-bell', 59.8, LAST, -57.6, 0],
-  ['lorn-curtain', 13.4, TOP, -34.6, 0],
+  ['lorn-curtain', 9.4, TOP, -31.4, 0],
   // Where the wind goes up, and the posts that the ropes are made fast to.
   ...Object.values(WINDS).map(({ from: [x, y, z] }): Row => ['lorn-ring', x, y, z]),
   ...Object.values(ROPES).flatMap(({ from, to }): Row[] => {
