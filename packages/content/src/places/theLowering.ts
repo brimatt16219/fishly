@@ -1,5 +1,5 @@
 /**
- * The Lowering (task 5.73.4): a square quarry on a rock of its own, drowned to the
+ * The Lowering (task 5.73.4): the city's old quarry, now a stepped court, drowned to the
  * brim at dawn, which every fish that is landed there drains by a finger's breadth
  * (`src/lowering.ts`). Its outlines are in `theLowering.json`, which Blender reads too
  * (tools/models/place_the_lowering.py).
@@ -13,11 +13,13 @@
 import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './rosewater/at.ts';
+import { terraceRows } from './rosewater/terrace.ts';
 import shape from './theLowering.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const LOWERING_AT = { x: 72, z: -656 } as const;
+/** Its middle in the sea: it is a district of Rosewater. */
+export const LOWERING_AT = OLD_AT.quarry;
 /** How high the ground at the top lies, the water when it is full, and what is left of it at the end. */
 export const QUARRY_HEIGHTS = { rim: shape.rim, brim: shape.brim, low: shape.low } as const;
 export const QUARRY_FINGERS = shape.fingers;
@@ -90,16 +92,47 @@ const way: Opening = {
   depth: ramp.from - ramp.to,
 };
 
+const [FIRST = { y: 0, stair: { x: 0, z: 0, to: 'x' } }] = shape.ledges;
+/** The small arches in the faces to the north and the west of each step down, but where its stair is. */
+const ARCHES: readonly Row[] = steps.slice(0, -1).flatMap((box, i): Row[] => {
+  const { y, stair } = shape.ledges[i] ?? FIRST;
+  const [x0 = 0, x1 = 0] = box.x;
+  const [z0 = 0, z1 = 0] = box.z;
+  const face = (from: number, to: number, stairAt: number | undefined, at: (u: number) => Row) => {
+    const count = Math.round((to - from) / 1.7);
+    return Array.from({ length: count }, (_, k) => from + ((to - from) * (k + 0.5)) / count)
+      .filter((u) => stairAt === undefined || Math.abs(u - stairAt) >= 1.9)
+      .map(at);
+  };
+  return [
+    ...face(x0, x1, stair.to === 'z' ? stair.x : undefined, (x) => ['quarry-arch', x, y, z0, 0, i]),
+    ...face(z0, z1, stair.to === 'x' ? stair.z : undefined, (z) => [
+      'quarry-arch',
+      x0,
+      y,
+      z,
+      90,
+      i,
+    ]),
+  ];
+});
+
 const LAMPS: readonly Row[] = [
-  ['lantern-post', 1.2, DECK, 28.2],
-  ['bit-lamp-post', 8.6, RIM, 15.6],
-  ['bit-lamp-post', -17.2, RIM, 3.6, 90],
+  ['rose-lamp', 1.2, DECK, 28.2, 0, 1],
+  ['rose-lamp', 9, RIM, 14.6, 0, 0],
+  ['rose-lamp', 17, RIM, -6.4, 90, 0],
+  // Columns round the water, where the camera looks: to its west and its north.
+  ['quarry-colonnade', -19.7, RIM, 0.8, 90],
+  ['quarry-colonnade', -8.6, RIM, -19.8, 0],
   ['quarry-office', -10.4, RIM, 16.1, 160],
-  ['bit-lamp-stern', 17.6, RIM, -17.4],
+  ['rose-lamp', 17.4, RIM, -17.2, 0, 0],
 ];
 
 const THINGS: readonly Row[] = [
-  ['landing-bell', -3.4, LAWN, 21.4, 15],
+  ...terraceRows(rim, RIM, way, LAWN),
+  ...ARCHES,
+  ['quarry-arcade', -19.7, RIM, 0.8, 90],
+  ['quarry-arcade', -8.6, RIM, -19.8, 0],
   ['quarry-gauge', 0.4, RIM, 13.9, 180],
   ['quarry-pump', -4.6, RIM, 15.3, 180],
   ['quarry-derrick', 9.4, RIM, -17.8, 0],
@@ -107,27 +140,27 @@ const THINGS: readonly Row[] = [
   ['quarry-block', 18.2, RIM, -12, 8, 0],
   ['quarry-block', 18, RIM, -8.8, -6, 1],
   ['quarry-block', 17.9, RIM + 1.1, -10.6, 14, 2],
-  ['quarry-block', 18.4, RIM, 2.4, 4, 1],
-  ['quarry-block', -14.4, RIM, -18.6, 92, 0],
-  ['quarry-block', -11.2, RIM, -18.8, 80, 2],
   ['quarry-block', -5.4, LAWN, 19.6, 95, 1],
   ['quarry-hatch', SNAP_HATCH.x, RIM, SNAP_HATCH.z, 90],
   ['quarry-barrow', -18.4, RIM, 9.2, 40],
   ['quarry-barrow', 17, RIM, 8.8, 200],
-  ['bit-crate', 12.4, RIM, 15.6, 10, 0],
-  ['bit-coil', 13.8, RIM, 15.2, 0, 0],
-  ['bit-crate', -18.8, RIM, -14.6, 30, 1],
   ['bit-bucket', -6.6, RIM, 15, 0, 0],
-  ['ruin-rubble', 19.2, RIM, -3.6, 0, 0],
-  ['ruin-rubble', -4, RIM, -19.4, 70, 1],
-  ['ruin-rubble', 2.6, RIM, -19.6, 30, 2],
-  ['shore-grass', -19.2, RIM, 0.4, 0, 0],
-  ['shore-grass', -19.4, RIM, -4.4, 20, 1],
-  ['shore-grass', 19.2, RIM, 12.8, 10, 1],
-  ['shore-grass', -14.2, RIM, 16.6, 10, 0],
-  ['shore-grass', 13.6, RIM, -19.6, 0, 1],
-  ['shore-grass', 0.8, LAWN, 20.4, 0, 0],
-  ['shore-grass', -19.2, RIM, -11.8, 15, 0],
+  ['rose-cypress', -0.6, RIM, -19.4, 0, 0],
+  ['rose-tub', 1.6, RIM, -19.4, 0, 2],
+  ['rose-cypress', 3.8, RIM, -19.4, 0, 1],
+  ['rose-cypress', 14.2, RIM, -19.6, 0, 1],
+  ['rose-cypress', -17.4, RIM, -17.8, 0, 0],
+  ['rose-cypress', -18.8, RIM, -14.8, 0, 1],
+  ['rose-tub', -18.8, RIM, -12.2, 0, 0],
+  ['rose-hedge', 18.9, RIM, -2.2, 90, 0],
+  ['rose-hedge', 18.9, RIM, 2.2, 90, 0],
+  ['rose-tub', 19, RIM, 5.8, 0, 2],
+  ['rose-tub', 18.6, RIM, 13, 0, 2],
+  ['rose-hedge', 13, RIM, 16.5, 0, 0],
+  ['rose-tub', -14.7, RIM, 16.6, 0, 2],
+  ['rose-tub', -18.6, RIM, 12.6, 0, 0],
+  ['rose-tub', 8.8, LAWN, 19, 0, 2],
+  ['rose-tub', -6.2, LAWN, 21.4, 0, 0],
   // On the first ledge: rails, and a truck that has not been anywhere.
   ['quarry-rail', -4.4, LEDGE_1, -14, 90],
   ['quarry-rail', -0.4, LEDGE_1, -14, 90],
@@ -182,6 +215,7 @@ export const THE_LOWERING: PlaceData = {
     open: [{ by: 'drained', ledge: id }],
   })),
   blocking: {
+    'quarry-colonnade': 0.96,
     'quarry-office': 0.92,
     'quarry-gauge': 0.6,
     'quarry-pump': 0.85,

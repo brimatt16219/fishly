@@ -1,6 +1,6 @@
 /**
- * Ebb Street (task 5.15): one street of a town that has moved away, behind the old wall
- * that was to keep the sea out and has kept it in. Twice a day the sea goes out by its
+ * Ebb Street (task 5.15): one street of a town that has moved away, in a terrace whose
+ * wall was to keep the sea out and has kept it in. Twice a day the sea goes out by its
  * gate, and then one walks there (`src/ebb.ts`). Its outlines are in `ebbStreet.json`,
  * which Blender reads too (tools/models/place_ebb_street.py).
  *
@@ -12,10 +12,12 @@ import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './ebbStreet.json' with { type: 'json' };
+import { OLD_AT } from './rosewater/at.ts';
+import { terraceRows } from './rosewater/terrace.ts';
 import type { PlaceData } from './types.ts';
 
-/** Its middle in the sea. */
-export const EBB_AT = { x: 330, z: 510 } as const;
+/** Its middle in the sea: it is a district of Rosewater. */
+export const EBB_AT = OLD_AT.ebb;
 /** How high the wall is, the water when it is in, and the stones of the street. */
 export const EBB_HEIGHTS = { rim: shape.rim, brim: shape.brim, floor: shape.floor } as const;
 const { rim: RIM, floor: FLOOR } = shape;
@@ -75,16 +77,20 @@ const way: Opening = {
 };
 
 const LAMPS: readonly Row[] = [
-  ['lantern-post', 1.2, DECK, 28.2],
-  ['bit-lamp-post', 10.6, RIM, 14.6],
-  ['bit-lamp-post', -10.4, RIM, 14.6],
-  ['bit-lamp-post', -18.8, RIM, -2.6, 90],
-  ['bit-lamp-post', 18.8, RIM, -2.6, -90],
+  ['rose-lamp', 1.2, DECK, 28.2, 0, 1],
+  ['rose-lamp', 9.2, RIM, 14, 0, 0],
+  ['rose-lamp', -9.2, RIM, 14, 0, 0],
+  ['rose-lamp', -19.4, RIM, -3.4, 90, 0],
+  ['rose-lamp', 19.4, RIM, -3.4, 90, 0],
+  // Behind the street the city goes on, one floor higher.
+  ['rose-arcade', -8.5, RIM, -16.4, 0, 0],
+  ['rose-arcade', 8.5, RIM, -16.4, 0, 1],
   // These five burn under water as well. Nobody has found the switch.
   ...EBB_LAMPS.map(({ x, z }): Row => ['ebb-lamp', x, FLOOR, z]),
 ];
 
 const THINGS: readonly Row[] = [
+  ...terraceRows(rim, RIM, way, LAWN),
   ['ebb-dial', EBB_DIAL.x, RIM, EBB_DIAL.z, 0],
   ['ebb-bell', EBB_BELL.x, RIM, EBB_BELL.z, 0],
   ['ebb-gate', 15.4, FLOOR, -5.5, -90],
@@ -96,18 +102,23 @@ const THINGS: readonly Row[] = [
   ['ebb-bench', 7.4, RIM, 11, 180],
   ['ebb-bench', -18.6, RIM, 6.4, 90],
   ['ebb-cart', -5, RIM, 16, 80],
-  ['bit-crate', 13.4, RIM, 15.8, 10, 0],
-  ['bit-coil', 14.8, RIM, 15.2, 0, 0],
-  ['bit-crate', 7.6, LAWN, 21.4, 30, 1],
-  ['ruin-rubble', 19.6, RIM, -12.6, 0, 0],
-  ['ruin-rubble', -18.9, RIM, -13.2, 70, 1],
-  ['shore-grass', -19.6, RIM, 11.8, 0, 0],
-  ['shore-grass', 19.4, RIM, 9.2, 20, 1],
-  ['shore-grass', -13.6, RIM, 16.6, 10, 1],
-  ['shore-grass', 17.4, RIM, 14.8, 10, 0],
-  ['shore-grass', 6, RIM, -14.2, 0, 1],
-  ['shore-grass', -5.6, RIM, -14.4, 15, 0],
-  ['shore-grass', -5.8, LAWN, 19.6, 0, 0],
+  ['rose-cypress', 0, RIM, -17.6, 0, 0],
+  ['rose-cypress', -19.6, RIM, -11, 0, 0],
+  ['rose-tub', -19.6, RIM, -8.8, 0, 2],
+  ['rose-cypress', -19.6, RIM, -6.4, 0, 1],
+  ['rose-cypress', -19.8, RIM, 10.6, 0, 1],
+  ['rose-tub', -20, RIM, 5.2, 0, 0],
+  ['rose-tub', 19.6, RIM, -10.8, 0, 2],
+  ['rose-tub', 19.6, RIM, -8.6, 0, 0],
+  ['rose-tub', 19.6, RIM, -6.4, 0, 2],
+  ['rose-tub', 19.6, RIM, 5.6, 0, 2],
+  ['rose-hedge', 19.6, RIM, 8.8, 90, 0],
+  ['rose-hedge', -13.2, RIM, 16.5, 0, 0],
+  ['rose-tub', -9.6, RIM, 16.4, 0, 2],
+  ['rose-hedge', 13.2, RIM, 16.5, 0, 0],
+  ['rose-tub', 10.2, RIM, 16.4, 0, 2],
+  ['rose-tub', 8.8, LAWN, 19, 0, 2],
+  ['rose-tub', -6, LAWN, 21.8, 0, 0],
   // On the street, where it was left.
   ['ebb-postbox', -10.4, FLOOR, -7.2, 0],
   ['ebb-stop', 11.8, FLOOR, 3.4, -20],

@@ -54,9 +54,10 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   // On Owlight now, from its long jetty.
   'windfall-orchard': { x: 321, z: 195 },
   quarterholm: { x: -470 + 1.6, z: -478 + 21.9 },
-  'the-lowering': { x: 72, z: -656 + 28 },
+  // Both on Rosewater now, from their own landings.
+  'the-lowering': { x: -10 + 54, z: -566 - 60 + 28 },
   dullstone: { x: -360, z: -615 + 15.6 },
-  'ebb-street': { x: 330, z: 510 + 25.2 },
+  'ebb-street': { x: -10 + 72, z: -566 + 12 + 25.2 },
   'upturned-glass': { x: 640, z: 420 + 17.3 },
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },

@@ -22,6 +22,8 @@ import {
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
+ * - `whirl`: 0, it opens; 1, it shuts over the fish.
+ * - `shots`: 0, one lies ready; 1, it is fired.
  * - `taps`: how many have counted since the fish was last wrung out; 0, it is wrung out now.
  * - `tune`: 0 to 9, the note that was hit; 12, the fish has fallen asleep.
  */
@@ -58,6 +60,10 @@ function eventOf(
       return front && (front.way > 0 ? 1 : 0);
     }
     case 'charge':
+      return struck ? 1 : after.near === step ? 0 : undefined;
+    case 'whirl':
+      return struck ? 1 : after.near === step ? 0 : undefined;
+    case 'shots':
       return struck ? 1 : after.near === step ? 0 : undefined;
     case 'falls': {
       const first = moment.of === 'crumb' ? 2 : 0;

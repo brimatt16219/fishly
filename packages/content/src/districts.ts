@@ -1,6 +1,7 @@
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
+import { onRosewater, SPOTS as ROSE } from './places/rosewater/at.ts';
 import { onSimmerdown, SPOTS as SIMMER } from './places/simmerdown/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
@@ -329,6 +330,73 @@ export const DISTRICTS: readonly District[] = [
     note: 'This is as far as the night has come. It is waiting to be asked.',
     ...onOwlight(OWL.dark.x, OWL.dark.z),
     radius: 15,
+  },
+  {
+    id: 'long-legs',
+    of: 'rosewater',
+    name: 'Long Legs',
+    note: 'A village on stilts. Its winches let your traps down deeper than a line goes.',
+    ...onRosewater(ROSE.legs.x, ROSE.legs.z),
+    radius: 29,
+    trap: [-34, 4],
+  },
+  {
+    id: 'ebb-street',
+    of: 'rosewater',
+    name: 'Ebb Street',
+    note: 'Roofs in the sea, and five lamps lit. Twice a day the sea goes out, and there is a street.',
+    ...onRosewater(ROSE.ebb.x, ROSE.ebb.z),
+    radius: 28,
+    trap: [34, 0],
+  },
+  {
+    id: 'the-lowering',
+    of: 'rosewater',
+    name: 'The Lowering',
+    note: 'A drowned quarry, full at dawn. Each fish landed takes a finger of the water with it.',
+    ...onRosewater(ROSE.quarry.x, ROSE.quarry.z),
+    radius: 28,
+    trap: [32, 0],
+  },
+  {
+    id: 'the-lily-banks',
+    of: 'rosewater',
+    name: 'The Lily Banks',
+    note: 'Houses on both sides of a quiet canal, and roses up to the roofs.',
+    ...onRosewater(-22, 46),
+    radius: 42,
+  },
+  {
+    id: 'the-mirror-square',
+    of: 'rosewater',
+    name: 'The Mirror Square',
+    note: 'It lies a hand under the sea. Whatever stands round it is there twice.',
+    ...onRosewater(-13, -27),
+    radius: 20,
+  },
+  {
+    id: 'the-evenglass',
+    of: 'rosewater',
+    name: 'The Evenglass',
+    note: 'A white tower with a room of rose glass at the top. It is lit at dusk.',
+    ...onRosewater(ROSE.tower.x, ROSE.tower.z),
+    radius: 10,
+  },
+  {
+    id: 'the-orange-quays',
+    of: 'rosewater',
+    name: 'The Orange Quays',
+    note: 'Arcades, small orange trees, and glass that is blown while one waits.',
+    ...onRosewater(26, 36),
+    radius: 34,
+  },
+  {
+    id: 'the-garden-islets',
+    of: 'rosewater',
+    name: 'The Garden Islets',
+    note: 'Three gardens with water for a wall. The wisteria is as old as the bridges.',
+    ...onRosewater(-22, -82),
+    radius: 26,
   },
 ];
 

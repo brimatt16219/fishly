@@ -1,3 +1,4 @@
+import type { GearGives } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   burialAt,
@@ -13,6 +14,7 @@ import {
   rollFindKind,
   rollFindSpot,
   rollFindWait,
+  rollHaul,
   rollPrize,
   type WalkMap,
 } from '@fishly/shared';
@@ -144,6 +146,38 @@ export class Finds {
       });
     }
     return taken;
+  }
+
+  /**
+   * Something came up on a rod that finds things. It counts towards the most of an hour like
+   * whatever floats by, so nothing comes once that is full. The coins in it are the rod's.
+   */
+  haul(
+    finds: NonNullable<GearGives['finds']>,
+    { x, z }: { x: number; z: number },
+    level: number,
+    hour: number,
+  ): Taken | undefined {
+    const { flotsam } = this.content;
+    const count = countFind(this.count, hour, flotsam);
+    if (!count) return undefined;
+    this.count = count;
+    const seed = this.seed();
+    const from = rollHaul(finds, this.burial !== null, seed);
+    if (from === 'bottle') {
+      this.burial = rollBurial(this.content, seed);
+      return { from, x, z };
+    }
+    const { least, most } = finds.coins[from];
+    const { bait } = rollFindings(this.content, from, level, seed);
+    const held = {
+      coins: least + Math.floor((this.seed() % 1000) * ((most - least + 1) / 1000)),
+      bait,
+    };
+    if (from === 'crate') return { from, x, z, held };
+    const prize = rollPrize(flotsam, this.dug, seed);
+    this.dug++;
+    return { from, x, z, held, prize };
   }
 
   /** Digs where the player stands, if that is where their map says. */

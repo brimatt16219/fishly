@@ -170,6 +170,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'rosewater',
+    line: 'The sea comes in as far as the front doors',
+    seconds: 5.8,
+    // Up the Grand Canal, over the bridge that every mast passes under, and to the tower.
+    stops: [
+      [2, 5, 78],
+      [0, 14, 30],
+      [-28, 24, -34],
+    ],
+  },
+  {
     place: 'crookgable',
     line: 'Nobody has seen anything',
     seconds: 5.6,
@@ -208,15 +219,6 @@ export const FLIGHTS: readonly Flight[] = [
     stops: [
       [-16, 6, -8],
       [6, 5, -8],
-    ],
-  },
-  {
-    place: 'long-legs',
-    line: 'A village that would rather stay dry',
-    seconds: 4.5,
-    stops: [
-      [-10, 4, 7],
-      [2, 6.5, -8],
     ],
   },
   {
@@ -315,28 +317,6 @@ export const FLIGHTS: readonly Flight[] = [
       [7, 6, 9],
       [1, 3.4, 4],
       [-0.6, 2, 1.4],
-    ],
-  },
-  // Down over the ramp and the water, however low it stands, to where the hut's chimney comes up.
-  {
-    place: 'the-lowering',
-    line: 'Every fish takes a finger of it along',
-    seconds: 4.6,
-    stops: [
-      [8, 7, 9],
-      [2, 3, -2],
-      [-6, 2, -6],
-    ],
-  },
-  // Along the five lamps, wet or dry, to the one with a door behind it.
-  {
-    place: 'ebb-street',
-    line: 'Mind the hours',
-    seconds: 4.6,
-    stops: [
-      [10, 7, 10],
-      [-6, 4, 0],
-      [2.1, 3, -7],
     ],
   },
   // In over the copper crowns, past two of the great trees, and down to the bench.

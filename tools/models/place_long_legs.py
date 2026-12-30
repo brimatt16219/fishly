@@ -24,6 +24,8 @@ with open(_MAP, encoding="utf-8") as _file:
 
 GROUP = "islet-long-legs"
 MAIN, UPPER = SHAPE["main"], SHAPE["upper"]
+#: What blooms in its boxes, as all over the city.
+ROSES = ("coralPink", "leavesLight", "blossomLight")
 
 
 def _ellipse(cx, cz, rx, rz, sides=16):
@@ -148,16 +150,22 @@ def legs_bridge(m, v):
     count = 11
     for i in range(count):
         t = (i + 0.5) / count * 2 - 1
-        m.box(0.32, 0.1, 1.8).at(t * 2.2, -0.12 - 0.12 * (1 - t * t), 0).paint(PLANKS[(i * 5) % len(PLANKS)])
+        m.box(0.32, 0.1, 1.8).at(t * 2.2, -0.12 - 0.12 * (1 - t * t), 0).paint(("woodPale", "ivoryWarm")[i % 2])
     for z in (-0.92, 0.92):
         points = [(-2.2, 0), (-1.1, -0.09), (0, -0.12), (1.1, -0.09), (2.2, 0)]
         for (ax, ay), (bx, by) in zip(points, points[1:]):
             angle = math.degrees(math.atan2(by - ay, bx - ax))
-            m.box(math.hypot(bx - ax, by - ay) + 0.04, 0.08, 0.08).at((ax + bx) / 2, (ay + by) / 2 + 0.82, z).tilt(z=-angle).paint("rope")
+            m.box(math.hypot(bx - ax, by - ay) + 0.04, 0.08, 0.08).at((ax + bx) / 2, (ay + by) / 2 + 0.82, z).tilt(z=-angle).paint("ivoryLight")
         for x, y in points[1:-1]:
-            m.box(0.05, 0.85, 0.05).at(x, y - 0.05, z).paint("rope")
+            m.box(0.05, 0.85, 0.05).at(x, y - 0.05, z).paint("ivoryLight")
         for x in (-2.15, 2.15):
-            m.box(0.16, 1.15, 0.16).at(x, -0.1, z).paint("trunk")
+            m.box(0.16, 1.15, 0.16).at(x, -0.1, z).paint("porcelain")
+    # Boxes of roses hung on it, two on each side.
+    for z in (-1.06, 1.06):
+        for x in (-1.1, 1.1):
+            m.box(1.0, 0.2, 0.24).at(x, 0.42, z).paint("rustStone")
+            for i in range(3):
+                m.box(0.34, 0.3, 0.32).at(x - 0.33 + i * 0.33, 0.56, z).paint(ROSES[(i + (x > 0)) % 3]).use("leaves")
 
 
 @model("legs-rail", GROUP, variants=2)
@@ -202,8 +210,8 @@ def _hull_roof(m, length, half, height, colours, y, stripe):
 def legs_house(m, v):
     """A cabin of planks under a boat, its door to +x and a window to +z."""
     walls = ("wallBlue", "wallYellow", "wallPink")[v]
-    paint = ("paintRed", "clothTeal", "paintBlue")[v]
-    trim = "paintWhite"
+    paint = ("rustStoneTop", "bronze", "canvasBlue")[v]
+    trim = "porcelain"
     m.box(4.0, 0.16, 3.2).paint("post")
     m.box(3.7, 2.1, 2.9).at(0, 0.12, 0).paint(walls)
     for i in range(3):
@@ -226,13 +234,13 @@ def legs_house(m, v):
         m.box(0.4, 0.85, 0.07).at(x, 0.95, 1.5).paint(paint)
     m.box(1.15, 0.2, 0.26).at(-0.35, 0.74, 1.58).paint("crateDark")
     for x in (-0.7, -0.35, 0.0):
-        m.ball(0.14).at(x, 0.88, 1.6).paint(("coralRed", "coralYellow", "paintWhite")[(v + int(x * 3)) % 3]).use("leaves")
+        m.ball(0.14).at(x, 0.88, 1.6).paint(ROSES[(v + int(x * 3)) % 3]).use("leaves")
     # A lantern by the door, and a stove pipe with a hat on.
-    m.box(0.35, 0.07, 0.07).at(2.05, 1.95, 0.55).paint("iron")
+    m.box(0.35, 0.07, 0.07).at(2.05, 1.95, 0.55).paint("bronzeDark")
     m.box(0.2, 0.27, 0.2).at(2.15, 1.62, 0.55).paint("lantern").use("lamp")
     m.light(2.3, 1.75, 0.55)
-    m.cylinder(0.12, 1.3, 6).at(-1.0, 3.1, -0.7).paint("iron")
-    m.cone(0.22, 0.18, 6).at(-1.0, 4.42, -0.7).paint("iron")
+    m.cylinder(0.12, 1.3, 6).at(-1.0, 3.1, -0.7).paint("bronzeDark")
+    m.cone(0.22, 0.18, 6).at(-1.0, 4.42, -0.7).paint("bronzeDark")
 
 
 @model("legs-stall", GROUP)
@@ -242,7 +250,7 @@ def legs_stall(m, v):
     for x in (-1.75, 1.75):
         m.box(0.14, 2.75, 0.14).at(x, 0, -1.1).paint("trunk")
         m.box(0.14, 2.2, 0.14).at(x, 0, 1.05).paint("trunk")
-    m.box(3.7, 1.7, 0.1).at(0, 0.1, -1.15).paint("wallBlue")
+    m.box(3.7, 1.7, 0.1).at(0, 0.1, -1.15).paint("wallPink")
     m.box(3.1, 0.85, 0.65).at(0.2, 0.1, 0.65).paint("crate")
     m.box(3.3, 0.09, 0.85).at(0.2, 0.95, 0.65).paint("woodPale")
     m.box(1.6, 0.1, 0.65).at(-0.4, 1.03, 0.65).paint("ice")
@@ -253,7 +261,7 @@ def legs_stall(m, v):
         m.cylinder(0.12, 0.05, 7).at(0.85 + i * 0.32, 1.28, 0.6).paint("canvas")
     # The awning, striped, hung a little off level.
     for i in range(6):
-        m.box(0.68, 0.08, 2.9).tilt(x=13).at(-1.7 + i * 0.68, 2.36, 0).paint(("canvasRed", "canvas")[i % 2])
+        m.box(0.68, 0.08, 2.9).tilt(x=13).at(-1.7 + i * 0.68, 2.36, 0).paint(("lampRose", "paintWhite")[i % 2])
     # Rods standing at the back.
     for i, colour in enumerate(("woodPale", "clothTeal", "trunk", "canvasRed")):
         m.box(0.08, 1.9, 0.08).tilt(x=-7, z=(i - 1.5) * 3).at(-1.2 + i * 0.35, 0.2, -0.85).paint(colour)
@@ -399,19 +407,19 @@ def legs_crane(m, v):
 @model("legs-lantern", GROUP, variants=2)
 def legs_lantern(m, v):
     """A crooked pole with two paper-shaded lamps of different heights."""
-    m.box(0.13, 2.7, 0.13).tilt(z=(3, -3)[v]).paint("trunk")
+    m.box(0.13, 2.7, 0.13).tilt(z=(3, -3)[v]).paint("bronzeDark")
     for side, y in ((1, 2.35), (-1, 1.95)):
         side = side if v == 0 else -side
-        m.box(0.6, 0.07, 0.07).at(side * 0.3, y, 0).paint("post")
+        m.box(0.6, 0.07, 0.07).at(side * 0.3, y, 0).paint("bronze")
         m.lathe([(0.1, 0), (0.18, 0.1), (0.18, 0.24), (0.1, 0.34)], 7).at(side * 0.56, y - 0.38, 0).paint(
-            "lantern" if side > 0 else "windowLit").use("lamp")
+            "lampRose" if side > 0 else "windowLit").use("lamp")
     m.light(0.4 if v == 0 else -0.4, 2.1, 0)
 
 
 @model("legs-pennants", GROUP, sits="air")
 def legs_pennants(m, v):
     """Nine metres of rope from pole to pole along x, hung with scraps of sail."""
-    colours = ("canvasRed", "clothMustard", "canvasBlue", "canvas", "clothTeal")
+    colours = ("lampRose", "wallYellow", "porcelain", "canvasBlue", "coralLavender")
     sag = lambda x: 3.0 + 0.55 * (x / 4.5) ** 2
     for i in range(10):
         a, b = -4.5 + i * 0.9, -3.6 + i * 0.9
@@ -426,7 +434,7 @@ def legs_pennants(m, v):
 def legs_pole(m, v):
     """What pennants are tied to."""
     m.cylinder(0.11, 3.7, 6, top=0.07).paint("trunk")
-    m.ball(0.12).at(0, 3.65, 0).paint("canvasRed")
+    m.ball(0.12).at(0, 3.65, 0).paint("brass")
 
 
 @model("legs-garden", GROUP, variants=2)
@@ -439,11 +447,11 @@ def legs_garden(m, v):
         spots = [(-0.2, -0.65), (0.22, -0.4), (-0.18, -0.05), (0.2, 0.25), (0.0, 0.7)]
     else:
         for x, z, r in ((-0.35, 0, 0.36), (0.42, 0.15, 0.28), (0.15, -0.45, 0.24)):
-            m.cylinder(r * 0.85, 0.4, 8, top=r).at(x, 0, z).paint(("kilnBrick", "barrel", "wallBlue")[int(r * 10) % 3])
+            m.cylinder(r * 0.85, 0.4, 8, top=r).at(x, 0, z).paint(("rustStoneTop", "ivoryLight", "rustStone")[int(r * 10) % 3])
         spots = [(-0.35, 0), (0.42, 0.15), (0.15, -0.45)]
     for i, (x, z) in enumerate(spots):
         m.ball(0.24).at(x, 0.36, z).paint(("leavesLight", "leaves")[i % 2]).use("leaves")
-        m.box(0.12, 0.12, 0.12).at(x + 0.06, 0.78, z).paint(("coralRed", "coralYellow", "coralPink")[i % 3]).use("leaves")
+        m.box(0.12, 0.12, 0.12).at(x + 0.06, 0.78, z).paint(("coralPink", "blossomLight", "coralLavender")[i % 3]).use("leaves")
     if v == 0:
         for z in (-0.5, 0.15):
             m.box(0.06, 1.4, 0.06).at(0.05, 0.4, z).paint("woodPale")

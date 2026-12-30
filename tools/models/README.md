@@ -4,48 +4,50 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 
 ## What is here
 
-| File                                                | What it holds                                                                                                                    |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock                                                    |
-| `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                                                                                |
-| `terrain.py`                                        | Land: the island the dock stands on                                                                                              |
-| `pets.py`                                           | The animals won by kindness: five poses, two heads each, their hats and the heart                                                |
-| `islets.py`                                         | The four islets of the open sea and what stands only there                                                                       |
-| `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                              |
-| `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
-| `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
-| `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
-| `kit_steam.py`, `kit_dawn.py`, `kit_glim.py`        | The kit of plants, a climate each; `kit_growth.py` has the shapes they share                                                     |
-| `kit_shore.py`                                      | Its fourth climate                                                                                                               |
-| `kit_ruins.py`, `kit_wrecks.py`, `kit_clutter.py`   | The kits of old stone, of ships in thirds and what ties them together, and of small things and stalls                            |
-| `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                     |
-| `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                           |
-| `undersold.py`, `undersold_folk.py`                 | The night market: its rows, stalls and signs, the old boat and the chalk; its keepers and all it sells                           |
-| `place_crookgable*.py`, `inside_crookgable.py`      | Crookgable: its ground and stairs, houses, people and wares, and its three rooms. Outlines: `shape_crookgable.py`                |
-| `place_owlight*.py`                                 | Owlight: its ground, the Perch and the wood, houses and lamps, people, rod and wares. Outlines: `shape_owlight.py`               |
-| `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
-| `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
-| `furniture.py`                                      | What players set out in their halls: `piece-<id>`, with the slot `tint` for its paint                                            |
-| `joke_boats.py`                                     | The joke boats                                                                                                                   |
-| `more_boats.py`                                     | Twenty boats more, silly and grand, at most 1,000 triangles each                                                                 |
-| `pod.py`                                            | The travelling whales: two backs, their flukes and their breath                                                                  |
-| `wear_more.py`                                      | Masks, costumes by limb, belt lamps and things over the head                                                                     |
-| `weather_gear.py`                                   | What players wear against cold, storm and depth, over everything else                                                            |
-| `guilds.py`                                         | The guild clerk's square, statues and trophies, and what guilds sell and give                                                    |
-| `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics                                                        |
-| `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                                                                         |
-| `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                                                                        |
-| `ithmere.py`                                        | The first great boss, in pieces the page swims it with                                                                           |
-| `hunts.py`                                          | The great fish of the hunts, in pieces the page moves, and their keepsakes                                                       |
-| `near_hunts.py`                                     | The great fish of the four hunts for the first days, the lamps of Old Douse, and their keepsakes                                 |
-| `fleet.py`                                          | The boats players own and sail                                                                                                   |
-| `plummet.py`                                        | The diving bird in each of its poses and plumages, its perch, and Philippa Stint                                                 |
-| `bobbers.py`                                        | What floats at the end of a player's line                                                                                        |
-| `rods.py`                                           | What a player holds                                                                                                              |
-| `pipeline.py`                                       | Builds every model and writes the files the game loads                                                                           |
-| `build.py`, `run.mjs`                               | What `pnpm models` runs                                                                                                          |
-| `out/`                                              | The last build's Blender scene and log. Not kept in git                                                                          |
-| `.venv/`                                            | The Blender MCP server. Not kept in git                                                                                          |
+| File                                                | What it holds                                                                                                                     |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock                                                     |
+| `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                                                                                 |
+| `terrain.py`                                        | Land: the island the dock stands on                                                                                               |
+| `pets.py`                                           | The animals won by kindness: five poses, two heads each, their hats and the heart                                                 |
+| `islets.py`                                         | The four islets of the open sea and what stands only there                                                                        |
+| `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                               |
+| `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                           |
+| `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles  |
+| `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                         |
+| `kit_steam.py`, `kit_dawn.py`, `kit_glim.py`        | The kit of plants, a climate each; `kit_growth.py` has the shapes they share                                                      |
+| `kit_shore.py`                                      | Its fourth climate                                                                                                                |
+| `kit_ruins.py`, `kit_wrecks.py`, `kit_clutter.py`   | The kits of old stone, of ships in thirds and what ties them together, and of small things and stalls                             |
+| `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                      |
+| `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                            |
+| `undersold.py`, `undersold_folk.py`                 | The night market: its rows, stalls and signs, the old boat and the chalk; its keepers and all it sells                            |
+| `place_crookgable*.py`, `inside_crookgable.py`      | Crookgable: its ground and stairs, houses, people and wares, and its three rooms. Outlines: `shape_crookgable.py`                 |
+| `place_owlight*.py`                                 | Owlight: its ground, the Perch and the wood, houses and lamps, people, rod and wares. Outlines: `shape_owlight.py`                |
+| `place_rosewater*.py`                               | Rosewater: its quays, canals and bridges, the Evenglass, houses and boats, people, rods and wares. Outlines: `shape_rosewater.py` |
+| `rose_terrace.py`                                   | Quays, beds, stairs of Ebb Street and The Lowering; balustrade and arches as pieces (`places/rosewater/terrace.ts` lays them)     |
+| `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                       |
+| `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                     |
+| `furniture.py`                                      | What players set out in their halls: `piece-<id>`, with the slot `tint` for its paint                                             |
+| `joke_boats.py`                                     | The joke boats                                                                                                                    |
+| `more_boats.py`                                     | Twenty boats more, silly and grand, at most 1,000 triangles each                                                                  |
+| `pod.py`                                            | The travelling whales: two backs, their flukes and their breath                                                                   |
+| `wear_more.py`                                      | Masks, costumes by limb, belt lamps and things over the head                                                                      |
+| `weather_gear.py`                                   | What players wear against cold, storm and depth, over everything else                                                             |
+| `guilds.py`                                         | The guild clerk's square, statues and trophies, and what guilds sell and give                                                     |
+| `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics                                                         |
+| `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                                                                          |
+| `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                                                                         |
+| `ithmere.py`                                        | The first great boss, in pieces the page swims it with                                                                            |
+| `hunts.py`                                          | The great fish of the hunts, in pieces the page moves, and their keepsakes                                                        |
+| `near_hunts.py`                                     | The great fish of the four hunts for the first days, the lamps of Old Douse, and their keepsakes                                  |
+| `fleet.py`                                          | The boats players own and sail                                                                                                    |
+| `plummet.py`                                        | The diving bird in each of its poses and plumages, its perch, and Philippa Stint                                                  |
+| `bobbers.py`                                        | What floats at the end of a player's line                                                                                         |
+| `rods.py`                                           | What a player holds                                                                                                               |
+| `pipeline.py`                                       | Builds every model and writes the files the game loads                                                                            |
+| `build.py`, `run.mjs`                               | What `pnpm models` runs                                                                                                           |
+| `out/`                                              | The last build's Blender scene and log. Not kept in git                                                                           |
+| `.venv/`                                            | The Blender MCP server. Not kept in git                                                                                           |
 
 The colours are in `apps/client/src/models/palette.json`, which the game reads too. The built models go to `apps/client/public/models`: one `.glb` file per group and `catalog.json`, which lists every model with its size and triangle count. Those files are kept in git, so the game runs on a computer without Blender.
 

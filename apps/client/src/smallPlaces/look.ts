@@ -310,6 +310,54 @@ const KEEL_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Rosewater: warm plaster in the sun and clear green canals. At night every window is lit, and lit again in the water. */
+const ROSE_DAY: PlaceLook = {
+  light: 1.04,
+  ambient: 1.04,
+  saturation: 1.08,
+  tint: [1.03, 1, 0.97],
+  sun: hex(0xffe8c0),
+  sunShare: 0.5,
+  sky: hex(0xbce4e8),
+  skyShare: 0.35,
+  shafts: 0.4,
+  mist: 0,
+  mistTop: 1,
+  mistColor: hex(0xf2e2d0),
+  glow: hex(0xbcecdc),
+  glowShare: 0.35,
+  lanterns: 0,
+  houses: 0,
+  bell: 0,
+};
+const ROSE_DUSK: PlaceLook = {
+  ...ROSE_DAY,
+  light: 0.98,
+  ambient: 1.08,
+  tint: [1.05, 0.96, 0.99],
+  sun: hex(0xffa878),
+  sky: hex(0xb888b8),
+  skyShare: 0.45,
+  mistColor: hex(0xf0b0a0),
+  glow: hex(0xf4a890),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+const ROSE_NIGHT: PlaceLook = {
+  ...ROSE_DAY,
+  light: 0.92,
+  ambient: 1.14,
+  tint: [1, 0.98, 1.05],
+  sun: hex(0xb8c4f0),
+  sky: hex(0x38489a),
+  skyShare: 0.5,
+  glow: hex(0x4058a0),
+  glowShare: 0.5,
+  lanterns: 1,
+  houses: 1,
+};
+
 /** Crookgable: brick and slate under a dusky sky by day, violet by night, with purple smoke over it and red lamps in it. */
 const CROOK_DAY: PlaceLook = {
   light: 0.92,
@@ -370,6 +418,25 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       foam: 0xffecd0,
       limits: [0.6, 1.7, 3.2],
       lively: 0.35,
+    },
+    opens: 1.7,
+    from: 158,
+    whole: 100,
+  },
+  rosewater: {
+    day: ROSE_DAY,
+    dusk: ROSE_DUSK,
+    night: ROSE_NIGHT,
+    water: {
+      shallow: 0x90d6d0,
+      mid: 0x4cb4ac,
+      deep: 0x2f8c94,
+      abyss: 0x236c84,
+      foam: 0xfcf6e8,
+      limits: [0.5, 1.5, 3.2],
+      lively: 0.3,
+      // Everything here is there twice.
+      mirror: 0.72,
     },
     opens: 1.7,
     from: 158,

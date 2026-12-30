@@ -162,7 +162,9 @@ export class QuarryShow {
   private lay(): void {
     if (this.foam.length === this.rings.length) return;
     if (!this.filling) {
-      const pool = ISLETS.find(({ id }) => id === QUARRY.place)?.pools?.[0];
+      const pool = ISLETS.flatMap(({ pools = [] }) => pools).find(
+        ({ habitat }) => habitat === QUARRY.habitat,
+      );
       const outline = QUARRY.ledges[this.foam.length]?.outline ?? QUARRY.sump;
       if (!pool) return;
       this.filling = buildPools([{ ...pool, y: QUARRY.brim, outline }], []);

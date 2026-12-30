@@ -199,12 +199,10 @@ MODULES = (
     "still_on_line",
     "place_seven_alone",
     "place_toadstools",
-    "place_the_lowering",
     "inside_upper_crust",
     "inside_rest_of_winter",
     "place_dullstone",
     "inside_geode",
-    "place_ebb_street",
     "inside_slack_tide",
     "place_the_unmoved",
     "place_upturned_glass",
@@ -288,6 +286,15 @@ MODULES = (
     "place_owlight_things",
     "place_owlight_folk",
     "place_owlight_gear",
+    "place_rosewater_folk",
+    "place_rosewater_gear",
+    "place_rosewater",
+    "place_rosewater_things",
+    # They are built with its stones, so they come after it.
+    "rose_terrace",
+    "place_ebb_street",
+    "place_the_lowering",
+    "place_rosewater_tower",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

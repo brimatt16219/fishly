@@ -11,6 +11,7 @@ import {
   type ReelSetup,
   type ReelState,
   rodGrowth,
+  shotsLeft,
   turnsNeeded,
   untilBeat,
 } from '@fishly/shared';
@@ -43,7 +44,10 @@ export type PipKind =
   | 'bell'
   | 'ship'
   | 'hook'
-  | 'page';
+  | 'page'
+  | 'parcel'
+  | 'crate'
+  | 'sprat';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -73,6 +77,9 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   ship: { rows: ['..#..', '..##.', '..###', '#####', '.###.'], lit: GREEN },
   hook: { rows: ['..#..', '..#..', '#.#.#', '#.#.#', '.###.'], lit: GOLD },
   page: { rows: ['####.', '#..##', '#.#.#', '#...#', '#####'], lit: CREAM },
+  parcel: { rows: ['.#.#.', '..#..', '##.##', '##.##', '##.##'], lit: PINK },
+  crate: { rows: ['#####', '#.#.#', '#####', '#.#.#', '#####'], lit: ORANGE },
+  sprat: { rows: ['.....', '.##.#', '#####', '.##.#', '.....'], lit: CREAM },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -91,6 +98,11 @@ export function pipsOf(
   if (setup.spares) return { kind: 'leaf', lit: state.spared ? 0 : 1, of: 1 };
   const { peg } = setup.gifts ?? {};
   if (peg) return { kind: 'post', lit: peg.times - (state.gifts?.bumps ?? 0), of: peg.times };
+  const shots = setup.moments?.findIndex(({ kind }) => kind === 'shots') ?? -1;
+  const [loaded, fired] = [setup.moments?.[shots], state.moments?.each[shots]];
+  if (loaded?.kind === 'shots' && fired) {
+    return { kind: 'sprat', lit: shotsLeft(loaded, fired), of: loaded.most };
+  }
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
@@ -106,6 +118,8 @@ export function pipsOf(
   if (gives.risk && setup.moments) return { kind: 'hook', lit: kept.turns, of: gives.risk.most };
   if (gives.hand) return { kind: 'ship', lit: kept.turns, of: gives.hand.ship.clean };
   if (gives.copies) return { kind: 'page', lit: kept.turns, of: gives.copies.every };
+  if (gives.gifts) return { kind: 'parcel', lit: kept.turns, of: gives.gifts.every };
+  if (gives.finds) return { kind: 'crate', lit: kept.turns, of: gives.finds.every };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };

@@ -102,7 +102,7 @@ export class EbbShow {
     this.sea = { mesh, material };
     this.group.add(mesh, this.foam);
     const still = new Map(
-      ISLETS.find(({ id }) => id === EBB.place)?.pools?.map(({ habitat, y }) => [habitat, y]),
+      ISLETS.flatMap(({ pools = [] }) => pools).map(({ habitat, y }) => [habitat, y]),
     );
     moveLava((habitat, x, z) => {
       if (this.near(x, z) > 30 || ![EBB.high, EBB.gate, EBB.tub].includes(habitat)) {
@@ -213,8 +213,9 @@ export class EbbShow {
   private lay(): void {
     if (this.isLaid) return;
     if (!this.filling) {
-      const pools = ISLETS.find(({ id }) => id === EBB.place)?.pools ?? [];
-      const pool = pools.find(({ habitat }) => habitat === EBB.high);
+      const pool = ISLETS.flatMap(({ pools = [] }) => pools).find(
+        ({ habitat }) => habitat === EBB.high,
+      );
       if (!pool) return;
       this.filling = buildPools([pool], []);
     }

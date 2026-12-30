@@ -64,6 +64,8 @@ export const remembers = ({
   hand,
   risk,
   copies,
+  gifts,
+  finds,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -83,6 +85,8 @@ export const remembers = ({
     hand,
     risk,
     copies,
+    gifts,
+    finds,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
@@ -147,9 +151,10 @@ export function keptAfterCatch(
     const turns = isRisky(gives, time) ? won : kept.turns;
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
-  // Full, it waits for a neighbour, for as long as it takes.
-  if (gives.copies) {
-    const turns = Math.min(gives.copies.every, kept.turns + 1);
+  // Full, it waits for a neighbour, or for what is to come up, for as long as it takes.
+  const waits = gives.copies ?? gives.gifts ?? gives.finds;
+  if (waits) {
+    const turns = Math.min(waits.every, kept.turns + 1);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // What the cold has done to a rod is not a matter of catches.
@@ -299,6 +304,12 @@ export type RodMessage =
   /** How a door stands that asks for something: which of its fish it has, by place, and for how many seconds more it is open. */
   /** It has copied a fish that somebody near has landed. */
   | { type: 'copied'; from: string; fishId: string; grams: number }
+  /** Somebody near has given a copy of their catch to everybody, or this player has, to so many. */
+  | { type: 'gifted'; from: string; fishId: string; grams: number }
+  | { type: 'gave'; to: number; fishId: string }
+  /** The small fish out of the bag that lie ready for this fight, the first to go first, and then those that went. */
+  | { type: 'loaded'; fish: string[] }
+  | { type: 'fired'; fish: string[] }
   | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
 
 const MOMENT_KINDS: readonly RodMomentKind[] = [
@@ -315,6 +326,8 @@ const MOMENT_KINDS: readonly RodMomentKind[] = [
   'tune',
   'taps',
   'drapes',
+  'whirl',
+  'shots',
 ];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {

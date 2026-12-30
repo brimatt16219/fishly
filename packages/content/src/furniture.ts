@@ -131,6 +131,22 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'rose-glass-lamp',
+      name: 'Rose Glass Lamp',
+      description: 'From Rosewater. It is evening round it, at any hour.',
+      price: 14_000,
+      size: [0.5, 0.5],
+      paint: 8,
+    },
+    {
+      id: 'orange-pot',
+      name: 'Orange Tree in a Pot',
+      description: 'From Rosewater. It has eleven oranges, and will not discuss a twelfth.',
+      price: 7_500,
+      size: [0.7, 0.7],
+      paint: 8,
+    },
+    {
       id: 'turned-down-bed',
       name: 'Turned-Down Bed',
       description: 'From Owlight. It has been ready for you for four hundred years.',

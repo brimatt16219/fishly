@@ -149,7 +149,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | The kettle hill        | Hot-spring mountain village: steaming pools, bath houses, paper lanterns, maples, stone stairs to the shrine                                                    | The kettle on the summit; its warm river is the raft ride             |
 | The fair               | **A thieves' city of dark alleys,** no fair: crooked houses, lanes, ways over the roofs, coloured smoke, hooded traders                                         | Follows from the theme                                                |
 | The great wood         | A magical twilight forest, all of it                                                                                                                            | The Perch, a giant tree with a bit of the sun asleep in it            |
-| The drowned town       | A water city with canals for streets, in the manner of Venice, always half under water                                                                          | Follows from the theme                                                |
+| The drowned town       | "A beautiful water city with water canals" (the owner, 2026-12-29): canals for streets, in the manner of Venice, always half under water, gracefully            | Follows from the theme                                                |
 | The builders' island   | A harbour of machines, steampunk: brass, steam, cogs, cranes, rails                                                                                             | Follows from the theme                                                |
 | The windy heights      | High cliffs above the clouds, great arches to sail through, kites, the stormy podium at the top                                                                 | The arches and the cliffs                                             |
 | The stones that listen | A ruined palace with hedges, long water and statues that walk. **The stone hand of the Open Palm moves here,** with its quest and its fish                      | The ruined palace                                                     |
@@ -225,6 +225,41 @@ A quarter past sunset at every hour. Four hundred years ago the sun sat down in 
 - **The secret,** Past Bedtime: a riddle with no mark on any map, about a bed, a very small note and five wooden owls. It gives an owlet asleep on one's shoulder, for the eye only.
 - **Mungo Eiderdown** buys fish and sells night things that were never used: the Owlhood (14,000), the sleep mask (6,000) and the quilt cape (11,000). A turned-down bed, an owl lamp and a spotted stool are in the usual list of furniture.
 - **Made way for it:** the Dawdler goes round the wood and Stopclock on their far side, and one spot of Doubtful Isle was moved.
+#### Rosewater, the water city (theme decided 2026-12-28 and 2026-12-29; the name and the rest below it proposed)
+
+**Decided by the owner, 2026-12-29: "a beautiful water city with water canals".** Beauty comes first in all that one sees, and the canals are its heart. No joke buildings, nothing shabby, nothing in the way of a view. An earlier plan of this place, a vain city that would not admit it was sinking, is dropped with its name.
+
+A city of warm, faded plaster and pale stone, always half under water, because it was built to be: the sea comes in under the arcades of its palaces as far as the lowest step, and has since the first day. Whatever stands in it stands there twice, once in the air and once in the water. At dusk the room of rose glass at the top of its tower is lit, and its light lies on every canal. Levels 20 to 100, as its three old places were and a little past them. It lies between Simmerdown and Kitehook Bluff, its middle at (-10, -566), and reaches 110 m.
+
+```
+              N          the Garden Islets
+      .-----.  .------.  .---.   .-----------.
+      |     |  |      |  |   |   |    The    |
+      '--=--'  '-=----'  '-=-'   |  Lowering |
+      .-----------------.   ~~~  |           |
+      |[T]  the Mirror  |==~~~===|__quay_____|
+      |       Square    |  ~~~~~~~~~~~~~~~~~~~~~~  the Grand Canal
+ Long '--=---------=----' ~~ .--------.  .------.
+ Legs .-----. ~ .------. ~~~ | the    |  | Ebb  |
+ ##===|  the Lily  |/ \===| Orange |==| St.  |
+ ##   |  Banks  ~  |    ~~~~ | Quays  |  '------'
+      '-----' ~ '------' ~~~ '--------'
+              ~    dock       S     T the Evenglass   / \ the Halfmoon Bridge
+```
+
+- **The canals.** The Grand Canal comes in from the south, bends round the Mirror Square and goes out to the east, wide enough for every boat of the game. **The Halfmoon Bridge** goes over it in one arch as high as a mast, and on a still evening the water makes it a whole moon. Four quiet canals and two short ones run off it through all of the city, each with a walk along it. Every other bridge is one low, round arch: boats without a mast go under (rowboats, rafts, the odd teapot), and whatever has one stops there. They are the first bridges of the game that are walked over and sailed under.
+- **The landmark** is the Evenglass, a slender tower of rose plaster and white arcades with a room of rose glass under a green dome, about 48 m high. Before it lie the Mirror Square, a hand under the sea, and the Hall of Waters with its three domes, which looks at itself in it.
+- **Its parts:** the Lily Banks (landing and homes on both sides of the Lily Canal, roses up to the roofs), the Mirror Square, the Orange Quays (arcades, a market, small orange trees), the Garden Islets (three gardens with water for a wall, wisteria, cypresses, a white temple) and the three old places as districts. Long Legs stands in the open water on the west side, at the end of a pale walk. Ebb Street is the oldest quarter, the one that dries out twice a day. The Lowering is where the pale stone of the city was cut. All that they do is as it was, and all three wear the city's look: Ebb Street and the Lowering have its pale stone and white edges, balustrades, a broad stair, roses in the arches of their quay walls, arcades, orange trees and cypresses, and the Lowering is a sunken water court whose carved ledges come to light as it empties. Long Legs stays timber, the quarter of the fishermen, with awnings, lamps and flowers of the city.
+- **Palaces** stand in the canals with an open arcade that the water comes into. Paper lamps hang over the quiet canals, slender boats lie before the doors, and stairs go down into clear water, where one can stand to the knees.
+- **The water** has colours of its own there, clear green in the canals and mint over the paving of the square, and shows what stands over it more plainly than the sea does elsewhere. The canals are the one sea, no water of their own, so none of this costs a frame anything.
+- **Two waters,** the Grand Canal and the quiet canals. Five fish: Rose Bleak (Common), Eventide (Uncommon, at dusk), Balcony Drum (Rare), Gilded Regent (Epic) and **The One Below** (Legendary), which is seen where one's own reflection should be. A Mythic needs a move of its own in the fight and was left for another island.
+- **Six people:** Jessamy Wake at the landing, Ambrosine Vesper who lights the tower, Corisande Blow who blows glass and keeps the shop under the arcade, Philomel Arbour of the gardens, Coralie Ripple who looks into the square, and Hector Boom with the gun of the Orange Quays.
+- **The tale,** A Light for the Canals (level 60, eight steps): the wind has washed the rose out of one of the forty panes of the Evenglass, and a white stripe lies on the water. The new pane takes something of each old quarter: sand from the Lowering, the lamplighter's flame from Ebb Street, a very long rope from Long Legs. Then one stands on the Halfmoon Bridge and sees the light come down the canal.
+- **The secret,** What the Water Shows (level 25): there is a second ball in the Mirror Square, and it is upside down. It gives the Rose mask, and at level 78 the way to the Slow Waltz. Beside it are three small finds: coins in the fountain, two chairs and a cat with a berth.
+- **To wear and for the house:** the Rose boater (18,000), the Canal cape (16,000), the Rose mask from the secret, a lamp of rose glass and an orange tree in a pot.
+- **Four rods,** by the table in "Rods with a moment".
+- **Makes way for it:** the way of the stray snow, one spot of Doubtful Isle, one of the Swallow's five places and one mark in the open sea.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
@@ -1942,6 +1977,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Copies:** after five catches of its own it copies the next fish that somebody lands within 25 m in the same water, up to rare. Its player must have landed one there in the last two minutes. Left out: a first catch or a record, one of a kind, what an errand of either asks for, what came back or was let go, anything heavier than the rod holds, and whoever is blocked. The copy is plain, goes into the bag alone (no XP, book, record, errand or guild point) and is never landed, so nothing can copy it.
 - **Two accounts of one person** side by side: Likewise makes at most some 37 copies an hour. Of ordinary catches that is about 1,200 coins. If the other lets all but rares go it is about 2,800, 12,000 in all, less than Second Pocket of level 85 brings alone (12,260). Up to epic it would have been 13,600, so rare is the limit. The other account earns no more than anywhere else.
 - **The other half,** the day, is only waited for: a rod with `half: { pair: 'curtains', of: 'day' }` on the windy heights is all that is needed.
+
+**Built, the four of Rosewater** (task 5.137; names, levels, ways and numbers proposed), in coins an hour of the same stand-in on the Midway Isles, where Second Pocket (level 85) brings 12,220 and Day Job 19,830:
+
+| Rod                         | Level | Luck / lure / Control / Calm / kg | Coins an hour                                  | Its way                                                      |
+| --------------------------- | ----- | --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------ |
+| The Slow Waltz, showpiece   | 78    | 80 / 222 / 30 / 32 / 30,000       | 16,270                                         | The Other Ball, a riddle of Coralie Ripple's after her first |
+| Finders Keepers, shop       | 55    | 58 / 70 / 26 / 24 / 11,000        | 8,320 of fish and about 3,600 of what it finds | 210,000 coins under the arcade                               |
+| One for Each, tale          | 60    | 68 / 156 / 27 / 30 / 14,000       | 10,990, and the gifts are for others           | A Light for the Canals                                       |
+| The Evening Gun, the fourth | 70    | 69 / 184 / 27 / 28 / 22,000       | 13,670 (11,190 without its shots)              | The Evening Gun, an errand of Hector Boom's                  |
+
+- **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
+- **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
+- **Gifts:** after six catches the next plain one, up to rare, goes to as many as four who fish within 25 m, by the bounds of Likewise: plain, no XP, book or record, never copied again, never a first catch or what an errand asks for, and nothing between two who have blocked each other. Nobody is given more than one in two minutes, whoever gives it, so at most 30 an hour or about 1,200 coins.
+- **Shots:** up to three small fish of the bag, under 2.5 kg, are loaded at the bite, and the page says which. With 1.6 seconds on the fish the second button fires one: the big fish is stopped for 0.8 seconds and 1.8 seconds of progress are won. What is fired is gone. Never loaded: a favourite, what an errand wants, rare or better, or one of a kind. One that is marked or sold meanwhile is spared.
 
 - **Dark at Noon (idea decided, the rest proposed):** a dull old sundial on a stick. In an eclipse it opens into a black sun with a ring of fire and is awake for about twelve minutes, also if the eclipse was wished for at a shrine: bites come much sooner, fish are heavier, it gives a coat of its own and now and then a second fish, and its bar is very small.
 - **Not on an island:** the boss rod, made at the workbench of what great bosses leave; and the crown, the best rod of the game, for a finished book and every rod found.

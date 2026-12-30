@@ -18,6 +18,7 @@ import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { OWL_RODS } from './places/owlightTale.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
+import { ROSE_RODS } from './places/rosewaterTale.ts';
 import { SIMMER_RODS } from './places/simmerdownTale.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
 import {
@@ -322,6 +323,7 @@ export const RODS: readonly Rod[] = [
   ...KEEL_RODS,
   ...CITY_RODS,
   ...OWL_RODS,
+  ...ROSE_RODS,
   ...BELLOWS_RODS,
   ...EMBER_RODS,
   ...CALDERA_RODS,

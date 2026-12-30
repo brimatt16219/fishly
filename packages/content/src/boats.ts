@@ -432,3 +432,32 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
     }),
   ),
 ];
+
+/** Boats without a mast, no higher than three metres: they go under the low bridges of Rosewater. */
+export const LOW_BOATS: readonly string[] = [
+  'rowboat',
+  'outrigger-canoe',
+  'barrel-raft',
+  'bench-raft',
+  'bathtub',
+  'paper-ship',
+  'melon-slice',
+  'sailing-teapot',
+  'four-poster',
+  'grand-piano',
+  'swan-pedalo',
+  'rubber-duck',
+  'narrow-boat',
+  'garden-shed',
+  'old-boot',
+  'scallop',
+  'lily-pad',
+  'fire-basket',
+  'ice-floe',
+  'rib-boat',
+  'lost-cloud',
+  'big-mouth',
+  'sea-chest',
+  'little-niece',
+  'layer-cake',
+];

@@ -64,6 +64,7 @@ import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { OWL_QUESTS } from './places/owlightTale.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
+import { ROSE_QUESTS } from './places/rosewaterTale.ts';
 import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
 import { SIMMER_PUZZLES, SIMMER_QUESTS } from './places/simmerdownTale.ts';
@@ -1205,6 +1206,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...KEEL_QUESTS,
   ...CITY_QUESTS,
   ...OWL_QUESTS,
+  ...ROSE_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

@@ -56,16 +56,19 @@ export const POD: PodRules = {
   rises: 12,
   roads: [
     {
-      rest: [20, -490],
+      rest: [-125, -394],
       out: [
-        [140, -600],
-        [190, -650],
-        [590, -770],
-        [750, -930],
+        // Between Rosewater and the Unmoved, and round the ice.
+        [-165, -540],
+        [-185, -690],
+        [-300, -760],
+        [-400, -900],
+        [-480, -1010],
       ],
       on: [
-        // Clear of Simmerdown.
-        [200, -365],
+        // Between Simmerdown and Rosewater.
+        [20, -400],
+        [200, -395],
         [330, -190],
         [380, -180],
         [520, -170],
@@ -81,9 +84,12 @@ export const POD: PodRules = {
         [730, 980],
       ],
       on: [
+        // East of the ground where the machine harbour will stand, and round it.
         [575, 345],
-        [320, 700],
-        [170, 900],
+        [500, 440],
+        [470, 700],
+        [310, 800],
+        [180, 900],
       ],
     },
     {
@@ -126,8 +132,6 @@ export const POD: PodRules = {
         [-400, -365],
         [-330, -380],
         [-250, -395],
-        [-80, -440],
-        [-10, -440],
       ],
     },
   ],

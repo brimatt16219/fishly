@@ -939,6 +939,85 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Rosewater
+  'one-for-each-rod': {
+    rim: 'g',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.dots,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '..pp../.pWWp./.pWPp./..pp../...l../..l.../gggggg/pppgpp/pppgpp/gggggg/pppgpp/pppgpp/pppgpp/gggggg/..l.../...l..',
+    ),
+    crest: [
+      art(
+        '.....gg.gg...../....g..g..g..../.....ggggg...../.pp..ppgpp..pp./pWPp.ppgpp.pPWp/.pp..ggggg..pp./..l..ppgpp..l../...llllllllll..',
+      ),
+    ],
+  },
+  'finders-keepers-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'b',
+    grain: 's',
+    weave: WEAVE.planks,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '...gg./..g..g/.....g/....g./...G../GGGGGG/cBcBcB/cBcBcB/GGGGGG/cBggcB/cBgKcB/cBcBcB/GGGGGG',
+    ),
+    crest: [
+      art(
+        '...ccccccccc.../..cBBBGGGBBBc../..cBBBGGGBBBc../..GGGGgKgGGGG../..cggygggygggc./..cBBBGGGBBBc../..cBBBGGGBBBc..',
+      ),
+      art(
+        '..ccccccccccc../..cBBBGGGBBBc../......y...y..../..y..gWg..y..../..ggygggygggg../..cBBBGGGBBBc../..cBBBGGGBBBc..',
+      ),
+    ],
+  },
+  'slow-waltz-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'F',
+    weave: WEAVE.ripple,
+    mark: 'p',
+    fish: FISH.finned,
+    cap: art(
+      '..TT../.T..T./T..T.T/T.T..T/.T...T/....T./gggggg/tFtFtF/uTuTuT/tFtFtF/uTuTuT/gggggg/..T.../.T..T./T..T../.TT...',
+    ),
+    crest: [
+      art(
+        '...ggggggggg.../..g..i...h..g../.g..iii.PPP..g./.g...i.pPPPp.g./TTTTTTTTTTTTTTT/.g...j.qSSSq.g./.g..jjj.SSS..g./..g..j...S..g../...ggggggggg...',
+      ),
+      art(
+        '...ggggggggg.../..g...h...i.g../.g..PPP.iii..g./.g.pPPPp.i...g./TTTTTTTTTTTTTTT/.g.qSSSq.j...g./.g..SSS.jjj..g./..g..S...j..g../...ggggggggg...',
+      ),
+    ],
+  },
+  'evening-gun-rod': {
+    rim: 'G',
+    track: 'z',
+    rest: 'R',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.plain,
+    mark: 'i',
+    fish: FISH.plain,
+    cap: art(
+      '....o./...oy./...s../..s.../gggggg/rrrrrr/rRRRRr/rrrrrr/gggggg/rrrrrr/rRRRRr/gggggg/..cc../.cBBc./.cBBc./..cc..',
+    ),
+    crest: [
+      art(
+        '.............../..GgggggggG..../.GgyyyyyyygGIi./.GggggggggGIIiW/.GGGGGGGGGGGIi./..rrrrrrrr...../...cBBc......../....cc.........',
+      ),
+    ],
+  },
   // Straw, a string round it, and what was swept up.
   'crumbs-rod': {
     rim: 'O',

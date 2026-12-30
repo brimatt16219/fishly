@@ -243,6 +243,22 @@ export interface GearGives {
    * same water, and no rarer than `rarest`. They lose nothing. A copy is plain: no coat, not Shiny.
    */
   copies?: { every: number; radius: number; rarest: RarityId };
+  /**
+   * After `every` catches the next is for everybody: whoever fishes within `radius` metres in the
+   * same water, `most` of them, has a plain copy of it, if it is no rarer than `rarest`.
+   */
+  gifts?: { every: number; radius: number; rarest: RarityId; most: number };
+  /**
+   * After `every` catches something else comes up beside the fish: a crate, or now and then a
+   * bottle with a map, or a chest, with so many coins in it. All of them count towards the most
+   * of an hour (`FLOTSAM`), beside what floats by a boat.
+   */
+  finds?: {
+    every: number;
+    bottle: number;
+    chest: number;
+    coins: Record<'crate' | 'chest', { least: number; most: number }>;
+  };
   /** One half of a pair. */
   half?: RodHalf;
 }
@@ -283,7 +299,9 @@ export const isShowy = (gives: GearGives = {}): boolean =>
   allMoments(gives).length > 0 ||
   gives.dreams !== undefined ||
   gives.drinks !== undefined ||
-  gives.copies !== undefined;
+  gives.copies !== undefined ||
+  gives.gifts !== undefined ||
+  gives.finds !== undefined;
 
 /** One piece of a rod that is made of several. */
 export interface RodPiece {

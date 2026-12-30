@@ -395,6 +395,14 @@ export class WalkMap {
     return (this.ground.walkwaysIn.at(x, z).find(on) ?? this.extra.find(on))?.spot;
   }
 
+  /** Whether a spot is on a bridge that boats go under. */
+  underSpan(x: number, z: number): boolean {
+    const { spans } = this.map;
+    if (!spans) return false;
+    const model = this.walkwayAt(x, z)?.model;
+    return model !== undefined && spans[model] !== undefined;
+  }
+
   /** Whether a spot is on a dock, a quay or another built walkway. */
   onWalkway(x: number, z: number, grow = 0): boolean {
     const { walkways, walkwaysIn } = this.ground;

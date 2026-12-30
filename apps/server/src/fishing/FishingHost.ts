@@ -250,6 +250,10 @@ export type Change =
 export interface HostOptions {
   content: Content;
   send: (message: ServerMessage) => void;
+  /** Loads small fish out of the bag for the fight to come, up to so many, and says how many there are. */
+  loads?: (most: number) => number;
+  /** So many of them were fired. */
+  fired?: (count: number) => void;
   /** Runs a task after some milliseconds, and gives a way to call it off. */
   later: (task: () => void, ms: number) => () => void;
   /** Milliseconds since any fixed moment. */
@@ -672,6 +676,7 @@ export class FishingHost {
         start: knocked.reel.start - longer,
         // Where nothing comes with anything, nothing swims beside it either.
         ...((hunt || told || water.lone) && { moments: withoutPair(knocked.reel.moments) }),
+        ...this.loaded(knocked.reel.moments),
         ...(water.bites && { bites: water.bites }),
         ...(water.calms && { calms: water.calms }),
       },
@@ -1093,6 +1098,8 @@ export class FishingHost {
       strike: Math.round(fighting.strike),
       landed: result.outcome === 'landed',
     });
+    // Gone is gone, however the fight went.
+    if (result.fired) this.options.fired?.(result.fired);
     const passed = ((now() - fighting.startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
     if (result.outcome !== 'landed' || result.steps > passed) {
       this.lose(false, result.hearts);
@@ -1107,6 +1114,15 @@ export class FishingHost {
     if (this.hooked && result.snatched) this.hooked.snatched = result.snatched;
     if (this.hooked && result.pocketed) this.hooked.pocketed = true;
     this.land(result.clean, false, result.frosted === true, result.hearts);
+  }
+
+  /** A rod that fires small fish has as many shots as the bag has fish for it. */
+  private loaded(moments: readonly RodMoment[] = []): { moments?: readonly RodMoment[] } {
+    const shots = moments.find((one) => one.kind === 'shots');
+    if (!shots || !this.options.loads) return {};
+    const most = this.options.loads(shots.most);
+    const others = moments.filter((one) => one !== shots);
+    return { moments: most > 0 ? [...others, { ...shots, most }] : others };
   }
 
   /** What was on the hook is another fish by now, if it took this long. */

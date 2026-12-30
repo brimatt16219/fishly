@@ -396,6 +396,7 @@ export {
   rollFindKind,
   rollFindSpot,
   rollFindWait,
+  rollHaul,
   rollPrize,
 } from './flotsam.ts';
 export * from './forts.ts';
@@ -767,9 +768,11 @@ export {
   type MomentsKept,
   notesOn,
   readyOf,
+  shotsLeft,
   sleepyOf,
   tapsIn,
   waveOn,
+  whirlOn,
 } from './moments.ts';
 export * from './moths.ts';
 export * from './nibbles.ts';

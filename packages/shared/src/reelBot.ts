@@ -76,7 +76,7 @@ const fires = (state: ReelState, setup: ReelSetup, reactionSteps: number): boole
   setup.moments?.some((moment, i) => {
     const kept = state.moments?.each[i];
     return (
-      moment.kind === 'charge' &&
+      (moment.kind === 'charge' || (moment.kind === 'shots' && (kept?.done ?? 0) < moment.most)) &&
       kept !== undefined &&
       kept.held >= moment.holds &&
       state.step - kept.near > reactionSteps

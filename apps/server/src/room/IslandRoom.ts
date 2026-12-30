@@ -239,6 +239,7 @@ import {
   togetherOf,
   tooLarge,
   toSea,
+  turned,
   turnWeather,
   unearnedParts,
   variantOf,
@@ -419,6 +420,7 @@ import { SEA_WRITES_MS, SeaKeeping } from './SeaKeeping.ts';
 import { Shadows } from './Shadows.ts';
 import { Shoals } from './Shoals.ts';
 import { Shore } from './Shore.ts';
+import { Shots } from './Shots.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { Slagwater } from './Slagwater.ts';
 import { Sleeper } from './Sleeper.ts';
@@ -1162,6 +1164,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly copies = new Copies(this.around, this.rodWorks, seconds, (seat, fish) =>
     this.keepCopy(seat, fish),
   );
+  private readonly shots = new Shots(this.around, this.rodWorks);
   private readonly offerings = new Offerings(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
     saveGear: (seat) => this.saveGear(seat),
@@ -2608,6 +2611,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       head: () => this.tackle.head(id),
       asked: () => this.seats.get(id)?.quests.wanted ?? [],
       others: ({ x, z }, water, metres) => watersNear(this.walk, { x, z }, water, metres),
+      loads: (most) => {
+        const seat = this.seats.get(id);
+        return seat ? this.shots.load(seat, most) : 0;
+      },
+      fired: (count) => {
+        const seat = this.seats.get(id);
+        if (seat) this.shots.fired(seat, count);
+      },
       leave: (rodId, leaves, spot) => {
         // Not in a dream, which is one player's, nor in what sails or walks away from under it.
         const pool = this.walk.poolAt(spot.x, spot.z);
@@ -3507,6 +3518,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.swallow.left(seat);
       this.rodWorks.gone(seat);
       this.copies.gone(seat);
+      this.shots.gone(seat);
       this.tackle.gone(seat);
       this.hunts.left(seat);
       this.night.left(seat, seconds());
@@ -5257,6 +5269,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const away = (x: number, z: number): number => this.fleet.fromHull(ownerId, x, z);
     const taken = seat.finds.take(away, seat.host.level, hourNow());
     for (const one of taken) this.keepFound(seat, one);
+  }
+
+  /** The rod in hand finds things, and has caught enough for the next. */
+  private haul(seat: Seat, at: { x: number; z: number }): void {
+    const { id: rodId, gives } = seat.host.working;
+    const kept = this.rodWorks.of(seat.id, rodId);
+    if (!gives?.finds || kept.turns < gives.finds.every) return;
+    const taken = seat.finds.haul(gives.finds, at, seat.host.level, hourNow());
+    if (!taken) return;
+    this.rodWorks.keep(seat.id, rodId, turned(kept));
+    seat.host.showKept();
+    this.keepFound(seat, taken);
+    this.rodWorks.showMoment(
+      seat.id,
+      'find',
+      ['crate', 'bottle', 'chest'].indexOf(taken.from),
+      true,
+    );
   }
 
   private dig(seat: Seat): void {
@@ -8267,6 +8297,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             this.hunts.caught(seat, water.area, calls?.counts);
           }
           if (water) this.copies.landed(seat, fish, water);
+          this.haul(seat, seat.placed);
           const drank = this.drinks.landed(seat, seat.host.working.gives);
           if (drank !== undefined) this.rodWorks.showMoment(id, 'drink', drank);
           this.hunts.revealed(seat);

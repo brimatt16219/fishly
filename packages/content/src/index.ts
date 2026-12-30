@@ -70,6 +70,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { REHEARSAL_FISH } from './fish/rehearsal.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { ROSEWATER_FISH } from './fish/rosewater.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
@@ -118,7 +119,7 @@ export { BERTH_VISITORS, VISITOR_BOAT } from './berthVisitors.ts';
 export { BIRD } from './bird.ts';
 export type * from './birdTypes.ts';
 export * from './boatActs.ts';
-export { BOAT_DOCKS, BOATS } from './boats.ts';
+export { BOAT_DOCKS, BOATS, LOW_BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export {
   type BeastPiece,
@@ -849,6 +850,7 @@ export const FISH: readonly FishSpecies[] = [
   ...HOLLOWKEEL_FISH,
   ...CROOKGABLE_FISH,
   ...OWLIGHT_FISH,
+  ...ROSEWATER_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

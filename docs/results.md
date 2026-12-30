@@ -642,3 +642,32 @@ Taken 2026-12-29 in the same way, five turns each, on a quiet computer.
 | Owlight, a bridge         | 1.88  | 1.95   | 2.16 |
 
 So the two dearest spots cost 0.2 to 0.3 ms more than the old quay. In a second round of four turns, with other work on the computer, the bridge took 2.00 to 2.26, the old quay 1.91 to 3.31 and the market square 1.83 to 2.44. Leaving out the leaves, what glows or the tall trees did not make a frame reliably cheaper.
+
+### Rosewater beside Lanternquay (task 5.137)
+
+Taken 2026-12-29 with `fishly.measure(24, 8)`, five turns at each place, at high quality on a desktop picture (1280 by 800) with WebGPU, at noon in clear weather. Another page of the game may have run beside it, so only the comparison counts.
+
+| Place                                  | Least | Middle | Most | Triangles | Draws |
+| -------------------------------------- | ----- | ------ | ---- | --------- | ----- |
+| Lanternquay, the old quay, first       | 3.74  | 3.83   | 3.94 | 348,000   | 242   |
+| Lanternquay, the old quay, last        | 4.03  | 4.03   | 4.13 | 348,000   | 244   |
+| Rosewater, the landing                 | 2.90  | 3.00   | 3.00 | 305,000   | 126   |
+| Rosewater, the Lily Banks              | 3.46  | 3.47   | 3.66 | 443,000   | 180   |
+| Rosewater, the Mirror Square           | 3.28  | 3.37   | 3.46 | 422,000   | 167   |
+| Rosewater, the market                  | 3.56  | 3.65   | 3.75 | 396,000   | 182   |
+| Rosewater, the Garden Islets           | 3.00  | 3.09   | 3.19 | 246,000   | 131   |
+| Rosewater, the Mirror Square, at 20:36 | 3.37  | 3.38   | 3.47 | 424,000   | 175   |
+
+No spot costs more than the old quay.
+
+The old quarters after they were given the look of the city, taken the same way later that day:
+
+| Place                            | Least | Middle | Most | Triangles | Draws |
+| -------------------------------- | ----- | ------ | ---- | --------- | ----- |
+| Lanternquay, the old quay, first | 3.74  | 3.84   | 4.03 | 350,000   | 243   |
+| Lanternquay, the old quay, last  | 4.02  | 4.03   | 4.12 | 349,000   | 253   |
+| Ebb Street                       | 3.09  | 3.09   | 3.19 | 337,000   | 131   |
+| The Lowering                     | 3.28  | 3.38   | 3.47 | 301,000   | 152   |
+| Long Legs                        | 3.47  | 3.56   | 3.65 | 321,000   | 194   |
+| Ebb Street, at 20:36             | 2.89  | 2.90   | 3.09 | 326,000   | 128   |
+| The Lowering, at 20:36           | 3.18  | 3.37   | 3.37 | 299,000   | 152   |

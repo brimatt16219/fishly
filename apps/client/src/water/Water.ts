@@ -88,6 +88,8 @@ export interface PlaceWater {
   limits: readonly [number, number, number];
   /** The share of foam, travelling shore lines and glints there is, 0 to 1. */
   lively: number;
+  /** How much of its colour a reflection takes the place of, 0 to 1, if not as much as at sea. */
+  mirror?: number;
   /** Water that is this colour at any depth, in circles. */
   black?: number;
   pools?: readonly { x: number; z: number; radius: number }[];
@@ -149,6 +151,7 @@ export class Water {
   private readonly limits = uniform(new THREE.Vector3(...OPEN.limits));
   /** The share of foam at the edges, lines travelling in to the shore, and glints. */
   private readonly lively = uniform(1);
+  private readonly mirror = uniform(REFLECTION_SHARE);
   /** Water black at any depth: the colour, how much there is of it, and circles as (x, z, radius). */
   private readonly blackColor = uniform(new THREE.Color(0x000000));
   private readonly black = uniform(0);
@@ -263,6 +266,8 @@ export class Water {
     const at = (i: 0 | 1 | 2): number => OPEN.limits[i] + (to.limits[i] - OPEN.limits[i]) * share;
     this.limits.value.set(at(0), at(1), at(2));
     this.lively.value = 1 + (to.lively - 1) * share;
+    this.mirror.value =
+      REFLECTION_SHARE + ((to.mirror ?? REFLECTION_SHARE) - REFLECTION_SHARE) * share;
     this.black.value = to.pools ? share : 0;
     this.blackColor.value.set(to.black ?? 0);
     to.pools?.slice(0, MAX_BLACK_POOLS).forEach(({ x, z, radius }, i) => {
@@ -477,7 +482,7 @@ export class Water {
         this.ruffle.mul(REFLECTION_GAPS_WIND).add(REFLECTION_GAPS),
         mx_noise_float(vec3(across.mul(0.12), upward.mul(3.5), t.mul(0.45))),
       );
-      share = picture.a.mul(streaks).mul(float(1).sub(foam)).mul(REFLECTION_SHARE);
+      share = picture.a.mul(streaks).mul(float(1).sub(foam)).mul(this.mirror);
     }
 
     return {

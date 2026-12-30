@@ -105,8 +105,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       name: 'A hole in the ice',
       words:
         'A round of ice, a hole in it, a stool, a line. It smells of snow from straight ahead.',
-      x: -40,
-      z: -680,
+      x: 60,
+      z: -730,
       turn: 10,
     },
     {

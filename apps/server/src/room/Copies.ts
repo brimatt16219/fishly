@@ -6,6 +6,8 @@ import type { RodWorks } from './RodWorks.ts';
 
 /** Seconds after a catch of their own for which somebody still counts as fishing there. */
 const FISHES_FOR = 120;
+/** Seconds after one gift before the next may be theirs, however many hand them round. */
+export const GIFT_REST = 120;
 
 type Landed = Pick<CaughtFish, 'fishId' | 'grams' | 'size'>;
 
@@ -36,6 +38,9 @@ export class Copies {
   /** Where each last landed a fish of their own, and when. */
   private readonly fished = new Map<string, { water: string; at: number }>();
 
+  /** When each was last given one. */
+  private readonly given = new Map<string, number>();
+
   private readonly room: Around;
   private readonly works: RodWorks;
   private readonly now: () => number;
@@ -55,6 +60,7 @@ export class Copies {
 
   gone(seat: Seat): void {
     this.fished.delete(seat.id);
+    this.given.delete(seat.id);
   }
 
   /** Somebody has landed a fish, and it is in their book by now. */
@@ -62,24 +68,68 @@ export class Copies {
     const here = `${water.area} ${water.habitat}`;
     this.fished.set(by.id, { water: here, at: this.now() });
     if (by.inside) return;
+    this.gives(by, fish, here);
     // Nobody's record, and nothing that an errand has asked its catcher for.
     if ((by.book.get(fish.fishId)?.heaviestGrams ?? 0) <= fish.grams) return;
     if (by.quests.wanted.includes(fish.fishId)) return;
     for (const seat of this.room.seats()) if (seat !== by) this.offer(seat, by, fish, here);
   }
 
+  /**
+   * The rod that hands round (task 5.137): once it is full, its player's next ordinary fish is for
+   * everybody who fishes there, the nearest first. It is theirs as a copy is, by the same rules.
+   */
+  private gives(by: Seat, fish: CaughtFish, water: string): void {
+    const { id: rodId, gives } = by.host.working;
+    const gifts = gives?.gifts;
+    if (!gifts || this.works.of(by.id, rodId).turns < gifts.every) return;
+    if (!isCopyable(this.room.content, fish, gifts.rarest)) return;
+    const away = ({ placed }: Seat): number =>
+      Math.hypot(placed.x - by.placed.x, placed.z - by.placed.z);
+    const near = [...this.room.seats()]
+      .filter((seat) => {
+        if (seat === by || seat.inside || away(seat) > gifts.radius) return false;
+        if (this.now() - (this.given.get(seat.id) ?? Number.NEGATIVE_INFINITY) < GIFT_REST) {
+          return false;
+        }
+        return !this.room.apart(seat, by) && this.takes(seat, fish, water);
+      })
+      .sort((a, b) => away(a) - away(b))
+      .slice(0, gifts.most);
+    // It waits for company for as long as it takes.
+    if (near.length === 0) return;
+    this.works.keep(by.id, rodId, turned(this.works.of(by.id, rodId)));
+    by.host.showKept();
+    const { fishId, grams, size } = fish;
+    for (const seat of near) {
+      this.given.set(seat.id, this.now());
+      this.keep(seat, { fishId, grams, size });
+      const message: RodMessage = { type: 'gifted', from: by.id, fishId, grams };
+      this.room.send(seat, ROOM.rods, message);
+    }
+    const message: RodMessage = { type: 'gave', to: near.length, fishId };
+    this.room.send(by, ROOM.rods, message);
+    this.works.showMoment(by.id, 'gift', near.length, true);
+  }
+
+  /** Whether a fish that somebody else landed in a water may go into a bag: only what their own line would have held. */
+  private takes(seat: Seat, fish: CaughtFish, water: string): boolean {
+    const own = this.fished.get(seat.id);
+    if (own?.water !== water || this.now() - own.at > FISHES_FOR) return false;
+    if (this.room.isTrading(seat)) return false;
+    if (fish.grams > seat.host.working.stats.strength * 1000 || seat.bag.full) return false;
+    return !seat.quests.wanted.includes(fish.fishId);
+  }
+
   private offer(seat: Seat, by: Seat, fish: CaughtFish, water: string): void {
-    const { id: rodId, gives, stats } = seat.host.working;
+    const { id: rodId, gives } = seat.host.working;
     const copies = gives?.copies;
-    if (!copies || seat.inside || this.room.apart(seat, by) || this.room.isTrading(seat)) return;
+    if (!copies || seat.inside || this.room.apart(seat, by)) return;
     if (this.works.of(seat.id, rodId).turns < copies.every) return;
     const { x, z } = by.placed;
     if (Math.hypot(seat.placed.x - x, seat.placed.z - z) > copies.radius) return;
     // Only for whoever fishes there as well, and only what their own line would have held.
-    const own = this.fished.get(seat.id);
-    if (own?.water !== water || this.now() - own.at > FISHES_FOR) return;
-    if (fish.grams > stats.strength * 1000 || seat.bag.full) return;
-    if (seat.quests.wanted.includes(fish.fishId)) return;
+    if (!this.takes(seat, fish, water)) return;
     if (!isCopyable(this.room.content, fish, copies.rarest)) return;
     this.works.keep(seat.id, rodId, turned(this.works.of(seat.id, rodId)));
     seat.host.showKept();

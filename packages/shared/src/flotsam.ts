@@ -101,6 +101,17 @@ export function rollFindings(
   return { coins, bait: { id: bait.id, count: Math.max(1, Math.min(odds.mostBait, count)) } };
 }
 
+/** What comes up on a rod that finds things (`GearGives.finds`): a chest, a bottle with a map, or a crate. */
+export function rollHaul(
+  { bottle, chest }: { bottle: number; chest: number },
+  hasMap: boolean,
+  seed: number,
+): FindKind | 'chest' {
+  const drawn = stream(seed, 'haul')();
+  if (drawn < chest) return 'chest';
+  return !hasMap && drawn < chest + bottle ? 'bottle' : 'crate';
+}
+
 /** Where a map says to dig: an islet's id and which of its spots, such as `gullwing-bar:2`. */
 export function rollBurial(content: Content, seed: number): string {
   const all = Object.entries(content.flotsamOdds.spots).flatMap(([id, spots]) =>

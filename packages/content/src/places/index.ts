@@ -4,7 +4,6 @@ import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DULLSTONE } from './dullstone.ts';
-import { EBB_STREET } from './ebbStreet.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
@@ -12,7 +11,6 @@ import { HUSH } from './hush.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
-import { LONG_LEGS } from './longLegs.ts';
 import { MOON_BASIN } from './moonBasin.ts';
 import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
@@ -23,7 +21,6 @@ import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
-import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
 import { THE_UNMOVED } from './theUnmoved.ts';
 import { THE_UPBEAT } from './theUpbeat.ts';
@@ -46,7 +43,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   OPEN_PALM,
   SKYGLASS_FLATS,
   WHISTLING_ARCHES,
-  LONG_LEGS,
   SLAGWATER_CUT,
   GLASSWRACK,
   CINDERBLOOM_BEDS,
@@ -55,7 +51,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,
   SEVEN_ALONE,
-  THE_LOWERING,
   DULLSTONE,
   UPTURNED_GLASS,
   TURNTURTLE,
@@ -66,7 +61,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   THE_TOE,
   HALF_PINT_YARD,
   THE_DANGLES,
-  EBB_STREET,
   THE_UNMOVED,
   CANDLEMOUTH,
   NINEPENNY_LINE_PLACE,

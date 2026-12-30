@@ -4,6 +4,7 @@ import { inRoom } from './insides/index.ts';
 import { HAT_STAND } from './insides/tidyFlat.ts';
 import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN } from './maps/rows.ts';
+import { onLegs } from './places/longLegs.ts';
 import { LONG_BEAM_QUEST } from './townTales.ts';
 import type { Quest, Townsperson } from './types.ts';
 
@@ -97,7 +98,7 @@ const SOFTLY: Quest = {
         by: 'ride',
         person: 'gentleman',
         from: QUAY_WAIT,
-        to: { x: -392, z: 93, reach: 20 },
+        to: { ...onLegs(0, 39), reach: 20 },
         aboard: 'Take the gentleman to Long Legs, softly',
         fast: 'The WAKE, if you please. One can hear it from here.',
         says: [
@@ -126,7 +127,7 @@ const SOFTLY: Quest = {
     },
     {
       goal: 'Bring Cuthbert Pell the envelope',
-      stands: [{ person: 'gentleman', x: -391.2, y: 0.8, z: 80.2, turn: 150 }],
+      stands: [{ person: 'gentleman', ...onLegs(0.8, 26.2), y: 0.8, turn: 150 }],
       task: {
         by: 'talk',
         person: 'cuthbert',

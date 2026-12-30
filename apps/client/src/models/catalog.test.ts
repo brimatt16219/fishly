@@ -49,6 +49,11 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-owlight-tree': 1900,
   // The three pieces of the one Spire, seven metres each.
   'islet-sunken-choir': 1050,
+  // Rosewater: houses, palaces and bridges that all of its canals are lined with, a dozen shapes drawn many times at once,
+  'islet-rosewater': 5200,
+  // and its landmark in three pieces, with the hall beside it.
+  'islet-rosewater-tower': 6500,
+  'islet-rosewater-hall': 3500,
   // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
   'islet-hollowkeel-ship': 1500,
 };
@@ -232,7 +237,7 @@ describe('the model files', () => {
             expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : floats ? -1.7 : -1.1);
             expect(highY).toBeLessThanOrEqual(12);
           } else if (
-            /^(isle-simmerdown|isle-owlight|kettle)-/.test(model.name) &&
+            /^(isle-simmerdown|isle-owlight|isle-rosewater|kettle)-/.test(model.name) &&
             model.group.startsWith('islet-')
           ) {
             // A hill in terraces, so that some of its parts begin above the sea; and what hangs on a
@@ -243,6 +248,13 @@ describe('the model files', () => {
             // A ship as long as a street, with her keel in the sand and her mast in the clouds.
             expect(lowY).toBeGreaterThanOrEqual(-0.6);
             expect(highY).toBeLessThanOrEqual(31);
+          } else if (
+            /^rose-(bridge|gazebo|halfmoon|lanterns|tower-(middle|top))$/.test(model.name)
+          ) {
+            // Rosewater: piers that stand in the canals, lamps that hang from their own hooks,
+            // and the two upper pieces of a tower that is one model in three.
+            expect(lowY).toBeGreaterThanOrEqual(-4);
+            expect(highY).toBeLessThanOrEqual(50);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.

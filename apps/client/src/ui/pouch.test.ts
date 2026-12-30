@@ -89,6 +89,13 @@ describe('what gear gives, in words', () => {
     dreams: RODS.flatMap(({ gives }) => gives?.dreams ?? []),
     drinks: { chance: 0.14, of: ['foghorn-float'] },
     copies: { every: 5, radius: 25, rarest: 'epic' },
+    gifts: { every: 6, radius: 25, rarest: 'rare', most: 4 },
+    finds: {
+      every: 8,
+      bottle: 0.2,
+      chest: 0.1,
+      coins: { crate: { least: 90, most: 240 }, chest: { least: 1_100, most: 2_600 } },
+    },
     half: {
       pair: 'curtains',
       of: 'night',
