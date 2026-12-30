@@ -1161,7 +1161,7 @@ export class FishingHost {
     this.steam = { rodId: rod.id, until };
     keep?.(rod.id, turned(kept(rod.id)));
     this.showKept();
-    send({ type: 'steam', left: Math.max(0, Math.round(until - now())) });
+    send({ type: 'steam', left: Math.max(0, Math.round((until - now()) / 1000)) });
   }
 
   /** What was on the hook is another fish by now, if it took this long. */

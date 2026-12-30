@@ -264,7 +264,9 @@ describe('the tank of Head of Steam', () => {
     const [steam] = blowing.reel.moments ?? [];
     expect(steam).toMatchObject({ kind: 'steam' });
     await until(() => page.last(ROOM.fishing, 'steam') !== undefined, 'word of it');
-    expect(page.last<{ left: number }>(ROOM.fishing, 'steam')?.left).toBeGreaterThan(50);
+    const left = page.last<{ left: number }>(ROOM.fishing, 'steam')?.left;
+    expect(left).toBeGreaterThan(50);
+    expect(left).toBeLessThanOrEqual(60);
     await page.seat.saving;
     expect(await audit(game.database.db)).toEqual([]);
     expect(CONTENT.rods.some(({ id: rod }) => rod === ROD)).toBe(true);
