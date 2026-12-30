@@ -421,3 +421,32 @@ def day_curtain(m, v):
     for x in (-0.9, -0.65, -0.4, 0.1, 0.45, 0.8):
         m.lathe([(0.075, 0), (0.075, 0.03)], 7).tilt(z=90).at(x, 2.28, 0).paint("crownGoldLight")
     m.stands(2.9, 0.6)
+
+
+def _eagle_wing(m, side):
+    """A long flat wing, 1.7 m from the shoulder, with its last feathers spread like fingers."""
+
+    def slab(x0, y0, z0, w0, x1, y1, z1, w1, paint):
+        ring = lambda x, y, z, w: [(x * side, y, z - w), (x * side, y, z + w), (x * side, y + 0.06, z + w), (x * side, y + 0.06, z - w)]
+        rings = [ring(x0, y0, z0, w0), ring(x1, y1, z1, w1)]
+        m.loft(rings if side > 0 else rings[::-1]).paint(paint)
+
+    slab(0, 0, 0.02, 0.27, 0.62, 0.1, 0.1, 0.3, "hairBrown")
+    slab(0, 0.03, 0.2, 0.1, 0.62, 0.13, 0.29, 0.1, "plankDark")
+    slab(0.62, 0.1, 0.1, 0.3, 1.16, 0.12, 0.05, 0.24, "hairBrown")
+    for i in range(4):
+        z = 0.22 - i * 0.14
+        slab(1.14, 0.12, z, 0.06, 1.72 - i * 0.12, 0.2 - i * 0.02, z - 0.06 - i * 0.09, 0.025, "stormSlateDark")
+
+
+@thing("lorn-eagle", 3, sits="joint")
+def eagle(m, v):
+    """One of the eagles that go round the peaks, its beak towards +z: 0 the bird, 1 its right wing, 2 its left."""
+    if v:
+        _eagle_wing(m, 1 if v == 1 else -1)
+        return
+    ring = lambda w, h, z, y=0: [(-w, y - h, z), (w, y - h, z), (w, y + h, z), (-w, y + h, z)]
+    m.loft([ring(0.08, 0.04, -0.5), ring(0.19, 0.13, -0.05), ring(0.14, 0.12, 0.36, 0.03)]).paint("plankDark")
+    m.loft([ring(0.3, 0.02, -0.98), ring(0.09, 0.03, -0.45)]).paint("cloudWhite")
+    m.ball(0.14, 2).at(0, 0, 0.45).paint("cloudWhite")
+    m.pyramid(0.11, 0.2, 0.11).tilt(x=100).at(0, 0.12, 0.55).paint("crownGold")

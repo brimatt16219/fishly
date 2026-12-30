@@ -6,6 +6,7 @@ import { Steam } from '../isles/Steam';
 import { UPBEAT_TURN } from '../isles/upbeatShade';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
+import { Eagles } from './Eagles';
 import { FallMist } from './FallMist';
 
 /** The dark cloud over the Upbeat: how high its heads hang over the sea, and how many turn there. */
@@ -18,6 +19,7 @@ const DARK = 3;
 /** Highlorn as far as it moves: mist under the falls and against the rock, and the storm that turns over the tarn. */
 export class HighlornShow implements IsleShow {
   readonly group = new THREE.Group();
+  private readonly eagles: Eagles;
   readonly place: string;
   private readonly storm = new THREE.Group();
   private readonly mist = new Steam(40, PALETTE.cloudBlue, 0.4);
@@ -72,7 +74,9 @@ export class HighlornShow implements IsleShow {
         };
       }),
     );
-    this.group.add(this.storm, this.feet.mesh, this.mist.mesh);
+    this.eagles = new Eagles(models);
+    this.eagles.group.position.set(at.x, 0, at.z);
+    this.group.add(this.eagles.group, this.storm, this.feet.mesh, this.mist.mesh);
   }
 
   /** What goes into the old cloud or comes out of it throws a few puffs. */
@@ -96,6 +100,7 @@ export class HighlornShow implements IsleShow {
 
   update({ delta, seconds, camera }: IslesFrame): void {
     this.storm.rotation.y = seconds * UPBEAT_TURN;
+    this.eagles.update(seconds);
     const { x, z } = this.at;
     camera.getWorldDirection(this.ahead);
     this.feet.update(seconds, Math.atan2(-this.ahead.x, -this.ahead.z));

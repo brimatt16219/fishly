@@ -312,7 +312,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
   o  ~ ~| the Cloudbrink  17 m (cave)|  buttress north-east to the
   u  ~ ~'-w-=stair=-----|fall|-------'  Needle, over 39.6 m
   d   ~ ~| Stillsteps, the village 9 m |=bridge=.---------.
-  8 m    '-------------=stair=--w------'  ~ ~  ( Kitehook  )~ cloud
+  13 m   '-------------=stair=--w------'  ~ ~  ( Kitehook  )~ cloud
        ~ ~ ~ ~ ~ ~ ~  | the Lee  |     ~ ~     ( Bluff     )~ 2 m
       #   #    #   #  '---==-----'              '---==----'
      the Whistling Arches  landing                         S
@@ -324,14 +324,21 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **Its parts, from below:** the Lee, a small shore with the landing (1.2 m); Stillsteps, a village of a few stone houses (9 m); the Cloudbrink, a long ledge over the clouds with a line of shrines (17 m); the Crown, a high bowl under the summit with a dark tarn in it that mirrors the sky and the mountain (26.4 m); the Windgate, the great arch; and the Needle, a peak that stands alone in the sea, with the last shrine on its ledge (34 m).
 - **The great arch** stands across the usual view, so that the sea is seen through it: one curve of living rock from the buttress beside the Crown to the Needle, its crest 39.6 m high and its opening 33 m, with falls from its lip and its underside. The way over it goes up and down its back in steps.
 - **One mountain,** not many cones: the summit, 73 m, with long shoulders round the back of the tarn. The rock lies in beds of a few greys, and snow only where it can lie.
-- **The sea of clouds** lies level under the Cloudbrink, 8 m over the water, and thins out to loose heads on the sea.
+- **The sea of clouds** lies level under the Cloudbrink, 13 m over the water, and thins out to loose heads on the sea and down at the village. (It lay at 8 m at first: from so high up the rock hid the float.)
 - **The old places:** the Whistling Arches stand in the sea below the village, with their course and its times. The Upbeat lies in the tarn, so that its storm turns round the top of the mountain. Kitehook Bluff is the low headland in the south-east, at the end of a hanging bridge, with its cloud, its kites and its horn.
 - **Room to walk:** main ways 3 m, lanes 2 m, and 2.5 m of free level ground at both ends of every stair, bridge, column of wind and rope. Every ledge has an edge that holds whoever walks: nobody falls.
 - **On foot everywhere.** Three stairs go from the shore to the Crown. The wind and the ropes are the quick and the beautiful way, never the only one.
 - **Columns of wind:** one from each ledge to the next, seen by the leaves and the snow that go up in them. One steps in and is carried up.
-- **Ropes:** from the Needle down over the sea to Kitehook, from the Crown to the village, and from the Cloudbrink to the shore.
+- **Ropes:** from the Needle down over the sea to Kitehook, from the Crown to the village, and from the Cloudbrink to the village.
 - **Fishing the clouds:** from the brink one casts as one would into any water. The old cloud up here lies so thick that a float rides on it; the young one at Kitehook does not carry one, and there the bait still hangs from a kite. A sea in the sky, if there is ever one, would be sailed on; this is only ever fished from its shore.
 - **One stream** ties the levels together: it leaves the tarn, falls to the Cloudbrink before the mouth of a cave, falls again into the village and at last into the sea.
+- **Five people:** Ingrith Fell, who rings the low bell; Eamon Stillwell, who lives by the fall because it is loud; Rurik Stane, who builds walls and sells what is over; Sigrun Hale, who watches the eagles; Maren Skerry, who rows people over. With them the keepers of the three old places.
+- **The tale, An Answer** (level 58): every evening one bell is rung on the brink, and nobody answers it. It goes by Bryony Fetch at the arches, the names in the cave, Eamon Stillwell, the weight on Swithin Spool's kite and Ambrose Tacet's one note, and so ties the old places to the mountain. It ends on the Needle at dusk, and its prize is Far Answer.
+- **The secret, Those Who Wait** (level 20): at dawn five standing stones are told that it grows light, in the order in which the light finds them, and then one looks from the crest of the arch at what they look at. 3,000 coins and the Dawn feather.
+- **Two errands:** Something Small and Grey (level 90, after the tale) for Weather Permitting, and Gone Ahead (level 42), which finds a curtain on the Crown and takes it to Mungo Eiderdown on Owlight, for Wide Awake.
+- **The Hush:** a cave behind the water on the Cloudbrink, with the names of all who rang and a pool of light. Nothing sounds in it but drops.
+- **Five new fish** of the old cloud and the tarn: Stair Char, Fleece Dace, Updraught Ray, Cold Front, and the very rare Long Answer.
+- **To wear and to have:** the Dawn feather, a snow hood, a rope and bell; the evening bell and a stone by itself for the house. Three hidden places.
 - **Four rods,** by the table in "Rods with a moment".
 
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
@@ -2073,6 +2080,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Head of Steam** takes ten catches to fill, and keeps what it has. Let go with the second button, it blows off for a minute: every second on the fish counts 2.2 times, bites come in half the time, and fish are 35% heavier.
 - **Some Assembly** strikes three great blows by itself, breaks into four pieces that lie on the track, and is whole again once the bar has been over them all.
 - **On the Dot** and **Return to Sender** want the second button at the right moment. A ring that is missed, or a parcel that lands, costs a little of the row or of the track, and never the fish.
+
+**Built, the four of Highlorn** (task 5.139; names, levels, ways and numbers proposed), measured in the same way, where the Slow Waltz brings 16,175, Head of Steam about 17,000 on the whole and Day Job 19,750:
+
+| Rod                           | Level | Lure / luck / Control / Calm / kg | Coins an hour                                              | Its way                                              |
+| ----------------------------- | ----- | --------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| Weather Permitting, showpiece | 90    | 87 / 268 / 33 / 32 / 44,000       | 17,180                                                     | Something Small and Grey, a riddle after the tale    |
+| Stone's Throw, shop           | 71    | 74 / 196 / 30 / 27 / 22,000       | 12,130                                                     | 320,000 coins at Rurik Stane's in Stillsteps         |
+| Far Answer, tale              | 58    | 54 / 122 / 27 / 29 / 14,000       | 13,040 with every cast perfect, 9,290 with none            | An Answer                                            |
+| Wide Awake, the fourth        | 42    | 56 / 118 / 26 / 24 / 6,400        | 10,160 alone, 10,710 beside its pair, 12,000 with it whole | Gone Ahead, an errand that ends at Mungo Eiderdown's |
+
+- **Weather Permitting** has a small storm of its own over the bar. Its lightning strikes where the bar has been held, and brings 2.1 seconds on the fish. After six clean catches the storm stays over the water for a minute and a half: whoever fishes within 14 metres of it waits a quarter less and has 1.25 times the luck, inside the limit of 2 times.
+- **Stone's Throw** has a round stone that bounces on the bar. Each time that the bar is under it, it brings a little and flies again, up to six times in a row.
+- **Far Answer** is a poor rod but for the perfect cast: then a bell answers over the water, and that cast has 26 more lure, 74 more luck and a fish 15% heavier.
+- **Wide Awake** is the day half of the pair with Curtains Drawn, and opens its curtains where the other shuts them.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.

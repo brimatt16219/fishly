@@ -165,9 +165,16 @@ export function momentSteps(
           brings,
           stops: steps(one.stops),
         };
+      case 'drapes':
+        return {
+          kind: 'drapes',
+          holds: steps(one.holds),
+          brings,
+          stops: steps(one.stops),
+          ...(one.of && { of: one.of }),
+        };
       case 'hand':
       case 'grapnel':
-      case 'drapes':
         return { kind: one.kind, holds: steps(one.holds), brings, stops: steps(one.stops) };
       case 'taps':
         return {

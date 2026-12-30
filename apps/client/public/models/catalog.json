@@ -206806,6 +206806,76 @@
    ]
   },
   {
+   "name": "lorn-eagle",
+   "group": "islet-highlorn",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lorn-eagle__0",
+     "triangles": 118,
+     "min": [
+      -0.3,
+      -0.13,
+      -0.98
+     ],
+     "max": [
+      0.3,
+      0.28,
+      0.747
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.98,
+      0.3,
+      0.747
+     ]
+    },
+    {
+     "node": "lorn-eagle__1",
+     "triangles": 84,
+     "min": [
+      0.0,
+      0.0,
+      -0.555
+     ],
+     "max": [
+      1.72,
+      0.26,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -0.555,
+      1.72,
+      0.4
+     ]
+    },
+    {
+     "node": "lorn-eagle__2",
+     "triangles": 84,
+     "min": [
+      -1.72,
+      0.0,
+      -0.555
+     ],
+     "max": [
+      0.0,
+      0.26,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.72,
+      -0.555,
+      0.0,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
    "name": "inside-the-hush",
    "group": "inside-the-hush",
    "sits": "water",

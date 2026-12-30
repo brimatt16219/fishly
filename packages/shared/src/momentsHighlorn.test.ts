@@ -144,4 +144,10 @@ describe('what the four rods of Highlorn are for', () => {
       night?.radius,
     ]);
   });
+
+  it('opens its curtains by day, and is told apart from the pair that shuts', () => {
+    const curtainOf = (id: string) => setupOf(id).moments?.[0];
+    expect(curtainOf('wide-awake-rod')).toMatchObject({ kind: 'drapes', of: 'day' });
+    expect(curtainOf('curtains-drawn-rod')).not.toHaveProperty('of');
+  });
 });

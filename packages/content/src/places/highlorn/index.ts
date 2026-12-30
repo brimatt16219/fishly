@@ -70,6 +70,12 @@ const part = (id: PartId, more: More = {}): PlacePart => {
   };
 };
 
+/** The wind round the rock, and now and then an eagle. */
+const windAt = (x: number, z: number): PlacePart['sounds'] => [
+  { effect: 'peakWind', x, z, every: { least: 9, most: 26 } },
+  { effect: 'eagleCalls', x: x + 6, z: z + 6, every: { least: 24, most: 80 } },
+];
+
 /** Those that lie nearest the landing first. */
 const PARTS: readonly PlacePart[] = [
   part('lee', { walkways: jettyWalk(JETTY) }),
@@ -77,10 +83,10 @@ const PARTS: readonly PlacePart[] = [
   part('step'),
   part('bluff', KITEHOOK),
   part('gates', ARCHES),
-  part('brink'),
+  part('brink', { sounds: windAt(-64, -8) }),
   part('crown', UPBEAT),
-  part('arch'),
-  part('needle'),
+  part('arch', { sounds: windAt(42, -44) }),
+  part('needle', { sounds: windAt(62, -54) }),
   part('west'),
   part('north'),
 ];
