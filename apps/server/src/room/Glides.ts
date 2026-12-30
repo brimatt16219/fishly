@@ -1,5 +1,6 @@
 import type { AreaId, GlideRules } from '@fishly/content';
 import {
+  carryOf,
   GLIDES_RECORD,
   type GlideMessage,
   type GlidePath,
@@ -157,7 +158,8 @@ export class Glides {
     this.stop(seat);
     this.host.landed(seat);
     const been = this.been.get(seat.id);
-    if (!been || been.includes(id)) return;
+    // The wind and the ropes of Highlorn are there to be used, and nobody counts them.
+    if (!been || been.includes(id) || carryOf(this.rules, id)) return;
     been.push(id);
     this.keep(seat, been, id);
   }

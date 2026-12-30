@@ -1,3 +1,4 @@
+import { byRope, byWind, type Ends, ROPES, WINDS } from './places/highlorn/carries.ts';
 import { KITEHOOK_AT } from './places/kitehookBluff.ts';
 import type { AreaId, LookStyle } from './types.ts';
 
@@ -32,6 +33,11 @@ export interface GlideCourse {
   pace: number;
 }
 
+/** What carries somebody without a glider: a column of wind, up, or a rope, down. */
+export interface CarryCourse extends GlideCourse {
+  kind: 'wind' | 'rope';
+}
+
 export interface GlideRules {
   /** How near the middle of the board one has to stand, in metres. */
   reach: number;
@@ -39,6 +45,8 @@ export interface GlideRules {
   gather: number;
   settle: number;
   courses: readonly GlideCourse[];
+  /** Ways that need no glider and are kept in no record: they are there to be used. */
+  carries: readonly CarryCourse[];
 }
 
 /** A way whose points are written round the middle of its island. */
@@ -51,6 +59,15 @@ const round = (x: number, z: number, course: GlideCourse): GlideCourse => {
     to: at(course.to),
   };
 };
+
+const wind = (id: string, name: string, words: string, ends: Ends): CarryCourse => ({
+  ...{ id, name, words, kind: 'wind', area: 'midway-isles', pace: 4.4 },
+  ...byWind(ends),
+});
+const rope = (id: string, name: string, words: string, ends: Ends): CarryCourse => ({
+  ...{ id, name, words, kind: 'rope', area: 'midway-isles', pace: 9 },
+  ...byRope(ends),
+});
 
 export const GLIDES: GlideRules = {
   reach: 1.6,
@@ -177,6 +194,14 @@ export const GLIDES: GlideRules = {
       to: [6, 1, 80],
       pace: 11,
     }),
+  ],
+  carries: [
+    wind('first', 'The First Breath', 'Up to Stillsteps. Hold on to your hat.', WINDS.lee),
+    wind('second', 'The Second Breath', 'Up to the Cloudbrink.', WINDS.village),
+    wind('third', 'The Long Breath', 'Up to the Crown. It is cold at the top.', WINDS.brink),
+    rope('lastrope', 'The Long Line', 'Over the sea, all the way to Kitehook.', ROPES.needle),
+    rope('bellrope', 'The Bell Rope', 'Down to Stillsteps, past the chimneys.', ROPES.crown),
+    rope('washrope', 'The Short Line', 'Down to Stillsteps, by the stream.', ROPES.brink),
   ],
 };
 

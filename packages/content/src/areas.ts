@@ -359,6 +359,8 @@ export const AREAS: readonly Area[] = [
       { id: 'quiet-canals', name: 'The Quiet Canals', baseXp: 30 },
       { id: 'the-basin', name: 'The Basin', baseXp: 36 },
       { id: 'warm-outflow', name: 'The Warm Outflow', baseXp: 38 },
+      { id: 'old-cloud', name: 'The Old Cloud', baseXp: 38 },
+      { id: 'stair-water', name: 'The Water Stair', baseXp: 32 },
       { id: 'some-listen', name: 'Where Some Listen', baseXp: 25 },
       { id: 'many-listen', name: 'Where Many Listen', baseXp: 26 },
       { id: 'all-listen', name: 'Where Everybody Listens', baseXp: 28 },

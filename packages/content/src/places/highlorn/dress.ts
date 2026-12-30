@@ -3,6 +3,7 @@ import { placements, type Row, scatter } from '../../maps/rows.ts';
 import type { Corner, Footprints } from '../../types.ts';
 import { clear } from '../swelter/shape.ts';
 import { JETTY, LEVEL } from './at.ts';
+import { ROPES, WINDS } from './carries.ts';
 import {
   BRINK,
   CROWN,
@@ -21,18 +22,6 @@ import {
  * along the brink, stone lanterns by the ways, and what grows or lies where no way goes.
  */
 const { lee: SHORE, village: VILLAGE, brink: LEDGE, crown: TOP, needle: LAST } = LEVEL;
-
-/** Where the columns of wind stand and where they set one down, and both ends of each rope. */
-export const WINDS = {
-  lee: { from: [11, SHORE, 34], to: [8.6, VILLAGE, 21.4] },
-  village: { from: [-49.8, VILLAGE, 11.6], to: [-59.6, LEDGE, 11] },
-  brink: { from: [-59, LEDGE, -32], to: [-49.6, TOP, -33] },
-} as const;
-export const ROPES = {
-  needle: { from: [62.4, LAST, -49.6], to: [44.4, 4.4, 37.4] },
-  crown: { from: [4.6, TOP, -15.6], to: [2.6, SHORE, 47] },
-  brink: { from: [-59.4, LEDGE, 19.6], to: [-35.4, VILLAGE, 27] },
-} as const;
 
 const lampsAt = (y: number, spots: readonly Corner[]): Row[] =>
   spots.map(([x, z]): Row => ['lorn-lamp', x, y, z]);

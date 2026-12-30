@@ -312,6 +312,7 @@ export { GEMS, type GemRules, type GemSeam } from './gems.ts';
 export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export {
+  type CarryCourse,
   GLIDER_STYLES,
   GLIDES,
   type GlideCourse,

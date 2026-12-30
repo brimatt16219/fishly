@@ -255,6 +255,16 @@ def rope_post(m, v):
     m.stands(2.2, 0.4)
 
 
+@thing("lorn-hook")
+def hook(m, v):
+    """What one hangs from under a rope: a bar of ash wood on an iron hook. The hands are at its middle."""
+    m.box(0.62, 0.09, 0.1).at(0, -0.05, 0).paint("plank")
+    for s in (-1, 1):
+        m.box(0.09, 0.12, 0.13).at(s * 0.27, -0.065, 0).paint("rope")
+    m.box(0.06, 0.2, 0.06).at(0, 0.02, 0).paint("iron")
+    m.box(0.06, 0.07, 0.2).at(0, 0.21, 0.03).paint("iron")
+
+
 # --- Stairs, bridges and slabs -------------------------------------------------------------------
 
 

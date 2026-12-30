@@ -6,11 +6,11 @@ import { Steam } from '../isles/Steam';
 import { UPBEAT_TURN } from '../isles/upbeatShade';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
+import { FallMist } from './FallMist';
 
 /** The dark cloud over the Upbeat: how high its heads hang over the sea, and how many turn there. */
 const STORM = { high: 58, round: 20, far: 18, arms: 3, long: 5 } as const;
-/** Puffs of mist a second at the foot of every fall into the sea, and all along the cliffs. */
-const SPRAY = 3.4;
+/** Puffs of mist a second all along the cliffs. */
 const MIST = 3.4;
 /** Which of the heads of cloud is a dark one. */
 const DARK = 3;
@@ -20,21 +20,9 @@ export class HighlornShow implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   private readonly storm = new THREE.Group();
-  private readonly spray = new Steam(96, PALETTE.cloudWhite);
-  private readonly mist = new Steam(40, PALETTE.cloudBlue);
-  private readonly falls = HIGHLORN_SHAPE.falls.map((fall) => {
-    const angle = (((fall as { turn?: number }).turn ?? 0) * Math.PI) / 180;
-    return {
-      x: fall.x + Math.sin(angle) * fall.out,
-      z: fall.z + Math.cos(angle) * fall.out,
-      y: fall.to,
-      // Along the lip.
-      along: { x: Math.cos(angle), z: -Math.sin(angle) },
-      width: fall.width,
-      high: fall.from - fall.to,
-    };
-  });
-  private sprayDue = 0;
+  private readonly mist = new Steam(40, PALETTE.cloudBlue, 0.4);
+  private readonly feet: FallMist;
+  private readonly ahead = new THREE.Vector3();
   private mistDue = 0;
 
   constructor(
@@ -72,29 +60,45 @@ export class HighlornShow implements IsleShow {
       this.storm.add(head);
     }
     this.storm.position.set(UPBEAT_AT.x, STORM.high, UPBEAT_AT.z);
-    this.group.add(this.storm, this.spray.mesh, this.mist.mesh);
+    this.feet = new FallMist(
+      HIGHLORN_SHAPE.falls.map((fall) => {
+        const angle = (((fall as { turn?: number }).turn ?? 0) * Math.PI) / 180;
+        return {
+          x: at.x + fall.x + Math.sin(angle) * fall.out,
+          y: fall.to,
+          z: at.z + fall.z + Math.cos(angle) * fall.out,
+          width: fall.width,
+          high: fall.from - fall.to,
+        };
+      }),
+    );
+    this.group.add(this.storm, this.feet.mesh, this.mist.mesh);
   }
 
-  update({ delta, seconds }: IslesFrame): void {
-    this.storm.rotation.y = seconds * UPBEAT_TURN;
-    const { x, z } = this.at;
-    for (this.sprayDue += SPRAY * this.falls.length * delta; this.sprayDue >= 1; this.sprayDue--) {
-      const fall = this.falls[Math.floor(Math.random() * this.falls.length)];
-      if (!fall) continue;
-      const aside = (Math.random() - 0.5) * fall.width;
-      const size = Math.min(1.7, 0.35 + fall.high / 26);
-      this.spray.add({
-        x: x + fall.x + fall.along.x * aside,
-        y: fall.y + 0.2,
-        z: z + fall.z + fall.along.z * aside,
-        vx: (Math.random() - 0.3) * 0.9 * size,
-        vy: (0.6 + Math.random() * 0.9) * size,
-        vz: (Math.random() - 0.3) * 0.9 * size,
-        life: 1.6 + Math.random() * 1.4,
-        from: 0.35 * size,
-        to: 1.5 * size,
+  /** What goes into the old cloud or comes out of it throws a few puffs. */
+  puff(x: number, z: number, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const out = 0.4 + Math.random() * 1.3;
+      this.mist.add({
+        x: x + Math.sin(angle) * 0.2,
+        y: HIGHLORN_LEVEL.cloud + 0.1,
+        z: z + Math.cos(angle) * 0.2,
+        vx: Math.sin(angle) * out,
+        vy: 0.7 + Math.random() * 0.8,
+        vz: Math.cos(angle) * out,
+        life: 0.9 + Math.random() * 0.7,
+        from: 0.18,
+        to: 0.42 + Math.random() * 0.3,
       });
     }
+  }
+
+  update({ delta, seconds, camera }: IslesFrame): void {
+    this.storm.rotation.y = seconds * UPBEAT_TURN;
+    const { x, z } = this.at;
+    camera.getWorldDirection(this.ahead);
+    this.feet.update(seconds, Math.atan2(-this.ahead.x, -this.ahead.z));
     for (this.mistDue += MIST * delta; this.mistDue >= 1; this.mistDue--) {
       // Along the cliff over the clouds, where it is thrown up against the rock.
       const [cx = 0, , cz = 0] =
@@ -111,7 +115,6 @@ export class HighlornShow implements IsleShow {
         to: 1.9,
       });
     }
-    this.spray.update(delta);
     this.mist.update(delta);
   }
 }

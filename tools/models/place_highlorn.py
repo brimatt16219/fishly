@@ -471,8 +471,8 @@ def windgate(m, v):
     crest = lambda x: high - (high - NEEDLE) * min(1.1, abs(x) / half) ** 1.7
     # From a foot to the middle: the inner line, the outer line, and how thick it is there.
     inner = [(0, 12.9, -3.2), (0.2, 12.9, 9), (0.36, 12.2, 18), (0.52, 10.6, 24.6), (0.68, 7.8, 29.3), (0.84, 4.1, 32.4), (1, 0, under)]
-    outer = [(0, 23.0, -3.2), (0.16, 20.8, 14), (0.3, 18.6, 27), (0.4, half + 0.9, NEEDLE - 0.3), (0.42, half, NEEDLE), (1, 0, high)]
-    thick = [(0, 8.6), (0.16, 7.0), (0.36, 5.0), (0.6, 3.9), (1, 3.3)]
+    outer = [(0, 26.4, -3.2), (0.16, 23.4, 14), (0.3, 19.6, 27), (0.4, half + 0.9, NEEDLE - 0.3), (0.42, half, NEEDLE), (1, 0, high)]
+    thick = [(0, 11.4), (0.16, 9.2), (0.36, 6.4), (0.6, 4.2), (1, 3.3)]
     steps = 17
     rings = []
     for i in range(-steps, steps + 1):

@@ -10,7 +10,8 @@ export function checkGliders(
   problems: string[],
 ) {
   const names = new Set<string>();
-  for (const course of glides.courses) {
+  for (const course of [...glides.courses, ...glides.carries]) {
+    const goesUp = 'kind' in course && course.kind === 'wind';
     const entry = new Entry(`Glide ${course.id}`, problems);
     entry.id('id', course.id);
     if (names.has(course.id)) entry.fail('is there twice.');
@@ -30,7 +31,9 @@ export function checkGliders(
         entry.fail(`${x}, ${z} is not over ${island.name}.`);
       }
     }
-    if (to[1] >= from[1] - 2) entry.fail('it does not go down.');
+    if (goesUp ? to[1] <= from[1] + 2 : to[1] >= from[1] - 2) {
+      entry.fail(goesUp ? 'it does not go up.' : 'it does not go down.');
+    }
   }
 
   const entry = new Entry('Together', problems);

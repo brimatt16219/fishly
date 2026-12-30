@@ -149,6 +149,8 @@ import {
   COGS,
   ENGINE_HALL,
   FLATS,
+  HIGHLORN_AT,
+  HIGHLORN_SHAPE,
   JETS,
   KITEHOOK_AT,
   STACKS,
@@ -652,6 +654,10 @@ const HEARD_FROM = 14;
 const GREAT_CARD_MS = 3800;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
+/** The old cloud under the Cloudbrink of Highlorn, which bears a float. */
+const OLD_CLOUD = HIGHLORN_SHAPE.cloudWater.map(
+  ([x = 0, z = 0]) => [x + HIGHLORN_AT.x, z + HIGHLORN_AT.z] as const,
+);
 const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
@@ -1038,6 +1044,7 @@ async function start(): Promise<void> {
   /** Starts a ring spreading over the sea, or the pool at that spot. */
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
     else if (tarn?.covers(x, z)) tarn.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
@@ -2355,8 +2362,10 @@ async function start(): Promise<void> {
   if (isles) scene.add(isles.group);
   // What goes into the cloud or comes out of it throws puffs of it, and no water.
   splashes.instead = (x, z, count) => {
-    if (!isles?.clouds || !inside(CLOUD_AT, x, z)) return false;
-    isles.clouds.puff(x, BLUFF.cloud, z, Math.min(9, 2 + Math.round(count / 2)));
+    const many = Math.min(9, 2 + Math.round(count / 2));
+    if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, many);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, many);
+    else return false;
     sound.playAt('cloudPuff', x, z);
     return true;
   };
@@ -10210,7 +10219,7 @@ async function start(): Promise<void> {
     });
     if (world) {
       comforts.update(seconds, player.position);
-      glides.update(player.position.x, player.position.z);
+      glides.update(player.position.x, player.position.z, seconds);
       together.update(seconds, player.position.x, player.position.z);
       festival.update(seconds);
       firsts.update(seconds);

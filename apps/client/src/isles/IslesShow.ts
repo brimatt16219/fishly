@@ -74,6 +74,8 @@ export class IslesShow {
   readonly group = new THREE.Group();
   /** The sea of cloud under Kitehook Bluff, once it is made. */
   clouds: CloudSea | undefined;
+  /** Highlorn, for the old cloud under its brink. */
+  highlorn: HighlornShow | undefined;
   private readonly waiting: { place: SeaPlace; make: () => IsleShow }[];
   private readonly shows: { place: SeaPlace; show: IsleShow }[] = [];
 
@@ -103,7 +105,10 @@ export class IslesShow {
       ...at('weighhouse', (place) => new Scales(models, place, events, works)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
       ...at('the-upbeat', (place) => new Upbeat(place, events)),
-      ...at('highlorn', (place) => new HighlornShow(models, place)),
+      ...at('highlorn', (place) => {
+        this.highlorn = new HighlornShow(models, place);
+        return this.highlorn;
+      }),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

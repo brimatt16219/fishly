@@ -1,5 +1,6 @@
 import { type Earn, GLIDER_STYLES, GLIDES, type GlideCourse } from '@fishly/content';
 import {
+  carryOf,
   type GlideMessage,
   type GlideProblem,
   type GlideRequest,
@@ -8,6 +9,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { Character } from '../character/Character';
+import { Carries } from './Carries';
 import { GlidePanel } from './GlidePanel';
 import { GLIDE_PATHS, Ride, type RideWorld } from './Ride';
 
@@ -15,7 +17,7 @@ import { GLIDE_PATHS, Ride, type RideWorld } from './Ride';
 const DRAWN_WITHIN = 90;
 /** Told once of a board, from this near. */
 const PROBLEMS: Readonly<Record<GlideProblem, string>> = {
-  away: 'Stand on the board first.',
+  away: 'Stand where it begins first.',
   busy: 'Not with your hands full.',
   fight: 'Not now. Something is awake down there.',
 };
@@ -46,10 +48,12 @@ export class GlideShow {
   /** The ways they have been down, as the room says. */
   been: readonly string[] = [];
   private ride: Ride | undefined;
+  private readonly carries = new Carries();
   private readonly built = new Map<string, THREE.Group>();
 
   constructor(private readonly world: GlideSideWorld) {
     this.group.name = 'glide';
+    this.group.add(this.carries.group);
     this.panel = new GlidePanel({
       gliders: GLIDER_STYLES,
       progress: world.progress,
@@ -140,6 +144,14 @@ export class GlideShow {
     const course = this.ride ? undefined : glideFrom(GLIDES, x, z);
     if (!course) return undefined;
     const away = Math.hypot(course.from[0] - x, course.from[2] - z);
+    const carry = carryOf(GLIDES, course.id);
+    if (carry) {
+      return {
+        label: carry.kind === 'wind' ? 'Step into the wind' : 'Slide down the rope',
+        away,
+        use: () => this.world.ask({ type: 'fly', course: carry.id }),
+      };
+    }
     return { label: 'Take a glider', away, use: () => this.open(course) };
   }
 
@@ -148,7 +160,8 @@ export class GlideShow {
   }
 
   /** Puts up what stands near, and takes down what does not. */
-  update(x: number, z: number): void {
+  update(x: number, z: number, seconds = 0): void {
+    this.carries.update(x, z, seconds);
     for (const course of GLIDES.courses) {
       for (const [end, name, turn] of [
         ['from', 'glide-board', course.turn],
