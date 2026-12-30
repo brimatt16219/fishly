@@ -703,3 +703,5 @@ Taken 2026-12-29 in the same way (`fishly.measure(24, 8)`, five turns, high qual
 | Before the Glass Engine, at 20:36       | 3.80       | 4.35                     | 251,000   | 153   |
 
 The crane is the dearest spot, and level with the old quay at most. Trains, lifts, crane and airships were moving throughout.
+
+`pnpm load 60` on 2026-12-30, with everything that moves in Burnishaw in the room and other work on the computer: busy 5.9% typical and 18.6% at most, event loop delay 34 ms at the 99th percentile and 235 ms at worst, 1.2 kB a second to each player, no bite missed and no fish lost as late. The room was not measured without the harbour on the same evening, so this says that it is well, not what the harbour costs.
