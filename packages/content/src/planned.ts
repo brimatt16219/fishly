@@ -198,7 +198,7 @@ export const SEA_MARKS: readonly Corner[] = [
   [176, 248],
   [-260, 490],
   [-560, -390],
-  [356, 728],
+  [240, 760],
   [960, -420],
   [-600, 860],
   // Signs (task 5.55): each a while before a late area, on the way there from home.
