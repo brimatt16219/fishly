@@ -294,6 +294,9 @@ MODULES = (
     "place_ebb_street",
     "place_the_lowering",
     "place_rosewater_tower",
+    "place_burnishaw",
+    "place_burnishaw_things",
+    "place_burnishaw_moves",
     "rod_moments",
 )
 COLLECTION = "Fishly models"
