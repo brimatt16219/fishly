@@ -70,6 +70,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { REHEARSAL_FISH } from './fish/rehearsal.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { BURNISHAW_FISH } from './fish/burnishaw.ts';
 import { ROSEWATER_FISH } from './fish/rosewater.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
@@ -853,6 +854,7 @@ export const FISH: readonly FishSpecies[] = [
   ...CROOKGABLE_FISH,
   ...OWLIGHT_FISH,
   ...ROSEWATER_FISH,
+  ...BURNISHAW_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

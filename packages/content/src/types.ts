@@ -58,7 +58,7 @@ import type { HalfMadeRules } from './halfMadeTypes.ts';
 import type { HalfPintRules } from './halfPintTypes.ts';
 import type { HallGuest, PrizeChoice } from './hallGuests.ts';
 import type { HandRules } from './handActs.ts';
-import type { HarbourRules } from './harbourTypes.ts';
+import type { HarbourRules, MachineId } from './harbourTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
@@ -893,12 +893,18 @@ export type Bobber = {
 
 // ---------------------------------------------------------------- secret
 
+/** What some fish bite only during. */
+export type FishOnly = 'bell' | MachineId;
+
 /** The half of a species that only the server knows. */
 export interface FishSecret {
   /** Which of its area's waters it lives in. */
   habitats: readonly string[];
-  /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
-  only?: 'bell';
+  /**
+   * It bites at no other time: `bell`, only while the Spirit Bell has the village of the past
+   * standing; or one of the machines of Burnishaw, only while that is awake (`burnishaw.ts`).
+   */
+  only?: FishOnly;
   /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
   under?: readonly FruitId[];
   /** It comes up only where the water of so many jugs has come down together (`pour.ts`). */

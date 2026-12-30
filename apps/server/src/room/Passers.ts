@@ -16,7 +16,7 @@ import {
 } from '@fishly/shared';
 
 /** The sky over a spot, as the fish there have it. */
-export type SkyOver = Pick<CatchConditions, 'time' | 'weather' | 'season' | 'past' | 'borrowed'>;
+export type SkyOver = Pick<CatchConditions, 'time' | 'weather' | 'season' | 'past' | 'awake' | 'borrowed'>;
 
 /** Somebody who can see the water: a player on their feet, or aboard. */
 export interface Eye {
@@ -504,9 +504,9 @@ export class Passers {
   }
 
   private sharesOf(water: Swim['water'], sky: SkyOver): ReturnType<typeof outlineShares> {
-    const { time, weather, season, past, borrowed = {} } = sky;
+    const { time, weather, season, past, awake = [], borrowed = {} } = sky;
     const lent = [borrowed.time, borrowed.weather, borrowed.season];
-    const key = [water.area, water.habitat, time, weather, season, past === true, ...lent].join();
+    const key = [water.area, water.habitat, time, weather, season, past === true, ...awake, ...lent].join();
     const known = this.shares.get(key);
     if (known) return known;
     if (this.shares.size > 400) this.shares.clear();

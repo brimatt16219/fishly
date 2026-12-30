@@ -2550,6 +2550,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...(calms && { calms }),
           ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
           past: this.bell.rings(seconds()),
+      awake: this.harbour.awake,
+          awake: this.harbour.awake,
           borrowed: {
             ...placeSky(islandSettings.content.sea, x, z, this.state),
             ...strayOver(STRAYS, x, z, Date.now() / 1000)?.lends,

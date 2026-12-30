@@ -70,8 +70,8 @@ export interface BookEntry extends BookRecord {
     season?: readonly Season[];
     /** The ids of its baits. */
     bait?: readonly string[];
-    /** Said with its hours: it bites only while the Spirit Bell rings. */
-    only?: 'bell';
+    /** Said with its hours: it bites only while the Spirit Bell rings, or a machine of Burnishaw is awake. */
+    only?: FishOnly;
     /** The same for one that comes up only for fallen fruit. */
     under?: readonly FruitId[];
     /** It comes only with a pour of so many jugs, on Swelter. */
@@ -224,7 +224,7 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
   if (tier >= reveal.odds && species.area !== TRAVEL_PAGE && species.area !== FESTIVAL_PAGE) {
     entry.odds = secret.habitats.map((habitat) => {
       // One that bites only while the bell rings is shown as if it rang.
-      const past = secret.only !== undefined;
+      const past = secret.only === 'bell';
       // And one that comes up only for fruit as if that lay there.
       const fruit = secret.under?.[0];
       // Or that needs a great pour as if one had come down.
@@ -233,6 +233,7 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
         area: species.area,
         habitat,
         past,
+        ...(secret.only && { awake: [secret.only] }),
         ...(fruit && { fruit }),
         ...(poured && { poured }),
         ...now,

@@ -147,6 +147,8 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** The machines of Burnishaw that are awake (`Harbour.ts`). */
+  awake?: readonly string[];
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
   /** What bites here for this player, whatever else is in it. It wears nothing and brings nothing. */
