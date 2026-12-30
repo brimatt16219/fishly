@@ -149,6 +149,8 @@ import {
   COGS,
   ENGINE_HALL,
   FLATS,
+  HIGHLORN_AT,
+  HIGHLORN_SHAPE,
   JETS,
   KITEHOOK_AT,
   STACKS,
@@ -159,6 +161,7 @@ import {
   abroad,
   anvilNext,
   ashoreFrom,
+  BEGINS,
   type BirdView,
   BOARD_REACH,
   type BoardsRequest,
@@ -358,6 +361,7 @@ import {
   toldBurst,
 } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
+import { LyingStorms } from './effects/moments/LyingStorm';
 import { MomentShow } from './effects/moments/MomentShow';
 import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
@@ -416,6 +420,7 @@ import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
+import { Tarn } from './highlorn/Tarn';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
 import { bindings, KEYS_STORE, keyName } from './input/bindings';
@@ -632,6 +637,10 @@ import { WorksDesk } from './works/WorksDesk';
 
 const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
+/** How far over the sea the picture reaches past what it looks at, in metres, before what lies out there is built for it. */
+const HIGH_UP = 12;
+/** How far the heads of the old cloud stand up out of it, in metres, at the most. */
+const CLOUD_HEADS = 0.4;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
@@ -651,6 +660,10 @@ const HEARD_FROM = 14;
 const GREAT_CARD_MS = 3800;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
+/** The old cloud under the Cloudbrink of Highlorn, which bears a float. */
+const OLD_CLOUD = HIGHLORN_SHAPE.cloudWater.map(
+  ([x = 0, z = 0]) => [x + HIGHLORN_AT.x, z + HIGHLORN_AT.z] as const,
+);
 const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
@@ -1037,7 +1050,9 @@ async function start(): Promise<void> {
   /** Starts a ring spreading over the sea, or the pool at that spot. */
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (tarn?.covers(x, z)) tarn.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
@@ -1515,6 +1530,8 @@ async function start(): Promise<void> {
     write: writeStored,
   });
   const rig = new CameraRig();
+  const seaMiddle = new THREE.Vector3();
+  const farInView = new THREE.Vector3();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
   if (world) world.prepare = (thing) => pipeline.prepare(thing);
@@ -2353,8 +2370,10 @@ async function start(): Promise<void> {
   if (isles) scene.add(isles.group);
   // What goes into the cloud or comes out of it throws puffs of it, and no water.
   splashes.instead = (x, z, count) => {
-    if (!isles?.clouds || !inside(CLOUD_AT, x, z)) return false;
-    isles.clouds.puff(x, BLUFF.cloud, z, Math.min(9, 2 + Math.round(count / 2)));
+    const many = Math.min(9, 2 + Math.round(count / 2));
+    if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, many);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, many);
+    else return false;
     sound.playAt('cloudPuff', x, z);
     return true;
   };
@@ -2650,6 +2669,9 @@ async function start(): Promise<void> {
   scene.add(shelter.group, leads.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
+  /** The black water on top of Highlorn. */
+  const tarn = world ? new Tarn(pipeline.reflection) : undefined;
+  if (tarn) isles?.group.add(tarn.mesh);
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
   /** The giant's chest, behind the forge of Emberjaw. */
@@ -3075,6 +3097,7 @@ async function start(): Promise<void> {
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
+    ...(tarn ? [tarn.mesh] : []),
     ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
@@ -3546,6 +3569,13 @@ async function start(): Promise<void> {
     isCalm: () => settings.lessFlashing,
   });
   scene.add(rodMoments.group);
+  const lyingStorms = new LyingStorms({
+    models,
+    sparks,
+    heightAt: (x, z) => poolLevel(x, z) ?? 0,
+    right: () => rig.rightward(seenRight),
+  });
+  scene.add(lyingStorms.group);
   /** The doors that ask for something: in the hold of the Compromise, and on the roofs of Crookgable. */
   const lockers = new LockerShow({
     models,
@@ -3556,6 +3586,7 @@ async function start(): Promise<void> {
   });
   if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
+    storms: (all) => lyingStorms.set(all),
     did: ({ by, moment, n }) => {
       // What came up with a catch waits for the card of it.
       if (by === link.id && (moment === 'gift' || moment === 'find')) {
@@ -3985,7 +4016,9 @@ async function start(): Promise<void> {
     if (level === undefined) return ground === undefined;
     const { x: fromX, z: fromZ } = player.position;
     // Nothing may stand in the pool there, and it may not be on a step over the player's.
-    return (ground ?? level) <= level + 0.06 && walk?.castReaches(fromX, fromZ, x, z) === true;
+    // The old cloud under Highlorn has heads that stand up out of it, and a float lies on those too.
+    const softly = inside(OLD_CLOUD, x, z) ? CLOUD_HEADS : 0.06;
+    return (ground ?? level) <= level + softly && walk?.castReaches(fromX, fromZ, x, z) === true;
   };
 
   // --- Fishing ---
@@ -5622,12 +5655,13 @@ async function start(): Promise<void> {
   let questSky = '';
   /** When the other bell answers from far down, for whoever gave back its tongue. */
   let deepBellAt = Number.POSITIVE_INFINITY;
+  const skyAsSeen = () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() });
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
     // Some things are there only from a few seconds after the stroke on.
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()}`;
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;
@@ -6148,10 +6182,10 @@ async function start(): Promise<void> {
       auras.update(0, rig.camera, rig.pixelsPerMetre);
       gearAuras.update(0, rig.camera, rig.pixelsPerMetre, rig.focus);
       weatherShow.update(weatherFrame(0));
-      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
       if (world) castNearView(world.cells, rig.camera);
       sun.update(rig.focus);
-      water.update(rig.focus, seconds);
+      water.update(rig.seaInView(seaMiddle), seconds);
       world?.faceCamera(rig.yawAngle);
       pipeline.render(offset);
     },
@@ -7160,6 +7194,11 @@ async function start(): Promise<void> {
     const things = questLog.things().filter(({ open }) => open);
     const pieces = questLog.pieces().filter(({ open }) => open);
     return [
+      ...questLog
+        .toBegin(skyAsSeen())
+        .map(({ label, quest, x, z, reach }) =>
+          seeTo(label, { id: BEGINS, x, y: 0, z }, reach, { type: 'use', quest, spot: BEGINS }),
+        ),
       ...things.map(({ label, spot, reach, quest }) =>
         seeTo(label, spot, reach, { type: 'use', quest, spot: spot.id }),
       ),
@@ -8263,7 +8302,7 @@ async function start(): Promise<void> {
     if (hole) return { x: hole.x, z: hole.z };
     const edge = sinksAt();
     if (edge) return { x: edge.x, z: edge.z };
-    return castLanding(
+    const thrown = castLanding(
       player.position.x,
       player.position.z,
       facing,
@@ -8273,6 +8312,7 @@ async function start(): Promise<void> {
         RODS.find(({ id }) => id === loop.rodId),
       ),
     );
+    return walk?.runsOn(player.position, thrown) ?? thrown;
   };
   /** How a line on a kite hangs with this much string. */
   const flownBy = (out: number): Flown => ({
@@ -8622,7 +8662,11 @@ async function start(): Promise<void> {
       perfect: () => {
         sound.play('castPerfect');
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 10, 1.2);
-        say('A perfect cast!', 1.6);
+        // A rod with a bell is answered, and its answer is heard instead.
+        if (RODS.find(({ id }) => id === loop.rodId)?.gives?.perfect) {
+          rodMoments.show(link.id ?? '', 'answer', 0, true);
+          say('A perfect cast! And an answer.', 2.4);
+        } else say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
       steam: (seconds) => {
@@ -10204,7 +10248,7 @@ async function start(): Promise<void> {
     });
     if (world) {
       comforts.update(seconds, player.position);
-      glides.update(player.position.x, player.position.z);
+      glides.update(player.position.x, player.position.z, seconds);
       together.update(seconds, player.position.x, player.position.z);
       festival.update(seconds);
       firsts.update(seconds);
@@ -10309,10 +10353,26 @@ async function start(): Promise<void> {
           nearer: pipeline.nearer,
         },
       });
-      pipeline.reflection.level = skyglass.level;
+      tarn?.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        player: player.position,
+        magnified: rig.magnified,
+        weather: weatherShow.look,
+        picture: {
+          ...pipeline.internal,
+          mirrored: pipeline.reflections,
+          nearer: pipeline.nearer,
+        },
+      });
+      pipeline.reflection.level = tarn?.near ? tarn.level : skyglass.level;
+      // From up there the sea is far below, and what is mirrored is not mirrored in it.
+      water.setMirrors(tarn?.near !== true);
+      const mirrors = skyglass.near || tarn?.near === true;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
-      if (quality === 'medium' && skyglass.near !== pipeline.reflections && !sky.indoors) {
-        pipeline.reflections = skyglass.near;
+      if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
+        pipeline.reflections = mirrors;
       }
       if (!toldSoftly && !crew.aboard && skyglass.covers(player.position.x, player.position.z)) {
         toldSoftly = true;
@@ -10868,10 +10928,13 @@ async function start(): Promise<void> {
           ],
         },
       }),
-      // A flight over a place looks at what is far from the player.
-      ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),
+      // A flight over a place looks at what is far from the player, and so does whoever
+      // stands high on a mountain: from there the picture reaches out over the sea.
+      ...((views.landing.going || photo.isOpen || rig.overlook > HIGH_UP) && {
+        seen: rig.seaInView(farInView, 0.5),
+      }),
     });
-    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -11111,6 +11174,7 @@ async function start(): Promise<void> {
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();
+    lyingStorms.update(drawnDelta);
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);
     if (statues && island) {
@@ -11497,7 +11561,7 @@ async function start(): Promise<void> {
       bobbers: afloat(),
       shoal: seaShoals.shadows(player.position.x, player.position.z),
     });
-    water.update(rig.focus, seconds);
+    water.update(rig.seaInView(seaMiddle), seconds);
     runPools(seconds);
     runDusk(sky.dark);
     // Whatever floats in lava lies in a dark patch it has cooled, which grows from the moment it lands.

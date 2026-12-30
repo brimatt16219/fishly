@@ -760,6 +760,7 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  ballOn,
   blowsOf,
   dodgeOn,
   fallOn,
@@ -872,6 +873,7 @@ export * from './punts.ts';
 export * from './quarterholm.ts';
 export {
   ABOARD,
+  BEGINS,
   bellHolds,
   comesNow,
   deedFor,

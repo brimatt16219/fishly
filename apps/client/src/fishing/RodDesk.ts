@@ -34,6 +34,8 @@ export interface RodDeskOptions {
   shots: (message: Extract<RodMessage, { type: 'loaded' | 'fired' }>) => void;
   /** Nothing in the bag is what the door by the player asks for. Whether there is such a door. */
   offered: (problem: RodProblem) => boolean;
+  /** Small storms that hang over the water now. */
+  storms: (all: readonly LeftView[]) => void;
   /** How high the water stands at a spot. */
   heightAt: (x: number, z: number) => number;
 }
@@ -42,6 +44,10 @@ export interface RodDeskOptions {
  * The page's side of what rods do besides catching fish (`apps/server/src/room/RodWorks.ts`):
  * a meal and what came of it, and the lights that lie in the water where a rod left them.
  */
+const STORMS: ReadonlySet<string> = new Set(
+  RODS.filter(({ gives }) => gives?.leaves?.of === 'storm').map(({ id }) => id),
+);
+
 export class RodDesk {
   private readonly lying = new Map<number, { holder: AuraHolder; until: number }>();
 
@@ -90,6 +96,7 @@ export class RodDesk {
   }
 
   private lay(all: readonly LeftView[]): void {
+    this.options.storms(all.filter(({ rodId }) => STORMS.has(rodId)));
     const { auras, heightAt } = this.options;
     for (const [id, { holder }] of this.lying) {
       if (all.some((one) => one.id === id)) continue;

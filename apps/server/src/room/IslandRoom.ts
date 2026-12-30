@@ -55,6 +55,7 @@ import {
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  BEGINS,
   type BellMessage,
   type BellProblem,
   type BenchMessage,
@@ -2449,6 +2450,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           : (this.reach.lands(this.seats.get(id), x, z, facing) ??
             this.deep.lands(this.seats.get(id), x, z) ??
             this.ember.lands(x, z, facing)),
+      runsOn: (from, to) => this.walk.runsOn(from, to),
       waterAt: (x, z, from, power) => {
         // Out of the Half-Pint a line goes down in the layer that she is in, and nowhere else.
         const under = this.halfPint.water(this.seats.get(id));
@@ -2569,6 +2571,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (lying) {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
+          if (lying.luck) whole.temporaryLuck = (whole.temporaryLuck ?? 1) * lying.luck;
         }
         const cold = isCold(whole.area, this.state.season);
         const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id, cold);
@@ -7800,6 +7803,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return undefined;
       }
       case 'use': {
+        if (request.spot === BEGINS) {
+          const begins = content.quests.find(({ id }) => id === request.quest)?.starts;
+          if (!begins?.use) return 'unknown';
+          if (!this.stands(seat, begins, begins.reach)) return 'away';
+          const { x, z } = begins;
+          const at = { x, z, time: timeOfDay(this.state.hour), weather: this.state.weather };
+          if (!holdsNow(begins, at)) return 'now';
+          const standing = { level: seat.host.level, visited: seat.visited };
+          const begun = quests.beginBy(request.quest, at, standing);
+          if (!begun) return 'unknown';
+          this.write(seat, (store, who) => store.setQuest(who, begun));
+          return undefined;
+        }
         const task = quests.stepOf(request.quest)?.step.task;
         const spot =
           task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;
@@ -8230,6 +8246,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       case 'dream':
         this.rodWorks.showMoment(id, 'dream', sight.n);
+        break;
+      case 'answer':
+        this.rodWorks.showMoment(id, 'answer');
         break;
       case 'half':
         this.rodWorks.showMoment(id, 'half');

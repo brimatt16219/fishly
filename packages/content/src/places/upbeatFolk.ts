@@ -1,6 +1,6 @@
 import { DECK, LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { UPBEAT_AT } from './theUpbeat.ts';
+import { UPBEAT_AT, UPBEAT_UP } from './theUpbeat.ts';
 
 /** Who is at the Upbeat: a man with one note to play, who has not been told when. */
 const at = (x: number, z: number) => ({
@@ -8,6 +8,8 @@ const at = (x: number, z: number) => ({
   x: Math.round((UPBEAT_AT.x + x) * 100) / 100,
   z: Math.round((UPBEAT_AT.z + z) * 100) / 100,
 });
+/** Its lawns lie round the tarn at the top of the mountain. */
+const HIGH = Math.round((UPBEAT_UP + LAWN) * 100) / 100;
 const NOTE = 'one-note';
 
 export const UPBEAT_FOLK: readonly Townsperson[] = [
@@ -15,8 +17,8 @@ export const UPBEAT_FOLK: readonly Townsperson[] = [
     id: 'ambrose-tacet',
     name: 'Ambrose Tacet',
     role: 'Second cymbal',
-    ...at(-13.2, -6),
-    y: LAWN,
+    ...at(-11.8, -6.8),
+    y: HIGH,
     turn: 40,
     reach: 2.4,
     greeting: 'Sh. Any moment now.',
@@ -122,7 +124,7 @@ export const UPBEAT_HIDDEN: readonly HiddenPlace[] = [
     hint: 'Something has been put away behind two horns.',
     label: 'Look behind the horns',
     ...at(16.9, -12.2),
-    y: LAWN,
+    y: HIGH,
     reach: 1.5,
     lines: [
       'A sheet of music, cut in slate so that it would not run. One bar. In it is a rest, and nothing else.',

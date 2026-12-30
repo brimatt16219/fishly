@@ -56,6 +56,7 @@ import { FAR_QUESTS } from './places/farQuests.ts';
 import { FLEETING_QUESTS } from './places/fleetingFolk.ts';
 import { FORT_QUESTS } from './places/fortFolk.ts';
 import { GLASS_QUESTS } from './places/glassFolk.ts';
+import { HIGHLORN_QUESTS } from './places/highlornTale.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LENDING_QUESTS } from './places/lendingFolk.ts';
 import { LODESTONE_QUESTS } from './places/lodestoneFolk.ts';
@@ -1209,6 +1210,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...OWL_QUESTS,
   ...ROSE_QUESTS,
   ...BURNISHAW_QUESTS,
+  ...HIGHLORN_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

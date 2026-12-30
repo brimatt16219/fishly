@@ -153,6 +153,8 @@ export interface DrapeMoment {
   holds: number;
   seconds: number;
   stops: number;
+  /** Drawn back instead, and it is broad day: the other half of the pair. The rule is the same. */
+  of?: 'day';
 }
 
 /**
@@ -244,6 +246,36 @@ export interface SteamMoment {
   left?: number;
 }
 
+/**
+ * A ball in the air over the track. It comes down near the fish, `flies` seconds after the last time,
+ * and one can see where. With the bar there it bounces, and each time in a row is worth more: `seconds`
+ * once for the first, twice for the second, up to `most`. Elsewhere it is gone, and another is thrown
+ * after `rests` seconds. It costs nothing else.
+ */
+export interface BounceMoment {
+  kind: 'bounce';
+  flies: number;
+  rests: number;
+  seconds: number;
+  most: number;
+  near: number;
+  far: number;
+}
+
+/**
+ * A small storm over the track, which drifts after the fish by `drifts` of the track a second. After
+ * so many seconds with the fish on the bar and within `reach` of the cloud, lightning strikes it, and
+ * the cloud starts and has to come after it again.
+ */
+export interface BoltMoment {
+  kind: 'bolt';
+  holds: number;
+  drifts: number;
+  reach: number;
+  seconds: number;
+  stops: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -263,14 +295,17 @@ export type RodMoment =
   | RingMoment
   | BreakMoment
   | ParryMoment
-  | SteamMoment;
+  | SteamMoment
+  | BounceMoment
+  | BoltMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
- * that came with a catch, a copy of a neighbour's fish, and two halves of a pair side by side.
+ * that came with a catch, a copy of a neighbour's fish, two halves of a pair side by side, and the
+ * bell that answers a perfect cast.
  */
 export type RodSight =
-  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find';
+  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find' | 'answer';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

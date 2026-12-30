@@ -28,7 +28,7 @@ describe('the ways down by glider', () => {
     expect(Math.hypot(end.x - to[0], end.z - to[2])).toBeLessThan(0.01);
     expect(end.y).toBeCloseTo(to[1], 3);
     // Never longer than somebody likes to look on.
-    expect(path.seconds).toBeGreaterThan(6);
+    expect(path.seconds).toBeGreaterThan('kind' in path.course ? 3 : 6);
     expect(path.seconds).toBeLessThan(24);
   });
 

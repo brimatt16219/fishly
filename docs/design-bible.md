@@ -143,24 +143,25 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 **The theme of each island (decided 2026-12-29).** The theme comes first, and everything on the island is built in it: houses, plants, ground, light, people, clothes for sale. The small places are fitted into the theme, and not the other way round.
 
-| Island                 | Theme                                                                                                                                                           | Landmark                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Shipwreck coast        | Haunted pirate cove: mist, broken galleons, green lanterns, buried chests, a tavern in a hull. The dead and their ships, where Lashings is a town of the living | A galleon as big as a hill, broken in two, to walk through            |
-| The kettle hill        | Hot-spring mountain village: steaming pools, bath houses, paper lanterns, maples, stone stairs to the shrine                                                    | The kettle on the summit; its warm river is the raft ride             |
-| The fair               | **A thieves' city of dark alleys,** no fair: crooked houses, lanes, ways over the roofs, coloured smoke, hooded traders                                         | Follows from the theme                                                |
-| The great wood         | A magical twilight forest, all of it                                                                                                                            | The Perch, a giant tree with a bit of the sun asleep in it            |
-| The drowned town       | "A beautiful water city with water canals" (the owner, 2026-12-29): canals for streets, in the manner of Venice, always half under water, gracefully            | Follows from the theme                                                |
-| The builders' island   | A harbour of machines, steampunk: brass, steam, cogs, cranes, rails                                                                                             | Follows from the theme                                                |
-| The windy heights      | High cliffs above the clouds, great arches to sail through, kites, the stormy podium at the top                                                                 | The arches and the cliffs                                             |
-| The stones that listen | A ruined palace with hedges, long water and statues that walk. **The stone hand of the Open Palm moves here,** with its quest and its fish                      | The ruined palace                                                     |
-| The island of hours    | Four seasons at once, a quarter each, with clocks and sundials between them                                                                                     | Follows from the theme                                                |
-| Fire and lightning     | Volcanic storm land: black sand, lava, burning flowers, trees of glass and copper under a purple storm                                                          | The volcano                                                           |
-| The scholars' island   | A school of magic, a lost overgrown library and an observatory, all three in one                                                                                | A library as big as a cliff                                           |
-| The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky |
-| The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                            |
+| Island                 | Theme                                                                                                                                                           | Landmark                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Shipwreck coast        | Haunted pirate cove: mist, broken galleons, green lanterns, buried chests, a tavern in a hull. The dead and their ships, where Lashings is a town of the living | A galleon as big as a hill, broken in two, to walk through              |
+| The kettle hill        | Hot-spring mountain village: steaming pools, bath houses, paper lanterns, maples, stone stairs to the shrine                                                    | The kettle on the summit; its warm river is the raft ride               |
+| The fair               | **A thieves' city of dark alleys,** no fair: crooked houses, lanes, ways over the roofs, coloured smoke, hooded traders                                         | Follows from the theme                                                  |
+| The great wood         | A magical twilight forest, all of it                                                                                                                            | The Perch, a giant tree with a bit of the sun asleep in it              |
+| The drowned town       | "A beautiful water city with water canals" (the owner, 2026-12-29): canals for streets, in the manner of Venice, always half under water, gracefully            | Follows from the theme                                                  |
+| The builders' island   | A harbour of machines, steampunk: brass, steam, cogs, cranes, rails                                                                                             | Follows from the theme                                                  |
+| The windy heights      | Lonely and majestic (the owner, 2026-12-30): grey peaks with snow on them, mist, eagles, still stone shrines, high above a sea of clouds                        | A giant arch of stone between two peaks, that every ship can sail under |
+| The stones that listen | A ruined palace with hedges, long water and statues that walk. **The stone hand of the Open Palm moves here,** with its quest and its fish                      | The ruined palace                                                       |
+| The island of hours    | Four seasons at once, a quarter each, with clocks and sundials between them                                                                                     | Follows from the theme                                                  |
+| Fire and lightning     | Volcanic storm land: black sand, lava, burning flowers, trees of glass and copper under a purple storm                                                          | The volcano                                                             |
+| The scholars' island   | A school of magic, a lost overgrown library and an observatory, all three in one                                                                                | A library as big as a cliff                                             |
+| The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky   |
+| The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                              |
 
 - **Every island has** a huge landmark that comes out of its theme, a new secret, three to five new fish with a very rare one among them, three rods (changed by the owner, 2026-12-29: see "Rods with a moment" in section 7), clothes and things for the house in its style, and one tale that ties its old small places together. **Caves and insides only where they fit.**
 - **The thieves' city** is for levels 60 to 100; the tavern, where the music of Everybody's Evening is played, and the pedlar are open to everybody. A hooded contact in the tavern gives three shady jobs. Whoever has done them gets the thieves' mark, which opens the black market for good. Its wares change each night, with a list of what comes again and when, so that nothing is missed for good. One gets about over the roofs. Darker and tense in its mood, but nothing is ever stolen from a player, and there are no random boxes and no gambling. Undersold, at Lanternquay, is its secret branch.
+- **The windy heights, decided by the owner, 2026-12-30:** lonely and majestic, grand and still, and no bright land of kites. The landmark is a giant natural arch between two peaks, with waterfalls dropping from it. To use: columns of wind that lift one to the next ledge, ropes to slide down, and fishing in the sea of clouds from the edge of a cliff, which grows out of the kites and the nine cloud fish that Kitehook Bluff has already. No gliding with a kite and no kites to buy. The old places keep their ideas: the gates to sail through, the kites of Kitehook Bluff, few and quiet, and the storm of The Upbeat, far up.
 - **Order:** nearest to home first.
 - **Room to walk (decided by the owner, 2026-12-30).** On every island, old and new, a main way is 3 m wide and free and a side lane 2 m, measured between whatever stops a player. Nothing stands in the line of a way. A stair, a bridge and a door have 2.5 m of free level ground before them, at both ends. No paving leads into a wall, a way that looks open is open, and no corner of a house hangs over the water. `pnpm island <id>` measures it, and a test fails for a main way under 2 m.
 - **The rod shop gets an inside:** a showroom, with rods on the walls and on racks that one walks up to. **The workbench gets a yard of its own:** a large roof on posts with open sides, a forge, an anvil, timber and tools. **Both built** in task 5.131: see "What one goes into" under Lanternquay's districts.
@@ -295,6 +296,49 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** One Tooth Short (level 66, eight steps): once in every round the crane stumbles, for as long as one blinks. The new tooth takes a drawing from the Half-Made Island, nine old pennies from the Ninepenny Line and three coats of paint from the Half-Pint, and at the end one stands under the clock and hears nothing at all.
 - **The secret,** The Sixth Stop (level 25): there are five stops, and by night one hears six bells. **A Full Head** (level 86) is the way to the showpiece, by four valves before the glass hall, and **Not Known Here** an errand of Goodwin Latch's, on whose head the parcels land. Three small finds: a key on a hook, eleven hats, and the very first timetable.
 - **To wear and for the house:** the Brass lenses (15,000), the Wind-up key (22,000), the cap of the Sixth Stop from the secret, a brass samovar (12,500) and Little Patience, a crane for the shelf (19,000).
+- **Four rods,** by the table in "Rods with a moment".
+
+#### Highlorn, the windy heights (theme decided 2026-12-30; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-30:** lonely and majestic. Grey peaks with snow on them, mist, eagles, quiet stone shrines, high above a sea of clouds. Grand and still: not cheerful and not a joke. Its landmark, seen from far out at sea, is one enormous natural stone arch between two peaks, tall enough for every ship to sail under, with waterfalls dropping from it. What one uses there: columns of wind that lift one to the next ledge, ropes to slide down, and fishing in the sea of clouds from the edge of a cliff, for fish that are found nowhere else. No gliding with a kite, and no kites for sale. The name and everything else here is **proposed**. Built in task 5.139.
+
+```
+   N            /\  the summit, 73 m
+       ~ ~ .---/  \---------------.
+     ~ ~  /   (  )  THE CROWN  (  )\           /\
+    ~ ~ .-|     the Upbeat, in      |  sea    /  \ the Needle
+  c  ~ ~| |     its tarn  26.4 m    |=stair==.|_| shrine 34 m
+  l  ~ ~| '--w--------+=stair-------'   THE WINDGATE goes from the
+  o  ~ ~| the Cloudbrink  17 m (cave)|  buttress north-east to the
+  u  ~ ~'-w-=stair=-----|fall|-------'  Needle, over 39.6 m
+  d   ~ ~| Stillsteps, the village 9 m |=bridge=.---------.
+  13 m   '-------------=stair=--w------'  ~ ~  ( Kitehook  )~ cloud
+       ~ ~ ~ ~ ~ ~ ~  | the Lee  |     ~ ~     ( Bluff     )~ 2 m
+      #   #    #   #  '---==-----'              '---==----'
+     the Whistling Arches  landing                         S
+      w: a column of wind up; one rope goes from the Needle to Kitehook
+```
+
+- **Where:** round (477, -114), radius 89, some 140 m east of where the Whistling Arches lay and about half way to Kitehook. It is a little smaller than the others, since its neighbours leave no more room; it makes up for that by lying in five levels one above the other.
+- **Levels:** about 15 to 90, by its three old places: 15 to 45 at the arches in the sea, 15 to 60 at the Upbeat, 40 to 80 in the new clouds, 75 to 90 at Kitehook. Its ground is open to everybody.
+- **Its parts, from below:** the Lee, a small shore with the landing (1.2 m); Stillsteps, a village of a few stone houses (9 m); the Cloudbrink, a long ledge over the clouds with a line of shrines (17 m); the Crown, a high bowl under the summit with a dark tarn in it that mirrors the sky and the mountain (26.4 m); the Windgate, the great arch; and the Needle, a peak that stands alone in the sea, with the last shrine on its ledge (34 m).
+- **The great arch** stands across the usual view, so that the sea is seen through it: one curve of living rock from the buttress beside the Crown to the Needle, its crest 39.6 m high and its opening 33 m, with falls from its lip and its underside. The way over it goes up and down its back in steps.
+- **One mountain,** not many cones: the summit, 73 m, with long shoulders round the back of the tarn. The rock lies in beds of a few greys, and snow only where it can lie.
+- **The sea of clouds** lies level under the Cloudbrink, 13 m over the water, and thins out to loose heads on the sea and down at the village. (It lay at 8 m at first: from so high up the rock hid the float.)
+- **The old places:** the Whistling Arches stand in the sea below the village, with their course and its times. The Upbeat lies in the tarn, so that its storm turns round the top of the mountain. Kitehook Bluff is the low headland in the south-east, at the end of a hanging bridge, with its cloud, its kites and its horn.
+- **Room to walk:** main ways 3 m, lanes 2 m, and 2.5 m of free level ground at both ends of every stair, bridge, column of wind and rope. Every ledge has an edge that holds whoever walks: nobody falls.
+- **On foot everywhere.** Three stairs go from the shore to the Crown. The wind and the ropes are the quick and the beautiful way, never the only one.
+- **Columns of wind:** one from each ledge to the next, seen by the leaves and the snow that go up in them. One steps in and is carried up.
+- **Ropes:** from the Needle down over the sea to Kitehook, from the Crown to the village, and from the Cloudbrink to the village.
+- **Fishing the clouds:** from the brink one casts as one would into any water. The old cloud up here lies so thick that a float rides on it; the young one at Kitehook does not carry one, and there the bait still hangs from a kite. A sea in the sky, if there is ever one, would be sailed on; this is only ever fished from its shore.
+- **One stream** ties the levels together: it leaves the tarn, falls to the Cloudbrink before the mouth of a cave, falls again into the village and at last into the sea.
+- **Five people:** Ingrith Fell, who rings the low bell; Eamon Stillwell, who lives by the fall because it is loud; Rurik Stane, who builds walls and sells what is over; Sigrun Hale, who watches the eagles; Maren Skerry, who rows people over. With them the keepers of the three old places.
+- **The tale, An Answer** (level 58): every evening one bell is rung on the brink, and nobody answers it. It goes by Bryony Fetch at the arches, the names in the cave, Eamon Stillwell, the weight on Swithin Spool's kite and Ambrose Tacet's one note, and so ties the old places to the mountain. It ends on the Needle at dusk, and its prize is Far Answer.
+- **The secret, Those Who Wait** (level 20): at dawn five standing stones are told that it grows light, in the order in which the light finds them, and then one looks from the crest of the arch at what they look at. 3,000 coins and the Dawn feather.
+- **Two errands:** Something Small and Grey (level 90, after the tale) for Weather Permitting, and Gone Ahead (level 42), which begins when a curtain on the Crown is drawn, and takes it to Mungo Eiderdown on Owlight, for Wide Awake.
+- **The Hush:** a cave behind the water on the Cloudbrink, with the names of all who rang and a pool of light. Nothing sounds in it but drops.
+- **Five new fish** of the old cloud and the tarn: Stair Char, Fleece Dace, Updraught Ray, Cold Front, and the very rare Long Answer.
+- **To wear and to have:** the Dawn feather, a snow hood, a rope and bell; the evening bell and a stone by itself for the house. Three hidden places.
 - **Four rods,** by the table in "Rods with a moment".
 
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
@@ -2036,6 +2080,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Head of Steam** takes ten catches to fill, and keeps what it has. Let go with the second button, it blows off for a minute: every second on the fish counts 2.2 times, bites come in half the time, and fish are 35% heavier.
 - **Some Assembly** strikes three great blows by itself, breaks into four pieces that lie on the track, and is whole again once the bar has been over them all.
 - **On the Dot** and **Return to Sender** want the second button at the right moment. A ring that is missed, or a parcel that lands, costs a little of the row or of the track, and never the fish.
+
+**Built, the four of Highlorn** (task 5.139; names, levels, ways and numbers proposed), measured in the same way, where the Slow Waltz brings 16,175, Head of Steam about 17,000 on the whole and Day Job 19,750:
+
+| Rod                           | Level | Lure / luck / Control / Calm / kg | Coins an hour                                              | Its way                                              |
+| ----------------------------- | ----- | --------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| Weather Permitting, showpiece | 90    | 87 / 268 / 33 / 32 / 44,000       | 17,180                                                     | Something Small and Grey, a riddle after the tale    |
+| Stone's Throw, shop           | 71    | 74 / 196 / 30 / 27 / 22,000       | 12,130                                                     | 320,000 coins at Rurik Stane's in Stillsteps         |
+| Far Answer, tale              | 58    | 54 / 122 / 27 / 29 / 14,000       | 13,040 with every cast perfect, 9,290 with none            | An Answer                                            |
+| Wide Awake, the fourth        | 42    | 56 / 118 / 26 / 24 / 6,400        | 10,160 alone, 10,710 beside its pair, 12,000 with it whole | Gone Ahead, an errand that ends at Mungo Eiderdown's |
+
+- **Weather Permitting** has a small storm of its own over the bar. Its lightning strikes where the bar has been held, and brings 2.1 seconds on the fish. After six clean catches the storm stays over the water for a minute and a half: whoever fishes within 14 metres of it waits a quarter less and has 1.25 times the luck, inside the limit of 2 times.
+- **Stone's Throw** has a round stone that bounces on the bar. Each time that the bar is under it, it brings a little and flies again, up to six times in a row.
+- **Far Answer** is a poor rod but for the perfect cast: then a bell answers over the water, and that cast has 26 more lure, 74 more luck and a fish 15% heavier.
+- **Wide Awake** is the day half of the pair with Curtains Drawn, and opens its curtains where the other shuts them.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.

@@ -301,6 +301,16 @@ export class Quests {
     return quest && this.take(quest.id, standing);
   }
 
+  /** A quest that begins once its player uses what is there (`starts.use`), taken for them if they stand by it now. */
+  beginBy(
+    questId: string,
+    at: { x: number; z: number; time: TimeOfDay; weather: Weather },
+    standing: { level: number; visited: readonly string[] },
+  ): QuestRecord | undefined {
+    const quest = this.questOf(questId);
+    return quest && startsHere(quest, at, true) ? this.take(quest.id, standing) : undefined;
+  }
+
   /** The step a player is on in a quest. */
   stepOf(questId: string) {
     const quest = this.questOf(questId);

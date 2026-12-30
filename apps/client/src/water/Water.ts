@@ -152,6 +152,7 @@ export class Water {
   /** The share of foam at the edges, lines travelling in to the shore, and glints. */
   private readonly lively = uniform(1);
   private readonly mirror = uniform(REFLECTION_SHARE);
+  private readonly mirrors = uniform(1);
   /** Water black at any depth: the colour, how much there is of it, and circles as (x, z, radius). */
   private readonly blackColor = uniform(new THREE.Color(0x000000));
   private readonly black = uniform(0);
@@ -273,6 +274,11 @@ export class Water {
     to.pools?.slice(0, MAX_BLACK_POOLS).forEach(({ x, z, radius }, i) => {
       (this.blackPools.array[i] as THREE.Vector3).set(x, z, radius);
     });
+  }
+
+  /** Whether the mirrored picture is of this water, and not taken from the height of another. */
+  setMirrors(on: boolean): void {
+    this.mirrors.value = on ? 1 : 0;
   }
 
   /** Tells the water how steeply the camera looks down, in radians. */
@@ -482,7 +488,7 @@ export class Water {
         this.ruffle.mul(REFLECTION_GAPS_WIND).add(REFLECTION_GAPS),
         mx_noise_float(vec3(across.mul(0.12), upward.mul(3.5), t.mul(0.45))),
       );
-      share = picture.a.mul(streaks).mul(float(1).sub(foam)).mul(this.mirror);
+      share = picture.a.mul(streaks).mul(float(1).sub(foam)).mul(this.mirror).mul(this.mirrors);
     }
 
     return {

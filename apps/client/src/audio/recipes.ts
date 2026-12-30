@@ -14,6 +14,7 @@ import { type FightEffect, fightRecipes } from './fightRecipes';
 import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
 import { type HalfPintEffect, halfPintRecipes } from './halfPintRecipes';
 import { type HarbourEffect, harbourRecipes } from './harbourRecipes';
+import { type HighlornEffect, highlornRecipes } from './highlornRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
@@ -214,6 +215,7 @@ export type Effect =
   | HuntSound
   | BellowsEffect
   | CaveEffect
+  | HighlornEffect
   | WorksEffect
   | HarbourEffect
   | CalderaEffect
@@ -785,6 +787,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
   ...caveRecipes(tone, hiss),
+  ...highlornRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...smallRecipes(tone, hiss),
   ...toyRecipes(tone, hiss),

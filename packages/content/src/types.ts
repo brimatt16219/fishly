@@ -1865,6 +1865,8 @@ export interface IslandMap {
     drains?: true;
     /** Which water it is follows from its player's own dream. Without one it is none. */
     dreamt?: true;
+    /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
+    below?: true;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
@@ -2832,6 +2834,8 @@ export interface Quest {
     x: number;
     z: number;
     reach: number;
+    /** What the button says, where the player has to use what is there: merely coming by does not begin it. */
+    use?: string;
     time?: readonly TimeOfDay[];
     weather?: readonly Weather[];
     sight: QuestSight;

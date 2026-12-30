@@ -137,8 +137,12 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'drapes':
       return [
-        `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
-        `It takes it for night, and stops for ${moment.stops} s`,
+        moment.of === 'day'
+          ? `${moment.holds} s on a fish, and two curtains open on it: ${worth}`
+          : `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
+        moment.of === 'day'
+          ? `It blinks at the daylight, and stops for ${moment.stops} s`
+          : `It takes it for night, and stops for ${moment.stops} s`,
       ];
     case 'whirl':
       return [
@@ -172,6 +176,19 @@ function momentWords(moment: RodMoment): string[] {
         `Every ${moment.every} s something flies at a mark near the fish`,
         `Have the bar there and press the second key: ${worth}`,
         `If it hits your bar you lose ${moment.costs} s. Off the mark it goes by`,
+      ];
+    case 'bounce':
+      return [
+        `A round stone comes down near the fish every ${moment.flies} s`,
+        `Have your bar under it and it bounces: ${worth}`,
+        `Each time in a row is worth more, up to ${moment.most} times as much`,
+        'Let it fall, and you only wait for the next',
+      ];
+    case 'bolt':
+      return [
+        'A small storm drifts after the fish',
+        `${moment.holds} s on a fish under it, and lightning strikes: ${worth}`,
+        `The fish stops for ${moment.stops} s, and the cloud starts and has to come back`,
       ];
     case 'steam':
       return [
@@ -314,12 +331,21 @@ const WORDS: Words = {
     ),
   ],
   grows: ({ coat }) => [`Feed it ${coatName(coat)} fish and it grows`],
-  leaves: ({ every, seconds, coat }) => [
-    every === 1
-      ? `Each clean catch leaves its light in the water for ${seconds} s`
-      : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
-    `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
-  ],
+  leaves: ({ every, seconds, coat, luck, of }) => {
+    if (of === 'storm') {
+      return [
+        `Every ${every} clean catches a small storm stands over the water for ${seconds} s`,
+        `Under it fish bite sooner for all${luck ? `, with ${percent(luck - 1)} more luck` : ''}`,
+      ];
+    }
+    return [
+      every === 1
+        ? `Each clean catch leaves its light in the water for ${seconds} s`
+        : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
+      `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
+    ];
+  },
+  perfect: (gives) => givesWords(gives).map((words) => `After a perfect cast: ${words}`),
   byWeather: (kinds) =>
     Object.entries(kinds).map(
       ([weather, stats]) => `${statWords(stats)} in ${WEATHER_WORDS[weather as Weather]}`,

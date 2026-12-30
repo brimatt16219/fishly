@@ -100,6 +100,9 @@ const DREAM = { stays: 90, over: 2.7 };
 const POSSER = { over: 0.75, stays: 1.6, dips: 0.2 };
 const DRAPES = { waits: 5, wide: 1.9, stays: 1.7 };
 const GLASS = { over: 0.75, stays: 5.5 };
+const STONE = { flies: 1.5, high: 2.6, out: 1.5, sinks: 0.5 };
+const STORM = { waits: 6, over: 3.3, strikes: 0.34, stays: 1.5 };
+const ANSWER = { stays: 3.2, over: 1.5 };
 const HALF = { stays: 8, over: 2.9 };
 const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
 const SPRAT = { flies: 0.42 };
@@ -157,7 +160,7 @@ export class MomentShow {
     const at = this.options.where(who);
     if (!at) {
       // These are told of while the bobber is still on its way through the air.
-      if (kind === 'ship' || kind === 'dream' || kind === 'half') {
+      if (kind === 'ship' || kind === 'dream' || kind === 'half' || kind === 'answer') {
         this.awaited.set(who, { kind, n, isOwn, until: this.seconds + 3 });
       }
       return;
@@ -229,6 +232,15 @@ export class MomentShow {
         break;
       case 'steam':
         this.vents(who, n, here, isOwn);
+        break;
+      case 'bounce':
+        this.stone(who, n, here, isOwn);
+        break;
+      case 'bolt':
+        this.storm(who, n, here, isOwn);
+        break;
+      case 'answer':
+        this.answer(who, here, isOwn);
         break;
     }
   }
@@ -394,6 +406,106 @@ export class MomentShow {
       );
       live.object.rotation.set(live.age * 11, 0, live.age * 9);
       live.object.scale.setScalar(1.2 * (1 - t * t * 0.9));
+    });
+  }
+
+  /** A round stone that skips from one spot to the next round the line, and sinks if nobody is under it. */
+  private stone(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const mine = this.live.filter((one) => one.who === who && one.kind === 'bounce');
+    const last = mine.at(-1)?.object.position.clone();
+    for (const one of mine) this.drop(one);
+    const from = last ?? at.bobber.clone().setY(this.level(at.bobber) + STONE.high * 1.6);
+    if (n === 0) {
+      this.sound('momentSunk', at, isOwn);
+      this.options.splash(from.x, from.z, 14, 1.6);
+      this.options.ripple(from.x, from.z);
+      return;
+    }
+    const isThrown = n > 6;
+    if (!isThrown) {
+      this.sound('momentBounce', at, isOwn, { note: n });
+      this.options.ripple(from.x, from.z);
+      this.spray(from.x, from.y + 0.2, from.z, 8 + n * 4, n >= 4 ? LIGHTS : FOAM, {
+        up: 2 + n * 0.2,
+        out: 1.6,
+      });
+      if (n >= 6 && isOwn) this.options.shake(1, 0.15);
+    }
+    const way = random() * Math.PI * 2;
+    const [dx, dz] = [Math.sin(way) * STONE.out, Math.cos(way) * STONE.out];
+    this.add(who, 'bounce', 'moment-stone', 0, STONE.flies + 0.4, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / STONE.flies);
+      const high = isThrown ? 1.6 * (1 - t * t) : 4 * t * (1 - t);
+      live.object.position.set(
+        from.x + (bobber.x + dx - from.x) * t,
+        this.level(bobber) + 0.2 + high * STONE.high,
+        from.z + (bobber.z + dz - from.z) * t,
+      );
+      live.object.rotation.set(live.age * 5, 0, live.age * 3.4);
+    });
+  }
+
+  /** A small storm that comes over the line, grumbles, and strikes. */
+  private storm(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    for (const one of this.live.filter((one) => one.who === who && one.kind === 'bolt')) {
+      this.drop(one);
+    }
+    this.sound(n === 1 ? 'momentBolt' : 'momentGrumble', at, isOwn);
+    const lasts = n === 1 ? STORM.stays : STORM.waits;
+    this.add(who, 'bolt', 'moment-storm', 0, lasts, at, (live, delta) => {
+      const { bobber } = live.at;
+      const come = n === 1 ? 1 : out(live.age / 0.9);
+      const goes = share((live.lasts - live.age) / 0.5);
+      const over = this.level(bobber) + STORM.over + Math.sin(live.age * 1.7) * 0.12;
+      live.object.position.set(bobber.x, over + (1 - come) * 1.4, bobber.z);
+      this.faces(live.object);
+      live.object.scale.setScalar(Math.max(0.01, come * goes));
+      if (random() < delta * 30 * this.options.sparks.share) {
+        this.options.sparks.add({
+          x: bobber.x + between(-1.1, 1.1),
+          y: over - 0.1,
+          z: bobber.z + between(-0.7, 0.7),
+          vy: -6,
+          life: STORM.over / 6,
+          ramp: FOAM,
+          shapes: ['dot'],
+        });
+      }
+    });
+    if (n !== 1) return;
+    const { x, y, z } = at.bobber;
+    this.flash(at, FOAM, 18);
+    this.options.splash(x, z, 30, 2.4);
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, 26, SUNNY, { up: 3, out: 2.4 });
+    if (isOwn) this.options.shake(2, 0.2);
+    this.add(who, 'bolt', 'moment-bolt', 0, STORM.strikes, at, (live) => {
+      const { bobber } = live.at;
+      live.object.position.set(bobber.x, this.level(bobber), bobber.z);
+      this.faces(live.object);
+      // Twice, as lightning does. Whoever wants less flashing sees it once, and it fades.
+      const t = live.age / live.lasts;
+      const isSeen = this.options.isCalm() || t < 0.4 || t > 0.6;
+      live.object.scale.set(isSeen ? 1 - t * 0.6 : 0.01, STORM.over / 2.6, 1);
+    });
+  }
+
+  /** A perfect cast is answered: a pale bell over the water that swings once. */
+  private answer(who: string, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentAnswer', at, isOwn);
+    this.flash(at, SUNNY, 14);
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.4, z, 20, SUNNY, { up: 1.4, out: 3 });
+    this.add(who, 'answer', 'moment-bell', 0, ANSWER.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const seen = Math.min(out(live.age / 0.5), share((live.lasts - live.age) / 0.8));
+      live.object.position.set(bobber.x, this.level(bobber) + ANSWER.over, bobber.z);
+      this.faces(live.object);
+      live.object.rotation.z = Math.sin(live.age * 4.4) * 0.5 * (1 - live.age / live.lasts);
+      live.object.scale.setScalar(Math.max(0.01, seen));
+      if (random() < delta * 10 * this.options.sparks.share) this.mote(live.object, SUNNY);
     });
   }
 
@@ -1058,43 +1170,62 @@ export class MomentShow {
   }
 
   /** Two curtains run in from both sides on their rings, and shut on the fish. */
-  private drapes(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+  private drapes(who: string, told: number, at: AtTheReel, isOwn: boolean): void {
+    // Two of the day, which open, and two of the night, which shut.
+    const isDay = told >= 2;
+    const n = isDay ? told - 2 : told;
+    const colours = isDay ? SUNNY : NIGHT;
     const hang = this.live.filter((one) => one.who === who && one.kind === 'drapes');
     const isShut = n === 1;
     if (!isShut && hang.length > 0) return;
     for (const one of hang) this.drop(one);
-    this.sound(isShut ? 'momentDrawn' : 'momentRings', at, isOwn);
+    this.sound(isShut ? (isDay ? 'momentOpened' : 'momentDrawn') : 'momentRings', at, isOwn);
     if (isShut) {
       const { x, y, z } = at.bobber;
-      this.flash(at, NIGHT, 16);
+      this.flash(at, colours, 16);
       this.options.splash(x, z, 14, 1.4);
       this.options.ripple(x, z);
-      this.spray(x, y + 1.6, z, 24, NIGHT, { up: 1.6, out: 2.6 });
+      this.spray(x, y + 1.6, z, isDay ? 40 : 24, colours, { up: isDay ? 2.6 : 1.6, out: 2.6 });
     }
     for (const side of [-1, 1]) {
       const lasts = isShut ? DRAPES.stays : DRAPES.waits;
-      this.add(who, 'drapes', 'moment-curtain', side < 0 ? 0 : 1, lasts, at, (live, delta) => {
-        const { bobber } = live.at;
-        const right = this.options.right().clone().setY(0).normalize();
-        // Before the bobber, as seen from here, so that the fish is behind them.
-        const [fx, fz] = [-right.z * 0.5, right.x * 0.5];
-        const goes = share((live.lasts - live.age) / 0.4);
-        const come = isShut ? out(live.age / 0.18) : out(live.age / 0.7);
-        const apart = isShut ? 1 - come * 0.62 : 1.5 - come * 0.5;
-        const off = side * (apart * DRAPES.wide * 0.8 + (1 - goes) * 1.2);
-        const drop = isShut ? 0 : (1 - come) * 0.8;
-        live.object.position.set(
-          bobber.x + right.x * off + fx,
-          this.level(bobber) - drop,
-          bobber.z + right.z * off + fz,
-        );
-        this.faces(live.object);
-        live.object.rotation.z = Math.sin(live.age * 5 + side) * 0.03;
-        const wide = isShut ? 1.12 : 0.6 + share(live.age / 4) * 0.3;
-        live.object.scale.set(Math.max(0.01, wide * goes), Math.max(0.01, come), 1);
-        if (isShut && random() < delta * 8 * this.options.sparks.share)
-          this.mote(live.object, NIGHT);
-      });
+      this.add(
+        who,
+        'drapes',
+        'moment-curtain',
+        (side < 0 ? 0 : 1) + (isDay ? 2 : 0),
+        lasts,
+        at,
+        (live, delta) => {
+          const { bobber } = live.at;
+          const right = this.options.right().clone().setY(0).normalize();
+          // Before the bobber, as seen from here, so that the fish is behind them.
+          const [fx, fz] = [-right.z * 0.5, right.x * 0.5];
+          const goes = share((live.lasts - live.age) / 0.4);
+          const come = isShut ? out(live.age / 0.18) : out(live.age / 0.7);
+          // Those of the day come in shut, and fly apart as they are drawn.
+          const apart = isDay
+            ? isShut
+              ? 0.42 + come * 1.1
+              : 1.2 - come * 0.75
+            : isShut
+              ? 1 - come * 0.62
+              : 1.5 - come * 0.5;
+          const off = side * (apart * DRAPES.wide * 0.8 + (1 - goes) * 1.2);
+          const drop = isShut ? 0 : (1 - come) * 0.8;
+          live.object.position.set(
+            bobber.x + right.x * off + fx,
+            this.level(bobber) - drop,
+            bobber.z + right.z * off + fz,
+          );
+          this.faces(live.object);
+          live.object.rotation.z = Math.sin(live.age * 5 + side) * 0.03;
+          const wide = isShut ? 1.12 : 0.6 + share(live.age / 4) * 0.3;
+          live.object.scale.set(Math.max(0.01, wide * goes), Math.max(0.01, come), 1);
+          if (isShut && random() < delta * 8 * this.options.sparks.share)
+            this.mote(live.object, colours);
+        },
+      );
     }
   }
 

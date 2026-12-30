@@ -9,6 +9,7 @@ import { LOW_BOATS } from '../boats.ts';
 import { FESTIVALS } from '../festivals.ts';
 import { GUILDS } from '../guilds.ts';
 import { FAR_LIGHT_AT } from '../halfMade.ts';
+import { HIGHLORN_SPANS } from '../places/highlorn/shape.ts';
 import { HIGH_BRIDGE, LOW_BRIDGE } from '../places/rosewater/shape.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
@@ -48,6 +49,8 @@ export {
 } from '../places/ebbStreet.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
+export { HIGHLORN_AT, LEVEL as HIGHLORN_LEVEL } from '../places/highlorn/at.ts';
+export { SHAPE as HIGHLORN_SHAPE, TARN_WATER } from '../places/highlorn/shape.ts';
 export { LAMP_HEIGHT } from '../places/hollowkeel/light.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
@@ -79,7 +82,7 @@ export {
   UNMOVED_LAST,
   UNMOVED_POOL,
 } from '../places/theUnmoved.ts';
-export { UPBEAT_AT, UPBEAT_SHAPE } from '../places/theUpbeat.ts';
+export { UPBEAT_AT, UPBEAT_SHAPE, UPBEAT_UP } from '../places/theUpbeat.ts';
 export {
   CAP_REST,
   STEM_DOOR,
@@ -256,7 +259,7 @@ export const SEA_MAP: IslandMap = {
   ],
   pools: ISLETS.flatMap(({ pools = [] }) =>
     pools.map(
-      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt }) => ({
+      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt, below }) => ({
         habitat,
         area,
         y,
@@ -264,6 +267,7 @@ export const SEA_MAP: IslandMap = {
         ...(liquid && { liquid }),
         ...(drains && { drains }),
         ...(dreamt && { dreamt }),
+        ...(below && { below }),
       }),
     ),
   ),
@@ -277,7 +281,12 @@ export const SEA_MAP: IslandMap = {
     deep: { habitat: 'deep', from: SEA.waters.deep, clear: SEA.waters.clear },
     places: SEA.places,
   },
-  spans: { [HIGH_BRIDGE]: 'all', [LOW_BRIDGE]: LOW_BOATS, 'burn-courtesy': LOW_BOATS },
+  spans: {
+    [HIGH_BRIDGE]: 'all',
+    [LOW_BRIDGE]: LOW_BOATS,
+    'burn-courtesy': LOW_BOATS,
+    ...HIGHLORN_SPANS,
+  },
   walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
   obstacles: [
     ...LANTERNQUAY_MAP.obstacles,

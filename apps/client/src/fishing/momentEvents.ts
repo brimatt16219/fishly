@@ -22,12 +22,15 @@ import {
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
+ *   Of the curtains for the day 2 and 3: they hang there, and they open.
  * - `whirl`: 0, it opens; 1, it shuts over the fish.
  * - `shots`: 0, one lies ready; 1, it is fired.
  * - `ring`: how many hits in a row, on each of them; 0, a row of three or more is over.
  * - `breaks`: 0, a blow; 1, the blow with which it breaks; 2, a piece is gathered; 3, it is whole again.
  * - `parry`: 0, something sets out; 1, it is sent back; 2, it has hit the bar.
  * - `steam`: 1, the tank is let go; 2, it still blows off as the fight begins.
+ * - `bounce`: how many times in a row, on each of them; 0, it is gone; 12, another is thrown.
+ * - `bolt`: 0, it grumbles; 1, it strikes.
  * - `taps`: how many have counted since the fish was last wrung out; 0, it is wrung out now.
  * - `tune`: 0 to 9, the note that was hit; 12, the fish has fallen asleep.
  */
@@ -38,6 +41,8 @@ export interface MomentEvent {
 
 /** So many notes until the tune begins again: two rounds of five. */
 export const TUNE_NOTES = 10;
+/** A ball is thrown. */
+export const THROWN = 12;
 /** The fish is asleep. */
 export const ASLEEP = 12;
 /** Steps off the fish after which its going on tiptoe is told of again. */
@@ -78,6 +83,15 @@ function eventOf(
     case 'parry':
       if (struck) return after.count > 0 ? 1 : 2;
       return step >= moment.every && step % moment.every === 0 ? 0 : undefined;
+    case 'bounce':
+      if (struck) return after.count;
+      if (after.done !== before.done) return 0;
+      return step === Math.max(moment.rests, after.near) ? THROWN : undefined;
+    case 'bolt':
+      if (struck) return 1;
+      return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
+        ? 0
+        : undefined;
     case 'steam':
       return struck ? 1 : step === 0 && moment.left > 0 ? 2 : undefined;
     case 'falls': {
@@ -105,11 +119,13 @@ function eventOf(
     case 'slam':
     case 'hand':
     case 'grapnel':
-    case 'drapes':
-      if (struck) return 1;
+    case 'drapes': {
+      const first = moment.kind === 'drapes' && moment.of === 'day' ? 2 : 0;
+      if (struck) return first + 1;
       return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
-        ? 0
+        ? first
         : undefined;
+    }
   }
 }
 

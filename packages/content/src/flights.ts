@@ -181,6 +181,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'highlorn',
+    line: 'It has all been here for a long time',
+    seconds: 6,
+    // In from the sea, up past the great arch, over the brink and its clouds, to the lake at the top.
+    stops: [
+      [46, 12, 58],
+      [30, 40, 6],
+      [-24, 46, -14],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -221,15 +232,6 @@ export const FLIGHTS: readonly Flight[] = [
     stops: [
       [-6, 0, 14],
       [0, 0, -4],
-    ],
-  },
-  {
-    place: 'whistling-arches',
-    line: 'Three arches, and one wind',
-    seconds: 4.2,
-    stops: [
-      [-16, 6, -8],
-      [6, 5, -8],
     ],
   },
   {
@@ -332,17 +334,6 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 3, 6],
     ],
   },
-  // Low over the water where they listen, once round, and in to the stage.
-  {
-    place: 'the-upbeat',
-    line: 'Any moment now',
-    seconds: 5,
-    stops: [
-      [-22, 7, -14],
-      [14, 5, -9],
-      [0, 3, 4],
-    ],
-  },
   // Round the ring once, and in to the stone.
   {
     place: 'lodestone-rock',
@@ -379,15 +370,6 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   { place: 'cinderbloom-beds', line: 'Mind the ash', seconds: 3.4, stops: [[0, 1.5, 0]] },
-  {
-    place: 'kitehook-bluff',
-    line: 'As far up as the land goes',
-    seconds: 4.4,
-    stops: [
-      [-4, 5, -2.4],
-      [12, 3, -0.6],
-    ],
-  },
   {
     place: 'slagwater-cut',
     line: 'Fire on the one side, sea on the other',

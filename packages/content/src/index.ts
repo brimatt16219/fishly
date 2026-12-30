@@ -34,6 +34,7 @@ import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
+import { HIGHLORN_FISH } from './fish/highlorn.ts';
 import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
@@ -312,6 +313,7 @@ export { GEMS, type GemRules, type GemSeam } from './gems.ts';
 export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export {
+  type CarryCourse,
   GLIDER_STYLES,
   GLIDES,
   type GlideCourse,
@@ -857,6 +859,7 @@ export const FISH: readonly FishSpecies[] = [
   ...OWLIGHT_FISH,
   ...ROSEWATER_FISH,
   ...BURNISHAW_FISH,
+  ...HIGHLORN_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

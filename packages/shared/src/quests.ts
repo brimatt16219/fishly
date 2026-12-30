@@ -147,13 +147,17 @@ export function mayGiveUp(quest: Quest, record: QuestRecord): boolean {
   });
 }
 
-/** Whether a quest begins by itself for somebody standing here now. */
+/** The spot of a `use` request that begins a quest, where that takes a press (`starts.use`). */
+export const BEGINS = 'begins';
+
+/** Whether a quest begins for somebody standing here now: by itself, or because they `used` what is there. */
 export function startsHere(
   quest: Quest,
   at: { x: number; z: number; time: TimeOfDay; weather: Weather },
+  used = false,
 ): boolean {
   const { starts } = quest;
-  if (!starts || !holdsNow(starts, at)) return false;
+  if (!starts || !holdsNow(starts, at) || used !== (starts.use !== undefined)) return false;
   return Math.hypot(at.x - starts.x, at.z - starts.z) <= starts.reach;
 }
 

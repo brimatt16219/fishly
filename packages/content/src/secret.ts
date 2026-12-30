@@ -138,6 +138,7 @@ import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
 import { HALF_PINT_UPPER_SECRETS } from './secret/halfPintUpper.ts';
+import { HIGHLORN_SECRETS } from './secret/highlorn.ts';
 import { HOLLOWKEEL_SECRETS } from './secret/hollowkeel.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
@@ -377,6 +378,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OWLIGHT_SECRETS,
   ...ROSEWATER_SECRETS,
   ...BURNISHAW_SECRETS,
+  ...HIGHLORN_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

@@ -10,7 +10,15 @@ import { endsOf, freeBefore, stairEnds, Ways } from './ways.ts';
  * each district is nowhere under 2 m. `pnpm island <id>` measures finer, and says where it is.
  * A new big island goes into this list when it is done.
  */
-const FINISHED = ['hollowkeel', 'simmerdown', 'crookgable', 'owlight', 'rosewater', 'burnishaw'];
+const FINISHED = [
+  'hollowkeel',
+  'simmerdown',
+  'crookgable',
+  'owlight',
+  'rosewater',
+  'burnishaw',
+  'highlorn',
+];
 const walk = new WalkMap(SEA_MAP);
 const island = (id: string) => {
   const place = placeNamed(SEA, id);
@@ -40,6 +48,16 @@ describe('the ways of the finished islands', () => {
     for (const one of people) expect(ways.to(one)?.wide ?? 0, one.name).toBeGreaterThanOrEqual(2);
     const ends = [...endsOf(SEA_MAP, place), ...BROAD_STAIRS.flatMap(stairEnds)];
     expect(ends.length).toBeGreaterThan(30);
+    for (const end of ends) {
+      const where = `${end.name} at ${end.x - place.x}, ${end.z - place.z}`;
+      expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);
+    }
+  });
+
+  it('has free level ground at both ends of every stair and bridge of Highlorn', () => {
+    const { place } = island('highlorn');
+    const ends = endsOf(SEA_MAP, place);
+    expect(ends.length).toBeGreaterThan(8);
     for (const end of ends) {
       const where = `${end.name} at ${end.x - place.x}, ${end.z - place.z}`;
       expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);

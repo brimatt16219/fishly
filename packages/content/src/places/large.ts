@@ -3,6 +3,7 @@ import { SUNKEN_CHOIR } from './choir/index.ts';
 import { CROOKGABLE } from './crookgable/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { GODSDEEP_TOWN } from './godsdeep/index.ts';
+import { HIGHLORN } from './highlorn/index.ts';
 import { HOLLOWKEEL } from './hollowkeel/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
@@ -36,6 +37,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   OWLIGHT,
   ROSEWATER,
   BURNISHAW,
+  HIGHLORN,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

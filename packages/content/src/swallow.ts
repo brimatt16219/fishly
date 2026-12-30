@@ -33,11 +33,14 @@ export const SWALLOW_JOINTS = {
 
 /** The corners of her way from each place to the next, by the order of `SWALLOW_SPOTS`: she goes round what stands between. */
 const VIA: readonly (readonly Corner[])[] = [
-  // Between Simmerdown and Rosewater, and past the warm shore of Emberjaw Caldera.
+  // Between Simmerdown and Rosewater, past the warm shore of Emberjaw Caldera, and between Highlorn and the Overlock.
   [
     [20, -390],
     [200, -395],
     [430, -350],
+    [570, -250],
+    [597, -150],
+    [597, -80],
   ],
   // Round the Lending Rocks, and past Coral Steps.
   [

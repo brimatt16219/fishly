@@ -105,7 +105,7 @@ export const EMBER_FOLK: readonly Townsperson[] = [
     neck: 1.23,
     greeting: 'She is pulling well today!',
     lines: [
-      'You cannot throw a line into a cloud. It has nothing to land on. So we hang it from a kite.',
+      'This cloud is a young one, and carries nothing. Up at the brink it does. Here we hang the bait from a kite.',
       'Stand at the brink and hold. Up she goes. Let go when the bait is as high as you want it.',
       'Some of them never leave the cloud, some go about over it, and some only come where it is thin and blue.',
       'If you hold too long she comes down again, and then she goes up again. She has all day, and so do I.',

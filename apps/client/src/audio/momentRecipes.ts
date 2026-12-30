@@ -47,7 +47,13 @@ export type MomentEffect =
   | 'momentThrown'
   | 'momentParried'
   | 'momentStruck'
-  | 'momentSteam';
+  | 'momentSteam'
+  | 'momentOpened'
+  | 'momentBounce'
+  | 'momentSunk'
+  | 'momentGrumble'
+  | 'momentBolt'
+  | 'momentAnswer';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -483,6 +489,79 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         attack: 0.1,
         decay: 1.9,
       });
+    },
+    momentOpened: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 900,
+        to: 3400,
+        peak: 0.1,
+        attack: 0.04,
+        decay: 0.3,
+      });
+      for (const [i, from] of [523, 659, 784, 1047].entries()) {
+        tone(kit, out, when + 0.08 + i * 0.05, { wave: 'triangle', from, peak: 0.09, decay: 0.7 });
+      }
+      return when + 1;
+    },
+    momentBounce: (kit, out, when, { note = 1 }) => {
+      const from = ROW[Math.min(ROW.length, Math.max(1, note)) - 1] ?? 523;
+      hiss(kit, out, when, { filter: 'lowpass', from: 1300, to: 400, peak: 0.13, decay: 0.07 });
+      tone(kit, out, when, {
+        wave: 'sine',
+        from: from * 0.5,
+        to: from * 0.42,
+        peak: 0.16,
+        decay: 0.16,
+      });
+      return tone(kit, out, when + 0.02, { wave: 'triangle', from, peak: 0.09, decay: 0.3 });
+    },
+    momentSunk: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1000, to: 220, peak: 0.12, decay: 0.3 });
+      return tone(kit, out, when, { wave: 'sine', from: 240, to: 90, peak: 0.12, decay: 0.28 });
+    },
+    momentGrumble: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 130,
+        to: 80,
+        peak: 0.24,
+        attack: 0.25,
+        decay: 1,
+      }),
+    momentBolt: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 3200, to: 900, peak: 0.16, decay: 0.09 });
+      tone(kit, out, when + 0.02, {
+        wave: 'triangle',
+        from: 1568,
+        to: 392,
+        peak: 0.08,
+        decay: 0.2,
+      });
+      // The rumble after it is what lasts longest.
+      return hiss(kit, out, when + 0.05, {
+        filter: 'lowpass',
+        from: 420,
+        to: 70,
+        peak: 0.3,
+        decay: 1.1,
+      });
+    },
+    // One bell, near, and then the other, far off.
+    momentAnswer: (kit, out, when) => {
+      for (const [at, from, peak] of [
+        [0, 392, 0.14],
+        [0.5, 587, 0.07],
+      ] as const) {
+        tone(kit, out, when + at, { wave: 'sine', from, peak, decay: 1.8 });
+        tone(kit, out, when + at, {
+          wave: 'triangle',
+          from: from * 2.4,
+          peak: peak * 0.35,
+          decay: 0.9,
+        });
+      }
+      return when + 2.4;
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

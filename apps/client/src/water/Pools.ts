@@ -37,6 +37,7 @@ import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 const FOAM = 0xfffdf2;
 const LIGHT = 0xd3f5e6;
+const COLD_FALL = { body: 0x9cbcd4, streak: 0xd4e6f4 } as const;
 const FALL_COLORS = { body: 0x7fd9d0, streak: 0xc9f2e0, foam: 0xfffdf2 } as const;
 /** The most falls whose landing is seen at once. */
 const MOST_LANDINGS = 12;
@@ -46,6 +47,9 @@ const PIECE = 0.9;
 const LAVA_PIECE = 1.7;
 /** How many pieces a fall's sheet is cut into, so that it can bend as it drops. */
 const FALL_PIECES = 6;
+/** A cold fall higher than this is blown apart on its way, and how round the lip is that it comes over, in metres. */
+const TALL = 14;
+const LIP = 1.5;
 
 type FloatNode = THREE.Node<'float'>;
 type Vec3Node = THREE.Node<'vec3'>;
@@ -91,8 +95,11 @@ export function landFalls(falls: readonly Fall[], x: number, z: number): void {
       : [...falls].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
   landings.array.forEach((landing, index) => {
     const fall = index < MOST_LANDINGS ? nearest[index] : undefined;
-    if (fall) (landing as THREE.Vector3).set(fall.x, fall.z + fall.out, fall.width / 2);
-    else (landing as THREE.Vector3).set(1e5, 1e5, 0);
+    if (fall) {
+      const turn = ((fall.turn ?? 0) * Math.PI) / 180;
+      const [x, z] = [fall.x + Math.sin(turn) * fall.out, fall.z + Math.cos(turn) * fall.out];
+      (landing as THREE.Vector3).set(x, z, fall.width / 2);
+    } else (landing as THREE.Vector3).set(1e5, 1e5, 0);
   });
 }
 
@@ -157,6 +164,11 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
   const across = uv().x;
   const down = uv().y;
   const edge = attribute('edge', 'float') as unknown as FloatNode;
+  const kind = attribute('cold', 'float') as unknown as FloatNode;
+  const cold = kind.min(1);
+  // From high up it comes over the lip in strands, and is blown apart before it is down.
+  const tall = step(1.5, kind);
+  const share = attribute('share', 'float') as unknown as FloatNode;
   const t = seconds;
   // Streaks as wide as two game pixels, each falling at its own pace.
   const strand = floor(across.mul(8));
@@ -166,12 +178,14 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
   const bright = step(fract(fallen.mul(0.8).add(chance.mul(3.3))), 0.16);
   // It breaks white at the lip and near the bottom.
   const lip = step(down, float(0.12));
-  const foot = step(float(0.82), attribute('share', 'float') as unknown as FloatNode).mul(
-    step(0.35, fract(fallen.mul(1.7).add(chance))),
-  );
+  const foot = step(float(0.82), share).mul(step(0.35, fract(fallen.mul(1.7).add(chance))));
   const white = bright.max(lip).max(foot);
   material.colorNode = mix(
-    mix(colour(FALL_COLORS.body), colour(FALL_COLORS.streak), streak),
+    mix(
+      mix(colour(FALL_COLORS.body), colour(COLD_FALL.body), cold),
+      mix(colour(FALL_COLORS.streak), colour(COLD_FALL.streak), cold),
+      streak,
+    ),
     colour(FALL_COLORS.foam),
     white,
   );
@@ -182,8 +196,15 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
       .add(0.09),
     edge,
   );
+  const begins = step(fract(chance.mul(29.7)).mul(0.9), down);
+  const thins = share.sub(0.3).max(0).mul(1.15);
+  const drops = step(
+    thins.mul(fract(chance.mul(41.3)).mul(0.7).add(0.65)),
+    fract(fallen.mul(0.31).add(chance.mul(9))),
+  );
+  const whole = ragged.mul(mix(float(1), begins.mul(drops), tall));
   const strands = amount && step(fract(chance.mul(17.3)), amount).mul(step(0.004, amount));
-  material.opacityNode = strands ? ragged.mul(strands) : ragged;
+  material.opacityNode = strands ? whole.mul(strands) : whole;
   material.alphaTest = 0.5;
   return material;
 }
@@ -313,25 +334,34 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   const uvs: number[] = [];
   const edges: number[] = [];
   const shares: number[] = [];
+  const colds: number[] = [];
   const indices: number[] = [];
-  for (const { x, z, out, from, to, width } of falls) {
+  for (const { x, z, out, from, to, width, cold, turn = 0 } of falls) {
+    const [sin, cos] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
     const start = positions.length / 3;
-    for (let i = 0; i <= FALL_PIECES; i++) {
-      const share = i / FALL_PIECES;
+    const isTall = cold === true && from - to > TALL;
+    const pieces = isTall ? FALL_PIECES * 2 : FALL_PIECES;
+    for (let i = 0; i <= pieces; i++) {
+      // Of a tall one the most pieces lie at the lip, which it comes over in a round bend.
+      const share = isTall ? (i / pieces) ** 2.2 : i / pieces;
       // Thrown water: as far out as the square root of how far it has dropped.
       const y = from + (to - from) * share;
-      const at = z + out * Math.sqrt(share);
+      const bend = Math.min(1, (share * (from - to)) / LIP);
+      const far =
+        out * Math.sqrt(share) - (isTall ? LIP * (1 - Math.sqrt(1 - (1 - bend) ** 2)) : 0);
       for (const [side, edge] of [
         [-0.5, 0],
         [0, width / 2],
         [0.5, 0],
       ] as const) {
-        positions.push(x + side * width, y, at);
+        const aside = side * width;
+        positions.push(x + aside * cos + far * sin, y, z - aside * sin + far * cos);
         uvs.push((side + 0.5) * width + x, (from - to) * share);
         edges.push(edge);
         shares.push(share);
+        colds.push(isTall ? 2 : cold ? 1 : 0);
       }
-      if (i === FALL_PIECES) continue;
+      if (i === pieces) continue;
       const row = start + i * 3;
       for (const k of [0, 1]) {
         indices.push(row + k, row + k + 3, row + k + 1, row + k + 1, row + k + 3, row + k + 4);
@@ -342,6 +372,7 @@ export function fallShape(falls: readonly Fall[]): THREE.BufferGeometry {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('edge', new THREE.Float32BufferAttribute(edges, 1));
+  geometry.setAttribute('cold', new THREE.Float32BufferAttribute(colds, 1));
   geometry.setAttribute('share', new THREE.Float32BufferAttribute(shares, 1));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();

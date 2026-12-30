@@ -221,8 +221,8 @@ export class RodWorks {
     for (const seat of this.room.seats()) this.tell(seat, { type: 'left', all });
   }
 
-  /** What a cast gains that comes down in one: a shorter wait, and a chance of its coat. */
-  at(x: number, z: number): Pick<Left['leaves'], 'wait' | 'coat'> | undefined {
+  /** What a cast gains that comes down in one: a shorter wait, a chance of its coat, and luck. */
+  at(x: number, z: number): Pick<Left['leaves'], 'wait' | 'coat' | 'luck'> | undefined {
     const found = this.lying().find((one) => Math.hypot(one.x - x, one.z - z) <= one.leaves.radius);
     return found?.leaves;
   }

@@ -225,6 +225,19 @@ export const WARES: readonly WareStand[] = [
         wares: [rod('some-assembly-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
       }),
     ),
+  // Before Rurik Stane's house on Highlorn.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('stones-throw-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'midway-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('stones-throw-rod', -1.1, -0.9), bait('silver-minnow', 1.2, -0.9, 'bit-jar')],
+      }),
+    ),
   // Beside Amabel Wick, who sells the one rod, and something that sticks.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('crumbs-rod'))

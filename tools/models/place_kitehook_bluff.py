@@ -52,17 +52,17 @@ def _inside(corners, x, z):
 @bluff("isle-kitehook-bluff", sits="water")
 def isle_kitehook_bluff(m, v):
     shore = m.uneven(outline(_SHAPE["land"]["shore"]), 3.0, 0.3)
-    m.land(shore, SHORE, -1.1, 1.9).paint("lagoonSand")
-    m.land(grow(shore, 0.3), 0.1, -1.2, 1.6).paint("sand")
+    m.land(shore, SHORE, -1.1, 1.9).paint("dawnAsh")
+    m.land(grow(shore, 0.3), 0.1, -1.2, 1.6).paint("fenStone")
     # The headland, in layers, each a little proud of the one over it.
     top = outline(_SHAPE["top"])
-    layers = ((0.2, 1.35, 0.55, "bluffRockDark"), (1.3, 2.35, 0.36, "bluffRock"), (2.3, 3.1, 0.2, "ivoryWarm"), (3.05, 3.75, 0.1, "bluffRock"), (3.7, TOP - 0.12, 0.0, "bluffRockDark"))
+    layers = ((0.2, 1.35, 0.55, "rockDark"), (1.3, 2.35, 0.36, "rock"), (2.3, 3.1, 0.2, "dawnAsh"), (3.05, 3.75, 0.1, "rock"), (3.7, TOP - 0.12, 0.0, "rockDark"))
     for i, (low, high, by, colour) in enumerate(layers):
         edge = m.uneven(grow(top, by), 2.6, 0.14)
         m.land(edge, high, low, 0.1).paint(colour)
     # Fallen pieces at its foot, on the side one walks.
     for x, z, size in ((-15.6, 11.4, 0.8), (-17.4, 9.8, 0.6), (-20.4, 2.6, 0.7), (-3.0, 12.2, 0.7), (-2.0, 13.0, 0.45), (-19.2, -10.4, 0.9)):
-        m.rock(size, 0.26).at(x, SHORE, z).turn(m.between(0, 180)).paint("bluffRock" if size > 0.6 else "bluffRockDark")
+        m.rock(size, 0.26).at(x, SHORE, z).turn(m.between(0, 180)).paint("rock" if size > 0.6 else "rockDark")
     sea_floor(m, shore, 2.0, 6, "seabed", "seabedDeep")
 
 
@@ -70,16 +70,16 @@ def isle_kitehook_bluff(m, v):
 def isle_kitehook_green(m, v):
     """The grass on top, short, and combed all one way by the wind."""
     top = outline(_SHAPE["top"])
-    m.land(top, TOP, -0.1, -0.5).paint("bluffGrass")
+    m.land(top, TOP, -0.1, -0.5).paint("stormMossLight")
     for x, z, across, deep in ((-11, -4, 4.4, 2.6), (-3, -13, 4.6, 2.2), (-4, 3.4, 3.6, 2.0), (1.8, -7.6, 2.4, 3.0), (-13, 4.6, 2.8, 1.8)):
         patch = [(x + px * across - pz * deep * 0.5, z + pz * deep + px * across * 0.4) for px, pz in m.uneven(ring(1, 10), 9, 0.12)]
         patch = [p for p in patch if _inside(grow(top, -0.6), *p)]
         if len(patch) > 4:
-            m.land(patch, TOP + 0.015, TOP - 0.1, 0.05).paint("bluffGrassSun")
+            m.land(patch, TOP + 0.015, TOP - 0.1, 0.05).paint("weedGrey")
     # Worn bare where people stand to fly a kite.
     for x, z, across, deep in ((5.0, 0.4, 0.95, 2.6), (3.2, 6.2, 1.5, 0.9), (6.4, -11.6, 0.9, 1.8), (-7.0, 9.6, 1.5, 1.2)):
         patch = [(x + px * across, z + pz * deep) for px, pz in m.uneven(ring(1, 9), 9, 0.14)]
-        m.land(patch, TOP + 0.02, TOP - 0.1, 0.05).paint("ivoryWarm")
+        m.land(patch, TOP + 0.02, TOP - 0.1, 0.05).paint("dawnAsh")
 
 
 @bluff("isle-kitehook-cloud", sits="water")
@@ -388,7 +388,7 @@ def wind_grass(m, v):
         r = 0.11 * math.sqrt(i) * 1.5
         high = m.between(0.35, 0.7)
         x, z = r * math.cos(a), r * math.sin(a)
-        rod_of(m, (x, -0.02, z), (x + high * 0.55, high, z - 0.05), 0.045, m.pick(("bluffGrassSun", "bluffGrass", "wallYellow")), "leaves", 0.03, 3)
+        rod_of(m, (x, -0.02, z), (x + high * 0.55, high, z - 0.05), 0.045, m.pick(("stormMossLight", "bluffGrass", "bluffGrassSun")), "leaves", 0.03, 3)
 
 
 @bluff("kite-reeds")

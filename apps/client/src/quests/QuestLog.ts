@@ -840,6 +840,17 @@ export class QuestLog {
     return things;
   }
 
+  /** The quests that this player may begin now by using what is there (`starts.use`). */
+  toBegin(now: { time: TimeOfDay; weather: Weather }) {
+    if (!this.heard) return [];
+    const standing = this.standing();
+    return this.options.quests.flatMap(({ id, starts, ...quest }) =>
+      starts?.use && holdsNow(starts, now) && mayTake({ id, starts, ...quest }, standing)
+        ? [{ quest: id, label: starts.use, x: starts.x, z: starts.z, reach: starts.reach }]
+        : [],
+    );
+  }
+
   /**
    * Where small lights go round for this player at this hour. A quest has them
    * from the step that leads there until it is done, so whoever goes to tell of

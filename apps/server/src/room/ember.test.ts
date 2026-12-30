@@ -1,4 +1,5 @@
 import { BEDS, KILN, KITE, placeNamed, SEA } from '@fishly/content';
+import { KITEHOOK_AT } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { type EmberMessage, ROOM, type ServerMessage, xpToReach } from '@fishly/shared';
 import { and, eq } from 'drizzle-orm';
@@ -192,7 +193,7 @@ describe('the beds of Cinderbloom', () => {
 
 describe('a bait on a kite at Kitehook Bluff', () => {
   /** At the brink, the cloud to the east. */
-  const brink = { x: 226 + 5.8, z: -566 + 0.5 };
+  const brink = { x: KITEHOOK_AT.x + 5.8, z: KITEHOOK_AT.z + 0.5 };
   const east = Math.PI / 2;
 
   it('hangs in the layer that the string it was given reaches', async () => {
@@ -228,7 +229,7 @@ describe('a bait on a kite at Kitehook Bluff', () => {
 
   it('cannot be done from the shore below, and a bobber elsewhere has no kite', async () => {
     const page = await pages.join('kite-bob');
-    page.stand(226 - 1.6, -566 + 15.6);
+    page.stand(KITEHOOK_AT.x - 1.6, KITEHOOK_AT.z + 15.6);
     expect(await cast(page, Math.PI / 2, 0.6)).toBe('The bobber did not land in water.');
     page.stand(0.6, 44);
     expect(await cast(page, Math.PI / 2, 0.4)).toBe('harbour');

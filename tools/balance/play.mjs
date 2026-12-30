@@ -373,8 +373,9 @@ function layOut({
               borrowed,
               ...(water.poured && { poured: water.poured }),
               ...spot,
-              ...(gear.luckier !== 1 && {
-                temporaryLuck: (spot.temporaryLuck ?? 1) * gear.luckier,
+              // And whoever fishes under a small storm of their own has the luck of it.
+              ...((gear.luckier !== 1 || gear.leaves?.luck) && {
+                temporaryLuck: (spot.temporaryLuck ?? 1) * gear.luckier * (gear.leaves?.luck ?? 1),
               }),
             });
             const table = withShip(plainTable, gear);

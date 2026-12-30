@@ -290,6 +290,8 @@ MODULES = (
     "place_rosewater_gear",
     "place_burnishaw_folk",
     "place_burnishaw_gear",
+    "place_highlorn_folk",
+    "place_highlorn_gear",
     "place_rosewater",
     "place_rosewater_things",
     # They are built with its stones, so they come after it.
@@ -300,7 +302,10 @@ MODULES = (
     "place_burnishaw",
     "place_burnishaw_things",
     "place_burnishaw_moves",
+    "place_highlorn",
+    "place_highlorn_things",
     "inside_glass_engine",
+    "inside_the_hush",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

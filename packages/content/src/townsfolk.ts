@@ -54,6 +54,7 @@ import { FAR_FOLK } from './places/farFolk.ts';
 import { FLEETING_FOLK } from './places/fleetingFolk.ts';
 import { FORT_FOLK } from './places/fortFolk.ts';
 import { GLASS_FOLK } from './places/glassFolk.ts';
+import { HIGHLORN_FOLK } from './places/highlornTale.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
 import { LENDING_FOLK } from './places/lendingFolk.ts';
 import { LODESTONE_FOLK } from './places/lodestoneFolk.ts';
@@ -1229,9 +1230,9 @@ const PEOPLE: readonly Townsperson[] = [
     role: 'Timekeeper',
     area: 'lanternquay',
     // Beside the slate, where she can hear all three arches.
-    x: ARCHES_AT.x - 7.9,
+    x: ARCHES_AT.x - 6,
     y: ROCK,
-    z: ARCHES_AT.z + 2.9,
+    z: ARCHES_AT.z + 5.4,
     turn: 10,
     reach: 2.2,
     greeting: 'Hush a moment. There.',
@@ -1272,6 +1273,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...OWL_FOLK,
   ...ROSE_FOLK,
   ...BURNISHAW_FOLK,
+  ...HIGHLORN_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

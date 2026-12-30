@@ -1,4 +1,4 @@
-import type { GlideCourse, GlidePoint, GlideRules } from '@fishly/content';
+import type { CarryCourse, GlideCourse, GlidePoint, GlideRules } from '@fishly/content';
 import type { QuestRecord } from './quests.ts';
 
 /**
@@ -135,22 +135,30 @@ export class GlidePath {
 
 /** Every way there is, by its id. */
 export const glidePaths = (rules: GlideRules): ReadonlyMap<string, GlidePath> =>
-  new Map(rules.courses.map((course) => [course.id, new GlidePath(course, rules)]));
+  new Map(
+    [...rules.courses, ...rules.carries].map((course) => [course.id, new GlidePath(course, rules)]),
+  );
 
 /** The board a player stands at, if they are near one. */
 export const glideFrom = (
-  { courses, reach }: GlideRules,
+  { courses, carries, reach }: GlideRules,
   x: number,
   z: number,
   slack = 0,
 ): GlideCourse | undefined =>
-  courses.find(({ from }) => Math.hypot(from[0] - x, from[2] - z) <= reach + slack);
+  [...courses, ...carries].find(
+    ({ from }) => Math.hypot(from[0] - x, from[2] - z) <= reach + slack,
+  );
 
 const GLIDING = 'glide:';
 /** What the room says a player does while they glide, with the way it is; and that way again. */
 export const glidePose = (course: string): string => `${GLIDING}${course}`;
 export const glideIn = (pose: string): string | undefined =>
   pose.startsWith(GLIDING) ? pose.slice(GLIDING.length) : undefined;
+
+/** What carries them there without a glider, if anything does. */
+export const carryOf = ({ carries }: GlideRules, id: string): CarryCourse | undefined =>
+  carries.find((one) => one.id === id);
 
 /** How a player asks to set off. Which glider they hang from is a part of their look. */
 export interface GlideRequest {

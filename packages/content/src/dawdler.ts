@@ -36,10 +36,14 @@ export const DAWDLER: DawdlerRules = {
   stirredWater: 'stirred-water',
   round: [
     // Round Owlight on its far side, and Stopclock with it: there is no room between the wood and the Open Palm.
+    // It just fits through between them and the cliffs of Highlorn.
     [278, -34],
     [331, -35.4],
-    [400, -26],
-    [500, -8],
+    [403, -14.4],
+    [430, 8],
+    [462, 13],
+    [493, 9.5],
+    [540, 14],
     [570, 60],
     [520, 145],
     [470, 210],

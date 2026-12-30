@@ -1,5 +1,6 @@
 import { SPOTS as BURN, onBurnishaw } from './places/burnishaw/at.ts';
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
+import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
 import { onRosewater, SPOTS as ROSE } from './places/rosewater/at.ts';
@@ -465,6 +466,67 @@ export const DISTRICTS: readonly District[] = [
     note: 'A hall of glass with a wheel in it that drives all the others.',
     ...onBurnishaw(BURN.engine.x, BURN.engine.z),
     radius: 24,
+  },
+  {
+    id: 'whistling-arches',
+    of: 'highlorn',
+    name: 'The Whistling Arches',
+    note: 'Three arches, tall enough for a mast. Fish lie under whichever hums.',
+    ...onHighlorn(LORN.arches.x, LORN.arches.z),
+    radius: 25,
+    trap: [6, 14],
+  },
+  {
+    id: 'kitehook-bluff',
+    of: 'highlorn',
+    name: 'Kitehook Bluff',
+    note: 'Fish the cloud from a kite: how high the bait hangs decides what rises.',
+    ...onHighlorn(LORN.kitehook.x, LORN.kitehook.z),
+    radius: 36,
+    trap: [10, -31],
+  },
+  {
+    id: 'the-upbeat',
+    of: 'highlorn',
+    name: 'The Upbeat',
+    note: 'A black cloud that turns, and has been about to begin for years. Dry in the middle.',
+    ...onHighlorn(LORN.upbeat.x, LORN.upbeat.z),
+    radius: 27,
+    // Where the sea comes nearest: under the great arch.
+    trap: [52, 28],
+    sky: { weather: 'rain', reach: 10, eye: { x: 0, z: 0, radius: 11 } },
+  },
+  {
+    id: 'stillsteps',
+    of: 'highlorn',
+    name: 'Stillsteps',
+    note: 'Four houses, one lamp in each, and nobody who raises their voice.',
+    ...onHighlorn(-12, 18),
+    radius: 24,
+  },
+  {
+    id: 'the-cloudbrink',
+    of: 'highlorn',
+    name: 'The Cloudbrink',
+    note: 'A ledge over a sea of clouds, and a row of shrines that look out on it.',
+    ...onHighlorn(-61, -10),
+    radius: 24,
+  },
+  {
+    id: 'the-windgate',
+    of: 'highlorn',
+    name: 'The Windgate',
+    note: 'One arch from peak to peak. Every ship goes under it, and it has never been in a hurry.',
+    ...onHighlorn(42.5, -44.5),
+    radius: 20,
+  },
+  {
+    id: 'the-needle',
+    of: 'highlorn',
+    name: 'The Needle',
+    note: 'A peak that stands alone in the sea, with the last shrine on its ledge.',
+    ...onHighlorn(LORN.needle.x, LORN.needle.z),
+    radius: 16,
   },
 ];
 
