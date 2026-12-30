@@ -106,3 +106,65 @@ describe('Burnishaw by boat', () => {
     for (const boat of BOATS) expect(under(boat, open), boat.id).toBeGreaterThan(0);
   });
 });
+
+/** The owner's rule of 2026-12-30: every way needs room to walk. */
+describe('Room to walk in Burnishaw', () => {
+  /** Where one steps off something, which way it goes on from there, and how wide the thing is to each side. */
+  const ends: [name: string, x: number, z: number, wayX: number, wayZ: number, half: number][] = [
+    ['the foot of the great stair', -72, 3, 0, 1, 3.5],
+    ['the head of the great stair', -72, -12, 0, -1, 3.5],
+    ['the foot of the stair in the yard', 45.9, -61.8, 0, 1, 1.9],
+    ['the head of the stair in the yard', 44, -78.2, -1, 0, 1.8],
+    ['the Courtesy, west', -4.3, 58, -1, 0, 2.6],
+    ['the Courtesy, east', 12.3, 58, 1, 0, 2.6],
+    ['the way to the Half-Made Island', -54.4, 36, 1, 0, 1.5],
+    ['the Half-Made Island', -69.6, 36, -1, 0, 1.5],
+    ['the way to the Ninepenny Line', 58.6, -37, -1, 0, 1.5],
+    ['the Ninepenny Line', 73.8, -37, 1, 0, 1.5],
+    ['the way to the Half-Pint', 59.4, 33, -1, 0, 1.5],
+    ['the yard of the Half-Pint', 74.6, 33, 1, 0, 1.5],
+    ['the landing', -30, 65.5, 0, -1, 1.3],
+    ['the jetty in the Basin', 20, -20.5, 0, -1, 1.3],
+    ['the door of the Glass Engine', 12, -69, 0, 1, 2],
+    ...HARBOUR.lifts.each.map(({ id, x, z, low }): (typeof ends)[number] => {
+      const far = Math.hypot(low.x - x, low.z - z);
+      const [wayX, wayZ] = [(low.x - x) / far, (low.z - z) / far];
+      return [
+        `the lift ${id}`,
+        x - harbour.x + wayX * 1.6,
+        z - harbour.z + wayZ * 1.6,
+        wayX,
+        wayZ,
+        1.1,
+      ];
+    }),
+  ];
+  it.each(ends)('has 2.5 m of free ground before %s', (_, x, z, wayX, wayZ, half) => {
+    // A walker is 0.3 m to each side of their middle.
+    for (let ahead = 0.4; ahead <= 2.2; ahead += 0.2)
+      for (let aside = 0.3 - half; aside <= half - 0.29; aside += 0.2) {
+        const spot = at(x + wayX * ahead - wayZ * aside, z + wayZ * ahead + wayX * aside);
+        expect(walk.fits(spot.x, spot.z), `${ahead.toFixed(1)} on, ${aside.toFixed(1)} aside`).toBe(
+          true,
+        );
+      }
+  });
+
+  it.each([
+    ['the Long Quay', -38, -10, -38, 52],
+    ['the walk from the landing', -44, 58, -4.8, 58],
+    ['the walk past the bridge', 12.8, 58, 40, 58],
+    ['Brass Row', 40, -12, 40, 58],
+    ['Patience Quay', -40, -47.6, 58, -47.6],
+    ['the terrace', -46, -62.6, 40, -62.6],
+  ])('keeps 3 m free along %s', (_, fromX, fromZ, toX, toZ) => {
+    const long = Math.hypot(toX - fromX, toZ - fromZ);
+    const [wayX, wayZ] = [(toX - fromX) / long, (toZ - fromZ) / long];
+    for (let along = 0; along <= long; along += 0.4)
+      for (const aside of [-1.2, -0.6, 0, 0.6, 1.2]) {
+        const [x, z] = [fromX + wayX * along - wayZ * aside, fromZ + wayZ * along + wayX * aside];
+        const spot = at(x, z);
+        expect(walk.fits(spot.x, spot.z), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+      }
+  });
+});

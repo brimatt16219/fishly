@@ -133,7 +133,7 @@ export const BURNISHAW_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  by(COURTESY.x - 14.6, COURTESY.z + 1.4, {
+  by(COURTESY.x - 12.4, COURTESY.z + 4, {
     id: 'goodwin-latch',
     name: 'Goodwin Latch',
     role: 'Minds the bridge',

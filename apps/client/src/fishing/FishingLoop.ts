@@ -31,7 +31,7 @@ import {
   type Tell,
   type TrialEnd,
 } from '@fishly/shared';
-import { beforeStep, type MomentEvent, momentEvents } from './momentEvents';
+import { beforeStep, type MomentEvent, momentEvents } from './momentEvents.ts';
 
 const TOO_SLOW = 'Too slow. It took the bait and left.';
 /** What got away here once is on the hook again. */

@@ -41,11 +41,11 @@ export const NINEPENNY_LINE_PLACE: PlaceData = {
   ],
   walkways: [['dock-end', 0, 0, 22.4]],
   lamps: [
-    ['bit-lamp-post', -8.6, LAWN, 14.8],
+    ['bit-lamp-post', -2.6, LAWN, 14.4],
     ['bit-lamp-post', 8.6, LAWN, 14.8],
   ],
   things: [
-    ['nl-booth', -8.4, LAWN, 17.4, 30],
+    ['nl-booth', -7.4, LAWN, 14.9, 10],
     ['nl-sign', 5.6, LAWN, 14.6, 0],
     ['nl-bench', 9.4, LAWN, 16.8, 200],
     ['nl-pots', 6.4, LAWN, 19, 15],

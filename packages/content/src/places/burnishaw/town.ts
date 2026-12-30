@@ -33,14 +33,14 @@ const HOUSES: readonly Row[] = [
     [-51, 14.4, 90, 1],
     [-51, 44.6, 90, 0],
     // Brass Row, on its street.
-    [48.6, 23.2, 90, 2],
+    [48.6, 21.95, 90, 2],
     [48.6, 43, 90, 0],
     // The yard under the terrace.
-    [54, -69, 0, 1],
+    [53.5, -69, 0, 1],
   ]),
   ...all('burn-works', UP, [
-    [-31.4, -87.6, 0, 2],
-    [-19, -88, 0, 0],
+    [-31.4, -89.3, 0, 2],
+    [-20.15, -89, 0, 0],
   ]),
   ...all('burn-house', Y, [
     [-52, 30.2, 90, 1],
@@ -48,14 +48,14 @@ const HOUSES: readonly Row[] = [
   ]),
   ...all('burn-house', UP, [
     // The court, on its west and its north.
-    [-75.4, -57, 90, 0],
-    [-75.4, -49.4, 90, 3],
-    [-75.4, -41.8, 90, 2],
-    [-75.4, -34.4, 90, 1],
-    [-75.4, -26.8, 90, 4],
-    [-57, -89.4, 0, 2],
-    [-49.6, -89.4, 0, 1],
-    [-42, -89.4, 0, 0],
+    [-76.2, -52.5, 90, 0],
+    [-76.2, -46.2, 90, 3],
+    [-76.2, -39.7, 90, 2],
+    [-76.2, -33.4, 90, 1],
+    [-76.2, -26.8, 90, 4],
+    [-53.25, -90.2, 0, 2],
+    [-46.95, -90.2, 0, 1],
+    [-40.85, -90.2, 0, 0],
   ]),
   ...all('burn-arcade', Y, [
     [48.6, -9.4, 90, 0],
@@ -69,14 +69,14 @@ export const TOWN_LAMPS: readonly Row[] = [
   ['burn-clock', clock.x, UP, clock.z],
   ['burn-engine', engine.x, UP, engine.z],
   // The two towers of the Courtesy, on the side that hides nothing.
-  ['burn-gatehouse', COURTESY.x - 11.4, Y, COURTESY.z - 5],
-  ['burn-gatehouse', COURTESY.x + 11.4, Y, COURTESY.z - 5],
+  ['burn-gatehouse', COURTESY.x - 11.4, Y, COURTESY.z - 5.4],
+  ['burn-gatehouse', COURTESY.x + 11.4, Y, COURTESY.z - 5.4],
   ...all('burn-kiosk', Y, [
-    [-17, 60.6, 0, 0],
+    [-17, 61.3, 0, 0],
     [30, 55, 0, 1],
     [-8, -51.4, 0, 1],
   ]),
-  ...all('burn-kiosk', UP, [[-50, -50, 0, 0]]),
+  ...all('burn-kiosk', UP, [[-46.6, -52.6, 0, 0]]),
   // Lamps along the water, where each is seen twice.
   ...lampsAt(Y, [
     [-29.4, 5, 0],
@@ -96,7 +96,7 @@ export const TOWN_LAMPS: readonly Row[] = [
     [37.4, -2, 0],
     [37.4, 8, 0],
     [37.4, 18, 0],
-    [37.4, 27, 0],
+    [37.4, 25.4, 0],
     [37.4, 39, 0],
     [37.4, 48, 0],
     [22, 51.6, 0],
@@ -166,14 +166,14 @@ export const LAMP_LINES: readonly (readonly [x: number, y: number, z: number, tu
   [-28, Y, 4, 90],
   [-28, Y, 20, 90],
   [-28, Y, 36, 90],
-  [40, Y, 4, 90],
-  [40, Y, 20, 90],
-  [40, Y, 36, 90],
+  [37.6, Y, 4, 90],
+  [37.6, Y, 20, 90],
+  [37.6, Y, 36, 90],
   [-14, Y, -22, 0],
   [18, Y, -22, 0],
-  [-24, UP, -62, 0],
-  [12, UP, -62, 0],
-  [36, UP, -62, 0],
+  [-24, UP, -60.4, 0],
+  [12, UP, -60.4, 0],
+  [34.6, UP, -60.4, 0],
 ];
 /** The masts at both ends of those lines, one where two of them meet. */
 const LAMP_MASTS = LAMP_LINES.flatMap(([x, y, z, turn]) =>
@@ -215,17 +215,17 @@ export const TOWN_THINGS: readonly Row[] = [
       [-45, Y, 19.4, 0],
       [-45, Y, 40.4, 1],
       [-45, Y, 48.8, 1],
-      [-28.6, Y, 60, 0],
-      [-41, Y, 63.6, 0],
+      [-45, Y, 58.6, 0],
+      [-45, Y, 62.4, 0],
       [15, Y, 63.6, 1],
       [28, Y, 63.6, 0],
       [40, Y, 63.6, 1],
       [52, Y, 62.6, 0],
-      [38, Y, -7, 0],
-      [38, Y, 3, 1],
-      [38, Y, 13, 0],
-      [38, Y, 22.6, 1],
-      [38, Y, 43.4, 0],
+      [37.8, Y, -7, 0],
+      [37.8, Y, 3, 1],
+      [37.8, Y, 14.6, 0],
+      [37.8, Y, 22.6, 1],
+      [37.8, Y, 41.6, 0],
       [54, Y, 18.4, 1],
       [54, Y, 28.4, 0],
       [-70, Y, 6.2, 1],
@@ -248,7 +248,7 @@ export const TOWN_THINGS: readonly Row[] = [
     [
       [-62, UP, -33.4, 0, 0],
       [-62, UP, -50.6, 0, 0],
-      [-70.6, UP, -42, 90, 1],
+      [-71.7, UP, -42, 90, 1],
       [-53.4, UP, -42, 90, 1],
       [-7, UP, -58.4, 0, 0],
       [28.6, UP, -58.4, 0, 1],
@@ -256,7 +256,7 @@ export const TOWN_THINGS: readonly Row[] = [
       [-23, Y, 60.4, 0, 1],
       [34, Y, 60.6, 0, 0],
       [22, Y, 60.6, 0, 1],
-      [-33, Y, 3.4, 90, 0],
+      [-30.2, Y, 0.6, 90, 0],
       [-54, Y, -4, 0, 0],
     ] as [number, number, number, number, number][]
   ).map(([x, y, z, turn, variant]): Row => ['burn-bed', x, y, z, turn, variant]),
@@ -264,8 +264,8 @@ export const TOWN_THINGS: readonly Row[] = [
     [
       [-30, Y, 10, 90],
       [-30, Y, 30, 90],
-      [38.2, Y, -17, -90],
-      [38.2, Y, 33, -90],
+      [37.8, Y, -17, -90],
+      [37.8, Y, 33, -90],
       [18, Y, 63.8, 0],
       [-56.4, UP, -36.4, 45],
       [-67.6, UP, -36.4, -45],
@@ -276,16 +276,18 @@ export const TOWN_THINGS: readonly Row[] = [
   ...(
     [
       [40, Y, -31, 0, 0],
-      [42, Y, -44, 90, 1],
+      [42, Y, -43, 90, 1],
       [-38, Y, -43, 0, 0],
       [-12, Y, -40, 0, 1],
       [56, Y, -24.6, 90, 1],
-      [-45, Y, 24, 90, 1],
+      [16.5, Y, -38, 90, 1],
       [48, Y, 54, 0, 0],
-      [57.4, Y, 47, 90, 1],
+      [57.4, Y, -51, 90, 1],
+      // Between the works of the yard and its edge, where nobody has to go.
+      [59.3, Y, -66.4, 90, 0],
     ] as const
   ).map(([x, y, z, turn, variant]): Row => ['burn-crates', x, y, z, turn, variant]),
-  // Squares of grass round the bandstand, below the fountain and behind the Long Quay.
+  // Squares of grass round the bandstand, below the fountain and by the foot of the terrace.
   ...(
     [
       [-46.4, UP, -77, 0],
@@ -294,29 +296,27 @@ export const TOWN_THINGS: readonly Row[] = [
       [-25.6, UP, -67.6, 0],
       [-68, UP, -21, 1],
       [-56, UP, -21, 0],
-      [-62, Y, 15, 1],
-      [-62, Y, 32, 0],
-      [-34, Y, -29, 1],
+      [-38.4, Y, -25, 1],
     ] as const
   ).map(([x, y, z, variant]): Row => ['burn-lawn', x, y, z, 0, variant]),
   // The coffee house under the arches of Patience Quay, and the one before the houses of the court.
   ...(
     [
-      [-32, Y, -48, 0],
-      [-28.4, Y, -45.8, 1],
-      [-24.4, Y, -48, 2],
-      [-20.6, Y, -45.8, 0],
+      [-32.6, Y, -44.4, 0],
+      [-21, Y, -44.4, 1],
+      [-17.4, Y, -42.4, 2],
+      [-14, Y, -44.4, 0],
       [-68.4, UP, -57.4, 1],
       [-66, UP, -26.6, 2],
-      [40, Y, 57, 1],
+      [43.4, Y, 60.8, 1],
     ] as const
   ).map(([x, y, z, variant]): Row => ['burn-table', x, y, z, 0, variant]),
-  ['burn-stall', 7.4, Y, -46.6, 0, 0],
-  ['burn-stall', 20.4, Y, -46.6, 0, 1],
-  ['burn-stall', 26, Y, -46.6, 0, 2],
+  ['burn-stall', 7.4, Y, -44.6, 0, 0],
+  ['burn-stall', 20.4, Y, -44.6, 0, 1],
+  ['burn-stall', 26, Y, -44.6, 0, 2],
   ['burn-screw', -22, Y, -33, 0],
   ['burn-winch', -19.6, Y, -24, 0],
-  ['burn-winch', 19.6, Y, -24, 180],
+  ['burn-winch', 24.4, Y, -24, 180],
   ...placed('pint', [
     ['burn-tree', -5.4, Y, 10.8, 0, 0],
     ['burn-bed', -11.6, Y, -1.6, 90, 1],
