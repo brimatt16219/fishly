@@ -308,7 +308,7 @@ export class Harbour {
       const { stop } = this.railway.train(clock, ride.train);
       if (!stop) continue;
       if (ride.leaves) this.leaveAt(seat, stop);
-      // Whoever leaves the game aboard wakes at the last stop there was.
+      // Whoever leaves the game aboard wakes on the landing nearest to the last stop.
       else ride.from = stop;
     }
     for (const [id, until] of [...this.awakeUntil]) {
