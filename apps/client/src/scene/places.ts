@@ -21,8 +21,11 @@ import {
 } from '@fishly/content/lanternquay';
 import { inside, placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { housesOf, type Shape } from '../behind/group';
+import type { HouseParts } from '../behind/Houses';
+import { BEHIND } from '../behind/mode';
 import { footprints } from '../models/footprint';
-import type { ModelLibrary, Placement } from '../models/ModelLibrary';
+import type { ModelLibrary, Placed, Placement, Span } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
 import { tuftsAt } from '../quarterholm/seasons';
 import { CAMERA_PITCH } from '../render/CameraRig';
@@ -227,6 +230,35 @@ export interface BuiltPlace {
   spots: readonly LampSpot[];
   /** For a room of an inside: its walls, each to be left out while it stands before the camera. */
   sides: readonly { way: number; group: THREE.Group }[];
+  /** Each house of it, with all that hangs on it: which triangles are its own (`behind/Houses.ts`). */
+  houses: readonly HouseParts[];
+}
+
+/** What `housesOf` needs of a thing. A tree counts as a house of its own. Nothing for what is flat, or a plant of the kits, which opens in a round. */
+function shapeOf(models: ModelLibrary, { model, variant = 0 }: Placement): Shape | undefined {
+  if (isGrowth(model) || FLAT.has(model)) return undefined;
+  const { sits, variants } = models.entry(model);
+  const box = variants[variant % variants.length];
+  if (!box) return undefined;
+  return { min: box.min, max: box.max, onWall: sits === 'wall' };
+}
+
+/** The box a thing fits in where it stands. */
+function boxAbout(models: ModelLibrary, thing: Placement): THREE.Box3 {
+  const { variants } = models.entry(thing.model);
+  const { min, max } = variants[(thing.variant ?? 0) % variants.length] ?? {
+    min: [0, 0, 0] as const,
+    max: [0, 0, 0] as const,
+  };
+  const scale = thing.scale ?? 1;
+  const matrix = new THREE.Matrix4().compose(
+    new THREE.Vector3(thing.x, thing.y, thing.z),
+    new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(0, thing.turn ?? 0, thing.lean ?? 0, 'YXZ'),
+    ),
+    new THREE.Vector3(scale, scale, scale),
+  );
+  return new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)).applyMatrix4(matrix);
 }
 
 /** The box a place's land fits in: x, then z. */
@@ -409,6 +441,13 @@ export function* buildPlace(
     stands.filter(({ model }) => isGrowth(model)),
   );
   yield;
+  // In the trials of `?behind=` a house is known from its neighbours, to be faded by itself.
+  const grouped = BEHIND === 'round' ? [] : housesOf(stands, (one) => shapeOf(models, one));
+  const apart = grouped.length > 0 ? new Set<Placement>(grouped.flat()) : undefined;
+  const spans = new Map<Placement, Span[]>();
+  const keep = (placed: Placed): void => {
+    for (const [one, list] of placed.spans) spans.set(one, list);
+  };
   for (const placements of byCell(stands.filter(({ model }) => FLAT.has(model))).values()) {
     const paving = yield* models.placeSlowly(placements, place.givesWay);
     paving.group.traverse((part) => {
@@ -421,7 +460,8 @@ export function* buildPlace(
   // A roof that one walks in under opens over whoever is there, also where the rest of the island does not.
   const open = place.givesWay ? [] : stands.filter(({ model }) => OPEN_ROOFS.has(model));
   if (open.length > 0) {
-    const roofs = yield* models.placeSlowly(open, true);
+    const roofs = yield* models.placeSlowly(open, true, apart);
+    keep(roofs);
     group.add(roofs.group);
     cells.push({ group: roofs.group, box: new THREE.Box3().setFromObject(roofs.group) });
     yield;
@@ -439,7 +479,8 @@ export function* buildPlace(
     [...byCell(things).values()].map((placements) => ({ placements, isMirrored: i === 0 })),
   );
   for (const { placements, isMirrored } of joined) {
-    const cell = yield* models.placeSlowly(placements, place.givesWay);
+    const cell = yield* models.placeSlowly(placements, place.givesWay, apart);
+    keep(cell);
     if (!isMirrored) cell.group.traverse((part) => part.layers.set(UNMIRRORED));
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
@@ -479,7 +520,13 @@ export function* buildPlace(
       models,
       wind,
     ));
-  return { group, plants, ground: land, decks: [walkways.group], cells, spots, sides };
+  const houses = grouped.map((things) =>
+    things.flatMap((thing) => {
+      const own = spans.get(thing);
+      return own ? [{ box: boxAbout(models, thing), spans: own }] : [];
+    }),
+  );
+  return { group, plants, ground: land, decks: [walkways.group], cells, spots, sides, houses };
 }
 
 /** Lets go of the plants of a place that are not to be kept any longer. */

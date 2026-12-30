@@ -19,6 +19,7 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { BEHIND } from '../behind/mode';
 import { LIGHT_LINE } from '../daylight/line';
 import { bayerAt, bayerThreshold } from '../effects/dither';
 import { unsheltered } from '../swelter/shelter';
@@ -125,6 +126,10 @@ const PATTER_RATE = 11;
 const PIXELS_PER_METRE = 16;
 /** How much brighter the edge of a ghost is than the rest of it, where other things have a dark line. */
 const LIGHT_RIM = 1.6;
+/** The rim of somebody seen through a wall. */
+const SHAPE_RIM = '#fff1c4';
+/** How much brighter they are behind a house that is seen through, which lies over them a little. */
+const SHAPE_LIFT = 1.3;
 
 /** What two meshes have in common that are drawn by the same shader: their surface, what their shape tells of each corner, and how they are lit. */
 function kindOf(mesh: THREE.Mesh, isMirrored: boolean): string {
@@ -567,6 +572,7 @@ export class PixelPipeline {
 
       let dropBehind: THREE.Node<'float'> = float(0);
       let raisedEdge: THREE.Node<'float'> = float(0);
+      let shapesAbout: THREE.Node<'float'> = float(1);
 
       for (const [x, y] of [
         [1, 0],
@@ -580,6 +586,9 @@ export class PixelPipeline {
         const further = depthTexture.sample(there).r.sub(depth).mul(this.depthRange);
         const neighbourNormal = normalTexture.sample(there).rgb;
 
+        if (BEHIND !== 'round') {
+          shapesAbout = shapesAbout.mul(step(OUTLINE.shape - 0.5, length(neighbourNormal)));
+        }
         dropBehind = dropBehind.add(clamp(further, 0, 1000));
 
         // A direction that says more than one is longer, which must not count as facing away.
@@ -804,7 +813,18 @@ export class PixelPipeline {
       }
 
       // --- Colour wash for the time of day ---
-      const wet = misted.mul(brightness).add(lands.mul(misted.mul(0.9).add(0.12)));
+      // Somebody seen through a wall has a light rim and no other line, whatever is behind them.
+      const isShape = BEHIND !== 'round' ? step(OUTLINE.shape - 0.5, kind) : float(0);
+      const { r, g, b } = new THREE.Color(SHAPE_RIM);
+      const drawn =
+        BEHIND !== 'round'
+          ? mix(
+              misted.mul(brightness),
+              mix(vec3(r, g, b), misted.mul(BEHIND === 'fade' ? SHAPE_LIFT : 1), shapesAbout),
+              isShape,
+            )
+          : misted.mul(brightness);
+      const wet = drawn.add(lands.mul(misted.mul(0.9).add(0.12)));
       const lit = mix(wet, this.fogColor, thick).mul(lift).add(shaft);
       const grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const graded = mix(vec3(grey, grey, grey), lit, this.saturation).mul(this.tint);

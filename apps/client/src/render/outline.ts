@@ -3,9 +3,10 @@ import type * as THREE from 'three/webgpu';
 
 /**
  * What the outline pass does where a surface ends before something farther off. It is written
- * as the length of the surface's direction, which the pass reads anyway.
+ * as the length of the surface's direction, which the pass reads anyway. A `shape` is somebody
+ * seen through a wall (`behind/Shape.ts`), with a light rim wherever it ends.
  */
-export const OUTLINE = { dark: 1, none: 2, light: 3 } as const;
+export const OUTLINE = { dark: 1, none: 2, light: 3, shape: 4 } as const;
 
 /**
  * Whether what is drawn with a material has directions of its own to tell the outline pass.

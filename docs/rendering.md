@@ -391,7 +391,7 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
   1. Light, beams and mist are blended in two to four flat steps with a hard edge to each, never dots and never a smooth fade: `lay`, `rings` and `inSteps` in `render/light.ts`. Dots stay between two nearly equal colours.
   2. They are drawn after the sea, leave no depth, and by that no direction either, so what lies under them keeps its outline. The glow picture blends as they do: `glows` is given the light of the thing as if it were solid.
   3. What is solid stays solid: steam and smoke shrink away in steps (`isles/Steam.ts`), and large things come and go by whole blocks (`inBlocks`).
-  4. What stands before a player opens in a clean round with one ring of dots at its rim and no dark line there (`render/giveWay.ts`). A ghost is one even blend with a light rim. Both tell the outline pass so with `outlined` in `render/outline.ts`.
+  4. What stands before a player opens in a clean round with one ring of dots at its rim and no dark line there (`render/giveWay.ts`). A ghost is one even blend with a light rim. Both tell the outline pass so with `outlined` in `render/outline.ts`. The owner does not like the round (2026-12-29); two trials beside it, `?behind=fade` and `?behind=shape` (`apps/client/src/behind`), wait for a choice.
   5. Ribbons (`effects/Ribbons.ts`) are for moments: a strong throw, the bird's dive, a leaping fish, a rare fish held up. Three tones, whole pixels, narrowing to nothing.
 - **Kept out of the depth picture,** so the outline pass neither darkens sparks nor draws round them, and kept out of the water's mirror.
 - **Glow** comes from each spark's own colour, at 0.8 strength, through the glow picture.

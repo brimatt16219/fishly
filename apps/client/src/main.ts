@@ -270,6 +270,8 @@ import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { SKY_SOUNDS } from './audio/skyRecipes';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
+import { BehindHouses } from './behind/Behind';
+import { BEHIND } from './behind/mode';
 import { BellowsShow, inBellows } from './bellows/Bellows';
 import type { Perch } from './bird/BirdFigure';
 import { BirdShow } from './bird/BirdShow';
@@ -1473,6 +1475,13 @@ async function start(): Promise<void> {
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
   if (world) world.prepare = (thing) => pipeline.prepare(thing);
+  /** The trials of `?behind=`: nothing with the round that the game has. */
+  const behind =
+    world && BEHIND !== 'round'
+      ? new BehindHouses(BEHIND, models, scene, world.houses, player, line.float, (thing) =>
+          pipeline.prepare(thing),
+        )
+      : undefined;
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
@@ -3382,6 +3391,7 @@ async function start(): Promise<void> {
         bench,
         results,
         models,
+        behind,
         /** Sound, and a way to draw one effect offline and measure it. */
         sound,
         effects: EFFECTS,
@@ -10935,6 +10945,12 @@ async function start(): Promise<void> {
       line.state === 'floating' ? line.bobberPosition : undefined,
       !views.landing.going,
       opensAt(player.position.x, player.position.z),
+    );
+    behind?.update(
+      delta,
+      rig.camera,
+      player.visible && !views.landing.going ? player.position : undefined,
+      line.state === 'floating' ? line.bobberPosition : undefined,
     );
     if (bossShow) {
       bossShow.hook(bossHook);

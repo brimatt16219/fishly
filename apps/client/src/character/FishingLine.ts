@@ -79,6 +79,10 @@ export class FishingLine {
   private kite: KiteRig | undefined;
   private readonly line: THREE.Line;
   private readonly bobber = new THREE.Group();
+  /** What floats, for whoever draws it once more (`behind/Shape.ts`). */
+  get float(): THREE.Object3D {
+    return this.bobber;
+  }
   /** The id of the bobber on the line, and how far above the water its top is. */
   private bobberId = '';
   private bobberTop = 0;
