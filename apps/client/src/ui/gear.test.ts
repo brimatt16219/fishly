@@ -168,7 +168,7 @@ describe('gear on the page', () => {
       'With a full tank the second key lets go, for 60 s',
       'Every second on a fish then counts 2.2 times',
       'Every fish you land fills its tank. After 10 it is full, and keeps',
-      'While it blows off, bites take 45% less time and fish are 20% heavier',
+      'While it blows off, bites take 50% less time and fish are 35% heavier',
       'Every 3 s something flies at a mark near the fish',
       'Have the bar there and press the second key: worth 1.75 s on it',
       'If it hits your bar you lose 0.35 s. Off the mark it goes by',

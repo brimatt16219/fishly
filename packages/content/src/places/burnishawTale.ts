@@ -644,9 +644,10 @@ export const BURNISHAW_RODS: readonly Rod[] = [
     price: 0,
     worth: 520_000,
     level: 86,
-    stats: { lure: 83, luck: 238, control: 31, calm: 33, strength: 38_000 },
+    stats: { lure: 88, luck: 262, control: 31, calm: 33, strength: 38_000 },
     gives: {
-      tank: { every: 10, wait: 0.55, heavier: 1.2 },
+      heavier: 1.2,
+      tank: { every: 10, wait: 0.5, heavier: 1.35 },
       moments: [{ kind: 'steam', lasts: 60, seconds: 1.2 }],
     },
     effect: { kind: 'embers', colors: [0xffffff, 0xe8f0f0, 0xffd070], rate: 4, burst: 16 },
