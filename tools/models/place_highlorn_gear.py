@@ -18,30 +18,29 @@ GOLD = "crownGoldLight"
 def wide_awake_rod(m, v):
     """
     A curtain pole of gold, and one curtain as yellow as an egg that hangs under it, held back by a
-    band, with half a sun that looks out from behind. Curtains Drawn is the night of the same pair.
+    band, with half a sun that comes up over the pole. Curtains Drawn is the night of the same pair.
     """
     shaft(m, 0.05, 0.022, ["crownGold", "crownGold", GOLD])
     for z in (0.5, 1.3):
         ring_on(m, z, "crownGoldDark", 0.066, 0.05)
-    # Half a sun behind it, with short rays.
-    plate(m, around(1.02, -0.06, 0.2, 9, 180, 360), "sunGold", 0.05)
+    # Half a sun that comes up over it, with short rays.
+    plate(m, around(1.08, 0.03, 0.2, 9, 0, 180), "sunGold", 0.05)
     for i in range(5):
-        a = math.radians(198 + i * 36)
-        stick(m, (1.02 + math.cos(a) * 0.24, -0.06 + math.sin(a) * 0.24), (1.02 + math.cos(a) * 0.36, -0.06 + math.sin(a) * 0.36), "lampYellow", 0.026)
-    # The cloth, gathered to the hand: broad above, narrow at the band, and out again.
+        a = math.radians(18 + i * 36)
+        stick(m, (1.08 + math.cos(a) * 0.25, 0.03 + math.sin(a) * 0.25), (1.08 + math.cos(a) * 0.39, 0.03 + math.sin(a) * 0.39), "lampYellow", 0.03)
+    # The cloth, broad above and swept back to the hand, where a band holds it: it is open.
     folds = 5
     for i in range(folds):
         t0, t1 = i / folds, (i + 1) / folds
-        top0, top1 = 0.52 + t0 * 0.4, 0.52 + t1 * 0.4
-        mid0, mid1 = 0.5 + t0 * 0.14, 0.5 + t1 * 0.14
-        low0, low1 = 0.44 + t0 * 0.24, 0.44 + t1 * 0.24
+        top0, top1 = 0.56 + t0 * 0.74, 0.56 + t1 * 0.74
+        mid0, mid1 = 0.46 + t0 * 0.16, 0.46 + t1 * 0.16
+        low0, low1 = 0.4 + t0 * 0.24, 0.4 + t1 * 0.24
         thick = 0.12 if i % 2 else 0.08
         colour = ("crownGoldPale", "sunGold")[i % 2]
-        plate(m, [(top0, -0.05), (top1, -0.05), (mid1, -0.28), (mid0, -0.28)], colour, thick)
-        plate(m, [(mid0, -0.28), (mid1, -0.28), (low1, -0.46), (low0, -0.46)], colour, thick)
-        stick(m, (top0 + 0.04, -0.05), (top0 + 0.04, 0.03), GOLD, 0.03)
-    plate(m, [(0.48, -0.31), (0.66, -0.31), (0.66, -0.25), (0.48, -0.25)], "feltRed", 0.15)
-    plate(m, [(0.42, -0.5), (0.7, -0.5), (0.7, -0.45), (0.42, -0.45)], GOLD, 0.12)
+        plate(m, [(top0, -0.05), (top1, -0.05), (mid1, -0.3), (mid0, -0.3)], colour, thick)
+        plate(m, [(mid0, -0.3), (mid1, -0.3), (low1, -0.47), (low0, -0.47)], colour, thick)
+        stick(m, (top0 + 0.07, -0.05), (top0 + 0.07, 0.03), GOLD, 0.03)
+    plate(m, [(0.44, -0.33), (0.64, -0.33), (0.64, -0.27), (0.44, -0.27)], "feltRed", 0.15)
     grip(m, "ivoryWarm", 0.064)
     ring_on(m, 0.12, GOLD, 0.08, 0.04)
     reel(m, "crownGold", "ivoryWarm", 0.1, 0.24, -0.15)
@@ -107,31 +106,36 @@ def stones_throw_rod(m, v):
 @rod("weather-permitting-rod")
 def weather_permitting_rod(m, v):
     """
-    The showpiece: a small storm that sits on a rod of dark slate, white on top and grey underneath,
-    with a gold spark of lightning down either side and rain that hangs like a fringe of glass.
+    The showpiece: a small thunderhead that towers on a rod of dark slate, grey at its foot and spread
+    out flat and white at the top, with a gold spark of lightning down either side and rain that hangs like a fringe of glass.
     """
     shaft(m, 0.056, 0.022, ["stormSlateDark", "stormSlate", "stormSlateLight"])
     for z in (0.4, 1.4):
         ring_on(m, z, "fishBlue", 0.07 if z < 1 else 0.046, 0.04)
-    # Its body: heads of cloud, larger to the middle, in three rows.
-    puffs = (
-        (0.64, 0.06, 0.02, 0.14, "stormSlateTop"), (0.84, 0.08, -0.05, 0.19, "cloudShade"), (1.06, 0.07, 0.04, 0.18, "stormSlateTop"),
-        (0.8, 0.19, 0.03, 0.16, "cloudBlue"), (1.0, 0.2, 0.0, 0.17, "cloudWhite"),
+    # A tower of cloud, narrow where it stands on the rod, and on it the flat top that the wind draws out ahead.
+    tower = (
+        (0.8, 0.04, 0.02, 0.12, "stormSlateTop"), (0.94, 0.05, -0.03, 0.12, "cloudShade"),
+        (0.84, 0.18, -0.02, 0.12, "cloudShade"), (0.95, 0.2, 0.03, 0.11, "cloudBlue"),
     )
-    for z, y, x, r, colour in puffs:
+    for z, y, x, r, colour in tower:
         m.ball(r).at(x, y - 0.05, z).paint(colour)
+    top = [(0.6, 0.36), (0.72, 0.29), (1.02, 0.29), (1.46, 0.4), (1.3, 0.43), (0.7, 0.43)]
+    plate(m, top, "cloudWhite", 0.24)
+    plate(m, [(0.7, 0.34), (1.24, 0.37), (1.18, 0.42), (0.72, 0.41)], "cloudWhite", 0.36)
+    plate(m, [(0.72, 0.42), (0.78, 0.47), (0.9, 0.48), (0.96, 0.44), (1.04, 0.465), (1.12, 0.42)], "cloudWhite", 0.18)
+    plate(m, [(0.66, 0.3), (0.74, 0.25), (1.0, 0.25), (1.16, 0.31)], "cloudBlue", 0.24)
     # Two small eyes, shut: it is asleep.
-    for x in (-0.07, 0.07):
-        m.box(0.07, 0.02, 0.03).at(x, 0.13, 0.67).paint("stormSlateDark")
-    # Lightning on both sides, and out under it.
+    for x in (-0.05, 0.05):
+        m.box(0.05, 0.02, 0.03).at(x, 0.15, 0.725).paint("stormSlateDark")
+    # Lightning on both sides, and far out under it.
     for s in (-1, 1):
-        bolt = [(0.98, 0.0), (0.84, -0.2), (0.93, -0.2), (0.78, -0.46), (1.03, -0.13), (0.94, -0.13), (1.07, 0.0)]
+        bolt = [(0.95, 0.0), (0.84, -0.2), (0.93, -0.2), (0.74, -0.48), (1.02, -0.14), (0.93, -0.14), (1.04, 0.0)]
         plate(m, bolt, "lampYellow" if s > 0 else GOLD, 0.045, s * 0.1).use("glow")
     # Rain, each drop on its own thread.
-    for i, (z, long) in enumerate(((0.62, 0.18), (0.72, 0.3), (1.14, 0.3), (1.24, 0.18))):
-        for x in (-0.09, 0.09):
-            stick(m, (z, 0.02), (z - 0.03, -long), "sparkAqua", 0.01, None, 3, x, x)
-            m.box(0.04, 0.05, 0.04).at(x, -long - 0.04, z - 0.03).paint("sparkWhite" if i % 2 else "fishBlue").use("glow")
+    for i, (z, long) in enumerate(((0.66, 0.16), (0.74, 0.24), (1.12, 0.24), (1.2, 0.16))):
+        x = (-0.09, 0.09)[i % 2]
+        stick(m, (z, 0.02), (z - 0.03, -long), "sparkAqua", 0.01, None, 3, x, x)
+        m.box(0.04, 0.05, 0.04).at(x, -long - 0.04, z - 0.03).paint("sparkWhite" if i % 2 else "fishBlue").use("glow")
     grip(m, "stormSlateDeep", 0.068)
     ring_on(m, 0.12, "fishBlue", 0.084, 0.05)
     reel(m, "stormSlateDark", "fishBlue", 0.115, 0.27, -0.17)

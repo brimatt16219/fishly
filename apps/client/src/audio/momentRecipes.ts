@@ -531,13 +531,20 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
       }),
     momentBolt: (kit, out, when) => {
       hiss(kit, out, when, { filter: 'highpass', from: 3200, to: 900, peak: 0.16, decay: 0.09 });
-      hiss(kit, out, when + 0.05, { filter: 'lowpass', from: 420, to: 70, peak: 0.3, decay: 1.1 });
-      return tone(kit, out, when + 0.02, {
+      tone(kit, out, when + 0.02, {
         wave: 'triangle',
         from: 1568,
         to: 392,
         peak: 0.08,
         decay: 0.2,
+      });
+      // The rumble after it is what lasts longest.
+      return hiss(kit, out, when + 0.05, {
+        filter: 'lowpass',
+        from: 420,
+        to: 70,
+        peak: 0.3,
+        decay: 1.1,
       });
     },
     // One bell, near, and then the other, far off.
