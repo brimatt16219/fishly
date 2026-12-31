@@ -14,11 +14,12 @@
 import { edgeWalls, type Opening, sideWalls } from '../maps/edges.ts';
 import { DECK, insideOutline, type Row, SAND } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './gracefall/at.ts';
 import shape from './turnturtle.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const TURNTURTLE_AT = { x: -390, z: 320 } as const;
+export const TURNTURTLE_AT = OLD_AT.turtle;
 const line = (corners: readonly (readonly number[])[]): readonly Corner[] =>
   corners as unknown as readonly Corner[];
 
@@ -85,7 +86,7 @@ const THINGS: readonly Row[] = [
   ['hush-sign', -15.2, SAND, 9.8, 10, 1],
   ['slipper-rack', 7.4, SAND, 13.4, -10],
   ['turtle-root', -21.6, SAND, 6.4, 0],
-  ['driftwood', 20.8, SAND, 6.2, 60, 1],
+  ['driftwood', -9.4, SAND, 15.4, 60, 1],
   ['bench', 17.4, SAND, 9.2, 200],
   ['rope-coil', 3.6, SAND, 12.6],
   ['shore-grass', -12.2, SAND, 12.8, 0, 0],

@@ -170,7 +170,7 @@ export class UnmovedShow {
       this.group.add(object);
       this.gates.push({ object, id, down: this.ways.includes(id) ? 1 : 0 });
     }
-    const pools = ISLETS.find(({ id }) => id === UNMOVED.place)?.pools ?? [];
+    const pools = ISLETS.flatMap(({ pools: all = [] }) => all);
     const pool = pools.find(({ habitat }) => habitat === UNMOVED.habitat);
     if (pool) {
       const material = new ToonMaterial({ transparent: true });

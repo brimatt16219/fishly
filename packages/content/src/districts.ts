@@ -1,5 +1,6 @@
 import { SPOTS as BURN, onBurnishaw } from './places/burnishaw/at.ts';
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
+import { SPOTS as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
@@ -527,6 +528,90 @@ export const DISTRICTS: readonly District[] = [
     note: 'A peak that stands alone in the sea, with the last shrine on its ledge.',
     ...onHighlorn(LORN.needle.x, LORN.needle.z),
     radius: 16,
+  },
+  {
+    id: 'seven-alone',
+    of: 'gracefall',
+    name: 'Seven Alone',
+    note: 'Seven rocks, and on each somebody who is quite alone. Post goes by rod.',
+    ...onGracefall(GRACE.seven.x, GRACE.seven.z),
+    radius: 38,
+    trap: [24, 24],
+  },
+  {
+    id: 'the-unmoved',
+    of: 'gracefall',
+    name: 'The Unmoved',
+    note: 'A garden with twelve statues. By day they stand where they stand.',
+    ...onGracefall(GRACE.unmoved.x, GRACE.unmoved.z),
+    radius: 25,
+    trap: [-34, -14],
+  },
+  {
+    id: 'dullstone',
+    of: 'gracefall',
+    name: 'Dullstone',
+    note: 'A grey rock. It is round. There is a crack in it.',
+    ...onGracefall(GRACE.dullstone.x, GRACE.dullstone.z),
+    radius: 24,
+    trap: [18, 4],
+  },
+  {
+    id: 'turnturtle',
+    of: 'gracefall',
+    name: 'Turnturtle',
+    note: 'A hill that breathes. Everybody says not to stamp on it.',
+    ...onGracefall(GRACE.turtle.x, GRACE.turtle.z),
+    radius: 34,
+    trap: [-26, 16],
+  },
+  {
+    id: 'the-open-ballroom',
+    of: 'gracefall',
+    name: 'The Open Ballroom',
+    note: 'Half a dome over a floor for two hundred. Somebody came in by the roof, and it was a tree.',
+    ...onGracefall(-6, -58),
+    radius: 32,
+  },
+  {
+    id: 'the-long-gallery',
+    of: 'gracefall',
+    name: 'The Long Gallery',
+    note: 'Mirrors that have gone blind, and portraits that look past you, at the door.',
+    ...onGracefall(-64, -45),
+    radius: 22,
+  },
+  {
+    id: 'the-rose-court',
+    of: 'gracefall',
+    name: 'The Rose Court',
+    note: 'A room with four walls and no roof. The roses have not asked anybody.',
+    ...onGracefall(34, -42),
+    radius: 13,
+  },
+  {
+    id: 'the-still-waters',
+    of: 'gracefall',
+    name: 'The Still Waters',
+    note: 'Four long pools. One sees who swims there before one throws.',
+    ...onGracefall(-6, 16),
+    radius: 27,
+  },
+  {
+    id: 'the-turnabout',
+    of: 'gracefall',
+    name: 'The Turnabout',
+    note: 'A hedge maze that is laid out anew every day. There is water in the middle.',
+    ...onGracefall(60, -4),
+    radius: 24,
+  },
+  {
+    id: 'the-carriage-steps',
+    of: 'gracefall',
+    name: 'The Carriage Steps',
+    note: 'Where the guests got down. There is still a carpet, in places.',
+    ...onGracefall(-4, 58),
+    radius: 17,
   },
 ];
 

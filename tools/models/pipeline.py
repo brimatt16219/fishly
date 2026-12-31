@@ -304,6 +304,8 @@ MODULES = (
     "place_burnishaw_moves",
     "place_highlorn",
     "place_highlorn_things",
+    "place_gracefall",
+    "place_gracefall_things",
     "inside_glass_engine",
     "inside_the_hush",
     "rod_moments",

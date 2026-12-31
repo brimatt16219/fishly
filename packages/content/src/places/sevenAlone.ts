@@ -13,11 +13,12 @@ import type { Dye } from '../maps/dyes.ts';
 import { postWall } from '../maps/edges.ts';
 import { DECK, placements, type Row, SAND } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './gracefall/at.ts';
 import shape from './sevenAlone.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const SEVEN_AT = { x: 376, z: -272 } as const;
+export const SEVEN_AT = OLD_AT.seven;
 /** The quest that the post belongs to: each letter in its net is one step of it, and each answer the next. */
 export const SEVEN_QUEST = 'to-whom-it-may-concern';
 /** The seven rocks, the landing first and then round towards +x: the way the post goes. */

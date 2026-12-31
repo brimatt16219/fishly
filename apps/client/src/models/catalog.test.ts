@@ -56,6 +56,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-rosewater-hall': 3500,
   // Highlorn: two hanging bridges of ten and sixteen metres, and what is drawn many times at once.
   'islet-highlorn': 1150,
+  // Gracefall: stairs as wide as a street, chandeliers, roses in heaps, and statues that one looks at for long.
+  'islet-gracefall': 950,
   // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
   'islet-burnishaw': 2500,
   // the great crane's foot, the clock and the Glass Engine, of which there is one each,
@@ -77,6 +79,10 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
 const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   // The great arch of Highlorn, 40 m high with steps all over its crest: it is ground.
   'highlorn-arch': 1600,
+  // The dome of Gracefall, 78 m high in two pieces of which there is one each, the tree through it, and its great stairs.
+  'grace-dome': 6800,
+  'grace-tree': 3300,
+  'grace-stair': 1400,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,
   'peg-rails': 1950,
@@ -261,6 +267,11 @@ describe('the model files', () => {
             // kettle as wide as a square, whose feet lie on its rim and not on the ground.
             expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
             expect(highY).toBeLessThanOrEqual(11);
+          } else if (/^(isle-gracefall|isle-the-unmoved|grace)(-|$)/.test(model.name)) {
+            // A palace on a terrace, under a dome that is seen from far out at sea; and what hangs from its ceilings.
+            const isGreat = model.name === 'grace-dome' || model.name === 'grace-tree';
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(isGreat ? 75 : 12);
           } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
             // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
             // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.

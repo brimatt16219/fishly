@@ -410,6 +410,7 @@ import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
 import { DEEP_WATER, deepPlace } from './godsdeep/look';
+import { StillWaters } from './gracefall/StillWaters';
 import { Statues } from './guild/Statues';
 import { HalfPintDesk } from './halfPint/HalfPintDesk';
 import { decorModel } from './hall/decorModel';
@@ -1053,6 +1054,7 @@ async function start(): Promise<void> {
     else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
     else if (tarn?.covers(x, z)) tarn.ring(x, z);
+    else if (stillWaters?.covers(x, z)) stillWaters.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
@@ -2672,6 +2674,9 @@ async function start(): Promise<void> {
   /** The black water on top of Highlorn. */
   const tarn = world ? new Tarn(pipeline.reflection) : undefined;
   if (tarn) isles?.group.add(tarn.mesh);
+  /** The long pools of Gracefall, and the rain in its ballroom. */
+  const stillWaters = world ? new StillWaters(pipeline.reflection) : undefined;
+  if (stillWaters) isles?.group.add(stillWaters.group);
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
   /** The giant's chest, behind the forge of Emberjaw. */
@@ -3098,6 +3103,7 @@ async function start(): Promise<void> {
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
     ...(tarn ? [tarn.mesh] : []),
+    ...(stillWaters ? [stillWaters.group] : []),
     ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
@@ -10353,7 +10359,7 @@ async function start(): Promise<void> {
           nearer: pipeline.nearer,
         },
       });
-      tarn?.update({
+      const mirrored = {
         delta,
         seconds,
         hour: sky.hour,
@@ -10365,11 +10371,15 @@ async function start(): Promise<void> {
           mirrored: pipeline.reflections,
           nearer: pipeline.nearer,
         },
-      });
-      pipeline.reflection.level = tarn?.near ? tarn.level : skyglass.level;
+      };
+      tarn?.update(mirrored);
+      stillWaters?.update(mirrored);
+      // Of the waters that lie over the sea, the one that the player is beside.
+      const above = tarn?.near ? tarn.level : stillWaters?.level;
+      pipeline.reflection.level = above ?? skyglass.level;
       // From up there the sea is far below, and what is mirrored is not mirrored in it.
-      water.setMirrors(tarn?.near !== true);
-      const mirrors = skyglass.near || tarn?.near === true;
+      water.setMirrors(above === undefined);
+      const mirrors = skyglass.near || above !== undefined;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
       if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
         pipeline.reflections = mirrors;

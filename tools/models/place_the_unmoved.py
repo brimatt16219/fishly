@@ -45,13 +45,10 @@ def _basin(m, box, bed):
 
 @here("isle-the-unmoved", sits="water")
 def isle_the_unmoved(m, v):
-    """The rock with the garden on it: turf at the edge, gravel in the walks, squares of lawn and two basins."""
+    """The garden, let into the lawn of Gracefall: turf at the edge, gravel in the walks, squares of lawn and two basins."""
     land = [tuple(c) for c in SHAPE["land"]]
     canal, pool = SHAPE["canal"], SHAPE["pool"]
     holes = [_square(canal), _square(pool)]
-    m.land(m.uneven(grow(land, 4), 7, 0.8), -1.6, -6, 6).paint("seabedDeep")
-    m.land(m.uneven(grow(land, 1.4), 5, 0.4), -0.2, -2.6, 1.6).paint("rock")
-    slab(m, grow(land, 0.4), LAWN - 0.35, 1.6, [grow(h, 0.2) for h in holes]).paint("rockLight")
     slab(m, land, LAWN, 0.4, [grow(h, 0.1) for h in holes]).paint("springTurf")
     # Gravel in all of the walks, with lawns let into it.
     slab(m, [(-17.6, -21), (17.6, -21), (17.6, 9.2), (-17.6, 9.2)], LAWN + 0.03, 0.06, [grow(h, 0.1) for h in holes]).paint("dustWhite")
@@ -78,13 +75,12 @@ def isle_the_unmoved(m, v):
                 m.box(0.05, 0.045, 1.4).turn(m.between(-14, 14)).at(x + m.between(-1.9, 1.9), LAWN, z + m.between(-1.6, 1.6)).paint("dustShade")
     _basin(m, canal, ("stormSlateDeep", "poolDeep"))
     _basin(m, pool, ("inkIndigo", "deepInk"))
-    # Rocks round the foot, and thrift in the turf.
+    # Thrift in the turf: what lies round it is the lawn of Gracefall.
     for (ax, az), (bx, bz) in zip(land, land[1:] + land[:1]):
         for t in (0.25, 0.75):
             x, z = ax + (bx - ax) * t, az + (bz - az) * t
             if z > 14 and abs(x) < 6:
                 continue
-            m.rock(m.between(0.8, 1.4), 0.2).at(x * 1.05, -0.5, z * 1.05).paint(m.pick(("rock", "rockLight", "rockDark")))
             m.ball(0.14).at(x * 0.965, LAWN + 0.04, z * 0.965).paint(m.pick(("blossom", "blossomLight", "springPale")))
 
 
