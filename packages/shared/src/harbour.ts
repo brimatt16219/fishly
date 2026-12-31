@@ -198,8 +198,8 @@ export interface LiftNow {
 }
 
 export function liftAt(
-  { stands, travels }: HarbourLifts,
-  lift: HarbourLift,
+  { stands, travels }: Pick<HarbourLifts, 'stands' | 'travels'>,
+  lift: Pick<HarbourLift, 'ahead'>,
   clock: number,
 ): LiftNow {
   const half = stands + travels;

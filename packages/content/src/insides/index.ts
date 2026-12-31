@@ -24,6 +24,7 @@ import { LASH_INSIDES } from './lashInsides.ts';
 import { LENDING_INSIDE } from './lendingInsides.ts';
 import { LIE_DOWN_INSIDE } from './lieDown.ts';
 import { LONG_WAY_INSIDE } from './longWayInsides.ts';
+import { LONGWHILE_INSIDE } from './longwhileInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
 import { NINEPENNY_INSIDE } from './ninepennyInsides.ts';
@@ -97,6 +98,7 @@ export const INSIDES: readonly Inside[] = [
   CROOKGABLE_INSIDE,
   GLASS_ENGINE,
   THE_HUSH,
+  LONGWHILE_INSIDE,
   ...QUAY_SHOPS,
 ];
 

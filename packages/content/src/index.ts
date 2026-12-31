@@ -411,6 +411,7 @@ export {
   type LineRules,
 } from './lineTypes.ts';
 export { LODESTONE, type LodeIron, type LodeRules } from './lodestone.ts';
+export * from './longwhile.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
 export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton.ts';
@@ -479,7 +480,9 @@ export { CREW_RULES } from './places/crews/crews.ts';
 export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
+export { onLongwhile } from './places/longwhile/at.ts';
 export { SHAPE as OLD_DAYLIGHT_SHAPE } from './places/oldDaylight/shape.ts';
+export { onQuarterholm } from './places/quarterholm.ts';
 export { BROAD_STAIRS } from './places/rosewater/old.ts';
 export {
   type IsleDisc,

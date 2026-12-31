@@ -14,6 +14,7 @@ import {
   HEARTH,
   type HiddenPlace,
   type HuntPay,
+  inRoom,
   LODESTONE,
   LONG_BENCH_SEAT,
   type MarketWare,
@@ -24,6 +25,7 @@ import {
   type Place,
   placeNamed,
   QUARRY,
+  QUARTERS,
   type RarityId,
   type Recipe,
   SCHOOL_NET,
@@ -388,6 +390,7 @@ import { Lending } from './Lending.ts';
 import { Lights } from './Lights.ts';
 import { Lines } from './Lines.ts';
 import { LongCold } from './LongCold.ts';
+import { Longwhile } from './Longwhile.ts';
 import { LostButton } from './LostButton.ts';
 import { Moths } from './Moths.ts';
 import { markWater } from './marks.ts';
@@ -990,6 +993,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     raise: (model, isRaised) => this.fleet.raise(model, isRaised),
     woke: () => {},
     rode: () => {},
+  });
+  /** Longwhile: how its seasons lie, the holes in its ice, and who stands on a platform of the Works. */
+  private readonly longwhile = new Longwhile(this.around, islandSettings.content.longwhile, {
+    clock: () => harbourClock(Date.now()),
+    hour: () => this.state.hour,
+    room: (id) => inRoom(id, 0, 0),
+    board: (seat, id, on) => this.boardAt(seat, id, on),
+    putAshore: (seat, spot, why) => {
+      this.putAshore(seat, spot, why);
+      seat.firm = { x: spot.x, z: spot.z };
+      delete seat.onPast;
+    },
+    carried: (seat) => this.placeAboard(seat),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
@@ -1821,6 +1838,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...this.halfPint.backs,
       ...this.lines.backs,
       ...this.harbour.backs,
+      ...this.longwhile.backs,
       ...this.punts.backs,
       this.opening.back,
     ];
@@ -1945,7 +1963,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.fishing, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       const isCast = (message as { type?: unknown } | undefined)?.type === 'cast';
-      if (seat && isCast && (this.lines.isChased(seat) || this.harbour.carries(seat))) return;
+      if (seat && isCast && this.isCarriedFrom(seat)) return;
       seat?.host.receive(message);
       if (seat?.host.busy) this.acts.casts(seat);
     });
@@ -2029,6 +2047,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.harbour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.harbour.receive(seat, message);
+    });
+    this.onMessage(ROOM.longwhile, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.longwhile.receive(seat, message);
     });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
@@ -2476,7 +2498,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const { weather, season } = this.state;
         const first = this.opening.water(this.seats.get(id), { x, z }, { weather, season });
         if (first !== undefined) return first ?? undefined;
-        const mapped = this.walk.waterAt(x, z);
+        const mapped = this.mappedWater(x, z);
         if (!mapped || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
         // The pool in the Swallow may hold a sea that she passed.
         const found = this.swallow.water(mapped);
@@ -2559,8 +2581,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...sooner,
           ...(calms && { calms }),
           ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
+          ...this.longwhile.shut(water, { x, z }),
           past: this.bell.rings(seconds()),
-          awake: this.harbour.awake,
+          awake: [...this.harbour.awake, ...this.longwhile.awake],
           borrowed: {
             ...placeSky(islandSettings.content.sea, x, z, this.state),
             ...strayOver(STRAYS, x, z, Date.now() / 1000)?.lends,
@@ -2808,6 +2831,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.draught.arrived(seat, saved?.quests);
     this.lines.greet(seat);
     this.harbour.greet(seat);
+    this.longwhile.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -2846,6 +2870,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (friend) this.people.came(seat, friend);
   }
 
+  /** Whether they are on something that goes by itself, from which no line goes out. */
+  private isCarriedFrom(seat: Seat): boolean {
+    return this.lines.isChased(seat) || this.harbour.carries(seat) || this.longwhile.carries(seat);
+  }
+
   /** Where on the sea somebody is who is in a room of any kind. Nothing for somebody who is out. */
   private outOfDoors(seat: Seat): { x: number; z: number } | undefined {
     return (
@@ -2855,6 +2884,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.punts.outside(seat) ??
       this.lines.outside(seat) ??
       this.harbour.outside(seat) ??
+      this.longwhile.outside(seat) ??
       this.insides.outside(seat)
     );
   }
@@ -3094,7 +3124,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (change.water)
         seat.water = { ...change.water, shoal: false, baited: false, ...change.how };
       const year =
-        change.water && this.quarterholm.landed(id, change.water, seat.placed, seconds());
+        change.water &&
+        this.quarterholm.landed(
+          id,
+          change.water,
+          seat.placed,
+          seconds(),
+          this.longwhile.shiftsThatCount,
+        );
       if (year) this.clients.getById(id)?.send(ROOM.year, year);
       const { owedBy } = change;
       const owes = seat.bosses.find(({ boss }) => boss === owedBy);
@@ -3432,6 +3469,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lift.greet(seat);
     this.lines.greet(seat);
     this.harbour.greet(seat);
+    this.longwhile.greet(seat);
     this.tricks.greet(seat);
     this.offerings.greet(seat);
     this.shore.greet(seat);
@@ -3535,6 +3573,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lift.left(seat);
       this.lines.left(seat);
       this.harbour.left(seat);
+      this.longwhile.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
       this.offerings.left(seat);
@@ -4043,6 +4082,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.punts.isIn(seat) ||
       this.lines.outside(seat) !== undefined ||
       this.harbour.carries(seat) ||
+      this.longwhile.carries(seat) ||
       this.opening.isIn(seat) ||
       this.lift.holds(seat.aboard?.ownerId),
     toHallDoor: (seat) => {
@@ -4207,6 +4247,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         weather: this.state.weather,
         slab: this.tricks.isUp,
         plug: this.undertow.isOut,
+        thirteenth: this.longwhile.isThirteenth,
         book: this.lending.out(seat),
       }),
       (door) => this.dangles.bars(door),
@@ -4494,6 +4535,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return new Passers(islandSettings.content, this.walk, world, Math.random);
   }
 
+  /** The water of the map at a spot, or that of the season which the lever of Longwhile has put there. */
+  private mappedWater(x: number, z: number): ReturnType<WalkMap['waterAt']> {
+    const mapped = this.walk.waterAt(x, z);
+    if (!mapped || !this.state.shift) return mapped;
+    return this.longwhile.water(QUARTERS, islandSettings.content.sea, mapped, { x, z });
+  }
+
   /** The sky over a spot, for everybody alike. */
   private skyOver(x: number, z: number) {
     return {
@@ -4507,7 +4555,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Whose water is at a spot just now, for everybody alike: by the hour and by what lies there, and not by who asks. */
   private plainWaterAt(x: number, z: number): { area: AreaId; habitat: string } | undefined {
-    const mapped = this.walk.waterAt(x, z);
+    const mapped = this.mappedWater(x, z);
     if (!mapped) return undefined;
     const found = this.swallow.water(mapped);
     const { isles, hold } = islandSettings.content;
@@ -5193,6 +5241,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lift.tick();
     this.lines.tick();
     this.harbour.tick();
+    this.longwhile.tick();
+    if (this.state.shift !== this.longwhile.shift) this.state.shift = this.longwhile.shift;
     this.punts.tick();
     for (const seat of this.seats.values()) this.carryOn(seat);
     for (const ownerId of this.fleet.makeWay()) {
@@ -5901,15 +5951,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) refuse(problem);
       return;
     }
-    const inRoom = (): Seat | undefined =>
+    const ownerHere = (): Seat | undefined =>
       [...this.seats.values()].find((other) => other.playerId === ownerId);
     // Loaded even if somebody is in it already, to see who has been blocked since.
-    const saved = inRoom() ? undefined : await store.load(ownerId);
+    const saved = ownerHere() ? undefined : await store.load(ownerId);
     // Much can have changed while it was being read.
     if (this.seats.get(seat.id) !== seat) return;
     const problem = this.atDoors(seat);
     if (problem) return refuse(problem);
-    const owner = inRoom();
+    const owner = ownerHere();
     if (owner) {
       const barred = !owner.hall.open || owner.hall.isNew || this.apart(seat, owner);
       if (barred) return refuse('shut');
@@ -8686,6 +8736,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       asks,
       garden,
       listeners,
+      turned,
       copper,
       forts,
       bones16,
@@ -8776,6 +8827,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     else if (typeof pet === 'object' && pet !== null && seat) {
       for (const [kind, level] of Object.entries(pet)) this.pets.lend(seat, kind, Number(level));
     }
+    if (typeof turned === 'number') this.longwhile.force(turned % 4);
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.
     if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');

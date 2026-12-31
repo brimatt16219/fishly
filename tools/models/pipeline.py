@@ -314,6 +314,7 @@ MODULES = (
     "place_longwhile_things",
     "inside_glass_engine",
     "inside_the_hush",
+    "inside_longwhile",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

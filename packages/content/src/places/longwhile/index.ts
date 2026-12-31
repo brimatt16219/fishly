@@ -85,7 +85,7 @@ export const LONGWHILE: LargePlaceData = {
     name: 'Longwhile',
     note: 'A season in every quarter, and one tower for all four. It has the right time. Nobody else does.',
     ...LONGWHILE_AT,
-    radius: 108,
+    radius: 115,
     // Summer, spring, winter and autumn, on from the corner between +z and +x.
     sky: { season: ['summer', 'spring', 'winter', 'autumn'], turned: 45 },
   },

@@ -292,7 +292,8 @@
   "islet-longwhile-north": "islet-longwhile-north.glb",
   "islet-longwhile-winter": "islet-longwhile-winter.glb",
   "islet-longwhile-spring": "islet-longwhile-spring.glb",
-  "islet-longwhile": "islet-longwhile.glb"
+  "islet-longwhile": "islet-longwhile.glb",
+  "inside-longwhile": "inside-longwhile.glb"
  },
  "models": [
   {
@@ -212144,6 +212145,1509 @@
       -9.1,
       1.819,
       9.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-works",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-works__0",
+     "triangles": 3984,
+     "min": [
+      -18.36,
+      0.02,
+      -15.36
+     ],
+     "max": [
+      18.36,
+      10.4,
+      15.36
+     ],
+     "lights": [],
+     "feet": [
+      -18.36,
+      -15.36,
+      18.36,
+      15.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-works-wall-0",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-works-wall-0__0",
+     "triangles": 216,
+     "min": [
+      -18.21,
+      1.0,
+      -15.42
+     ],
+     "max": [
+      18.21,
+      15.6,
+      -14.79
+     ],
+     "lights": [],
+     "feet": [
+      -18.21,
+      -15.38,
+      18.21,
+      -14.83
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-works-wall-2",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-works-wall-2__0",
+     "triangles": 204,
+     "min": [
+      -18.42,
+      1.0,
+      -15.21
+     ],
+     "max": [
+      -17.79,
+      15.6,
+      15.21
+     ],
+     "lights": [],
+     "feet": [
+      -18.38,
+      -15.21,
+      -17.83,
+      15.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-works-wall-4",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-works-wall-4__0",
+     "triangles": 216,
+     "min": [
+      -18.21,
+      1.0,
+      14.79
+     ],
+     "max": [
+      18.21,
+      15.6,
+      15.42
+     ],
+     "lights": [],
+     "feet": [
+      -18.21,
+      14.83,
+      18.21,
+      15.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-works-wall-6",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-works-wall-6__0",
+     "triangles": 204,
+     "min": [
+      17.79,
+      1.0,
+      -15.21
+     ],
+     "max": [
+      18.42,
+      15.6,
+      15.21
+     ],
+     "lights": [],
+     "feet": [
+      17.83,
+      -15.21,
+      18.38,
+      15.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-cog",
+   "group": "inside-longwhile",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "punctual-cog__0",
+     "triangles": 1288,
+     "min": [
+      -2.995,
+      -2.995,
+      -0.484
+     ],
+     "max": [
+      2.995,
+      2.995,
+      0.484
+     ],
+     "lights": [],
+     "feet": [
+      -2.995,
+      -0.484,
+      2.995,
+      0.484
+     ]
+    },
+    {
+     "node": "punctual-cog__1",
+     "triangles": 892,
+     "min": [
+      -1.993,
+      -1.993,
+      -0.396
+     ],
+     "max": [
+      1.993,
+      1.993,
+      0.396
+     ],
+     "lights": [],
+     "feet": [
+      -1.993,
+      -0.396,
+      1.993,
+      0.396
+     ]
+    },
+    {
+     "node": "punctual-cog__2",
+     "triangles": 688,
+     "min": [
+      -1.291,
+      -1.291,
+      -0.33
+     ],
+     "max": [
+      1.291,
+      1.291,
+      0.33
+     ],
+     "lights": [],
+     "feet": [
+      -1.291,
+      -0.33,
+      1.291,
+      0.33
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-platform",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-platform__0",
+     "triangles": 200,
+     "min": [
+      -1.1,
+      -0.9,
+      -1.1
+     ],
+     "max": [
+      1.1,
+      0.98,
+      1.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -1.1,
+      1.1,
+      1.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-stair",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-stair__0",
+     "triangles": 252,
+     "min": [
+      -4.02,
+      -0.25,
+      -1.03
+     ],
+     "max": [
+      0.02,
+      3.15,
+      1.03
+     ],
+     "lights": [],
+     "feet": [
+      -2.688,
+      -1.03,
+      0.02,
+      1.03
+     ]
+    },
+    {
+     "node": "punctual-stair__1",
+     "triangles": 252,
+     "min": [
+      -5.02,
+      -0.25,
+      -1.03
+     ],
+     "max": [
+      0.02,
+      3.35,
+      1.03
+     ],
+     "lights": [],
+     "feet": [
+      -3.353,
+      -1.03,
+      0.02,
+      1.03
+     ]
+    },
+    {
+     "node": "punctual-stair__2",
+     "triangles": 252,
+     "min": [
+      -4.52,
+      -0.25,
+      -1.03
+     ],
+     "max": [
+      0.02,
+      3.35,
+      1.03
+     ],
+     "lights": [],
+     "feet": [
+      -3.02,
+      -1.03,
+      0.02,
+      1.03
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-wheel-stand",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-wheel-stand__0",
+     "triangles": 72,
+     "min": [
+      -1.67,
+      -0.7,
+      -0.88
+     ],
+     "max": [
+      1.67,
+      3.2,
+      0.88
+     ],
+     "lights": [],
+     "feet": [
+      -1.67,
+      -0.82,
+      1.67,
+      0.82
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-weights",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-weights__0",
+     "triangles": 284,
+     "min": [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.0,
+      12.4,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    },
+    {
+     "node": "punctual-weights__1",
+     "triangles": 148,
+     "min": [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.0,
+      12.4,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-shaft",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-shaft__0",
+     "triangles": 120,
+     "min": [
+      -2.95,
+      0.0,
+      -1.42
+     ],
+     "max": [
+      1.85,
+      0.9,
+      1.42
+     ],
+     "lights": [],
+     "feet": [
+      -2.95,
+      -1.42,
+      1.85,
+      1.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-front",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-front__0",
+     "triangles": 268,
+     "min": [
+      -7.17,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      7.17,
+      4.63,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -7.17,
+      -0.07,
+      7.17,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__1",
+     "triangles": 180,
+     "min": [
+      -4.42,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      4.42,
+      4.63,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -4.42,
+      -0.07,
+      4.42,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__2",
+     "triangles": 180,
+     "min": [
+      -4.67,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      4.67,
+      7.03,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -4.67,
+      -0.07,
+      4.67,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__3",
+     "triangles": 136,
+     "min": [
+      -3.67,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      3.67,
+      7.03,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -3.67,
+      -0.07,
+      3.67,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__4",
+     "triangles": 180,
+     "min": [
+      -4.67,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      4.67,
+      9.43,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -4.67,
+      -0.07,
+      4.67,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__5",
+     "triangles": 180,
+     "min": [
+      -4.67,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      4.67,
+      9.43,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -4.67,
+      -0.07,
+      4.67,
+      0.22
+     ]
+    },
+    {
+     "node": "punctual-front__6",
+     "triangles": 224,
+     "min": [
+      -5.67,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      5.67,
+      2.23,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -5.67,
+      -0.07,
+      5.67,
+      0.22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-post",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-post__0",
+     "triangles": 84,
+     "min": [
+      -0.5,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.5,
+      1.9,
+      0.165
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.08,
+      0.5,
+      0.165
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-bench",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-bench__0",
+     "triangles": 324,
+     "min": [
+      -1.4,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      1.4,
+      1.71,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.55,
+      1.4,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-springs",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-springs__0",
+     "triangles": 624,
+     "min": [
+      -1.52,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.52,
+      2.033,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.4,
+      1.5,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-shelf",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-shelf__0",
+     "triangles": 936,
+     "min": [
+      -2.71,
+      0.0,
+      -0.46
+     ],
+     "max": [
+      2.71,
+      3.05,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.7,
+      -0.45,
+      2.7,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-cot",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-cot__0",
+     "triangles": 96,
+     "min": [
+      -1.16,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      1.1,
+      1.0,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.55,
+      1.1,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-chair",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-chair__0",
+     "triangles": 84,
+     "min": [
+      -0.58,
+      0.0,
+      -0.53
+     ],
+     "max": [
+      0.58,
+      1.25,
+      0.475
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.5,
+      0.55,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-chimes",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-chimes__0",
+     "triangles": 360,
+     "min": [
+      -2.7,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      2.7,
+      3.8,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -2.6,
+      -0.45,
+      2.6,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-ladder",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-ladder__0",
+     "triangles": 156,
+     "min": [
+      -0.85,
+      0.0,
+      -1.1
+     ],
+     "max": [
+      0.85,
+      4.3,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.56,
+      0.46,
+      -0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-crates",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-crates__0",
+     "triangles": 108,
+     "min": [
+      -1.055,
+      0.0,
+      -0.555
+     ],
+     "max": [
+      1.106,
+      1.65,
+      0.586
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -0.55,
+      1.05,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-lamp",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-lamp__0",
+     "triangles": 150,
+     "min": [
+      -0.304,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.304,
+      2.08,
+      0.32
+     ],
+     "lights": [
+      [
+       0.0,
+       1.65,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-mat",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "punctual-mat__0",
+     "triangles": 48,
+     "min": [
+      -1.0,
+      0.0,
+      -0.75
+     ],
+     "max": [
+      1.0,
+      0.06,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.75,
+      1.0,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punctual-pane",
+   "group": "inside-longwhile",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "punctual-pane__0",
+     "triangles": 312,
+     "min": [
+      -2.22,
+      -2.22,
+      -0.0
+     ],
+     "max": [
+      2.22,
+      2.22,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -2.22,
+      -0.0,
+      2.22,
+      0.28
+     ]
+    },
+    {
+     "node": "punctual-pane__1",
+     "triangles": 312,
+     "min": [
+      -1.72,
+      -1.72,
+      -0.0
+     ],
+     "max": [
+      1.72,
+      1.72,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -1.72,
+      -0.0,
+      1.72,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-dial",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-dial__0",
+     "triangles": 212,
+     "min": [
+      -9.36,
+      0.37,
+      -2.76
+     ],
+     "max": [
+      9.36,
+      1.0,
+      4.96
+     ],
+     "lights": [],
+     "feet": [
+      -9.36,
+      -2.76,
+      9.36,
+      4.96
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-face",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dial-face__0",
+     "triangles": 1692,
+     "min": [
+      -12.6,
+      -3.6,
+      -1.4
+     ],
+     "max": [
+      12.6,
+      21.6,
+      -0.06
+     ],
+     "lights": [],
+     "feet": [
+      -9.996,
+      -1.4,
+      9.996,
+      -0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-hand",
+   "group": "inside-longwhile",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "dial-hand__0",
+     "triangles": 176,
+     "min": [
+      -1.05,
+      -2.0,
+      -0.14
+     ],
+     "max": [
+      1.05,
+      6.0,
+      0.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.14,
+      0.95,
+      0.2
+     ]
+    },
+    {
+     "node": "dial-hand__1",
+     "triangles": 96,
+     "min": [
+      -0.95,
+      -2.0,
+      -0.14
+     ],
+     "max": [
+      0.95,
+      9.4,
+      0.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.14,
+      0.95,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-rail",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dial-rail__0",
+     "triangles": 644,
+     "min": [
+      -9.3,
+      -3.4,
+      -2.4
+     ],
+     "max": [
+      9.3,
+      1.1,
+      4.83
+     ],
+     "lights": [],
+     "feet": [
+      -9.3,
+      -2.4,
+      9.3,
+      4.83
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-hatch",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dial-hatch__0",
+     "triangles": 84,
+     "min": [
+      -0.88,
+      0.0,
+      -1.129
+     ],
+     "max": [
+      0.88,
+      1.334,
+      0.78
+     ],
+     "lights": [],
+     "feet": [
+      -0.88,
+      -1.129,
+      0.88,
+      0.78
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-glass",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dial-glass__0",
+     "triangles": 124,
+     "min": [
+      -0.526,
+      0.0,
+      -0.711
+     ],
+     "max": [
+      0.526,
+      1.576,
+      0.96
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dial-below",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dial-below__0",
+     "triangles": 1124,
+     "min": [
+      -70.0,
+      -13.5,
+      -40.0
+     ],
+     "max": [
+      70.0,
+      -5.888,
+      80.0
+     ],
+     "lights": [],
+     "feet": [
+      -70.0,
+      -40.0,
+      70.0,
+      80.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-spare-hour",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-spare-hour__0",
+     "triangles": 2672,
+     "min": [
+      -12.37,
+      0.0,
+      -10.966
+     ],
+     "max": [
+      12.769,
+      1.05,
+      10.365
+     ],
+     "lights": [],
+     "feet": [
+      -12.37,
+      -10.966,
+      12.769,
+      10.365
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-edge",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "spare-edge__0",
+     "triangles": 424,
+     "min": [
+      -15.014,
+      -7.4,
+      -12.819
+     ],
+     "max": [
+      15.114,
+      0.42,
+      11.587
+     ],
+     "lights": [],
+     "feet": [
+      -15.014,
+      -12.819,
+      15.114,
+      11.587
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-tree",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-tree__0",
+     "triangles": 838,
+     "min": [
+      -2.951,
+      0.0,
+      -3.058
+     ],
+     "max": [
+      2.719,
+      6.36,
+      2.821
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-splash",
+   "group": "inside-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "spare-splash__0",
+     "triangles": 900,
+     "min": [
+      -2.245,
+      0.0,
+      -2.268
+     ],
+     "max": [
+      2.245,
+      2.18,
+      2.268
+     ],
+     "lights": [],
+     "feet": [
+      -2.245,
+      -2.268,
+      2.245,
+      2.268
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-clock",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-clock__0",
+     "triangles": 434,
+     "min": [
+      -0.85,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      0.85,
+      4.6,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.5,
+      0.65,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-bench",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-bench__0",
+     "triangles": 144,
+     "min": [
+      -1.1,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      1.1,
+      1.21,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.4,
+      1.1,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-table",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-table__0",
+     "triangles": 332,
+     "min": [
+      -1.583,
+      0.0,
+      -0.773
+     ],
+     "max": [
+      1.583,
+      1.738,
+      0.773
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.7,
+      1.3,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-birds",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-birds__0",
+     "triangles": 160,
+     "min": [
+      -0.423,
+      0.442,
+      -1.883
+     ],
+     "max": [
+      2.563,
+      3.17,
+      0.533
+     ],
+     "lights": [],
+     "feet": [
+      -0.423,
+      -0.883,
+      0.963,
+      0.533
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-tuft",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-tuft__0",
+     "triangles": 136,
+     "min": [
+      -0.501,
+      -0.007,
+      -0.43
+     ],
+     "max": [
+      0.867,
+      1.12,
+      0.636
+     ],
+     "lights": [],
+     "feet": [
+      -0.501,
+      -0.43,
+      0.867,
+      0.636
+     ]
+    },
+    {
+     "node": "spare-tuft__1",
+     "triangles": 192,
+     "min": [
+      -0.6,
+      -0.007,
+      -0.635
+     ],
+     "max": [
+      1.132,
+      1.12,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.635,
+      1.132,
+      0.56
+     ]
+    },
+    {
+     "node": "spare-tuft__2",
+     "triangles": 248,
+     "min": [
+      -0.6,
+      -0.007,
+      -0.575
+     ],
+     "max": [
+      1.01,
+      1.12,
+      0.726
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.575,
+      1.01,
+      0.726
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-lamp",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-lamp__0",
+     "triangles": 126,
+     "min": [
+      -0.277,
+      0.0,
+      -0.277
+     ],
+     "max": [
+      0.277,
+      2.98,
+      0.277
+     ],
+     "lights": [
+      [
+       0.0,
+       2.45,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-door",
+   "group": "inside-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spare-door__0",
+     "triangles": 92,
+     "min": [
+      -1.2,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      1.2,
+      3.77,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -0.2,
+      1.05,
+      0.2
      ]
     }
    ]

@@ -336,6 +336,8 @@ export const ROOM = {
   line: 'line',
   /** Browser to room: a HarbourRequest, in Burnishaw. Room to browser: a HarbourMessage (`harbour.ts`). */
   harbour: 'harbour',
+  /** Browser to room: a LongwhileRequest, on the island of hours. Room to browser: a LongwhileMessage (`longwhile.ts`). */
+  longwhile: 'longwhile',
   /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
   lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
@@ -524,6 +526,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   garden?: { plan: number; lantern?: number };
   /** The Listeners of Gracefall stand on these plinths, by their numbers from 0. */
   listeners?: number[];
+  /** The seasons of Longwhile have gone on by so many quarters, 1 to 3, or with 0 lie as they belong. */
+  turned?: number;
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */

@@ -68,6 +68,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
 import type { LendingRules } from './lendingTypes.ts';
 import type { LineRules } from './lineTypes.ts';
+import type { LongwhileRules } from './longwhile.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { OnceRules } from './onceFish.ts';
@@ -894,7 +895,7 @@ export type Bobber = {
 // ---------------------------------------------------------------- secret
 
 /** What some fish bite only during. */
-export type FishOnly = 'bell' | MachineId;
+export type FishOnly = 'bell' | MachineId | 'turned';
 
 /** The half of a species that only the server knows. */
 export interface FishSecret {
@@ -902,7 +903,8 @@ export interface FishSecret {
   habitats: readonly string[];
   /**
    * It bites at no other time: `bell`, only while the Spirit Bell has the village of the past
-   * standing; or one of the machines of Burnishaw, only while that is awake (`burnishaw.ts`).
+   * standing; one of the machines of Burnishaw, only while that is awake (`burnishaw.ts`); or
+   * `turned`, only while the great lever has the seasons of Longwhile elsewhere (`longwhile.ts`).
    */
   only?: FishOnly;
   /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
@@ -1572,6 +1574,8 @@ export interface Content {
   lines: readonly LineRules[];
   /** What moves in Burnishaw (`burnishaw.ts`). */
   harbour: HarbourRules;
+  /** Longwhile, the island of hours. */
+  longwhile: LongwhileRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */

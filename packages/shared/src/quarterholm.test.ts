@@ -20,22 +20,22 @@ const seasonOf = (x: number, z: number) => placeSky(SEA, middle.x + x, middle.z 
 const walk = new WalkMap(SEA_MAP);
 /** A spot beside each pond, and the middle of the pond. */
 const PONDS: Record<Season, { stand: [number, number]; cast: [number, number] }> = {
-  summer: { stand: [5.2, 6.2], cast: [9.4, 9.4] },
-  spring: { stand: [5.0, -10.4], cast: [9.4, -9.4] },
-  winter: { stand: [-6.2, -9.0], cast: [-9.4, -9.4] },
-  autumn: { stand: [-5.0, 8.6], cast: [-9.4, 9.4] },
+  summer: { stand: [27.3, 28.8], cast: [33.4, 33.4] },
+  spring: { stand: [27, -34.9], cast: [33.4, -33.4] },
+  winter: { stand: [-50.8, -22.8], cast: [-55.4, -23.4] },
+  autumn: { stand: [-27, 32.2], cast: [-33.4, 33.4] },
 };
 
 describe('the four seasons of Quarterholm', () => {
   it('meet in lines along x and z, one to each corner, and end at its shore', () => {
-    for (const far of [1, 12, 24]) {
+    for (const far of [1, 12, 24, 60, 100]) {
       expect(seasonOf(0.1 * far, far)).toBe('summer');
       expect(seasonOf(far, 0.1 * far)).toBe('summer');
       expect(seasonOf(far, -0.1 * far)).toBe('spring');
       expect(seasonOf(-0.1 * far, -far)).toBe('winter');
       expect(seasonOf(-far, 0.1 * far)).toBe('autumn');
     }
-    expect(seasonOf(40, 0)).toBeUndefined();
+    expect(seasonOf(140, 0)).toBeUndefined();
   });
 
   it('go round in the order of the year', () => {
@@ -50,10 +50,10 @@ describe('the four seasons of Quarterholm', () => {
 
   it.each(QUARTERS.order)('can be walked to and fished: %s', (season) => {
     const { stand, cast } = PONDS[season];
-    const landing = at(0.6, 22);
+    const landing = at(0, 90);
     const from = at(...stand);
     expect(seasonOf(...stand)).toBe(season);
-    expect(walk.route(landing, from), season).toBeDefined();
+    expect(walk.route(landing, from, 0.5, 320), season).toBeDefined();
     const water = walk.waterAt(at(...cast).x, at(...cast).z);
     expect(water).toMatchObject({ area: 'far-isles', habitat: QUARTERS.ponds[season] });
     expect(water && pondOf(QUARTERS, water)).toBe(season);
@@ -63,9 +63,9 @@ describe('the four seasons of Quarterholm', () => {
   });
 
   it('lets everybody up to the basin, and to each of its people', () => {
-    const landing = at(0.6, 22);
+    const landing = at(0, 90);
     for (const spot of [at(3.6, 1.6), at(-3.4, 1.8), at(2.2, -3.4)]) {
-      expect(walk.route(landing, spot)).toBeDefined();
+      expect(walk.route(landing, spot, 0.5, 320)).toBeDefined();
     }
     expect(walk.waterAt(at(1, 1).x, at(1, 1).z)?.habitat).toBe(QUARTERS.odd.habitat);
     // Its rim keeps everybody out of the water, open or shut.
@@ -77,7 +77,7 @@ describe('the four seasons of Quarterholm', () => {
       const before = [0, 45, 90, 135, 180, 225, 270, 315].some((turn) => {
         const way = (turn * Math.PI) / 180;
         const spot = { x: person.x + Math.sin(way) * 1.6, z: person.z + Math.cos(way) * 1.6 };
-        return walk.fits(spot.x, spot.z) && walk.route(landing, spot) !== undefined;
+        return walk.fits(spot.x, spot.z) && walk.route(landing, spot, 0.5, 320) !== undefined;
       });
       expect(before, id).toBe(true);
     }

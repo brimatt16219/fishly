@@ -77,6 +77,7 @@ import { LENDING } from './lending.ts';
 import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LINES } from './lines.ts';
+import { LONGWHILE_RULES } from './longwhile.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { NAMELESS_CARDS } from './namelessCards.ts';
@@ -464,6 +465,7 @@ export const CONTENT: Content = {
   lock: OVERLOCK_RULES,
   lines: LINES,
   harbour: HARBOUR,
+  longwhile: LONGWHILE_RULES,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

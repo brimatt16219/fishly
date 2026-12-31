@@ -1,4 +1,4 @@
-import { placeNamed, QUARTERS, SEA, type Season } from '@fishly/content';
+import { onQuarterholm, placeNamed, QUARTERS, SEA, type Season } from '@fishly/content';
 import { ODD_DAY_WAIT } from '@fishly/content/secret';
 import { type QuestRequest, ROOM, type YearMessage } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,10 +13,17 @@ afterAll(() => pages.close());
 const middle = placeNamed(SEA, QUARTERS.place) ?? { x: 0, z: 0 };
 const on = (x: number, z: number) => ({ x: middle.x + x, z: middle.z + z });
 const STAND: Record<Season, { x: number; z: number }> = {
-  summer: on(5.2, 6.2),
-  spring: on(5, -10.4),
-  winter: on(-6.2, -9),
-  autumn: on(-5, 8.6),
+  summer: on(27.3, 28.8),
+  spring: on(27, -34.9),
+  winter: on(-50.8, -22.8),
+  autumn: on(-27, 32.2),
+};
+/** The middle of each pond, in the quarter of its season. */
+const POND: Record<Season, { x: number; z: number }> = {
+  summer: on(33.4, 33.4),
+  spring: on(33.4, -33.4),
+  winter: on(-55.4, -23.4),
+  autumn: on(-33.4, 33.4),
 };
 
 const waterAt = (page: Page, spot: { x: number; z: number }): Water | undefined => {
@@ -79,11 +86,7 @@ describe('Quarterholm', () => {
     const page = await pages.join('year-lent');
     for (const season of QUARTERS.order) {
       page.stand(STAND[season].x, STAND[season].z);
-      const [sx, sz] = [
-        Math.sign(STAND[season].x - middle.x),
-        Math.sign(STAND[season].z - middle.z),
-      ];
-      const water = waterAt(page, on(9.4 * sx, 9.4 * sz));
+      const water = waterAt(page, POND[season]);
       expect(water?.habitat).toBe(QUARTERS.ponds[season]);
       expect(water?.borrowed).toEqual({ season });
       expect(QUARTERS.order).toContain(water?.season);
@@ -127,7 +130,8 @@ describe('Quarterholm', () => {
       ['odd-hat', -12.0, 5.4],
       ['odd-hand', -4.8, -12],
     ] as const) {
-      page.stand(on(x, z).x, on(x, z).z);
+      const at = onQuarterholm(x, z);
+      page.stand(at.x, at.z);
       await ask({ type: 'use', quest, spot }, 'step');
     }
     gate();

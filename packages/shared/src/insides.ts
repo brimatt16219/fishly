@@ -61,6 +61,8 @@ export interface Done {
   plug?: boolean;
   /** The book of the Lending Rocks that is out in their name (`lending.ts`). */
   book?: BookId | undefined;
+  /** Whether the thirteenth door of Longwhile is there (`longwhile.ts`). */
+  thirteenth?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -91,6 +93,7 @@ export function hasDone(
     moonless,
     slab,
     plug,
+    thirteenth,
     book,
     weather,
   }: Opens,
@@ -107,6 +110,7 @@ export function hasDone(
   if (moonless && !done.moonless) return false;
   if (slab && !done.slab) return false;
   if (plug && !done.plug) return false;
+  if (thirteenth && !done.thirteenth) return false;
   if (book && done.book !== book) return false;
   if (weather && !(done.weather && weather.includes(done.weather))) return false;
   if (song && !done.songs?.includes(song)) return false;
