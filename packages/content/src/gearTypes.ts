@@ -70,6 +70,17 @@ export interface GearGives {
    * the other way than the last: the first to the right, the second to the left.
    */
   swaps?: number;
+  /**
+   * The bar is a building stone: so many times as wide as its control makes it, up to the widest
+   * there is, and so many times as slow to start, to stop and to go.
+   */
+  brick?: { wide: number; slow: number };
+  /**
+   * Two shadows come up under the bobber some seconds before the bite, and a press of the second
+   * button says which of them is to have the bait. The page is told how big each is and how it
+   * moves, as any bite tells it, and no more. It is the seconds before the bite.
+   */
+  asks?: number;
   /** Once in a fight, the first time the bar slips off costs nothing for so many seconds. */
   spares?: number;
   /** The bar is so many times as wide, narrows to its own width in so many seconds on the fish, and swells again off it. */

@@ -725,3 +725,227 @@ def listener(m, v):
         m.box(0.22, 0.26, 0.05).at(0.2, 0.3, 0.3 if man else 0.7).paint("ruinMoss")
     g.scale(1.45 if v != 5 else 1.05)
     m.stands()
+
+
+# --- What belongs to the people ---------------------------------------------------------------------
+
+
+def hoop(m, r, thick, wide, colour, count=12):
+    """The rim of a wheel that lies flat about the origin."""
+    for i in range(count):
+        a = math.tau * i / count
+        m.box(math.tau * r / count * 1.08, wide, thick).turn(math.degrees(a)).at(math.sin(a) * (r - thick / 2), -wide / 2, math.cos(a) * (r - thick / 2)).paint(colour)
+
+
+@thing("grace-weigh-stone")
+def weigh_stone(m, v):
+    """Mags Trowel's counter: the cornerstone of a gatehouse, a balance on it with a brick in one pan, and her count in chalk."""
+    m.box(1.7, 0.14, 0.86).paint("marbleShade")
+    m.box(1.56, 0.64, 0.74).at(0, 0.12, 0).paint("marbleLight")
+    m.box(1.74, 0.12, 0.88).at(0, 0.74, 0).paint("marble")
+    for i, tall in enumerate((0.22, 0.16, 0.22, 0.2)):
+        m.box(0.05, tall, 0.03).at(-0.5 + i * 0.11, 0.32, 0.375).paint("crownGoldDark")
+    for i in range(9):
+        m.box(0.025, 0.17, 0.02).at(0.14 + i * 0.05 + (i // 5) * 0.05, 0.34, 0.375).paint("inkIndigo")
+    m.box(0.5, 0.05, 0.3).at(-0.6, 0.84, -0.1).paint(MOSS)
+    m.lathe([(0.14, 0), (0.05, 0.06), (0.03, 0.62), (0.06, 0.66), (0, 0.72)], 8).at(0.2, 0.86, -0.06).paint(GOLD)
+    m.box(1.0, 0.045, 0.05).at(0.2, 1.46, -0.06).tilt(z=5).paint("crownGoldLight")
+    for s, low in ((-1, 0.98), (1, 1.06)):
+        m.lathe([(0.02, 0.0), (0.17, 0.03), (0.19, 0.08), (0.15, 0.06), (0, 0.04)], 9).at(0.2 + s * 0.46, low, -0.06).paint(GOLD)
+        for t in (-1, 1):
+            m.cylinder(0.01, 0.42, 4).tilt(z=t * 20).at(0.2 + s * 0.46 + t * 0.15, low + 0.06, -0.06).paint("crownGoldDark")
+    m.box(0.2, 0.1, 0.12).at(-0.26, 1.02, -0.06).turn(12).paint("foundryBrick")
+    m.stands(1.74, 0.88)
+
+
+@thing("grace-bricks", 3)
+def bricks(m, v):
+    """What has been taken away so far: a stack with a number on every brick, a handcart, and a heap under a cloth with a rose in it."""
+    colours = ("foundryBrick", "rustStone", "foundryBrickDark")
+
+    def stack(wide, rows, x0=0.0, y0=0.0, gone=0):
+        for row in range(rows):
+            for i in range(wide):
+                if row == rows - 1 and i < gone:
+                    continue
+                m.box(0.36, 0.17, 0.56).at(x0 + (i - (wide - 1) / 2) * 0.4, y0 + row * 0.185, 0.02 * ((row + i) % 2)).paint(colours[(row * 2 + i) % 3])
+                if (row + i) % 2 == 0:
+                    m.box(0.12, 0.09, 0.02).at(x0 + (i - (wide - 1) / 2) * 0.4, y0 + 0.04 + row * 0.185, 0.3).paint("dustWhite")
+
+    if v == 0:
+        for z in (-0.2, 0.2):
+            m.box(1.7, 0.1, 0.14).at(0, 0, z).paint("boxWoodDark")
+        stack(4, 5, y0=0.1, gone=2)
+        m.box(0.3, 0.1, 0.24).at(-0.5, 0.94, 0).paint("marbleLight")
+        m.stands(1.7, 0.66)
+    elif v == 1:
+        m.box(1.4, 0.1, 0.84).at(0, 0.46, 0).paint("boxWood")
+        for s in (-1, 1):
+            m.box(1.4, 0.24, 0.07).at(0, 0.5, s * 0.4).paint("boxWoodDark")
+            with m.group() as wheel:
+                hoop(m, 0.4, 0.09, 0.1, "boxWoodDark")
+                for i in range(3):
+                    m.box(0.64, 0.05, 0.06).at(0, -0.02, 0).turn(i * 60).paint("boxWood")
+                m.cylinder(0.09, 0.14, 7).at(0, -0.07, 0).paint("iron")
+            wheel.tilt(x=90).at(0.1, 0.4, s * 0.53)
+            m.box(0.95, 0.07, 0.07).tilt(z=-12).at(-1.05, 0.36, s * 0.32).paint("boxWood")
+        stack(3, 2, 0.05, 0.56, gone=1)
+        m.stands(1.7, 1.14)
+    else:
+        m.loft([
+            [(-0.8, 0, -0.5), (0.8, 0, -0.46), (0.86, 0, 0.5), (-0.74, 0, 0.54)],
+            [(-0.66, 0.4, -0.36), (0.62, 0.46, -0.36), (0.6, 0.42, 0.34), (-0.6, 0.38, 0.4)],
+            [(-0.34, 0.7, -0.16), (0.3, 0.76, -0.14), (0.26, 0.74, 0.14), (-0.3, 0.68, 0.18)],
+        ]).paint("wineFaded")
+        for x, z, turn in ((-0.78, 0.5, 20), (0.74, 0.56, -30), (0.98, 0.1, 70)):
+            m.box(0.36, 0.17, 0.24).turn(turn).at(x, 0, z).paint(colours[int(turn) % 3])
+        for x, y, z in ((0.3, 0.7, 0.2), (0.52, 0.5, 0.34), (0.6, 0.26, 0.5)):
+            m.ball(0.17).at(x, y - 0.1, z).paint("leaves")
+            m.ball(0.075).at(x + 0.05, y + 0.02, z + 0.13).paint("blossom")
+        m.stands(1.7, 1.1)
+
+
+@thing("grace-mirror")
+def mirror(m, v):
+    """A mirror out of the great gallery, 2.3 m high in gold, leaned on a block. It has seen dearer coats and says nothing."""
+    m.box(0.9, 0.62, 0.5).at(0, 0, -0.4).paint("marble")
+    m.box(0.96, 0.08, 0.56).at(0, 0.6, -0.4).paint("marbleLight")
+    with m.group() as g:
+        m.box(1.04, 2.0, 0.07).at(0, 0.06, 0).paint("crownGoldDark")
+        m.box(0.86, 1.8, 0.04).at(0, 0.16, 0.04).paint("moonlight")
+        for x, y, tall in ((-0.2, 0.9, 0.8), (-0.06, 0.8, 0.5), (0.24, 0.4, 0.5)):
+            m.box(0.05, tall, 0.02).tilt(z=-28).at(x, y, 0.065).paint("sparkWhite")
+        for s in (-1, 1):
+            m.box(0.12, 2.0, 0.12).at(s * 0.5, 0.06, 0.02).paint(GOLD)
+            for y in (0.0, 1.98):
+                m.box(0.2, 0.2, 0.16).at(s * 0.5, y, 0.03).paint("crownGoldLight")
+        for y in (0.04, 2.02):
+            m.box(1.0, 0.12, 0.12).at(0, y, 0.02).paint(GOLD)
+        m.loft([[(-0.34, 2.12, z), (0.34, 2.12, z), (0.14, 2.32, z), (0, 2.4, z), (-0.14, 2.32, z)] for z in (-0.02, 0.08)]).paint("crownGoldLight")
+        m.ball(0.08).at(0, 2.14, 0.08).paint("roseDeep")
+    g.tilt(x=-7).at(0, 0, 0.14)
+    m.stands(1.2, 0.86, 0, -0.14)
+
+
+@thing("grace-easel")
+def easel(m, v):
+    """Isolde Varnish's easel with number forty-one on it, half brown and half awake, and her colours on a stool."""
+    for s in (-1, 1):
+        m.box(0.07, 1.9, 0.07).tilt(z=s * 6, x=-8).at(s * 0.34, 0, 0.12).paint("boxWood")
+    m.box(0.07, 1.8, 0.07).tilt(x=18).at(0, 0, -0.42).paint("boxWoodDark")
+    m.box(1.0, 0.07, 0.16).at(0, 0.62, 0.14).paint("boxWood")
+    with m.group() as g:
+        m.box(0.9, 1.06, 0.06).paint("crownGoldDark")
+        m.box(0.38, 0.92, 0.03).at(-0.2, 0.07, 0.03).paint("boxWoodDark")
+        m.box(0.38, 0.92, 0.03).at(0.19, 0.07, 0.03).paint("wineFaded")
+        m.box(0.2, 0.3, 0.03).at(-0.1, 0.5, 0.045).paint("bootLeather")
+        m.box(0.17, 0.3, 0.03).at(0.09, 0.5, 0.045).paint("skinMid")
+        m.box(0.05, 0.05, 0.03).at(0.1, 0.66, 0.06).paint("eye")
+        m.box(0.3, 0.4, 0.03).at(0.16, 0.08, 0.045).paint("fishBlue")
+        m.box(0.2, 0.09, 0.03).at(0.1, 0.8, 0.05).paint("ivoryLight")
+        for s in (-1, 1):
+            m.box(0.09, 1.14, 0.11).at(s * 0.45, -0.04, 0.01).paint(GOLD)
+            m.box(0.98, 0.09, 0.11).at(0, 0.49 + s * 0.52, 0.01).paint(GOLD)
+    g.tilt(x=-8).at(0, 0.7, 0.18)
+    m.cylinder(0.2, 0.05, 8).at(0.86, 0.5, 0.26).paint("boxWood")
+    for i in range(3):
+        a = math.tau * i / 3
+        m.box(0.05, 0.5, 0.05).at(0.86 + math.sin(a) * 0.13, 0, 0.26 + math.cos(a) * 0.13).paint("boxWoodDark")
+    for i, colour in enumerate(("roseDeep", "sunGold", "fishBlue", "shoreLeaf")):
+        a = math.tau * i / 4
+        m.cylinder(0.05, 0.1, 6).at(0.86 + math.sin(a) * 0.1, 0.55, 0.26 + math.cos(a) * 0.1).paint(colour)
+    m.stands(1.3, 0.8, 0.16, 0)
+
+
+@thing("grace-barrow")
+def barrow(m, v):
+    """A wheelbarrow full of what the hedges had to spare, and a broom that has a sparrow's nest in it."""
+    with m.group() as g:
+        m.loft([[(-0.34, 0.34, -0.42), (0.34, 0.34, -0.42), (0.34, 0.34, 0.36), (-0.34, 0.34, 0.36)], [(-0.46, 0.66, -0.52), (0.46, 0.66, -0.52), (0.46, 0.66, 0.56), (-0.46, 0.66, 0.56)]]).paint("canvasBlue")
+        for s in (-1, 1):
+            m.box(0.07, 0.07, 1.7).tilt(x=4).at(s * 0.32, 0.36, -0.36).paint("boxWood")
+            m.box(0.06, 0.34, 0.06).at(s * 0.32, 0, -0.36).paint("boxWoodDark")
+        m.cylinder(0.23, 0.1, 10).tilt(z=90).at(0.05, 0.23, 0.7).paint("iron")
+        m.cylinder(0.06, 0.14, 6).tilt(z=90).at(0.07, 0.23, 0.7).paint("boxWoodDark")
+        for x, z, r, colour in ((-0.18, 0.2, 0.28, "leaves"), (0.2, 0.1, 0.27, "shoreLeafDark"), (0, -0.24, 0.3, "leavesLight"), (0.05, 0.3, 0.22, "leaves")):
+            m.ball(r).at(x, 0.52, z).paint(colour)
+        m.ball(0.08).at(-0.12, 1.0, 0.22).paint("blossomLight")
+    m.box(0.05, 1.5, 0.05).tilt(z=-14).at(0.62, 0, -0.1).paint("boxWood")
+    m.cone(0.2, 0.42, 7).tilt(z=-14).at(0.92, 1.3, -0.1).paint("rope")
+    m.stands(1.1, 1.7)
+
+
+@thing("grace-carriage")
+def carriage(m, v):
+    """The sixtieth carriage: a wheel that stands, a door with a crown, a step that somebody has scrubbed and a lamp. Roses have the rest."""
+    def wheel(r):
+        hoop(m, r, 0.1, 0.1, "wineFadedDark", 10)
+        if r > 0.6:
+            hoop(m, r + 0.03, 0.04, 0.12, GOLD, 10)
+        for i in range(4):
+            m.box(r * 1.8, 0.05, 0.06).at(0, -0.025, 0).turn(i * 45).paint("wineFaded")
+        m.cylinder(0.12, 0.2, 8).at(0, -0.1, 0).paint(GOLD)
+
+    with m.group() as w:
+        wheel(0.72)
+    w.tilt(x=90).at(-0.7, 0.72, 0.28)
+    with m.group() as w:
+        wheel(0.54)
+    w.tilt(x=8).at(1.35, 0.1, 0.2)
+    m.box(1.3, 0.12, 0.7).tilt(z=-4).at(0.1, 0.5, -0.2).paint("wineFadedDark")
+    m.box(0.78, 1.0, 0.09).tilt(z=-4).at(0.34, 0.6, -0.06).paint("wineFaded")
+    m.box(0.5, 0.42, 0.1).tilt(z=-4).at(0.31, 1.06, -0.055).paint("moonlight")
+    m.box(0.88, 0.08, 0.13).tilt(z=-4).at(0.41, 1.6, -0.06).paint(GOLD)
+    for x, tall in ((0.25, 0.1), (0.33, 0.15), (0.41, 0.1)):
+        m.box(0.06, tall, 0.04).at(x, 0.74, 0).paint("crownGoldLight")
+    m.box(0.6, 0.07, 0.32).at(0.32, 0.22, 0.32).paint("ivoryLight")
+    m.box(0.06, 0.34, 0.06).at(0.32, 0.26, 0.14).paint("iron")
+    m.box(0.62, 0.1, 0.36).at(0.2, 0.64, -0.34).paint("roseDeep")
+    m.box(0.16, 0.24, 0.16).at(-0.24, 1.1, 0.02).paint("lampYellow").use("lamp")
+    for y in (1.04, 1.34):
+        m.box(0.22, 0.06, 0.22).at(-0.24, y, 0.02).paint(GOLD)
+    m.light(-0.24, 1.3, 0.3)
+    for i, (x, y, z, r) in enumerate(((-1.2, 0.2, -0.2, 0.42), (-0.6, 0.34, -0.5, 0.5), (0.2, 0.7, -0.7, 0.5), (0.9, 0.36, -0.44, 0.46), (0.7, 1.4, -0.3, 0.3), (-0.3, 1.1, -0.5, 0.34), (1.5, 0.1, -0.26, 0.34))):
+        m.ball(r).at(x, y - r * 0.4, z).paint(("leaves", "shoreLeafDark", "leavesLight")[i % 3])
+        for k in range(1):
+            m.ball(0.1).at(x + r * (0.4 - k * 0.7), y + r * (0.5 - k * 0.3), z + r * 0.72).paint(ROSES[(i + k) % len(ROSES)])
+    m.stands(2.9, 1.2, 0.1, -0.2)
+
+
+@thing("grace-small-ball", sits="free")
+def small_ball(m, v):
+    """The mice's party: thimbles in a ring, a button for a chandelier, crumbs, and a card."""
+    for i in range(7):
+        a = math.tau * i / 7
+        m.lathe([(0.05, 0), (0.035, 0.08), (0, 0.095)], 6).at(math.sin(a) * 0.3, 0, math.cos(a) * 0.26).paint("fishSilver" if i % 2 else "crownGoldLight")
+    m.box(0.012, 0.42, 0.012).at(0, 0.3, 0).paint("sparkWhite")
+    m.cylinder(0.075, 0.025, 8).at(0, 0.28, 0).paint("crownGoldLight").use("glow")
+    m.box(0.2, 0.15, 0.015).tilt(x=-14).at(0.14, 0, -0.3).paint("ivoryLight")
+    for x, z in ((0.08, 0.05), (-0.09, 0.08), (0.02, -0.1)):
+        m.box(0.035, 0.03, 0.035).at(x, 0, z).paint("crownGoldPale")
+    m.stands()
+
+
+@thing("grace-parcel", sits="free")
+def parcel(m, v):
+    """A parcel in old leaves with a ribbon, that a root has its arm round."""
+    m.box(0.5, 0.34, 0.4).turn(14).paint("ruinMossTop")
+    for i, colour in enumerate(("mapleGold", "leaves", "maple", "ruinMoss")):
+        m.box(0.2, 0.03, 0.16).turn(i * 50).at(-0.14 + i * 0.1, 0.33, 0.05 - (i % 2) * 0.1).paint(colour)
+    m.box(0.09, 0.38, 0.43).turn(14).paint("roseDeep")
+    for s in (-1, 1):
+        m.box(0.17, 0.05, 0.1).tilt(z=s * 24).at(s * 0.09, 0.38, 0).paint("roseDeep")
+    limb(m, [(-0.42, -0.05, 0.24, 0.1), (-0.36, 0.16, 0.26, 0.09), (-0.24, 0.34, 0.27, 0.07), (0.0, 0.46, 0.27, 0.04)], 5)
+    m.stands()
+
+
+@thing("grace-candle-box")
+def candle_box(m, v):
+    """A box of candles, two thousand less than it was, with a cushion on the lid for whoever waits up."""
+    m.box(0.86, 0.4, 0.5).paint("boxWoodDark")
+    m.box(0.92, 0.07, 0.56).at(0, 0.38, 0).paint("boxWood")
+    m.box(0.92, 0.06, 0.52).at(0, 0.1, 0.015).paint(GOLD)
+    m.box(0.44, 0.1, 0.42).at(-0.18, 0.44, 0).paint("roseDeep")
+    for i in range(5):
+        m.cylinder(0.03, 0.26 - (i % 3) * 0.05, 6).at(0.16 + i * 0.06, 0.44, 0.08 - (i % 2) * 0.14).paint("ivoryWarm")
+    m.stands(0.92, 0.56)

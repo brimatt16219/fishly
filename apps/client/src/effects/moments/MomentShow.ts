@@ -1,7 +1,10 @@
 import type { RodSight } from '@fishly/content';
+import { twoOutOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MomentEffect } from '../../audio/momentRecipes';
 import type { EffectOptions } from '../../audio/recipes';
+import { bitePull } from '../../fishing/bobberMotion';
+import { PINNED } from '../../fishing/momentEvents';
 import type { ModelLibrary } from '../../models/ModelLibrary';
 import { PALETTE, type Paint } from '../../models/palette';
 import { createRandom } from '../../util/random';
@@ -111,6 +114,13 @@ const HAMMER = { over: 3.2, falls: 0.14, stays: 0.75 };
 const PIECES = { count: 4, out: 0.7, stays: 14, radius: 1.5 };
 const PARCEL = { flies: 1.5, far: 6, back: 0.8 };
 const WHISTLE = { stays: 2.6 };
+const FOIL = { over: 1.5, waits: 1.6, pins: 1.5 };
+const BLOCK = { over: 3.6, waits: 6, drops: 0.2, lies: 1.4 };
+/** Metres from the bobber of the shadow that has the bait and of the other, their sizes, and seconds until they move the same again. */
+const TWO = { near: 0.85, far: 1.75, sizes: [0.65, 1, 1.5], again: 2.8 };
+const SILVER = ramp('sparkWhite', 'cloudWhite', 'spiritPale', 'iron');
+const DUST = ramp('sparkWhite', 'porcelain', 'ghostCloth', 'iron');
+const INK = ramp('ghostCloth', 'iron', 'iron');
 const BRASS = ramp('sparkWhite', 'crownGoldLight', 'crownGold', 'emberDeep');
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
@@ -132,6 +142,8 @@ export class MomentShow {
     string,
     { kind: ShownMoment; n: number; isOwn: boolean; until: number }
   >();
+  /** Which of two shadows is to have the bait, by whose they are. */
+  private readonly chosen = new Map<string, 0 | 1>();
   /** Until when an owl hops, by whose it is and which. */
   private readonly hops = new Map<string, number>();
   private seconds = 0;
@@ -160,7 +172,13 @@ export class MomentShow {
     const at = this.options.where(who);
     if (!at) {
       // These are told of while the bobber is still on its way through the air.
-      if (kind === 'ship' || kind === 'dream' || kind === 'half' || kind === 'answer') {
+      if (
+        kind === 'ship' ||
+        kind === 'dream' ||
+        kind === 'half' ||
+        kind === 'answer' ||
+        kind === 'two'
+      ) {
         this.awaited.set(who, { kind, n, isOwn, until: this.seconds + 3 });
       }
       return;
@@ -180,7 +198,8 @@ export class MomentShow {
         this.lamps(who, n, here, isOwn);
         break;
       case 'slam':
-        this.slam(who, n, here, isOwn);
+        if (n >= 2) this.block(who, n - 2, here, isOwn);
+        else this.slam(who, n, here, isOwn);
         break;
       case 'hand':
         this.hand(who, n, here, isOwn);
@@ -239,6 +258,15 @@ export class MomentShow {
       case 'bolt':
         this.storm(who, n, here, isOwn);
         break;
+      case 'stabs':
+        this.foil(who, n, here, isOwn);
+        break;
+      case 'decoy':
+        this.dark(who, n, here, isOwn);
+        break;
+      case 'two':
+        this.two(who, n, here, isOwn);
+        break;
       case 'answer':
         this.answer(who, here, isOwn);
         break;
@@ -274,6 +302,170 @@ export class MomentShow {
       }
       one.move(one, delta);
     }
+  }
+
+  // ---------------------------------------------------------------- the four of Gracefall
+
+  /** A foil that hangs on guard over the bobber, and lunges at it. */
+  private foil(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.find((one) => one.who === who && one.kind === 'stabs');
+    const point = (live: Live, off: number, lean: number): void => {
+      const { bobber } = live.at;
+      const { x, z } = this.options.right();
+      live.object.position.set(
+        bobber.x + x * off * 0.55,
+        this.level(bobber) + 0.15 + off,
+        bobber.z + z * off * 0.55,
+      );
+      this.faces(live.object);
+      live.object.rotation.z = lean;
+    };
+    if (n === 0) {
+      this.sound('momentGuard', at, isOwn);
+      if (hangs) return;
+      this.add(who, 'stabs', 'moment-foil', 0, FOIL.waits, at, (live) => {
+        const up = Math.min(out(live.age / 0.2), share((live.lasts - live.age) / 0.2));
+        point(live, FOIL.over * up, -0.5);
+        live.object.scale.setScalar(Math.max(0.01, up));
+      });
+      return;
+    }
+    const isLast = n === PINNED;
+    this.sound(isLast ? 'momentPinned' : 'momentLunge', at, isOwn, { note: n });
+    if (hangs) this.drop(hangs);
+    const lasts = isLast ? FOIL.pins : FOIL.waits;
+    this.add(who, 'stabs', 'moment-foil', 0, lasts, at, (live) => {
+      const t = live.age;
+      // Down in an instant and back again; the last of them stays, and quivers.
+      const back = isLast ? share((t - lasts + 0.3) / 0.3) : share((t - 0.09) / 0.16);
+      const shivers = isLast ? Math.sin(t * 44) * 0.09 * (1 - share(t / 0.7)) : 0;
+      point(live, FOIL.over * Math.max(1 - share(t / 0.05), back), -0.5 + shivers);
+      if (t > 1.2 && !isLast) live.object.scale.setScalar(Math.max(0.01, 1 - (t - 1.2) * 4));
+    });
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, isLast ? 20 : 8, SILVER, {
+      up: isLast ? 2.6 : 1.7,
+      out: isLast ? 1.8 : 1,
+    });
+    this.flash(at, SILVER, isLast ? 14 : 5);
+    if (!isLast) return;
+    this.options.splash(x, z, 24, 2);
+    if (isOwn) this.options.shake(2, 0.14);
+  }
+
+  /** A dressed stone on a rope, that comes down beside the bobber as if it were building something. */
+  private block(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.find((one) => one.who === who && one.kind === 'slam');
+    if (n === 0) {
+      this.sound('momentHoist', at, isOwn);
+      if (hangs) return;
+      this.add(who, 'slam', 'moment-block', 0, BLOCK.waits, at, (live) => {
+        const { bobber } = live.at;
+        const up = Math.min(out(live.age / 1.1), share((live.lasts - live.age) / 0.4));
+        live.object.position.set(bobber.x, this.level(bobber) + 0.4 + up * BLOCK.over, bobber.z);
+        live.object.rotation.set(0, Math.sin(live.age * 1.3) * 0.35, 0);
+        live.object.scale.setScalar(0.3 + 0.7 * up);
+      });
+      return;
+    }
+    const from = hangs ? hangs.object.position.y : this.level(at.bobber) + BLOCK.over;
+    const turn = hangs?.object.rotation.y ?? 0;
+    if (hangs) this.drop(hangs);
+    let isDown = false;
+    this.add(who, 'slam', 'moment-block', 1, BLOCK.drops + BLOCK.lies, at, (live) => {
+      const { bobber } = live.at;
+      const t = share(live.age / BLOCK.drops);
+      const rests = this.level(bobber) - 0.25;
+      const sinks = share((live.age - BLOCK.drops - BLOCK.lies + 0.6) / 0.6);
+      live.object.position.set(bobber.x, from + (rests - from) * t * t - sinks * 1.7, bobber.z);
+      live.object.rotation.set(sinks * 0.25, turn * (1 - t), sinks * 0.15);
+      if (t < 1 || isDown) return;
+      isDown = true;
+      const { x, y, z } = bobber;
+      this.options.splash(x, z, 60, 3.2);
+      this.options.ripple(x, z);
+      this.spray(x, y + 0.5, z, 26, DUST, { up: 2.4, out: 3 });
+      if (isOwn) this.options.shake(4, 0.3);
+    });
+    this.sound('momentStone', at, isOwn);
+    this.flash(at, DUST, 12);
+  }
+
+  /** The dark fish goes round the bobber for as long as the fight lasts, and breaks up when it is seen through. */
+  private dark(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const swims = this.live.find((one) => one.who === who && one.kind === 'decoy');
+    if (n === 0) {
+      this.sound('momentDark', at, isOwn);
+      if (swims) return;
+      this.add(who, 'decoy', 'moment-shade', 0, SECOND.stays, at, (live) => {
+        const { bobber } = live.at;
+        const angle = -live.age * 1.5;
+        const wide = SECOND.radius + Math.sin(live.age * 0.8) * 0.4;
+        live.object.position.set(
+          bobber.x + Math.cos(angle) * wide,
+          this.level(bobber) + 0.03,
+          bobber.z + Math.sin(angle) * wide,
+        );
+        live.object.rotation.y = turnTo(Math.sin(angle), -Math.cos(angle));
+        const up = Math.min(out(live.age / 0.8), share((live.lasts - live.age) / 0.4));
+        live.object.scale.setScalar(Math.max(0.01, up * 1.15));
+      });
+      return;
+    }
+    const isTrue = n === 1;
+    this.sound(isTrue ? 'momentTrue' : 'momentFooled', at, isOwn);
+    const lies = swims?.object.position ?? at.bobber;
+    // Out of the dark one, if it has fooled somebody, and out of the light one if not.
+    const spot = isTrue ? at.bobber : lies;
+    this.options.ripple(spot.x, spot.z);
+    this.spray(spot.x, spot.y + 0.25, spot.z, isTrue ? 12 : 16, isTrue ? SUNNY : INK, {
+      up: isTrue ? 2 : 1.1,
+      out: isTrue ? 1 : 1.9,
+    });
+    if (isTrue) this.flash(at, SUNNY, 7);
+  }
+
+  /** Two shadows under the bobber: the one that is to have the bait lies close by with its nose to it. */
+  private two(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const lie = this.live.filter((one) => one.who === who && one.kind === 'two');
+    const both = twoOutOf(n);
+    if (!both) {
+      this.chosen.delete(who);
+      for (const one of lie) one.lasts = Math.min(one.lasts, one.age + 0.35);
+      return;
+    }
+    const was = this.chosen.get(who);
+    this.chosen.set(who, both.chosen);
+    this.sound(was === undefined ? 'momentTwo' : 'momentTurned', at, isOwn);
+    if (lie.length > 0) {
+      const now = lie[both.chosen]?.object.position;
+      if (now) this.options.ripple(now.x, now.z);
+      return;
+    }
+    both.tells.forEach(({ splash, motion }, i) => {
+      const side = i === 0 ? -1 : 1;
+      let near = i === both.chosen ? 1 : 0;
+      this.add(who, 'two', 'moment-shade', 1, SECOND.stays, at, (live, delta) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const isChosen = this.chosen.get(who) === i;
+        near += (isChosen ? 1 : -1) * Math.min(delta * 3, isChosen ? 1 - near : near);
+        const up = Math.min(out(live.age / 0.6), share((live.lasts - live.age) / 0.35));
+        // As its bite would move the bobber, so it moves itself.
+        const pull = bitePull(motion, live.age % TWO.again);
+        const away = side * (TWO.far - (TWO.far - TWO.near) * near - pull.sink * 1.4);
+        const along = pull.side * 2.2;
+        live.object.position.set(
+          bobber.x + right.x * away - right.z * along,
+          this.level(bobber) + 0.03,
+          bobber.z + right.z * away + right.x * along,
+        );
+        live.object.rotation.y = turnTo(-right.x * side, -right.z * side) + pull.side * 0.9;
+        live.object.scale.setScalar(Math.max(0.01, up * (TWO.sizes[splash - 1] ?? 1)));
+      });
+    });
+    this.options.ripple(at.bobber.x, at.bobber.z);
   }
 
   // ---------------------------------------------------------------- the four of Burnishaw

@@ -24,6 +24,7 @@ import {
   rollWeight,
   saleValue,
   startWeather,
+  tellOf,
   turnWeather,
   weatherKind,
 } from '../../packages/shared/src/index.ts';
@@ -160,6 +161,33 @@ function withShip(table, gear) {
     const lifted = (reach ** looks - below ** looks) / (reach - below);
     return { fish, chance: chance * (1 - often + often * lifted) };
   });
+}
+
+/** How often a fish of a species, of the usual size, throws up each of the three splashes. */
+const splashesOf = once((species) => {
+  const shares = [0, 0, 0];
+  for (const roll of ROLLS) {
+    const { grams } = rollWeight(species, CONTENT.rules, 'normal', roll, 1, 1);
+    shares[tellOf(grams, ['darter'], CONTENT.rules).splash - 1] += 1 / ROLLS.length;
+  }
+  return shares;
+});
+/**
+ * What bites with a rod that asks which of two shadows is to have the bait (`gives.asks`), for a
+ * player who knows nothing of them and takes the bigger one, and the first of two alike.
+ */
+function withChoice(table, gear) {
+  if (!gear.asks) return table;
+  const all = [0, 1, 2].map((size) =>
+    table.reduce((sum, { fish, chance }) => sum + chance * splashesOf(fish.id, fish)[size], 0),
+  );
+  return table.map(({ fish, chance }) => ({
+    fish,
+    chance: splashesOf(fish.id, fish).reduce((sum, share, size) => {
+      const smaller = all.slice(0, size).reduce((before, one) => before + one, 0);
+      return sum + chance * share * (2 * smaller + all[size]);
+    }, 0),
+  }));
 }
 
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
@@ -378,7 +406,7 @@ function layOut({
                 temporaryLuck: (spot.temporaryLuck ?? 1) * gear.luckier * (gear.leaves?.luck ?? 1),
               }),
             });
-            const table = withShip(plainTable, gear);
+            const table = withChoice(withShip(plainTable, gear), { asks: rod.gives?.asks });
             // Nothing in this water that the rod can hook: no catch at all.
             if (table.length === 0) continue;
             const weight = (open * share) / all;

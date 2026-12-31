@@ -385,6 +385,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(3);
             }
+          } else if (model.name === 'gracefall-coat-door-leaf') {
+            // A door as high as a coat needs it, hung at its lower corner.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(2.4);
+            }
           } else if (model.name === 'gable-skylight-leaf') {
             // A window two metres wide, hung at its upper edge.
             for (const value of [...version.min, ...version.max]) {

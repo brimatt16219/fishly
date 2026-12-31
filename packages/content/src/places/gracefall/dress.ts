@@ -2,7 +2,7 @@ import footprintsData from '../../maps/footprints.json' with { type: 'json' };
 import { placements, type Row, scatter } from '../../maps/rows.ts';
 import type { Corner, Footprints } from '../../types.ts';
 import { clear } from '../swelter/shape.ts';
-import { JETTY, LEVEL, SPOTS } from './at.ts';
+import { COAT_DOOR, JETTY, LEVEL, SPOTS } from './at.ts';
 import {
   FRONT,
   GARDEN,
@@ -240,6 +240,21 @@ export const THINGS: readonly Row[] = [
   ['grace-chair', -73.6, TERRACE, -38.6, 230, 1],
   ['grace-chair', -52, TERRACE, -51.4, 30],
   ['grace-chair', -60.6, TERRACE, -51.6, -60, 1],
+  // What the people keep by them: a counter with its bricks and a mirror, an easel, a barrow, candles.
+  ['grace-weigh-stone', 9.4, SHORE, 52.8],
+  ['grace-bricks', 12.6, SHORE, 50.2, 4, 0],
+  ['grace-bricks', 7.2, SHORE, 49.8, 20, 1],
+  ['grace-bricks', 15.4, SHORE, 50.4, -16, 2],
+  ['grace-mirror', 4.6, SHORE, 51.2, 6],
+  ['grace-easel', -58.9, TERRACE, -43.4, 24],
+  ['grace-barrow', 38.6, LAWN, 5.2, 160],
+  ['grace-candle-box', 4.2, TERRACE, -31, -20],
+  // And what is to be found by whoever looks.
+  ['grace-carriage', -20.6, SHORE, 52.4],
+  ['grace-small-ball', -47.7, TERRACE, -45, 20],
+  ['grace-parcel', 18.3, TERRACE, -23.6, 10],
+  // The Cloakroom, in the wall under the terrace.
+  ['gracefall-coat-door', COAT_DOOR.x, LAWN, COAT_DOOR.z],
   // Trees that were small once.
   ['grace-linden', 19.4, LAWN, 38, 0, 0],
   ['grace-linden', 31.4, LAWN, 24.8, 60, 2],
@@ -398,5 +413,13 @@ export const GRACEFALL_BLOCKING: Readonly<Record<string, number>> = {
   'grace-roots': 1,
   'grace-blocks': 0.9,
   'grace-table': 1,
+  'grace-weigh-stone': 1,
+  'grace-bricks': 0.9,
+  'grace-mirror': 0.9,
+  'grace-easel': 0.85,
+  'grace-barrow': 0.8,
+  'grace-carriage': 0.9,
+  'grace-candle-box': 0.9,
+  'gracefall-coat-door': 0.95,
   'grace-chair': 0.8,
 };

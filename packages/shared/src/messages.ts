@@ -25,6 +25,8 @@ export type ClientMessage =
   | { type: 'input'; step: number }
   /** The second button went down on this step, with a rod that has a beat. */
   | { type: 'beat'; step: number }
+  /** Of two shadows under the bobber, this one is to have the bait. */
+  | { type: 'choose'; which: 0 | 1 }
   /** The browser's fight has ended. The server replays the input and decides. */
   | { type: 'done' }
   /** The line was pulled in, or the player walked away. */
@@ -107,6 +109,8 @@ export type ServerMessage =
       /** It lies in what somebody's rod left in the water. */
       left?: true;
     }
+  /** Two shadows are under the bobber: how big each is and how it moves, as a bite would say it, and no more. */
+  | { type: 'two'; tells: [Tell, Tell] }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /**

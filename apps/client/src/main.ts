@@ -256,9 +256,11 @@ import {
   THROUGH_SECONDS,
   type Thing,
   type TrapView,
+  TWO_GONE,
   tankDistance,
   timeOfDay,
   toSea,
+  twoInOne,
   unlocksReached,
   variantOf,
   WalkMap,
@@ -8553,6 +8555,8 @@ async function start(): Promise<void> {
     } else line.reel(false);
   };
 
+  /** Two shadows are under the bobber, and the player has been told how to choose. */
+  let isChoosing = false;
   const loop = new FishingLoop(
     (message) => link.send(message),
     () => link.available,
@@ -8697,6 +8701,14 @@ async function start(): Promise<void> {
         rodMoments.show(link.id ?? '', 'dream', n, true);
         const dream = RODS.find(({ id }) => id === loop.rodId)?.gives?.dreams?.[n];
         if (dream) say(`It dreams of ${dream.of}. ${givesWords(dream.gives).join(', ')}.`, 4);
+      },
+      two: (both) => {
+        rodMoments.show(link.id ?? '', 'two', both ? twoInOne(both) : TWO_GONE, true);
+        if (both && !isChoosing) {
+          const how = touch.visible ? 'The button on the left' : 'E';
+          say(`Two shadows. ${how} offers the bait to the other one.`, 4);
+        }
+        isChoosing = both !== undefined;
       },
       half: (beside) => {
         if (beside === 'near') return;
@@ -10849,7 +10861,7 @@ async function start(): Promise<void> {
     straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
     // E uses the place the player stands at, and Enter opens chat.
     if (keys.wasPressed('KeyE') && island && !panelOpen) {
-      if (loop.busy) loop.beat();
+      if (loop.busy || loop.two) loop.beat();
       else here?.use();
     } else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
 
@@ -11176,7 +11188,8 @@ async function start(): Promise<void> {
     gearAuras.hushed = bossShow?.isFighting === true || hunts?.isReeling === true;
     gearAuras.bobber = line.state === 'floating' ? line.bobberPosition : undefined;
     touch.setBeat(
-      loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup),
+      loop.two !== undefined ||
+        (loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup)),
     );
     if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
     if (overheadDue && !(shown || held || cardDue || landed || card.visible)) {

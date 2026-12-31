@@ -62,3 +62,6 @@ export const placed = (at: OldSpot, rows: readonly Row[]): Row[] =>
   );
 export const moved = (at: OldSpot, corners: readonly Corner[]): Corner[] =>
   corners.map(([x, z]) => [round(x + SPOTS[at].x), round(z + SPOTS[at].z)]);
+
+/** The niche of the Cloakroom, in the terrace wall beside the great stairs. */
+export const COAT_DOOR = { x: -24, z: -21.3 } as const;

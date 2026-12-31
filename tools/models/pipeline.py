@@ -293,6 +293,8 @@ MODULES = (
     "place_burnishaw_gear",
     "place_highlorn_folk",
     "place_highlorn_gear",
+    "place_gracefall_folk",
+    "place_gracefall_gear",
     "place_rosewater",
     "place_rosewater_things",
     # They are built with its stones, so they come after it.

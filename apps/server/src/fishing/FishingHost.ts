@@ -83,8 +83,10 @@ import {
   swallowedBy,
   type Tell,
   type TrialEnd,
+  TWO_GONE,
   tellOf,
   turned,
+  twoInOne,
   variantPrices,
   WOULD_BURN,
   type Worn,
@@ -217,6 +219,8 @@ export type Sight =
   | { type: 'dream'; n: number }
   /** The two halves of a pair fish side by side. */
   | { type: 'half' }
+  /** Two shadows are under the bobber (`twoInOne` in shared), or no longer. */
+  | { type: 'two'; n: number }
   /** A perfect cast, with a rod that is the better for it. */
   | { type: 'answer' }
   /** The line is in, however the cast ended. */
@@ -392,6 +396,9 @@ interface Hooked {
   snatched?: number;
   /** A second fish that swam beside it is in the pocket. */
   pocketed?: true;
+  /** The other of two shadows, and the tells of both, once the player has seen them. */
+  other?: Catch;
+  two?: { tells: [Tell, Tell]; chosen: 0 | 1; since: number };
   /** Its line was spliced once, and is not again. */
   spliced?: true;
 }
@@ -451,6 +458,9 @@ function conditionsOf({
     },
   };
 }
+
+/** Milliseconds in which one can look at two shadows, at the least. */
+const LEAST_LOOK_MS = 3000;
 
 /** Which of its dreams a rod has on a cast, if it dreams: each as often as the others. */
 export function dreamOf({ gives }: Pick<Rod, 'gives'>, seed: number): number | undefined {
@@ -587,6 +597,9 @@ export class FishingHost {
         // Only now, with the fish hooked, may the browser learn it was one they have mastered.
         if (this.quickReels()) this.land(true, true);
         else this.startFight();
+        break;
+      case 'choose':
+        this.choose(message.which);
         break;
       case 'input':
         this.input(message.step, 'toggles');
@@ -727,7 +740,9 @@ export class FishingHost {
     const waits = Math.round(
       rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1) * gear.encore,
     );
-    const waitMs = hunt ? soon : waits + this.wary;
+    const asks = hunt || told || calls || water.lone ? undefined : this.working.gives?.asks;
+    // There must be time to look at both.
+    const waitMs = hunt ? soon : Math.max(waits + this.wary, asks ? LEAST_LOOK_MS : 0);
     const slid = hunt || told ? undefined : this.options.slides?.(asCast, spot, waitMs / 1000);
     // It has gone on to other water by the time that something takes it.
     const passed =
@@ -736,6 +751,10 @@ export class FishingHost {
         : undefined;
     const usual = { ...(passed ?? rolled), waitMs };
     const fish = this.called(usual, water) ?? usual;
+    const shadow =
+      asks && !passed
+        ? rollCatch(content, conditions, Math.floor(stream(seed, 'other shadow')() * 2 ** 31))
+        : undefined;
     const { x: hookX, z: hookZ } = slid?.spot ?? spot;
     this.hooked = {
       seed,
@@ -745,6 +764,7 @@ export class FishingHost {
       gear,
       spot: { x: hookX, z: hookZ },
       ...(calls && { ship: true as const }),
+      ...(shadow && { other: { ...shadow, waitMs: fish.waitMs } }),
     };
     this.stage = 'waiting';
     const { stowedAt } = this;
@@ -779,7 +799,34 @@ export class FishingHost {
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
+    if (asks && shadow) {
+      this.after(flight + Math.max(0, fish.waitMs - asks * 1000), () => this.showTwo());
+    }
     this.after(flight + fish.waitMs, () => this.bite());
+  }
+
+  private tellOf({ fishId, grams }: Catch): Tell {
+    const { content } = this.options;
+    const secret = content.secrets[fishId];
+    if (!secret) throw new Error(`Fish ${fishId} has no secret half`);
+    return tellOf(grams, secret.fight.behaviours, content.rules);
+  }
+
+  /** Both shadows come up, and the player may say which of them is to have the bait. */
+  private showTwo(): void {
+    const { hooked } = this;
+    if (this.stage !== 'waiting' || !hooked?.other) return;
+    const tells: [Tell, Tell] = [this.tellOf(hooked.fish), this.tellOf(hooked.other)];
+    hooked.two = { tells, chosen: 0, since: this.options.now() };
+    this.options.send({ type: 'two', tells });
+    this.options.show?.({ type: 'two', n: twoInOne(hooked.two) });
+  }
+
+  private choose(which: 0 | 1): void {
+    const two = this.hooked?.two;
+    if (this.stage !== 'waiting' || !two || two.chosen === which) return;
+    two.chosen = which;
+    this.options.show?.({ type: 'two', n: twoInOne(two) });
   }
 
   /** What comes up under this cast, if enough clean catches have called it. */
@@ -917,11 +964,12 @@ export class FishingHost {
     const { content, send } = this.options;
     const hooked = this.hooked;
     if (!hooked) return;
-    const secret = content.secrets[hooked.fish.fishId];
-    if (!secret) throw new Error(`Fish ${hooked.fish.fishId} has no secret half`);
     this.clearTimers();
     this.stage = 'biting';
-    const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
+    // The other of the two swims off, and nobody hears what it was.
+    if (hooked.two?.chosen === 1 && hooked.other) hooked.fish = hooked.other;
+    if (hooked.two) this.options.show?.({ type: 'two', n: TWO_GONE });
+    const tell = this.tellOf(hooked.fish);
     // How rare it is goes to its player alone, and which fish it is to nobody yet.
     const rarity = biteRarity(hooked.fish.rarity);
     const back = hooked.water.told && hooked.water.told.said === undefined;
@@ -1570,6 +1618,12 @@ export class FishingHost {
    * comes later by what a fight would still have taken.
    */
   private letGo(): void {
+    const two = this.stage === 'waiting' ? this.hooked?.two : undefined;
+    if (two) {
+      // Whoever has seen both and wants neither waits as long as for a bite that they left.
+      this.wary = waryFor(this.options.now() - two.since, this.options.content.rules);
+      return;
+    }
     if (this.trying || (this.stage !== 'biting' && this.stage !== 'fighting')) return;
     if (this.stage === 'biting') this.chose(false);
     if (this.hooked?.water.hunt) return;

@@ -197,6 +197,37 @@ describe('waiting', () => {
   });
 });
 
+describe('two shadows', () => {
+  const tells: [Tell, Tell] = [TELL, { splash: 3, motion: 'diver' }];
+
+  it('turns the bait from one to the other with the second button, until the bite', () => {
+    const { loop, cast, sent } = game();
+    cast();
+    // Nothing is there to choose yet.
+    loop.beat();
+    expect(sent.at(-1)?.type).toBe('cast');
+    loop.receive({ type: 'two', tells });
+    expect(loop.two?.chosen).toBe(0);
+    loop.beat();
+    expect(sent.at(-1)).toEqual({ type: 'choose', which: 1 });
+    loop.beat();
+    expect(sent.at(-1)).toEqual({ type: 'choose', which: 0 });
+    loop.receive({ type: 'bite', tell: TELL });
+    expect(loop.two).toBeUndefined();
+    const count = sent.length;
+    loop.beat();
+    expect(sent).toHaveLength(count);
+  });
+
+  it('is over as the line comes in', () => {
+    const { loop, cast } = game();
+    cast();
+    loop.receive({ type: 'two', tells });
+    loop.press();
+    expect(loop.two).toBeUndefined();
+  });
+});
+
 describe('the bite', () => {
   it('shows the tell and hooks on a press', () => {
     const { loop, cast, seen, sent } = game();

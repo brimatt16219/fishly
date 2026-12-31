@@ -83,6 +83,8 @@ describe('what gear gives, in words', () => {
     peg: { at: 0.5, dart: 0.45, stops: 1.2, times: 3 },
     follows: 0.2,
     moments: RODS.flatMap(({ gives }) => gives?.moments ?? []),
+    brick: { wide: 1.45, slow: 0.62 },
+    asks: 5,
     luckier: 1.4,
     forms: RODS.flatMap(({ gives }) => gives?.forms ?? []),
     risk: { times: ['night'], most: 5, each: { control: -5, luck: 12 }, heavier: 1.08 },

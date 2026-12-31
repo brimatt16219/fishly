@@ -8257,6 +8257,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'dream':
         this.rodWorks.showMoment(id, 'dream', sight.n);
         break;
+      case 'two':
+        this.rodWorks.showMoment(id, 'two', sight.n);
+        break;
       case 'answer':
         this.rodWorks.showMoment(id, 'answer');
         break;

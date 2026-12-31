@@ -868,3 +868,122 @@ def whistle(m, v):
     m.box(0.12, 0.12, 0.12).at(0, 1.96, 0).paint("sparkWhite").use("glow")
     m.box(0.56, 0.07, 0.07).at(0.28, 0.82, 0).tilt(z=16).paint("iron")
     m.box(0.13, 0.13, 0.13).at(0.55, 0.94, 0).paint("feltRed").use("glow")
+
+
+@moment("foil")
+def foil(m, v):
+    """A foil of light with its point (the origin) down and its cup of gold above, 1.7 m long and flat towards +z."""
+    m.loft([[(0, 0, 0), (0.01, 0, 0), (0, 0, 0.01)], [(-0.05, 0.5, 0), (0.05, 0.5, 0), (0, 0.5, 0.05)], [(-0.07, 1.2, 0), (0.07, 1.2, 0), (0, 1.2, 0.07)]]).paint("sparkWhite").use("glow")
+    m.loft([[(-0.02, 0.1, -0.02), (0.02, 0.1, -0.02), (0, 0.1, 0.01)], [(-0.09, 1.2, -0.04), (0.09, 1.2, -0.04), (0, 1.2, 0.02)]]).paint("fishBlue")
+    m.lathe([(0.05, 1.12), (0.2, 1.17), (0.27, 1.3), (0.22, 1.29), (0.05, 1.22)], 9).paint("crownGoldLight").use("glow")
+    m.box(0.08, 0.36, 0.08).at(0, 1.22, 0).paint("inkIndigo")
+    m.ball(0.075).at(0, 1.56, 0).paint("crownGoldLight").use("glow")
+    m.box(0.045, 0.32, 0.05).at(0.22, 1.27, 0).paint("crownGold")
+    m.box(0.22, 0.045, 0.05).at(0.12, 1.57, 0).paint("crownGold")
+    ribbon = [(-0.05, 1.22), (-0.3, 1.36), (-0.52, 1.3), (-0.46, 1.2), (-0.28, 1.24), (-0.06, 1.12)]
+    m.loft([[(x, y, z) for x, y in ribbon] for z in (-0.02, 0.02)]).paint("blossom")
+
+
+@moment("block", 2)
+def block(m, v):
+    """A cornerstone 1.3 m wide with its foot at the origin: on a rope, and set free."""
+    m.box(1.3, 0.8, 0.95).at(0, 0.06, 0).paint("marbleLight")
+    m.box(1.42, 0.13, 1.06).paint("marbleShade")
+    m.box(1.42, 0.13, 1.06).at(0, 0.8, 0).paint("marble")
+    # A year in gold on its face, and moss that came with it.
+    for i, tall in enumerate((0.3, 0.22, 0.3, 0.26)):
+        m.box(0.08, tall, 0.04).at(-0.24 + i * 0.16, 0.32, 0.48).paint("crownGoldDark")
+    m.box(0.34, 0.07, 0.4).at(-0.4, 0.91, 0.2).paint("ruinMossTop")
+    m.box(0.16, 0.3, 0.05).at(-0.5, 0.62, 0.48).paint("ruinMoss")
+    if v == 0:
+        for x in (-0.36, 0.36):
+            m.box(0.08, 0.95, 1.12).at(x, 0, 0).paint("rope")
+            m.cylinder(0.035, 0.72, 5).tilt(z=30 if x > 0 else -30).at(x, 0.92, 0).paint("rope")
+        m.lathe([(0.1, 0), (0.16, 0.06), (0.1, 0.14)], 7).at(0, 1.52, 0).paint("iron")
+        m.cylinder(0.04, 0.9, 5).at(0, 1.62, 0).paint("rope")
+
+
+@moment("shade", 2)
+def shade(m, v):
+    """A fish seen from above, 1.3 m long with its nose to +z, flat on the water: a dark one that has eyes, and a mere shadow."""
+    colour = "inkIndigo" if v == 0 else "poolDeep"
+    outline = [(0, 0.62), (0.13, 0.5), (0.2, 0.24), (0.17, -0.06), (0.07, -0.36), (0.22, -0.66), (0, -0.56), (-0.22, -0.66), (-0.07, -0.36), (-0.17, -0.06), (-0.2, 0.24), (-0.13, 0.5)]
+    m.loft([[(x, y, z) for x, z in outline] for y in (0.0, 0.05)]).paint(colour)
+    for s in (-1, 1):
+        fin = [(s * 0.15, 0.26), (s * 0.38, 0.02), (s * 0.15, 0.06)]
+        m.loft([[(x, y, z) for x, z in fin] for y in (0.0, 0.04)]).paint(colour)
+    if v == 0:
+        m.box(0.07, 0.03, 0.66).at(0, 0.05, 0.02).paint("finViolet")
+        for s in (-1, 1):
+            m.box(0.07, 0.04, 0.07).at(s * 0.1, 0.05, 0.42).paint("sparkWhite").use("glow")
+
+
+@model("gracefall-coat-door", "islet-gracefall")
+def coat_door(m, v):
+    """
+    The niche of the Cloakroom in the wall of the terrace, 2.6 m wide and 3.1 high, open to +z: a
+    frame of marble under a small gable, a lamp, and in the dark behind the door coats on a rail and
+    umbrellas in a stand. Its door (`gracefall-coat-door-leaf`) is hung by the page.
+    """
+    m.box(2.5, 2.75, 0.12).at(0, 0, -0.56).paint("wineFadedDark")
+    for s in (-1, 1):
+        m.box(0.46, 2.6, 0.92).at(s * 0.99, 0, -0.16).paint("marbleShade")
+        m.box(0.36, 2.2, 0.12).at(s * 0.99, 0.24, 0.34).paint("marbleLight")
+        m.box(0.52, 0.24, 0.2).at(s * 0.99, 0, 0.32).paint("marble")
+        m.box(0.5, 0.18, 0.2).at(s * 0.99, 2.44, 0.32).paint("marble")
+    m.box(2.56, 0.38, 1.0).at(0, 2.46, -0.12).paint("marbleShade")
+    m.box(2.76, 0.12, 1.16).at(0, 2.82, -0.1).paint("marbleLight")
+    m.loft([[(-1.3, 2.94, z), (1.3, 2.94, z), (0, 3.44, z)] for z in (-0.5, 0.34)]).paint("marble")
+    m.loft([[(-0.86, 3.0, z), (0.86, 3.0, z), (0, 3.33, z)] for z in (0.34, 0.37)]).paint("marbleShade")
+    m.box(0.2, 0.16, 0.05).at(0, 3.05, 0.38).paint("crownGold")
+    m.box(1.56, 0.08, 1.0).at(0, 0, -0.06).paint("wineFaded")
+    # The rail with coats, each of another cut, and hats on the shelf over them.
+    m.box(1.56, 0.06, 0.4).at(0, 2.14, -0.34).paint("boxWoodDark")
+    m.box(1.56, 0.04, 0.04).at(0, 1.96, -0.34).paint("crownGold")
+    for x, colour, long in ((-0.6, "canvasBlue", 1.1), (-0.36, "roseDeep", 1.36), (0.38, "ruinMoss", 1.0), (0.62, "clothMustard", 1.24)):
+        m.loft([[(x - 0.12, 1.92 - long, -0.5), (x + 0.12, 1.92 - long, -0.5), (x + 0.12, 1.92 - long, -0.2), (x - 0.12, 1.92 - long, -0.2)], [(x - 0.08, 1.92, -0.44), (x + 0.08, 1.92, -0.44), (x + 0.08, 1.92, -0.26), (x - 0.08, 1.92, -0.26)]]).paint(colour)
+    m.lathe([(0.2, 0), (0.12, 0.03), (0.12, 0.2), (0, 0.2)], 8).at(-0.5, 2.2, -0.34).paint("inkIndigo")
+    m.lathe([(0.24, 0), (0.12, 0.03), (0.1, 0.11), (0, 0.13)], 8).at(0.1, 2.2, -0.34).paint("ivoryLight")
+    # The stand with umbrellas.
+    m.lathe([(0.17, 0), (0.2, 0.5), (0.17, 0.5)], 8).at(0.44, 0.08, 0.02).paint("copperGreen")
+    for x, z, colour in ((0.38, -0.02, "parasolRed"), (0.5, 0.06, "inkIndigo")):
+        m.cone(0.07, 0.8, 6).tilt(x=180).at(x, 1.0, z).paint(colour)
+        m.box(0.05, 0.16, 0.05).at(x, 0.98, z).paint("boxWood")
+    m.box(1.3, 0.04, 0.05).at(0, 2.38, 0.2).paint("lampYellow").use("lamp")
+    m.light(0, 2.3, 0.6)
+    # Roses that have asked for nothing and hung up nothing.
+    for x, y, z, r in ((-1.24, 2.5, 0.34, 0.26), (-1.3, 2.05, 0.38, 0.2), (-1.18, 2.9, 0.4, 0.24), (-0.8, 3.02, 0.44, 0.18), (1.28, 0.5, 0.36, 0.2)):
+        m.ball(r).at(x, y - r, z).paint("leaves")
+    for x, y, z in ((-1.2, 2.55, 0.56), (-1.36, 2.2, 0.5), (-1.02, 2.95, 0.58), (-0.76, 3.0, 0.56), (1.24, 0.44, 0.52)):
+        m.ball(0.08).at(x, y, z).paint("blossom")
+    m.stands(2.76, 1.3, 0, -0.1)
+
+
+@model("gracefall-coat-door-leaf", "islet-gracefall", sits="joint")
+def coat_door_leaf(m, v):
+    """The door, 1.5 m wide and 2.3 high from its hinge (the origin) to +x: pale panels with gold, a card, and a rail for five hooks."""
+    m.box(1.5, 2.34, 0.1).at(0.75, 0.02, 0).paint("ivoryShade")
+    for x in (0.4, 1.1):
+        for y, tall in ((0.16, 0.86), (1.66, 0.52)):
+            m.box(0.56, tall, 0.03).at(x, y, 0.06).paint("crownGoldDark")
+            m.box(0.48, tall - 0.08, 0.04).at(x, y + 0.04, 0.062).paint("ivoryLight")
+    m.box(1.44, 0.14, 0.05).at(0.75, 1.34, 0.07).paint("boxWoodDark")
+    m.box(0.3, 0.2, 0.03).at(0.75, 1.78, 0.09).paint("porcelain")
+    for y in (1.92, 1.86):
+        m.box(0.2, 0.025, 0.02).at(0.75, y, 0.11).paint("inkIndigo")
+    m.ball(0.06).at(1.38, 1.06, 0.1).paint("crownGold")
+    m.stands()
+
+
+@model("gracefall-coat-door-hook", "islet-gracefall", variants=2, sits="joint")
+def coat_door_hook(m, v):
+    """A hook with its number over it. On the second hangs a small fish by its tail, as a coat would, and the number is alight."""
+    m.box(0.15, 0.11, 0.03).at(0, 0.05, 0.02).paint("lampYellow" if v else "crownGoldDark").use("lamp" if v else "solid")
+    m.box(0.035, 0.07, 0.02).at(0, 0.07, 0.04).paint("inkIndigo")
+    m.box(0.04, 0.05, 0.12).at(0, -0.04, 0.07).paint("crownGold")
+    m.box(0.04, 0.09, 0.04).at(0, -0.04, 0.12).paint("crownGoldLight")
+    if v:
+        body = [(-0.09, -0.02), (0, -0.08), (0.09, -0.02), (0.05, -0.12), (0.1, -0.26), (0.06, -0.4), (0, -0.47), (-0.06, -0.4), (-0.1, -0.26), (-0.05, -0.12)]
+        m.loft([[(x, y, z) for x, y in body] for z in (0.07, 0.14)]).paint("fishSilver").use("glow")
+        m.box(0.04, 0.04, 0.02).at(0.03, -0.4, 0.15).paint("eye")
+    m.stands()

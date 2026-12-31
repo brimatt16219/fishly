@@ -1308,6 +1308,102 @@ describe('a rod with something of its own', () => {
     expect(JSON.stringify(lone.game.sent)).not.toContain('"pair"');
   });
 
+  describe('two shadows, of which one is to have the bait', () => {
+    const fishing = (seed: number, more: Partial<HostOptions> = {}, water: Partial<Water> = {}) => {
+      let rolls = seed;
+      const one = holding('shall-we-rod', {}, { seed: () => rolls++, ...more }, () => ({
+        ...HARBOUR,
+        ...water,
+      }));
+      /** As far as both of them are there. */
+      const toBoth = () => {
+        one.game.sent.length = 0;
+        one.game.cast();
+        for (let i = 0; i < 600 && one.game.sent.at(-1)?.type !== 'two'; i++) one.game.advance(100);
+        const told = one.game.last();
+        if (told.type !== 'two') throw new Error('no two shadows');
+        return told.tells;
+      };
+      const toBite = () => {
+        for (let i = 0; i < 200 && one.game.last().type !== 'bite'; i++) one.game.advance(50);
+        const bite = one.game.last();
+        if (bite.type !== 'bite') throw new Error('no bite');
+        return bite.tell;
+      };
+      return { ...one, toBoth, toBite };
+    };
+
+    it('tells how big both are and how they move, and nothing else, some seconds before the bite', () => {
+      const { game, toBoth, toBite } = fishing(3);
+      for (let i = 0; i < 12; i++) {
+        const tells = toBoth();
+        expect(tells).toHaveLength(2);
+        for (const tell of tells) expect(Object.keys(tell).sort()).toEqual(['motion', 'splash']);
+        expect(Object.keys(game.last()).sort()).toEqual(['tells', 'type']);
+        game.advance(2000);
+        expect(game.types()).not.toContain('bite');
+        toBite();
+        expect(JSON.stringify(game.sent)).not.toContain('fishId');
+        game.host.receive({ type: 'cancel' });
+        game.advance(60_000);
+      }
+    });
+
+    it('gives the bait to the first unless told, and to the other if so', () => {
+      let differs = 0;
+      for (let seed = 1; seed <= 30; seed++) {
+        const [first] = fishing(seed).toBoth();
+        const plain = fishing(seed);
+        plain.toBoth();
+        expect(plain.toBite()).toEqual(first);
+        const other = fishing(seed);
+        const [, second] = other.toBoth();
+        // There and back and there again: the last word counts.
+        for (const which of [1, 0, 1] as const) other.game.host.receive({ type: 'choose', which });
+        expect(other.toBite()).toEqual(second);
+        if (JSON.stringify(first) !== JSON.stringify(second)) differs++;
+        // It is too late once it has bitten.
+        const late = fishing(seed);
+        late.toBoth();
+        const tell = late.toBite();
+        late.game.host.receive({ type: 'choose', which: 1 });
+        expect(tell).toEqual(first);
+      }
+      expect(differs).toBeGreaterThan(8);
+    });
+
+    it('lets nobody look at one pair after another until they like one', () => {
+      const untilBoth = ({ game }: ReturnType<typeof fishing>): number => {
+        game.sent.length = 0;
+        game.cast();
+        let ms = 0;
+        for (; !game.types().includes('two') && ms < 120_000; ms += 100) game.advance(100);
+        return ms;
+      };
+      let [once, again] = [0, 0];
+      for (let seed = 1; seed <= 20; seed++) {
+        const looks = fishing(seed);
+        once += untilBoth(looks);
+        looks.game.host.receive({ type: 'cancel' });
+        again += untilBoth(looks);
+      }
+      expect(again / 20).toBeGreaterThan(once / 20 + CONTENT.rules.bite.wary * 800);
+    });
+
+    it('is not there where a fish comes alone, nor with any other rod', () => {
+      const alone = fishing(2, {}, { lone: true });
+      alone.game.cast();
+      alone.game.advance(120_000);
+      expect(alone.game.types()).toContain('bite');
+      expect(alone.game.types()).not.toContain('two');
+      const plain = world(2);
+      plain.cast();
+      plain.advance(120_000);
+      plain.host.receive({ type: 'choose', which: 1 });
+      expect(plain.types()).not.toContain('two');
+    });
+  });
+
   it('dreams another dream from cast to cast, tells everybody which, and never of a fish', () => {
     const shown: number[] = [];
     const show: HostOptions['show'] = (sight) => sight.type === 'dream' && shown.push(sight.n);

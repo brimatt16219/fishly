@@ -2,8 +2,10 @@ import {
   ballOn,
   dodgeOn,
   fallOn,
+  fooledBy,
   isFull,
   lampsLit,
+  lungesOf,
   notesOn,
   parryOn,
   type ReelSetup,
@@ -38,6 +40,10 @@ export interface MomentPicture {
   tiptoe?: 0 | 1;
   /** The second fish, how near the pocket it is, and whether it is in there. */
   second?: { at: number; share: number; isIn: boolean };
+  /** A dark fish that is not real: where it is, how near it is to having fooled one, and how long the light one was held. */
+  decoy?: { at: number; fooled: number; share: number; isOver: boolean };
+  /** A blade over the fish: how far it is drawn back, and while it lunges how many times it has, and of how many. */
+  blade?: { share: number; lunges?: number; of: number };
   /** Notes that run to the fish, in shares of how far off they are first seen, and how sleepy it is. */
   tune?: { notes: number[]; isNow: boolean; sleepy: number; isHit: boolean };
   /** Lamps along the track, and how many burn. */
@@ -50,6 +56,8 @@ export interface MomentPicture {
     share: number;
     /** The curtains are those of the day, and open instead. */
     isDay?: true;
+    /** It is a building stone and not a lid. */
+    isBrick?: true;
   };
   /** Suds: how many taps have counted, whether the next would, and whether one just has. */
   taps?: { done: number; of: number; isReady: boolean; isHit: boolean };
@@ -86,6 +94,9 @@ export interface MomentPicture {
       | 'steam'
       | 'bounce'
       | 'bolt'
+      | 'stabs'
+      | 'decoy'
+      | 'brick'
       | 'day';
   };
 }
@@ -185,11 +196,36 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
         };
       }
     }
+    if (moment.kind === 'decoy') {
+      const isOver = Math.abs(own.spot - state.bar) <= setup.barWidth / 2;
+      picture.decoy = {
+        at: Math.round(own.spot * 200) / 200,
+        fooled: Math.ceil(fooledBy(moment, own) * 9) / 9,
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+        isOver,
+      };
+      // Fooled: the track is jolted, and nothing shines.
+      if (own.near === own.at) {
+        if (step - own.at < HIT * stepsPerSecond) picture.isHit = true;
+        return;
+      }
+    }
     if (since >= 0 && since < 1) {
-      const by = moment.kind === 'drapes' && moment.of === 'day' ? 'day' : moment.kind;
+      const by =
+        moment.kind === 'drapes' && moment.of === 'day'
+          ? 'day'
+          : moment.kind === 'slam' && moment.of
+            ? 'brick'
+            : moment.kind;
       picture.burst = { share: Math.floor(since * 8) / 8, by };
     }
-    if (moment.kind === 'bounce') return;
+    if (moment.kind === 'bounce' || moment.kind === 'decoy') return;
+    if (moment.kind === 'stabs') {
+      const lunges = lungesOf(moment, own);
+      const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
+      picture.blade = { share, of: moment.count, ...(lunges !== undefined && { lunges }) };
+      return;
+    }
     if (moment.kind === 'bolt') {
       picture.storm = {
         at: Math.round(own.spot * 100) / 100,
@@ -242,6 +278,7 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
         kind: moment.kind,
         share,
         ...(moment.kind === 'drapes' && moment.of && { isDay: true as const }),
+        ...(moment.kind === 'slam' && moment.of && { isBrick: true as const }),
       };
     }
   });
@@ -339,6 +376,19 @@ const STAR = ['..#..', '..#..', '#####', '.###.', '.#.#.'];
 /** Up and down: where a tap would count now. */
 const TAP = ['..#..', '.###.', '.....', '.###.', '..#..'];
 const SPRAT = ['#.#..', '.#...', '###..', '###..', '###..', '.#...'];
+/** A foil, point down. */
+const FOIL = ['..#..', '..#..', '.###.', '#####', '..#..', '..#..', '..#..', '..#..'];
+/** The outline of a fish and nothing in it. */
+const HOLLOW = ['..###...#', '.#...#.##', '#.....#.#', '.#...#.##', '..###...#'];
+const BRICK = [
+  '###########',
+  '#...#.....#',
+  '#...#.....#',
+  '###########',
+  '#.....#...#',
+  '#.....#...#',
+  '###########',
+];
 const LID = ['.....#.....', '....###....', '..#######..', '.#########.', '###########'];
 
 function put(
@@ -402,7 +452,7 @@ function drawWhirl(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit, taps, ready, whirl, steam }: MomentPicture,
+  { wave, lamps, second, isHit, taps, ready, whirl, steam, decoy }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
@@ -465,6 +515,21 @@ export function drawMomentsUnder(
       fill(sprite, x, top, Math.round(second.share * 9), 1, CREAM);
     }
   }
+  if (decoy) {
+    const x = Math.min(
+      left + room - 9,
+      Math.max(left, left + Math.round(decoy.at * (room - 1)) - 4),
+    );
+    // Dark through and through, with a pale edge: a fish that is only the shape of one.
+    edged(sprite, SECOND, decoy.isOver ? ORANGE : LIFT, [x, top + 3]);
+    put(sprite, HOLLOW, decoy.isOver ? ORANGE : LIFT, [x, top + 3]);
+    fill(sprite, x + 2, top + 4, 3, 3, DARK);
+    fill(sprite, x + 1, top + 5, 5, 1, DARK);
+    if (decoy.fooled > 0) {
+      fill(sprite, x - 1, top - 1, 11, 3, DARK);
+      fill(sprite, x, top, Math.round(decoy.fooled * 9), 1, ORANGE);
+    }
+  }
   if (wave) {
     const x = left + Math.round(wave.at * room) - 4;
     const y = top + tall - WAVE.length;
@@ -491,6 +556,8 @@ export function drawMomentsOver(
     steam,
     ball,
     storm,
+    blade,
+    decoy,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -506,7 +573,10 @@ export function drawMomentsOver(
   if (ready?.kind === 'slam' && ready.share > 0) {
     // It hangs over the meter, and comes nearer to the track the longer the fish is held.
     const y = Math.round(ready.share * (top - LID.length));
-    if (ready.share >= 0.4) edged(sprite, LID, ORANGE, [middle - 5, y]);
+    if (ready.share >= 0.4) {
+      const [rows, colour] = ready.isBrick ? ([BRICK, CREAM] as const) : ([LID, ORANGE] as const);
+      edged(sprite, rows, colour, [middle - 5, y]);
+    }
     drawGauge(sprite, ready.share, lies);
   }
   if (ready?.kind === 'grapnel') {
@@ -547,6 +617,21 @@ export function drawMomentsOver(
       edged(sprite, HAMMER, GOLD, [middle - 4, Math.round(ready.share * (top - HAMMER.length))]);
     }
     drawGauge(sprite, ready.share, lies);
+  }
+  if (decoy) drawGauge(sprite, decoy.share, lies);
+  if (blade) {
+    // Drawn back over the fish, and down on it with each lunge; one notch is lit for each.
+    const isLunging = blade.lunges !== undefined;
+    const y = isLunging ? Math.max(0, top - FOIL.length + 3) : Math.round((1 - blade.share) * 3);
+    if (blade.share >= 0.4) edged(sprite, FOIL, CREAM, [middle - 2, y]);
+    if (blade.lunges !== undefined) {
+      for (let i = 0; i < blade.of; i++) {
+        const x = middle - blade.of * 2 + i * 4;
+        fill(sprite, x, top + tall - 3, 3, 3, DARK);
+        fill(sprite, x + 1, top + tall - 2, 1, 1, i < blade.lunges ? GOLD : LIFT);
+      }
+    }
+    drawGauge(sprite, blade.share, lies);
   }
   if (steam?.isFull) {
     // Full, and a cloud over the fish that asks to be let out.
@@ -820,7 +905,7 @@ function drawBurst(
     for (const y of [top, top + tall - 1]) fill(sprite, left, y, room, 1, colour);
   }
   const reach = Math.round(
-    3 + share * (by === 'slam' || by === 'breaks' || by === 'steam' ? 34 : 24),
+    3 + share * (by === 'slam' || by === 'brick' || by === 'breaks' || by === 'steam' ? 34 : 24),
   );
   for (const side of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
@@ -842,6 +927,10 @@ function drawBurst(
   }
   if (by === 'breaks') {
     edged(sprite, HAMMER, GOLD, [fish.left + Math.floor(fish.width / 2) - 4, top - 2]);
+  }
+  if (by === 'stabs') edged(sprite, FOIL, CREAM, [fish.left + Math.floor(fish.width / 2) - 2, top]);
+  if (by === 'brick') {
+    edged(sprite, BRICK, CREAM, [fish.left + Math.floor(fish.width / 2) - 5, top - 1]);
   }
   // The lid is down on it.
   if (by === 'slam')

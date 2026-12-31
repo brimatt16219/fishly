@@ -58,6 +58,17 @@ const LOOKS: Readonly<Record<string, Look>> = {
     rod: { id: 'day-job-rod', at: [0, 0.4, 0.1], turn: [-1.42, Math.PI / 2, 0] },
     sound: 'momentGrapnel',
   },
+  // The Cloakroom of Gracefall: a hook for each guest, and in there the foil among the umbrellas.
+  'coat-door': {
+    leaf: 'gracefall-coat-door-leaf',
+    hinge: { x: -0.75, y: 0.08, z: 0.22 },
+    axis: 'y',
+    opens: -1.9,
+    mark: 'gracefall-coat-door-hook',
+    marks: [0.19, 0.47, 0.75, 1.03, 1.31].map((x) => ({ x, y: 1.36, z: 0.08 })),
+    rod: { id: 'fine-point-rod', at: [0.05, 0.3, 0.1], turn: [-1.42, Math.PI / 2, 0] },
+    sound: 'momentPinned',
+  },
 };
 
 type DoorMessage = Extract<RodMessage, { type: 'door' }>;
