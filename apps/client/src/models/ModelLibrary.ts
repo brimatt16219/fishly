@@ -9,15 +9,12 @@ import {
   positionLocal,
   sin,
   step,
-  userData,
   vec3,
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { BEHIND } from '../behind/mode';
-import { brushed, giveWay } from '../render/giveWay';
+import { brushed } from '../render/brush';
 import { glows } from '../render/glow';
-import { OUTLINE, outlined } from '../render/outline';
 import { ToonMaterial } from '../render/toon';
 import type { LampLevel } from '../sky/lamps';
 import type { Wind } from '../wind/Wind';
@@ -165,37 +162,14 @@ const BASE = 'base';
 type Materials = Record<Slot, THREE.Material> & {
   /** Leaves, and glowing tips, for copies that have been joined together. */
   leavesTogether: THREE.Material;
+  /** The same leaves, brushed aside by whoever walks through them (`render/brush.ts`): for places where things stand close. */
+  leavesBrushed: THREE.Material;
   glowTogether: THREE.Material;
 };
 
-/**
- * What becomes of a surface before the player: nothing, it gives way to them in a round, or it
- * is `glass`: see-through all over, by as much as its mesh says (`userData.cover`).
- */
-type Way = 'none' | 'round' | 'glass';
-
-/** Seen through evenly, with the dark line round it that it has when solid. What is nearest of it is laid down before (`near`). */
-function glassy<M extends THREE.NodeMaterial>(material: M): M {
-  material.transparent = true;
-  material.depthWrite = false;
-  material.opacityNode = userData('cover', 'float') as unknown as THREE.Node<'float'>;
-  outlined(material, OUTLINE.dark);
-  return material;
-}
-
-/**
- * Every kind of surface there is. With `gives`, whatever is before the player
- * or over them gives way to them, and leaves are brushed aside
- * (`render/giveWay.ts`): for places where things stand close and high.
- */
-function createMaterials(wind: Wind, lampLevel: LampLevel, kind: Way = 'none'): Materials {
-  const gives = kind === 'round';
-  const way = <M extends THREE.NodeMaterial>(material: M): M =>
-    gives ? giveWay(material) : kind === 'glass' ? glassy(material) : material;
-  // In the trials of `?behind=` only leaves still open in a round: houses are never cut.
-  const wall = <M extends THREE.NodeMaterial>(material: M): M =>
-    gives && BEHIND !== 'round' ? material : way(material);
-  const solid = wall(new ToonMaterial({ vertexColors: true }));
+/** Every kind of surface there is. */
+function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
+  const solid = new ToonMaterial({ vertexColors: true });
 
   // Leaves lean with the gusts, further the higher up they are, so a crown
   // rocks on its trunk without changing shape. Every leaf of a tree has to
@@ -207,7 +181,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, kind: Way = 'none'): 
     return positionLocal.add(vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)));
   };
   const leafMaterial = (place: Place, height: Height): ToonMaterial => {
-    const material = way(new ToonMaterial({ vertexColors: true }));
+    const material = new ToonMaterial({ vertexColors: true });
     material.positionNode = swaying(place, height);
     return material;
   };
@@ -216,16 +190,15 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, kind: Way = 'none'): 
   // the world, so each one carries the spot where its own tree stands.
   const base = attribute(BASE, 'vec3');
   const leavesTogether = leafMaterial(base.xz, positionLocal.y.sub(base.y));
-  if (gives) {
-    leavesTogether.positionNode = swaying(base.xz, positionLocal.y.sub(base.y)).add(
-      brushed(base, positionLocal.y.sub(base.y)),
-    );
-  }
+  const leavesBrushed = new ToonMaterial({ vertexColors: true });
+  leavesBrushed.positionNode = swaying(base.xz, positionLocal.y.sub(base.y)).add(
+    brushed(base, positionLocal.y.sub(base.y)),
+  );
 
   // The tips of glowing plants breathe slowly, each stand in its own time, in
   // three steps of light. By day they only show their colour.
   const glowMaterial = (place: Place, height: Height): THREE.MeshBasicNodeMaterial => {
-    const material = way(new THREE.MeshBasicNodeMaterial());
+    const material = new THREE.MeshBasicNodeMaterial();
     material.positionNode = swaying(place, height);
     const breath = sin(wind.seconds.mul(BREATH).add(place.x.mul(0.9)).add(place.y.mul(1.7)));
     const strength = floor(breath.mul(0.5).add(0.5).mul(2.99)).mul(0.14).add(0.72);
@@ -238,19 +211,17 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, kind: Way = 'none'): 
   const glowTogether = glowMaterial(base.xz, positionLocal.y.sub(base.y));
 
   // Lamp glass is dull by day, and its own colour and glowing at night.
-  const lamp =
-    kind === 'glass' ? way(new THREE.MeshBasicNodeMaterial()) : new THREE.MeshBasicNodeMaterial();
+  const lamp = new THREE.MeshBasicNodeMaterial();
   const lit = vertexColor().rgb;
   lamp.colorNode = mix(color(PALETTE.lanternUnlit), lit, lampLevel);
   glows(lamp, lit.mul(lampLevel));
 
   // A flame shows its colour at every hour, and glows more in the dark.
-  const flame =
-    kind === 'glass' ? way(new THREE.MeshBasicNodeMaterial()) : new THREE.MeshBasicNodeMaterial();
+  const flame = new THREE.MeshBasicNodeMaterial();
   flame.colorNode = lit;
   glows(flame, lit.mul(lampLevel.mul(0.7).add(0.3)));
 
-  const window = wall(new ToonMaterial({ vertexColors: true }));
+  const window = new ToonMaterial({ vertexColors: true });
   const windowLight = color(PALETTE.windowLit).mul(lampLevel);
   // Glass is dark, and all of it lights up. Paper on the wall of a room is pale, and keeps its colour.
   const paper = step(0.3, vertexColor().r).mul(step(0.18, vertexColor().b));
@@ -274,6 +245,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, kind: Way = 'none'): 
     hair: solid,
     crown: solid,
     leavesTogether,
+    leavesBrushed,
     glowTogether,
   };
 }
@@ -374,11 +346,6 @@ export class ModelLibrary {
   private readonly pieces = new Map<string, Piece[]>();
   private readonly entries = new Map<string, ModelEntry>();
   private readonly materials: Materials;
-  /** The same for what gives way to a player. */
-  private readonly giving: Materials;
-  /** The same for a house that is seen through, made when the first one is. */
-  private glass: Materials | undefined;
-  private near: { still: THREE.Material; sways: THREE.Material } | undefined;
   private readonly loader = new GLTFLoader();
   /** The groups whose files are here, and those sent for. */
   private readonly held = new Set<string>();
@@ -387,11 +354,10 @@ export class ModelLibrary {
   private constructor(
     readonly catalog: Catalog,
     private readonly base: string,
-    private readonly wind: Wind,
-    private readonly lampLevel: LampLevel,
+    wind: Wind,
+    lampLevel: LampLevel,
   ) {
     this.materials = createMaterials(wind, lampLevel);
-    this.giving = createMaterials(wind, lampLevel, 'round');
     for (const entry of catalog.models) this.entries.set(entry.name, entry);
   }
 
@@ -498,19 +464,16 @@ export class ModelLibrary {
   }
 
   /**
-   * The same, a little at a time, for building while the game is drawn. What
-   * `gives` leaves out whatever of it stands before a player or over them. The
-   * things in `apart` can be told from the rest afterwards, by their spans, and
-   * their leaves are as whole as they are.
+   * The same, a little at a time, for building while the game is drawn. With
+   * `brushes`, its leaves are brushed aside by whoever walks through them. The
+   * things in `apart` can be told from the rest afterwards, by their spans.
    */
   *placeSlowly(
     placements: readonly Placement[],
-    gives = false,
+    brushes = false,
     apart?: ReadonlySet<Placement>,
   ): Generator<void, Placed> {
-    const materials = gives ? this.giving : this.materials;
     const parts = new Map<Slot, Part[]>();
-    const kept = new Map<Slot, Part[]>();
     const spans = new Map<Placement, Span[]>();
     const lights: THREE.Vector3[] = [];
     const position = new THREE.Vector3();
@@ -527,9 +490,7 @@ export class ModelLibrary {
         size.set(scale, scale, scale),
       );
       for (const { slot, geometry } of pieces) {
-        const isKept = apart?.has(spot) === true && gives && (slot === 'leaves' || slot === 'glow');
-        const lists = isKept ? kept : parts;
-        const list = lists.get(slot) ?? [];
+        const list = parts.get(slot) ?? [];
         const tint = slot === 'tint' ? spot.tint : undefined;
         list.push({
           geometry,
@@ -538,7 +499,7 @@ export class ModelLibrary {
           ...(spot.dye && { dye: spot.dye }),
           ...(tint !== undefined && { tint }),
         });
-        lists.set(slot, list);
+        parts.set(slot, list);
       }
       for (const [x, y, z] of version.lights) {
         lights.push(new THREE.Vector3(x, y, z).applyMatrix4(matrix));
@@ -546,16 +507,16 @@ export class ModelLibrary {
     }
 
     const group = new THREE.Group();
-    for (const [slot, list, isKept] of SLOTS.flatMap((slot) =>
-      [parts.get(slot), kept.get(slot)].map((list, i) => [slot, list, i === 1] as const),
-    )) {
+    for (const slot of SLOTS) {
+      const list = parts.get(slot);
       if (!list) continue;
       // What sways has to know which of the copies it belongs to.
       const sways = slot === 'leaves' || slot === 'glow';
-      const together = slot === 'glow' ? 'glowTogether' : 'leavesTogether';
+      const leaves = brushes ? 'leavesBrushed' : 'leavesTogether';
+      const together = slot === 'glow' ? 'glowTogether' : leaves;
       const mesh = new THREE.Mesh(
         yield* join(list, sways),
-        (isKept ? this.materials : materials)[sways ? together : slot],
+        this.materials[sways ? together : slot],
       );
       mesh.name = slot;
       mesh.castShadow = !SHINES.has(slot);
@@ -569,30 +530,6 @@ export class ModelLibrary {
       }
     }
     return { group, lights, spans };
-  }
-
-  /**
-   * What a joined shape of this kind of surface is drawn with while it is seen through: first how
-   * near it is, without a colour, and then its nearest side alone.
-   */
-  seenThrough(slot: string): { near: THREE.Material; surface: THREE.Material } {
-    this.glass ??= createMaterials(this.wind, this.lampLevel, 'glass');
-    const sways = slot === 'leaves' || slot === 'glow';
-    if (!this.near) {
-      const near = () => new THREE.MeshBasicNodeMaterial({ transparent: true, colorWrite: false });
-      this.near = { still: near(), sways: near() };
-      // It has to sway as its leaves do, or they would hide themselves.
-      const { positionNode } = this.glass.leavesTogether as THREE.NodeMaterial;
-      (this.near.sways as THREE.NodeMaterial).positionNode = positionNode;
-    }
-    const known = SLOTS.find((one) => one === slot) ?? 'solid';
-    return {
-      near: sways ? this.near.sways : this.near.still,
-      surface:
-        this.glass[
-          known === 'leaves' ? 'leavesTogether' : known === 'glow' ? 'glowTogether' : known
-        ],
-    };
   }
 
   /**
@@ -615,7 +552,7 @@ export class ModelLibrary {
       const steps = join(parts, false);
       let step = steps.next();
       while (!step.done) step = steps.next();
-      const material = this.giving[glows ? 'glowTogether' : 'leavesTogether'];
+      const material = this.materials[glows ? 'glowTogether' : 'leavesBrushed'];
       return [{ geometry: step.value, material, glows }];
     });
   }

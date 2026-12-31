@@ -1,8 +1,8 @@
 import type { SeaPlace } from '@fishly/content';
 import { ISLETS, LEVEL_BASIN, SCALES } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
+import { seenThrough } from '../behind/Loose';
 import type { IsleEvents, IsleShow, IslesFrame } from '../isles/IslesShow';
-import { Veil } from '../isles/veil';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { faceted, ToonMaterial } from '../render/toon';
@@ -32,7 +32,6 @@ const NEAR = 17;
 export class Scales implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
-  private readonly veil = new Veil(1.7);
   private readonly beam: THREE.Object3D;
   private readonly bowls: { root: THREE.Group; side: -1 | 1 }[];
   private readonly stone: THREE.Object3D;
@@ -54,7 +53,7 @@ export class Scales implements IsleShow {
     this.group.position.set(at.x, 0, at.z);
     const spawn = (name: string): THREE.Object3D => {
       const model = models.spawn(name);
-      this.veil.cover(model);
+      seenThrough(model);
       return model;
     };
     this.beam = spawn('scale-beam');
@@ -92,8 +91,7 @@ export class Scales implements IsleShow {
     this.hang(-1);
   }
 
-  update({ delta, seconds, player, camera }: IslesFrame): void {
-    this.veil.round(player, camera);
+  update({ delta, seconds, player }: IslesFrame): void {
     const { state } = this;
     const isFull = seconds < state.basinUntil;
     const wanted = isFull ? 0 : state.lean;

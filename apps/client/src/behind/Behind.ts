@@ -1,9 +1,9 @@
 import * as THREE from 'three/webgpu';
-import type { ModelLibrary } from '../models/ModelLibrary';
+import type { Thicket } from '../models/Thicket';
+import { Mark } from './glass';
+import type { Prepare } from './Hider';
 import { type HouseParts, Houses } from './Houses';
 import { bodyOf, Patience, type Sight, type Vec } from './hidden';
-import type { Behind as Mode } from './mode';
-import { Shape } from './Shape';
 
 /** Seconds between two looks at who is hidden. */
 const EVERY = 0.08;
@@ -15,39 +15,36 @@ const upward = new THREE.Vector3();
 const towards = new THREE.Vector3();
 const triple = ({ x, y, z }: THREE.Vector3): Vec => [x, y, z];
 
-/** The two trials for a player behind a house (`mode.ts`): the house fades, or they shine through. */
+/**
+ * When a house hides the player it turns see-through, and they are drawn clear of it in their own
+ * colours: they, all they hold, and their line with its bobber.
+ */
 export class BehindHouses {
   readonly houses: Houses;
-  private readonly player: { patience: Patience; shape: Shape };
-  private readonly bobber: { patience: Patience; shape: Shape };
+  private readonly player = new Patience();
+  private readonly bobber = new Patience();
+  private readonly marks: readonly Mark[];
   private since = 0;
-  /** Whether the shader of a shape has been asked for. */
+  /** Whether the shaders of the marks have been asked for. */
   private isMade = false;
   /** Milliseconds the last look took, for measuring. */
   took = 0;
 
   constructor(
-    mode: Exclude<Mode, 'round'>,
-    models: ModelLibrary,
     scene: THREE.Scene,
     standing: ReadonlyMap<string, readonly HouseParts[]>,
+    thicket: Thicket,
     player: THREE.Object3D,
-    bobber: THREE.Object3D,
-    private readonly prepare: (thing: THREE.Object3D) => Promise<void>,
+    line: THREE.Object3D,
+    private readonly prepare: Prepare,
   ) {
-    this.houses = new Houses(models, scene, standing, mode === 'fade');
-    this.houses.prepare = prepare;
-    const one = (of: THREE.Object3D) => ({
-      patience: new Patience(),
-      shape: new Shape(of, mode === 'shape' ? 'flat' : 'rim'),
-    });
-    this.player = one(player);
-    this.bobber = one(bobber);
+    this.houses = new Houses(scene, standing, thicket, prepare);
+    this.marks = [new Mark(player), new Mark(line)];
   }
 
   /** Whether the player is hidden just now. */
   get isHidden(): boolean {
-    return this.player.patience.isHidden;
+    return this.player.isHidden;
   }
 
   /** Call every frame. `player` is nothing while the picture is not about them. */
@@ -60,7 +57,7 @@ export class BehindHouses {
     // Only once there is a picture of them: before, the renderer is not ready to make anything.
     if (player && !this.isMade) {
       this.isMade = true;
-      void this.prepare(this.player.shape.sample());
+      for (const mark of this.marks) void this.prepare(mark.sample());
     }
     this.houses.update(delta);
     this.since += delta;
@@ -75,14 +72,16 @@ export class BehindHouses {
       towards: triple(towards),
     };
     const bodies = [
-      { at: player, size: 1, who: this.player },
-      { at: bobber, size: BOBBER, who: this.bobber },
-    ].map(({ at, size, who }) => ({
+      { at: player, size: 1, patience: this.player },
+      { at: player && bobber, size: BOBBER, patience: this.bobber },
+    ].map(({ at, size, patience }) => ({
+      at,
       spots: at ? bodyOf(triple(at), sight, size) : [],
-      isHidden: (share: number) => who.patience.update(since, share),
+      isHidden: (share: number) => patience.update(since, share),
     }));
     this.houses.look(since, sight, bodies);
-    for (const { patience, shape } of [this.player, this.bobber]) shape.show(patience.isHidden);
+    const isMarked = this.houses.isAnyThrough;
+    for (const mark of this.marks) mark.show(isMarked);
     this.took = performance.now() - from;
   }
 }

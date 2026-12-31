@@ -3,11 +3,22 @@ import type { ModelVariant, Placement } from '../models/ModelLibrary';
 /** What grouping needs to know of a model. */
 export interface Shape extends Pick<ModelVariant, 'min' | 'max'> {
   onWall: boolean;
+  /** Whether it is mostly leaves. */
+  isTree: boolean;
+}
+
+/** One house or one tree, or something else that is large enough to hide somebody. */
+export interface Group<P> {
+  /** Whether it is a house, and not a tree, a cart or a column. */
+  counts: boolean;
+  things: P[];
 }
 
 /** Lower or slighter than this a thing hides nobody by itself, in metres. */
 const TALL = 1.6;
 const WIDE = 0.7;
+/** From this height and this width both ways on it is a house. */
+const HOUSE = { high: 3, wide: 2.2 } as const;
 /** How far off a wall what belongs to it may hang, and how high off the ground it then is at the least. */
 const NEAR = 0.6;
 const RAISED = 0.7;
@@ -20,11 +31,11 @@ const RAISED = 0.7;
 export function housesOf<P extends Placement>(
   things: readonly P[],
   shapeOf: (thing: P) => Shape | undefined,
-): P[][] {
+): Group<P>[] {
   const known = things.flatMap((thing) => {
     const shape = shapeOf(thing);
     if (!shape) return [];
-    const { min, max, onWall } = shape;
+    const { min, max, onWall, isTree } = shape;
     const scale = thing.scale ?? 1;
     const size = [0, 1, 2].map((k) => ((max[k] ?? 0) - (min[k] ?? 0)) * scale);
     const [wide = 0, high = 0, deep = 0] = size;
@@ -35,7 +46,7 @@ export function housesOf<P extends Placement>(
     const x = thing.x + mx * cos + mz * sin;
     const z = thing.z - mx * sin + mz * cos;
     const foot = thing.y + min[1] * scale;
-    return [{ thing, onWall, wide, high, deep, cos, sin, x, z, foot }];
+    return [{ thing, onWall, isTree, wide, high, deep, cos, sin, x, z, foot }];
   });
   known.sort((a, b) => b.wide * b.high * b.deep - a.wide * a.high * a.deep);
   const houses: { body: (typeof known)[number]; all: P[]; top: number }[] = [];
@@ -63,5 +74,8 @@ export function housesOf<P extends Placement>(
       houses.push({ body: one, all: [one.thing], top: one.foot + one.high });
     }
   }
-  return houses.map(({ all }) => all);
+  return houses.map(({ body: { isTree, wide, high, deep }, all }) => ({
+    counts: !isTree && high >= HOUSE.high && Math.min(wide, deep) >= HOUSE.wide,
+    things: all,
+  }));
 }

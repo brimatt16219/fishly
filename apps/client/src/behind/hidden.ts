@@ -132,3 +132,52 @@ export class Patience {
     return this.isHidden;
   }
 }
+
+/** At most so many houses are seen through at once. */
+export const MOST = 2;
+/** Something takes part in hiding somebody from this share of them on, and no longer below that one. */
+const TAKES_PART = 0.2;
+const LETS_GO = 0.1;
+/** By how much more of somebody another house has to hide before it takes the place of one that is seen through. */
+const BEATS = 0.25;
+
+/** What stands before somebody. */
+export interface Before<T> {
+  what: T;
+  /** Whether it is one of the houses, of which only so many are seen through. A tree is not. */
+  counts: boolean;
+  /** Whether it is seen through already. */
+  isThrough: boolean;
+}
+
+/**
+ * What is to be seen through, given how much of each one who is hidden it covers: `shares`, the
+ * player first and then the bobber. All that is no house, and of the houses those two that hide the
+ * most of the player. The bobber has what places are left, and the last one in any case, or it
+ * could not be found.
+ */
+export function chosen<T>(all: readonly (Before<T> & { shares: readonly number[] })[]): T[] {
+  const partOf = (one: (typeof all)[number], who: number): number => {
+    const share = one.shares[who] ?? 0;
+    return share >= (one.isThrough ? LETS_GO : TAKES_PART) ? share : 0;
+  };
+  const people = [0, 1];
+  const rest = all.filter((one) => !one.counts && people.some((who) => partOf(one, who) > 0));
+  const [player = [], bobber = []] = people.map((who) => {
+    const worth = (one: (typeof all)[number]): number =>
+      partOf(one, who) + (one.isThrough ? BEATS : 0);
+    return all
+      .filter((one) => one.counts && partOf(one, who) > 0)
+      .sort((a, b) => worth(b) - worth(a));
+  });
+  const houses = player.slice(0, MOST);
+  const first = bobber[0];
+  if (first && !houses.some((one) => bobber.includes(one))) {
+    if (houses.length === MOST) houses.pop();
+    houses.push(first);
+  }
+  for (const one of bobber) {
+    if (houses.length < MOST && !houses.includes(one)) houses.push(one);
+  }
+  return [...rest, ...houses].map(({ what }) => what);
+}

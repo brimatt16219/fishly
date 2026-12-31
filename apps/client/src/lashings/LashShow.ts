@@ -2,13 +2,13 @@ import { LASHINGS_SHOW } from '@fishly/content';
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { LashEffect } from '../audio/lashRecipes';
+import { seenThrough } from '../behind/Loose';
 import { Gulls } from '../dawdler/Gulls';
 import type { Sparks } from '../effects/Sparks';
 import { levelOf, ON_WATER } from '../hunts/glow';
 import { Steam } from '../isles/Steam';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
-import { opensRound } from '../render/giveWay';
 import { glows } from '../render/glow';
 import { underwaterLight } from './light';
 import { lashingsShare } from './look';
@@ -25,7 +25,6 @@ export interface LashFrame {
   /** How hard it blows, 0 to 1. */
   wind: number;
   player: THREE.Vector3;
-  camera: THREE.Camera;
   /** Whether anything of the world out of doors is seen at all. */
   isOut: boolean;
   /** What the dead of the town owed has been paid, by this player: a light in every window. */
@@ -54,8 +53,6 @@ const DRAWN_WITHIN = 170;
 /** Heard and dripped on within this. */
 const NEAR = 46;
 const RADIANS = Math.PI / 180;
-/** How wide she opens round whoever walks behind her, in metres. */
-const OPEN = 5.2;
 
 /** Seconds from one window to the next. */
 const CANDLE_STAYS = 7;
@@ -79,7 +76,6 @@ export class LashShow {
   private readonly candle: THREE.Mesh;
   /** One behind every window, for whoever has paid what was owed. */
   private readonly lit = new THREE.Group();
-  private readonly opened = levelOf(0);
   private readonly shine = levelOf(0);
   private readonly time = levelOf(0);
   private readonly smoke = new Steam(34, 0xb9b2aa);
@@ -93,7 +89,6 @@ export class LashShow {
   private due = { drip: 0, chair: 0, bell: 0 };
   private readonly fallen: { at: number; x: number; z: number }[] = [];
   private stroke = 0;
-  private readonly aim = new THREE.Vector3();
   private readonly flame = uniform(new THREE.Color(PALETTE.lantern));
 
   constructor(
@@ -127,7 +122,6 @@ export class LashShow {
     const material = new THREE.MeshBasicNodeMaterial();
     material.colorNode = this.flame;
     glows(material, this.flame.mul(this.pale.mul(0.8)) as unknown as THREE.Node<'vec3'>);
-    opensRound(material, this.opened as unknown as THREE.Node<'float'>);
     this.candle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.36), material);
     this.ship.add(this.candle);
     for (const [z, y, x] of WINDOWS) {
@@ -151,24 +145,13 @@ export class LashShow {
     const { group } = this.models.place(
       PIECES.map(([model, variant = 0]) => ({ model, variant, x: 0, y: HUNG.y - HUNG.from, z: 0 })),
     );
-    // Materials of her own, so that she can open before whoever walks behind her.
-    const own = new Map<THREE.Material, THREE.Material>();
-    group.traverse((part) => {
-      if (!(part instanceof THREE.Mesh)) return;
-      const shared = part.material as THREE.NodeMaterial;
-      let mine = own.get(shared) as THREE.NodeMaterial | undefined;
-      if (!mine) {
-        mine = shared.clone() as THREE.NodeMaterial;
-        opensRound(mine, this.opened as unknown as THREE.Node<'float'>);
-        own.set(shared, mine);
-      }
-      part.material = mine;
-    });
     this.ship.add(group);
     // What she hangs in is made fast above, and does not swing by as much as can be seen.
     const slings = this.models.spawn('lash-hung-slings');
     slings.position.y = HUNG.y - HUNG.from;
     this.ship.add(slings);
+    // Whoever walks behind her is seen through her.
+    seenThrough(this.ship);
 
     this.beam = this.models.spawn('lash-pump-beam');
     this.beam.rotation.order = 'YXZ';
@@ -194,7 +177,6 @@ export class LashShow {
     const wide = 0.006 + wind * 0.012;
     this.ship.rotation.z = step(Math.sin(seconds * 0.42)) * wide;
     this.ship.rotation.x = step(Math.sin(seconds * 0.31 + 1)) * wide * 0.5;
-    this.open(frame);
 
     this.shine.value = dark * (0.86 + 0.14 * Math.sin(seconds * 0.7));
     this.pale.value = dark * (0.62 + 0.12 * Math.sin(seconds * 0.43 + 2));
@@ -213,26 +195,6 @@ export class LashShow {
         this.due.chair = seconds + 34 + Math.random() * 50;
       }
     }
-  }
-
-  /** How wide she is open: while she is between the camera and the player, and not otherwise. */
-  private open({ camera, player, delta }: LashFrame): void {
-    camera.getWorldDirection(this.aim).negate();
-    const { x: dx, y: dy, z: dz } = this.aim;
-    const [sin, cos] = [Math.sin(HUNG.turn * RADIANS), Math.cos(HUNG.turn * RADIANS)];
-    let hides = false;
-    // Up along the line from the player's chest to the camera, wherever she could be.
-    for (let y = HUNG.y - 0.5; y <= HUNG.y + HUNG.tall && !hides; y += 0.5) {
-      const t = (y - player.y - 1) / dy;
-      if (t <= 0) continue;
-      const [x, z] = [player.x + dx * t - HUNG.x, player.z + dz * t - HUNG.z];
-      const long = x * sin + z * cos;
-      const across = x * cos - z * sin;
-      hides = Math.abs(long) < HUNG.half.long && Math.abs(across) < HUNG.half.wide;
-    }
-    const aim = hides ? OPEN : 0;
-    const step = delta * OPEN * 2.4;
-    this.opened.value += Math.max(-step, Math.min(step, aim - this.opened.value));
   }
 
   /** The candle goes along the row, waits at a window, and goes on. */

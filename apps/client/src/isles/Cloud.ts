@@ -1,8 +1,8 @@
 import type { SeaPlace } from '@fishly/content';
 import * as THREE from 'three/webgpu';
+import { seenThrough } from '../behind/Loose';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { IsleShow, IslesFrame } from './IslesShow';
-import { Veil } from './veil';
 
 /**
  * Where it hangs from the middle of its place, how high its underside is, and
@@ -23,7 +23,6 @@ export class Cloud implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   private readonly cloud: THREE.Group;
-  private readonly veil = new Veil(2.8);
 
   constructor(
     models: ModelLibrary,
@@ -32,7 +31,7 @@ export class Cloud implements IsleShow {
     this.place = at.id;
     this.group.name = 'cloud';
     this.cloud = models.spawn('drizzle-cloud');
-    this.veil.cover(this.cloud);
+    seenThrough(this.cloud);
     this.cloud.traverse((part) => {
       // It would only shade the whole place, which the rain has done already.
       part.castShadow = false;
@@ -42,13 +41,12 @@ export class Cloud implements IsleShow {
     this.group.add(this.cloud);
   }
 
-  update({ seconds, player, camera }: IslesFrame): void {
+  update({ seconds }: IslesFrame): void {
     const turn = (seconds / EVERY) * Math.PI * 2;
     this.cloud.position.set(
       this.at.x + HANGS.x + Math.sin(turn) * STRAYS,
       HANGS.y - LIFT * SIZE + Math.sin(turn * 2.3) * 0.18,
       this.at.z + HANGS.z - Math.sin(turn) * STRAYS,
     );
-    this.veil.round(player, camera);
   }
 }

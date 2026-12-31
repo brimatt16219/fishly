@@ -1,28 +1,37 @@
 import * as THREE from 'three/webgpu';
-import type { ModelLibrary, Span } from '../models/ModelLibrary';
-import { covered, mayCover, type Seen, type Sight, shareOf } from './hidden';
+import type { Span } from '../models/ModelLibrary';
+import type { Plant, Thicket } from '../models/Thicket';
+import { glassFor } from './glass';
+import { Hider, type Prepare } from './Hider';
+import {
+  chosen,
+  covered,
+  MOST,
+  mayCover,
+  type Seen,
+  type Sight,
+  shareOf,
+  type Vec,
+} from './hidden';
+import { LOOSE } from './Loose';
 
-/** The things that make up one house: for each the box it stands in, and the triangles that are its own. */
-export type HouseParts = readonly { box: THREE.Box3; spans: readonly Span[] }[];
+/** What makes up one house, or one tree: for each thing the box it stands in, and the triangles that are its own. */
+export interface HouseParts {
+  /** Whether it is a house, of which only two are seen through at once. A tree or a cart is not. */
+  counts: boolean;
+  things: readonly { box: THREE.Box3; spans: readonly Span[] }[];
+}
 
-/** How much of a house covers what is behind it, step by step as it fades. It comes back the other way. */
-const STEPS = [0.75, 0.5, 0.35, 0.24] as const;
-const STEP_SECONDS = 0.05;
-/** A house takes part in hiding somebody from this share of them on, and no longer below that one. */
-const TAKES_PART = 0.2;
-const LETS_GO = 0.1;
-/** Seconds that a house which hides nobody any more stays see-through. */
-const LINGERS = 0.35;
-/** Drawn after every light and shade that lies on the ground behind it, or its depth would hide them. */
-export const ORDER = 20;
+/** Farther than this from the player, in metres on the ground, no plant hides them. */
+const PLANT_WITHIN = 24;
 
 const triple = ({ x, y, z }: THREE.Vector3): [number, number, number] => [x, y, z];
 
-/** The corners of one thing, as they were joined. Kept from when it is first asked for. */
+/** The corners of one thing, as they were joined. Kept from when they are first asked for. */
 class Thing {
-  private readonly min: [number, number, number];
-  private readonly max: [number, number, number];
-  private corners: { positions: ArrayLike<number>; index: ArrayLike<number> }[] | undefined;
+  private readonly min: Vec;
+  private readonly max: Vec;
+  private kept: { positions: ArrayLike<number>; index: Uint32Array }[] | undefined;
 
   constructor(
     box: THREE.Box3,
@@ -32,16 +41,41 @@ class Thing {
     this.max = triple(box.max);
   }
 
+  /** Its triangles, one list to a span. They have to be taken before the first time it is seen through. */
+  get corners(): { positions: ArrayLike<number>; index: Uint32Array }[] {
+    this.kept ??= this.spans.map(({ mesh, start, count }) => ({
+      positions: mesh.geometry.getAttribute('position').array,
+      index: Uint32Array.from((mesh.geometry.index?.array ?? []).slice(start, start + count)),
+    }));
+    return this.kept;
+  }
+
   covers(body: readonly Seen[], sight: Sight): number {
     if (!mayCover(body, sight, this.min, this.max)) return 0;
-    this.corners ??= this.spans.map(({ mesh, start, count }) => ({
-      positions: mesh.geometry.getAttribute('position').array,
-      index: (mesh.geometry.index?.array ?? []).slice(start, start + count),
-    }));
     let bits = 0;
     for (const { positions, index } of this.corners) bits |= covered(body, sight, positions, index);
     return bits;
   }
+}
+
+/** Lets go of shapes that share their corners with others. */
+function dispose(glass: THREE.Object3D): void {
+  glass.traverse((part) => {
+    if (part instanceof THREE.Mesh) (part.geometry as THREE.BufferGeometry).dispose();
+    if (part instanceof THREE.InstancedMesh) part.dispose();
+  });
+}
+
+/** Another shape of the same corners, without a list of its own yet. */
+function sameCorners(of: THREE.BufferGeometry): THREE.BufferGeometry {
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(of.attributes)) {
+    geometry.setAttribute(name, attribute as THREE.BufferAttribute);
+  }
+  geometry.setIndex(of.index);
+  geometry.boundingSphere = of.boundingSphere;
+  geometry.boundingBox = of.boundingBox;
+  return geometry;
 }
 
 /**
@@ -49,90 +83,48 @@ class Thing {
  * triangles are taken out of their lists and drawn by themselves, which costs the houses that
  * stay solid nothing at all.
  */
-class House {
-  /** How far it has faded: 0 is solid, and then the steps. */
-  step = 0;
-  wanted = false;
-  /** Seconds since it last hid anybody. */
-  idle = 0;
-  private since = 0;
+class House extends Hider {
+  readonly counts: boolean;
   private readonly things: readonly Thing[];
-  private glass: { group: THREE.Group; own: { span: Span; index: Uint32Array }[] } | undefined;
-  private made: 'no' | 'asked' | 'yes' = 'no';
+  private group: THREE.Group | undefined;
 
   constructor(
-    parts: HouseParts,
-    private readonly models: ModelLibrary,
+    { counts, things }: HouseParts,
     private readonly scene: THREE.Scene,
   ) {
-    this.things = parts.map(({ box, spans }) => new Thing(box, spans));
+    super();
+    this.counts = counts;
+    this.things = things.map(({ box, spans }) => new Thing(box, spans));
   }
 
   covers(body: readonly Seen[], sight: Sight): number {
-    return this.things.reduce((bits, thing) => bits | thing.covers(body, sight), 0);
-  }
-
-  /** Fades or comes back by a step when it is time. Says whether it is solid and wants to stay so. */
-  update(delta: number, prepare: (thing: THREE.Object3D) => Promise<void>): boolean {
-    if (!this.wanted && this.step === 0) return true;
-    if (this.wanted && this.made !== 'yes') {
-      this.ask(prepare);
-      return false;
-    }
-    this.since += delta;
-    if (this.since < STEP_SECONDS) return false;
-    this.since = 0;
-    const next = Math.min(STEPS.length, Math.max(0, this.step + (this.wanted ? 1 : -1)));
-    if (next === this.step) return false;
-    if (this.step === 0) this.swap(true);
-    if (next === 0) this.swap(false);
-    this.step = next;
-    const cover = STEPS[next - 1];
-    if (cover !== undefined) {
-      this.glass?.group.traverse((part) => {
-        part.userData.cover = cover;
-      });
-    }
-    return false;
-  }
-
-  /** Has its shaders made beside the game: until then it stays solid. */
-  ask(prepare: (thing: THREE.Object3D) => Promise<void>): void {
-    if (this.made !== 'no') return;
-    this.made = 'asked';
-    this.glass ??= this.build();
-    prepare(this.glass.group).then(() => {
-      this.made = 'yes';
-    });
+    let bits = 0;
+    for (const thing of this.things) bits |= thing.covers(body, sight);
+    return bits;
   }
 
   /** Which kinds of surface it has. */
-  get slots(): string[] {
-    return this.things.flatMap(({ spans }) => spans.map(({ mesh }) => mesh.name));
+  get surfaces(): THREE.Material[] {
+    return this.things.flatMap(({ spans }) =>
+      spans.map(({ mesh }) => mesh.material as THREE.Material),
+    );
   }
 
   /** Lets go of its own shapes. Those it was joined into are let go of with their place. */
   dispose(): void {
-    if (!this.glass) return;
-    this.scene.remove(this.glass.group);
-    this.glass.group.traverse((part) => {
-      if (part instanceof THREE.Mesh) (part.geometry as THREE.BufferGeometry).dispose();
-    });
+    if (!this.group) return;
+    this.scene.remove(this.group);
+    dispose(this.group);
   }
 
-  private build(): NonNullable<House['glass']> {
-    const group = new THREE.Group();
-    const own = this.things.flatMap(({ spans }) =>
-      spans.map((span) => ({
-        span,
-        index: Uint32Array.from(
-          (span.mesh.geometry.index?.array ?? []).slice(span.start, span.start + span.count),
-        ),
-      })),
-    );
+  protected glass(): THREE.Object3D {
+    if (this.group) return this.group;
+    this.group = new THREE.Group();
     const byMesh = new Map<THREE.Mesh, Uint32Array[]>();
-    for (const { span, index } of own) {
-      byMesh.set(span.mesh, [...(byMesh.get(span.mesh) ?? []), index]);
+    for (const { spans, corners } of this.things) {
+      for (const [i, { mesh }] of spans.entries()) {
+        byMesh.set(mesh, [...(byMesh.get(mesh) ?? []), corners[i]?.index ?? new Uint32Array()]);
+      }
     }
     for (const [mesh, lists] of byMesh) {
       const index = new Uint32Array(lists.reduce((sum, { length }) => sum + length, 0));
@@ -141,62 +133,117 @@ class House {
         index.set(list, at);
         at += list.length;
       }
-      const geometry = new THREE.BufferGeometry();
-      for (const [name, attribute] of Object.entries(mesh.geometry.attributes)) {
-        geometry.setAttribute(name, attribute as THREE.BufferAttribute);
-      }
+      const geometry = sameCorners(mesh.geometry);
       geometry.setIndex(new THREE.BufferAttribute(index, 1));
-      geometry.boundingSphere = mesh.geometry.boundingSphere;
-      geometry.boundingBox = mesh.geometry.boundingBox;
-      const { near, surface } = this.models.seenThrough(mesh.name);
-      for (const [order, material] of [near, surface].entries()) {
-        const part = new THREE.Mesh(geometry, material);
-        part.name = mesh.name;
-        part.renderOrder = ORDER + order;
-        part.layers.mask = mesh.layers.mask;
-        // Its shadow stays as it was: whoever stands behind it stands in its shade.
-        part.castShadow = order === 1 && mesh.name !== 'lamp' && mesh.name !== 'flame';
-        part.receiveShadow = mesh.receiveShadow;
-        part.raycast = () => {};
-        part.userData.cover = STEPS[0];
-        group.add(part);
-      }
+      this.group.add(...glassFor(mesh, geometry));
     }
-    return { group, own };
+    return this.group;
   }
 
-  /** Takes it out of the joined shapes and shows its own, or the other way round. */
-  private swap(isGlass: boolean): void {
-    if (!this.glass) return;
-    for (const { span, index } of this.glass.own) {
-      const list = span.mesh.geometry.index;
-      if (!list) continue;
-      // All of its triangles become a single point, which draws nothing.
-      if (isGlass)
-        (list.array as Uint32Array).fill(index[0] ?? 0, span.start, span.start + span.count);
-      else (list.array as Uint32Array).set(index, span.start);
-      list.addUpdateRange(span.start, span.count);
-      list.needsUpdate = true;
+  protected swap(isGlass: boolean): void {
+    for (const { spans, corners } of this.things) {
+      for (const [i, { mesh, start, count }] of spans.entries()) {
+        const list = mesh.geometry.index;
+        const index = corners[i]?.index;
+        if (!list || !index) continue;
+        // All of its triangles become a single point, which draws nothing.
+        if (isGlass) (list.array as Uint32Array).fill(index[0] ?? 0, start, start + count);
+        else (list.array as Uint32Array).set(index, start);
+        list.addUpdateRange(start, count);
+        list.needsUpdate = true;
+      }
     }
-    if (isGlass) this.scene.add(this.glass.group);
-    else this.scene.remove(this.glass.group);
+    if (isGlass) this.scene.add(this.glass());
+    else if (this.group) this.scene.remove(this.group);
+  }
+
+  protected cover(share: number): void {
+    for (const part of this.group?.children ?? []) part.userData.cover = share;
   }
 }
 
-/** Every house that stands, and which of them are seen through. */
-export class Houses {
-  /** Makes shaders ahead (`PixelPipeline.prepare`). */
-  prepare: (thing: THREE.Object3D) => Promise<void> = () => Promise.resolve();
-  private readonly places = new Map<string, { from: readonly HouseParts[]; houses: House[] }>();
-  /** Kinds of surface whose glass has been asked for before anybody was hidden. */
-  private readonly ahead = new Set<string>();
+/** One plant of the kits, which is drawn as a copy of its shape with all others of its kind. */
+class Growth extends Hider {
+  readonly counts = false;
+  private readonly min: Vec;
+  private readonly max: Vec;
+  private corners: { positions: Float32Array; index: ArrayLike<number> }[] | undefined;
+  private group: THREE.Group | undefined;
 
   constructor(
-    private readonly models: ModelLibrary,
+    private readonly plant: Plant,
+    private readonly thicket: Thicket,
+    private readonly scene: THREE.Scene,
+  ) {
+    super();
+    const { x, y, z, wide, high } = plant;
+    this.min = [x - wide, y - 1, z - wide];
+    this.max = [x + wide, y + high, z + wide];
+  }
+
+  covers(body: readonly Seen[], sight: Sight): number {
+    if (!mayCover(body, sight, this.min, this.max)) return 0;
+    this.corners ??= this.thicket.shapesOf(this.plant).map(({ geometry }) => {
+      const at = geometry.getAttribute('position').clone();
+      at.applyMatrix4(new THREE.Matrix4().fromArray(this.plant.matrix));
+      return {
+        positions: at.array as Float32Array,
+        index: geometry.index?.array ?? Uint32Array.from({ length: at.count }, (_, i) => i),
+      };
+    });
+    let bits = 0;
+    for (const { positions, index } of this.corners) bits |= covered(body, sight, positions, index);
+    return bits;
+  }
+
+  dispose(): void {
+    if (this.isThrough) this.swap(false);
+    if (this.group) dispose(this.group);
+  }
+
+  protected glass(): THREE.Object3D {
+    if (this.group) return this.group;
+    this.group = new THREE.Group();
+    const { x, y, z, matrix } = this.plant;
+    for (const mesh of this.thicket.shapesOf(this.plant)) {
+      const geometry = sameCorners(mesh.geometry);
+      geometry.setAttribute(
+        'base',
+        new THREE.InstancedBufferAttribute(new Float32Array([x, y, z]), 3),
+      );
+      const parts = glassFor(mesh, geometry);
+      for (const part of parts) {
+        (part as THREE.InstancedMesh).setMatrixAt(0, new THREE.Matrix4().fromArray(matrix));
+      }
+      this.group.add(...parts);
+    }
+    return this.group;
+  }
+
+  protected swap(isGlass: boolean): void {
+    this.thicket.leaveOut(this.plant, isGlass);
+    if (isGlass) this.scene.add(this.glass());
+    else if (this.group) this.scene.remove(this.group);
+  }
+
+  protected cover(share: number): void {
+    for (const part of this.group?.children ?? []) part.userData.cover = share;
+  }
+}
+
+/** All that may hide the player, and which of it is seen through. */
+export class Houses {
+  private readonly places = new Map<string, { from: readonly HouseParts[]; houses: House[] }>();
+  private readonly plants = new Map<Plant, Growth>();
+  /** Kinds of surface whose glass has been asked for before anybody was hidden. */
+  private readonly ahead = new Set<THREE.Material>();
+
+  constructor(
     private readonly scene: THREE.Scene,
     /** By place, changed as places come and go (`SeaScene.houses`). */
     private readonly standing: ReadonlyMap<string, readonly HouseParts[]>,
-    private readonly fades: boolean,
+    private readonly thicket: Thicket,
+    private readonly prepare: Prepare,
   ) {}
 
   /** Takes in the places that have come, and lets go of those that have gone. */
@@ -208,67 +255,96 @@ export class Houses {
     }
     for (const [id, from] of this.standing) {
       if (this.places.has(id)) continue;
-      const houses = from.map((parts) => new House(parts, this.models, this.scene));
+      const houses = from.map((parts) => new House(parts, this.scene));
       this.places.set(id, { from, houses });
-      if (!this.fades) continue;
       for (const house of houses) {
-        if (house.slots.every((slot) => this.ahead.has(slot))) continue;
-        for (const slot of house.slots) this.ahead.add(slot);
+        const { surfaces } = house;
+        if (surfaces.every((one) => this.ahead.has(one))) continue;
+        for (const one of surfaces) this.ahead.add(one);
         house.ask(this.prepare);
       }
     }
   }
 
-  private *all(): Generator<House> {
+  /** Takes in the plants about somebody, and lets go of those left behind. */
+  private grow(at: readonly THREE.Vector3[]): void {
+    const near = new Set<Plant>();
+    for (const { x, z } of at) this.thicket.tallNear(x, z, PLANT_WITHIN, near);
+    for (const [plant, growth] of this.plants) {
+      if (near.has(plant)) continue;
+      growth.dispose();
+      this.plants.delete(plant);
+    }
+    for (const plant of near) {
+      if (this.plants.has(plant)) continue;
+      this.plants.set(plant, new Growth(plant, this.thicket, this.scene));
+    }
+  }
+
+  private *all(): Generator<Hider> {
     for (const { houses } of this.places.values()) yield* houses;
+    yield* this.plants.values();
+    yield* LOOSE;
   }
 
   /**
-   * How much of each body is covered, and by whom. Houses that cover somebody who `isHidden` are
-   * to fade. Call a few times a second, with the seconds since the last time.
+   * How much of each body is covered, and by what: the player first, then the bobber. Of what
+   * covers somebody who `isHidden` some is to be seen through (`chosen`). Call a few times a
+   * second, with the seconds since the last time.
    */
   look(
     delta: number,
     sight: Sight,
-    bodies: readonly { spots: readonly Seen[]; isHidden: (share: number) => boolean }[],
+    bodies: readonly {
+      at: THREE.Vector3 | undefined;
+      spots: readonly Seen[];
+      isHidden: (share: number) => boolean;
+    }[],
   ): void {
     this.follow();
-    const seen = bodies.map(({ spots }) => {
-      const by: { house: House; share: number }[] = [];
-      let bits = 0;
-      for (const house of this.all()) {
-        const own = house.covers(spots, sight);
-        if (own) by.push({ house, share: shareOf(own) });
-        bits |= own;
-      }
-      return { by, share: shareOf(bits) };
-    });
-    const hides = new Map<House, number>();
-    for (const [i, { by, share }] of seen.entries()) {
-      if (!bodies[i]?.isHidden(share)) continue;
-      for (const one of by) hides.set(one.house, Math.max(one.share, hides.get(one.house) ?? 0));
+    this.grow(bodies.flatMap(({ at }) => (at ? [at] : [])));
+    const before: { what: Hider; bits: number[] }[] = [];
+    const total = bodies.map(() => 0);
+    for (const what of this.all()) {
+      const bits = bodies.map(({ spots }) => (spots.length > 0 ? what.covers(spots, sight) : 0));
+      if (bits.every((one) => one === 0)) continue;
+      before.push({ what, bits });
+      for (const [i, one] of bits.entries()) total[i] = (total[i] ?? 0) | one;
     }
-    if (!this.fades) return;
-    for (const house of this.all()) {
-      const share = hides.get(house) ?? 0;
-      if (share >= (house.wanted ? LETS_GO : TAKES_PART)) {
-        house.wanted = true;
-        house.idle = 0;
-      } else if (house.wanted) {
-        house.idle += delta;
-        if (house.idle > LINGERS) house.wanted = false;
-      }
+    const hidden = bodies.map(({ isHidden }, i) => isHidden(shareOf(total[i] ?? 0)));
+    const through = new Set(
+      chosen(
+        before.map(({ what, bits }) => ({
+          what,
+          counts: what.counts,
+          isThrough: what.isWanted,
+          shares: bits.map((one, i) => (hidden[i] ? shareOf(one) : 0)),
+        })),
+      ),
+    );
+    // A house that has to give its place to another does so at once.
+    const isFull = [...through].filter(({ counts }) => counts).length;
+    let room = Math.max(0, MOST - isFull);
+    for (const what of this.all()) {
+      const isChosen = through.has(what);
+      what.want(isChosen, delta, !what.counts || room > 0);
+      if (what.counts && !isChosen && what.isWanted) room--;
     }
   }
 
-  /** Has the houses fade and come back, step by step. Call every frame. */
+  /** Has what stands there fade and come back, step by step. Call every frame. */
   update(delta: number): void {
-    if (!this.fades) return;
-    for (const house of this.all()) house.update(delta, this.prepare);
+    for (const what of this.all()) what.update(delta, this.prepare);
   }
 
-  /** How many are not solid just now, for measuring. */
-  get faded(): number {
-    return [...this.all()].filter(({ step }) => step > 0).length;
+  /** Whether anything is seen through, or about to be. */
+  get isAnyThrough(): boolean {
+    for (const one of this.all()) if (one.isThrough || one.isWanted) return true;
+    return false;
+  }
+
+  /** What is not solid just now. */
+  get through(): Hider[] {
+    return [...this.all()].filter((one) => one.isThrough);
   }
 }

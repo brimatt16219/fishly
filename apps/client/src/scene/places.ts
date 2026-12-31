@@ -23,8 +23,7 @@ import { inside, placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { housesOf, type Shape } from '../behind/group';
 import type { HouseParts } from '../behind/Houses';
-import { BEHIND } from '../behind/mode';
-import { domeShell, SHELL } from '../gracefall/shell';
+import { forget, seenThrough } from '../behind/Loose';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placed, Placement, Span } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
@@ -72,8 +71,11 @@ const FLAT: ReadonlySet<string> = new Set([
   'grace-meadow',
   'grace-grass',
 ]);
-/** Roofs on posts, with nothing under them but whoever walks in. */
-const OPEN_ROOFS: ReadonlySet<string> = new Set(['yard-roof']);
+/** The shell of the great dome of Gracefall. Its gilded ribs are its second variant. */
+const SHELL = { model: 'grace-dome', variant: 0 } as const;
+
+/** What has more leaves than this share of it is a tree, and no house with ivy on it. */
+const LEAFY = 0.4;
 
 /** What a place is made of. */
 export interface PlaceParts {
@@ -120,7 +122,7 @@ export interface PlaceParts {
   paintsLamps?: boolean;
   /** Which of its things no water can mirror, by where they stand and how high over the sea their tops are. */
   unmirrored?: (x: number, z: number, top: number) => boolean;
-  /** What stands on it gives way to a player behind it or under it (`render/giveWay.ts`). */
+  /** Its leaves are brushed aside by whoever walks through them (`render/brush.ts`). */
   givesWay?: boolean;
 }
 
@@ -238,13 +240,22 @@ export interface BuiltPlace {
   houses: readonly HouseParts[];
 }
 
-/** What `housesOf` needs of a thing. A tree counts as a house of its own. Nothing for what is flat, or a plant of the kits, which opens in a round. */
+/** What `housesOf` needs of a thing. Nothing for what is flat, or a plant of the kits, which is known by itself (`models/Thicket.ts`). */
 function shapeOf(models: ModelLibrary, { model, variant = 0 }: Placement): Shape | undefined {
   if (isGrowth(model) || FLAT.has(model)) return undefined;
   const { sits, variants } = models.entry(model);
   const box = variants[variant % variants.length];
   if (!box) return undefined;
-  return { min: box.min, max: box.max, onWall: sits === 'wall' };
+  const parts = models.partsOf(model, variant % variants.length);
+  const corners = (some: typeof parts): number =>
+    some.reduce((sum, { geometry }) => sum + geometry.getAttribute('position').count, 0);
+  const leaves = corners(parts.filter(({ slot }) => slot === 'leaves'));
+  return {
+    min: box.min,
+    max: box.max,
+    onWall: sits === 'wall',
+    isTree: leaves > corners(parts) * LEAFY,
+  };
 }
 
 /** The box a thing fits in where it stands. */
@@ -429,19 +440,13 @@ export function* buildPlace(
   });
   const isShell = ({ model, variant }: Placement): boolean =>
     model === SHELL.model && variant === SHELL.variant;
-  const cliffs = yield* models.placeSlowly(
-    place.cliffs.filter((one) => !isShell(one)),
-    place.cliffs.some(isShell),
-  );
-  // The great dome of Gracefall opens as a whole, by a rule of its own.
+  const cliffs = yield* models.placeSlowly(place.cliffs.filter((one) => !isShell(one)));
+  // The great dome of Gracefall is no house of a row: it turns see-through whatever else does, and its ribs stay.
   if (place.cliffs.some(isShell)) {
-    const shell = yield* models.placeSlowly(place.cliffs.filter(isShell), true);
+    const shell = yield* models.placeSlowly(place.cliffs.filter(isShell));
     shell.group.name = SHELL.model;
-    shell.group.traverse((part) => {
-      if (part instanceof THREE.Mesh && part.name === 'solid') part.material = domeShell.material;
-    });
     group.add(shell.group);
-    domeShell.stands = shell.group;
+    seenThrough(shell.group);
   }
   const lawn = yield* models.placeSlowly(place.lawn);
   const walkways = yield* models.placeSlowly(place.walkways);
@@ -460,9 +465,9 @@ export function* buildPlace(
     stands.filter(({ model }) => isGrowth(model)),
   );
   yield;
-  // In the trials of `?behind=` a house is known from its neighbours, to be faded by itself.
-  const grouped = BEHIND === 'round' ? [] : housesOf(stands, (one) => shapeOf(models, one));
-  const apart = grouped.length > 0 ? new Set<Placement>(grouped.flat()) : undefined;
+  // A house is known from its neighbours, to be seen through by itself.
+  const grouped = housesOf(stands, (one) => shapeOf(models, one));
+  const apart = new Set<Placement>(grouped.flatMap(({ things }) => things));
   const spans = new Map<Placement, Span[]>();
   const keep = (placed: Placed): void => {
     for (const [one, list] of placed.spans) spans.set(one, list);
@@ -476,18 +481,7 @@ export function* buildPlace(
     group.add(paving.group);
     yield;
   }
-  // A roof that one walks in under opens over whoever is there, also where the rest of the island does not.
-  const open = place.givesWay ? [] : stands.filter(({ model }) => OPEN_ROOFS.has(model));
-  if (open.length > 0) {
-    const roofs = yield* models.placeSlowly(open, true, apart);
-    keep(roofs);
-    group.add(roofs.group);
-    cells.push({ group: roofs.group, box: new THREE.Box3().setFromObject(roofs.group) });
-    yield;
-  }
-  const raised = stands.filter(
-    (one) => !isGrowth(one.model) && !FLAT.has(one.model) && !open.includes(one),
-  );
+  const raised = stands.filter((one) => !isGrowth(one.model) && !FLAT.has(one.model));
   // Of a town most stands too far from any water to be mirrored in it: that is a shape of its own.
   const { unmirrored } = place;
   const isInland = ({ model, x, y, z, scale = 1 }: Placement): boolean =>
@@ -539,12 +533,13 @@ export function* buildPlace(
       models,
       wind,
     ));
-  const houses = grouped.map((things) =>
-    things.flatMap((thing) => {
+  const houses = grouped.map(({ counts, things }) => ({
+    counts,
+    things: things.flatMap((thing) => {
       const own = spans.get(thing);
       return own ? [{ box: boxAbout(models, thing), spans: own }] : [];
     }),
-  );
+  }));
   return { group, plants, ground: land, decks: [walkways.group], cells, spots, sides, houses };
 }
 
@@ -558,6 +553,7 @@ export function clearPlants(plants: readonly THREE.InstancedMesh[]): void {
 
 /** Lets go of the shapes a place was joined into. Its models and plants are kept. */
 export function clearPlace(built: BuiltPlace): void {
+  forget(built.group);
   built.group.traverse((part) => {
     if (part instanceof THREE.Mesh) (part.geometry as THREE.BufferGeometry).dispose();
   });

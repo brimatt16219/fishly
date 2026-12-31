@@ -19,7 +19,6 @@ import type { SwelterEffect } from '../audio/swelterRecipes';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
-import { givesWay } from '../render/giveWay';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { TrapUse } from '../traps/TrapDesk';
@@ -189,8 +188,7 @@ function arcMaterial(): ToonMaterial {
   material.colorNode = body;
   material.maskNode = step(time.x, head)
     .mul(step(tail, time.x))
-    .greaterThan(0.5)
-    .and(givesWay()) as unknown as THREE.Node<'bool'>;
+    .greaterThan(0.5) as unknown as THREE.Node<'bool'>;
   glows(material, body.mul(0.3) as unknown as Vec3Node);
   return material;
 }
@@ -241,7 +239,6 @@ export class JugShow {
     const wet = new THREE.MeshBasicNodeMaterial();
     const tint = attribute('tint', 'vec4') as unknown as THREE.Node<'vec4'>;
     wet.colorNode = tint.xyz;
-    wet.maskNode = givesWay();
     glows(wet, tint.xyz.mul(tint.w) as unknown as Vec3Node);
     this.water = new THREE.InstancedMesh(disc, wet, count);
 
@@ -716,8 +713,7 @@ export class JugShow {
     material.colorNode = body;
     material.maskNode = share
       .greaterThan(0.3)
-      .and(float(0.12).lessThan(fract(run.mul(0.45))))
-      .and(givesWay()) as unknown as THREE.Node<'bool'>;
+      .and(float(0.12).lessThan(fract(run.mul(0.45)))) as unknown as THREE.Node<'bool'>;
     glows(material, body.mul(0.25) as unknown as Vec3Node);
     return material;
   }

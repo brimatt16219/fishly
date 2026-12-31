@@ -9,12 +9,19 @@ const GROWS = /^(steam-(?!(vent|stones)$)|dawn-|glim-|shore-)/;
 export const isGrowth = (model: string): boolean => GROWS.test(model);
 
 /** One plant that stands somewhere: where, its matrix, and how far out it reaches. */
-interface Plant {
+export interface Plant {
+  /** Its shape and colouring. */
+  kind: string;
   x: number;
   y: number;
   z: number;
   matrix: Float32Array;
   reach: number;
+  /** How far it goes to a side and up from its spot, in metres. */
+  wide: number;
+  high: number;
+  /** Not drawn here just now, because it is seen through (`behind/Houses.ts`). */
+  isOut?: boolean;
 }
 
 /** All plants of one shape and colouring. */
@@ -23,6 +30,8 @@ interface Kind {
   bases: THREE.InstancedBufferAttribute;
   /** The plants, by the place or part they stand on. */
   plants: Map<string, Plant[]>;
+  /** Those of them that are near the picture. */
+  near: Plant[];
   /** Whether its shaders are made. Until then none of it is drawn. */
   made: boolean;
 }
@@ -33,6 +42,8 @@ const EVERY = 3;
 const MARGIN = 3 + EVERY;
 /** The fewest copies room is kept for. It doubles as more are needed. */
 const LEAST = 32;
+/** A plant lower than this hides nobody who stands behind it. */
+const TALL = 1.6;
 
 /**
  * The plants of the kits, hundreds to a place, each drawn as a copy of one
@@ -80,13 +91,17 @@ export class Thicket {
       };
       turn.setFromEuler(angles.set(0, spot.turn ?? 0, spot.lean ?? 0));
       matrix.compose(position.set(spot.x, spot.y, spot.z), turn, size.set(scale, scale, scale));
+      const wide = scale * Math.max(-min[0], max[0], -min[2], max[2]);
       list.push({
+        kind: key,
+        wide: wide * Math.SQRT2 + scale * max[1] * Math.sin(Math.abs(spot.lean ?? 0)),
+        high: scale * max[1],
         x: spot.x,
         y: spot.y,
         z: spot.z,
         matrix: new Float32Array(matrix.elements),
         // What is tall is seen from farther below it.
-        reach: scale * (Math.max(-min[0], max[0], -min[2], max[2]) + max[1] * 1.6),
+        reach: wide + scale * max[1] * 1.6,
       });
     }
     yield;
@@ -120,8 +135,31 @@ export class Thicket {
       }
       if (!kind.made) near.length = 0;
       this.count.drawn += near.length;
-      this.fill(kind, near);
+      kind.near = near;
+      this.fill(kind);
     }
+  }
+
+  /** The plants as tall as a person that stand within so many metres of a spot, of those near the picture. Puts them into `out`. */
+  tallNear(x: number, z: number, within: number, out: Set<Plant>): void {
+    for (const { near } of this.kinds.values()) {
+      for (const plant of near) {
+        if (plant.high < TALL) continue;
+        if (Math.hypot(plant.x - x, plant.z - z) < within) out.add(plant);
+      }
+    }
+  }
+
+  /** What a plant is drawn with. */
+  shapesOf({ kind }: Plant): readonly THREE.InstancedMesh[] {
+    return this.kinds.get(kind)?.meshes ?? [];
+  }
+
+  /** Has one plant not drawn, for whoever draws it in another way, or drawn again. */
+  leaveOut(plant: Plant, isOut: boolean): void {
+    plant.isOut = isOut;
+    const kind = this.kinds.get(plant.kind);
+    if (kind) this.fill(kind);
   }
 
   private kindOf(model: string, variant: number, dye?: Dye): Kind {
@@ -140,7 +178,7 @@ export class Thicket {
       this.group.add(mesh);
       return mesh;
     });
-    const kind: Kind = { meshes, bases, plants: new Map(), made: !this.prepare };
+    const kind: Kind = { meshes, bases, plants: new Map(), near: [], made: !this.prepare };
     if (this.prepare) {
       Promise.all(meshes.map(this.prepare)).then(() => {
         kind.made = true;
@@ -150,7 +188,8 @@ export class Thicket {
     return kind;
   }
 
-  private fill(kind: Kind, near: readonly Plant[]): void {
+  private fill(kind: Kind): void {
+    const near = kind.near.filter(({ isOut }) => !isOut);
     if (near.length > kind.bases.count) this.widen(kind, near.length);
     const { meshes, bases } = kind;
     for (const [i, { x, y, z }] of near.entries()) bases.setXYZ(i, x, y, z);

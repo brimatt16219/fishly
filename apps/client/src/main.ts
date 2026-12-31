@@ -290,7 +290,6 @@ import { SKY_SOUNDS } from './audio/skyRecipes';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
 import { BehindHouses } from './behind/Behind';
-import { BEHIND } from './behind/mode';
 import { BellowsShow, inBellows } from './bellows/Bellows';
 import type { Perch } from './bird/BirdFigure';
 import { BirdShow } from './bird/BirdShow';
@@ -500,8 +499,8 @@ import {
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
+import { brushedBy } from './render/brush';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
-import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
@@ -531,7 +530,7 @@ import { acrossHaze, forTheScales } from './smallPlaces/enough';
 import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { forThePot } from './smallPlaces/halfMade';
 import { LockerShow } from './smallPlaces/LockerShow';
-import { opensAt, smallPlace } from './smallPlaces/look';
+import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { forTheCake } from './smallPlaces/seaEvents';
 import { Actor, seatIn } from './social/Actor';
@@ -1541,13 +1540,12 @@ async function start(): Promise<void> {
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
   if (world) world.prepare = (thing) => pipeline.prepare(thing);
-  /** The trials of `?behind=`: nothing with the round that the game has. */
-  const behind =
-    world && BEHIND !== 'round'
-      ? new BehindHouses(BEHIND, models, scene, world.houses, player, line.float, (thing) =>
-          pipeline.prepare(thing),
-        )
-      : undefined;
+  /** What hides the player turns see-through. */
+  const behind = world
+    ? new BehindHouses(scene, world.houses, world.thicket, player, line.object, (thing) =>
+        pipeline.prepare(thing),
+      )
+    : undefined;
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
@@ -6189,13 +6187,7 @@ async function start(): Promise<void> {
     },
     keepZoom: () => wideView.keep(),
     redraw: (offset) => {
-      giveWayTo(
-        player.position,
-        rig.camera,
-        line.state === 'floating' ? line.bobberPosition : undefined,
-        true,
-        opensAt(player.position.x, player.position.z),
-      );
+      brushedBy(player.position);
       sparks.update(0, rig.camera, rig.pixelsPerMetre);
       toys.update(0, rig.camera, rig.pixelsPerMetre);
       ribbons.update(0, rig.camera, rig.pixelsPerMetre);
@@ -10348,7 +10340,6 @@ async function start(): Promise<void> {
       dark: sky.dark,
       wind: weatherShow.look.wind,
       player: player.position,
-      camera: rig.camera,
       isPaid: questLog.isDone('owing'),
       isOut: island !== undefined && !inHall && !below,
     });
@@ -11092,13 +11083,7 @@ async function start(): Promise<void> {
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     settledView.update(rig.camera);
-    giveWayTo(
-      player.position,
-      rig.camera,
-      line.state === 'floating' ? line.bobberPosition : undefined,
-      !views.landing.going,
-      opensAt(player.position.x, player.position.z),
-    );
+    brushedBy(player.position);
     behind?.update(
       delta,
       rig.camera,
