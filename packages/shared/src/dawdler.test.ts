@@ -24,7 +24,6 @@ const PLANNED: readonly (readonly [string, number, number, number])[] = [
   ['kettle-rock', 62, -186, 20],
   ['long-legs', -392, 54, 36],
   ['whistling-arches', 336, -100, 30],
-  ['skyglass-flats', 388, 300, 40],
   ['quarterholm', -470, -478, 38],
   ['stopclock', 500, 60, 16],
   ['weighhouse', -470, 238, 16],

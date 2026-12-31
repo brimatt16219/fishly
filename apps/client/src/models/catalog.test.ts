@@ -81,6 +81,10 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-longwhile-tower': 17_800,
   // Thunderhearth: what storm, fire and glass have left there, a few shapes drawn many times at once.
   'islet-thunderhearth': 1100,
+  // Duskquill: the houses, gate and ruins of a school, each drawn a few times.
+  'islet-duskquill': 1200,
+  // Its castle, seen from far out at sea: nine great pieces, one of each, some 18,000 in all.
+  'islet-duskquill-castle': 3400,
 };
 /** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
 const MOST_BY_LAND: Readonly<Record<string, number>> = {
@@ -95,6 +99,9 @@ const MOST_BY_LAND: Readonly<Record<string, number>> = {
   'isle-thunderhearth-flint': 7000,
   'isle-thunderhearth-garden': 6500,
   'isle-thunderhearth-copper': 7900,
+  // Three terraces of slate in broken beds, and a wing that has come down in courses of cut stone.
+  'isle-duskquill-shelves': 7400,
+  'isle-duskquill-wing': 7000,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
@@ -105,6 +112,8 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'grace-dome': 9400,
   'grace-tree': 12600,
   'grace-stair': 1400,
+  // The beast that lay down on the chalk of Duskquill: its bones, as long as a street.
+  'dusk-bones': 1500,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,
   'peg-rails': 1950,
@@ -329,6 +338,12 @@ describe('the model files', () => {
             // A mountain of 74 m, and high ground round it. Its needle, stacks and roots stand in the sea.
             expect(lowY).toBeGreaterThanOrEqual(-6.6);
             expect(highY).toBeLessThanOrEqual(model.name === 'flint-cone' ? 75 : 20);
+          } else if (/^islet-duskquill(-|$)/.test(model.group)) {
+            // Terraces up to 15 m over the sea, stairs that hang from their heads, and a castle on them
+            // whose towers go to 90 m and whose cliff goes down behind it to the sea.
+            const isCastle = model.group === 'islet-duskquill-castle';
+            expect(lowY).toBeGreaterThanOrEqual(isCastle ? -22 : -6.8);
+            expect(highY).toBeLessThanOrEqual(isCastle ? 92 : 26);
           } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
             // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
             // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.

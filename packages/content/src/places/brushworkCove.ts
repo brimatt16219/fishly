@@ -1,21 +1,19 @@
 /**
  * Brushwork Cove (task 5.16): a beach of chalk with string squares, spoons, a long table and a
  * careful old scholar. Bones are brushed free and laid out, and at night the animal swims
- * (`src/brushwork.ts`). Its outlines are in `brushworkCove.json`, which Blender reads too
- * (tools/models/place_brushwork_cove.py).
+ * (`src/brushwork.ts`). Its outlines are in `brushworkCove.json`. It lies in the
+ * north-east of Duskquill, whose ground is in `duskquill.json`.
  */
 
-import { edgeWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './brushworkCove.json' with { type: 'json' };
+import { OLD_AT } from './duskquill/at.ts';
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const BRUSHWORK_AT = { x: -500, z: 400 } as const;
+export const BRUSHWORK_AT = OLD_AT.cove;
 export const BRUSHWORK_SHAPE = shape;
-
-const land = shape.land as unknown as readonly Corner[];
 
 const THINGS: readonly Row[] = [
   ['touch-brush-pot', -15.9, LAWN, -8, 0],
@@ -39,7 +37,7 @@ export const BRUSHWORK_COVE: PlaceData = {
     radius: 28,
   },
   area: 'far-isles',
-  shore: [['isle-brushwork-cove', 0, 0, 0]],
+  shore: [],
   walkways: [
     ['dock-straight', 0, 0, 17.3],
     ['dock-end', 0, 0, 20.6],
@@ -52,8 +50,8 @@ export const BRUSHWORK_COVE: PlaceData = {
     ['cove-lamp', 10.6, LAWN, -4.4],
   ],
   things: THINGS,
-  land: { ring: land },
-  walls: edgeWalls(land, [{ x: 0, z: 15, width: 2.7, depth: 2 }]),
+  land: {},
+  walls: [],
   waters: [{ habitat: 'chalk-cove', outline: shape.cove as unknown as readonly Corner[] }],
   blocking: {
     'touch-brush-pot': 0.9,

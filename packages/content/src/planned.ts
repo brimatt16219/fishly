@@ -68,10 +68,10 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 115,
     levels: [40, 130],
   },
+  { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 118, levels: [35, 175] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
-  { id: 'lodestone-rock', name: 'Lodestone Rock', x: 820, z: -560, radius: 26, levels: [105, 175] },
   { id: 'toll-rock', name: 'The Toll Rock', x: -760, z: -330, radius: 24, levels: [150, 300] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },
   { id: 'hush', name: 'Hush', x: -880, z: 470, radius: 20, levels: [200, 280] },
@@ -79,8 +79,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
-  { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
-  { id: 'brushwork-cove', name: 'Brushwork Cove', x: -500, z: 400, radius: 30, levels: [55, 90] },
   { id: 'overlock', name: 'The Overlock', x: 672, z: -120, radius: 45, levels: [80, 115] },
   // The second batch (`docs/research/m5-more-places.md`), the large ones first.
   {

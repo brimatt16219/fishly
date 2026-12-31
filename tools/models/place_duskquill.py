@@ -1,9 +1,8 @@
 """
-The ground of Wiseacre (task 5.143), the scholars' island: three shelves of slate that lie like books on
-a pile, the court between them, the lawns of the school, the crag of iron, the chalk down, and the beds
-that the ink runs in. Its outlines come from `shape_wiseacre.py`, and what stands where is in
-packages/content/src/places/wiseacre. The library is in `place_wiseacre_library.py`, everything else that
-stands here in `place_wiseacre_things.py`. The ink itself is drawn by the page.
+The ground of Duskquill (task 5.143), the scholars' island: three terraces of slate under the castle, the
+forecourt between them, the outer court, the crag of iron, the chalk down, and the beds that the ink runs in. Its outlines come from `shape_duskquill.py`, and what stands where is in
+packages/content/src/places/duskquill. The castle is in `place_duskquill_castle.py`, everything else that
+stands here in `place_duskquill_things.py`. The ink itself is drawn by the page.
 """
 
 import math
@@ -17,7 +16,7 @@ from place_old_daylight import floor, rim
 from place_swelter import smooth
 from place_thunderhearth import area_of, drifts, edge_of, hexagon
 
-SHAPE = shapes("wiseacre")
+SHAPE = shapes("duskquill")
 Y = SHAPE["levels"]
 SAND, LAWN = Y["sand"], Y["lawn"]
 #: The high ground, the highest first: how high, on what it lies, and its outline.
@@ -29,32 +28,32 @@ LAGOON = outline(SHAPE["holes"]["lagoon"])
 FLATS = tuple(SHAPE["spots"]["skyglass-flats"])
 #: What lies on top of each piece of high ground: ground, wide fields on it, and what is strewn.
 TOPS = {
-    "third": ("wiseHoney", ("wiseHoneyPale", "wisePath", "wiseHoneyShade"), ("wiseHoneyShade", "wisePathPale", "wiseTurf")),
-    "second": ("wiseTurf", ("wiseTurfDeep", "wiseTurfPale"), ("wiseTurfPale", "wiseTurfDeep", "wiseSlateLight")),
-    "first": ("wiseTurf", ("wiseTurfPale", "wiseTurfDeep"), ("wiseTurfPale", "wiseTurfDeep", "wiseLeafTeal")),
-    "heap": ("fenMoss", ("fenMossSun", "wiseTurfDeep"), ("ruinStone", "fenMossSun", "wisePageDark")),
+    "third": ("duskPathEdge", ("duskPath", "duskSlateLight", "duskPath"), ("duskPath", "duskStonePale", "duskTurf")),
+    "second": ("duskTurf", ("duskTurfDeep", "duskTurfPale"), ("duskTurfPale", "duskTurfDeep", "duskSlateLight")),
+    "first": ("duskTurf", ("duskTurfPale", "duskTurfDeep"), ("duskTurfPale", "duskTurfDeep", "duskLeafTeal")),
+    "heap": ("fenMoss", ("fenMossSun", "duskTurfDeep"), ("ruinStone", "fenMossSun", "ruinDark")),
     "crag": ("cragIronLight", ("cragIron", "cragRust"), ("cragRust", "cragIronDark", "cragIron")),
-    "yard": ("wiseTurfPale", ("wiseTurf", "wiseTurfPale"), ("wiseTurf", "wiseTurfDeep", "wisePathPale")),
-    "down": ("chalkTurf", ("chalkTurfDeep", "wiseTurfPale"), ("chalkShade", "chalkWhite", "wiseTurfPale")),
-    "crest": ("chalkTurf", ("wiseTurfPale", "chalkTurfDeep"), ("chalkWhite", "chalkShade", "chalkWhite")),
+    "yard": ("duskTurfPale", ("duskTurf", "duskTurfPale"), ("duskTurf", "duskTurfDeep", "duskPathPale")),
+    "down": ("chalkTurf", ("chalkTurfDeep", "duskTurfPale"), ("chalkShade", "chalkWhite", "duskTurfPale")),
+    "crest": ("chalkTurf", ("duskTurfPale", "chalkTurfDeep"), ("chalkWhite", "chalkShade", "chalkWhite")),
 }
 #: What lies on the turf in each part, so that no quarter looks like the next.
 TONES = {
-    "arrival": (("wiseTurfPale", "wisePath", "wiseTurfDeep"), ("wiseTurfPale", "wiseSand", "wiseTurfDeep")),
-    "quad": (("wiseTurfPale", "wiseTurfDeep", "wiseTurfPale"), ("wiseTurfPale", "wiseTurfDeep")),
-    "court": (("wiseTurfDeep", "wiseSlateLight", "wiseTurfPale"), ("wiseSlateLight", "wiseTurfPale", "wiseSlate")),
-    "shelves": (("wiseTurfDeep", "wiseSlate"), ("wiseSlateLight", "wiseTurfDeep")),
-    "corner": (("wiseTurfDeep", "fenMoss"), ("wiseSlateLight", "wiseTurfDeep")),
-    "wing": (("fenMoss", "wiseTurfDeep", "hallMoss"), ("fenMossSun", "ruinStone", "fenMoss")),
-    "crag": (("cragRust", "wiseTurfDeep", "cragIronLight"), ("cragIron", "cragRust", "wiseTurfDeep")),
-    "flats": (("chalkTurf", "wiseSand", "wiseTurfPale"), ("chalkShade", "wiseSand", "chalkTurfDeep")),
-    "down": (("chalkTurf", "chalkTurfDeep", "wiseTurfPale"), ("chalkShade", "chalkWhite", "chalkTurfDeep")),
-    "cove": (("chalkShade", "chalkWhite", "wiseSand", "chalkTurf"), ("chalkWhite", "chalkShade", "chalkTurfDeep")),
+    "arrival": (("duskTurfPale", "duskPath", "duskTurfDeep"), ("duskTurfPale", "duskSand", "duskTurfDeep")),
+    "quad": (("duskTurfPale", "duskTurfDeep", "duskTurfPale"), ("duskTurfPale", "duskTurfDeep")),
+    "court": (("duskTurfDeep", "duskSlateLight", "duskTurfPale"), ("duskSlateLight", "duskTurfPale", "duskSlate")),
+    "shelves": (("duskTurfDeep", "duskSlate"), ("duskSlateLight", "duskTurfDeep")),
+    "corner": (("duskTurfDeep", "fenMoss"), ("duskSlateLight", "duskTurfDeep")),
+    "wing": (("fenMoss", "duskTurfDeep", "hallMoss"), ("fenMossSun", "ruinStone", "fenMoss")),
+    "crag": (("cragRust", "duskTurfDeep", "cragIronLight"), ("cragIron", "cragRust", "duskTurfDeep")),
+    "flats": (("chalkTurf", "duskSand", "duskTurfPale"), ("chalkShade", "duskSand", "chalkTurfDeep")),
+    "down": (("chalkTurf", "chalkTurfDeep", "duskTurfPale"), ("chalkShade", "chalkWhite", "chalkTurfDeep")),
+    "cove": (("chalkShade", "chalkWhite", "duskSand", "chalkTurf"), ("chalkWhite", "chalkShade", "chalkTurfDeep")),
 }
 
 
 def ground(name):
-    return model("isle-wiseacre-" + name, "islet-wiseacre-" + name, sits="water")
+    return model("isle-duskquill-" + name, "islet-duskquill-" + name, sits="water")
 
 
 def pieces(part, kind):
@@ -109,9 +108,9 @@ def skirt(m, part, corners, rows, colours, jag=0.3, every=2.4, seed=0):
 
 # --- Edges -------------------------------------------------------------------------------------------
 
-SLATE = ("wiseSlate", "wiseSlateLight", "wiseSlateDark", "wiseSlate", "wiseSlateLight")
-#: The books that lie among the beds: the cover, and the light on it.
-COVERS = (("wiseOxblood", "wiseOxbloodLight"), ("wiseBottle", "wiseBottleLight"), ("wiseOchre", "wiseOchreLight"), ("wiseIndigo", "wiseIndigoLight"), ("wisePlum", "wisePlumLight"))
+SLATE = ("duskSlate", "duskSlateLight", "duskSlateDark", "duskSlate", "duskSlateLight")
+#: The colours of cloth and of bindings here: each, and the light on it.
+COVERS = (("duskOxblood", "duskOxbloodLight"), ("duskBottle", "duskBottleLight"), ("duskOchre", "duskOchreLight"), ("duskIndigo", "duskIndigoLight"), ("duskPlum", "duskPlumLight"))
 
 
 def hanging(m, line, ways, mine, top, high, seed, colours, share=0.5):
@@ -123,8 +122,8 @@ def hanging(m, line, ways, mine, top, high, seed, colours, share=0.5):
         if not mine[at] or near_stair(x, z, 1.4):
             continue
         (nx, nz), (sx, sz) = ways[at], (-ways[at][1], ways[at][0])
-        for q in range(5):
-            s = (q - 2) * 0.5 + 0.3 * dice(q, at, 16)
+        for q in range(4):
+            s = (q - 1.5) * 0.6 + 0.3 * dice(q, at, 16)
             long, w = high * (0.25 + 0.55 * dice(q, at, 17)), 0.24 + 0.14 * dice(q, at, 18)
             p = lambda t, side, y: (x + nx * t + sx * (s + side), y, z + nz * t + sz * (s + side))
             far = 1.5 + 0.3 * dice(q, at, 3)
@@ -147,21 +146,22 @@ def fallen(m, line, ways, mine, foot, seed, colours, every=4, size=0.7):
 
 
 def beds(m, part, key, seed):
-    """The shelves of the library: beds of slate as uneven as books on a pile, and now and then one of them is a book."""
+    """The terraces under the castle: uneven beds of slate, with turf on their ledges."""
     top, foot, corners = HIGH[key]
-    line, ways = edge_of(corners, 2.1)
+    line, ways = edge_of(corners, 2.8)
     mine, n, high, faces = drawn(part, line, ways, top), len(line), top - foot, Faces()
     out = lambda i, far: (line[i][0] + ways[i][0] * far, line[i][1] + ways[i][1] * far)
     # How thick the beds are changes along the edge, so that no band goes round the whole of it.
     for i in range(n):
         j = (i + 1) % n
-        if not mine[i]:
+        # Behind the castle its own cliff stands before these.
+        if not mine[i] or (-28 < line[i][0] < 24 and line[i][1] < -84):
             continue
         old = key == "first" and line[i][0] < -58 and line[i][1] > -34
-        run = i // 5 if key != "third" else i // 4
+        run = i // 4 if key != "third" else i // 3
         y, k = top, 0
         while y > foot - 0.05 and k < 9:
-            thick = min(y - foot + 0.1, (0.6 + 1.25 * dice(run, k, seed)))
+            thick = min(y - foot + 0.1, (0.8 + 1.5 * dice(run, k, seed)))
             if y - thick - foot < 0.45:
                 thick = y - foot + 0.1
             pick = dice(i // (2 + k % 2) + k * 3, seed, 2)
@@ -169,28 +169,19 @@ def beds(m, part, key, seed):
             # Where a bed ends, the next begins a step farther in or out: a side joins them.
             g0 = 0.15 + 0.16 * k + 0.75 * dice(j // (1 + k % 3), k, seed + 4)
             a, b = out(i, f0), out(j, f0)
-            is_book = 0 < k and dice(i // 3, k, seed + 8) > 0.86 and thick < 1.5 and not old
-            colour = SLATE[int(pick * 5)] if not old else ("ruinStone", "fenStone", "wiseSlate", "ruinDark", "fenStoneTop")[int(pick * 5)]
-            if is_book:
-                cover, light = COVERS[int(dice(i // 3, k, 9) * 5)]
-                faces.add(light, [(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y - 0.16, b[1]), (a[0], y - 0.16, a[1])], (ways[i][0], 0.2, ways[i][1]))
-                c, d = out(i, f0 - 0.12), out(j, f0 - 0.12)
-                faces.add("wisePage" if i % 2 else "wisePageShade", [(c[0], y - 0.16, c[1]), (d[0], y - 0.16, d[1]), (d[0], y - thick + 0.16, d[1]), (c[0], y - thick + 0.16, c[1])], (ways[i][0], 0.2, ways[i][1]))
-                faces.add(cover, [(a[0], y - thick + 0.16, a[1]), (b[0], y - thick + 0.16, b[1]), (b[0], y - thick, b[1]), (a[0], y - thick, a[1])], (ways[i][0], 0.2, ways[i][1]))
-                faces.add(light, [(a[0], y, a[1]), (b[0], y, b[1]), (*[line[j][0], y, line[j][1]],), (line[i][0], y, line[i][1])], (0, 1, 0))
-            else:
-                faces.add(colour, [(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y - thick, b[1]), (a[0], y - thick, a[1])], (ways[i][0], 0.2, ways[i][1]))
-                lid = ("wiseSlateLight" if not old else "fenMoss") if k else ("wiseTurf" if key != "third" else "wiseHoneyShade")
-                faces.add(lid if k == 0 or dice(i, k, 7) > 0.4 else "wiseTurfDeep", [(a[0], y, a[1]), (b[0], y, b[1]), (line[j][0], y, line[j][1]), (line[i][0], y, line[i][1])], (0, 1, 0))
+            colour = SLATE[int(pick * 5)] if not old else ("ruinStone", "fenStone", "duskSlate", "ruinDark", "fenStoneTop")[int(pick * 5)]
+            faces.add(colour, [(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y - thick, b[1]), (a[0], y - thick, a[1])], (ways[i][0], 0.2, ways[i][1]))
+            lid = ("duskSlateLight" if not old else "fenMoss") if k else ("duskTurf" if key != "third" else "duskPathEdge")
+            faces.add(lid if k == 0 or dice(i, k, 7) > 0.4 else "duskTurfDeep", [(a[0], y, a[1]), (b[0], y, b[1]), (line[j][0], y, line[j][1]), (line[i][0], y, line[i][1])], (0, 1, 0))
             if abs(f0 - g0) > 0.12:
                 c = out(j, g0)
                 sx, sz = (line[j][0] - line[i][0], line[j][1] - line[i][1]) if f0 > g0 else (line[i][0] - line[j][0], line[i][1] - line[j][1])
-                faces.add("wiseSlateDark", [(b[0], y, b[1]), (c[0], y, c[1]), (c[0], y - thick, c[1]), (b[0], y - thick, b[1])], (sx, 0, sz))
+                faces.add("duskSlateDark", [(b[0], y, b[1]), (c[0], y, c[1]), (c[0], y - thick, c[1]), (b[0], y - thick, b[1])], (sx, 0, sz))
             y -= thick
             k += 1
     faces.put(m)
-    fallen(m, line, ways, mine, foot, seed, ("wiseSlate", "wiseSlateLight", "wiseSlateDark"), 4, 0.75)
-    hanging(m, line, ways, mine, top, high, seed, ("wiseLeafTeal", "wiseTurfDeep", "wiseLeafTealLight", "wiseBeech"), 0.42 if key != "third" else 0.3)
+    fallen(m, line, ways, mine, foot, seed, ("duskSlate", "duskSlateLight", "duskSlateDark"), 4, 0.75)
+    hanging(m, line, ways, mine, top, high, seed, ("duskLeafTeal", "duskTurfDeep", "duskLeafTealLight", "duskTurf"), 0.34 if key != "third" else 0.2)
 
 
 def chalk(m, part, key, seed):
@@ -216,7 +207,7 @@ def chalk(m, part, key, seed):
 
 
 def iron(m, part, key, seed):
-    """The crag of the lodestone: dark prisms that all lean to its middle, rust between them, and nails that flew here and stuck."""
+    """The crag of the lodestone: dark prisms that all lean to its middle and rust between them."""
     top, foot, corners = HIGH[key]
     line, ways = edge_of(corners, 1.7)
     mine, high, faces = drawn(part, line, ways, top), top - foot, Faces()
@@ -232,22 +223,15 @@ def iron(m, part, key, seed):
                 continue
             share = (0.25 + 0.6 * dice(i // 2, seed, 7)) if row == 1 else 0.1 + 0.25 * dice(i, seed, 8)
             hexagon(faces, px, pz, 0.9, foot + high * share, foot - 0.6, dice(i, seed, 9), tones[int(dice(i, seed, 10 + row) * 3)], (nx, nz))
-        if i % 3 == 0 and not near_stair(x, z, 1.5):
-            # A nail as long as an arm, its head outward.
-            y, long = foot + high * (0.3 + 0.5 * dice(i, seed, 21)), 0.9 + 0.8 * dice(i, seed, 22)
-            at = lambda f, s, up: (x + nx * f - nz * s, y + up, z + nz * f + nx * s)
-            for s in (-0.07, 0.07):
-                faces.add("rockLight", [at(0.8, s, -0.07), at(0.8, s, 0.07), at(1.2 + long, s, 0.07), at(1.2 + long, s, -0.07)], (-nz * s, 0.6, nx * s))
-            faces.add("iron", [at(1.22 + long, -0.2, -0.2), at(1.22 + long, 0.2, -0.2), at(1.22 + long, 0.2, 0.2), at(1.22 + long, -0.2, 0.2)], (nx, 0.2, nz))
     faces.put(m)
 
 
 def ruined(m, part, key, seed):
-    """What a floor of the old wing has come down to: courses of cut stone, half of them gone, with books walled in."""
+    """What a floor of the old wing has come down to: courses of cut stone, half of them gone."""
     top, foot, corners = HIGH[key]
-    line, ways = edge_of(corners, 1.5)
+    line, ways = edge_of(corners, 2.1)
     mine, n, faces = drawn(part, line, ways, top), len(line), Faces()
-    count = round((top - foot) / 0.64)
+    count = round((top - foot) / 0.8)
     for i in range(n):
         j = (i + 1) % n
         if not mine[i]:
@@ -257,44 +241,42 @@ def ruined(m, part, key, seed):
             y1, y0 = top - (top - foot) * k / count, top - (top - foot) * (k + 1) / count
             f = 0.1 + 0.18 * k + 0.55 * (dice(i, k, seed) > 0.7)
             a, b = (line[i][0] + nx * f, line[i][1] + nz * f), (line[j][0] + nx * f, line[j][1] + nz * f)
-            book = dice(i, k, seed + 3) > 0.86
-            colour = COVERS[int(dice(i, k, 4) * 5)][k % 2] if book else ("ruinStone", "ruinTop", "ruinDark", "fenStone", "ruinMoss")[int(dice(i, k, seed + 2) * 5)]
+            colour = ("ruinStone", "duskStone", "ruinDark", "duskStonePale", "ruinMoss")[int(dice(i, k, seed + 2) * 5)]
             faces.add(colour, [(a[0], y1, a[1]), (b[0], y1, b[1]), (b[0], y0, b[1]), (a[0], y0, a[1])], (nx, 0, nz))
             faces.add("ruinMossTop" if k % 2 else "fenMossSun", [(a[0], y1, a[1]), (b[0], y1, b[1]), (*(line[j][0], y1, line[j][1]),), (line[i][0], y1, line[i][1])], (0, 1, 0))
     faces.put(m)
     fallen(m, line, ways, mine, foot, seed, ("ruinStone", "ruinMoss", "ruinDark"), 3, 0.6)
-    hanging(m, line, ways, mine, top, top - foot, seed, ("fenMoss", "hallLeaf", "fenMossSun"), 0.6)
+    hanging(m, line, ways, mine, top, top - foot, seed, ("fenMoss", "hallLeaf", "fenMossSun"), 0.4)
 
 
 def yard(m, part, key, seed):
-    """The wall of the school's yard: dressed honey stone with a coping, a ball on every sixth pier, and creeper in its corners."""
+    """The wall of the outer court: dressed dark stone with a coping, a merlon on every other pier, and creeper in its corners."""
     top, foot, corners = HIGH[key]
-    line, ways = edge_of(corners, 2.0)
+    line, ways = edge_of(corners, 2.4)
     mine, n, faces = drawn(part, line, ways, top), len(line), Faces()
     for i in range(n):
         j = (i + 1) % n
         if not mine[i]:
             continue
         (ax, az), (bx, bz), (nx, nz), (px, pz) = line[i], line[j], ways[i], ways[j]
-        count = 4
+        count = 3
         for k in range(count):
             y1, y0 = top - (top - foot) * k / count, top - (top - foot) * (k + 1) / count
             f = 0.12 + 0.05 * k
             q = lambda t, y: (ax + (bx - ax) * t + (nx + (px - nx) * t) * f, y, az + (bz - az) * t + (nz + (pz - nz) * t) * f)
             cut = 0.35 + 0.3 * (k % 2)
             for t0, t1, h in ((0, cut, 0), (cut, 1, 1)):
-                faces.add(("wiseHoney", "wiseHoneyShade", "wiseHoneyPale", "wiseHoney")[int(dice(i * 2 + h, k, seed) * 4)], [q(t0, y1), q(t1, y1), q(t1, y0), q(t0, y0)], (nx, 0, nz))
+                faces.add(("duskStone", "duskStoneShade", "duskStonePale", "duskStone")[int(dice(i * 2 + h, k, seed) * 4)], [q(t0, y1), q(t1, y1), q(t1, y0), q(t0, y0)], (nx, 0, nz))
         if near_stair((ax + bx) / 2, (az + bz) / 2, 0.1):
             continue
         wide = lambda f, up: [(ax + nx * f[0], top + up, az + nz * f[0]), (bx + px * f[0], top + up, bz + pz * f[0]), (bx + px * f[1], top + up, bz + pz * f[1]), (ax + nx * f[1], top + up, az + nz * f[1])]
-        faces.add("wisePathPale", wide((-0.45, 0.34), 0.16), (0, 1, 0))
+        faces.add("duskPathPale", wide((-0.45, 0.34), 0.16), (0, 1, 0))
         for f, way in ((0.34, 1), (-0.45, -1)):
-            faces.add("wiseHoneyShade", [(ax + nx * f, top + 0.16, az + nz * f), (bx + px * f, top + 0.16, bz + pz * f), (bx + px * f, top - 0.1, bz + pz * f), (ax + nx * f, top - 0.1, az + nz * f)], (nx * way, 0, nz * way))
-        if i % 6 == 0 and not near_stair(ax, az, 0.5):
-            m.box(0.8, 0.7, 0.8).at(ax - nx * 0.05, top + 0.1, az - nz * 0.05).paint("wiseHoneyPale")
-            m.ball(0.42, 1).at(ax - nx * 0.05, top + 1.1, az - nz * 0.05).paint("wiseHoneyShade")
+            faces.add("duskStoneShade", [(ax + nx * f, top + 0.16, az + nz * f), (bx + px * f, top + 0.16, bz + pz * f), (bx + px * f, top - 0.1, bz + pz * f), (ax + nx * f, top - 0.1, az + nz * f)], (nx * way, 0, nz * way))
+        if i % 2 == 0 and not near_stair(ax, az, 0.5):
+            m.box(1.0, 0.8, 0.85).turn(math.degrees(math.atan2(nx, nz))).at(ax - nx * 0.05, top + 0.1, az - nz * 0.05).paint(("duskStonePale", "duskStone")[i % 4 // 2])
     faces.put(m)
-    hanging(m, line, ways, mine, top, top - foot, seed, ("wiseLeafTeal", "wiseBeech", "wiseLeafTealLight", "wiseBeechLight"), 0.3)
+    hanging(m, line, ways, mine, top, top - foot, seed, ("duskLeafTeal", "duskBeech", "duskLeafTealLight", "duskBeechLight"), 0.3)
 
 
 EDGES = {"yard": yard, "third": beds, "second": beds, "first": beds, "heap": ruined, "crag": iron, "down": chalk, "crest": chalk}
@@ -315,12 +297,12 @@ def _side(line, n):
 def paving(x, z):
     """What a way is laid with at a spot: its edge, itself, and two sorts of flag."""
     if x < -58 and -36 < z < 22:
-        return "hallMoss", "ruinStone", ("ruinTop", "wisePathEdge", "ruinMossTop")
+        return "hallMoss", "ruinStone", ("ruinTop", "duskPathEdge", "ruinMossTop")
     if x > 40 or (x > 34 and z < -30):
-        return "chalkBlue", "chalkShade", ("chalkWhite", "wisePathPale", "chalkWhite")
+        return "chalkBlue", "chalkShade", ("chalkWhite", "duskPathPale", "chalkWhite")
     if x < -50 and z > 30:
-        return "cragIronDark", "cragIron", ("cragIronLight", "cragRust", "wisePathEdge")
-    return "wisePathEdge", "wisePath", ("wisePathPale", "wiseHoneyPale", "wisePathPale")
+        return "cragIronDark", "cragIron", ("cragIronLight", "cragRust", "duskPathEdge")
+    return "duskPathEdge", "duskPath", ("duskPathPale", "duskPathPale", "duskStonePale")
 
 
 def laid(m, part):
@@ -353,10 +335,10 @@ def laid(m, part):
 
 
 def banks(m, part):
-    """Along the ink: a kerb of slate that it has stained, and stones that were white once."""
+    """Along the ink: a kerb of slate that it has stained, and stones."""
     faces, box = Faces(), SHAPE["boxes"][part]
     for which, corners in enumerate(INK):
-        line, ways = edge_of(corners, 1.6)
+        line, ways = edge_of(corners, 2.1)
         n = len(line)
         for i in range(n):
             j = (i + 1) % n
@@ -366,12 +348,12 @@ def banks(m, part):
             if y is None or not box_has(box, mx, mz):
                 continue
             wide = 0.55 + 0.35 * dice(i, 4)
-            faces.add("wiseIndigo", [(ax, y + 0.026, az), (bx, y + 0.026, bz), (bx + px * (wide + 0.7), y + 0.026, bz + pz * (wide + 0.7)), (ax + nx * (wide + 0.7), y + 0.026, az + nz * (wide + 0.7))], (0, 1, 0))
-            faces.add(("wiseSlateLight", "wisePageShade", "wiseSlate", "wiseSlateLight")[int(dice(i, 6) * 4)], [(ax, y + 0.06, az), (bx, y + 0.06, bz), (bx + px * wide, y + 0.06, bz + pz * wide), (ax + nx * wide, y + 0.06, az + nz * wide)], (0, 1, 0))
-            faces.add("wiseSlateDark", [(ax, y + 0.06, az), (bx, y + 0.06, bz), (bx, 0.2, bz), (ax, 0.2, az)], (-nx, 0, -nz))
+            faces.add("duskIndigo", [(ax, y + 0.026, az), (bx, y + 0.026, bz), (bx + px * (wide + 0.7), y + 0.026, bz + pz * (wide + 0.7)), (ax + nx * (wide + 0.7), y + 0.026, az + nz * (wide + 0.7))], (0, 1, 0))
+            faces.add(("duskSlateLight", "duskPath", "duskSlate", "duskSlateLight")[int(dice(i, 6) * 4)], [(ax, y + 0.06, az), (bx, y + 0.06, bz), (bx + px * wide, y + 0.06, bz + pz * wide), (ax + nx * wide, y + 0.06, az + nz * wide)], (0, 1, 0))
+            faces.add("duskSlateDark", [(ax, y + 0.06, az), (bx, y + 0.06, bz), (bx, 0.2, bz), (ax, 0.2, az)], (-nx, 0, -nz))
             if dice(i, which, 7) > 0.78 and not near_way(ax, az, 3) and not any(math.dist((ax, az), ((b["from"][0] + b["to"][0]) / 2, b["from"][1])) < 7.4 for b in SHAPE["bridges"].values()):
                 r = 0.35 + 0.4 * dice(i, which, 8)
-                m.rock(r, 0.28, 1).scale(1.3, 0.75, 1).turn(i * 47).at(ax + nx * 0.2, y - 0.15, az + nz * 0.2).paint(("wiseSlate", "wiseSlateLight", "wisePageShade")[i % 3])
+                m.rock(r, 0.28, 1).scale(1.3, 0.75, 1).turn(i * 47).at(ax + nx * 0.2, y - 0.15, az + nz * 0.2).paint(("duskSlate", "duskSlateLight", "duskPath")[i % 3])
     faces.put(m)
 
 
@@ -386,17 +368,17 @@ def lay(m, part, many=20):
     hills = [corners for _, _, corners in HIGH.values()]
     lawns = pieces(part, "lawn")
     for beach in pieces(part, "sand"):
-        floor(m, beach, SAND).paint("wiseSand")
+        floor(m, beach, SAND).paint("duskSand")
         sea_floor(m, beach, near=2.4, far=6.0)
-        drifts(m, beach, SAND, ("wiseSandDeep", "wisePathPale", "wiseSandDeep"), many // 2, (1.2, 3.2), [*lawns, *INK])
+        drifts(m, beach, SAND, ("duskSandDeep", "duskPathPale", "duskSandDeep"), many // 2, (1.2, 3.2), [*lawns, *INK])
     wide, small = TONES[part]
     for land in lawns:
-        floor(m, land, LAWN).paint("chalkTurf" if part == "cove" else "wiseTurf")
+        floor(m, land, LAWN).paint("chalkTurf" if part == "cove" else "duskTurf")
         drifts(m, land, LAWN, wide, max(4, round(area_of(land) / 190)), (3.0, 6.0), hills)
         drifts(m, land, LAWN + 0.013, small, max(4, round(area_of(land) / 170)), (0.9, 2.0), hills)
-    skirt(m, part, SAND_LINE, ((0, SAND), (1.2, 0.1), (2.6, -1.2)), ("wiseSandDeep", "seabed"), seed=1)
+    skirt(m, part, SAND_LINE, ((0, SAND), (1.2, 0.1), (2.6, -1.2)), ("duskSandDeep", "seabed"), seed=1)
     for line in TURF:
-        skirt(m, part, line, ((0, LAWN), (0.35, LAWN - 0.18), (0.6, SAND - 0.04)), ("wiseTurfDeep", ("wiseSandDeep", "wisePathEdge")), 0.12, seed=2)
+        skirt(m, part, line, ((0, LAWN), (0.35, LAWN - 0.18), (0.6, SAND - 0.04)), ("duskTurfDeep", ("duskSandDeep", "duskPathEdge")), 0.12, seed=2)
     for n, key in enumerate(reversed(HIGH)):
         top, _, corners = HIGH[key]
         turf, wide, small = TOPS[key]
@@ -407,6 +389,10 @@ def lay(m, part, many=20):
             drifts(m, land, top, wide, max(3, round(area_of(land) / 220)), (1.8, 4.2), [*above, *holes])
             drifts(m, land, top + 0.013, small, max(3, round(area_of(land) / 200)), (0.7, 1.5), [*above, *holes])
         EDGES[key](m, part, key, 61 + n)
+    # The bed of the ink, painted as deep as it looks. What moves on it the page draws.
+    for bed in pieces(part, "ink"):
+        floor(m, bed, Y["ink"] - 0.09).paint("inkFluid")
+        drifts(m, bed, Y["ink"] - 0.075, ("inkFluidDeep", "inkFluidDeep", "duskIndigo"), max(3, round(area_of(bed) / 14)), (0.8, 2.0))
     laid(m, part)
     banks(m, part)
 

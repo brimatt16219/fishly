@@ -307,17 +307,18 @@
   "islet-thunderhearth-cone": "islet-thunderhearth-cone.glb",
   "islet-thunderhearth": "islet-thunderhearth.glb",
   "inside-thunderhearth": "inside-thunderhearth.glb",
-  "islet-wiseacre-arrival": "islet-wiseacre-arrival.glb",
-  "islet-wiseacre-quad": "islet-wiseacre-quad.glb",
-  "islet-wiseacre-court": "islet-wiseacre-court.glb",
-  "islet-wiseacre-shelves": "islet-wiseacre-shelves.glb",
-  "islet-wiseacre-corner": "islet-wiseacre-corner.glb",
-  "islet-wiseacre-wing": "islet-wiseacre-wing.glb",
-  "islet-wiseacre-flats": "islet-wiseacre-flats.glb",
-  "islet-wiseacre-down": "islet-wiseacre-down.glb",
-  "islet-wiseacre-cove": "islet-wiseacre-cove.glb",
-  "islet-wiseacre-crag": "islet-wiseacre-crag.glb",
-  "islet-wiseacre-library": "islet-wiseacre-library.glb"
+  "islet-duskquill-arrival": "islet-duskquill-arrival.glb",
+  "islet-duskquill-quad": "islet-duskquill-quad.glb",
+  "islet-duskquill-court": "islet-duskquill-court.glb",
+  "islet-duskquill-shelves": "islet-duskquill-shelves.glb",
+  "islet-duskquill-corner": "islet-duskquill-corner.glb",
+  "islet-duskquill-wing": "islet-duskquill-wing.glb",
+  "islet-duskquill-flats": "islet-duskquill-flats.glb",
+  "islet-duskquill-down": "islet-duskquill-down.glb",
+  "islet-duskquill-cove": "islet-duskquill-cove.glb",
+  "islet-duskquill-crag": "islet-duskquill-crag.glb",
+  "islet-duskquill-castle": "islet-duskquill-castle.glb",
+  "islet-duskquill": "islet-duskquill.glb"
  },
  "models": [
   {
@@ -108838,34 +108839,6 @@
    ]
   },
   {
-   "name": "isle-lodestone-rock",
-   "group": "islet-lodestone-rock",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lodestone-rock__0",
-     "triangles": 2432,
-     "min": [
-      -27.635,
-      -6.0,
-      -27.159
-     ],
-     "max": [
-      27.398,
-      1.712,
-      27.097
-     ],
-     "lights": [],
-     "feet": [
-      -27.635,
-      -27.159,
-      27.398,
-      27.097
-     ]
-    }
-   ]
-  },
-  {
    "name": "lodestone",
    "group": "islet-lodestone-rock",
    "sits": "free",
@@ -109791,34 +109764,6 @@
       -0.21,
       0.4,
       0.515
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-brushwork-cove",
-   "group": "islet-brushwork-cove",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-brushwork-cove__0",
-     "triangles": 3072,
-     "min": [
-      -28.64,
-      -6.0,
-      -22.028
-     ],
-     "max": [
-      28.449,
-      1.527,
-      24.725
-     ],
-     "lights": [],
-     "feet": [
-      -28.64,
-      -22.028,
-      28.449,
-      24.725
      ]
     }
    ]
@@ -219196,13 +219141,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-arrival",
-   "group": "islet-wiseacre-arrival",
+   "name": "isle-duskquill-arrival",
+   "group": "islet-duskquill-arrival",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-arrival__0",
-     "triangles": 2082,
+     "node": "isle-duskquill-arrival__0",
+     "triangles": 2180,
      "min": [
       -61.4,
       -6.5,
@@ -219210,7 +219155,7 @@
      ],
      "max": [
       51.4,
-      1.731,
+      1.58,
       112.807
      ],
      "lights": [],
@@ -219224,13 +219169,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-quad",
-   "group": "islet-wiseacre-quad",
+   "name": "isle-duskquill-quad",
+   "group": "islet-duskquill-quad",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-quad__0",
-     "triangles": 6168,
+     "node": "isle-duskquill-quad__0",
+     "triangles": 5710,
      "min": [
       -61.4,
       -6.5,
@@ -219238,7 +219183,7 @@
      ],
      "max": [
       51.4,
-      4.94,
+      3.9,
       79.4
      ],
      "lights": [],
@@ -219252,13 +219197,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-court",
-   "group": "islet-wiseacre-court",
+   "name": "isle-duskquill-court",
+   "group": "islet-duskquill-court",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-court__0",
-     "triangles": 4211,
+     "node": "isle-duskquill-court__0",
+     "triangles": 3850,
      "min": [
       -61.4,
       -6.5,
@@ -219280,13 +219225,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-shelves",
-   "group": "islet-wiseacre-shelves",
+   "name": "isle-duskquill-shelves",
+   "group": "islet-duskquill-shelves",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-shelves__0",
-     "triangles": 9856,
+     "node": "isle-duskquill-shelves__0",
+     "triangles": 7168,
      "min": [
       -61.4,
       -6.5,
@@ -219308,13 +219253,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-corner",
-   "group": "islet-wiseacre-corner",
+   "name": "isle-duskquill-corner",
+   "group": "islet-duskquill-corner",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-corner__0",
-     "triangles": 4658,
+     "node": "isle-duskquill-corner__0",
+     "triangles": 3370,
      "min": [
       -115.635,
       -6.5,
@@ -219336,13 +219281,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-wing",
-   "group": "islet-wiseacre-wing",
+   "name": "isle-duskquill-wing",
+   "group": "islet-duskquill-wing",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-wing__0",
-     "triangles": 8809,
+     "node": "isle-duskquill-wing__0",
+     "triangles": 6965,
      "min": [
       -129.109,
       -6.5,
@@ -219364,20 +219309,20 @@
    ]
   },
   {
-   "name": "isle-wiseacre-flats",
-   "group": "islet-wiseacre-flats",
+   "name": "isle-duskquill-flats",
+   "group": "islet-duskquill-flats",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-flats__0",
-     "triangles": 1530,
+     "node": "isle-duskquill-flats__0",
+     "triangles": 1514,
      "min": [
       16.423,
       -6.5,
       -23.4
      ],
      "max": [
-      118.4,
+      118.531,
       1.0,
       124.788
      ],
@@ -219385,27 +219330,27 @@
      "feet": [
       16.423,
       -23.4,
-      118.4,
+      118.531,
       124.788
      ]
     }
    ]
   },
   {
-   "name": "isle-wiseacre-down",
-   "group": "islet-wiseacre-down",
+   "name": "isle-duskquill-down",
+   "group": "islet-duskquill-down",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-down__0",
-     "triangles": 3926,
+     "node": "isle-duskquill-down__0",
+     "triangles": 4074,
      "min": [
       16.6,
       -6.5,
       -69.4
      ],
      "max": [
-      120.761,
+      121.704,
       8.25,
       11.4
      ],
@@ -219413,20 +219358,20 @@
      "feet": [
       16.6,
       -69.4,
-      120.761,
+      121.704,
       11.4
      ]
     }
    ]
   },
   {
-   "name": "isle-wiseacre-cove",
-   "group": "islet-wiseacre-cove",
+   "name": "isle-duskquill-cove",
+   "group": "islet-duskquill-cove",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-cove__0",
-     "triangles": 1274,
+     "node": "isle-duskquill-cove__0",
+     "triangles": 1272,
      "min": [
       16.6,
       -6.5,
@@ -219434,7 +219379,7 @@
      ],
      "max": [
       120.257,
-      1.352,
+      1.01,
       -34.6
      ],
      "lights": [],
@@ -219448,13 +219393,13 @@
    ]
   },
   {
-   "name": "isle-wiseacre-crag",
-   "group": "islet-wiseacre-crag",
+   "name": "isle-duskquill-crag",
+   "group": "islet-duskquill-crag",
    "sits": "water",
    "variants": [
     {
-     "node": "isle-wiseacre-crag__0",
-     "triangles": 4639,
+     "node": "isle-duskquill-crag__0",
+     "triangles": 4661,
      "min": [
       -125.114,
       -6.5,
@@ -219462,7 +219407,7 @@
      ],
      "max": [
       -26.6,
-      5.946,
+      5.954,
       104.216
      ],
      "lights": [],
@@ -219476,320 +219421,2550 @@
    ]
   },
   {
-   "name": "wise-tome",
-   "group": "islet-wiseacre-library",
+   "name": "dusk-castle",
+   "group": "islet-duskquill-castle",
    "sits": "ground",
    "variants": [
     {
-     "node": "wise-tome__0",
-     "triangles": 1040,
+     "node": "dusk-castle__0",
+     "triangles": 2044,
      "min": [
-      -5.22,
-      -0.924,
-      -14.6
+      -12.5,
+      -15.6,
+      -25.896
      ],
      "max": [
-      5.822,
-      47.8,
-      3.16
+      12.5,
+      43.2,
+      1.87
      ],
      "lights": [],
      "feet": [
-      -5.0,
-      -14.6,
-      5.0,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__1",
-     "triangles": 1218,
-     "min": [
-      -4.687,
-      -0.6,
-      -14.0
-     ],
-     "max": [
-      4.22,
-      55.8,
-      3.16
-     ],
-     "lights": [],
-     "feet": [
-      -4.0,
+      -11.5,
       -14.0,
-      4.0,
-      1.7
+      11.5,
+      1.6
      ]
     },
     {
-     "node": "wise-tome__2",
-     "triangles": 1024,
+     "node": "dusk-castle__1",
+     "triangles": 2414,
      "min": [
-      -5.52,
-      -0.638,
-      -14.8
+      -13.35,
+      -15.6,
+      -28.01
      ],
      "max": [
-      5.888,
-      40.8,
-      4.4
+      13.35,
+      54.2,
+      3.75
+     ],
+     "lights": [],
+     "feet": [
+      -10.0,
+      -15.1,
+      10.0,
+      1.9
+     ]
+    },
+    {
+     "node": "dusk-castle__2",
+     "triangles": 3045,
+     "min": [
+      -9.862,
+      -15.6,
+      -26.388
+     ],
+     "max": [
+      9.862,
+      68.2,
+      4.229
      ],
      "lights": [
       [
-       -2.7,
-       3.0,
-       4.0
-      ],
-      [
-       2.7,
-       3.0,
-       4.0
+       0.0,
+       3.6,
+       2.4
       ]
      ],
      "feet": [
-      -5.3,
-      -14.8,
-      5.3,
-      1.7
+      -8.8,
+      -14.1,
+      8.8,
+      1.5
      ]
     },
     {
-     "node": "wise-tome__3",
-     "triangles": 980,
+     "node": "dusk-castle__3",
+     "triangles": 2104,
      "min": [
-      -4.439,
-      -0.636,
-      -13.6
+      -9.2,
+      -15.6,
+      -26.014
      ],
      "max": [
-      3.92,
-      48.8,
-      3.16
+      12.95,
+      55.2,
+      5.55
      ],
      "lights": [],
      "feet": [
-      -3.7,
-      -13.6,
-      3.7,
-      1.7
+      -8.5,
+      -13.3,
+      11.3,
+      3.1
      ]
     },
     {
-     "node": "wise-tome__4",
-     "triangles": 898,
+     "node": "dusk-castle__4",
+     "triangles": 1702,
      "min": [
-      -5.02,
-      -0.871,
-      -14.6
+      -10.6,
+      -15.6,
+      -26.885
      ],
      "max": [
-      5.66,
-      35.8,
-      3.16
+      10.6,
+      43.8,
+      1.9
      ],
      "lights": [],
      "feet": [
-      -4.8,
-      -14.6,
-      4.8,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__5",
-     "triangles": 868,
-     "min": [
-      -5.043,
-      -0.6,
-      -14.0
-     ],
-     "max": [
-      4.32,
-      39.8,
-      3.16
-     ],
-     "lights": [],
-     "feet": [
-      -4.1,
+      -9.6,
       -14.0,
-      4.1,
-      1.7
+      9.6,
+      2.0
      ]
     },
     {
-     "node": "wise-tome__6",
-     "triangles": 716,
+     "node": "dusk-castle__5",
+     "triangles": 1098,
      "min": [
-      -4.72,
-      -0.6,
-      -14.4
+      -8.3,
+      -15.6,
+      -25.59
      ],
      "max": [
-      5.008,
-      27.8,
-      3.16
+      8.3,
+      57.2,
+      2.531
      ],
      "lights": [],
      "feet": [
-      -4.5,
-      -14.4,
-      4.5,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__7",
-     "triangles": 840,
-     "min": [
-      -4.639,
-      -0.699,
-      -13.0
-     ],
-     "max": [
-      3.92,
-      31.8,
-      3.16
-     ],
-     "lights": [],
-     "feet": [
-      -3.7,
+      -6.6,
       -13.0,
-      3.7,
-      1.7
+      6.6,
+      2.4
      ]
     },
     {
-     "node": "wise-tome__8",
-     "triangles": 1090,
+     "node": "dusk-castle__6",
+     "triangles": 1190,
      "min": [
-      -5.02,
-      -0.724,
-      -13.6
+      -9.4,
+      -15.6,
+      -25.778
      ],
      "max": [
-      5.484,
-      49.8,
-      3.16
+      9.4,
+      25.9,
+      1.689
      ],
      "lights": [],
      "feet": [
-      -4.8,
-      -13.6,
-      4.8,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__9",
-     "triangles": 952,
-     "min": [
-      -4.868,
-      -0.733,
-      -13.2
-     ],
-     "max": [
-      4.22,
-      41.8,
-      3.16
-     ],
-     "lights": [],
-     "feet": [
-      -4.0,
-      -13.2,
-      4.0,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__10",
-     "triangles": 1114,
-     "min": [
-      -5.42,
-      -0.928,
-      -14.0
-     ],
-     "max": [
-      5.799,
-      45.8,
-      3.16
-     ],
-     "lights": [],
-     "feet": [
-      -5.2,
-      -14.0,
-      5.2,
-      1.7
-     ]
-    },
-    {
-     "node": "wise-tome__11",
-     "triangles": 696,
-     "min": [
-      -4.419,
-      -0.809,
-      -13.0
-     ],
-     "max": [
-      4.02,
-      30.8,
-      2.392
-     ],
-     "lights": [],
-     "feet": [
-      -3.8,
+      -8.4,
       -13.0,
-      3.8,
-      1.7
+      8.4,
+      1.6
      ]
-    },
+    }
+   ]
+  },
+  {
+   "name": "dusk-dome",
+   "group": "islet-duskquill-castle",
+   "sits": "ground",
+   "variants": [
     {
-     "node": "wise-tome__12",
-     "triangles": 824,
+     "node": "dusk-dome__0",
+     "triangles": 3342,
      "min": [
-      -4.42,
-      -0.6,
-      -13.4
+      -20.995,
+      -15.6,
+      -21.532
      ],
      "max": [
-      4.907,
-      36.8,
-      3.16
+      15.19,
+      73.564,
+      13.242
+     ],
+     "lights": [],
+     "feet": [
+      -12.0,
+      -12.0,
+      12.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-needle",
+   "group": "islet-duskquill-castle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-needle__0",
+     "triangles": 1140,
+     "min": [
+      -15.4,
+      -0.5,
+      -29.2
+     ],
+     "max": [
+      4.518,
+      67.2,
+      4.75
      ],
      "lights": [],
      "feet": [
       -4.2,
-      -13.4,
+      -4.2,
       4.2,
+      4.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-seatower",
+   "group": "islet-duskquill-castle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dusk-seatower__0",
+     "triangles": 841,
+     "min": [
+      -6.265,
+      -2.4,
+      -6.358
+     ],
+     "max": [
+      6.078,
+      58.2,
+      18.4
+     ],
+     "lights": [],
+     "feet": [
+      -4.8,
+      -4.8,
+      4.8,
+      4.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-stair",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-stair__0",
+     "triangles": 276,
+     "min": [
+      -5.295,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      5.295,
+      4.65,
+      8.975
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__1",
+     "triangles": 312,
+     "min": [
+      -3.495,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.495,
+      5.6,
+      8.975
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__2",
+     "triangles": 324,
+     "min": [
+      -3.295,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.295,
+      6.2,
+      9.775
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__3",
+     "triangles": 316,
+     "min": [
+      -3.295,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.295,
+      5.6,
+      8.975
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__4",
+     "triangles": 324,
+     "min": [
+      -3.295,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.295,
+      6.2,
+      9.775
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__5",
+     "triangles": 276,
+     "min": [
+      -3.495,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.495,
+      4.65,
+      7.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__6",
+     "triangles": 204,
+     "min": [
+      -3.895,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.895,
+      2.85,
+      4.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__7",
+     "triangles": 204,
+     "min": [
+      -3.895,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.895,
+      2.85,
+      4.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__8",
+     "triangles": 204,
+     "min": [
+      -3.495,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.495,
+      2.85,
+      4.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__9",
+     "triangles": 208,
+     "min": [
+      -3.295,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.295,
+      2.85,
+      4.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__10",
+     "triangles": 264,
+     "min": [
+      -3.096,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.096,
+      4.102,
+      6.82
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__11",
+     "triangles": 240,
+     "min": [
+      -2.886,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      2.886,
+      3.253,
+      6.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__12",
+     "triangles": 448,
+     "min": [
+      -3.596,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.503,
+      5.062,
+      7.438
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__13",
+     "triangles": 448,
+     "min": [
+      -3.339,
+      -0.3,
+      -0.265
+     ],
+     "max": [
+      3.225,
+      5.37,
+      6.293
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__14",
+     "triangles": 400,
+     "min": [
+      -3.612,
+      -0.3,
+      -0.023
+     ],
+     "max": [
+      3.683,
+      4.163,
+      6.172
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__15",
+     "triangles": 424,
+     "min": [
+      -3.832,
+      -0.3,
+      -0.216
+     ],
+     "max": [
+      3.599,
+      4.84,
+      7.19
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__16",
+     "triangles": 424,
+     "min": [
+      -3.421,
+      -0.3,
+      -0.0
+     ],
+     "max": [
+      3.543,
+      4.302,
+      7.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__17",
+     "triangles": 400,
+     "min": [
+      -3.405,
+      -0.3,
+      -0.224
+     ],
+     "max": [
+      3.642,
+      4.394,
+      6.111
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-stair__18",
+     "triangles": 400,
+     "min": [
+      -3.475,
+      -0.3,
+      -0.129
+     ],
+     "max": [
+      3.399,
+      4.173,
+      6.256
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-bridge",
+   "group": "islet-duskquill",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dusk-bridge__0",
+     "triangles": 260,
+     "min": [
+      -2.72,
+      -1.3,
+      -4.57
+     ],
+     "max": [
+      2.72,
+      2.1,
+      4.57
+     ],
+     "lights": [],
+     "feet": [
+      -2.65,
+      -4.5,
+      2.65,
+      4.5
+     ]
+    },
+    {
+     "node": "dusk-bridge__1",
+     "triangles": 260,
+     "min": [
+      -2.92,
+      -1.3,
+      -4.67
+     ],
+     "max": [
+      2.92,
+      2.1,
+      4.67
+     ],
+     "lights": [],
+     "feet": [
+      -2.85,
+      -4.6,
+      2.85,
+      4.6
+     ]
+    },
+    {
+     "node": "dusk-bridge__2",
+     "triangles": 260,
+     "min": [
+      -2.52,
+      -1.3,
+      -4.67
+     ],
+     "max": [
+      2.52,
+      2.1,
+      4.67
+     ],
+     "lights": [],
+     "feet": [
+      -2.45,
+      -4.6,
+      2.45,
+      4.6
+     ]
+    },
+    {
+     "node": "dusk-bridge__3",
+     "triangles": 260,
+     "min": [
+      -2.42,
+      -1.3,
+      -4.32
+     ],
+     "max": [
+      2.42,
+      2.1,
+      4.32
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -4.25,
+      2.35,
+      4.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-gatehouse",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-gatehouse__0",
+     "triangles": 1138,
+     "min": [
+      -9.466,
+      -0.4,
+      -3.75
+     ],
+     "max": [
+      9.466,
+      24.6,
+      3.75
+     ],
+     "lights": [
+      [
+       0.0,
+       3.4,
+       3.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-turret",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-turret__0",
+     "triangles": 186,
+     "min": [
+      -3.25,
+      -2.6,
+      -3.25
+     ],
+     "max": [
+      3.25,
+      16.5,
+      3.25
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -2.2,
+      2.2,
+      2.2
+     ]
+    },
+    {
+     "node": "dusk-turret__1",
+     "triangles": 202,
+     "min": [
+      -3.25,
+      -2.6,
+      -3.25
+     ],
+     "max": [
+      3.25,
+      19.9,
+      3.25
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -2.2,
+      2.2,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-stable",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-stable__0",
+     "triangles": 1150,
+     "min": [
+      -5.0,
+      -0.4,
+      -11.9
+     ],
+     "max": [
+      5.0,
+      9.4,
+      11.9
+     ],
+     "lights": [],
+     "feet": [
+      -4.4,
+      -11.8,
+      4.4,
+      11.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-lodge",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-lodge__0",
+     "triangles": 840,
+     "min": [
+      -5.65,
+      -0.4,
+      -4.45
+     ],
+     "max": [
+      7.75,
+      18.0,
+      6.15
+     ],
+     "lights": [],
+     "feet": [
+      -5.6,
+      -4.1,
+      5.6,
+      4.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-glasshouse",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-glasshouse__0",
+     "triangles": 548,
+     "min": [
+      -4.55,
+      -0.3,
+      -6.528
+     ],
+     "max": [
+      4.55,
+      10.275,
+      6.24
+     ],
+     "lights": [],
+     "feet": [
+      -4.6,
+      -6.2,
+      4.6,
+      6.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-fountain",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-fountain__0",
+     "triangles": 574,
+     "min": [
+      -4.046,
+      -0.3,
+      -4.15
+     ],
+     "max": [
+      4.046,
+      7.02,
+      4.15
+     ],
+     "lights": [
+      [
+       1.0,
+       6.2,
+       0.6
+      ]
+     ],
+     "feet": [
+      -3.7,
+      -3.7,
+      3.7,
+      3.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-house",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-house__0",
+     "triangles": 824,
+     "min": [
+      -3.49,
+      -0.421,
+      -3.39
+     ],
+     "max": [
+      3.49,
+      11.24,
+      3.45
+     ],
+     "lights": [],
+     "feet": [
+      -2.85,
+      -2.65,
+      2.85,
+      2.65
+     ]
+    },
+    {
+     "node": "dusk-house__1",
+     "triangles": 834,
+     "min": [
+      -3.48,
+      -0.4,
+      -3.48
+     ],
+     "max": [
+      3.48,
+      15.7,
+      3.48
+     ],
+     "lights": [],
+     "feet": [
+      -2.45,
+      -2.45,
+      2.45,
+      2.45
+     ]
+    },
+    {
+     "node": "dusk-house__2",
+     "triangles": 832,
+     "min": [
+      -3.99,
+      -0.4,
+      -3.29
+     ],
+     "max": [
+      3.99,
+      10.58,
+      3.35
+     ],
+     "lights": [],
+     "feet": [
+      -3.35,
+      -2.55,
+      3.35,
+      2.55
+     ]
+    },
+    {
+     "node": "dusk-house__3",
+     "triangles": 842,
+     "min": [
+      -3.38,
+      -0.576,
+      -3.38
+     ],
+     "max": [
+      3.38,
+      16.5,
+      3.38
+     ],
+     "lights": [],
+     "feet": [
+      -2.35,
+      -2.35,
+      2.35,
+      2.35
+     ]
+    },
+    {
+     "node": "dusk-house__4",
+     "triangles": 840,
+     "min": [
+      -3.39,
+      -0.503,
+      -3.49
+     ],
+     "max": [
+      3.39,
+      12.12,
+      3.55
+     ],
+     "lights": [],
+     "feet": [
+      -2.75,
+      -2.75,
+      2.75,
+      2.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-shop",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-shop__0",
+     "triangles": 868,
+     "min": [
+      -2.5,
+      0.0,
+      -1.4
+     ],
+     "max": [
+      2.5,
+      3.84,
+      1.85
+     ],
+     "lights": [
+      [
+       0.6,
+       2.0,
+       1.1
+      ]
+     ],
+     "feet": [
+      -2.35,
+      -1.4,
+      2.35,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-beacon",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-beacon__0",
+     "triangles": 399,
+     "min": [
+      -2.954,
+      -0.6,
+      -2.819
+     ],
+     "max": [
+      2.954,
+      20.4,
+      3.0
+     ],
+     "lights": [
+      [
+       0.0,
+       12.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.3,
+      -2.3,
+      2.3,
+      2.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-orrery",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-orrery__0",
+     "triangles": 524,
+     "min": [
+      -5.318,
+      -0.3,
+      -5.4
+     ],
+     "max": [
+      5.318,
+      8.0,
+      5.4
+     ],
+     "lights": [
+      [
+       0.0,
+       6.8,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -4.8,
+      -4.8,
+      4.8,
+      4.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-orrery-arm",
+   "group": "islet-duskquill",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "dusk-orrery-arm__0",
+     "triangles": 172,
+     "min": [
+      -0.462,
+      4.14,
+      -1.621
+     ],
+     "max": [
+      0.462,
+      6.14,
+      3.02
+     ],
+     "lights": []
+    },
+    {
+     "node": "dusk-orrery-arm__1",
+     "triangles": 256,
+     "min": [
+      -0.59,
+      3.44,
+      -1.621
+     ],
+     "max": [
+      0.591,
+      5.84,
+      4.521
+     ],
+     "lights": []
+    },
+    {
+     "node": "dusk-orrery-arm__2",
+     "triangles": 252,
+     "min": [
+      -1.706,
+      2.74,
+      -1.621
+     ],
+     "max": [
+      1.706,
+      5.8,
+      7.044
+     ],
+     "lights": []
+    },
+    {
+     "node": "dusk-orrery-arm__3",
+     "triangles": 192,
+     "min": [
+      -0.666,
+      2.04,
+      -1.621
+     ],
+     "max": [
+      1.129,
+      4.6,
+      7.9
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "dusk-ruin",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-ruin__0",
+     "triangles": 838,
+     "min": [
+      -8.4,
+      -0.542,
+      -2.345
+     ],
+     "max": [
+      9.003,
+      10.613,
+      2.305
+     ],
+     "lights": [],
+     "feet": [
+      -8.4,
+      -1.45,
+      8.4,
+      1.45
+     ]
+    },
+    {
+     "node": "dusk-ruin__1",
+     "triangles": 590,
+     "min": [
+      -3.399,
+      -0.5,
+      -4.147
+     ],
+     "max": [
+      3.542,
+      11.281,
+      4.221
+     ],
+     "lights": [],
+     "feet": [
+      -3.4,
+      -3.4,
+      3.4,
+      3.4
+     ]
+    },
+    {
+     "node": "dusk-ruin__2",
+     "triangles": 264,
+     "min": [
+      -4.471,
+      -0.5,
+      -0.969
+     ],
+     "max": [
+      4.461,
+      10.35,
+      0.969
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-ruin__3",
+     "triangles": 570,
+     "min": [
+      -5.65,
+      -0.571,
+      -2.51
+     ],
+     "max": [
+      5.406,
+      13.0,
+      2.03
+     ],
+     "lights": [],
+     "feet": [
+      -5.4,
+      -1.45,
+      5.4,
+      1.45
+     ]
+    },
+    {
+     "node": "dusk-ruin__4",
+     "triangles": 246,
+     "min": [
+      -3.752,
+      -0.526,
+      -2.271
+     ],
+     "max": [
+      3.958,
+      3.913,
+      2.26
+     ],
+     "lights": [],
+     "feet": [
+      -3.4,
+      -1.4,
+      3.4,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-oldtree",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-oldtree__0",
+     "triangles": 1006,
+     "min": [
+      -5.864,
+      -0.499,
+      -8.09
+     ],
+     "max": [
+      6.987,
+      15.805,
+      6.921
+     ],
+     "lights": [],
+     "feet": [
+      -5.2,
+      -3.8,
+      5.2,
+      3.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-watch",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-watch__0",
+     "triangles": 454,
+     "min": [
+      -5.031,
+      -0.947,
+      -3.364
+     ],
+     "max": [
+      3.409,
+      20.2,
+      3.116
+     ],
+     "lights": [],
+     "feet": [
+      -2.6,
+      -2.6,
+      2.6,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-bones",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-bones__0",
+     "triangles": 1468,
+     "min": [
+      -11.378,
+      -4.2,
+      -12.006
+     ],
+     "max": [
+      20.639,
+      9.871,
+      14.988
+     ],
+     "lights": [
+      [
+       17.4,
+       -1.6,
+       10.4
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-culvert",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-culvert__0",
+     "triangles": 218,
+     "min": [
+      -2.8,
+      -0.4,
+      -2.4
+     ],
+     "max": [
+      2.8,
+      4.975,
+      3.0
+     ],
+     "lights": [],
+     "feet": [
+      -2.7,
+      -2.4,
+      2.7,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-lamp",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-lamp__0",
+     "triangles": 114,
+     "min": [
+      -0.34,
+      -0.1,
+      -0.36
+     ],
+     "max": [
+      0.98,
+      2.905,
+      0.36
+     ],
+     "lights": [
+      [
+       0.62,
+       2.25,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "dusk-lamp__1",
+     "triangles": 54,
+     "min": [
+      -0.43,
+      -0.1,
+      -0.43
+     ],
+     "max": [
+      0.43,
+      2.41,
+      0.43
+     ],
+     "lights": [
+      [
+       0.0,
+       1.83,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "dusk-lamp__2",
+     "triangles": 58,
+     "min": [
+      -0.526,
+      -0.0,
+      -0.606
+     ],
+     "max": [
+      0.554,
+      1.4,
+      0.653
+     ],
+     "lights": [
+      [
+       0.0,
+       0.82,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-floating",
+   "group": "islet-duskquill",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "dusk-floating__0",
+     "triangles": 38,
+     "min": [
+      -0.13,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.113,
+      1.1,
+      0.13
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.13,
+      0.113,
+      0.13
+     ]
+    },
+    {
+     "node": "dusk-floating__1",
+     "triangles": 24,
+     "min": [
+      -0.31,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      0.32,
+      0.82,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.1,
+      0.32,
+      0.1
+     ]
+    },
+    {
+     "node": "dusk-floating__2",
+     "triangles": 48,
+     "min": [
+      -0.66,
+      -0.05,
+      -0.47
+     ],
+     "max": [
+      0.66,
+      0.34,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.47,
+      0.66,
+      0.47
+     ]
+    },
+    {
+     "node": "dusk-floating__3",
+     "triangles": 12,
+     "min": [
+      -0.3,
+      -0.08,
+      -0.2
+     ],
+     "max": [
+      0.3,
+      0.12,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.2,
+      0.3,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-books",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-books__0",
+     "triangles": 72,
+     "min": [
+      -0.649,
+      0.0,
+      -0.515
+     ],
+     "max": [
+      0.627,
+      0.747,
+      0.506
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    },
+    {
+     "node": "dusk-books__1",
+     "triangles": 148,
+     "min": [
+      -0.68,
+      0.0,
+      -0.506
+     ],
+     "max": [
+      0.591,
+      1.773,
+      0.514
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    },
+    {
+     "node": "dusk-books__2",
+     "triangles": 180,
+     "min": [
+      -0.579,
+      -0.053,
+      -0.548
+     ],
+     "max": [
+      0.938,
+      1.383,
+      0.556
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    },
+    {
+     "node": "dusk-books__3",
+     "triangles": 124,
+     "min": [
+      -0.555,
+      0.0,
+      -0.475
+     ],
+     "max": [
+      0.615,
+      1.382,
+      0.468
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-bench",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-bench__0",
+     "triangles": 96,
+     "min": [
+      -1.2,
+      0.0,
+      -0.535
+     ],
+     "max": [
+      1.2,
+      1.347,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.4,
+      1.25,
+      0.4
+     ]
+    },
+    {
+     "node": "dusk-bench__1",
+     "triangles": 48,
+     "min": [
+      -1.2,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      1.2,
+      0.52,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.4,
+      1.25,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-lectern",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-lectern__0",
+     "triangles": 88,
+     "min": [
+      -0.55,
+      -0.1,
+      -0.409
+     ],
+     "max": [
+      0.55,
+      1.364,
+      0.409
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.35,
+      0.4,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-banner",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-banner__0",
+     "triangles": 140,
+     "min": [
+      -0.4,
+      -0.1,
+      -0.39
+     ],
+     "max": [
+      1.6,
+      6.5,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "node": "dusk-banner__1",
+     "triangles": 136,
+     "min": [
+      -0.4,
+      -0.1,
+      -0.39
+     ],
+     "max": [
+      1.6,
+      6.5,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "node": "dusk-banner__2",
+     "triangles": 132,
+     "min": [
+      -0.4,
+      -0.1,
+      -0.39
+     ],
+     "max": [
+      1.6,
+      6.5,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-stack",
+   "group": "islet-duskquill",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dusk-stack__0",
+     "triangles": 172,
+     "min": [
+      -2.72,
+      -2.4,
+      -2.762
+     ],
+     "max": [
+      2.678,
+      4.978,
+      2.259
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "node": "dusk-stack__1",
+     "triangles": 244,
+     "min": [
+      -3.149,
+      -2.4,
+      -3.059
+     ],
+     "max": [
+      3.233,
+      9.036,
+      2.605
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "node": "dusk-stack__2",
+     "triangles": 116,
+     "min": [
+      -2.835,
+      -2.4,
+      -2.835
+     ],
+     "max": [
+      2.835,
+      7.84,
+      2.835
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "node": "dusk-stack__3",
+     "triangles": 116,
+     "min": [
+      -2.835,
+      -2.4,
+      -2.835
+     ],
+     "max": [
+      2.835,
+      10.854,
+      2.835
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
       1.7
      ]
     }
    ]
   },
   {
-   "name": "wise-dome",
-   "group": "islet-wiseacre-library",
+   "name": "dusk-tree",
+   "group": "islet-duskquill",
    "sits": "ground",
    "variants": [
     {
-     "node": "wise-dome__0",
-     "triangles": 2328,
+     "node": "dusk-tree__0",
+     "triangles": 170,
      "min": [
-      -15.2,
-      -0.6,
-      -15.2
+      -2.767,
+      -0.231,
+      -2.271
      ],
      "max": [
-      15.2,
-      85.236,
-      15.2
+      3.744,
+      5.475,
+      2.935
      ],
      "lights": [],
      "feet": [
-      -13.2,
-      -13.2,
-      13.2,
-      13.2
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "node": "dusk-tree__1",
+     "triangles": 170,
+     "min": [
+      -3.099,
+      -0.226,
+      -2.461
+     ],
+     "max": [
+      2.788,
+      6.323,
+      3.559
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "node": "dusk-tree__2",
+     "triangles": 170,
+     "min": [
+      -2.58,
+      -0.236,
+      -2.929
+     ],
+     "max": [
+      2.714,
+      4.878,
+      3.348
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "node": "dusk-tree__3",
+     "triangles": 216,
+     "min": [
+      -3.678,
+      -0.223,
+      -2.875
+     ],
+     "max": [
+      2.484,
+      8.004,
+      2.432
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-beech",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-beech__0",
+     "triangles": 198,
+     "min": [
+      -3.373,
+      -0.223,
+      -2.936
+     ],
+     "max": [
+      4.929,
+      8.034,
+      4.291
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "dusk-beech__1",
+     "triangles": 198,
+     "min": [
+      -4.02,
+      -0.228,
+      -3.693
+     ],
+     "max": [
+      4.06,
+      6.988,
+      4.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "dusk-beech__2",
+     "triangles": 198,
+     "min": [
+      -3.729,
+      -0.22,
+      -3.744
+     ],
+     "max": [
+      3.561,
+      9.285,
+      4.816
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-bloom",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-bloom__0",
+     "triangles": 21,
+     "min": [
+      -0.872,
+      0.0,
+      -0.751
+     ],
+     "max": [
+      0.786,
+      1.683,
+      0.953
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-bloom__1",
+     "triangles": 24,
+     "min": [
+      -0.504,
+      0.0,
+      -0.622
+     ],
+     "max": [
+      0.71,
+      0.778,
+      0.611
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-bloom__2",
+     "triangles": 30,
+     "min": [
+      -0.687,
+      0.0,
+      -0.714
+     ],
+     "max": [
+      0.601,
+      1.156,
+      0.422
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-bloom__3",
+     "triangles": 40,
+     "min": [
+      -0.532,
+      0.0,
+      -0.684
+     ],
+     "max": [
+      0.61,
+      0.586,
+      0.576
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-bloom__4",
+     "triangles": 45,
+     "min": [
+      -0.559,
+      0.0,
+      -0.627
+     ],
+     "max": [
+      0.584,
+      0.401,
+      0.612
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-bloom__5",
+     "triangles": 30,
+     "min": [
+      -0.551,
+      0.0,
+      -0.696
+     ],
+     "max": [
+      0.653,
+      0.834,
+      0.628
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-tuft",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-tuft__0",
+     "triangles": 24,
+     "min": [
+      -0.496,
+      0.0,
+      -0.573
+     ],
+     "max": [
+      0.452,
+      0.715,
+      0.591
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-tuft__1",
+     "triangles": 24,
+     "min": [
+      -0.501,
+      0.0,
+      -0.431
+     ],
+     "max": [
+      0.471,
+      0.656,
+      0.505
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-tuft__2",
+     "triangles": 18,
+     "min": [
+      -0.851,
+      0.0,
+      -1.042
+     ],
+     "max": [
+      1.097,
+      0.639,
+      1.033
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "dusk-tuft__3",
+     "triangles": 24,
+     "min": [
+      -0.566,
+      0.0,
+      -0.545
+     ],
+     "max": [
+      0.458,
+      0.689,
+      0.483
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-hedge",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-hedge__0",
+     "triangles": 92,
+     "min": [
+      -0.747,
+      -0.07,
+      -0.742
+     ],
+     "max": [
+      0.731,
+      2.491,
+      0.729
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "node": "dusk-hedge__1",
+     "triangles": 124,
+     "min": [
+      -0.785,
+      -0.056,
+      -0.785
+     ],
+     "max": [
+      0.785,
+      3.15,
+      0.785
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "node": "dusk-hedge__2",
+     "triangles": 196,
+     "min": [
+      -0.693,
+      -0.054,
+      -0.693
+     ],
+     "max": [
+      0.693,
+      2.85,
+      0.76
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dusk-boulder",
+   "group": "islet-duskquill",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dusk-boulder__0",
+     "triangles": 56,
+     "min": [
+      -0.923,
+      -0.05,
+      -0.729
+     ],
+     "max": [
+      0.907,
+      0.655,
+      1.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "dusk-boulder__1",
+     "triangles": 84,
+     "min": [
+      -1.546,
+      -0.05,
+      -1.627
+     ],
+     "max": [
+      1.538,
+      0.981,
+      0.925
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "dusk-boulder__2",
+     "triangles": 56,
+     "min": [
+      -1.014,
+      -0.05,
+      -1.245
+     ],
+     "max": [
+      0.694,
+      0.979,
+      0.944
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "dusk-boulder__3",
+     "triangles": 84,
+     "min": [
+      -0.961,
+      -0.05,
+      -1.499
+     ],
+     "max": [
+      1.162,
+      1.384,
+      1.967
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "dusk-boulder__4",
+     "triangles": 56,
+     "min": [
+      -0.846,
+      -0.05,
+      -0.622
+     ],
+     "max": [
+      1.41,
+      0.933,
+      0.762
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "node": "dusk-boulder__5",
+     "triangles": 84,
+     "min": [
+      -2.28,
+      -0.05,
+      -0.808
+     ],
+     "max": [
+      1.163,
+      1.369,
+      1.437
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
      ]
     }
    ]

@@ -127,8 +127,11 @@ export const STRAYS: StrayRules = {
       words: 'One gust, by itself. It has had your hat in mind since you came round the corner.',
       lends: { weather: 'wind' },
       way: [
-        [439, 333],
-        [679, 180],
+        // Round Duskquill by the north.
+        [396, 330],
+        [424, 176],
+        [560, 140],
+        [679, 170],
         [774, -10],
         [1000, -200],
         // Past Thunderhearth on its south side.
@@ -138,8 +141,8 @@ export const STRAYS: StrayRules = {
         [323, -203],
         [262, -60],
         [470, 20],
-        [452, 280],
-        [464, 174],
+        [410, 230],
+        [396, 290],
       ],
       from: 700,
       fish: ['hat-thief', 'weathervane-pike'],

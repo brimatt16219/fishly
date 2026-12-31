@@ -155,7 +155,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | The stones that listen | A ruined palace with hedges, long water and statues that walk: overgrown and peaceful, grand and sad (the owner, 2026-12-30)                                    | A great broken dome, seen from far out at sea                           |
 | The island of hours    | Four seasons at once, a quarter each, with clocks and sundials between them                                                                                     | Follows from the theme                                                  |
 | Fire and lightning     | Volcanic storm land: black sand, lava, burning flowers, trees of glass and copper under a purple storm                                                          | The volcano                                                             |
-| The scholars' island   | A school of magic, a lost overgrown library and an observatory, all three in one                                                                                | A library as big as a cliff                                             |
+| The scholars' island   | A castle school of magic with academics, cosy and mysterious, with a lost overgrown wing and an observatory (the owner, 2026-12-31)                             | A castle grown from a huge cliff, with many towers and lit windows      |
 | The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky   |
 | The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                              |
 
@@ -168,7 +168,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 - **The last five islands, decided by the owner in advance, 2026-12-31,** so that nothing has to be asked before they are built:
   - **The island of hours:** dreamy, quiet and magical. Landmark: an enormous clock tower where the four seasons meet, whose hands show the game's real time. To use: a great lever that makes the four quarters change places for a few minutes, for everybody, with other fish; the inside of the tower with turning cogs and moving platforms, up to the hands; fishing through a hole cut in the ice of the winter quarter; and the hour that is not there, a thirteenth stroke once a game day that opens a hidden place for a minute.
   - **Fire and lightning:** wild and beautiful, awe and not danger. Landmark: a huge volcano that lightning strikes again and again, with glowing flowers round it. To use: a copper rod raised in the storm, so that the next strike charges the water and better fish bite for a while (inside the cap on luck); a lake of lava with fish of its own, for heat-proof rods or a rented one; glass trees that ring, and a tune that opens a hidden place; a raft of stone down the river of lava to the sea.
-  - **The scholars' island:** all three moods in one, because the owner likes them all: a living school, grand and busy; cosy and magical, with candles and floating books; and an old wing, lost and overgrown, where books whisper. Landmark: a library as big as a cliff with the observatory's dome on top. To use: a few small harmless spells while fishing (inside the caps); a big book to ride between the floors; a telescope with another picture of stars each night, which gives a small reward and tells when rare fish come; short lessons and an exam, with a school robe as its prize.
+  - **The scholars' island** (changed by the owner, 2026-12-31): a castle school of magic, grown from a huge cliff, dark stone and warm light, with one big connected castle inside. This takes the place of the library as big as a cliff. All of it is under "Duskquill, the castle school".
   - **The high cliffs:** luminescent caverns, with bright crystals that glow in vibrant colours (the owner's own words). Landmark (proposed): one crystal as tall as a tower in the sea cave that one sails into, and its light on everything. To use: crystals that glow and sound when touched, whose chains of light open doors; a cart on rails through the caves, with switches; water that lights up at every step and cast, with the fish as moving lights (never which fish); a crystal of one's own that grows over several days and becomes a glowing thing for the house. The candles of Candlemouth keep a quarter.
   - **The late island:** a beautiful dream, soft and weightless: drifting rocks, stars even by day, huge moons, water that hangs in the air. Landmark: the fallen asteroid. To use: long floating jumps between the rocks; fishing over the edge into the starry sky; the hollow inside of the asteroid, where something still glows, with the island's best fishing; doors that stand alone and lead to another spot each night.
   - **Their rods** are the twenty of the table in "Rods with a moment", all kept. The owner judges them in play.
@@ -470,34 +470,53 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
 - **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
 
-#### Wiseacre, the scholars' island (theme decided 2026-12-31; the name and everything below it proposed)
+#### Duskquill, the castle school (theme decided 2026-12-31; the name and what is marked so proposed)
 
-**Decided by the owner, 2026-12-31:** three moods on one island: a living school, grand and busy; cosy and magical, with candles and floating books; and an old wing, lost and overgrown, where books whisper. Its landmark is a library as big as a cliff with the dome of an observatory on it. To use: a few small harmless spells while fishing; a big book to ride between the floors; a telescope that shows another picture of stars each night, gives a small reward and tells when rare fish come; short lessons and an exam, with a robe as the prize. The four rods of the table in "Rods with a moment". Everything else here is **proposed**. Built in task 5.143.
+**Decided by the owner, 2026-12-31,** in place of the library of giant books, which was built, seen and turned down:
+
+- **The scholars' island is a castle school of magic.** Its landmark is a castle grown from a huge cliff, with many towers, bridges and lit windows. The great library is its heart, inside; the observatory's dome sits on the tallest tower.
+- **Its look:** dark blue-grey stone, steep dark roofs, hundreds of golden windows, ivy and lanterns. Cosy and mysterious.
+- **Inside it is one big connected castle:** ten to twelve rooms on five levels, from cellars with a lake over a great hall, the library and classrooms to the towers and the dome. One walks from one to the next through halls and moving stairs.
+- **Three lessons with professors,** each a short game of its own: enchanting, potions, stars.
+- **An enchanting table in the castle, open by day too.** Whoever wants to use it must first pass the lesson in enchanting. The altar under Tidelight Knoll stays as it is.
+- **A new tier of relic,** after the manner of Fisch's tiers, with a lesson of its own that gives access to it (the owner said "maybe", and it was then settled as yes).
+- **Four secrets:** stairs that move, and never swing while somebody stands on them; a hidden room, shown only to whoever solves a riddle spread through the castle, with the island's strongest rod in it; the lost old wing, where books whisper, locked at first and opened by the story; and a dark, glowing lake under the castle with fish of its own and something very large and very rare.
+- **A story as a new student:** a letter invites the player, who gets a robe, takes the lessons, passes a last test and graduates. That opens the lost wing and the hidden room.
+- **No school houses,** and no points between any.
+- **Still wanted from before:** a few small harmless spells while fishing, inside the caps on luck; a big book to ride, now between the levels of the castle; a telescope with other stars each night, which gives a small reward and tells when rare fish come; and the four rods of the table in "Rods with a moment".
+
+Everything below is **proposed**. Built in task 5.143.
 
 ```
-   N   cliff of page edges
-    .-----------------------------.        COVE (Brushwork)
-   |  DOME .--.  n o r t h  arm   |         .--U--.
-   |  92 m (  )|||||||||||||||||| |~ ink   |      |
-   |       '--'  third shelf 15 m |  falls  '-.   |
-   |  west ||  .----------------- '--.  |    CHALK DOWN 8 m    Lending
- W |  arm  ||  |  second 9.6 m      | (Inkwell) ( bones of a )==Rocks  E
-   |       ||  |  .-- first 4.8 --. |  ||      ( sea beast  )
-  OLD WING ||  | |    THE COURT   |   =||= bridge
- (fallen books,'-'     orrery         ||      .----------.
-  heap 8 m)      .--------------.     ||     |  SKYGLASS  |
-    '--- way ----|  THE SCHOOL  |    =||=    |   FLATS    |
-  LODESTONE      |  yard 3 m    |     ||     |            |
-  CRAG 5.6 m     '--Late Bell---'     ||      '----------'
- (pool, magnet)     MIDNIGHT OIL     =||=
-      '-------- lane --- landing ------'|
-                          S          river of ink
+   N     the sea, 15 m and more below
+     .------------------------------.      COVE (Brushwork)
+    | DOME   great hall    keep      |        .--U--.
+    | (  )=###===#####==#####==[ ]   | ~ink  |      |
+    |  ##     castle on its cliff    | falls  '-.   |
+    |  ==bridge==  .----- '----------'       |  CHALK DOWN 8 m    Lending
+ W  |  ##   ||     | terraces, stair |(Inkwell)( bones of a )==Rocks  E
+    |  west range  |  .------------. |  ||      ( sea beast  )
+ THE LOST WING     |  | FORECOURT  | |  =||= bridge
+ (ruined, ivy,     '--'            '-'   ||     .----------.
+  a tree in it)    .--------------.      ||    |  SKYGLASS  |
+    '--- way ------| OUTER COURT  |     =||=   |   FLATS    |
+   LODESTONE       | gatehouse    |      ||    |            |
+   CRAG 5.6 m      | glasshouse   |      ||     '----------'
+  (pool)           | boat stable  |      ||
+                   '---- gate ----'     =||=
+      '------- village lane --- landing ---'|
+                          S            river of ink
 ```
 
 - **Where:** round (565, 310), radius 118, between the old Lending Rocks and Skyglass Flats and clear of its neighbours.
-- **The library** is thirteen books as high as towers, 25 to 53 metres, on the topmost of three shelves of slate, in two rows that hold a court between them. People read behind lit windows in their backs. Where the rows meet stands the drum of the observatory under a dome of green copper, 90 metres over the sea. From the sea in the north one sees only the edges of its pages: a cliff of paper.
-- **Ink** falls from the end of the north arm into the Inkwell, and runs from there through the whole island to the sea, under three bridges.
-- **Ten quarters:** the landing and the lane Midnight Oil, crooked houses made of candle ends; the school on its yard, with the Late Bell, which is right once a day and proud of it; the court with the great orrery; the shelves; the Old Wing, where the books have fallen like dominoes and a tree has read its way through them; Lodestone Crag with a horseshoe as large as a gate; Skyglass Flats; the chalk down under the bones of a sea beast; Brushwork Cove; and Lending Rocks off the east shore.
+- **The castle outside** stands on the topmost of three terraces of slate, 15 m up. The rock goes on inside its walls, so that nobody sees where the cliff ends and the masons began. Two ranges meet at the great tower, about 95 m over the sea with the green dome on it; a high bridge joins them across the terraces.
+- **Ink** falls from the foot of the east range into the Inkwell and runs through the island to the sea, under three bridges.
+- **Ten quarters:** the landing and the village lane; the outer court with its gatehouse, glasshouse and boat stable; the forecourt with an orrery; the castle on its terraces; the Lost Wing, ruined and overgrown; Lodestone Crag; Skyglass Flats; the chalk down under the bones of a sea beast; Brushwork Cove; and Lending Rocks off the east shore.
+- **Twelve rooms on five levels.** Cellars: the Undercroft with the Unlit Lake, and the Stillroom, where potions are taught. Ground: the Stairwell, which is the middle of everything, and the Great Hall. Above: the Library, and the Scriptorium with the enchanting table. Then the upper stacks and the long schoolroom. In the towers: the Head's study and the hidden room. At the top: the dome. And behind its own door, the Lost Wing.
+- **The way up:** two flights in the Stairwell swing between landings by the clock, the same for everybody, and wait while anybody stands on them. The Riding Book goes up and down between the floors of the Library.
+- **The story, A Place Has Been Kept for You:** the letter, the robe (a student's gown in ink blue, unlike the Robe of the wardrobe and the Order robe of the Unlanded), three lessons, and **the Long Question** as the last test, since "exam" belongs to the rods.
+- **The lessons:** in potions one stirs, heats and stops at the right moment by the sound and colour of the kettle, and may then brew what `drinks.ts` pours, with no new luck above the cap; in enchanting one traces signs in the order the table shows them; in stars one joins the picture of the night.
+- **The Unwritten Relic,** above Silver and Star. It gives one of eight enchants that fill **both** slots of a rod and are worth about 40% an hour, a little above Silver and Star together (about 35%), so that nobody's enchants lose worth. Each shows on the rod for others. About 1 in 10,000 fish from level 120, certain at three times that, and one for passing the advanced lesson; never sold. Only at the castle's table, and only after the advanced lesson in enchanting. The pool is emptied before anything comes twice, as with every relic, and before one goes the page names what is lost from both slots.
 - **Four old places** keep their play, fish, people, errands and ids: Lending Rocks, Brushwork Cove, Skyglass Flats and Lodestone Rock.
 
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.

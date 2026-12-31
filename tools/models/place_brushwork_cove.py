@@ -35,33 +35,6 @@ def here(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
 
 
-@here("isle-brushwork-cove", sits="water")
-def isle_brushwork_cove(m, v):
-    """The crescent: white chalk with bands of grey flint in its side, a trodden way round it, and a little salt grass at the rim."""
-    land = [tuple(c) for c in SHAPE["land"]]
-    m.land(m.uneven(grow(land, 3), 6, 0.6), -1.5, -6, 6).paint("deepSand")
-    m.land(m.uneven(grow(land, 1.2), 4, 0.3), -0.2, -2.4, 1.4).paint("rockLight")
-    slab(m, grow(land, 0.35), LAWN - 0.5, 1.4).paint("ivoryShade")
-    slab(m, grow(land, 0.4), LAWN - 0.36, 0.12).paint("rockDark")
-    slab(m, land, LAWN, 0.5).paint("dustWhite")
-    slab(m, grow(land, -0.8), LAWN + 0.04, 0.1).paint("dustShade")
-    way = [(-10.8, -9), (-11.4, -3), (-9.6, 3.4), (-5, 8.6), (0, 9.6), (5, 8.6), (9.6, 3.4), (11.4, -3), (10.8, -9)]
-    for (ax, az), (bx, bz) in zip(way, way[1:]):
-        n = max(2, round(math.hypot(bx - ax, bz - az) / 1.2))
-        for i in range(n):
-            t = i / n
-            m.cylinder(m.between(0.7, 0.95), 0.03, 7).turn(i * 40).at(ax + (bx - ax) * t, LAWN + 0.04, az + (bz - az) * t).paint("dustWhite")
-    for x, z in ((-17.4, 0.6), (-16.6, 7.4), (-10.2, 13), (10.4, 13), (16.4, 8.2), (17.8, 1), (-13, -11), (13, -11)):
-        for k in range(3):
-            m.pyramid(0.16, m.between(0.3, 0.55), 0.12).turn(k * 50).at(x + (k - 1) * 0.2, LAWN + 0.03, z + (k % 2) * 0.2).paint(m.pick(("wheat", "shoreDry", "bluffGrassSun")))
-    for (ax, az), (bx, bz) in zip(land, land[1:] + land[:1]):
-        for t in (0.25, 0.75):
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            if z > 13 and abs(x) < 5:
-                continue
-            m.rock(m.between(0.45, 0.85), 0.24).at(x * 1.02, -0.3, z * 1.02).paint(m.pick(("dustShade", "ivoryShade", "rockLight")))
-
-
 @here("cove-square", variants=2)
 def cove_square(m, v):
     """A square to brush in: four pegs, string between them at shin height, darker chalk inside, a brush and a pan."""

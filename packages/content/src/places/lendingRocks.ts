@@ -1,12 +1,13 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './duskquill/at.ts';
 import shape from './lendingRocks.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 const outer = shape.outer as unknown as readonly Corner[];
 
-export const ROCKS_AT = { x: 560, z: 200 } as const;
+export const ROCKS_AT = OLD_AT.rocks;
 /** The way in, at the foot of the stack. */
 export const LENDING_DOOR = { x: 0, z: 2.6 } as const;
 /** The trolley out in the weather. */
@@ -41,15 +42,19 @@ export const LENDING_ROCKS: PlaceData = {
     ['rocks-sign', 3.2, LAWN, 6.4, -20],
     ['rocks-trolley', ROCKS_TROLLEY.x, LAWN, ROCKS_TROLLEY.z, 35],
     ['rocks-slab', 6.7, LAWN, 0.6, 20, 0],
-    ['rocks-slab', -6.9, LAWN, -0.6, -30, 1],
+    ['rocks-slab', -5.4, LAWN, -5.4, -30, 1],
     ['rocks-slab', 4.9, LAWN, -5.6, 70, 1],
   ],
   afloat: [
-    ['rocks-skerry', -13.6, -0.2, -6.4, 20],
+    ['rocks-skerry', -5.4, -0.2, -13.4, 20],
     ['rocks-skerry', 14.2, -0.3, -9, 130],
   ],
   land: { islet: outer },
-  walls: [...edgeWalls(outer, [{ x: 0, z: 8.8, width: 2.7, depth: 2 }])],
+  walls: edgeWalls(outer, [
+    { x: 0, z: 8.8, width: 2.7, depth: 2 },
+    // The bridge to the shore of Duskquill.
+    { x: -8.6, z: 0, width: 4, depth: 3.4 },
+  ]),
   waters: [],
   blocking: {
     'touch-bookmark': 0.9,

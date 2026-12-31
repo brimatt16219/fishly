@@ -1,9 +1,9 @@
 """
-The outlines of Wiseacre, the scholars' island (task 5.143). See `big_shape.py`.
+The outlines of Duskquill, the scholars' island (task 5.143). See `big_shape.py`.
 
-A library as large as a cliff stands in the north-west and holds its two arms round a court, on three
-shelves of slate that lie like books on a pile. Ink falls from the end of its north arm into a pool, and
-runs south from there to the sea. West of it is the school, south the lane by the landing, in the west the
+A castle stands in the north-west, on the topmost of three terraces of slate, and holds its two ranges
+round a forecourt. Ink falls from the foot of the north range into a pool, and runs south from there to the
+sea. South of it is the outer court with its wall, then the village lane by the landing, in the west the
 wing that nobody has been back to, in the south-west a crag of iron. East of it lie the chalk down, the
 cove behind it and the flats. x is east and z is south, and the first camera looks from the south-east.
 """
@@ -29,31 +29,23 @@ BOXES = {
     "cove": [34, -122, 122, -52],
 }
 #: Where the old places lie now.
-SPOTS = {"lending-rocks": (103, -35), "brushwork-cove": (58, -72), "skyglass-flats": (74, 32), "lodestone-rock": (-70, 54)}
-#: The middle of the drum under the observatory's dome, and the fronts of the two arms of books.
+SPOTS = {"lending-rocks": (107, -35), "brushwork-cove": (58, -72), "skyglass-flats": (74, 32), "lodestone-rock": (-70, 54)}
+#: The middle of the great tower, which has the dome of the observatory on it.
 DOME = (-60, -74)
-FRONTS = {"north": -72, "west": -58}
-#: The books that the library is: how wide, how deep, how high over the third shelf, which cover, and whether one goes in.
-#: The first eight stand in the north arm, from the drum to the east, and the others in the west arm, from the drum to the south.
-TOMES = [
-    (10.0, 14.6, 45, 0, 0), (8.0, 14.0, 53, 1, 0), (10.6, 14.8, 38, 2, 1), (7.4, 13.6, 46, 3, 0),
-    (9.6, 14.6, 33, 4, 0), (8.2, 14.0, 37, 0, 0), (9.0, 14.4, 25, 1, 0), (7.4, 13.0, 29, 3, 0),
-    (9.6, 13.6, 47, 3, 0), (8.0, 13.2, 39, 2, 0), (10.4, 14.0, 43, 0, 0), (7.6, 13.0, 28, 1, 0), (8.4, 13.4, 34, 4, 0),
+#: The parts of the castle: what each is, where the middle of its front is, and which way that looks.
+CASTLE = [
+    {"kind": "hall", "x": -36, "z": -71.6, "turn": 0},
+    {"kind": "keep", "x": -14.6, "z": -71.4, "turn": 0},
+    {"kind": "gate", "x": 3.4, "z": -71.4, "turn": 0},
+    {"kind": "east", "x": 19.4, "z": -72.4, "turn": 0},
+    {"kind": "library", "x": -57.6, "z": -52, "turn": 90},
+    {"kind": "middle", "x": -58, "z": -35.8, "turn": 90},
+    {"kind": "broken", "x": -58, "z": -20.8, "turn": 90},
 ]
-
-
-def standing():
-    """Where each of them stands: x and z of the middle of its back, and which way that looks."""
-    out, x, z = [], -46.4, -61.2
-    for i, (wide, *_rest) in enumerate(TOMES):
-        nudge = (0.0, 0.9, -0.5, 0.5, -0.7, 0.3, -0.3, 0.7, 0.2, -0.8, 0.5, -0.4, 0.3)[i]
-        if i < 8:
-            out.append((x + wide / 2, FRONTS["north"] + nudge, 0))
-            x += wide + 0.12
-        else:
-            out.append((FRONTS["west"] + nudge, z + wide / 2, 90))
-            z += wide + 0.12
-    return out
+#: The thin tower on the second terrace, and how far its two bridges reach from its middle.
+NEEDLE = {"x": -42.6, "z": -42.4, "north": -29.2, "west": -15.4}
+#: The tower on its own rock in the sea, and where its bridge comes to the castle.
+SEATOWER = {"x": -14.6, "z": -105, "to": -86.6}
 
 #: `turn`: which way it goes down, in degrees from +z over +x. x and z are the middle of its head.
 STAIRS = {
@@ -82,6 +74,8 @@ BRIDGES = {
     "court": {"from": (23.4, -13), "to": (32.4, -13), "half": 2.0, "high": 0.95},
     "school": {"from": (19.4, 36), "to": (28.6, 36), "half": 2.2, "high": 0.95},
     "shore": {"from": (22.6, 78), "to": (31.8, 78), "half": 1.8, "high": 0.95},
+    # Over the sea, to the rock with the lending library on it.
+    "rocks": {"from": (90.9, -35), "to": (99.4, -35), "half": 1.7, "high": 0.95},
 }
 
 INKWELL = {"x": 31.4, "z": -42, "r": 7.4}
@@ -137,18 +131,18 @@ BEHIND = [flats(a, 33.6) for a in range(-52, -241, -12)]
 WATER = [cove(14.6, -13.4), cove(10.6, -12.6), cove(9.4, -7), cove(8.9, -3), cove(5.0, -0.2), cove(0, 0.6), cove(-5.0, -0.2), cove(-8.9, -3), cove(-9.4, -7), cove(-10.6, -12.6), cove(-14.6, -13.4)]
 KEEP = [(-4, 94, 10), (28, 92, 9), *[(x, z, 7) for x, z in BEHIND], *[(x, z, 3) for x, z in WATER], (93, -36, 5), (-100, 40, 6), (77, -74, 6)]
 SAND = rough(
-    [(-34, 90), (-18, 95), (-4, 95.4), (10, 95), (20, 93.4), (34, 92.6), (41, 84), (45, 72), (48, 60), *BEHIND, (101, 8), (101, -4), (99, -16), (96, -26), (94, -36), (93, -46), (89, -56), (82, -62), (79.4, -70), (78.6, -80), *WATER, (38, -82), (36, -89), (24, -93), (6, -94), (-14, -95), (-34, -95), (-54, -96), (-68, -95), (-79, -89), (-84, -78), (-83, -62), (-83, -46), (-89, -36), (-100, -31), (-109, -22), (-111, -8), (-109, 6), (-103, 17), (-99, 28), (-101, 40), (-101, 54), (-98, 68), (-90, 79), (-78, 86), (-64, 86), (-52, 81), (-44, 82)],
+    [(-34, 90), (-18, 95), (-4, 95.4), (10, 95), (20, 93.4), (34, 92.6), (41, 84), (45, 72), (48, 60), *BEHIND, (101, 8), (100, -4), (97, -15), (95, -26), (94, -36), (93, -46), (89, -56), (82, -62), (79.4, -70), (78.6, -80), *WATER, (38, -82), (36, -89), (24, -93), (6, -94), (-14, -95), (-34, -95), (-54, -96), (-68, -95), (-79, -89), (-84, -78), (-83, -62), (-83, -46), (-89, -36), (-100, -31), (-109, -22), (-111, -8), (-109, 6), (-103, 17), (-99, 28), (-101, 40), (-101, 54), (-98, 68), (-90, 79), (-78, 86), (-64, 86), (-52, 81), (-44, 82)],
     151, 5, 1.0, KEEP,
 )
 INNER = [cove(14.4, -12), cove(9.8, -11.4), cove(8.6, -7), cove(8.2, -2.6), cove(4.6, 0.6), cove(0, 1.4), cove(-4.6, 0.6), cove(-8.2, -2.6), cove(-8.6, -7), cove(-9.8, -11.4), cove(-14.4, -12)]
-#: The turf west of the ink, with the library on it, and east of it, with the down.
+#: The turf west of the ink, with the castle on it, and east of it, with the down.
 WEST = [(-6, 88), (8, 88), (18, 87.4), *W_BANK[-2::-1], *WELL[:15]]
 EAST = [*WELL[15:], *E_BANK[:-1], (36, 86), (38.6, 78), (41.6, 68), (45, 58)]
 ROUND_FLATS = [flats(a, 36.4) for a in range(-60, -236, -11)]
 TURF_WEST = rough([*WEST, (31.4, -64), (33, -70), (32.4, -84), (22, -89.4), (6, -91), (-14, -92), (-34, -92), (-54, -92.6), (-67, -91.6), (-76, -86), (-80.4, -77), (-79.6, -62), (-79.6, -46), (-85, -33), (-98, -27.6), (-105.6, -20), (-107, -8), (-105, 4), (-99, 14), (-94, 24), (-96, 38), (-96, 54), (-93, 66), (-86, 75), (-76, 80.6), (-64, 80.6), (-53, 77), (-44, 77.6), (-34, 84), (-18, 88)], 152, 5, 0.6, [*KEEP, *[(x, z, 5) for x, z in (*W_BANK, *WELL)]])
 TURF_EAST = rough([*EAST, *ROUND_FLATS, (97, 6), (97, -6), (95, -17), (92, -27), (90.6, -37), (89, -46), (84, -54), (77.6, -60), (75.4, -68), (75.6, -76), *INNER, (40.4, -78), (39, -70), (39.4, -65), (36, -64)], 153, 5, 0.6, [*KEEP, *[(x, z, 5) for x, z in (*E_BANK, *WELL, *ROUND_FLATS)], *[(x, z, 3) for x, z in INNER]])
 
-# --- The three shelves of the library, which hold a court between them ---------------------------------
+# --- The three terraces of the castle, which hold a forecourt between them ---------------------------------
 FIRST = rough([(22, -88.6), (4, -90), (-20, -91), (-54, -91), (-66, -90), (-75, -84.6), (-79, -76), (-78, -60), (-78, -45), (-84, -31), (-97, -25.6), (-103.6, -18), (-104.6, -7), (-102, 3), (-96, 10), (-84, 13.8), (-72, 14.6), (-62, 13), (-55, 7), (-46, 2.4), (-32, 1), (-22, -1), (-18, -6), (-18.6, -14), (-16, -24), (-8, -29), (4, -30), (13, -31), (20, -35), (23.4, -44), (25.4, -58), (28, -70), (28, -84)], 161, 5, 0.7, [(4, -30, 7), (-18, -6, 5), (-72, 14.6, 5)])
 SECOND = rough([(23, -87), (4, -88.6), (-20, -89.6), (-54, -89.6), (-65, -88.6), (-73.6, -83.4), (-77.4, -75), (-76.4, -60), (-76.4, -44), (-75, -30), (-74, -16), (-66, -8), (-52, -6.4), (-38, -7), (-31.6, -11), (-31, -17), (-32, -27), (-29.4, -38), (-21, -45), (-8, -47.4), (4, -47.6), (15, -50), (21, -56), (24, -66), (26, -76)], 162, 5, 0.6, [(-8, -47.4, 6), (-31, -17, 6)])
 THIRD = rough([(27, -64), (30.6, -67), (31, -74), (28.6, -82), (22, -85.6), (4, -87.2), (-20, -88.2), (-54, -88.2), (-64, -87.4), (-72.4, -82), (-76, -74), (-75, -60), (-75, -44), (-73.6, -30), (-72.4, -18), (-66, -12), (-54, -11), (-47.4, -14), (-45.6, -22), (-45.6, -32), (-46.6, -44), (-43, -54), (-34, -60), (-20, -62), (-4, -60.6), (11, -61), (20, -62)], 163, 5, 0.5, [(11, -61, 5), (-45.6, -30, 6), (29, -66, 7)])
@@ -157,7 +151,7 @@ CRAG = rough([(-52, 50), (-52.6, 60), (-57, 70), (-66, 76), (-77, 76.4), (-87, 7
 #: The chalk down with its crest, between the flats and the cove.
 DOWN = rough([(44, -28), (45.4, -38), (49.4, -45), (56, -48), (70, -48), (80, -45), (86.6, -38), (89, -27), (91, -16), (88, -9), (79, -9.4), (70, -11.4), (60, -12.6), (50, -14), (44.6, -20)], 166, 5, 0.7, [(44, -28, 5), (64, -48, 5), (60, -12.6, 5)])
 CREST = rough([(56, -30), (56.6, -38), (62, -42.6), (70, -43), (77, -39), (78, -30), (77.4, -22), (71, -17.6), (62, -18), (56.4, -23)], 167, 4, 0.5, [(56, -30, 5), (78, -30, 5)])
-#: The school stands on a yard of its own, a man's height over the lawns.
+#: The outer court lies on a yard of its own, a man's height over the lawns.
 YARD = rough([(-6, 60.4), (4, 60.4), (12, 59.6), (12.6, 48), (12.4, 36), (12.6, 22), (12, 9.6), (4, 8.6), (-5, 8.6), (-18, 8.6), (-30, 9.6), (-37.4, 12), (-38, 26), (-38, 42), (-37.4, 56), (-30, 60), (-18, 60.4)], 168, 6, 0.0)
 #: Each kind of high ground: how high, on what it lies, and its outline. The highest come first.
 HIGH = {
@@ -188,16 +182,16 @@ WAYS = {
     "over": [(32.4, -13), (36, -13), (36.4, -24), (38, -28)],
     "west": [(-46.6, 54), (-46, 42), (-48, 30), (-58, 25), (-72, 24)],
     "wing": [(-72, 21.4), (-72, 14.6), (-72, 4), (-70, -2), (-58, -1), (-44, -3), (-30, -5), (-18, -6)],
-    "aisle": [(-72, 4), (-79, -4), (-80.6, -13), (-86.6, -13), (-94, -11)],
-    "crag-north": [(-72, 24), (-72, 28.6), (-72, 34.6), (-72, 38)],
+    "aisle": [(-72, 4), (-79, -4), (-80.6, -13), (-86.6, -13), (-89.4, -13)],
+    "crag-north": [(-72, 24), (-72, 28.6), (-72, 34.6), (-72, 40)],
     "crag": [(-47, 50), (-52, 50), (-55, 50)],
-    "ring": [(-55, 50), (-55, 60), (-63, 68), (-76, 69), (-85.4, 60), (-85.6, 48), (-79, 40), (-72, 38), (-61, 40.6), (-55, 50)],
+    "ring": [(-55, 50), (-57.4, 55), (-60.4, 62.6), (-68, 66.8), (-76, 66), (-84, 62), (-86.8, 55), (-85.6, 47), (-79, 42), (-72, 40.4), (-63, 42.4), (-57, 47), (-55, 50)],
     "west-shore": [(-72, 24), (-86, 24), (-96, 30), (-100, 40)],
     "first": [(4, -30), (4, -35), (-8, -36), (-8, -39), (-16, -34), (-23, -22), (-22.6, -17), (-21, -8), (-18, -6)],
     "first-east": [(4, -35), (14, -39), (18, -44)],
     "second": [(-8, -47.4), (-8, -51), (2, -51), (11, -49.4), (11, -51.8)],
     "second-west": [(-8, -51), (-22, -50), (-34, -40), (-36.4, -30), (-34, -17), (-31, -17)],
-    "third": [(11, -61), (11, -66), (22, -68), (27, -70)],
+    "third": [(11, -61), (11, -66), (18, -67), (22, -66.4)],
     "third-west": [(11, -66), (-6, -66), (-26, -66), (-42, -62), (-51, -50), (-51, -30), (-51, -18)],
     "third-stair": [(-51, -30), (-45.6, -30)],
     "down": [(44, -28), (48, -29), (56, -30)],
@@ -209,15 +203,15 @@ WAYS = {
     "cove": [(64, -54), (62, -58), (52, -60), (42, -64), (42, -72)],
     "cove-east": [(62, -58), (72, -62), (74, -72)],
     "inkwell": [(42, -64), (41, -54), (43, -46), (41.4, -37), (38, -28)],
-    "rocks": [(78, -8), (90, -4), (95, -14), (92, -26), (92, -34)],
+    "rocks": [(78, -8), (90, -4), (95, -14), (91, -26), (89.4, -34)],
     "bench-east": [(60, -6.6), (72, -7), (78, -8)],
 }
 
 if __name__ == "__main__":
     write(
-        "wiseacre",
+        "duskquill",
         BOXES,
-        {"sand": {"coast": SAND}, "lawn": {"west": TURF_WEST, "east": TURF_EAST}, **{key: {key: corners} for key, (_, _, corners) in HIGH.items()}},
+        {"ink": INK, "sand": {"coast": SAND}, "lawn": {"west": TURF_WEST, "east": TURF_EAST}, **{key: {key: corners} for key, (_, _, corners) in HIGH.items()}},
         levels=LEVELS,
         sand=SAND,
         turf={"west": TURF_WEST, "east": TURF_EAST},
@@ -228,7 +222,10 @@ if __name__ == "__main__":
         bridges=BRIDGES,
         inkwell=INKWELL,
         ink=INK,
+        river=RIVER,
         dome=DOME,
-        tomes=[{"wide": w, "deep": d, "high": h, "cover": c, "door": k, "x": x, "z": z, "turn": t} for (w, d, h, c, k), (x, z, t) in zip(TOMES, standing())],
+        castle=CASTLE,
+        needle=NEEDLE,
+        seatower=SEATOWER,
         ways=WAYS,
     )

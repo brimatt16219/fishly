@@ -2,22 +2,24 @@
  * Lodestone Rock (task 5.23): a ring of rock round a pool, and in the pool a black stone that
  * draws everything to it. A bobber does not stay where it came down: it slides to the stone,
  * and what it passes on the way decides who bites (`src/lodestone.ts`). Its outlines are in
- * `lodestoneRock.json`, which Blender reads too (tools/models/place_lodestone_rock.py).
+ * `lodestoneRock.json`. It lies on the crag of Duskquill, whose outlines are in `duskquill.json`.
  */
 
 import { edgeWalls } from '../maps/edges.ts';
-import { DECK, LAWN, type Row } from '../maps/rows.ts';
+import { DECK, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { LEVEL, OLD_AT } from './duskquill/at.ts';
 import shape from './lodestoneRock.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const LODESTONE_AT = { x: 820, z: -560 } as const;
+export const LODESTONE_AT = OLD_AT.lodestone;
+/** The height of its ground: the crag of iron that Duskquill has in the south-west. */
+export const LODE_GROUND = LEVEL.crag;
 export const LODESTONE_SHAPE = shape;
 /** The height of the pool. */
-export const LODE_POOL_Y = LAWN - 0.12;
+export const LODE_POOL_Y = LODE_GROUND - 0.12;
 
-const land = shape.land as unknown as readonly Corner[];
 const lagoon = shape.lagoon as unknown as readonly Corner[];
 
 const THINGS: readonly Row[] = [
@@ -33,14 +35,14 @@ const THINGS: readonly Row[] = [
       i > 1 ? 1 : 0,
     ],
   ),
-  ['lode-spur', shape.spur.x, LAWN, shape.spur.z, 0],
-  ['lode-table', 5.4, LAWN, 13.6, -20],
-  ['lode-cabin', 13.6, LAWN, 6.6, -70],
-  ['lode-scrap', -13.4, LAWN, 6, 114, 0],
-  ['lode-scrap', 13.9, LAWN, -4.6, 288, 1],
-  ['lode-scrap', 4.6, LAWN, -13.8, 342, 2],
-  ['lode-scrap', -14, LAWN, -5.4, 69, 1],
-  ['lode-scrap', -6.6, LAWN, 13.1, 153, 2],
+  ['lode-spur', shape.spur.x, LODE_GROUND, shape.spur.z, 0],
+  ['lode-table', 5.4, LODE_GROUND, 15.4, -20],
+  ['lode-cabin', 13.6, LODE_GROUND, 6.6, -70],
+  ['lode-scrap', -13.4, LODE_GROUND, 6, 114, 0],
+  ['lode-scrap', 14.8, LODE_GROUND, -10.6, 288, 1],
+  ['lode-scrap', 4.2, LODE_GROUND, -15.8, 342, 2],
+  ['lode-scrap', -9.6, LODE_GROUND, -13.6, 69, 1],
+  ['lode-scrap', -7.6, LODE_GROUND, 15.8, 153, 2],
 ];
 
 export const LODESTONE_ROCK: PlaceData = {
@@ -52,21 +54,21 @@ export const LODESTONE_ROCK: PlaceData = {
     radius: 26,
   },
   area: 'far-isles',
-  shore: [['isle-lodestone-rock', 0, 0, 0]],
+  shore: [],
   walkways: [
     ['dock-straight', 0, 0, 18.9],
     ['dock-end', 0, 0, 22.2],
   ],
   lamps: [
     ['lantern-post', 1.2, DECK, 21.9],
-    ['lode-lamp', -3.2, LAWN, 13.4],
-    ['lode-lamp', 11.4, LAWN, 9.8],
-    ['lode-lamp', -12, LAWN, -9],
-    ['lode-lamp', 9.8, LAWN, -11],
+    ['lode-lamp', -3.2, LODE_GROUND, 15.2],
+    ['lode-lamp', 11.4, LODE_GROUND, 9.8],
+    ['lode-lamp', -12.6, LODE_GROUND, -13.4],
+    ['lode-lamp', 11, LODE_GROUND, -14.4],
   ],
   things: THINGS,
-  land: { ring: land },
-  walls: [...edgeWalls(land, [{ x: 0, z: 16.6, width: 2.7, depth: 2 }]), ...edgeWalls(lagoon, [])],
+  land: {},
+  walls: edgeWalls(lagoon, []),
   waters: [],
   pools: [{ habitat: 'sliding-water', y: LODE_POOL_Y, outline: lagoon }],
   blocking: {

@@ -1,6 +1,5 @@
-import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { LODESTONE_AT, LODESTONE_SHAPE } from './lodestoneRock.ts';
+import { LODE_GROUND, LODESTONE_AT, LODESTONE_SHAPE } from './lodestoneRock.ts';
 
 /**
  * Who is on Lodestone Rock: a knight in full armour, who came to look at the stone and has
@@ -21,7 +20,7 @@ export const LODESTONE_FOLK: readonly Townsperson[] = [
     name: 'Sir Tancred Tinn',
     role: 'Knight, just passing',
     ...at(spur.x, spur.z + 1.05),
-    y: LAWN,
+    y: LODE_GROUND,
     turn: 0,
     reach: 2.6,
     greeting: 'Forgive me if I do not bow.',
@@ -52,7 +51,7 @@ export const LODESTONE_FOLK: readonly Townsperson[] = [
     name: 'Dorrit Hasp',
     role: 'Cobbler, no nails',
     ...at(12.9, 9.4),
-    y: LAWN,
+    y: LODE_GROUND,
     turn: -30,
     reach: 2.3,
     greeting: 'Buttons? Bone or horn?',
@@ -111,9 +110,9 @@ export const LODESTONE_QUESTS: readonly Quest[] = [
           label: 'Pull something off',
           reach: 2.2,
           spots: [
-            { id: 'spoon', ...at(-13.4, 6), y: LAWN },
-            { id: 'key', ...at(13.9, -4.6), y: LAWN },
-            { id: 'kettle', ...at(4.6, -13.8), y: LAWN },
+            { id: 'spoon', ...at(-13.4, 6), y: LODE_GROUND },
+            { id: 'key', ...at(14.8, -10.6), y: LODE_GROUND },
+            { id: 'kettle', ...at(4.2, -15.8), y: LODE_GROUND },
           ],
           reads: [
             'A spoon, with a crest on it. A key to a castle, by its size. And a kettle, still warm.',
@@ -239,7 +238,7 @@ export const LODESTONE_HIDDEN: readonly HiddenPlace[] = [
     hint: 'Ten compasses on Lodestone Rock. One does not agree.',
     label: 'Look at the compasses',
     ...at(5, 12.2),
-    y: LAWN,
+    y: LODE_GROUND,
     reach: 1.5,
     lines: [
       'Nine compasses, and all of them point at the stone. The tenth points at you.',
@@ -254,7 +253,7 @@ export const LODESTONE_HIDDEN: readonly HiddenPlace[] = [
     hint: 'A knight has had years to write on the rock behind him.',
     label: 'Look behind the spur',
     ...at(spur.x + 2.3, spur.z - 0.6),
-    y: LAWN,
+    y: LODE_GROUND,
     reach: 1.3,
     lines: [
       'Scratched in with a gauntlet, line under line: "I shall leave on Monday."',
