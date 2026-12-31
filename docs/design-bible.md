@@ -470,6 +470,36 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
 - **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
 
+#### Wiseacre, the scholars' island (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** three moods on one island: a living school, grand and busy; cosy and magical, with candles and floating books; and an old wing, lost and overgrown, where books whisper. Its landmark is a library as big as a cliff with the dome of an observatory on it. To use: a few small harmless spells while fishing; a big book to ride between the floors; a telescope that shows another picture of stars each night, gives a small reward and tells when rare fish come; short lessons and an exam, with a robe as the prize. The four rods of the table in "Rods with a moment". Everything else here is **proposed**. Built in task 5.143.
+
+```
+   N   cliff of page edges
+    .-----------------------------.        COVE (Brushwork)
+   |  DOME .--.  n o r t h  arm   |         .--U--.
+   |  92 m (  )|||||||||||||||||| |~ ink   |      |
+   |       '--'  third shelf 15 m |  falls  '-.   |
+   |  west ||  .----------------- '--.  |    CHALK DOWN 8 m    Lending
+ W |  arm  ||  |  second 9.6 m      | (Inkwell) ( bones of a )==Rocks  E
+   |       ||  |  .-- first 4.8 --. |  ||      ( sea beast  )
+  OLD WING ||  | |    THE COURT   |   =||= bridge
+ (fallen books,'-'     orrery         ||      .----------.
+  heap 8 m)      .--------------.     ||     |  SKYGLASS  |
+    '--- way ----|  THE SCHOOL  |    =||=    |   FLATS    |
+  LODESTONE      |  yard 3 m    |     ||     |            |
+  CRAG 5.6 m     '--Late Bell---'     ||      '----------'
+ (pool, magnet)     MIDNIGHT OIL     =||=
+      '-------- lane --- landing ------'|
+                          S          river of ink
+```
+
+- **Where:** round (565, 310), radius 118, between the old Lending Rocks and Skyglass Flats and clear of its neighbours.
+- **The library** is thirteen books as high as towers, 25 to 53 metres, on the topmost of three shelves of slate, in two rows that hold a court between them. People read behind lit windows in their backs. Where the rows meet stands the drum of the observatory under a dome of green copper, 90 metres over the sea. From the sea in the north one sees only the edges of its pages: a cliff of paper.
+- **Ink** falls from the end of the north arm into the Inkwell, and runs from there through the whole island to the sea, under three bridges.
+- **Ten quarters:** the landing and the lane Midnight Oil, crooked houses made of candle ends; the school on its yard, with the Late Bell, which is right once a day and proud of it; the court with the great orrery; the shelves; the Old Wing, where the books have fallen like dominoes and a tree has read its way through them; Lodestone Crag with a horseshoe as large as a gate; Skyglass Flats; the chalk down under the bones of a sea beast; Brushwork Cove; and Lending Rocks off the east shore.
+- **Four old places** keep their play, fish, people, errands and ids: Lending Rocks, Brushwork Cove, Skyglass Flats and Lodestone Rock.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.

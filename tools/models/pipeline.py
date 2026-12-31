@@ -318,6 +318,8 @@ MODULES = (
     "place_thunderhearth_things",
     "place_thunderhearth_folk",
     "place_thunderhearth_gear",
+    "place_wiseacre",
+    "place_wiseacre_library",
     "inside_glass_engine",
     "inside_the_hush",
     "inside_longwhile",

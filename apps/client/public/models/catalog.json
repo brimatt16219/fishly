@@ -306,7 +306,18 @@
   "islet-thunderhearth-copper": "islet-thunderhearth-copper.glb",
   "islet-thunderhearth-cone": "islet-thunderhearth-cone.glb",
   "islet-thunderhearth": "islet-thunderhearth.glb",
-  "inside-thunderhearth": "inside-thunderhearth.glb"
+  "inside-thunderhearth": "inside-thunderhearth.glb",
+  "islet-wiseacre-arrival": "islet-wiseacre-arrival.glb",
+  "islet-wiseacre-quad": "islet-wiseacre-quad.glb",
+  "islet-wiseacre-court": "islet-wiseacre-court.glb",
+  "islet-wiseacre-shelves": "islet-wiseacre-shelves.glb",
+  "islet-wiseacre-corner": "islet-wiseacre-corner.glb",
+  "islet-wiseacre-wing": "islet-wiseacre-wing.glb",
+  "islet-wiseacre-flats": "islet-wiseacre-flats.glb",
+  "islet-wiseacre-down": "islet-wiseacre-down.glb",
+  "islet-wiseacre-cove": "islet-wiseacre-cove.glb",
+  "islet-wiseacre-crag": "islet-wiseacre-crag.glb",
+  "islet-wiseacre-library": "islet-wiseacre-library.glb"
  },
  "models": [
   {
@@ -219180,6 +219191,605 @@
       -0.12,
       1.08,
       0.221
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-arrival",
+   "group": "islet-wiseacre-arrival",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-arrival__0",
+     "triangles": 2082,
+     "min": [
+      -61.4,
+      -6.5,
+      44.6
+     ],
+     "max": [
+      51.4,
+      1.731,
+      112.807
+     ],
+     "lights": [],
+     "feet": [
+      -61.4,
+      44.6,
+      51.4,
+      112.807
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-quad",
+   "group": "islet-wiseacre-quad",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-quad__0",
+     "triangles": 6168,
+     "min": [
+      -61.4,
+      -6.5,
+      -13.4
+     ],
+     "max": [
+      51.4,
+      4.94,
+      79.4
+     ],
+     "lights": [],
+     "feet": [
+      -61.4,
+      -13.4,
+      51.4,
+      79.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-court",
+   "group": "islet-wiseacre-court",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-court__0",
+     "triangles": 4211,
+     "min": [
+      -61.4,
+      -6.5,
+      -53.4
+     ],
+     "max": [
+      51.4,
+      9.67,
+      21.4
+     ],
+     "lights": [],
+     "feet": [
+      -61.4,
+      -53.4,
+      51.4,
+      21.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-shelves",
+   "group": "islet-wiseacre-shelves",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-shelves__0",
+     "triangles": 9856,
+     "min": [
+      -61.4,
+      -6.5,
+      -113.33
+     ],
+     "max": [
+      51.4,
+      15.07,
+      -18.6
+     ],
+     "lights": [],
+     "feet": [
+      -61.4,
+      -113.33,
+      51.4,
+      -18.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-corner",
+   "group": "islet-wiseacre-corner",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-corner__0",
+     "triangles": 4658,
+     "min": [
+      -115.635,
+      -6.5,
+      -114.332
+     ],
+     "max": [
+      -26.6,
+      15.07,
+      -24.585
+     ],
+     "lights": [],
+     "feet": [
+      -115.635,
+      -114.332,
+      -26.6,
+      -24.585
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-wing",
+   "group": "islet-wiseacre-wing",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-wing__0",
+     "triangles": 8809,
+     "min": [
+      -129.109,
+      -6.5,
+      -59.4
+     ],
+     "max": [
+      -26.6,
+      15.07,
+      43.4
+     ],
+     "lights": [],
+     "feet": [
+      -129.109,
+      -59.4,
+      -26.6,
+      43.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-flats",
+   "group": "islet-wiseacre-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-flats__0",
+     "triangles": 1530,
+     "min": [
+      16.423,
+      -6.5,
+      -23.4
+     ],
+     "max": [
+      118.4,
+      1.0,
+      124.788
+     ],
+     "lights": [],
+     "feet": [
+      16.423,
+      -23.4,
+      118.4,
+      124.788
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-down",
+   "group": "islet-wiseacre-down",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-down__0",
+     "triangles": 3926,
+     "min": [
+      16.6,
+      -6.5,
+      -69.4
+     ],
+     "max": [
+      120.761,
+      8.25,
+      11.4
+     ],
+     "lights": [],
+     "feet": [
+      16.6,
+      -69.4,
+      120.761,
+      11.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-cove",
+   "group": "islet-wiseacre-cove",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-cove__0",
+     "triangles": 1274,
+     "min": [
+      16.6,
+      -6.5,
+      -114.604
+     ],
+     "max": [
+      120.257,
+      1.352,
+      -34.6
+     ],
+     "lights": [],
+     "feet": [
+      16.6,
+      -114.604,
+      120.257,
+      -34.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-wiseacre-crag",
+   "group": "islet-wiseacre-crag",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-wiseacre-crag__0",
+     "triangles": 4639,
+     "min": [
+      -125.114,
+      -6.5,
+      8.6
+     ],
+     "max": [
+      -26.6,
+      5.946,
+      104.216
+     ],
+     "lights": [],
+     "feet": [
+      -125.114,
+      8.6,
+      -26.6,
+      104.216
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wise-tome",
+   "group": "islet-wiseacre-library",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wise-tome__0",
+     "triangles": 1040,
+     "min": [
+      -5.22,
+      -0.924,
+      -14.6
+     ],
+     "max": [
+      5.822,
+      47.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -5.0,
+      -14.6,
+      5.0,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__1",
+     "triangles": 1218,
+     "min": [
+      -4.687,
+      -0.6,
+      -14.0
+     ],
+     "max": [
+      4.22,
+      55.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.0,
+      -14.0,
+      4.0,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__2",
+     "triangles": 1024,
+     "min": [
+      -5.52,
+      -0.638,
+      -14.8
+     ],
+     "max": [
+      5.888,
+      40.8,
+      4.4
+     ],
+     "lights": [
+      [
+       -2.7,
+       3.0,
+       4.0
+      ],
+      [
+       2.7,
+       3.0,
+       4.0
+      ]
+     ],
+     "feet": [
+      -5.3,
+      -14.8,
+      5.3,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__3",
+     "triangles": 980,
+     "min": [
+      -4.439,
+      -0.636,
+      -13.6
+     ],
+     "max": [
+      3.92,
+      48.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -3.7,
+      -13.6,
+      3.7,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__4",
+     "triangles": 898,
+     "min": [
+      -5.02,
+      -0.871,
+      -14.6
+     ],
+     "max": [
+      5.66,
+      35.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.8,
+      -14.6,
+      4.8,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__5",
+     "triangles": 868,
+     "min": [
+      -5.043,
+      -0.6,
+      -14.0
+     ],
+     "max": [
+      4.32,
+      39.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.1,
+      -14.0,
+      4.1,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__6",
+     "triangles": 716,
+     "min": [
+      -4.72,
+      -0.6,
+      -14.4
+     ],
+     "max": [
+      5.008,
+      27.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.5,
+      -14.4,
+      4.5,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__7",
+     "triangles": 840,
+     "min": [
+      -4.639,
+      -0.699,
+      -13.0
+     ],
+     "max": [
+      3.92,
+      31.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -3.7,
+      -13.0,
+      3.7,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__8",
+     "triangles": 1090,
+     "min": [
+      -5.02,
+      -0.724,
+      -13.6
+     ],
+     "max": [
+      5.484,
+      49.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.8,
+      -13.6,
+      4.8,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__9",
+     "triangles": 952,
+     "min": [
+      -4.868,
+      -0.733,
+      -13.2
+     ],
+     "max": [
+      4.22,
+      41.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.0,
+      -13.2,
+      4.0,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__10",
+     "triangles": 1114,
+     "min": [
+      -5.42,
+      -0.928,
+      -14.0
+     ],
+     "max": [
+      5.799,
+      45.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -5.2,
+      -14.0,
+      5.2,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__11",
+     "triangles": 696,
+     "min": [
+      -4.419,
+      -0.809,
+      -13.0
+     ],
+     "max": [
+      4.02,
+      30.8,
+      2.392
+     ],
+     "lights": [],
+     "feet": [
+      -3.8,
+      -13.0,
+      3.8,
+      1.7
+     ]
+    },
+    {
+     "node": "wise-tome__12",
+     "triangles": 824,
+     "min": [
+      -4.42,
+      -0.6,
+      -13.4
+     ],
+     "max": [
+      4.907,
+      36.8,
+      3.16
+     ],
+     "lights": [],
+     "feet": [
+      -4.2,
+      -13.4,
+      4.2,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wise-dome",
+   "group": "islet-wiseacre-library",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wise-dome__0",
+     "triangles": 2328,
+     "min": [
+      -15.2,
+      -0.6,
+      -15.2
+     ],
+     "max": [
+      15.2,
+      85.236,
+      15.2
+     ],
+     "lights": [],
+     "feet": [
+      -13.2,
+      -13.2,
+      13.2,
+      13.2
      ]
     }
    ]
