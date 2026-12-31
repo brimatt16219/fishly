@@ -724,9 +724,9 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
       tone(kit, out, when, { wave: 'sine', from: 196, to: 147, peak: 0.12, decay: 1.1 }),
     // The birds stop, and something very large hums.
     momentEclipse: (kit, out, when) => {
-      tone(kit, out, when, { wave: 'sine', from: 73, to: 65, peak: 0.26, decay: 2.4 });
-      tone(kit, out, when + 0.05, { wave: 'triangle', from: 220, peak: 0.08, decay: 1.8 });
-      tone(kit, out, when + 0.1, { wave: 'triangle', from: 330, peak: 0.06, decay: 1.8 });
+      tone(kit, out, when, { wave: 'sine', from: 73, to: 65, peak: 0.26, decay: 1.8 });
+      tone(kit, out, when + 0.05, { wave: 'triangle', from: 220, peak: 0.08, decay: 1.6 });
+      tone(kit, out, when + 0.1, { wave: 'triangle', from: 330, peak: 0.06, decay: 1.6 });
       return hiss(kit, out, when, {
         filter: 'lowpass',
         from: 200,
