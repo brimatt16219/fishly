@@ -1,6 +1,8 @@
 import { RODS } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { startFight } from './fight.ts';
+import { gearOf } from './gear.ts';
 import { lungesOf } from './moments.ts';
 import {
   barWidth,
@@ -11,6 +13,8 @@ import {
   startReel,
   stepReel as step,
 } from './reel.ts';
+import { playWithoutSteering } from './reelBot.ts';
+import { weatherKind } from './weather.ts';
 
 const stepReel = (...all: Parameters<typeof step>): void => {
   const before = all[0].step;
@@ -165,5 +169,24 @@ describe('the stone of The Cornerstone', () => {
       return state.step;
     };
     expect(across(setup)).toBeGreaterThan(across(plain) * 1.1);
+  });
+
+  it('is not so wide that it lands fish by itself', () => {
+    const at = { area: 'far-isles', time: 'day', streak: 0 } as const;
+    const sky = weatherKind(CONTENT.weather, 'clear');
+    const gear = gearOf(
+      { rod: rodOf('cornerstone-rod'), enchants: [], charms: [] },
+      { ...at, sky },
+    );
+    const rare = CONTENT.fish.filter(({ rarity }) => rarity === 'rare' || rarity === 'epic');
+    let [landed, fights] = [0, 0];
+    for (const [seed, { id }] of rare.filter((_, i) => i % 6 === 0).entries()) {
+      for (const holding of [false, true]) {
+        const { setup, path } = startFight(CONTENT, id, gear.stats, seed, gear);
+        if (playWithoutSteering(setup, path, holding).outcome === 'landed') landed++;
+        fights++;
+      }
+    }
+    expect(landed / fights).toBeLessThan(0.11);
   });
 });

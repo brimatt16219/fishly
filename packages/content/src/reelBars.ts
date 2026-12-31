@@ -943,10 +943,10 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // Bricks, each with a number, and the one that all of it stands on.
   'cornerstone-rod': {
     rim: 'R',
-    track: 'C',
+    track: 'z',
     rest: 'c',
     fill: 'h',
-    grain: 's',
+    grain: 'Y',
     weave: WEAVE.brick,
     mark: 'g',
     fish: FISH.plain,
@@ -965,7 +965,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     track: 'K',
     rest: 'q',
     fill: 'M',
-    grain: 'v',
+    grain: 'a',
     weave: WEAVE.cloth,
     mark: 'y',
     fish: FISH.round,
@@ -1011,7 +1011,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     fill: 'i',
     grain: 'M',
     weave: WEAVE.rungs,
-    mark: 'g',
+    mark: 'Y',
     fish: FISH.long,
     cap: art(
       '...M../...M../...M../...W../...M../...M../...M../...W../...M../...M../..gMg./.gGMGg/gGGGGg/gG.G.g/.g.k.g/..kkg./...k../..kkk./..GGG.',

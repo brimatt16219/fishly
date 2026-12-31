@@ -75,8 +75,15 @@ const dockOf = (at: OldSpot, { dock }: PlaceData): PlaceData['dock'] => {
   });
   return { ...by(dock), moorings: dock.moorings.map(by) };
 };
+const dull = dockOf('dullstone', DULLSTONE);
 export const OLD_DOCKS = [
-  dockOf('dullstone', DULLSTONE),
+  // The large boat lies with its bow to the open sea, away from the palace.
+  {
+    ...dull,
+    moorings: dull.moorings.map((one) =>
+      one.turn === -90 ? { ...one, x: round(one.x + 3), z: round(one.z - 0.2), turn: 90 } : one,
+    ),
+  },
   dockOf('seven', SEVEN_ALONE),
   dockOf('turtle', TURNTURTLE),
 ];

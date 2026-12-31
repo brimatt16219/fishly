@@ -2140,12 +2140,12 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | Rod                      | Level | Lure / luck / Control / Calm / kg | Coins an hour                             | Its way                                                              |
 | ------------------------ | ----- | --------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
 | A Fine Point, showpiece  | 118   | 88 / 285 / 33 / 33 / 120,000      | 19,880                                    | 1,900,000 coins in the Cloakroom, whose door asks for five fish       |
-| The Cornerstone, shop    | 84    | 66 / 214 / 38 / 34 / 62,000       | 12,760                                    | 460,000 coins at Mags Trowel's                                       |
+| The Cornerstone, shop    | 84    | 66 / 214 / 4 / 34 / 62,000        | 12,420                                    | 460,000 coins at Mags Trowel's                                       |
 | Shall We, tale           | 108   | 74 / 232 / 33 / 34 / 66,000       | 15,520 for whoever takes the bigger one   | Regrets Only                                                         |
 | The Pretender, the fourth | 96   | 80 / 246 / 31 / 32 / 52,000       | 12,060 for the stand-in, more for people  | One Too Many, an errand of Isolde Varnish's                          |
 
 - **A Fine Point** is a duelling foil. After 2.6 seconds on the fish it lunges three times, 0.3 seconds apart. Each lunge that finds the fish on the bar brings 0.72 seconds, and the last one pins it for 1.2.
-- **The Cornerstone** has a bar 45% wider that starts and stops 38% slower. Four seconds on the fish without a slip bring a dressed stone down on it: 2.4 seconds, and the fish stops for one.
+- **The Cornerstone** has a bar 35% wider that starts and stops 38% slower. Its Control is only 4: with that of its level, the bar would be so wide that it lands nearly every fish by itself, and a test watches for it. Four seconds on the fish without a slip bring a dressed stone down on it: 2.4 seconds, and the fish stops for one.
 - **Shall We** brings up two shadows five seconds before the bite. The second button says which of them is to have the bait. The page is told what any bite tells, how big and how it moves, and never which fish. Whoever pulls in the line after looking waits longer for the next bite, so nobody looks at pair after pair for nothing.
 - **The Pretender** has a dark fish swimming round the light one. 1.4 seconds on the light one and clear of the dark one bring 1.4 more; 1.1 seconds over the dark one cost 0.7 and it goes off to the other side. It swims the same dance on every cast, so it tells nothing.
 

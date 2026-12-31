@@ -522,10 +522,10 @@ export const GRACEFALL_RODS: readonly Rod[] = [
     soldIn: 'far-isles',
     price: 460_000,
     level: 84,
-    stats: { lure: 66, luck: 214, control: 38, calm: 34, strength: 62_000 },
+    stats: { lure: 66, luck: 214, control: 4, calm: 34, strength: 62_000 },
     gives: {
       heavier: 1.1,
-      brick: { wide: 1.45, slow: 0.62 },
+      brick: { wide: 1.35, slow: 0.62 },
       moments: [{ kind: 'slam', holds: 4, rests: 3, seconds: 2.4, stops: 1, of: 'brick' }],
     },
     effect: { kind: 'glint', colors: [0xffffff, 0xd8c8b0, 0xa86a4c], rate: 2, burst: 14 },
