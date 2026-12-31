@@ -71,8 +71,9 @@ const FLAT: ReadonlySet<string> = new Set([
   'grace-meadow',
   'grace-grass',
 ]);
-/** The shell of the great dome of Gracefall. Its gilded ribs are its second variant. */
-const SHELL = { model: 'grace-dome', variant: 0 } as const;
+/** Land that one walks under: the shell of the great dome of Gracefall, whose ribs are its second variant, and the arches in the sea off Highlorn. */
+const isOverhead = ({ model, variant }: Placement): boolean =>
+  (model === 'grace-dome' && variant === 0) || model === 'isle-arch-span';
 
 /** What has more leaves than this share of it is a tree, and no house with ivy on it. */
 const LEAFY = 0.4;
@@ -440,15 +441,13 @@ export function* buildPlace(
   shore.group.traverse((part) => {
     part.castShadow = false;
   });
-  const isShell = ({ model, variant }: Placement): boolean =>
-    model === SHELL.model && variant === SHELL.variant;
-  const cliffs = yield* models.placeSlowly(place.cliffs.filter((one) => !isShell(one)));
-  // The great dome of Gracefall is no house of a row: it turns see-through whatever else does, and its ribs stay.
-  if (place.cliffs.some(isShell)) {
-    const shell = yield* models.placeSlowly(place.cliffs.filter(isShell));
-    shell.group.name = SHELL.model;
-    group.add(shell.group);
-    seenThrough(shell.group);
+  const cliffs = yield* models.placeSlowly(place.cliffs.filter((one) => !isOverhead(one)));
+  // These are no houses of a row: each turns see-through whatever else does.
+  for (const one of place.cliffs.filter(isOverhead)) {
+    const over = yield* models.placeSlowly([one]);
+    over.group.name = one.model;
+    group.add(over.group);
+    seenThrough(over.group);
   }
   const lawn = yield* models.placeSlowly(place.lawn);
   const walkways = yield* models.placeSlowly(place.walkways);
