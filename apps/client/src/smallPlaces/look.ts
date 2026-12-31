@@ -453,6 +453,50 @@ const GRACE_DAY: PlaceLook = {
   houses: 0.35,
   bell: 0,
 };
+/** Thunderhearth: under the storm of Old Flint it is never quite day. A violet afternoon, lit from below. */
+const FLINT_DAY: PlaceLook = {
+  light: 0.86,
+  ambient: 1.02,
+  saturation: 1.1,
+  tint: [1, 0.95, 1.06],
+  sun: hex(0xffc8a0),
+  sunShare: 0.5,
+  sky: hex(0x8f80b8),
+  skyShare: 0.55,
+  shafts: 0.25,
+  mist: 0.12,
+  mistTop: 1.4,
+  mistColor: hex(0xa694b8),
+  glow: hex(0xd49ab0),
+  glowShare: 0.4,
+  lanterns: 0.6,
+  houses: 0,
+  bell: 0,
+};
+const FLINT_DUSK: PlaceLook = {
+  ...FLINT_DAY,
+  light: 0.88,
+  ambient: 1.08,
+  tint: [1.05, 0.93, 1.02],
+  sun: hex(0xff9468),
+  sky: hex(0x7c5a9c),
+  mistColor: hex(0xc08898),
+  glow: hex(0xf08a70),
+  glowShare: 0.5,
+  lanterns: 1,
+};
+const FLINT_NIGHT: PlaceLook = {
+  ...FLINT_DAY,
+  light: 0.92,
+  ambient: 1.18,
+  tint: [1, 0.95, 1.08],
+  sun: hex(0xb4b0ec),
+  sky: hex(0x443c84),
+  mistColor: hex(0x5c4c84),
+  glow: hex(0x7c4470),
+  glowShare: 0.5,
+  lanterns: 1,
+};
 const GRACE_DUSK: PlaceLook = {
   ...GRACE_DAY,
   light: 0.98,
@@ -598,6 +642,22 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       lively: 0.45,
     },
     from: 175,
+    whole: 112,
+  },
+  thunderhearth: {
+    day: FLINT_DAY,
+    dusk: FLINT_DUSK,
+    night: FLINT_NIGHT,
+    water: {
+      shallow: 0x6cb0ac,
+      mid: 0x3c7490,
+      deep: 0x343f70,
+      abyss: 0x27284e,
+      foam: 0xe8e0f0,
+      limits: [0.6, 1.7, 3.2],
+      lively: 0.62,
+    },
+    from: 178,
     whole: 112,
   },
   highlorn: {

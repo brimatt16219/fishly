@@ -117,3 +117,25 @@ export const VENTS = [
   [-44.6, 52.4, 0],
   [34, -4.6, 2],
 ] as const;
+/** The houses of Emberwick: x, z, which way the door looks, and which of the four. Round the square first, and a second row behind. */
+export const HOUSES = [
+  [-25.4, 68.6, 128, 0],
+  [-16.2, 73.4, 185, 2],
+  [-6.4, 66.6, 247, 3],
+  [-25.4, 54.6, 48, 1],
+  [-35, 69.4, 110, 3],
+  [-39.6, 56, 60, 2],
+  [-3, 51.6, -40, 1],
+  [9.4, 82, -60, 3],
+] as const;
+/** What the page moves or lights there by itself: from the middle of the island, with the heights. */
+export const FLINT_SPOTS = {
+  ash: LEVEL.ash,
+  pins: PINS,
+  vents: VENTS,
+  houses: HOUSES,
+  hearth: HEARTH,
+  mast: { ...MAST, y: LEVEL.rod },
+  splash: { ...SPLASH, y: LEVEL.dune, size: 0.84 },
+  organ: { x: 0, z: -92.4, y: LEVEL.pipes },
+} as const;

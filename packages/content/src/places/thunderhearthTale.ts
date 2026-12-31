@@ -449,7 +449,7 @@ const NEITHER: Quest = {
       waiting: 'Good. And now the same thing from below.',
       hints: [
         'They live in the lava of Old Flint, and think that it is a mild day.',
-        'Any rod that does not burn will do. Garnet Bellweather lends tongs for all the others.',
+        'Any rod that does not burn will do. For all the others, Garnet Bellweather hangs tongs on the hearth.',
         'From the banks of the lake in the middle of the island, or along the gorge.',
       ],
       task: { by: 'catch', count: 3, fish: 'hearthling' },

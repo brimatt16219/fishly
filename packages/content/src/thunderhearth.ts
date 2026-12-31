@@ -1,8 +1,8 @@
 import {
+  HEARTH,
   MAST,
   onThunderhearth,
   RINGING,
-  SHOP,
   THUNDERHEARTH_AT,
 } from './places/thunderhearth/at.ts';
 import { OLD_FIRE, STRUCK_COVE } from './places/thunderhearth/shape.ts';
@@ -81,7 +81,8 @@ export const THUNDERHEARTH_RULES: ThunderhearthRules = {
     luck: 1.5,
   },
   tongs: {
-    counter: { ...onThunderhearth(SHOP.x, SHOP.z), reach: 3.4 },
+    // They hang on the hearth of Emberwick.
+    counter: { ...onThunderhearth(HEARTH.x, HEARTH.z), reach: 3.2 },
     price: 1_200,
     lasts: 1_800,
     over: [OLD_FIRE, 'woken-fire'],

@@ -216433,7 +216433,7 @@
    "variants": [
     {
      "node": "flint-splash__0",
-     "triangles": 2108,
+     "triangles": 2204,
      "min": [
       -9.007,
       -0.2,
@@ -219152,6 +219152,34 @@
       -0.28,
       0.447,
       2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-splash-leaf",
+   "group": "islet-thunderhearth",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "flint-splash-leaf__0",
+     "triangles": 140,
+     "min": [
+      -1.08,
+      0.0,
+      -0.12
+     ],
+     "max": [
+      1.08,
+      3.5,
+      0.221
+     ],
+     "lights": [],
+     "feet": [
+      -1.08,
+      -0.12,
+      1.08,
+      0.221
      ]
     }
    ]

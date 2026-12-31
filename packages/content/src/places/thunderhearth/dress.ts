@@ -3,7 +3,19 @@ import { insideOutline, placements, type Row, scatter } from '../../maps/rows.ts
 import type { Corner, Footprints } from '../../types.ts';
 import { offJetty } from '../simmerdown/at.ts';
 import { clear } from '../swelter/shape.ts';
-import { HEARTH, JETTY, LEVEL, MAST, PINS, RINGING, SHOP, SPLASH, SPOTS, VENTS } from './at.ts';
+import {
+  HEARTH,
+  HOUSES,
+  JETTY,
+  LEVEL,
+  MAST,
+  PINS,
+  RINGING,
+  SHOP,
+  SPLASH,
+  SPOTS,
+  VENTS,
+} from './at.ts';
 import { BELLS } from './old.ts';
 import { heightAt, LANDINGS, LAVA, type Outline, ROADS, SHAPE } from './shape.ts';
 
@@ -82,17 +94,9 @@ export const LAMPS: readonly Row[] = [
   ...LAMP_SPOTS.map(([x, z]) => on('flint-lamp', x, z)),
   on('flint-stall', SHOP.x, SHOP.z, SHOP.turn),
   on('flint-hearth', HEARTH.x, HEARTH.z),
-  // Round the square, each with its door to the hearth, and a second row behind.
-  on('flint-house', -25.4, 68.6, 128, 0),
-  on('flint-house', -16.2, 73.4, 185, 2),
-  on('flint-house', -6.4, 66.6, 247, 3),
-  on('flint-house', -25.4, 54.6, 48, 1),
-  on('flint-house', -35, 69.4, 110, 3),
-  on('flint-house', -39.6, 56, 60, 2),
+  ...HOUSES.map(([x, z, turn, which]) => on('flint-house', x, z, turn, which)),
   on('flint-awning', -20.6, 53, -10, 1),
   on('flint-awning', -30.6, 65.6, 0, 0),
-  on('flint-house', -3, 51.6, -40, 1),
-  on('flint-house', 9.4, 82, -60, 3),
 ];
 
 export const THINGS: readonly Row[] = [

@@ -21,6 +21,10 @@ def thing(name, variants=1, sits="ground", group="islet-thunderhearth"):
     return model(name, group, variants, sits)
 
 
+#: The seven that ring: how high each is, the lowest note first, and the light in it.
+NOTES = ("glassDeep", "glassGreen", "glassPale", "glassWhite", "emberRose", "paneRose", "oddRose")
+
+
 # --- What one walks on -------------------------------------------------------------------------------
 
 
@@ -166,10 +170,26 @@ def great_splash(m, v):
         tip = rows[-2][0]
         tube(m, rows[2][1], rows[4][1], 0.12, 0.05, "glassWhite", 3, "flame")
         m.ball(0.34 + 0.3 * dice(i, 42)).at(tip[0] + sx * 1.1, tip[1] + 0.9 + dice(i, 43), tip[2] + sz * 1.1).paint(("glassPale", "emberRose", "glassWhite")[i % 3]).use("flame")
+    # The way in: two posts and a lintel of old glass, and dark behind them. The leaf is the page's.
+    for s in (-1, 1):
+        m.loft([[(s * (1.35 + p * w), y, 4.7 + q * 0.4) for p, q in ((-1, 0), (0, 1), (1, 0), (0, -1))] for y, w in ((-0.1, 0.5), (1.6, 0.42), (3.5, 0.3))]).paint("glassDeep")
+        tube(m, (s * 1.35, 3.3, 4.7), (s * 1.0, 5.2, 4.3), 0.3, 0.05, "paneRose", 4)
+    m.loft([[(x, 3.1 + 0.5 * (1 - abs(x) / 1.7) + dy, 4.7 + dz) for dy, dz in ((0, -0.4), (0, 0.4), (0.5, 0.25), (0.5, -0.25))] for x in (-1.7, 0, 1.7)]).paint("glassGreen")
+    m.box(2.6, 3.4, 0.1).at(0, 0, 4.4).paint("nightDeep")
     for i in range(3):
         a = i * 2.2 + 0.4
         strike(m, (math.sin(a) * 1.4, 0, math.cos(a) * 1.4 - 0.8), (math.sin(a) * 0.3, 1, math.cos(a) * 0.3), 8.5 - i, 0.4, 2, 0.5)
     m.stands(9)
+
+
+@thing("flint-splash-leaf", 1, sits="free")
+def splash_leaf(m, v):
+    """The door of it: one pane as thick as a wall, with the tune drawn in it as five drops."""
+    m.loft([[(x, y, z) for x, y in ((-1.08, 0), (1.08, 0), (1.02, 3.2), (0.1, 3.5), (-1.02, 3.2))] for z in (-0.12, 0.12)]).paint("glassGreen")
+    for x, w, colour in ((-0.6, 0.2, "glassPale"), (0.55, 0.28, "glassDeep")):
+        m.loft([[(x + dx, y, z) for dx, y in ((-w, 0.2), (w, 0.2), (w * 0.4, 3.0), (-w * 0.4, 3.0))] for z in (0.13, 0.15)]).paint(colour)
+    for i, note in enumerate((0, 2, 4, 3, 6)):
+        m.ball(0.12).scale(1, 1.3, 0.5).at(-0.72 + i * 0.36, 0.9 + note * 0.26, 0.17).paint(NOTES[note]).use("glow")
 
 
 @thing("flint-mast", 1)
@@ -453,10 +473,6 @@ def needle(m, v):
         a = k * 0.7
         hexagon(faces, 3.4 * math.sin(a), 3.4 * math.cos(a), 0.8, 0.5 + 2.4 * dice(k, 106), -1.4, 0.2, ("flintStoneLight", "flintStone", "flintStoneDark"), None)
     faces.put(m)
-
-
-#: The seven that ring: how high each is, the lowest note first, and the light in it.
-NOTES = ("glassDeep", "glassGreen", "glassPale", "glassWhite", "emberRose", "paneRose", "oddRose")
 
 
 @thing("flint-ringing", 7)
