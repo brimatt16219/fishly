@@ -11,6 +11,7 @@ import {
   step,
   uniform,
   uniformArray,
+  uv,
   vec2,
   vec3,
 } from 'three/tsl';
@@ -71,6 +72,8 @@ const HEATS: Readonly<Record<string, number>> = {
   'red-cracks': 2.5,
   'banked-fire': 1.15,
   'heart-fire': 1.4,
+  'old-fire': 1.25,
+  'woken-fire': 1.25,
 };
 
 const seconds = uniform(0);
@@ -167,6 +170,29 @@ function build(): THREE.MeshBasicNodeMaterial {
   made.colorNode = shown;
   glows(made, light.mul(dark.mul(0.55).add(0.3)) as Vec3Node);
   return made;
+}
+
+let running: THREE.MeshBasicNodeMaterial | undefined;
+
+/**
+ * Lava that runs down a slope: long tongues of it that slide over one another, hottest in the
+ * middle. Its shape needs `uv`, across from 0 to 1 and along in metres, so that it runs whichever
+ * way the slope goes.
+ */
+export function runningLava(): THREE.MeshBasicNodeMaterial {
+  if (running) return running;
+  running = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+  const [across, along] = [uv().x, uv().y];
+  const middle = float(1).sub(abs(across.sub(0.5)).mul(2));
+  const slow = mx_noise_float(vec2(across.mul(5), along.mul(0.16).sub(seconds.mul(0.32))));
+  const fine = mx_noise_float(vec2(across.mul(11), along.mul(0.4).sub(seconds.mul(0.55))));
+  const hot = middle.mul(0.75).add(slow.mul(0.5)).add(fine.mul(0.28));
+  let shown: Vec3Node = mix(colour(COLORS.crust), colour(COLORS.red), step(0.06, hot)) as Vec3Node;
+  shown = mix(shown, colour(PALETTE.lavaOrange), step(0.26, hot)) as Vec3Node;
+  shown = mix(shown, colour(PALETTE.lavaGold), step(0.74, hot)) as Vec3Node;
+  running.colorNode = shown;
+  glows(running, shown.mul(step(0.26, hot)).mul(dark.mul(0.4).add(0.22)) as Vec3Node);
+  return running;
 }
 
 /** How hot a lava runs, by which water it is. */

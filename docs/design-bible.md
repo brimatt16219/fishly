@@ -433,6 +433,43 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **Fish:** Cogtooth in the oil of the Works, Minuteling and Frostdial, the Turncoat Trout that bites only while the seasons are turned, and the Thirteenth Stroke, legendary, in the hour that is not there.
 - **The tale,** The Hour Nobody Had, from level 104: whose hour is it that the tower strikes at noon? Errands: Right Twice a Day and To Whoever Is In. Three hidden places.
 
+#### Thunderhearth, the island of fire and lightning (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** wild and beautiful, awe and not danger: a volcanic storm land of black sand, lava, burning flowers, trees of glass and of copper under a purple storm; a huge volcano that lightning strikes again and again, with glowing flowers round it; a copper rod raised in the storm, whose strike charges the water; a lake of lava with fish of its own for heat-proof rods; glass trees that ring, and a tune that opens a hidden place; a raft of stone down the river of lava to the sea; the four rods of the table in "Rods with a moment". The name and everything else here is **proposed**. Built in task 5.142.
+
+```
+   N            THE ORGAN 12 m            COPPERWOOD 5 m
+          (columns of basalt, 3 steps)   ( six great trees )
+      back way    .-----.               (  /|\ great rod 9 m )~ Struck
+     .-----------'  1|2|3 '---.          '------==----------'    Cove
+    /      .-""""""-.          \              ||
+   |     .'          '.         \        GLASSWOOD
+ W |    (  OLD FLINT   )  step   |   ( ringing trees, the splash )   E
+   |     '.  70 m    .' ,--------.    kiln, bowl      Lettice
+   | brow 17 '-.  .-'===( LAVA    )
+   | ridge 13   shoulder( LAKE    )--.
+   |  bench 5   9       '--------' \\ '----- bridge
+ CINDERBLOOM                        \\ GORGE   \
+ (walled garden,      road            || \\     '--------.
+  terraces of fire)   |      gorge -==bridge==- \\  SLAGWATER CUT
+   '--- arches ---- EMBERWICK         ||   wedge '( crust, the grin )
+        black beach   | landing       rafts           S
+```
+
+- **Where:** round (753, -352), radius 115, in the middle of its four old places and clear of its neighbours. **Levels:** 40 to 130 by its old places; what is new on it is for levels 65 to 130.
+- **Old Flint,** the volcano, is 74 m high. Its broad south-west flank is climbed in four steps, at 5, 9, 13 and 17 metres, to a lookout over the lake. Lava falls from a notch in the crater down the side that the first camera sees. The mountain is called so because the sky strikes it like flint and steel.
+- **The storm** hangs over the peak alone, violet and slow, by day too: one mass of billows with a flat underside that the crater lights. A bolt falls at most every nine seconds, thin and drawn, on the crater or on something near the player that was struck before: four copper masts, the wreck on the beach, the needle in the sea, the great splash. It lights the cloud and never the whole picture, and the glass on the roofs of Emberwick glows for some seconds after. Whoever has switched flashing and shaking off sees it stand still and fade.
+- **Fire and glass everywhere, danger nowhere.** Lava stops a player as a wall does. Nothing here hurts.
+- **Seven districts:** Emberwick, the village by the landing, with the shop; the gorge with its two bridges and the raft; Slagwater Cut, behind which one arm of the river sets; the Glasswood round Glasswrack; Copperwood on its plateau; the Organ, columns of basalt in three steps; Cinderbloom, whose garden has grown out into terraces of burning flowers. Under the west flank lies a black beach with arches.
+- **The great rod:** a mast of copper on the headland of Copperwood, down until somebody winds it up. The next strike goes into it and runs down into Struck Cove, whose water is charged for four minutes, for everybody: better fish bite there, inside the cap of 2 times on luck. Then it rests for five minutes. The room decides all of it.
+- **The lake of lava** has fish of its own. A heat-proof rod casts into it, and so does any rod with the tongs that hang on the hearth of Emberwick: 1,200 coins for half an hour, on this island only.
+- **Glass trees that ring:** seven great ones in the Glasswood, each with its note. Old Flint hums a tune of five notes; whoever rings it back opens the Ringing Room, inside the great splash of glass, for a minute and for everybody near.
+- **The raft:** pumice floats, on lava too. A slab of it goes from the upper bridge down the arm to the sea, where it hisses and stops at the landing.
+- **Fish:** four of the lava lake and the charged cove, and one that is very rare and bites only while both are awake.
+- **People:** Garnet Bellweather keeps the shop at Emberwick; Emmeline Rodd minds the great rod; Persis Tyne has the rafts; Phineas Strike has counted every bolt since he was nine, and gives the tale. Crispin Scaldwell, Lettice Gaffer, Fennimore Tilth, Ottoline Pitch and Humphrey Stook are still there.
+- **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
+- **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
@@ -2214,6 +2251,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **All Year Round** is another rod in each season: more Lure and falling petals in spring, heavier fish in summer, more luck and a wave of leaves in autumn, more Calm and Control in winter.
 - **In That Order** has three lamps on the track, to be touched in their order: 2.2 seconds of progress, and the fish stops for 1.2.
 - **Left With a Neighbour** drops parcels on the track, 1.8 seconds each. After every ninth catch a real one, with 260 to 700 coins, lands on the shore near by for four minutes.
+
+**Built, the four of Thunderhearth** (task 5.142; the four kinds decided, names, levels, ways and numbers proposed), on the Midway Isles again, where the Slowfrost Rod brings 18,800, Dark at Noon 21,040 and Day Job 19,750:
+
+| Rod                           | Level | Lure / luck / Control / Calm / kg | Coins an hour             | Its way                               |
+| ----------------------------- | ----- | --------------------------------- | ------------------------- | ------------------------------------- |
+| Twice in One Place, showpiece | 136   | 90 / 326 / 33 / 34 / 175,000      | 22,170, in a storm 23,320 | 3,000,000 coins in the Ringing Room   |
+| Stand Back, shop              | 82    | 80 / 226 / 30 / 31 / 36,000       | 14,400                    | 430,000 coins at Garnet Bellweather's |
+| Touch and Go, tale            | 112   | 90 / 290 / -12 / 8 / 110,000      | 19,380                    | Answer by Return, the tale            |
+| Happy Medium, the fourth      | 98    | 80 / 244 / 34 / 33 / 60,000       | 14,920                    | Neither Hot Nor Cold, an errand       |
+
+- **Twice in One Place** strikes for every 1.5 seconds that the fish is held, each time with one fork more, up to four; the last one stops the fish, and it begins anew. In a storm it is awake: 40 more luck, heavier fish, more second fish, and a bolt every second.
+- **Stand Back** lays a bomb where the bar is, with the second key. It goes off 1.1 seconds later, and a fish near it is stopped and 1.6 seconds of progress are won. One that hits nothing costs nothing.
+- **Touch and Go** has hardly any bar, and its fish kicks aside; whoever still has it when it comes back wins 1.7 seconds. A stand-in lands only 23% of its catches clean and so has little XP by it. It pays in coins, heavy fish, second fish and a coat of its own, struck glass.
+- **Happy Medium** counts only the middle of its bar, which grows from 30% to 92% of it for as long as the fish is minded.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.

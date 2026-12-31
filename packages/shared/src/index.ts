@@ -764,17 +764,21 @@ export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './
 export {
   ballOn,
   blowsOf,
+  bombOn,
+  bombReady,
   darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
   isDrowsy,
   isFull,
+  kickOn,
   lampsLit,
   lungesOf,
   type MomentKept,
   type MomentStep,
   type MomentsKept,
+  middleOf,
   notesOn,
   parryOn,
   readyOf,
@@ -1178,6 +1182,7 @@ export {
   writeTackle,
 } from './tackle.ts';
 export * from './temple.ts';
+export * from './thunderhearth.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
 export * from './together.ts';

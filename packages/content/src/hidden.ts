@@ -75,6 +75,7 @@ import { ROSE_HIDDEN } from './places/rosewaterTale.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SIMMER_HIDDEN } from './places/simmerdownTale.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
+import { THUNDERHEARTH_HIDDEN } from './places/thunderhearthTale.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { UNMOVED_HIDDEN } from './places/unmovedFolk.ts';
 import { UPBEAT_HIDDEN } from './places/upbeatFolk.ts';
@@ -218,6 +219,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...HIGHLORN_HIDDEN,
   ...GRACEFALL_HIDDEN,
   ...LONGWHILE_HIDDEN,
+  ...THUNDERHEARTH_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

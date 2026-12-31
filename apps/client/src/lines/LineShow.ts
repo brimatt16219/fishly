@@ -47,6 +47,9 @@ const PROBLEMS: Readonly<Record<Exclude<LineProblem, 'none'>, string>> = {
 };
 
 /** What a button says, and does. */
+/** Those that go by water, or on something that runs as it does. */
+const FLOATS: ReadonlySet<string> = new Set(['long-way-down', 'pumice-run']);
+
 export interface LineUse {
   label: string;
   use: () => void;
@@ -506,7 +509,7 @@ export class LineShow {
         ({ told, along }) => told && along.leg === 0 && along.s < track.rules.gap,
       );
       const waits = isTaken ? undefined : line.find(({ told }) => !told);
-      const floats = track.rules.id === 'long-way-down';
+      const floats = FLOATS.has(track.rules.id);
       for (const back of line) {
         const { root, at, along, told } = back;
         root.visible = told !== undefined || back === waits;

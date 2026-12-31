@@ -169,6 +169,7 @@ import {
   type NetProblem,
   type NetRequest,
   nearestDeck,
+  newQuest,
   type OwnerView,
   onceDue,
   onlyWornChanged,
@@ -233,6 +234,7 @@ import {
   strayOver,
   streamSeed,
   type Thing,
+  TONGS_RECORD,
   type TrapMessage,
   type TrapProblem,
   type TrapRequest,
@@ -439,6 +441,7 @@ import { Storm } from './Storm.ts';
 import { Swallow } from './Swallow.ts';
 import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
+import { Thunderhearth } from './Thunderhearth.ts';
 import { Together } from './Together.ts';
 import { Toys } from './Toys.ts';
 import { Trades } from './Trades.ts';
@@ -1009,6 +1012,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     carried: (seat) => this.placeAboard(seat),
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** Thunderhearth: its great rod, the tune in its trees, and who has the tongs. */
+  private readonly thunderhearth = new Thunderhearth(
+    this.around,
+    islandSettings.content.thunderhearth,
+    {
+      clock: () => harbourClock(Date.now()),
+      paid: (seat, price) => {
+        const record = { ...newQuest(TONGS_RECORD), count: 1 };
+        this.write(seat, (store, who) => store.setQuest(who, record, { counted: true, price }));
+        this.sendBag(seat);
+      },
+      did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+    },
+  );
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
     now: seconds,
@@ -2054,6 +2071,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.longwhile.receive(seat, message);
     });
+    this.onMessage(ROOM.thunderhearth, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.thunderhearth.receive(seat, message);
+    });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2614,6 +2635,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (band * beside > 1) whole.band = band * beside;
         const { luck } = this.seaEvents;
         if (luck > 1) whole.temporaryLuck = (whole.temporaryLuck ?? 1) * luck;
+        // The cove and the hearth under the great rod, while they are struck, and the tongs over the lava.
+        const struck = this.thunderhearth.over(this.seats.get(id), whole);
+        if (struck.luck > 1) whole.temporaryLuck = (whole.temporaryLuck ?? 1) * struck.luck;
+        if (struck.held) whole.held = true;
         const kept = this.ledges.water(this.seats.get(id), whole);
         const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
         if (!blown) return undefined;
@@ -2834,6 +2859,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lines.greet(seat);
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
+    this.thunderhearth.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -3472,6 +3498,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lines.greet(seat);
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
+    this.thunderhearth.greet(seat);
     this.tricks.greet(seat);
     this.offerings.greet(seat);
     this.shore.greet(seat);
@@ -3576,6 +3603,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.left(seat);
       this.harbour.left(seat);
       this.longwhile.left(seat);
+      this.thunderhearth.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
       this.offerings.left(seat);
@@ -4251,6 +4279,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         slab: this.tricks.isUp,
         plug: this.undertow.isOut,
         thirteenth: this.longwhile.isThirteenth,
+        tune: this.thunderhearth.isOpen,
         book: this.lending.out(seat),
       }),
       (door) => this.dangles.bars(door),
@@ -4542,8 +4571,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The water of the map at a spot, or that of the season which the lever of Longwhile has put there. */
   private mappedWater(x: number, z: number): ReturnType<WalkMap['waterAt']> {
     const mapped = this.walk.waterAt(x, z);
-    if (!mapped || !this.state.shift) return mapped;
-    return this.longwhile.water(QUARTERS, islandSettings.content.sea, mapped, { x, z });
+    if (!mapped) return mapped;
+    if (!this.state.shift) return this.thunderhearth.water(mapped);
+    const lies = this.longwhile.water(QUARTERS, islandSettings.content.sea, mapped, { x, z });
+    return this.thunderhearth.water(lies);
   }
 
   /** The sky over a spot, for everybody alike. */
@@ -8755,6 +8786,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       garden,
       listeners,
       turned,
+      charged,
       copper,
       forts,
       bones16,
@@ -8846,6 +8878,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       for (const [kind, level] of Object.entries(pet)) this.pets.lend(seat, kind, Number(level));
     }
     if (typeof turned === 'number') this.longwhile.force(turned % 4);
+    if (typeof charged === 'boolean') this.thunderhearth.force(charged);
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.
     if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');

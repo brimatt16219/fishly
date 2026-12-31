@@ -33,6 +33,7 @@ import { type StormEffect, stormRecipes } from './stormRecipes';
 import type { Surface } from './surface';
 import { type SwallowEffect, swallowRecipes } from './swallowRecipes';
 import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
+import { type ThunderhearthEffect, thunderhearthRecipes } from './thunderhearthRecipes';
 import { type ToyEffect, toyRecipes } from './toyRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 import { type WorksEffect, worksRecipes } from './worksRecipes';
@@ -220,6 +221,7 @@ export type Effect =
   | WorksEffect
   | HarbourEffect
   | LongwhileEffect
+  | ThunderhearthEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
@@ -811,6 +813,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...worksRecipes(tone, hiss),
   ...harbourRecipes(tone, hiss),
   ...longwhileRecipes(tone, hiss),
+  ...thunderhearthRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

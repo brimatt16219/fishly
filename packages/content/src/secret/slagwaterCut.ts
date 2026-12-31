@@ -13,7 +13,7 @@ export const SLAGWATER_CUT_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.35 },
   },
   quenchtail: {
-    habitats: ['quench'],
+    habitats: ['quench', 'struck-cove', 'charged-cove'],
     share: 1,
     prefers: { weather: ['rain', 'fog', 'storm'], bait: ['eel-strip'] },
     even: ['weather'],
@@ -26,20 +26,20 @@ export const SLAGWATER_CUT_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['feinter', 'darter'], tempo: 0.6, stamina: 0.55 },
   },
   'twice-smelt': {
-    habitats: ['red-cracks', 'the-grin'],
+    habitats: ['red-cracks', 'the-grin', 'old-fire', 'woken-fire'],
     share: 1,
     prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.5, stamina: 0.35 },
   },
   seamsplitter: {
-    habitats: ['red-cracks', 'the-grin'],
+    habitats: ['red-cracks', 'the-grin', 'old-fire', 'woken-fire'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['eel-strip', 'lugworm'] },
     even: ['time'],
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.55, stamina: 0.5 },
   },
   'pig-iron-grunt': {
-    habitats: ['red-cracks', 'the-grin'],
+    habitats: ['red-cracks', 'the-grin', 'old-fire', 'woken-fire'],
     share: 1,
     prefers: { time: ['dawn', 'day'], bait: ['peeler-crab'] },
     even: ['time'],

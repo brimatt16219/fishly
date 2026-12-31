@@ -1,17 +1,19 @@
-import { edgeWalls } from '../maps/edges.ts';
-import { DECK, ROCK, type Row } from '../maps/rows.ts';
+import { DECK, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './cinderbloomBeds.json' with { type: 'json' };
+import { LEVEL, OLD_AT } from './thunderhearth/at.ts';
 import type { PlaceData } from './types.ts';
 
 type Outline = readonly Corner[];
 
 /** Its middle in the sea. */
-export const CINDERBLOOM_AT = { x: 430, z: -640 } as const;
+export const CINDERBLOOM_AT = OLD_AT.cinderbloom;
+/** The height of its ground: the upper terrace of the garden that has grown round it. */
+export const BEDS_GROUND = LEVEL.garden;
 /** The bed that is each player's own: beside the pool, on the side of the first picture. Round the place's own middle. */
-export const OWN_BED_AT = { ...shape.yours, y: ROCK } as const;
+export const OWN_BED_AT = { ...shape.yours, y: BEDS_GROUND } as const;
 /** The water of the pool, over the sea. */
-const POOL_WATER = ROCK + 0.22;
+const POOL_WATER = BEDS_GROUND + 0.22;
 
 /** A spot round the garden's middle: 0 degrees is +z, on by way of +x. */
 const around = (turn: number, radius: number): Corner => {
@@ -24,7 +26,7 @@ const { radius: WALL, gate } = shape.wall;
 const wall: Corner[] = Array.from({ length: 41 }, (_, i) =>
   around(gate.turn + gate.half + ((360 - gate.half * 2) * i) / 40, WALL),
 );
-const bed = (turn: number, variant: number): Row => ['bloom-bed', 0, ROCK, 0, turn, variant];
+const bed = (turn: number, variant: number): Row => ['bloom-bed', 0, BEDS_GROUND, 0, turn, variant];
 
 /**
  * Cinderbloom Beds: a walled garden in warm grey ash, where flowers grow that
@@ -42,7 +44,7 @@ export const CINDERBLOOM_BEDS: PlaceData = {
   },
   area: 'ember-isles',
   shore: [['isle-cinderbloom-beds', 0, 0, 0]],
-  cliffs: [0, 1, 2, 3].map((quarter): Row => ['ash-wall', 0, ROCK, 0, 0, quarter]),
+  cliffs: [0, 1, 2, 3].map((quarter): Row => ['ash-wall', 0, BEDS_GROUND, 0, 0, quarter]),
   walkways: [
     ['dock-straight', 1.6, 0, 12.9],
     ['dock-straight', 1.6, 0, 15.9],
@@ -50,29 +52,29 @@ export const CINDERBLOOM_BEDS: PlaceData = {
   ],
   lamps: [
     ['lantern-post', 0.5, DECK, 13.8],
-    ['potting-shed', 0.9, ROCK, -6.1, 0],
+    ['potting-shed', 0.9, BEDS_GROUND, -6.1, 0],
   ],
   things: [
-    ['landing-bell', 4, ROCK, 10.2, -15],
-    ['bloom-pool', 0, ROCK, 0],
+    ['landing-bell', 4, BEDS_GROUND, 10.2, -15],
+    ['bloom-pool', 0, BEDS_GROUND, 0],
     bed(48, 1),
     bed(128, 6),
     bed(212, 5),
     bed(254, 0),
     bed(296, 3),
     bed(338, 2),
-    ['own-bed', OWN_BED_AT.x, ROCK, OWN_BED_AT.z, 45],
-    ['ash-barrow', 6.7, ROCK, -0.7, 60],
-    ['scale-basket', 5.9, ROCK, 1.6, 0, 0],
-    ['scale-basket', 2.9, ROCK, -4.6, 0, 1],
-    ['scare-gull', -8.6, ROCK, 6.2, 30],
-    ['bucket', 2.2, ROCK, -4.2, 20],
+    ['own-bed', OWN_BED_AT.x, BEDS_GROUND, OWN_BED_AT.z, 45],
+    ['ash-barrow', 6.7, BEDS_GROUND, -0.7, 60],
+    ['scale-basket', 5.9, BEDS_GROUND, 1.6, 0, 0],
+    ['scale-basket', 2.9, BEDS_GROUND, -4.6, 0, 1],
+    ['scare-gull', -8.6, BEDS_GROUND, 6.2, 30],
+    ['bucket', 2.2, BEDS_GROUND, -4.2, 20],
     ['wall-niche', ...niche(192)],
-    ['clinker', -7.6, ROCK, 7.8, 40],
-    ['clinker', 9.6, ROCK, -3, 100],
-    ['clinker', -3.6, ROCK, -9.8, 10],
-    ['log-pile', -10.2, ROCK, 1.2, 70],
-    ['bench', -2.6, ROCK, 10.4, 200],
+    ['clinker', -7.6, BEDS_GROUND, 7.8, 40],
+    ['clinker', 9.6, BEDS_GROUND, -3, 100],
+    ['clinker', -3.6, BEDS_GROUND, -9.8, 10],
+    ['log-pile', -10.2, BEDS_GROUND, 1.2, 70],
+    ['bench', -2.6, BEDS_GROUND, 10.4, 200],
   ],
   afloat: [
     ['rock', 14.6, -0.3, 5.4, 20, 3, 1.6],
@@ -81,7 +83,7 @@ export const CINDERBLOOM_BEDS: PlaceData = {
     ['buoy', 9.6, 0, 15.6],
   ],
   land: shape.land as unknown as Readonly<Record<string, Outline>>,
-  walls: [wall, ...edgeWalls(shape.rim as unknown as Outline, [])],
+  walls: [wall],
   waters: [],
   pools: [{ habitat: 'bed-pool', y: POOL_WATER, outline: shape.pool as unknown as Outline }],
   blocking: {
@@ -110,5 +112,5 @@ export const CINDERBLOOM_BEDS: PlaceData = {
 /** Where the hollow behind the vines is, on the inner side of the wall, facing the middle. */
 function niche(turn: number): [x: number, y: number, z: number, turn: number] {
   const [x, z] = around(turn, WALL - 0.32);
-  return [x, ROCK + 0.2, z, turn - 180];
+  return [x, BEDS_GROUND + 0.2, z, turn - 180];
 }

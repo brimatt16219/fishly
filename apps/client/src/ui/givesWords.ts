@@ -137,6 +137,29 @@ function momentWords(moment: RodMoment): string[] {
         `Touch them in that order: ${worth}. The fish stops for ${moment.stops} s`,
         'One out of its turn, and they all go dark. It costs no more than that',
       ];
+    case 'strikes':
+      return [
+        `Every ${moment.holds} s on it lightning strikes, with one fork more each time`,
+        `Each fork is ${worth}. With ${moment.count} the fish stops for ${moment.stops} s`,
+        `Off the fish for ${moment.slips} s, and it begins with one again`,
+      ];
+    case 'bombs':
+      return [
+        'The second key lays a bomb where your bar is',
+        `It goes off after ${moment.fuse} s. With the fish near it is ${worth}`,
+        `The fish stops for ${moment.stops} s. One that hits nothing costs nothing`,
+      ];
+    case 'middle':
+      return [
+        "Only the bar's golden middle wins. Beside it the fish is only held",
+        `Kept in there, the gold grows from ${percent(moment.from)} of the bar to ${percent(moment.to)}`,
+        `Every second in it counts ${(1 + moment.seconds).toFixed(1)} times`,
+      ];
+    case 'kicks':
+      return [
+        `Every ${moment.every} s the fish kicks and is off to one side`,
+        `Hold it through that: ${worth}`,
+      ];
     case 'eclipse':
       return [
         `${moment.holds} s on a fish, and the moon goes before the sun`,

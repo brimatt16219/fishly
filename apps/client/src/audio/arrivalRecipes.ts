@@ -54,6 +54,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'emberjaw-caldera': 'dark',
   hollowkeel: 'dark',
   'slagwater-cut': 'dark',
+  thunderhearth: 'odd',
   lashings: 'dark',
   'stormcrown-isles': 'dark',
   'sunken-choir': 'dark',

@@ -29,9 +29,6 @@ const PLANNED: readonly (readonly [string, number, number, number])[] = [
   ['stopclock', 500, 60, 16],
   ['weighhouse', -470, 238, 16],
   ['emberjaw-caldera', 520, -470, 72],
-  ['glasswrack', 660, -330, 18],
-  ['slagwater-cut', 340, -440, 36],
-  ['cinderbloom-beds', 430, -640, 18],
   ['kitehook-bluff', 226, -566, 36],
 ];
 

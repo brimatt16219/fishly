@@ -17,7 +17,9 @@ import { LONGWHILE_MIRROR } from './places/longwhileTale.ts';
 import { EIDERDOWNS_MIRROR } from './places/owlightTale.ts';
 import { ROSE_MIRROR } from './places/rosewaterTale.ts';
 import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
+import { THUNDERHEARTH_MIRROR } from './places/thunderhearthTale.ts';
 import { ROSE_LOOKS } from './rosewaterGear.ts';
+import { THUNDERHEARTH_LOOKS } from './thunderhearthGear.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 import { UNLANDED_LOOKS } from './unlanded.ts';
@@ -282,6 +284,7 @@ export const LOOKS: LookCatalogue = {
       ...HIGHLORN_LOOKS.hat,
       ...GRACEFALL_LOOKS.hat,
       ...LONGWHILE_LOOKS.hat,
+      ...THUNDERHEARTH_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -485,6 +488,7 @@ export const LOOKS: LookCatalogue = {
       ...HIGHLORN_LOOKS.back,
       ...GRACEFALL_LOOKS.back,
       ...LONGWHILE_LOOKS.back,
+      ...THUNDERHEARTH_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -669,6 +673,12 @@ export const LOOKS: LookCatalogue = {
       ...LONGWHILE_MIRROR,
       of: 'barley-latterday',
       name: "Barley Latterday's, on Longwhile",
+    },
+    {
+      area: 'lanternquay',
+      ...THUNDERHEARTH_MIRROR,
+      of: 'garnet-bellweather',
+      name: "Garnet Bellweather's, on Thunderhearth",
     },
     {
       area: 'lanternquay',

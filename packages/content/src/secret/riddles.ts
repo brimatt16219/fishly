@@ -35,6 +35,7 @@ export const RIDDLES: RiddleWords = {
     aurora: 'when the sky hangs out its curtains',
     'clear+wind': 'on a good day for washing',
     'clear+rain': 'in sun or in a shower',
+    'clear+storm': 'under no cloud at all, or the worst one',
     'clear+fog': 'when nothing stirs',
     'wind+storm': 'when hats come off',
     'fog+storm': 'when nobody can see their own hand, or keep it still',

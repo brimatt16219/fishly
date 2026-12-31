@@ -338,6 +338,8 @@ export const ROOM = {
   harbour: 'harbour',
   /** Browser to room: a LongwhileRequest, on the island of hours. Room to browser: a LongwhileMessage (`longwhile.ts`). */
   longwhile: 'longwhile',
+  /** Browser to room: a ThunderhearthRequest, on the island of fire and lightning. Room to browser: a ThunderhearthMessage (`thunderhearth.ts`). */
+  thunderhearth: 'thunderhearth',
   /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
   lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
@@ -528,6 +530,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   listeners?: number[];
   /** The seasons of Longwhile have gone on by so many quarters, 1 to 3, or with 0 lie as they belong. */
   turned?: number;
+  /** The great rod of Thunderhearth has just been struck, or with false lies down again. */
+  charged?: boolean;
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */

@@ -2578,6 +2578,99 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
 
+  // ------------------------------------------------ Thunderhearth: copper, glass and what falls on them
+  // Red, with a fuse.
+  'stand-back-rod': {
+    rim: 'O',
+    track: 'K',
+    rest: 'S',
+    fill: 'o',
+    grain: 'G',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '...g../..gWg./...c../..c.../.kkkk./rrrrrr/rRrrRr/rrrrrr/wwwwww/wkwkww/wwwwww/rrrrrr/rRrrRr/rrrrrr/.kkkk.',
+    ),
+    crest: [
+      art(
+        '.............g./............gWg/............cg./.wwwwwwwwwcc.../rrrrrrrrrrr..../rwwkwkwwwrr..../rrrrrrrrrrr..../.kk.....kk.....',
+      ),
+      art(
+        '.............g./............gWg/...........cog./.wwwwwwwwcc..../rrrrrrrrrrr..../rwwkwkwwwrr..../rrrrrrrrrrr..../.kk.....kk.....',
+      ),
+    ],
+  },
+  // Two ends that do not matter, and what lies between.
+  'happy-medium-rod': {
+    rim: 'O',
+    track: 'C',
+    rest: 'c',
+    fill: 'b',
+    grain: 'Y',
+    weave: WEAVE.plain,
+    mark: 'i',
+    fish: FISH.plain,
+    cap: art(
+      '..BB../..cc../..cc../.BBBB./.cccc./.gggg./gyWWyg/gyWWyg/.gggg./.cccc./.BBBB./..cc../..cc../..BB..',
+    ),
+    crest: [
+      art(
+        '.......g......./......ggg....../bbbbbbbgbbbbbbb/c.....gWg.....c/ccc..gyWyg..ccc/ccc...ggg...ccc/.c...........c.',
+      ),
+      art(
+        '......ggg....../.....ggWgg...../bbbbbbbgbbbbbbb/c....gyWyg....c/ccc.gyWWWyg.ccc/ccc..ggggg..ccc/.c...........c.',
+      ),
+    ],
+  },
+  // A splinter of glass, on a hair.
+  'touch-and-go-rod': {
+    rim: 't',
+    track: 'X',
+    rest: 'U',
+    fill: 'F',
+    grain: 'W',
+    weave: WEAVE.slant,
+    mark: 'p',
+    fish: FISH.long,
+    cap: art(
+      '...W../...F../..Ft../..Ft../..Ftp./.FFtp./.FttP./.FttP./..ttP./..tP../..tP../...t../...t../...W..',
+    ),
+    crest: [
+      art(
+        '.......W......./......FF....p../..W...FtF..pP../..Ft..Ftt.pP.../...Ft.FtP.P..../....FtFtPP...../.....FttP....../kkkkkkkkkkkkkkk',
+      ),
+      art(
+        '......W......../......FF....W../..F...FtF..pP../..Ft..Wtt.pP.../...Wt.FtP.P..../....FtFtPP...../.....FttP....../kkkkkkkkkkkkkkk',
+      ),
+    ],
+  },
+  // A copper pin under a sky of violet.
+  'twice-in-one-place-rod': {
+    rim: 'O',
+    track: 'x',
+    rest: 'q',
+    fill: 'v',
+    grain: 'I',
+    weave: WEAVE.slant,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      '.VVV../VvvvV./VvWvvV/.VVVV./..gg../.gg.../..gg../...g../..oo../..oo../.oTTo./..oo../..oo../.OOOO./..OO..',
+    ),
+    crest: [
+      art(
+        '...VVVVVVVV..../.VVvvvvvvvVVV../VvvvWvvvvvvvvV./.VVVVVVVVVVVVV./....gg...g...../...gg.....g..../....g....o...../.OOOOOOOoOOOOO.',
+      ),
+      art(
+        '...VVVVVVVV..../.VVvvvvvvvVVV../VvvvvvvvWvvvvV./.VVVVVVVVVVVVV./...g...gg....../..g.....gg...../.........o...../.OOOOOOOoOOOOO.',
+      ),
+      art(
+        '...VVVVVVVV..../.VVvvvWvvvVVV../VvvvvvvvvvWvvV./.VVVVVVVVVVVVV./...g..g..gg..../....g..g..gg.../.....g...o...../.OOOOOOOoOOOOO.',
+      ),
+    ],
+  },
+
   // ------------------------------------------------ Longwhile: what the hours are made of
   // One twig, and all four on it: blossom, leaf, maple and frost.
   'all-year-round-rod': {

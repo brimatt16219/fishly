@@ -767,3 +767,24 @@ Taken 2026-12-31 in the same way (`fishly.measure(24, 8)`, five turns, WebGPU, c
 | Gracefall, before the gallery    | 4.58         | 4.31, 4.49, 4.68         | 365,000   | 191   |
 
 It is level with the old quay. Two things brought it there: grass and small flowers are drawn once, with no shadow and no mirrored picture (409,000 triangles by the long pool before, 284,000 after), and a fifth of the meadow is gone. At medium quality the still waters mirror nothing: with it the terrace took 4.6 ms, where the quay takes 2.9.
+
+At medium, beside the old quay in the same run: the quay 3.25 and 3.00, the ballroom 2.75 and 3.00, the terrace 3.49 and 3.00, the pool 3.00 and 2.75 ms.
+
+### Thunderhearth beside Lanternquay (task 5.142)
+
+Taken 2026-12-31 at 1920 by 1080, WebGPU, 10:00, three medians at each spot (`fishly.measure(40, 12)`), with the last models. The computer had other work, and the quay itself went from 5.1 to 8.3 ms within one run, so single numbers say little here. Read each against the quay before and after.
+
+| Place                | High                | Medium            |
+| -------------------- | ------------------- | ----------------- |
+| Old quay, at the end | 8.00, 8.70, 8.07    | 5.57, 6.16, 5.90  |
+| The market           | 4.63, 5.64, 5.39    | 4.04, 3.97, 4.18  |
+| The landing          | 7.20, 6.23, 9.56    | 4.18, 6.82, 4.07  |
+| Emberwick            | 5.85, 7.24, 11.11   | 11.03, 6.12, 5.95 |
+| The lake of lava     | 9.67, 16.20, 12.84  | 5.78, 5.53, 5.64  |
+| The Glasswood        | 12.08, 8.35, 10.93  | 7.86, 4.49, 4.11  |
+| Copperwood           | 10.54, 10.27, 10.44 | 3.65, 3.65, 3.55  |
+| The Organ            | 9.36, 7.48, 9.29    | 4.77, 3.24, 3.58  |
+| The garden           | 8.94, 10.02, 8.77   | 3.24, 3.55, 3.72  |
+| The shoulder         | 6.37, 6.58, 7.03    | 3.90, 5.05, 5.43  |
+
+The lake was measured again at high in turns with the quay: quay 9.64, 12.09, 10.16; lake 6.79, 6.96, 6.09; quay 7.38, 6.89, 6.12; lake 8.70, 6.93, 8.67; quay 8.11, 8.00, 7.86. Without the storm cloud the lake took 5.88, 6.33, 5.67, and without the bolts, steam and falls as well 7.48, 5.29, 5.88. So the lake is about level with the quay, and the storm costs less than the runs differ. Copperwood, the garden and the Glasswood at high were above the quay in the one run there is, and want a second one on a quiet computer.

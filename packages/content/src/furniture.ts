@@ -164,6 +164,31 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'lava-lamp',
+      name: 'Lava Lamp',
+      description:
+        'From Thunderhearth. With lava. It has thought about it, and prefers it in here.',
+      price: 30_000,
+      size: [0.6, 0.6],
+      paint: 8,
+    },
+    {
+      id: 'seven-bowls',
+      name: 'Seven Bowls',
+      description: 'From Thunderhearth. Each has one note. Nobody washes up with them twice.',
+      price: 22_000,
+      size: [1.3, 0.6],
+      paint: 8,
+    },
+    {
+      id: 'floating-table',
+      name: 'Table That Floats',
+      description: 'From Thunderhearth. Pumice. Only of any use if it rains in a good deal.',
+      price: 18_000,
+      size: [1.1, 1.1],
+      paint: 4,
+    },
+    {
       id: 'sulky-cuckoo',
       name: 'Sulking Cuckoo',
       description: 'From Longwhile. It has been told what time it is, and disagrees.',

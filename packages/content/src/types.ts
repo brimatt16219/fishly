@@ -90,6 +90,7 @@ import type { SwallowRules } from './swallowTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Hints, OnceGift, Pose, Reply, Say, SomeFish, Topics } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
+import type { ThunderhearthRules } from './thunderhearth.ts';
 import type { CompanyRules } from './together.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { ToyRules } from './toys.ts';
@@ -1576,6 +1577,8 @@ export interface Content {
   harbour: HarbourRules;
   /** Longwhile, the island of hours. */
   longwhile: LongwhileRules;
+  /** Thunderhearth, the island of fire and lightning. */
+  thunderhearth: ThunderhearthRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */

@@ -95,6 +95,7 @@ import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { UNMOVED_FISH } from './fish/theUnmoved.ts';
 import { UPBEAT_FISH } from './fish/theUpbeat.ts';
+import { THUNDERHEARTH_FISH } from './fish/thunderhearth.ts';
 import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
@@ -402,7 +403,7 @@ export * from './lendingTypes.ts';
 export { POST } from './letters.ts';
 export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
-export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE } from './lines.ts';
+export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE, PUMICE_RUN } from './lines.ts';
 export {
   type ChaseRules,
   LINE_IDS,
@@ -589,6 +590,7 @@ export { NUMBERS, POSES } from './talkTypes.ts';
 export { TEMPLE } from './temple.ts';
 export type * from './templeTypes.ts';
 export { RAIN_IDS } from './templeTypes.ts';
+export * from './thunderhearth.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
@@ -874,6 +876,7 @@ export const FISH: readonly FishSpecies[] = [
   ...HIGHLORN_FISH,
   ...GRACEFALL_FISH,
   ...LONGWHILE_FISH,
+  ...THUNDERHEARTH_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

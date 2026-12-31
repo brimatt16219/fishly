@@ -206,6 +206,7 @@ import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { UNMOVED_SECRETS } from './secret/theUnmoved.ts';
 import { UPBEAT_SECRETS } from './secret/theUpbeat.ts';
+import { THUNDERHEARTH_SECRETS } from './secret/thunderhearth.ts';
 import { TIDY_FLAT_SECRETS } from './secret/tidyFlat.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
@@ -228,6 +229,7 @@ import { STOPCLOCK } from './stopclock.ts';
 import { STORM } from './storm.ts';
 import { SWALLOW } from './swallow.ts';
 import { TEMPLE } from './temple.ts';
+import { THUNDERHEARTH_RULES } from './thunderhearth.ts';
 import { TOGETHER } from './together.ts';
 import { ONCE_GIFTS, TOPICS } from './topics.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
@@ -384,6 +386,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...HIGHLORN_SECRETS,
   ...GRACEFALL_SECRETS,
   ...LONGWHILE_SECRETS,
+  ...THUNDERHEARTH_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
@@ -468,6 +471,7 @@ export const CONTENT: Content = {
   lines: LINES,
   harbour: HARBOUR,
   longwhile: LONGWHILE_RULES,
+  thunderhearth: THUNDERHEARTH_RULES,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

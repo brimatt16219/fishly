@@ -1,7 +1,7 @@
 import { CANDLE_LEDGE } from './insides/candleInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { LAWN } from './maps/rows.ts';
-import { COPPERWOOD_AT } from './places/copperwood.ts';
+import { COPPER_GROUND, COPPERWOOD_AT } from './places/copperwood.ts';
 import { HALF_AT } from './places/halfMadeIsland.ts';
 import type { Townsperson } from './types.ts';
 
@@ -197,7 +197,7 @@ export const OTHER_FOLK: readonly Townsperson[] = [
     id: 'tapper',
     name: 'Augustin Tapper',
     role: 'Has a headache',
-    ...at(COPPERWOOD_AT.x - 2.2, COPPERWOOD_AT.z + 9.4, LAWN, 25),
+    ...at(COPPERWOOD_AT.x - 2.2, COPPERWOOD_AT.z + 9.4, COPPER_GROUND, 25),
     neck: 1.02,
     greeting: 'Not so loud, please.',
     lines: [

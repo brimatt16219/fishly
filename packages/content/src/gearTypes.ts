@@ -292,7 +292,7 @@ export interface GearGives {
   /** While this weather lasts it is awake, and gives all of this besides. */
   wakes?: {
     weather: Weather;
-    gives: Pick<GearGives, 'stats' | 'reel' | 'heavier' | 'coat' | 'second'>;
+    gives: Pick<GearGives, 'stats' | 'reel' | 'heavier' | 'coat' | 'second' | 'moments'>;
   };
   /** What it gives besides after a perfect cast (`CAST.perfect`), and only then. */
   perfect?: Pick<GearGives, 'stats' | 'heavier'>;

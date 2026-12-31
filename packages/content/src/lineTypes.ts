@@ -5,7 +5,7 @@ import type { AreaId, Boat, Corner, Weather } from './types.ts';
  * Ninepenny Line and the rafts of the Long Way Down. A way is a row of legs, out in the
  * sea or in a room of an inside. The rules are in `packages/shared/src/line.ts`.
  */
-export const LINE_IDS = ['ninepenny-line', 'long-way-down'] as const;
+export const LINE_IDS = ['ninepenny-line', 'long-way-down', 'pumice-run'] as const;
 export type LineId = (typeof LINE_IDS)[number];
 
 export interface LineLeg {

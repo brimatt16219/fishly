@@ -1,12 +1,16 @@
 import {
   ballOn,
+  bombOn,
+  bombReady,
   darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
   isFull,
+  kickOn,
   lampsLit,
   lungesOf,
+  middleOf,
   notesOn,
   parryOn,
   type ReelSetup,
@@ -51,6 +55,14 @@ export interface MomentPicture {
   signs?: { at: number[]; lit: number; isGoing: boolean };
   /** The moon before the sun: how near it is, and while it is dark what is left of that. */
   eclipse?: { share: number; left: number };
+  /** Lightning that comes again: how near, and how many forks the last had, of how many. */
+  strikes?: { share: number; count: number; of: number };
+  /** A bomb: how near the next one is, and the one that lies there with what is left of its fuse. */
+  bomb?: { share: number; lies?: { at: number; left: number } };
+  /** The middle of the bar that counts: where, how wide, whether the fish is in it, and whether it is grown. */
+  middle?: { at: number; wide: number; isIn: boolean; isGrown: boolean };
+  /** The fish is about to kick, or has: to which side. */
+  kick?: { way: 1 | -1; isGone: boolean };
   /** The second fish, how near the pocket it is, and whether it is in there. */
   second?: { at: number; share: number; isIn: boolean };
   /** A dark fish that is not real: where it is, how near it is to having fooled one, and how long the light one was held. */
@@ -112,7 +124,11 @@ export interface MomentPicture {
       | 'brick'
       | 'day'
       | 'signs'
-      | 'eclipse';
+      | 'eclipse'
+      | 'strikes'
+      | 'bombs'
+      | 'middle'
+      | 'kicks';
   };
 }
 
@@ -124,7 +140,12 @@ const FINE = 20;
 const AHEAD = 1.15;
 const HIT = 0.3;
 
-export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture | undefined {
+/** `fish`: where the marker is now. */
+export function momentPicture(
+  state: ReelState,
+  setup: ReelSetup,
+  fish = state.bar,
+): MomentPicture | undefined {
   const { moments, stepsPerSecond } = setup;
   const kept = state.moments;
   if (!moments || !kept) return undefined;
@@ -255,6 +276,38 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
         share: Math.floor(readyOf(moment, own) * FINE) / FINE,
         left: Math.ceil(darkLeft(moment, own, step) * FINE) / FINE,
       };
+      return;
+    }
+    if (moment.kind === 'strikes') {
+      const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
+      picture.strikes = { share, count: own.count, of: moment.count };
+      return;
+    }
+    if (moment.kind === 'bombs') {
+      const lies = bombOn(moment, own, step);
+      picture.bomb = {
+        share: Math.floor(bombReady(moment, own, step) * FINE) / FINE,
+        ...(lies && {
+          lies: { at: Math.round(lies.at * 200) / 200, left: Math.ceil(lies.left * 12) / 12 },
+        }),
+      };
+      return;
+    }
+    if (moment.kind === 'middle') {
+      const share = middleOf(moment, own);
+      picture.middle = {
+        at: Math.round(state.bar * 200) / 200,
+        wide: Math.round(setup.barWidth * share * 200) / 200,
+        isIn: Math.abs(fish - state.bar) <= (setup.barWidth * share) / 2,
+        isGrown: own.count > 0,
+      };
+      return;
+    }
+    if (moment.kind === 'kicks') {
+      const kick = kickOn(moment, own, step);
+      if (kick && kick.phase !== 'back') {
+        picture.kick = { way: kick.way, isGone: kick.phase === 'gone' };
+      }
       return;
     }
     if (moment.kind === 'stabs') {
@@ -395,6 +448,11 @@ const GUST = [
 const BLOSSOM = ['..#.#..', '.#####.', '#######', '.#####.', '#######', '.##.##.'];
 /** A lamp with one, two or three pips under it. */
 const SIGNAL = ['...#...', '..###..', '.#####.', '.#####.', '.#####.', '.#####.'];
+/** One fork of lightning, and a bomb with its fuse. */
+const FORK = ['..##.', '.##..', '.###.', '..##.', '.##..', '.#...', '#....'];
+const BOMB = ['....#', '...#.', '.###.', '#####', '#####', '#####', '.###.'];
+/** Which way a fish is about to go. */
+const CHEVRON = ['#..', '##.', '###', '##.', '#..'];
 const MOON = ['.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.'];
 const RAYS = [
   '.....#.....',
@@ -518,7 +576,7 @@ function drawWhirl(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit, taps, ready, whirl, steam, decoy }: MomentPicture,
+  { wave, lamps, second, isHit, taps, ready, whirl, steam, decoy, middle }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
@@ -596,6 +654,17 @@ export function drawMomentsUnder(
       fill(sprite, x, top, Math.round(decoy.fooled * 9), 1, ORANGE);
     }
   }
+  if (middle) {
+    // Gold on the bar, with a bright edge where it ends.
+    const wide = Math.max(3, Math.round(middle.wide * room));
+    const x = Math.max(left, left + Math.round((middle.at - middle.wide / 2) * room));
+    const long = Math.min(wide, left + room - x);
+    fill(sprite, x, top, long, tall, middle.isIn ? GOLD : SHADE);
+    for (const end of [x, x + long - 1]) fill(sprite, end, top, 1, tall, DARK);
+    if (middle.isGrown) {
+      for (const y of [top, top + tall - 1]) fill(sprite, x + 1, y, long - 2, 1, CREAM);
+    }
+  }
   if (wave) {
     const x = left + Math.round(wave.at * room) - 4;
     const y = top + tall - WAVE.length;
@@ -630,6 +699,9 @@ export function drawMomentsOver(
     isIce,
     signs,
     eclipse,
+    strikes,
+    bomb,
+    kick,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -700,6 +772,17 @@ export function drawMomentsOver(
   if (decoy) drawGauge(sprite, decoy.share, lies);
   if (signs) drawSigns(sprite, signs, lies);
   if (eclipse) drawEclipse(sprite, eclipse, lies, fish);
+  if (strikes) drawStrikes(sprite, strikes, lies, fish);
+  if (bomb) drawBomb(sprite, bomb, lies, fish);
+  if (kick) {
+    // Two chevrons before its nose, or behind it once it is off.
+    const colour = kick.isGone ? CREAM : ORANGE;
+    for (const i of [0, 1]) {
+      const x = kick.way > 0 ? fish.left + fish.width + 2 + i * 4 : fish.left - 5 - i * 4;
+      if (x < left || x + 3 > left + room) continue;
+      edged(sprite, CHEVRON, colour, [x, top + Math.floor((tall - 5) / 2)], kick.way < 0);
+    }
+  }
   if (blade) {
     // Drawn back over the fish, and down on it with each lunge; one notch is lit for each.
     const isLunging = blade.lunges !== undefined;
@@ -800,6 +883,53 @@ function drawSigns(
       fill(sprite, x + 3 - i + pip * 2, top + tall - 3, 1, 2, isLit ? GOLD : CREAM);
     }
   });
+}
+
+/** The sky over the fish: a fork for each that the next stroke will have, and the gauge until it comes. */
+function drawStrikes(
+  sprite: Sprite,
+  { share, count, of }: NonNullable<MomentPicture['strikes']>,
+  lies: Track,
+  fish: Box,
+): void {
+  drawGauge(sprite, share, lies);
+  const next = (count % of) + 1;
+  const middle = fish.left + Math.floor(fish.width / 2);
+  const { left, top, room } = lies;
+  const wide = of * 6 - 1;
+  const from = Math.min(left + room - wide, Math.max(left, middle - Math.floor(wide / 2)));
+  for (let i = 0; i < of; i++) {
+    const isLit = i < next && share >= 0.4;
+    edged(sprite, FORK, isLit ? GOLD : LIFT, [from + i * 6, Math.max(1, top - 7)]);
+  }
+}
+
+/** The bomb where it lies, with its fuse burning down, or the next one over the fish once it is there. */
+function drawBomb(
+  sprite: Sprite,
+  { share, lies: bomb }: NonNullable<MomentPicture['bomb']>,
+  lies: Track,
+  fish: Box,
+): void {
+  const { left, top, room, tall } = lies;
+  if (!bomb) {
+    drawGauge(sprite, share, lies);
+    if (share >= 1) {
+      edged(sprite, BOMB, ORANGE, [
+        fish.left + Math.floor(fish.width / 2) - 2,
+        Math.max(1, top - 7),
+      ]);
+    }
+    return;
+  }
+  const x = Math.min(left + room - 5, Math.max(left, left + Math.round(bomb.at * room) - 2));
+  edged(sprite, BOMB, bomb.left < 0.34 ? ORANGE : CREAM, [x, top + tall - BOMB.length]);
+  fill(sprite, x + 1, top + tall - 4, 2, 1, DARK);
+  // What is left of the fuse, over it.
+  const long = Math.max(1, Math.round(bomb.left * 7));
+  fill(sprite, x - 1, top - 1, 9, 3, DARK);
+  fill(sprite, x, top, long, 1, ORANGE);
+  fill(sprite, x + long - 1, top, 1, 1, CREAM);
 }
 
 /** The moon slides over the sun above the fish, and while it is dark the whole track has a rim of fire. */

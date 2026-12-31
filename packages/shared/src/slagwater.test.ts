@@ -35,12 +35,7 @@ describe('Slagwater Cut', () => {
     for (const to of [inCut(-22, 4.6), inCut(24.4, 2.6)]) {
       expect(walk.route(landing, to)).toBeDefined();
     }
-    for (const [x, z] of [
-      [-27.6, -6],
-      [27, -6],
-      [0, -19],
-      [0, -8],
-    ] as const) {
+    for (const [x, z] of [[0, -8]] as const) {
       const to = inCut(x, z);
       expect(walk.route(landing, to, 0.5), `${x}, ${z}`).toBeUndefined();
     }

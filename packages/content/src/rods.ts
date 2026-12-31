@@ -24,6 +24,7 @@ import { OWL_RODS } from './places/owlightTale.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { ROSE_RODS } from './places/rosewaterTale.ts';
 import { SIMMER_RODS } from './places/simmerdownTale.ts';
+import { THUNDERHEARTH_RODS } from './places/thunderhearthTale.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
 import {
   ALL_THUMBS,
@@ -336,6 +337,7 @@ export const RODS: readonly Rod[] = [
   ...FROST_RODS,
   ...GRACEFALL_RODS,
   ...LONGWHILE_RODS,
+  ...THUNDERHEARTH_RODS,
   ...ORROWEN_RODS,
   ...WEATHERBACK_RODS,
   ...CLAMORNE_RODS,

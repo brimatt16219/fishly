@@ -11,6 +11,7 @@ import { HighlornShow } from '../highlorn/HighlornShow';
 import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Crust } from '../slagwater/Crust';
+import { FlintShow } from '../thunderhearth/FlintShow';
 import { SEEN_FAR } from '../view/seen';
 import { ClockFace } from '../works/ClockFace';
 import { Scales } from '../works/Scales';
@@ -48,6 +49,10 @@ export interface IsleEvents {
   playAt(effect: Effect, x: number, z: number, note?: number, size?: number): void;
   /** A line for the player, at the top of the screen. */
   say(words: string): void;
+  /** Lightning, and how near, 0 to 1. */
+  thunder?(near: number): void;
+  /** The player wants nothing to flash. */
+  calm?(): boolean;
   /** The ground shakes a little. */
   tremble?(): void;
 }
@@ -111,6 +116,7 @@ export class IslesShow {
         this.highlorn = new HighlornShow(models, place);
         return this.highlorn;
       }),
+      ...at('thunderhearth', (place) => new FlintShow(place, events, sparks)),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

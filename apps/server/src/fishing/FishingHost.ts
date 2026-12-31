@@ -135,6 +135,8 @@ export interface Water {
   place?: string;
   /** What it is, if not water. */
   liquid?: 'lava';
+  /** The tongs of Thunderhearth hold the line over it, whatever the rod is. */
+  held?: true;
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -665,7 +667,7 @@ export class FishingHost {
       return;
     }
     // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
-    if (!mayCastInto(this.rod, asCast.liquid ?? 'water')) {
+    if (!asCast.held && !mayCastInto(this.rod, asCast.liquid ?? 'water')) {
       send({ type: 'refused', reason: WOULD_BURN });
       return;
     }

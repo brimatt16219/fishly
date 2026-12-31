@@ -214,6 +214,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'thunderhearth',
+    line: 'Struck often, and none the worse for it',
+    seconds: 6,
+    // In over the arches of the black beach, up past the crater, and down to the great rod.
+    stops: [
+      [-70, 10, 78],
+      [-20, 44, 26],
+      [48, 30, -46],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -293,16 +304,6 @@ export const FLIGHTS: readonly Flight[] = [
   },
   // Once round the rock, which is the same on every side, and in at the crack.
   // In over the copper crowns, past two of the great trees, and down to the bench.
-  {
-    place: 'copperwood',
-    line: 'Guess which',
-    seconds: 4.8,
-    stops: [
-      [15, 8, -4],
-      [-12, 6, -10],
-      [2, 2, 2],
-    ],
-  },
   // Along one arm of the chalk, over the squares, and in to the long table.
   {
     place: 'brushwork-cove',
@@ -323,27 +324,6 @@ export const FLIGHTS: readonly Flight[] = [
       [12, 6, -6],
       [-11, 5, -7],
       [0, 2, 2],
-    ],
-  },
-
-  // Round the Caldera.
-  {
-    place: 'glasswrack',
-    line: 'Lightning took root here',
-    seconds: 3.8,
-    stops: [
-      [3.4, 1.5, -3.6],
-      [-5.4, 4, -6.2],
-    ],
-  },
-  { place: 'cinderbloom-beds', line: 'Mind the ash', seconds: 3.4, stops: [[0, 1.5, 0]] },
-  {
-    place: 'slagwater-cut',
-    line: 'Fire on the one side, sea on the other',
-    seconds: 4.4,
-    stops: [
-      [2.5, 1, 6],
-      [0, 1, -7.6],
     ],
   },
 

@@ -366,6 +366,25 @@ export const VARIANTS: VariantRules = {
       },
     },
     {
+      id: 'struckglass',
+      name: 'Struckglass',
+      price: 6.5,
+      announce: true,
+      look: {
+        colors: { back: 0x4fb79c, side: 0x9cf0d8, belly: 0xffe4f0, fin: 0xff9cc0 },
+        blend: 0.92,
+        mark: 0xffffff,
+        patches: { colors: [0xffffff, 0xc8b0ff], amount: 0.26, where: 'back', glows: true },
+        glow: { color: 0x9cf0d8, strength: 0.32 },
+        eye: 0xffffff,
+        sparks: [0xffffff, 0x9cf0d8, 0xff9cc0],
+        aura: [
+          { kind: 'haze', colors: [0xe8fff8, 0x74dcbc, 0x7c50d0] },
+          { kind: 'motes', colors: [0xffffff, 0x9cf0d8, 0xff9cc0], shape: 'plus', count: 7 },
+        ],
+      },
+    },
+    {
       id: 'solar',
       name: 'Solar',
       price: 7,

@@ -63,6 +63,8 @@ export interface Done {
   book?: BookId | undefined;
   /** Whether the thirteenth door of Longwhile is there (`longwhile.ts`). */
   thirteenth?: boolean;
+  /** Whether the great splash of Thunderhearth stands open (`thunderhearth.ts`). */
+  tune?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -94,6 +96,7 @@ export function hasDone(
     slab,
     plug,
     thirteenth,
+    tune,
     book,
     weather,
   }: Opens,
@@ -111,6 +114,7 @@ export function hasDone(
   if (slab && !done.slab) return false;
   if (plug && !done.plug) return false;
   if (thirteenth && !done.thirteenth) return false;
+  if (tune && !done.tune) return false;
   if (book && done.book !== book) return false;
   if (weather && !(done.weather && weather.includes(done.weather))) return false;
   if (song && !done.songs?.includes(song)) return false;

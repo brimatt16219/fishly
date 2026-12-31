@@ -170,6 +170,8 @@ import {
   type TackleRequest,
   type TempleMessage,
   type TempleRequest,
+  type ThunderhearthMessage,
+  type ThunderhearthRequest,
   type TogetherMessage,
   type TogetherRequest,
   type TownMessage,
@@ -509,6 +511,8 @@ export interface RoomEvents {
   /** Of the trains, the bridge and the machines of Burnishaw. */
   harbour(message: HarbourMessage): void;
   longwhile(message: LongwhileMessage): void;
+  /** The great rod, the trees that ring and the tongs of Thunderhearth. */
+  thunderhearth(message: ThunderhearthMessage): void;
   /** The cars and rafts that carry players, and the lift of the Overlock. */
   line(message: LineMessage): void;
   lock(message: LockMessage): void;
@@ -711,6 +715,11 @@ export class Connection implements FishingLink {
   /** Gets on or off a car or raft, or does something on it. */
   askLine(request: LineRequest): void {
     if (this.available) this.room?.send(ROOM.line, request);
+  }
+
+  /** Raises the great rod of Thunderhearth, rings the tree one stands by, or borrows the tongs. */
+  askThunderhearth(request: ThunderhearthRequest): void {
+    if (this.available) this.room?.send(ROOM.thunderhearth, request);
   }
 
   /** Pulls the lever of Longwhile, saws its ice, or steps on or off a platform of the Works. */
@@ -1203,6 +1212,7 @@ export class Connection implements FishingLink {
     on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
     on(ROOM.harbour, (message: HarbourMessage) => this.events.harbour(message));
     on(ROOM.longwhile, (message: LongwhileMessage) => this.events.longwhile(message));
+    on(ROOM.thunderhearth, (message: ThunderhearthMessage) => this.events.thunderhearth(message));
     on(ROOM.line, (message: LineMessage) => this.events.line(message));
     on(ROOM.lock, (message: LockMessage) => this.events.lock(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));

@@ -124,6 +124,7 @@ import {
   SUPPER_TALK,
   SWALLOW,
   THAW,
+  THUNDERHEARTH_RULES,
   TITLES,
   TOGETHER,
   TOWNS,
@@ -559,6 +560,7 @@ import { TempleShow } from './swelter/TempleShow';
 import { AlmanacPanel } from './tackle/AlmanacPanel';
 import { BELL_STORE } from './tackle/bell';
 import { TackleDesk } from './tackle/TackleDesk';
+import { ThunderhearthShow } from './thunderhearth/ThunderhearthShow';
 import { TogetherShow } from './together/TogetherShow';
 import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
@@ -1324,6 +1326,22 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (longwhile) scene.add(longwhile.group);
+  /** The great rod, the trees that ring and the tongs of Thunderhearth. */
+  const hearth = world
+    ? new ThunderhearthShow({
+        rules: THUNDERHEARTH_RULES,
+        models,
+        sparks,
+        isCalm: () => settings.lessFlashing,
+        ask: (request) => link.askThunderhearth(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z, note) =>
+          sound.playAt(effect, x, z, note === undefined ? {} : { note }),
+        thunder: (near) => sound.thunder(near),
+        stopFishing: () => loop.walk(),
+      })
+    : undefined;
+  if (hearth) scene.add(hearth.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -2287,6 +2305,7 @@ async function start(): Promise<void> {
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
           thirteenth: thirteenthAt(LONGWHILE_RULES.thirteenth, sky.hour) === 'open',
+          tune: hearth?.isOpen === true,
           slab: small?.glass.isUp === true,
           plug: small?.undertow.isPlugOut === true,
           book: small?.lending.out,
@@ -2402,6 +2421,8 @@ async function start(): Promise<void> {
           ripple: (x, z) => ripple(x, z),
           playAt: (effect, x, z, note, size) => sound.playAt(effect, x, z, { note, size }),
           say: (words) => say(words),
+          thunder: (near) => sound.thunder(near),
+          calm: () => settings.lessFlashing,
           tremble: () => {
             if (!settings.lessFlashing) feel.shake(1, 0.4);
           },
@@ -3575,7 +3596,7 @@ async function start(): Promise<void> {
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     const next = nextWay(reel.state, reel.setup);
     const lies = onTrack(reel.state, reel.setup);
-    const moments = momentPicture(reel.state, reel.setup);
+    const moments = momentPicture(reel.state, reel.setup, reel.fish);
     return {
       ...(beat && { beat }),
       ...(pips && { pips }),
@@ -3866,6 +3887,7 @@ async function start(): Promise<void> {
         child !== lineShow?.group &&
         child !== harbour?.group &&
         child !== longwhile?.group &&
+        child !== hearth?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -7678,6 +7700,7 @@ async function start(): Promise<void> {
     lineShow?.clear();
     harbour?.clear();
     longwhile?.clear();
+    hearth?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7883,6 +7906,7 @@ async function start(): Promise<void> {
     candle: (message) => candle?.hear(message),
     harbour: (message) => harbour?.hear(message),
     longwhile: (message) => longwhile?.hear(message),
+    thunderhearth: (message) => hearth?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -8394,7 +8418,10 @@ async function start(): Promise<void> {
   const wouldBurn = (charge: number): string | undefined => {
     const spot = landingFor(charge);
     const rod = RODS.find(({ id }) => id === loop.rodId);
-    return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
+    if (!rod || !isLava(spot.x, spot.z) || mayCastInto(rod, 'lava')) return undefined;
+    // The tongs of Thunderhearth hold a line over the lava there.
+    const lava = walk?.waterAt(spot.x, spot.z);
+    return lava && hearth?.holds(lava) ? undefined : WOULD_BURN;
   };
   /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
   const refusedThere = (charge: number): string | undefined => {
@@ -9756,6 +9783,7 @@ async function start(): Promise<void> {
     lockShow?.update(performance.now() / 1000, player.position);
     harbour?.update(delta, seconds, player.position);
     longwhile?.update(delta, sky.hour, player.position);
+    hearth?.update(delta, player.position);
     turnSeasons(longwhile?.shift ?? 0, delta);
     seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
@@ -10798,6 +10826,7 @@ async function start(): Promise<void> {
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
           harbour?.boardUse(player.position.x, player.position.z) ??
           longwhile?.boardUse(player.position.x, player.position.z) ??
+          hearth?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
