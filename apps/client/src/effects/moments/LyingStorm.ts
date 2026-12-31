@@ -70,7 +70,7 @@ export class LyingStorms {
       if (!one.object) {
         // Until its file is here it is only the rain on the water.
         if (!models.has(MODEL) || !models.ready(MODEL)) continue;
-        one.object = models.spawn(MODEL);
+        one.object = models.spawn(MODEL, 0, undefined, true);
         one.object.traverse((part) => {
           part.castShadow = false;
         });

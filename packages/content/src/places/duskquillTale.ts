@@ -744,8 +744,8 @@ export const DUSKQUILL_RODS: readonly Rod[] = [
     level: 124,
     stats: { lure: 90, luck: 312, control: 33, calm: 34, strength: 145_000 },
     gives: {
-      heavier: 1.7,
-      second: 0.08,
+      heavier: 1.95,
+      second: 0.12,
       relics: 1.5,
       moments: [
         {

@@ -1982,7 +1982,8 @@ export class MomentShow {
   ): void {
     // Until its file is here, the sparks, the splash and the sound are all there is.
     if (!this.options.models.has(model) || !this.options.models.ready(model)) return;
-    const object = this.options.models.spawn(model, version);
+    // Lightning and stars are as bright at noon as at night, where the glass of a lamp is dull by day.
+    const object = this.options.models.spawn(model, version, undefined, true);
     // Without a shadow: it would lie on the water as a hole.
     object.traverse((one) => {
       one.castShadow = false;

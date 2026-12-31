@@ -576,13 +576,16 @@ export class ModelLibrary {
   }
 
   /** A new copy of a model, standing at the origin, in other colours if a dye is given. */
-  spawn(name: string, variant = 0, dye?: Dye): THREE.Group {
+  spawn(name: string, variant = 0, dye?: Dye, isAlight = false): THREE.Group {
     const { version, pieces } = this.version(name, variant);
     const group = new THREE.Group();
     group.name = version.node;
     for (const { slot, geometry: own } of pieces) {
       const geometry = dye ? own.clone().setAttribute('color', dyed(own, dye)) : own;
-      const mesh = new THREE.Mesh(geometry, this.materials[slot]);
+      const mesh = new THREE.Mesh(
+        geometry,
+        this.materials[isAlight && slot === 'lamp' ? 'flame' : slot],
+      );
       // By this the small pictures know a flame, which keeps its colour, from lamp glass.
       mesh.name = slot;
       mesh.castShadow = !SHINES.has(slot);
