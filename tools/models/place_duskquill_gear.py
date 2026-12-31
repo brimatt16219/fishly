@@ -99,7 +99,7 @@ def one_of_three(m, v):
     shaft(m, 0.055, 0.03, ["nightDeep", "duskSlateDark", "nightDeep"])
     for z in (0.34, 0.6):
         ring_on(m, z, "brass", 0.064, 0.05)
-    for i, (x, y) in enumerate(((0.0, 0.3), (-0.27, -0.12), (0.27, -0.12))):
+    for i, (x, y) in enumerate(((0.0, 0.27), (-0.27, -0.12), (0.27, -0.12))):
         tube(m, (0, 0, 0.84), (x * 0.8, y * 0.8, 1.0), 0.032, 0.026, "brass", 5)
         tube(m, (x * 0.8, y * 0.8, 1.0), (x, y, 1.14), 0.026, 0.02, "brass", 5)
         true = i == 0
@@ -142,15 +142,15 @@ def wishful_thinking(m, v):
     count = 20
     spot = lambda a: (big * math.cos(a), big * math.sin(a), c + big * math.cos(a) * lean)
     for k in range(count):
-        tube(m, spot(k / count * math.tau), spot((k + 1) / count * math.tau), 0.017, 0.017, GOLD if v else "crownGold", 4, "glow" if v else "solid")
+        tube(m, spot(k / count * math.tau), spot((k + 1) / count * math.tau), 0.028, 0.028, GOLD if v else "crownGold", 4, "glow" if v else "solid")
     for k in range(4):
         a = k / 4 * math.tau + 0.4
         x, y, z = spot(a)
-        tube(m, (x * 0.18, y * 0.18, c), (x, y, z), 0.009, 0.009, "crownGoldDark", 3)
+        tube(m, (x * 0.18, y * 0.18, c), (x, y, z), 0.014, 0.014, "crownGoldDark", 4)
     for k in range(7):
         a = k / 7 * math.tau + (0.0 if v == 0 else 0.35)
         x, y, z = spot(a)
-        size = (0.075, 0.05, 0.062)[k % 3] * (1.15 if v else 1)
+        size = (0.092, 0.066, 0.078)[k % 3] * (1.15 if v else 1)
         with m.group() as one:
             m.loft([[(p * s, q * s, d) for p, q in star(size)] for d, s in ((-0.028, 0.3), (0, 1), (0.028, 0.3))]).paint("sunGold" if k % 3 else "sparkWhite").use("glow")
         one.at(x, y, z)
@@ -158,7 +158,7 @@ def wishful_thinking(m, v):
     with m.group() as tip:
         m.loft([[(p * s, q * s, d) for p, q in star(0.096)] for d, s in ((-0.045, 0.3), (0, 1), (0.045, 0.3))]).paint("sunGold").use("lamp")
         m.ball(0.032, 0).at(0, -0.03, 0.03).paint("sparkWhite").use("lamp")
-    tip.at(0, 0, TIP - 0.05)
+    tip.at(0, 0, TIP - 0.057)
     for k in range(3):
         a = k / 3 * math.tau + 0.5
         stick(m, (1.36, 0.05 * math.sin(a)), (1.16, 0.17 * math.sin(a)), ("crownGoldLight", "sparkWhite", "cloudBlue")[k], 0.016, 0.004, 3)

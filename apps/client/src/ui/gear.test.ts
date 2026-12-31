@@ -262,7 +262,7 @@ describe('gear on the page', () => {
       'Touch them in that order: worth 2.2 s on it. The fish stops for 1.2 s',
       'One out of its turn, and they all go dark. It costs no more than that',
       'Fish come heavier',
-      '12% of catches bring a second fish',
+      '8% of catches bring a second fish',
       '2.2 s on a fish, and the moon goes before the sun',
       'For 3.4 s every second on it counts 2.0 times',
       'In an eclipse, wished for or not: Lure +45, Control -14',

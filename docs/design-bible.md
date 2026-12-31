@@ -2319,6 +2319,21 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Touch and Go** has hardly any bar, and its fish kicks aside; whoever still has it when it comes back wins 1.7 seconds. A stand-in lands only 23% of its catches clean and so has little XP by it. It pays in coins, heavy fish, second fish and a coat of its own, struck glass.
 - **Happy Medium** counts only the middle of its bar, which grows from 30% to 92% of it for as long as the fish is minded.
 
+**Built, the four of Duskquill** (task 5.143; the four kinds decided, names, levels, ways and numbers proposed), on the Midway Isles again, where the Slowfrost Rod brings 18,800 and Dark at Noon 21,040:
+
+| Rod                         | Level | Lure / luck / Control / Calm / kg | Coins an hour         | Its way                               |
+| --------------------------- | ----- | --------------------------------- | --------------------- | ------------------------------------- |
+| Wishful Thinking, showpiece | 124   | 90 / 312 / 33 / 34 / 145,000      | 20,080                | 2,400,000 coins in the Place Left Out |
+| Eternal Student, shop       | 84    | 84 / 190 / 31 / 32 / 38,000       | 12,440, and 39,300 XP | 440,000 coins in the castle           |
+| As I Recall, tale           | 84    | 80 / 236 / 31 / 32 / 50,000       | 15,300                | A Place Is Kept, the tale             |
+| One of Three, the fourth    | 106   | 82 / 254 / 33 / 33 / 76,000       | 14,600                | Two of Them Are Lying, an errand      |
+
+- **Wishful Thinking** brings a star down beside the fish for every 1.4 seconds that it is held. With the bar over the star, 0.65 seconds of progress are won. The third brings the rest: twice that, and the fish stops. It brings relics half as often again.
+- **Eternal Student** writes one more line on a page for every 0.9 seconds on the fish. Four fill it: 1.5 seconds won, and the fish stops. Off the fish for 0.8 seconds, the last line is wiped away. It pays in XP and not in coins.
+- **As I Recall** has a pale fish swim where the real one was 0.8 seconds ago; with the bar over both, every second counts 1.45 times. In 12% of bites a Rare or Epic fish that its player has caught in this water before comes in place of a Common one.
+- **One of Three** lights three places on the track every 4.4 seconds. Two strike, and one is safe. The fish knows which: whoever goes there with it wins 2 seconds.
+- **What rods do at the reel is as bright by day as at night** (lightning, stars, sparks). Before, it took the dull colour of lamp glass by day.
+
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
 - **Gifts:** after six catches the next plain one, up to rare, goes to as many as four who fish within 25 m, by the bounds of Likewise: plain, no XP, book or record, never copied again, never a first catch or what an errand asks for, and nothing between two who have blocked each other. Nobody is given more than one in two minutes, whoever gives it, so at most 30 an hour or about 1,200 coins.

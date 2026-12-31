@@ -1146,8 +1146,8 @@ def beam(m, v):
     colour = ("lantern", "paintRed", "spiritPale")[v]
     m.lathe([(0.5, 0.0), (0.64, 0.03), (0.5, 0.06)], 12).paint(colour).use("lamp")
     if v == 1:
-        m.lathe([(0.34, 0.0), (0.26, 1.4), (0.4, 3.2)], 8).paint("emberMid").use("lamp")
-        m.lathe([(0.2, 0.0), (0.12, 1.6), (0.24, 3.3)], 6).paint("sparkWhite").use("lamp")
+        m.lathe([(0.34, 0.0), (0.26, 1.1), (0.4, 2.5)], 8).paint("emberMid").use("lamp")
+        m.lathe([(0.2, 0.0), (0.12, 1.25), (0.24, 2.58)], 6).paint("sparkWhite").use("lamp")
     if v == 2:
         m.cylinder(0.05, 0.7, 6).at(0, 0.0, 0).paint("iron")
         m.ball(0.2).at(0, 0.86, 0).paint("sparkWhite").use("lamp")
