@@ -122,11 +122,7 @@ function eventOf(
       if (after.near === step) return struck ? 1 : 2;
       return step >= moment.every && step % moment.every === 0 ? 0 : undefined;
     case 'tiptoe':
-      return after.near === step && step - before.near > AGAIN
-        ? moment.of
-          ? 1
-          : 0
-        : undefined;
+      return after.near === step && step - before.near > AGAIN ? (moment.of ? 1 : 0) : undefined;
     case 'signs':
       if (struck) return IN_ORDER;
       if (after.near === step) return 0;

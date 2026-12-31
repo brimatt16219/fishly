@@ -1,5 +1,5 @@
 import { LEFT_AURAS, RODS } from '@fishly/content';
-import type { LeftView, RodMessage, RodProblem } from '@fishly/shared';
+import type { LeftView, ParcelView, RodMessage, RodProblem } from '@fishly/shared';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 
 const PROBLEMS: Record<RodProblem, string> = {
@@ -36,6 +36,8 @@ export interface RodDeskOptions {
   offered: (problem: RodProblem) => boolean;
   /** Small storms that hang over the water now. */
   storms: (all: readonly LeftView[]) => void;
+  /** What lies on the shore for this player. */
+  parcels: (all: readonly ParcelView[]) => void;
   /** How high the water stands at a spot. */
   heightAt: (x: number, z: number) => number;
 }
@@ -69,6 +71,9 @@ export class RodDesk {
         else say(`The ${name} ate it whole.`);
         break;
       }
+      case 'parcels':
+        this.options.parcels(message.all);
+        break;
       case 'refused':
         if (!this.options.offered(message.problem)) say(PROBLEMS[message.problem]);
         break;

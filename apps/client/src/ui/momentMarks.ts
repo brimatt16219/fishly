@@ -33,7 +33,12 @@ export interface MomentPicture {
   /** A front that crosses, and which way it runs. */
   wave?: { at: number; way: 1 | -1; isLeaves?: true };
   /** What falls: how high it still is, 1 to 0, and whether it is about to go. */
-  fall?: { at: number; high: number; isGoing: boolean; of: 'dumpling' | 'crumb' | 'petal' | 'parcel' };
+  fall?: {
+    at: number;
+    high: number;
+    isGoing: boolean;
+    of: 'dumpling' | 'crumb' | 'petal' | 'parcel';
+  };
   /** What comes down and is to be dodged. */
   conker?: { at: number; high: number };
   /** The bar was hit just now. */

@@ -141,6 +141,8 @@ const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0, kinds: ['one', 'another'
 const RISKED = { ...KEPT, turns: 3 };
 /** What a rod may dream on a cast, each as often as the others. One that does not dream has the one night. */
 const nightsOf = ({ gives }) => (gives?.dreams ? gives.dreams.keys().toArray() : [undefined]);
+/** The seasons that a rod is the same rod in: one that is another in each has each by itself. */
+const yearsOf = ({ gives }) => (gives?.seasons ? SEASONS.map((one) => [one]) : [SEASONS]);
 
 /** How many casts have the ship of a hand under them, where every catch is clean. */
 const shipsOf = ({ hand }) => (hand ? 1 / (hand.ship.clean + 1) : 0);
@@ -345,11 +347,15 @@ function layOut({
   for (const { id: time } of DAY_PARTS) {
     const nights = nightsOf(rod);
     const moments = SHARES[HALF_OF[time]].flatMap(([weather, often]) =>
-      nights.map((dream) => ({ weather, often: often / nights.length, dream })),
+      nights.flatMap((dream) =>
+        yearsOf(rod).map((seasons) => ({ weather, often: often / nights.length, dream, seasons })),
+      ),
     );
-    for (const { weather, often, dream } of moments) {
+    for (const { weather, often, dream, seasons } of moments) {
       const sky = weatherKind(CONTENT.weather, weather);
-      const gear = gearIn(rod, loadout, { area: area.id, time, sky }, dream);
+      const [season] = seasons;
+      const at = { area: area.id, time, sky, ...(seasons.length === 1 && { season }) };
+      const gear = gearIn(rod, loadout, at, dream);
       if (gear.leaves?.coat) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
       // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
@@ -358,7 +364,7 @@ function layOut({
       // A helper comes after so many clean catches, so what it brings is counted by them.
       const helped = (gear.helper ? 1 / gear.helper.every : 0) + gear.follows;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
-      for (const season of SEASONS) {
+      for (const season of seasons) {
         const now = { area: area.id, time, weather, season };
         const plain = variantWorth(now, false, gear);
         const clean = variantWorth(now, true, gear);

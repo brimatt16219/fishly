@@ -100,7 +100,7 @@ export const LONGWHILE_RULES: LongwhileRules = {
   area: 'far-isles',
   middle: LONGWHILE_AT,
   turn: {
-    lever: { ...onLongwhile(LEVER.x, LEVER.z), reach: 2.2 },
+    lever: { ...onLongwhile(LEVER.x, LEVER.z), reach: 2.6 },
     warns: 12,
     lasts: 240,
     rests: 240,

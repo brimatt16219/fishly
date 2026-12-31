@@ -1,4 +1,11 @@
-import { type GearAura, RODS, SOCIAL, type TimeOfDay } from '@fishly/content';
+import {
+  type GearAura,
+  RODS,
+  type Season,
+  SOCIAL,
+  type TimeOfDay,
+  type Weather,
+} from '@fishly/content';
 import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { auraOfLook } from '../effects/auras/wearing';
@@ -83,6 +90,15 @@ function smooth(t: number): number {
  * along +Z. The joints never change; a look only swaps the shapes, so every
  * outfit and body shape shares one set of animations.
  */
+/** What a rod may go by that is another in some hours, seasons or weathers. */
+export interface RodSky {
+  time: TimeOfDay;
+  season: Season;
+  weather: Weather;
+}
+/** The four versions of a rod with the seasons on it, in the order of its models. */
+const ROD_SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
+
 export class Character {
   readonly root = new THREE.Group();
   action: CharacterAction = 'free';
@@ -111,7 +127,7 @@ export class Character {
   private rodVersion = 0;
   /** The flower on it, and the time of day: a rod may have another form by night. */
   private rodHead = '';
-  private time: TimeOfDay = 'day';
+  private sky: RodSky = { time: 'day', season: 'spring', weather: 'clear' };
   private isGilt = false;
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
@@ -410,10 +426,11 @@ export class Character {
     this.bendRod();
   }
 
-  /** The time of day. A rod with a form for the night changes in the hand. */
-  setTime(time: TimeOfDay): void {
-    if (time === this.time) return;
-    this.time = time;
+  /** What the sky is like. A rod with a form for the night, a season or a weather changes in the hand. */
+  setSky(sky: RodSky): void {
+    const { time, season, weather } = this.sky;
+    if (sky.time === time && sky.season === season && sky.weather === weather) return;
+    this.sky = { ...sky };
     this.setRod(this.rodId, this.isGilt, this.rodHead);
   }
 
@@ -423,14 +440,18 @@ export class Character {
     const known = RODS.find((rod) => rod.id === id) ?? RODS[0];
     if (!known) throw new Error('The game data has no rods');
     this.rodHead = head;
-    const { heads, forms } = known.gives ?? {};
+    const { heads, forms, seasons, wakes } = known.gives ?? {};
     // The model's first version is all buds, and one for each flower follows. Or one for each form.
-    const version = forms
-      ? Math.max(
-          0,
-          forms.findIndex(({ times }) => times.includes(this.time)),
-        )
-      : 1 + (heads?.findIndex(({ flower }) => flower === head) ?? -1);
+    const version = seasons
+      ? ROD_SEASONS.indexOf(this.sky.season)
+      : wakes
+        ? Number(wakes.weather === this.sky.weather)
+        : forms
+          ? Math.max(
+              0,
+              forms.findIndex(({ times }) => times.includes(this.sky.time)),
+            )
+          : 1 + (heads?.findIndex(({ flower }) => flower === head) ?? -1);
     if (known.id === this.rodId && isGilt === this.isGilt && version === this.rodVersion) return;
     this.rodVersion = version;
     this.rodId = known.id;

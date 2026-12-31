@@ -75,7 +75,7 @@ const MOST_LIGHTS = 8;
 
 /** The parts of the places that come in parts. */
 const PARTS = PLACES.flatMap(({ id, part }) => (part ? [{ id, ...part }] : []));
-type Part = Pick<(typeof PARTS)[number], 'id' | 'box'>;
+type Part = Pick<(typeof PARTS)[number], 'id' | 'box' | 'tall'>;
 /** The places that are built whole: of the sea, and those that are on no chart. */
 const EVERY_PLACE = [...SEA.places, ...OFF_CHART].filter(
   ({ id }) => !PARTS.some(({ of }) => of === id),
@@ -101,8 +101,10 @@ export function partsWanted(
   z: number,
 ): string[] {
   return parts
-    .map((part) => ({ id: part.id, away: toPart(part, x, z) }))
-    .filter(({ id, away }) => away <= (standing(id) ? PART_UNLOAD_BEYOND : PART_LOAD_WITHIN))
+    .map((part) => ({ id: part.id, away: toPart(part, x, z), tall: part.tall ?? 0 }))
+    .filter(
+      ({ id, away, tall }) => away - tall <= (standing(id) ? PART_UNLOAD_BEYOND : PART_LOAD_WITHIN),
+    )
     .sort((a, b) => a.away - b.away)
     .map(({ id }) => id);
 }

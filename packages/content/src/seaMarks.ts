@@ -70,8 +70,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       id: 'chair',
       name: 'A chair on a rock',
       words: 'A chair on a rock. It is dry. Something long lies coiled about the foot of it.',
-      x: -560,
-      z: -390,
+      x: -610,
+      z: -280,
       turn: 40,
     },
     {

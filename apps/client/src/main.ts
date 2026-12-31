@@ -407,6 +407,7 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop, type Reel } from './fishing/FishingLoop';
 import { catchLines, catchStamp, formatWeight, standingLine } from './fishing/format';
+import { ParcelShow } from './fishing/ParcelShow';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
@@ -3623,8 +3624,17 @@ async function start(): Promise<void> {
     stopFishing: () => loop.walk(),
   });
   if (world) scene.add(lockers.group);
+  const parcelShow = new ParcelShow({
+    models,
+    sparks,
+    heightAt: (x, z) =>
+      footing?.heightAt(x, player.position.y, z) ?? footing?.heightAt(x, 3, z) ?? player.position.y,
+    landed: (x, z) => sound.playAt('plankDown', x, z),
+  });
+  scene.add(parcelShow.group);
   const rodDesk = new RodDesk({
     storms: (all) => lyingStorms.set(all),
+    parcels: (all) => parcelShow.set(all),
     did: ({ by, moment, n }) => {
       // What came up with a catch waits for the card of it.
       if (by === link.id && (moment === 'gift' || moment === 'find')) {
@@ -3850,6 +3860,7 @@ async function start(): Promise<void> {
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
+        child !== parcelShow.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
         child !== hunts?.group &&
@@ -6508,6 +6519,12 @@ async function start(): Promise<void> {
       return;
     }
     const { from, x, z, held } = message;
+    if (message.post && held) {
+      sound.play('haul');
+      const bait = baitWords(held);
+      say(`A parcel, left for you: ${held.coins} coins${bait ? ` and ${bait}` : ''}.`);
+      return;
+    }
     if (from === 'chest') {
       chestHolds = held;
       chestParts = message.stock ?? {};
@@ -7619,8 +7636,10 @@ async function start(): Promise<void> {
     footing?.topAt(x, z) ??
     SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
-  const landAt = (x: number, z: number): void => {
-    hopTo.set(x, landHeight(x, z), z);
+  const landAt = (x: number, z: number, isLevel = false): void => {
+    // Off a platform of the Works: onto the floor it stopped at, and not onto the one below that.
+    const level = isLevel ? footing?.heightAt(x, player.position.y, z) : undefined;
+    hopTo.set(x, level ?? landHeight(x, z), z);
   };
   /** Until this page second whoever was on a deck waits in the dark for the room to have them back. */
   let adriftUntil: number | undefined;
@@ -7641,6 +7660,7 @@ async function start(): Promise<void> {
     passers.forget();
     driftingLight.clear();
     seaFinds.clear();
+    parcelShow.clear();
     buoys.clear();
     trapDesk.left();
     shore.left();
@@ -8018,7 +8038,7 @@ async function start(): Promise<void> {
       }
       if (move.aboard) return;
       if (was) {
-        landAt(move.x, move.z);
+        landAt(move.x, move.z, longwhile?.carries(was));
         const mist = mistAt(crewMists, move)?.mist;
         if (mist && !hasLight(mist)) say(mist.guest);
       } else {
@@ -9490,8 +9510,17 @@ async function start(): Promise<void> {
     rodBend += (bendTo - rodBend) * Math.min(1, delta * 10);
     character.setRodBend(Math.round(rodBend * 100) / 100);
     // A rod may be another by night, in every hand.
-    character.setTime(timeOfDay(sky.hour));
-    others.setTime(timeOfDay(sky.hour));
+    // And in another season, or while its own weather lasts.
+    const skyHere = placeSky(SEA, player.position.x, player.position.z, {
+      ...{ hour: sky.hour, weather: weatherSeen(), shift: longwhile?.shift ?? 0 },
+    });
+    const skyForRods = {
+      time: timeOfDay(sky.hour),
+      season: skyHere.season ?? seasonSeen(),
+      weather: skyHere.weather ?? weatherSeen(),
+    };
+    character.setSky(skyForRods);
+    others.setSky(skyForRods);
 
     // The cast meter, the mark at the bite and the reel bar.
     if (loop.stage === 'bite') {
@@ -11243,6 +11272,7 @@ async function start(): Promise<void> {
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();
+    parcelShow.update();
     lyingStorms.update(drawnDelta);
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);

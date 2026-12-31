@@ -47,6 +47,7 @@ const part = (id: PartId, more: More = {}): PlacePart => {
 const PARTS: readonly PlacePart[] = [
   part('south', { walkways: jettyWalk(JETTY) }),
   part('tower', {
+    tall: 130,
     // Old Punctual stands over everything and is seen from the farthest. Its legs stop a player in `shape.ts`.
     cliffs: [['while-tower', 0, LEVEL.lawn, 0]],
     walls: edgeWalls(oddBasin(BASIN_WATER), []),
