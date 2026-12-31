@@ -365,7 +365,8 @@ describe('the paths of Lanternquay', () => {
       ({ x, z }) =>
         insideOf(x, z) === undefined &&
         !SEVEN_ROCKS.some(
-          (rock) => Math.hypot(x - SEVEN_ALONE.x - rock.x, z - SEVEN_ALONE.z - rock.z) < rock.r,
+          (rock) =>
+            Math.hypot(x - SEVEN_ALONE.sea.x - rock.x, z - SEVEN_ALONE.sea.z - rock.z) < rock.r,
         ),
     ),
   )('can walk up to $name, who stands in the way', { timeout: 30_000 }, (person) => {
