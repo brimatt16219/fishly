@@ -281,8 +281,8 @@ const trunks = GROWN.map(([, x, , z]) => clear(x, z, 1.1));
 const DRIFTS: Kinds = [
   ['while-meadow', 4],
   ['while-meadow', 4],
-  ['while-bush', 3],
-  ['while-drift', 3],
+  ['while-bush', 2],
+  ['while-drift', 2],
 ];
 /** Undergrowth in and round the groves, flowers in long drifts between them, and little on the open lawn. */
 const UNDER = GROVES.flatMap(({ x, z, r }, i) =>
@@ -290,7 +290,7 @@ const UNDER = GROVES.flatMap(({ x, z, r }, i) =>
     circle(x, z, r + 1.8),
     heightAt(x, z),
     DRIFTS,
-    Math.round(r * 2.4),
+    Math.round(r * 1.7),
     301 + i,
     [0.8, 1.35],
     trunks,
@@ -346,7 +346,7 @@ const OPEN = strewn(
     ['while-meadow', 4],
     ['while-drift', 3],
   ],
-  70,
+  50,
   24,
   [0.8, 1.2],
   [...trunks, ...Object.values(HILLS)],
