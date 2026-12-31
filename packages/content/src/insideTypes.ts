@@ -68,6 +68,8 @@ export interface Opens {
   plug?: true;
   /** The thirteenth door of Longwhile: for an hour of the game after noon (`longwhile.ts`). */
   thirteenth?: true;
+  /** The great splash of Thunderhearth, while the tune that somebody rang stands in it (`thunderhearth.ts`). */
+  tune?: true;
   /** This book of the Lending Rocks out in their name (`lending.ts`). Until then its door is not there at all. */
   book?: BookId;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */

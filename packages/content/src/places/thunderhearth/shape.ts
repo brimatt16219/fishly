@@ -133,9 +133,13 @@ export const OVERHEAD: readonly Row[] = ARCHES.map(
 export const CONE: Row = ['flint-cone', PEAK.x, 0, PEAK.z];
 const inRock = (x: number, z: number): boolean => insideOutline(FOOT, x, z);
 const WALLS: readonly Corner[][] = [
-  ...HILL_IDS.flatMap((id) => {
+  ...HILL_IDS.flatMap((id, i) => {
+    // Where one lies on another, the edge of the lower is under the ground.
+    const over = HILL_IDS.slice(0, i).map((higher) => HILLS[higher]);
+    const isFree = (x: number, z: number): boolean =>
+      !inRock(x, z) && !over.some((one) => insideOutline(one, x, z));
     const openings = [...FLIGHTS.map(headOf), ...SPANS.map(({ over }) => over)];
-    return runs(edgeWalls(HILLS[id], openings), (x, z) => !inRock(x, z));
+    return runs(edgeWalls(HILLS[id], openings), isFree);
   }),
   ...FLIGHTS.flatMap((one) => sideWalls(flightOf(one), waysX(one) ? 'x' : 'z')),
   ...SPANS.flatMap(({ over }) => sideWalls(over, 'x')),

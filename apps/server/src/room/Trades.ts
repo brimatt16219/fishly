@@ -219,6 +219,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   harbour: false,
   // And neither does what is done on Longwhile: `Longwhile.ts` lets nobody who trades take hold of anything.
   longwhile: false,
+  // Nor what is done on Thunderhearth: it asks the same.
+  thunderhearth: false,
   lock: false,
 };
 

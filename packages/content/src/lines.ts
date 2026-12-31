@@ -4,6 +4,11 @@ import mineRooms from './insides/ninepennyInsides.json' with { type: 'json' };
 import type { LineHook, LineLeg, LineRules } from './lineTypes.ts';
 import { NINEPENNY_AT, NINEPENNY_SHAPE } from './places/ninepennyLine.ts';
 import { RAFTS, SIMMERDOWN_AT } from './places/simmerdown/at.ts';
+import {
+  LEVEL as HEARTH_LEVEL,
+  RAFTS as RAFTS_AT,
+  THUNDERHEARTH_AT,
+} from './places/thunderhearth/at.ts';
 import type { Boat, Corner } from './types.ts';
 
 /**
@@ -260,4 +265,54 @@ export const LONG_WAY_DOWN: LineRules = {
   },
 };
 
-export const LINES: readonly LineRules[] = [NINEPENNY_LINE, LONG_WAY_DOWN];
+// ------------------------------------------------------------------ the Pumice Run
+
+const hearth = beside(THUNDERHEARTH_AT);
+export const PUMICE_RUN: LineRules = {
+  id: 'pumice-run',
+  name: 'The Pumice Run',
+  place: 'thunderhearth',
+  area: 'ember-isles',
+  cars: 4,
+  body: body({
+    id: 'pumice-raft',
+    name: 'A pumice raft',
+    description: 'A stone that floats, with a rail on it for those who doubt that.',
+    length: 4.4,
+    beam: 3.4,
+    deck: [[-1.3, -1.7, 1.3, 1.7, 0.5]],
+  }),
+  speed: 1.5,
+  waits: 8,
+  gap: 7,
+  board: { ...hearth(RAFTS_AT.board.x, RAFTS_AT.board.z), reach: 2.6 },
+  off: hearth(RAFTS_AT.board.x + 0.6, RAFTS_AT.board.z),
+  arrives: RAFTS_AT.arrives.map(({ x, z }) => hearth(x, z)),
+  legs: [
+    { id: 'fire', path: path(RAFTS_AT.fire, hearth), y: HEARTH_LEVEL.lava, next: ['surf'] },
+    {
+      id: 'surf',
+      name: 'The Hiss',
+      says: 'The sea has a word for what happens here, and says it all day.',
+      path: path(RAFTS_AT.surf, hearth),
+      y: 0.05,
+      next: [],
+    },
+  ],
+  hooks: [],
+  snatch: 0,
+  words: {
+    board: 'Step onto the stone',
+    aboard: 'It gives a little, and floats. It leaves in a moment.',
+    goes: 'Down the river of fire. Keep your sleeves in. The stone knows the way.',
+    off: 'Step back onto the bank',
+    left: 'You step across, and only one of your soles smokes.',
+    arrives: 'And that is the sea. The stone is cold by now, and rather proud.',
+    ends: 'The fire ends here, and your line comes in.',
+    fish: 'A fish! The stone stops in the current, and lets you.',
+    behind: 'There is a stone ahead. It is in no hurry, it is a stone.',
+    none: 'All four stones are out. They come back by themselves. Nobody has asked how.',
+  },
+};
+
+export const LINES: readonly LineRules[] = [NINEPENNY_LINE, LONG_WAY_DOWN, PUMICE_RUN];

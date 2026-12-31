@@ -160,6 +160,7 @@ export interface FleetingRules {
  * On the Long Way Down (`lines.ts`): be first at the sea, or be passed by the old pike.
  * Under the Half-Pint: be carried by a bump of the Corks (`halfPintCorks.ts`).
  * On Longwhile (`longwhile.ts`): pull the great lever, saw a hole in the ice, ride up in the Works.
+ * On Thunderhearth (`thunderhearth.ts`): raise the great rod, ring the whole tune.
  * On the sea of clouds: bring in a sheet of the inn (`danglesPunts.ts`).
  */
 export const ACTS = [
@@ -196,5 +197,7 @@ export const ACTS = [
   'lever',
   'saw',
   'works',
+  'raise',
+  'tune',
 ] as const;
 export type ActId = (typeof ACTS)[number];

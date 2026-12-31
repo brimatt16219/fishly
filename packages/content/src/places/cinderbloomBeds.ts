@@ -1,4 +1,3 @@
-import { edgeWalls } from '../maps/edges.ts';
 import { DECK, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './cinderbloomBeds.json' with { type: 'json' };
@@ -84,7 +83,7 @@ export const CINDERBLOOM_BEDS: PlaceData = {
     ['buoy', 9.6, 0, 15.6],
   ],
   land: shape.land as unknown as Readonly<Record<string, Outline>>,
-  walls: [wall, ...edgeWalls(shape.rim as unknown as Outline, [])],
+  walls: [wall],
   waters: [],
   pools: [{ habitat: 'bed-pool', y: POOL_WATER, outline: shape.pool as unknown as Outline }],
   blocking: {

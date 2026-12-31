@@ -65,6 +65,32 @@ const pair = ([x = 0, z = 0]: readonly number[]) => ({ x, z });
 export const MAST = pair(shape.mast);
 export const SPLASH = pair(shape.splash);
 export const PEAK = pair(shape.peak);
-/** Where one gets on a raft, by the lower bridge, and where one gets off by the landing. */
-export const RAFT_DOOR = { x: 30.6, z: 79.4 } as const;
+/** The rafts: where one gets on, on the far bank by the upper bridge, and where one gets off by the landing. */
+export const RAFTS = {
+  board: { x: 34.4, z: 35.4 },
+  arrives: [
+    { x: 1, z: 84.4 },
+    { x: -1, z: 84.4 },
+    { x: 2.6, z: 83.4 },
+    { x: -2.6, z: 83.4 },
+  ],
+  fire: [[30.6, 35.4], ...shape.rafts.slice(1)] as readonly (readonly number[])[],
+  surf: [
+    [23, 93],
+    [21, 98],
+    [15.6, 101.6],
+    [9, 102],
+    [4.4, 100],
+  ],
+} as const;
+/** The seven great trees that ring, the lowest first, along the way through the Glasswood. */
+export const RINGING: readonly { x: number; z: number }[] = [
+  { x: 69.6, z: 7 },
+  { x: 61.6, z: 4.4 },
+  { x: 54, z: -3.4 },
+  { x: 47.4, z: -11.4 },
+  { x: 56.4, z: -20.4 },
+  { x: 47.8, z: -30 },
+  { x: 58.6, z: -32 },
+];
 export const SHOP = { x: -17, z: 70.4, turn: 20 } as const;

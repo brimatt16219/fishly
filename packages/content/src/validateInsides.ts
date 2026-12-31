@@ -181,6 +181,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !shows &&
     !warm &&
     !opens.thirteenth &&
+    !opens.tune &&
     !wave &&
     !song &&
     !moonless &&
