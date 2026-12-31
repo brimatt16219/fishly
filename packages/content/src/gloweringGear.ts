@@ -71,14 +71,12 @@ export const GLOWERING_RODS: readonly Rod[] = [
     price: 0,
     worth: 900_000,
     level: 108,
-    stats: { lure: 88, luck: 272, control: 30, calm: 31, strength: 92_000 },
-    coat: { id: 'geodine', chance: 0.07 },
+    stats: { lure: 86, luck: 258, control: 30, calm: 31, strength: 92_000 },
+    coat: { id: 'geodine', chance: 0.05 },
     gives: {
-      heavier: 1.35,
-      second: 0.08,
       moments: [
         {
-          ...{ kind: 'spells', every: 2.6, stays: 2.2, seconds: 1.25, costs: 0.7, stops: 0.5 },
+          ...{ kind: 'spells', every: 2.6, stays: 2.2, seconds: 1, costs: 0.8, stops: 0.5 },
           ...{ near: 0.1, far: 0.2 },
         },
       ],
@@ -95,14 +93,14 @@ export const GLOWERING_RODS: readonly Rod[] = [
     soldIn: 'far-isles',
     price: 3_400_000,
     level: 146,
-    stats: { lure: 90, luck: 332, control: 34, calm: 34, strength: 200_000 },
+    stats: { lure: 94, luck: 332, control: 34, calm: 34, strength: 200_000 },
     gives: {
-      heavier: 2.1,
-      second: 0.15,
+      heavier: 2.3,
+      second: 0.2,
       moments: [
         {
           ...{ kind: 'aurora', holds: 1.6, count: 3, slips: 0.7, lasts: 4 },
-          ...{ seconds: 0.2, stops: 1 },
+          ...{ seconds: 0.25, stops: 1 },
         },
       ],
     },

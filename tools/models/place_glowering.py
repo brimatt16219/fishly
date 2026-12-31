@@ -101,6 +101,10 @@ def fields(m, land, y, colours, count, sizes, seed, lift=0.004):
     faces.put(m)
 
 
+#: Where the ways into the rock stand (`dress.ts`): the cliff does not step out over them.
+INTO = ((8, -12.6), (25, -12.6), (-63.2, 4), (-24, 16))
+
+
 def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="glTurfDark", lights=True, inward=1):
     """
     The side of a piece of ground: slate in courses, each a ledge or an overhang, broken by clefts, with the
@@ -111,6 +115,8 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
     box, n, faces, glow = SHAPE["boxes"][part], len(points), Faces(), Faces()
     foot = [foot_at(x + nx * 1.2, z + nz * 1.2) for (x, z), (nx, nz) in zip(points, ways)]
     cleft = [math.sin(i * 0.73 + seed) * math.sin(i * 0.31 + seed * 2) for i in range(n)]
+    # Next to a way in the face goes straight down.
+    held = [min(1, max(0.04, (min(math.dist(p, one) for one in INTO) - 4.2) / 4.5)) for p in points]
     shades = {}
     # Slabs: in every course some edges side by side stand out as one, three or eight of them, and break at other spots than those above.
     slabs = []
@@ -136,6 +142,7 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
                 return (points[e][0], top, points[e][1])
             t = k / rows
             step = (0.1 + 0.9 * dice(slabs[k][e % n], k, seed)) * min(2.1, high * 0.17) + 0.9 * max(0, cleft[e]) * min(1, high / 6) + t * min(1.7, high * 0.1)
+            step *= held[e % n]
             y = top - high * t + (0 if k == rows else (dice(slabs[k][e % n], k, seed + 3) - 0.5) * 1.5 * min(1, high / 5))
             return (points[e][0] + ways[e][0] * step, y - (0.1 if k == rows else 0), points[e][1] + ways[e][1] * step)
 
@@ -149,7 +156,7 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
         shades[i] = low
         x, z = points[i]
         nx, nz = ways[i]
-        if lights and high > 3 and i % 9 == 4 and dice(i, seed, 7) > 0.3 and not near_stair(x, z, 2.5):
+        if lights and high > 3 and held[i] > 0.9 and i % 9 == 4 and dice(i, seed, 7) > 0.3 and not near_stair(x, z, 2.5):
             family = LIGHTS[part][int(dice(i, seed, 8) * len(LIGHTS[part]))]
             spots, side = [], 0.0
             for k in range(5):
@@ -163,7 +170,7 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
                 s, u = (dice(i, q, 10) - 0.5) * 1.8, (dice(i, q, 11) - 0.5) * 1.6
                 crystal(glow, (px - nz * s - nx * 0.7, py + u, pz + nx * s - nz * 0.7), (nx - nz * s * 0.5, 0.4 + 0.7 * dice(i, q, 12), nz + nx * s * 0.5), 1.6 + min(2.4, high * 0.16) * dice(i, q, 13), 0.3 + 0.22 * dice(i, q, 14), family, i * 5 + q, 5)
         fx, fz = x + nx * 2.2, z + nz * 2.2
-        if i % 4 == 1 and not near_stair(fx, fz, 1.8) and not near_way(fx, fz, 2.2) and dice(i, seed, 15) > 0.3:
+        if i % 4 == 1 and held[i] > 0.9 and not near_stair(fx, fz, 1.8) and not near_way(fx, fz, 2.2) and dice(i, seed, 15) > 0.3:
             m.rock(0.6 + 0.9 * dice(i, seed, 16), 0.3, 1).scale(1.3, 0.9, 1).turn(i * 47).at(fx, (SEA + 1.2 if low < 0 else low) - 0.1, fz).paint(colours[int(dice(i, seed, 17) * 3)])
     faces.put(m)
     glow.put(m, "flame")

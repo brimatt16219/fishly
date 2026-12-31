@@ -73,8 +73,8 @@ export const THINGS: readonly Row[] = [
   on('gl-stall', 16, 70, 180),
   on('gl-cage', -7.5, 46.9),
   // The ways into the rock, each with the light of the cave behind it.
-  on('gl-mouth', 8, -13.6, 0, 0),
-  on('gl-mouth', 25, -13.6, 0, 1),
+  on('gl-mouth', 8, -12.6, 0, 0),
+  on('gl-mouth', 25, -12.6, 0, 1),
   on('gl-mouth', -63.2, 4, -18, 2),
   on('gl-mouth', -24, 16, 90, 3),
   on('gl-bench', 1.6, 55, 160, 1),

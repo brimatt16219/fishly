@@ -1,4 +1,4 @@
-import { INSIDE_ROOMS } from '@fishly/content';
+import { CRAWL, CRAWL_WAYS, INSIDE_ROOMS } from '@fishly/content';
 import { inside, insideAt } from '@fishly/shared';
 import type { UnderMap } from '../map/MiniMap';
 import { PALETTE, type Paint } from '../models/palette';
@@ -57,6 +57,17 @@ const EDGE = 0x0a0818;
 const HERE = 0xffffff;
 /** Metres of a cave to a hundredth of the picture. */
 const METRES = 3.5;
+
+const isOnCrawl = (x: number, z: number): boolean =>
+  CRAWL_WAYS.some((way) =>
+    way.slice(1).some(([bx, bz], i) => {
+      const [ax, az] = way[i] ?? [bx, bz];
+      const [dx, dz] = [bx - ax, bz - az];
+      const t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1);
+      const s = Math.max(0, Math.min(1, t));
+      return Math.hypot(x - ax - dx * s, z - az - dz * s) < 5;
+    }),
+  );
 
 export class CaveChart implements UnderMap {
   private seen: readonly string[] = [];
@@ -140,12 +151,14 @@ export class CaveChart implements UnderMap {
       const isKnown = known.has(room.id);
       // Of the river one sees no walls, only where it runs.
       const outline = room.shape.pools?.reach?.outline ?? room.shape.shell;
-      const isIn = (px: number, py: number): boolean =>
-        inside(
-          outline,
+      const isIn = (px: number, py: number): boolean => {
+        const [mx, mz] = [
           ((px + 0.5) / pixel - drawn.at[0]) * METRES,
           ((py + 0.5) / pixel - drawn.at[1]) * METRES,
-        );
+        ];
+        // The crawl is so narrow that only its way is drawn, wider than it is.
+        return room.id === CRAWL ? isOnCrawl(mx, mz) : inside(outline, mx, mz);
+      };
       const reach = Math.ceil(17 * pixel);
       const [mx, my] = [Math.round(drawn.at[0] * pixel), Math.round(drawn.at[1] * pixel)];
       for (let py = my - reach; py <= my + reach; py++) {

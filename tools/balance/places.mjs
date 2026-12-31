@@ -558,6 +558,23 @@ export const PLACES = [
     levels: [25, 50],
     waters: { 'lamplit-hold': {}, 'dark-hold': {} },
   },
+  // Its own caves alone: the halls of candles and the lake above have rows of their own.
+  {
+    name: 'Glowering',
+    area: 'far-isles',
+    levels: [60, 150],
+    waters: {
+      'nave-well': {},
+      'curtain-water': {},
+      'garden-water': {},
+      'points-water': {},
+      'parlour-water': {},
+      'lit-shallows': { often: 2 },
+      'dark-reach': {},
+      'beams-water': {},
+      'last-water': { often: 2 },
+    },
+  },
   { name: 'Raftmarket', area: 'far-isles', levels: [25, 90], waters: { 'raft-shade': {} } },
   // Four fish and the walk between them take about as long as the lid then stays open.
   {

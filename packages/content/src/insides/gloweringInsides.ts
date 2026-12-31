@@ -12,6 +12,9 @@ import { LIGHTS, type Light } from './growth.ts';
  */
 export const NAVE = 'glow-nave';
 export const LAST_LIGHT = 'glow-last';
+/** The crawl, and how it runs: too narrow for a chart to draw its walls. */
+export const CRAWL = 'glow-breathe';
+export const CRAWL_WAYS = caveShape(CRAWL).ways;
 
 /** How a cave's things are written: each by its spot, on whatever ground lies there. */
 function kitOf(shape: CaveShape) {
@@ -346,12 +349,12 @@ export const GLOWERING_INSIDE: Inside = {
     // From outside.
     way(
       'nave-mouth',
-      outside(8, -14, 0, 'Into the violet light'),
+      outside(8, -12.4, 0, 'Into the violet light'),
       mouthOf(NAVE, 0, 'Out to the sea cave'),
     ),
     way(
       'curtain-mouth',
-      outside(25, -13.5, 0, 'Behind the fall'),
+      outside(25, -12.4, 0, 'Behind the fall'),
       mouthOf('glow-curtain', 0, 'Out through the fall'),
     ),
     way(

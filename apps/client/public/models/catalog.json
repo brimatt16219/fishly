@@ -219230,7 +219230,7 @@
    "variants": [
     {
      "node": "isle-glowering-grotto__0",
-     "triangles": 2701,
+     "triangles": 2577,
      "min": [
       -21.139,
       -1.8,
@@ -219398,9 +219398,9 @@
    "variants": [
     {
      "node": "isle-glowering-prickles__0",
-     "triangles": 4416,
+     "triangles": 4224,
      "min": [
-      -110.672,
+      -110.714,
       -1.8,
       -38.124
      ],
@@ -219411,7 +219411,7 @@
      ],
      "lights": [],
      "feet": [
-      -110.672,
+      -110.714,
       -38.124,
       -19.125,
       30.707

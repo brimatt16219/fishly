@@ -27,7 +27,7 @@ export const GARDEN_CHAIN: ChainAt = {
     rose(-22, -9),
     rose(3, 4.4),
     rose(1.2, -9.4),
-    rose(-9.8, -17),
+    rose(-10.6, -16.6),
     // Nothing comes of these two.
     rose(14.4, 20.6),
     rose(24.6, 12.6),
@@ -41,7 +41,7 @@ export const BEAMS_CHAIN: ChainAt = {
     ice(-33.4, 15.8),
     ice(-37.4, 3),
     gold(-38, -8),
-    gold(-29.6, -20),
+    gold(-30, -19.4),
     gold(-18.4, -20.2),
     gold(-7.4, -27.4),
     // And these lie on the way to nowhere.
