@@ -3,6 +3,8 @@ import type { Seen, Sight } from './hidden';
 
 /** How much of something covers what is behind it, step by step as it fades. It comes back the other way. */
 const STEPS = [0.75, 0.5, 0.35, 0.24] as const;
+/** The same for a crown, a dome or a great roof, which lies over half the picture and would tint all of it. */
+const FAINT = [0.65, 0.4, 0.24, 0.13] as const;
 const STEP_SECONDS = 0.05;
 /** Seconds that something which hides nobody any more stays see-through. */
 const LINGERS = 0.35;
@@ -57,12 +59,13 @@ export abstract class Hider {
     this.since += delta;
     if (this.since < STEP_SECONDS) return;
     this.since = 0;
-    const next = Math.min(STEPS.length, Math.max(0, this.step + (this.wanted ? 1 : -1)));
+    const steps = this.counts ? STEPS : FAINT;
+    const next = Math.min(steps.length, Math.max(0, this.step + (this.wanted ? 1 : -1)));
     if (next === this.step) return;
     if (this.step === 0) this.swap(true);
     if (next === 0) this.swap(false);
     this.step = next;
-    const share = STEPS[next - 1];
+    const share = steps[next - 1];
     if (share !== undefined) this.cover(share);
   }
 

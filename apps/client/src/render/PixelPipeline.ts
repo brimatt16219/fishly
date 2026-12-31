@@ -428,7 +428,12 @@ export class PixelPipeline {
       await this.make(thing, () => {
         renderer.setRenderTarget(scenePass.renderTarget);
         renderer.setMRT(scenePass.getMRT());
-        return renderer.compileAsync(thing, this.camera, this.scene);
+        // It asks the renderer whether there are marks, and not the picture it makes the shader for.
+        // A shader made without them would draw glass over whoever stands behind it.
+        renderer.stencil = true;
+        const done = renderer.compileAsync(thing, this.camera, this.scene);
+        renderer.stencil = false;
+        return done;
       });
       if (this.reflections) await this.make(thing, () => this.reflection.prepare(thing));
     } catch {

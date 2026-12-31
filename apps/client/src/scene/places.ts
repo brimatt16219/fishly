@@ -76,6 +76,8 @@ const SHELL = { model: 'grace-dome', variant: 0 } as const;
 
 /** What has more leaves than this share of it is a tree, and no house with ivy on it. */
 const LEAFY = 0.4;
+/** Trees whose crown is a model of its own. */
+const TREE = /(^|-)(tree|trunk)(-|$)/;
 
 /** What a place is made of. */
 export interface PlaceParts {
@@ -254,7 +256,7 @@ function shapeOf(models: ModelLibrary, { model, variant = 0 }: Placement): Shape
     min: box.min,
     max: box.max,
     onWall: sits === 'wall',
-    isTree: leaves > corners(parts) * LEAFY,
+    isTree: leaves > corners(parts) * LEAFY || TREE.test(model),
   };
 }
 
