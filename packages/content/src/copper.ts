@@ -72,8 +72,7 @@ export const COPPERWOOD: CopperRules = {
       y: COPPER_GROUND,
       pool: {
         ...at(x, z + 4.7),
-        y: COPPER_GROUND,
-        COPPER_POOL_Y,
+        y: COPPER_POOL_Y,
         outline: corners.map(([px, pz]): Corner => [COPPERWOOD_AT.x + px, COPPERWOOD_AT.z + pz]),
       },
     };
