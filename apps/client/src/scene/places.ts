@@ -64,6 +64,9 @@ const FLAT: ReadonlySet<string> = new Set([
   'cobbles',
   'district-paving',
   'yard-floor',
+  // Blades and small flowers, whose shadows are thinner than a pixel.
+  'grace-meadow',
+  'grace-grass',
 ]);
 /** Roofs on posts, with nothing under them but whoever walks in. */
 const OPEN_ROOFS: ReadonlySet<string> = new Set(['yard-roof']);

@@ -248,7 +248,7 @@ export const THINGS: readonly Row[] = [
   ['grace-mirror', 4.6, SHORE, 51.2, 6],
   ['grace-easel', -58.9, TERRACE, -43.4, 24],
   ['grace-barrow', 38.6, LAWN, 5.2, 160],
-  ['grace-candle-box', 4.2, TERRACE, -31, -20],
+  ['grace-candle-box', 2.2, TERRACE, -30.3, -20],
   // And what is to be found by whoever looks.
   ['grace-carriage', -20.6, SHORE, 52.4],
   ['grace-small-ball', -47.7, TERRACE, -45, 20],
@@ -356,7 +356,7 @@ const strewn = (
   );
 const BALLROOM = clear(dome.x, dome.z, dome.r - 3);
 export const STREWN: readonly Row[] = [
-  ...strewn(GARDEN, LAWN, [['grace-meadow', 4]], 270, 3, [0.9, 1.5], [TERRACE_GROUND]),
+  ...strewn(GARDEN, LAWN, [['grace-meadow', 4]], 210, 3, [0.9, 1.5], [TERRACE_GROUND]),
   ...strewn(GARDEN, LAWN, [['grace-grass', 3]], 50, 4, [0.9, 1.4], [TERRACE_GROUND]),
   ...strewn(
     GARDEN,

@@ -134,7 +134,7 @@ export const GRACEFALL_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  by(2.8, -31.6, {
+  by(0.9, -31.6, {
     id: 'auberon-sconce',
     name: 'Auberon Sconce',
     role: 'Steward of the last ball',

@@ -906,7 +906,7 @@ def block(m, v):
 @moment("shade", 2)
 def shade(m, v):
     """A fish seen from above, 1.3 m long with its nose to +z, flat on the water: a dark one that has eyes, and a mere shadow."""
-    colour = "inkIndigo" if v == 0 else "poolDeep"
+    colour = "inkIndigo" if v == 0 else "stormSlateDark"
     outline = [(0, 0.62), (0.13, 0.5), (0.2, 0.24), (0.17, -0.06), (0.07, -0.36), (0.22, -0.66), (0, -0.56), (-0.22, -0.66), (-0.07, -0.36), (-0.17, -0.06), (-0.2, 0.24), (-0.13, 0.5)]
     m.loft([[(x, y, z) for x, z in outline] for y in (0.0, 0.05)]).paint(colour)
     for s in (-1, 1):

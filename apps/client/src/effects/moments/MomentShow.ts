@@ -114,7 +114,7 @@ const HAMMER = { over: 3.2, falls: 0.14, stays: 0.75 };
 const PIECES = { count: 4, out: 0.7, stays: 14, radius: 1.5 };
 const PARCEL = { flies: 1.5, far: 6, back: 0.8 };
 const WHISTLE = { stays: 2.6 };
-const FOIL = { over: 1.5, waits: 1.6, pins: 1.5 };
+const FOIL = { size: 1.4, over: 1.5, waits: 1.6, pins: 1.5 };
 const BLOCK = { over: 3.6, waits: 6, drops: 0.2, lies: 1.4 };
 /** Metres from the bobber of the shadow that has the bait and of the other, their sizes, and seconds until they move the same again. */
 const TWO = { near: 0.85, far: 1.75, sizes: [0.65, 1, 1.5], again: 2.8 };
@@ -326,7 +326,7 @@ export class MomentShow {
       this.add(who, 'stabs', 'moment-foil', 0, FOIL.waits, at, (live) => {
         const up = Math.min(out(live.age / 0.2), share((live.lasts - live.age) / 0.2));
         point(live, FOIL.over * up, -0.5);
-        live.object.scale.setScalar(Math.max(0.01, up));
+        live.object.scale.setScalar(Math.max(0.01, up * FOIL.size));
       });
       return;
     }
@@ -340,7 +340,8 @@ export class MomentShow {
       const back = isLast ? share((t - lasts + 0.3) / 0.3) : share((t - 0.09) / 0.16);
       const shivers = isLast ? Math.sin(t * 44) * 0.09 * (1 - share(t / 0.7)) : 0;
       point(live, FOIL.over * Math.max(1 - share(t / 0.05), back), -0.5 + shivers);
-      if (t > 1.2 && !isLast) live.object.scale.setScalar(Math.max(0.01, 1 - (t - 1.2) * 4));
+      const goes = !isLast && t > 1.2 ? 1 - (t - 1.2) * 4 : 1;
+      live.object.scale.setScalar(Math.max(0.01, goes * FOIL.size));
     });
     const { x, y, z } = at.bobber;
     this.options.ripple(x, z);
