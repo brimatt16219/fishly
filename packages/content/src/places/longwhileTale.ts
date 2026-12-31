@@ -702,8 +702,8 @@ export const LONGWHILE_RODS: readonly Rod[] = [
     stats: { lure: 90, luck: 320, control: 32, calm: 34, strength: 150_000 },
     gives: {
       heavier: 1.88,
-      moments: [{ kind: 'eclipse', holds: 2.2, lasts: 3.4, seconds: 1.5 }],
-      second: 0.06,
+      moments: [{ kind: 'eclipse', holds: 2.2, lasts: 3.4, seconds: 1 }],
+      second: 0.08,
       wakes: {
         weather: 'eclipse',
         gives: {
