@@ -148,8 +148,11 @@ export interface RoomPool {
   habitat: string;
   /** Which of the room's pools in its shape file it is. */
   pool: string;
-  /** Its own light: the colour at its rim, over its depth, and of what moves on it. */
-  glow: { rim: number; deep: number; light: number };
+  /**
+   * Its own light: the colour at its rim, over its depth, and of what moves on it. With `below`
+   * it is dark at its shore, and this is what shines up out of its middle.
+   */
+  glow: { rim: number; deep: number; light: number; below?: number };
   /** Where its light falls on the room, round the room's middle. */
   shines?: readonly { x: number; y: number; z: number }[];
   /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */

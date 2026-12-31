@@ -59,7 +59,12 @@ def crystal(faces, at, way, long, thick, family, seed=0, sides=6, tip=0.26, foot
         a = turn + (i + 0.5) / sides * math.tau
         out = tuple(u[k] * math.cos(a) + w[k] * math.sin(a) for k in range(3))
         off = (dice(seed, i, 6) - 0.5) * 0.5
-        faces.add(tone(out, family, off), [spot(0, foot, i), spot(0, foot, j), spot(ends[j], 1, j), spot(ends[i], 1, i)], out)
+        # A long one is not of one colour from end to end: breaks run across it at a slant, and it is deeper at its foot.
+        low, mid = (tuple(at_ + by * dice(seed, q, n) for q in (i, j)) for at_, by, n in ((0.12, 0.16, 7), (0.4, 0.24, 8)))
+        levels = [(0, 0, -0.7), (*low, -0.34), (*mid, -0.12), (ends[i], ends[j], 0)] if long > 5 else [(0, 0, 0), (ends[i], ends[j], 0)]
+        wide = lambda t, e: foot + (1 - foot) * t / ends[e]
+        for (a, b, k), (c, d, _) in zip(levels, levels[1:]):
+            faces.add(tone(out, family, off + k), [spot(a, wide(a, i), i), spot(b, wide(b, j), j), spot(d, wide(d, j), j), spot(c, wide(c, i), i)], out)
         up = tuple(o * 0.8 + n * 0.7 for o, n in zip(out, way))
         faces.add(tone(up, family, off + 0.25), [spot(ends[i], 1, i), spot(ends[j], 1, j), point], up)
 

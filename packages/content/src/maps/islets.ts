@@ -111,7 +111,7 @@ export interface Pool {
   /** What it is, if not water. It is drawn, walked round and fished by that. */
   liquid?: 'lava';
   /** It is a lamp to the room it is in: the colour at its rim, over its depth, and of what moves on it. */
-  glow?: { rim: number; deep: number; light: number };
+  glow?: { rim: number; deep: number; light: number; below?: number };
   /** It shines with this colour after dark (`apps/client/src/water/DuskPools.ts`). */
   dusk?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */

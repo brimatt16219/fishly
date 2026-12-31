@@ -130,7 +130,7 @@ def chandelier(m, v):
 LAST = dig(
     "glow-last",
     {
-        "rock": ("glVoid", "glRockDark", "glRock"), "ground": "glRockDark", "fields": ("glRock", "glLitInk", "glVoid", "glLitDawn", "glRockDark"),
+        "rock": ("glRockDark", "glRock", "glSlate"), "ground": "glRockDark", "fields": ("glRock", "glLitInk", "glVoid", "glLitDawn", "glRockDark"),
         "lip": "glLitDawn", "path": ("glRockLight", "glLitInkNear", "glRockLight"), "glint": "glLitInkNear", "families": ("dawn", "violet", "teal", "magenta", "dawn"),
         "water": "dawn", "below": "violet", "span": "teal", "many": 56,
     },
@@ -142,7 +142,7 @@ LAST = dig(
 )
 
 #: How the light of the north goes, from its foot up.
-AURORA = ("glowDawnDeep", "glowDawn", "glowDawnPale", "glowTeal", "glowIce", "glowViolet", "glowMagenta", "glowMagentaDeep")
+AURORA = ("glowDawnDeep", "glowDawn", "glowDawn", "glowTeal", "glowTealDeep", "glowViolet", "glowVioletDeep", "glowMagentaDeep")
 
 
 @glowing("last-curtain", 4)
@@ -152,13 +152,14 @@ def curtain(m, v):
     glow = Faces()
     fold = lambda t: ((t - 0.5) * long, 1.7 * math.sin(t * waves * math.tau + v) + 0.6 * math.sin(t * 9 + v * 2))
     for i in range(count):
-        t0, t1 = i / count, (i + 0.94) / count
+        t0, t1 = i / count, (i + 1.0) / count
         (x0, z0), (x1, z1) = fold(t0), fold(t1)
         nx, nz = z0 - z1, x1 - x0
         size = math.hypot(nx, nz) or 1
         nx, nz = nx / size, nz / size
         edge = math.sin(math.pi * (t0 + t1) / 2) ** 0.6
-        top = high * (0.42 + 0.58 * edge) * (0.74 + 0.36 * dice(i, v, 1))
+        wave = 0.5 + 0.5 * math.sin(i * 0.62 + v * 2)
+        top = high * (0.36 + 0.64 * edge) * (0.62 + 0.34 * wave + 0.14 * dice(i, v, 1))
         # Each blade is a thin wedge, with one side in the light and one out of it.
         steps = 7
         for k in range(steps):
@@ -169,11 +170,12 @@ def curtain(m, v):
             left = lambda s: (mx + (x0 - mx) * s, mz + (z0 - mz) * s)
             right = lambda s: (mx + (x1 - mx) * s, mz + (z1 - mz) * s)
             a, b, c, d = left(s0), right(s0), right(s1), left(s1)
-            colour = AURORA[min(7, int(k * 8 / steps + 1.3 * dice(i, k, v)))]
+            at_hue = k * 6.2 / steps + 1.5 * (1 - wave) + 0.5 * dice(i, v, 5)
+            colour = AURORA[min(7, int(at_hue))]
             for s in (-1, 1):
                 p, q = (mx + nx * bulge * s * s0, mz + nz * bulge * s * s0), (mx + nx * bulge * s * s1, mz + nz * bulge * s * s1)
                 glow.add(colour, [(a[0], y0, a[1]), (p[0], y0, p[1]), (q[0], y1, q[1]), (d[0], y1, d[1])], (nx * s, 0, nz * s))
-                darker = AURORA[min(7, int(k * 8 / steps + 1.3 * dice(i, k, v)) + 1)]
+                darker = AURORA[min(7, int(at_hue + 0.55))]
                 glow.add(darker, [(p[0], y0, p[1]), (b[0], y0, b[1]), (c[0], y1, c[1]), (q[0], y1, q[1])], (nx * s, 0, nz * s))
     glow.put(m, "flame")
     for i in range(count // 3):
@@ -186,19 +188,18 @@ def curtain(m, v):
 @glowing("last-root")
 def root(m, v):
     """The other end of the Pilot Light: it comes down through the roof, as thick as a house, and parts into roots that hold the isle."""
-    glow, body = Faces(), Faces()
-    sides = 9
-    #: Height, how far out, and how the root leans at that height.
-    rows = [(25, 5.6, 0.0), (20, 4.5, 0.3), (15.5, 3.5, 0.1), (11.5, 2.7, -0.3), (8, 2.3, -0.2), (5, 2.5, 0.1), (2.6, 3.2, 0.2)]
-    colours = (("glowIcePale", "glowIce", "glowIceDeep"), ("glowIce", "glowVioletPale", "glowViolet"), ("glowViolet", "glowVioletPale", "glowMagenta"), ("glowTeal", "glowViolet", "glowIce"), ("glowTeal", "glowTealPale", "glowDawn"), ("glowDawnPale", "glowDawn", "glowTeal"))
-    spot = lambda k, i: (rows[k][2] + rows[k][1] * (0.84 + 0.34 * dice(i % sides, 3)) * math.sin(i / sides * math.tau + k * 0.12), rows[k][0] + 0.9 * (dice(i % sides, k, 4) - 0.5), rows[k][2] * 0.6 + rows[k][1] * (0.84 + 0.34 * dice(i % sides, 3)) * math.cos(i / sides * math.tau + k * 0.12))
-    for k in range(len(rows) - 1):
-        for i in range(sides):
-            a = (i + 0.5) / sides * math.tau
-            pick = colours[k][int(dice(i, k, 5) * 3)]
-            p, q, r, s = spot(k, i), spot(k, i + 1), spot(k + 1, i + 1), spot(k + 1, i)
-            glow.add(pick, [p, q, r], (math.sin(a), 0, math.cos(a)))
-            glow.add(colours[k][int(dice(i, k, 6) * 3)], [p, r, s], (math.sin(a), 0, math.cos(a)))
+    glow = Faces()
+    #: What of the great crystal comes down through the roof: long ones side by side that point at the isle.
+    shades = (("glowViolet", "glowIce", "glowIcePale"), ("glowInk", "glowViolet", "glowVioletPale"), ("glowTealDeep", "glowTeal", "glowIce"), ("glowViolet", "glowMagenta", "glowVioletPale"))
+    for i in range(15):
+        a, r = i * 2.399, 1.15 * math.sqrt(i)
+        x, z = r * math.sin(a), r * math.cos(a)
+        end = (0.4, 6, 3.4, 9, 7, 11.5, 10, 14, 12, 15.5, 13.6, 17, 16, 18, 15)[i] + 1.6 * dice(i, 3)
+        crystal(glow, (x * 1.18, 27, z * 1.18), (-x * 0.012, -1, -z * 0.012), 27 - end, 1.75 - 0.06 * i, shades[i % 4], i + 31, 7, 0.2, 1.15)
+    # Where the longest meets the isle it has gone over to green, and light climbs up it.
+    for i in range(9):
+        a = i / 9 * math.tau
+        crystal(glow, (1.7 * math.sin(a), -0.2, 1.7 * math.cos(a)), (-0.1 * math.sin(a), 1, -0.1 * math.cos(a)), 3.6 + 4.6 * dice(i, 5), 0.62, "dawn" if i % 3 else "teal", i + 60, 5, 0.3)
     # Its roots go over the isle and into the water.
     for i in range(11):
         a, k = i / 11 * math.tau + 0.2, dice(i, 7)
@@ -214,7 +215,7 @@ def root(m, v):
             ring = lambda c, t: [(c[0] + side[0] * t * u + out[0] * t * w * 0.4, c[1] + t * w, c[2] + side[1] * t * u + out[1] * t * w * 0.4) for u, w in ((-1, -0.3), (0, 0.9), (1, -0.3))]
             g, h = ring(p, thick[j]), ring(q, thick[j + 1])
             for e, toward in ((0, (-side[0], 0.7, -side[1])), (1, (side[0], 0.7, side[1]))):
-                glow.add(("glowDawn", "glowTeal", "glowDawnPale", "glowViolet")[(i + j + e) % 4], [g[e], g[e + 1], h[e + 1], h[e]], toward)
+                glow.add(("glowDawn", "glowTealDeep", "glowTeal", "glowDawnDeep")[(i + j + e) % 4], [g[e], g[e + 1], h[e + 1], h[e]], toward)
     cluster(glow, 3.6, 0, -3.4, "violet", 5, 6, 2.6, 0.3, 0.9, 0.7, "magenta")
     cluster(glow, -4.4, 0, 2.4, "dawn", 6, 6, 2.2, 0.3, 1.0, 0.7, "teal")
     glow.put(m, "flame")
