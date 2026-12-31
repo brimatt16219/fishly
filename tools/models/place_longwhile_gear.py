@@ -143,19 +143,23 @@ def dark_at_noon_rod(m, v):
     """
     c = 0.98
     if v == 0:
+        c = 1.1
         shaft(m, 0.056, 0.022, ["stormSlateDark", "ruinDark", "stormSlateDark"])
-        for s in (-1, 1):
-            m.cylinder(0.27, 0.045, 12).tilt(z=90).at(s * 0.045, 0.06, c).paint("ruinStone")
-            m.cylinder(0.215, 0.012, 12).tilt(z=90).at(s * 0.072 if s < 0 else 0.09, 0.06, c).paint("ruinDark")
-            for i in range(12):
-                a = math.tau * i / 12
-                m.box(0.02, 0.05 if i % 3 else 0.075, 0.024).tilt(x=math.degrees(a)).at(s * 0.09, 0.06 + math.cos(a) * 0.235, c + math.sin(a) * 0.235).paint("ruinDark")
-            plate(m, [(c - 0.02, 0.05), (c + 0.02, 0.05), (c + 0.13, 0.17)], "verdigris", 0.03, s * 0.1)
-        for z, y in ((0.8, 0.22), (0.86, -0.13), (1.17, 0.19)):
-            m.box(0.12, 0.04, 0.09).at(0, y, z).paint("ruinMoss")
+        # The dial lies flat on a stub of its pillar, and its hand stands up on it like a sail.
+        m.lathe([(0.13, 0.03), (0.1, 0.07), (0.15, 0.13)], 8).at(0, 0, c).paint("ruinDark")
+        m.cylinder(0.29, 0.055, 12).at(0, 0.13, c).paint("ruinStone")
+        m.cylinder(0.235, 0.012, 12).at(0, 0.182, c).paint("ruinDark")
+        for i in range(12):
+            a = math.tau * i / 12
+            m.box(0.024, 0.02, 0.05 if i % 3 else 0.08).turn(math.degrees(a)).at(math.sin(a) * 0.245, 0.182, c + math.cos(a) * 0.245).paint("verdigris")
+        plate(m, [(c - 0.2, 0.18), (c + 0.17, 0.18), (c + 0.17, 0.46)], "verdigris", 0.045, 0)
+        for x, z in ((0.17, 0.12), (-0.12, -0.2), (0.05, 0.24)):
+            m.box(0.12, 0.04, 0.1).at(x, 0.18, c + z).paint("ruinMoss")
+        m.box(0.12, 0.05, 0.16).at(0, -0.075, c - 0.3).paint("ruinMoss")
         # A crack, and something bright very far down in it.
         for s in (-1, 1):
-            plate(m, [(1.02, 0.27), (1.05, 0.2), (1.03, 0.14), (1.06, 0.2), (1.04, 0.28)], "emberMid", 0.012, s * 0.1).use("glow")
+            m.box(0.012, 0.045, 0.03).at(s * 0.288, 0.135, c - 0.03).paint("emberMid").use("glow")
+        m.box(0.02, 0.012, 0.2).turn(24).at(0.12, 0.19, c - 0.08).paint("emberMid").use("glow")
         grip(m, "clothGrey", 0.064)
         reel(m, "ruinDark", "ruinStone", 0.1, 0.24, -0.16)
         return
