@@ -37,7 +37,7 @@ def _square(box, by=0.0):
 
 def _basin(m, box, bed):
     """A formal water: a kerb of pale stone, and a bed in bands."""
-    slab(m, _square(box, 0.36), LAWN + 0.14, 0.5, [_square(box)]).paint("dustWhite")
+    slab(m, _square(box, 0.36), LAWN + 0.14, 0.5, [_square(box)]).paint("marbleLight")
     slab(m, _square(box, 0.2), LAWN + 0.2, 0.1, [_square(box, 0.04)]).paint("choirPale")
     slab(m, _square(box, 0.1), LAWN - 0.62, 0.2).paint(bed[0])
     slab(m, _square(box, -0.5), LAWN - 0.6, 0.1).paint(bed[1])
@@ -51,9 +51,9 @@ def isle_the_unmoved(m, v):
     holes = [_square(canal), _square(pool)]
     slab(m, land, LAWN, 0.4, [grow(h, 0.1) for h in holes]).paint("springTurf")
     # Gravel in all of the walks, with lawns let into it.
-    slab(m, [(-17.6, -21), (17.6, -21), (17.6, 9.2), (-17.6, 9.2)], LAWN + 0.03, 0.06, [grow(h, 0.1) for h in holes]).paint("dustWhite")
-    slab(m, [(-2.2, 9), (2.2, 9), (2.6, 16.2), (-2.6, 16.2)], LAWN + 0.03, 0.06).paint("dustWhite")
-    slab(m, [(-9, 10.4), (9, 10.4), (9, 12.6), (-9, 12.6)], LAWN + 0.035, 0.06).paint("dustWhite")
+    slab(m, [(-17.6, -21), (17.6, -21), (17.6, 9.2), (-17.6, 9.2)], LAWN + 0.03, 0.06, [grow(h, 0.1) for h in holes]).paint("dustShade")
+    slab(m, [(-2.2, 9), (2.2, 9), (2.6, 16.2), (-2.6, 16.2)], LAWN + 0.03, 0.06).paint("dustShade")
+    slab(m, [(-9, 10.4), (9, 10.4), (9, 12.6), (-9, 12.6)], LAWN + 0.035, 0.06).paint("dustShade")
     cell, (ox, oz) = SHAPE["cell"], SHAPE["origin"]
     for r in range(SHAPE["rows"]):
         for c in range(SHAPE["columns"]):
@@ -63,16 +63,16 @@ def isle_the_unmoved(m, v):
             # In each cell a diamond of paler gravel or a round of thyme, to know them apart by.
             kind = (c * 3 + r * 5) % 4
             if kind == 0:
-                m.land([(x, z - 0.9), (x + 0.9, z), (x, z + 0.9), (x - 0.9, z)], LAWN + 0.05, LAWN).paint("ivoryLight")
+                m.land([(x, z - 0.9), (x + 0.9, z), (x, z + 0.9), (x - 0.9, z)], LAWN + 0.05, LAWN).paint("marbleLight")
             elif kind == 1:
                 ring = [(x + 1.1 * math.sin(i / 10 * math.tau), z + 1.1 * math.cos(i / 10 * math.tau)) for i in range(10)]
                 m.land(ring, LAWN + 0.05, LAWN).paint("springTurfDark")
             elif kind == 2:
-                m.box(1.5, 0.05, 1.5).at(x, LAWN, z).paint("ivoryShade")
+                m.box(1.5, 0.05, 1.5).at(x, LAWN, z).paint("marbleVein")
                 m.box(1.0, 0.06, 1.0).at(x, LAWN, z).paint("dustWhite")
             # What a rake has left.
             for k in range(3):
-                m.box(0.05, 0.045, 1.4).turn(m.between(-14, 14)).at(x + m.between(-1.9, 1.9), LAWN, z + m.between(-1.6, 1.6)).paint("dustShade")
+                m.box(0.05, 0.045, 1.4).turn(m.between(-14, 14)).at(x + m.between(-1.9, 1.9), LAWN, z + m.between(-1.6, 1.6)).paint("marbleShade")
     _basin(m, canal, ("stormSlateDeep", "poolDeep"))
     _basin(m, pool, ("inkIndigo", "deepInk"))
     # Thrift in the turf: what lies round it is the lawn of Gracefall.

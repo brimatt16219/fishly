@@ -1,6 +1,7 @@
 """
-Seven Alone (task 5.73.1): seven rocks of pale sand in a ring, a palm and a
-castaway to each. The palms, crates and lamps are from the kits; here are the
+Seven Alone (tasks 5.73.1 and 5.140): the follies of a palace's water garden, long
+drowned but for seven round islets of stone in a ring, a castaway to each.
+Crates and lamps are from the kits; here are the
 ground, what stands only here, the planks that the seven lay to each other,
 the raft with the supper, the boat that nobody mentions, and the seven.
 
@@ -14,6 +15,7 @@ import os
 
 from bobbers import bobber
 from kit import grow, model
+from overgrown import GREENS, PALE, ROSES, SHADE, STONE, SUNNY, WARM, WET, Faces, dice, flower, ivy, limb
 from townsfolk import (
     FRONT,
     HEAD,
@@ -54,32 +56,163 @@ def _ring(cx, cz, r, sides=12, begin=0.0):
 
 @model("isle-seven-alone", GROUP, sits="water")
 def isle_seven_alone(m, v):
-    """Seven rocks that are one hill under water: a pale floor between them, and a hole in the middle of the ring."""
+    """Seven islets of stone, each two steps up out of the water, over the drowned floor of a garden."""
     m.land(m.uneven(_ring(0, 0, 30, 20), 5, 1.0), -2.9, -6.5, 8).paint("seabedDeep")
-    m.land(m.uneven(_ring(0, 0, 26, 20), 5, 0.8), -1.9, -3.2, 3).paint("seabed")
+    m.land(m.uneven(_ring(0, 0, 26, 20), 5, 0.8), -1.9, -3.2, 3).paint("basinShallow")
+    # The walks of that garden can still be made out: seven of them, to a round place in the middle.
+    for i in range(7):
+        x, z = SHAPE["rocks"][i]["x"], SHAPE["rocks"][i]["z"]
+        far = math.hypot(x, z)
+        for k in range(5):
+            if dice(i, k, 1) < 0.25:
+                continue
+            q = 4.6 + k * 2.3
+            m.box(2.0, 0.12, 1.9).turn(math.degrees(math.atan2(x, z)) + 5 * (dice(i, k) - 0.5)).at(x / far * q, -1.94, z / far * q).paint((STONE, SHADE, PALE)[(i + k) % 3])
+    m.land(_ring(0, 0, 4.0, 16), -1.76, -2.2, 0.3).paint(SHADE)
+    faces = Faces()
     for i, rock in enumerate(SHAPE["rocks"]):
         x, z, r = rock["x"], rock["z"], rock["r"]
         shore = _corners("rock{:d}".format(i + 1))
-        # The wet foot of it, the shelf one wades on, and the dry top.
-        m.land(m.uneven(grow(shore, 2.6), 2.6, 0.35), -0.95, -2.1, 1.6).paint("lagoonSand")
-        m.land(grow(shore, 0.55), 0.12, -1.0, 1.5).paint("lagoonSand")
-        m.land(shore, SAND, 0.1, 0.62).paint("sand")
-        # A patch where grass has managed it, about the palm.
+        # The foot in the water, a step, the kerb, and paving with a lawn let into it.
+        m.land(grow(shore, 2.2), -0.95, -2.1, 0.5).paint(WET)
+        m.land(grow(shore, 1.1), -0.4, -1.1, 0.16).paint(SHADE)
+        m.land(grow(shore, 0.55), 0.12, -0.5, 0.06).paint(STONE)
+        m.land(shore, SAND, 0.1, 0.05).paint(WARM)
+        m.land(grow(shore, -0.55), SAND + 0.02, SAND - 0.2, 0.02).paint(PALE)
         far = math.hypot(x, z)
         ox, oz = x / far, z / far
-        m.land(m.uneven(_ring(x + ox * r * 0.36, z + oz * r * 0.36, r * 0.5, 9), 2, 0.22), SAND + 0.05, SAND - 0.2, 0.12).paint("shoreLeafDark")
-        m.land(m.uneven(_ring(x + ox * r * 0.42, z + oz * r * 0.42, r * 0.34, 8), 2, 0.18), SAND + 0.085, SAND - 0.2, 0.08).paint("shoreLeaf")
-        # Ripples in the sand, all bent by the one wind.
-        for k in range(3):
-            a = i * 1.7 + k * 2.1
-            m.box(0.9, 0.03, 0.09).turn(m.between(-14, 14)).at(x + math.cos(a) * r * 0.55, SAND, z + math.sin(a) * r * 0.55).paint("lagoonSand")
+        m.land(m.uneven(_ring(x + ox * r * 0.3, z + oz * r * 0.3, r * 0.6, 11), 2, 0.2), SAND + 0.05, SAND - 0.2, 0.1).paint("springTurfDark")
+        m.land(m.uneven(_ring(x + ox * r * 0.4, z + oz * r * 0.4, r * 0.4, 9), 2, 0.2), SAND + 0.085, SAND - 0.2, 0.08).paint("bluffGrass")
+        for k in range(5):
+            a = i * 1.7 + k * 1.3
+            m.box(1.1, 0.03, 0.7).turn(math.degrees(a)).at(x + math.sin(a) * r * 0.68, SAND + 0.012, z + math.cos(a) * r * 0.68).paint((STONE, SHADE, WARM)[k % 3])
+        # Ivy and roses hang over the kerb into the water.
+        for k in range(4):
+            a = i * 0.9 + k * 1.6
+            ivy(m, x + math.sin(a) * (r - 0.05), SAND + 0.06, z + math.cos(a) * (r - 0.05), math.degrees(a), 1.9, 0.75, i * 4 + k, 4, 0.12)
         for k in range(3):
             a = i * 2.3 + k * 2.2
-            q = r + m.between(0.9, 2.0)
-            m.rock(m.between(0.3, 0.62)).at(x + math.cos(a) * q, -0.55, z + math.sin(a) * q).paint(m.pick(("rock", "rockLight", "rockDark")))
+            q = r + 1.0 + 0.9 * dice(i, k)
+            m.box(0.8, 0.5, 0.6).tilt(x=16, z=8).turn(math.degrees(a)).at(x + math.cos(a) * q, -0.4, z + math.sin(a) * q).paint((SHADE, STONE)[k % 2])
+    faces.put(m)
     for i in range(14):
         a, q = i * 2.4, 5 + i * 1.15
-        m.land(_ring(math.cos(a) * q, math.sin(a) * q, m.between(0.6, 1.4), 7), -1.78, -2.1, 0.2).paint(m.pick(("fenMoss", "poolDeep", "coralLavender")))
+        m.land(_ring(math.cos(a) * q, math.sin(a) * q, m.between(0.6, 1.4), 7), -1.7, -2.1, 0.2).paint(m.pick(("fenMoss", "poolDeep", "hallMoss")))
+
+
+@model("folly-green", GROUP, variants=3)
+def folly_green(m, v):
+    """What grows on an islet, 4 m high or more, for a string of lights to be tied to: a willow, a pillar and an arch, both full of roses."""
+    if v == 0:
+        limb(m, [(0, -0.1, 0, 0.34), (0.16, 1.4, 0.05, 0.26), (0.0, 2.8, 0.1, 0.22), (0.1, 3.9, 0, 0.14)], 6, "bogWood")
+        for i in range(5):
+            a = i * 1.257
+            m.rock(1.05, 0.2, 1).scale(1, 0.62, 1).at(0.95 * math.sin(a), 3.3 + 0.3 * (i % 2), 0.95 * math.cos(a)).paint(("birchLeaf", "hallLeafLight", "meadow")[i % 3]).use("leaves")
+        m.rock(1.0, 0.2, 1).scale(1, 0.6, 1).at(0, 4.1, 0).paint("birchLeafPale").use("leaves")
+        for i in range(8):
+            a = i / 8 * math.tau
+            willow = Faces()
+            for k in range(4):
+                b = a + (k - 1.5) * 0.17
+                long, far = 1.9 + 1.1 * dice(i, k), 1.75 + 0.25 * dice(k, i)
+                s, c = math.sin(b), math.cos(b)
+                w = 0.2
+                top = [(s * (far - 0.5) - c * w, 3.9, c * (far - 0.5) + s * w), (s * (far - 0.5) + c * w, 3.9, c * (far - 0.5) - s * w)]
+                mid = [(s * far + c * w, 3.3, c * far - s * w), (s * far - c * w, 3.3, c * far + s * w)]
+                tip = (s * (far + 0.05), 3.9 - long, c * (far + 0.05))
+                colour = ("birchLeaf", "hallLeafLight", "birchLeafPale", "meadow")[(i + k) % 4]
+                for way in ((s, 0.1, c), (-s, -0.1, -c)):
+                    willow.add(colour, top + mid, way)
+                    willow.add(colour, [mid[1], mid[0], tip], way)
+            willow.put(m, "leaves")
+        m.stands(0.6, 0.6)
+        return
+    if v == 1:
+        m.box(1.1, 0.24, 1.1).paint(STONE)
+        for k in range(3):
+            m.cylinder(0.42 - 0.03 * k, 1.12, 10).at(0, 0.24 + k * 1.15, 0).paint((PALE, WARM, STONE)[k])
+        m.box(1.05, 0.2, 1.05).turn(8).at(0, 3.68, 0).paint(WARM)
+        for i in range(6):
+            a = i * 1.05
+            ivy(m, 0.4 * math.sin(a), 3.7 - 0.5 * (i % 3), 0.4 * math.cos(a), math.degrees(a), 0.8, 2.9, i, 6, 0.05)
+        for i in range(4):
+            m.rock(0.42, 0.22, 0).at(0.3 * math.sin(i * 1.6), 3.8, 0.3 * math.cos(i * 1.6)).paint(SUNNY[i % 3])
+        m.stands(0.9, 0.9)
+    else:
+        for s in (-1, 1):
+            m.box(0.36, 2.7, 0.36).at(s * 1.05, 0, 0).paint(PALE)
+            m.box(0.5, 0.16, 0.5).at(s * 1.05, 2.7, 0).paint(WARM)
+            for turn in (0, 180):
+                ivy(m, s * 1.05, 2.8, 0.18 if turn == 0 else -0.18, turn, 0.8, 2.6, s * 3 + turn, 6, 0.04)
+        for i in range(9):
+            a = math.radians(-88 + i * 22)
+            m.rock(0.42, 0.22, 0).at(1.1 * math.sin(a), 2.5 + 1.15 * math.cos(a), 0).paint((GREENS + SUNNY)[i % 6])
+        m.stands(2.6, 0.5)
+    faces = Faces()
+    for i in range(18):
+        a = i * 2.4
+        if v == 1:
+            spot = (0.55 * math.sin(a), 3.95 + 0.25 * dice(i, 3), 0.55 * math.cos(a))
+        else:
+            b = math.radians(-88 + 176 * i / 17)
+            spot = (1.35 * math.sin(b), 2.85 + 1.35 * math.cos(b), 0.34 * (-1) ** i)
+        flower(faces, *spot, 0.17, ROSES[i % 7], (0.2 * math.sin(a), 0.8, 0.8 * (-1) ** i))
+    faces.put(m)
+
+
+@model("folly-drowned", GROUP, variants=3, sits="water")
+def folly_drowned(m, v):
+    """What of the garden's follies still looks out of the sea: a cupola on its pillars, a row of three with a beam over them, and an urn on a column."""
+    if v == 0:
+        for i in range(6):
+            a = i / 6 * math.tau
+            x, z = 2.0 * math.sin(a), 2.0 * math.cos(a)
+            m.cylinder(0.26, 4.0, 8, 0.22).at(x, -1.7, z).paint((PALE, STONE)[i % 2])
+            m.cylinder(0.28, 0.5, 8).at(x, -0.3, z).paint(WET)
+        m.cylinder(2.5, 0.4, 14).at(0, 2.2, 0).paint(WARM)
+        faces = Faces()
+        for i in range(14):
+            for k in range(4):
+                if off_front(i) and k < 3:
+                    continue
+                p = [cup(i, k), cup(i + 1, k), cup(i + 1, k + 1), cup(i, k + 1)]
+                mid = (i + 0.5) / 14 * math.tau
+                faces.add(("copperGreen", "bronze", "verdigris")[(i + k) % 3], p, (math.sin(mid), 0.6, math.cos(mid)))
+                faces.add("inkIndigo", p, (-math.sin(mid), -0.6, -math.cos(mid)))
+        faces.put(m)
+        m.ball(0.24).at(0, 4.5, 0).paint("crownGold")
+        for i in range(4):
+            a = 0.5 + i * 1.5
+            ivy(m, 2.4 * math.sin(a), 2.65, 2.4 * math.cos(a), math.degrees(a), 2.2, 2.4, i, 7, 0.12)
+    elif v == 1:
+        for i in range(3):
+            m.cylinder(0.36, (4.4, 4.4, 2.6)[i], 9, 0.3).at(-2.6 + i * 2.6, -1.8, 0).paint((WARM, PALE, STONE)[i])
+            m.cylinder(0.38, 0.5, 9).at(-2.6 + i * 2.6, -0.3, 0).paint(WET)
+        m.box(3.8, 0.5, 0.8).at(-1.3, 2.6, 0).paint(PALE)
+        m.box(4.0, 0.2, 1.0).at(-1.3, 3.1, 0).paint(WARM)
+        for i, x in enumerate((-2.2, -0.4)):
+            ivy(m, x, 3.2, 0.42, 0, 1.7, 2.6, i + 4, 7, 0.08)
+        ivy(m, 2.6, 0.9, 0.32, 0, 0.8, 1.0, 7, 4, 0.04)
+    else:
+        m.cylinder(0.5, 3.6, 10, 0.42).at(0, -1.8, 0).paint(PALE)
+        m.cylinder(0.53, 0.5, 10).at(0, -0.3, 0).paint(WET)
+        m.box(1.3, 0.24, 1.3).at(0, 1.8, 0).paint(WARM)
+        m.lathe([(0.3, 0), (0.18, 0.24), (0.6, 0.7), (0.7, 1.1), (0.55, 1.2), (0, 1.2)], 10).at(0, 2.04, 0).paint(STONE)
+        for i in range(4):
+            a = i * 1.6
+            m.rock(0.42, 0.22, 0).at(0.3 * math.sin(a), 3.1, 0.3 * math.cos(a)).paint(SUNNY[i % 3])
+            ivy(m, 0.62 * math.sin(a), 3.25, 0.62 * math.cos(a), math.degrees(a), 0.9, 1.9, i + 9, 5, 0.06)
+    m.stands()
+
+
+def off_front(i):
+    """Whether this part of the small cupola has fallen in: the side towards the sea."""
+    return i % 14 in (0, 1, 2)
+
+
+def cup(i, k):
+    a, t = i / 14 * math.tau, k / 4 * math.pi / 2
+    return (2.4 * math.cos(t) * math.sin(a), 2.6 + 1.9 * math.sin(t), 2.4 * math.cos(t) * math.cos(a))
 
 
 # --- The post ------------------------------------------------------------------
@@ -264,14 +397,14 @@ def seven_lights(m, v):
 
 @model("seven-lean-to", GROUP, variants=2)
 def seven_lean_to(m, v):
-    """A roof of palm leaves on sticks, and what one lies on under it. Version 1 has a curtain."""
+    """A roof of branches on sticks, and what one lies on under it. Version 1 has a curtain."""
     for x in (-0.8, 0.8):
         m.cylinder(0.055, 1.55, 5).tilt(x=-3).at(x, 0, 0.55).paint("shoreTrunk")
         m.cylinder(0.05, 0.75, 5).at(x, 0, -0.7).paint("shoreTrunkDark")
     with m.group() as roof:
         for i in range(6):
             x = -0.95 + i * 0.38
-            m.box(0.42, 0.06, 1.85).turn((i % 3 - 1) * 5).at(x, 0.02 * (i % 2), 0).paint(("shoreDry", "palmLeaf", "shoreLeafDark")[i % 3])
+            m.box(0.42, 0.06, 1.85).turn((i % 3 - 1) * 5).at(x, 0.02 * (i % 2), 0).paint(("fenMoss", "hallLeaf", "shoreLeafDark")[i % 3])
             m.box(0.05, 0.07, 1.9).turn((i % 3 - 1) * 5).at(x, 0.03, 0).paint("shoreTrunk")
     roof.tilt(x=-32).at(0, 1.14, 0)
     m.box(1.4, 0.12, 0.72).at(0, 0, -0.12).paint("shoreDry")

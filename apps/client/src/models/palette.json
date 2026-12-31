@@ -362,5 +362,14 @@
   "coatWoolDark": "#4c3458",
   "boxWood": "#b87448",
   "boxWoodLight": "#d49860",
-  "boxWoodDark": "#84503c"
+  "boxWoodDark": "#84503c",
+  "marbleLight": "#eef1f5",
+  "marble": "#dadfe6",
+  "marbleShade": "#bfc7d1",
+  "marbleVein": "#98a2b1",
+  "marbleWet": "#7c8896",
+  "wineFaded": "#93535f",
+  "wineFadedDark": "#73414f",
+  "wineFadedPale": "#b0818a",
+  "roseDeep": "#a82c4c"
 }

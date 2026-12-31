@@ -6,6 +6,7 @@ import { Sleeper } from '../caldera/Sleeper';
 import { GardenEmbers } from '../cinderbloom/GardenEmbers';
 import type { Sparks } from '../effects/Sparks';
 import { KilnSmoke } from '../glasswrack/KilnSmoke';
+import { GracefallShow } from '../gracefall/GracefallShow';
 import { HighlornShow } from '../highlorn/HighlornShow';
 import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -105,6 +106,7 @@ export class IslesShow {
       ...at('weighhouse', (place) => new Scales(models, place, events, works)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
       ...at('the-upbeat', (place) => new Upbeat(place, events)),
+      ...at('gracefall', (place) => new GracefallShow(place)),
       ...at('highlorn', (place) => {
         this.highlorn = new HighlornShow(models, place);
         return this.highlorn;

@@ -200,22 +200,22 @@
   ],
   "isle-gracefall-dome": [
     [2.9, "93b65c", 5506],
-    [6.96, "2f3a70", 274],
-    [7.8, "efe6d3", 184],
-    [8, "e2cfb4", 7623]
+    [6.94, "2f3a70", 295],
+    [7.8, "eef1f5", 184],
+    [8, "dadfe6", 7794]
   ],
-  "isle-gracefall-dull": [[2.92, "93b65c", 863], [3.05, "ece6d4", 127]],
-  "isle-gracefall-front": [[1.14, "e2cfb4", 1430]],
+  "isle-gracefall-dull": [[2.92, "93b65c", 863], [3.05, "cfc6ae", 127]],
+  "isle-gracefall-front": [[1.14, "dadfe6", 1454]],
   "isle-gracefall-gallery": [
     [2.9, "93b65c", 2596],
-    [3.03, "adc970", 126],
-    [7.8, "efe6d3", 115],
-    [7.94, "e2cfb4", 3226],
-    [8.1, "efe6d3", 111]
+    [3.03, "adc970", 119],
+    [7.8, "eef1f5", 115],
+    [7.94, "dadfe6", 3223],
+    [8.06, "eef1f5", 112]
   ],
-  "isle-gracefall-maze": [[2.92, "93b65c", 6116], [3.05, "ece6d4", 541]],
-  "isle-gracefall-pools": [[1.9, "323b48", 1288], [2.92, "93b65c", 5818], [3.05, "ece6d4", 737]],
-  "isle-gracefall-west": [[2.92, "93b65c", 3004], [3.05, "ece6d4", 530]],
+  "isle-gracefall-maze": [[2.92, "93b65c", 6116], [3.05, "cfc6ae", 541]],
+  "isle-gracefall-pools": [[1.9, "323b48", 1288], [2.92, "93b65c", 5834], [3.05, "cfc6ae", 761]],
+  "isle-gracefall-west": [[2.92, "93b65c", 3004], [3.05, "cfc6ae", 530]],
   "isle-half-pint-yard": [[0.1, "703d2f", 1289], [0.6, "a3705a", 623], [0.92, "e2cfb4", 970]],
   "isle-highlorn-arch": [[31, "8a8f98", 55], [33.88, "a4a8ae", 62]],
   "isle-highlorn-brink": [[12.65, "e0e9f9", 454], [16.92, "a4a8ae", 2160], [17.06, "6f747e", 445]],
@@ -445,7 +445,7 @@
   "isle-rosewater-gardens": [[0.9, "e2cfb4", 2542], [1.04, "93b65c", 641]],
   "isle-rosewater-quarry": [[0.9, "e2cfb4", 145]],
   "isle-rosewater-square": [[0.42, "efe6d3", 116], [0.9, "e2cfb4", 2140], [1.04, "efe6d3", 96]],
-  "isle-seven-alone": [[0.1, "d9c38a", 1097], [0.3, "8f9f55", 168], [0.5, "d9c38a", 580]],
+  "isle-seven-alone": [[0.1, "bfc7d1", 977], [0.3, "dadfe6", 561], [0.5, "eef1f5", 1019]],
   "isle-simmerdown-back": [
     [0.42, "a99ba6", 3303],
     [0.83, "48585e", 464],
@@ -601,7 +601,7 @@
     [0.13, "323b48", 62],
     [0.25, "2b9db2", 126],
     [0.55, "86cc66", 1510],
-    [0.92, "ece6d4", 3793]
+    [0.92, "cfc6ae", 3793]
   ],
   "isle-the-upbeat": [
     [0.1, "8a8f98", 1080],

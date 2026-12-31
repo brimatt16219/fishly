@@ -10,16 +10,31 @@ import math
 from big_ground import box_has
 from kit import grow, model
 from near_kit import outline, ring, sea_floor, shapes
+from overgrown import (
+    GREENS,
+    PALE,
+    ROSES,
+    SHADE,
+    STONE,
+    WARM,
+    WET,
+    Faces,
+    beam,
+    coloured,
+    dice,
+    flower,
+    ivy,
+    limb,
+    panes,
+)
 from place_frostspire import blotches, flat, inside
-from place_highlorn import dice, mesh_of
 from place_old_daylight import floor, rim
 from place_swelter import smooth, way
 
 SHAPE = shapes("gracefall")
 Y = SHAPE["levels"]
 SHORE, GARDEN, TERRACE = Y["shore"], Y["garden"], Y["terrace"]
-TURF, TURFS = "bluffGrass", ("springTurfDark", "bluffGrassSun", "grass", "meadowDark", "bluffGrassSun")
-PALE, STONE, WARM, SHADE = "ivoryWarm", "ivoryDark", "ivoryLight", "ivoryShade"
+TURF, TURFS = "bluffGrass", ("springTurfDark", "bluffGrassSun", "grass", "meadowDark", "meadow", "hallLeaf")
 WALL = outline(SHAPE["terrace"])
 
 
@@ -27,23 +42,15 @@ def ground(name):
     return model("isle-gracefall-" + name, "islet-gracefall-" + name, sits="water")
 
 
-class Faces:
-    """Loose faces by colour, each turned to the side that it is seen from."""
-
-    def __init__(self):
-        self.all = {}
-
-    def add(self, colour, corners, toward):
-        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = corners[0], corners[1], corners[-1]
-        u, w = (bx - ax, by - ay, bz - az), (cx - ax, cy - ay, cz - az)
-        n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
-        if sum(a * b for a, b in zip(n, toward)) < 0:
-            corners = corners[::-1]
-        faces = self.all.setdefault(colour, [])
-        faces += [tuple(corners[:3]), (corners[0], corners[2], corners[3])] if len(corners) == 4 else [tuple(corners)]
-
-    def put(self, m):
-        mesh_of(m, self.all)
+def gap(m, x, z, y, r, seed):
+    """Where the floor has gone: earth between broken edges, grass in it, and two slabs that have slid."""
+    edge = [(x + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.sin(i / 9 * math.tau), z + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.cos(i / 9 * math.tau)) for i in range(9)]
+    flat(m, edge, y).paint("fenRootTop")
+    flat(m, [(x + (a - x) * 0.72, z + (b - z) * 0.72) for a, b in edge], y + 0.006).paint("leafLitterDark")
+    flat(m, [(x + (a - x) * 0.4 + 0.2, z + (b - z) * 0.44) for a, b in edge], y + 0.012).paint("springTurfDark")
+    for i in range(2):
+        a = dice(seed, i, 62) * math.tau
+        m.box(0.8, 0.14, 0.6).tilt(x=8, z=6).turn(math.degrees(a)).at(x + r * 0.8 * math.sin(a), y - 0.02, z + r * 0.8 * math.cos(a)).paint((WARM, PALE)[i])
 
 
 def pieces(part, kind):
@@ -65,10 +72,10 @@ def coast(m, part, whole, top, turf, wild=1.0):
         for k, (ring_, y) in enumerate(zip(wide, (top, top - 0.45, top * 0.42, -1.3))):
             rows.append([(ring_[n][0], y + (dice(n, k) - 0.5) * (0.5 if k == 2 else 0.16 if k == 1 else 0), ring_[n][1]) for n in (i, j)])
         mx, mz = wide[2][i][0] - whole[i][0], wide[2][i][1] - whole[i][1]
-        for k, colour in enumerate((turf, ("bluffRock", "gardenWallTop", "bluffRock")[i % 3], ("bluffRockDark", "bluffRock")[i % 2])):
+        for k, colour in enumerate((turf, ("rockLight", STONE, "ruinStone")[i % 3], ("rock", "rockLight")[i % 2])):
             (a, b), (c, d) = rows[k], rows[k + 1]
             faces.add(colour, [a, b, d, c], (mx, 0.2, mz))
-        faces.add("ivoryWet", [(rows[3][0][0], 0.12, rows[3][0][2]), (rows[3][1][0], 0.12, rows[3][1][2]), rows[3][1], rows[3][0]], (mx, 0.2, mz))
+        faces.add(WET, [(rows[3][0][0], 0.12, rows[3][0][2]), (rows[3][1][0], 0.12, rows[3][1][2]), rows[3][1], rows[3][0]], (mx, 0.2, mz))
     faces.put(m)
 
 
@@ -77,7 +84,7 @@ def shallows(m, part, whole):
         sea_floor(m, corners, near=2.4, far=6.0, shallow="lagoonSand", deep="seabedDeep")
 
 
-def paths(m, part, y, only, wide=1.6, colour="dustWhite", edge="bluffGrassSun"):
+def paths(m, part, y, only, wide=1.6, colour="dustShade", edge="bluffGrassSun"):
     """Gravel that grass has begun to take back."""
     box = SHAPE["boxes"][part]
     for key in only:
@@ -116,6 +123,27 @@ def basin(m, corners, y, deep=1.1, bed=("stormSlateDeep", "inkIndigo")):
                 m.box(0.75, 0.09, 0.75).turn(m.between(0, 90)).at(x, y + 0.12, z).paint(m.pick(("ruinMoss", "ruinMossTop", STONE)))
 
 
+def lilies(m, corners, y, seed, count):
+    """Pads and flowers in the corners of a still water, so that its middle stays a mirror."""
+    faces = Faces()
+    for i in range(count):
+        (cx, cz), (ox, oz) = corners[i % len(corners)], corners[(i + 2) % len(corners)]
+        far = 0.9 + 2.4 * dice(seed, i, 71)
+        d = math.dist((cx, cz), (ox, oz))
+        x, z = cx + (ox - cx) / d * far + (dice(seed, i, 72) - 0.5) * 1.6, cz + (oz - cz) / d * far + (dice(seed, i, 73) - 0.5) * 1.6
+        r = 0.24 + 0.2 * dice(seed, i, 74)
+        if not all(inside(corners, x + a, z + b) for a, b in ((r, r), (-r, r), (r, -r), (-r, -r))):
+            continue
+        # A round leaf with a cut in it.
+        turn = dice(seed, i, 75) * math.tau
+        edge = [(x + r * math.sin(turn + k / 7 * 5.6), y, z + r * math.cos(turn + k / 7 * 5.6)) for k in range(8)]
+        for p, q in zip(edge, edge[1:]):
+            faces.add(("leaves", "hallLeaf", "leavesLight")[i % 3], [(x, y, z), p, q], (0, 1, 0))
+        if i % 3 == 0:
+            flower(faces, x, y + 0.01, z, 0.17, ("porcelain", "blossomLight")[i % 2])
+    faces.put(m)
+
+
 BASINS = {key: outline(one) for key, one in SHAPE["pools"].items()}
 
 
@@ -129,11 +157,13 @@ def front(m, v):
         floor(m, land, SHORE).paint(PALE)
         slabs(m, land, SHORE, 0.34)
         blotches(m, land, SHORE + 0.02, ("bluffGrass", "springTurfDark", "bluffGrassSun"), 22, (0.6, 1.9), avoid=[[(-11, 47), (-1, 47), (-1, 70), (-11, 70)]])
+    for i, (x, z) in enumerate(((11, 58), (-19, 52), (6, 64), (-16, 64.4))):
+        gap(m, x, z, SHORE + 0.04, 1.3, i + 9)
     # A great compass of three stones about the middle, where the carriages turned.
     rose(m, -6, 60, SHORE + 0.03, 5.2)
 
 
-def slabs(m, corners, y, share, every=2.8, avoid=(), colours=(STONE, WARM, WARM, "ruinTop", "dustShade")):
+def slabs(m, corners, y, share, every=2.8, avoid=(), colours=(STONE, WARM, WARM, SHADE, "ruinTop")):
     xs, zs = [p[0] for p in corners], [p[1] for p in corners]
     z, row = min(zs) + 0.9, 0
     while z < max(zs) - 0.8:
@@ -148,7 +178,7 @@ def slabs(m, corners, y, share, every=2.8, avoid=(), colours=(STONE, WARM, WARM,
         row += 1
 
 
-def rose(m, x, z, y, r, colours=("crownGoldDark", "gardenWall")):
+def rose(m, x, z, y, r, colours=("crownGoldDark", SHADE)):
     flat(m, [(x + a, z + b) for a, b in ring(r, 24)], y).paint(SHADE)
     flat(m, [(x + a, z + b) for a, b in ring(r * 0.94, 24)], y + 0.006).paint(WARM)
     for i in range(16):
@@ -175,6 +205,10 @@ def pools(m, v):
     rose(m, -6, 18, GARDEN + 0.06, 2.9)
     for corners in BASINS.values():
         basin(m, corners, GARDEN)
+    for i, corners in enumerate(BASINS.values()):
+        lilies(m, corners, GARDEN - 0.08, i, 22)
+    for i, (x, z) in enumerate(((-14.6, 2), (3, 30), (-14.2, 36), (2.6, 7), (-14, 25.6))):
+        gap(m, x, z, GARDEN + 0.06, 1.1, i)
     paths(m, "pools", GARDEN, ["cross"], 1.5)
     paths(m, "pools", GARDEN, ["gallery", "round"], 1.6)
     wall(m, "pools", box)
@@ -188,6 +222,8 @@ def front_wall(m):
         for i in range(n):
             x = x0 + (x1 - x0) * (i + 0.5) / n
             m.box((x1 - x0) / n - 0.06, GARDEN - SHORE + 0.05, 0.5).at(x, SHORE - 0.1, 47.98).paint((PALE, STONE, WARM, PALE)[i % 4])
+            if i % 2:
+                ivy(m, x, GARDEN + 0.1, 48.3, 0, 2.2, 1.7, i + round(x0), 3)
         m.box(x1 - x0, 0.2, 0.8).at((x0 + x1) / 2, GARDEN - 0.08, 47.9).paint(WARM)
 
 
@@ -212,7 +248,7 @@ def maze(m, v):
     lawn(m, "maze", [pool], 44, avoid=[court])
     coast(m, "maze", outline(SHAPE["garden"]), GARDEN, TURF)
     shallows(m, "maze", None)
-    floor(m, court, GARDEN + 0.03, [pool]).paint("dustWhite")
+    floor(m, court, GARDEN + 0.03, [pool]).paint("dustShade")
     middle = [(g["x"] + a, g["z"] + b) for a, b in ring(4.6, 20)]
     floor(m, middle, GARDEN + 0.045, [pool]).paint(WARM)
     basin(m, pool, GARDEN, 1.2, ("poolDeep", "deepWater"))
@@ -229,7 +265,7 @@ def maze(m, v):
             elif kind == 2:
                 flat(m, [(x, z - 0.8), (x - 0.8, z), (x, z + 0.8), (x + 0.8, z)], GARDEN + 0.045).paint(STONE)
             elif kind == 5:
-                flat(m, [(x + a, z + b) for a, b in ring(0.7, 6)], GARDEN + 0.045).paint("ivoryLight")
+                flat(m, [(x + a, z + b) for a, b in ring(0.7, 6)], GARDEN + 0.045).paint(WARM)
     paths(m, "maze", GARDEN, ["cross", "round"], 1.6)
 
 
@@ -272,16 +308,36 @@ def wall(m, part, box):
             p, q = (ax + (bx - ax) * t0, az + (bz - az) * t0), (ax + (bx - ax) * t1, az + (bz - az) * t1)
             for r in range(6 if seen else 2):
                 y0, y1 = (foot + step * r, foot + step * (r + 1)) if seen else (foot + 3 * step * r, foot + 3 * step * (r + 1))
-                colour = (STONE, PALE, STONE, PALE, WARM, PALE)[(r + (k % 2) * 2) % 6] if r else "ivoryWet"
+                colour = (STONE, PALE, STONE, PALE, WARM, PALE)[(r + (k % 2) * 2) % 6] if r else WET
                 faces.add(colour, [(p[0], y0, p[1]), (q[0], y0, q[1]), (q[0], y1, q[1]), (p[0], y1, p[1])], (nx, 0, nz))
             m.box(math.dist(p, q), 0.32, 0.8).turn(turn).at(mid[0], TERRACE - 0.2, mid[1]).paint(WARM)
             if not seen:
                 continue
             m.box(0.9, TERRACE - GARDEN, 0.5).turn(turn).at(p[0] + nx * 0.1, GARDEN - 0.1, p[1] + nz * 0.1).paint(WARM)
-            if m.rng.random() < 0.5:
-                for _ in range(4):
-                    s, high = m.between(-1.6, 1.6), m.between(0.9, 4.4)
-                    m.box(m.between(0.5, 1.2), high, 0.18).turn(turn).at(mid[0] + ux * s + nx * 0.08, TERRACE + 0.1 - high, mid[1] + uz * s + nz * 0.08).paint(m.pick(("ruinMoss", "hallLeaf", "leaves", "grassDark")))
+            seed = round(mid[0] * 7 + mid[1] * 3)
+            if m.rng.random() < 0.72:
+                ivy(m, mid[0] + ux * m.between(-0.8, 0.8), TERRACE + 0.14, mid[1] + uz * m.between(-0.8, 0.8), turn, m.between(2.0, 4.4), m.between(1.8, 5.0), seed, int(m.between(0, 7)), 0.42)
+    faces.put(m)
+
+
+def carpet(m, x0, x1, z, half, y):
+    """A carpet along x that moths, rain and a hundred years have had: faded wine, a gold edge as far as it holds, and rents in it."""
+    faces = Faces()
+    up = (0, 1, 0)
+    n = round((x1 - x0) / 1.5)
+    for i in range(n):
+        a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+        near, far = half - 0.7 * dice(i, 81) ** 3, half - 0.7 * dice(i, 82) ** 3
+        near1, far1 = half - 0.7 * dice(i + 1, 81) ** 3, half - 0.7 * dice(i + 1, 82) ** 3
+        if dice(i, 83) < 0.12 or i in (0, n - 1):
+            # Worn through but for two rags.
+            faces.add("wineFadedDark", [(a, y, z - near), (a, y, z - 0.2), (b, y, z - near1)], up)
+            faces.add("wineFaded", [(a, y, z + 0.3), (a, y, z + far), (b, y, z + far1 * 0.8)], up)
+            continue
+        faces.add(("wineFaded", "wineFadedDark", "wineFaded", "wineFadedPale")[int(dice(i, 84) * 4)], [(a, y, z - near), (a, y, z + far), (b, y, z + far1), (b, y, z - near1)], up)
+        for s, e0, e1 in ((-1, near, near1), (1, far, far1)):
+            if e0 > half - 0.12 and e1 > half - 0.12:
+                faces.add("crownGoldDark" if i % 3 else "crownGold", [(a, y + 0.006, z + s * (e0 - 0.3)), (a, y + 0.006, z + s * (e0 - 0.14)), (b, y + 0.006, z + s * (e1 - 0.14)), (b, y + 0.006, z + s * (e1 - 0.3))], up)
     faces.put(m)
 
 
@@ -302,14 +358,14 @@ def gallery(m, v):
             if (i + j) % 2 or m.rng.random() < 0.12:
                 continue
             x, z = hall[0][0] + (i + 0.5) * g["wide"] / i0, hall[0][1] + (j + 0.5) * g["deep"] / j0
-            flat(m, [(x - size / 2, z - size / 2), (x - size / 2, z + size / 2), (x + size / 2, z + size / 2), (x + size / 2, z - size / 2)], TERRACE + 0.036).paint(m.pick(("ivoryShade", "gardenWall", "ivoryShade")))
+            flat(m, [(x - size / 2, z - size / 2), (x - size / 2, z + size / 2), (x + size / 2, z + size / 2), (x + size / 2, z - size / 2)], TERRACE + 0.036).paint(m.pick((SHADE, STONE, SHADE)))
     z = g["z"] + 1.6
-    for i in range(9):
-        x0, x1 = hall[0][0] + 1 + i * 4.6, hall[0][0] + 1 + (i + 1) * 4.6
-        w = 1.7 + m.between(-0.12, 0.05)
-        flat(m, [(x0, z - w), (x0, z + w), (x1, z + w), (x1, z - w)], TERRACE + 0.045).paint(("inkRed", "feltRed", "inkRed", "roofDark")[i % 4])
-        for s in (-1, 1):
-            flat(m, [(x0, z + s * w - 0.12), (x0, z + s * w + 0.12), (x1, z + s * w + 0.12), (x1, z + s * w - 0.12)], TERRACE + 0.05).paint("crownGold")
+    carpet(m, hall[0][0] + 1.2, hall[2][0] - 1.6, z, 1.6, TERRACE + 0.045)
+    for i, (gx, gz) in enumerate(((-80, -38.6), (-71, -49.4), (-58.6, -38.2), (-48, -48), (-66.6, -44.6))):
+        gap(m, gx, gz, TERRACE + 0.05, (1.5, 1.2, 1.7, 1.4, 0.9)[i], i + 20)
+    for i in (0, 3):
+        x = g["x"] - g["wide"] / 2 + 6.1 * (i + 0.55)
+        coloured(m, lambda s, far, x=x: (x + s, TERRACE + 0.055, hall[0][1] + 1.4 + far), i + 3, 9)
     paths(m, "gallery", GARDEN, ["gallery", "side-door"], 1.6)
     wall(m, "gallery", SHAPE["boxes"]["gallery"])
 
@@ -327,8 +383,23 @@ def dome_ground(m, v):
         floor(m, land, TERRACE, [rain]).paint(PALE)
         slabs(m, land, TERRACE, 0.3, avoid=[whole])
     ballroom(m, x, z, r - 1.2, rain)
+    for i, (far, turn_) in enumerate(((24, 58), (20, 96), (25.5, 128), (23, -20), (26, -52), (14, 80), (25, 12), (18, 142), (12, -36))):
+        a = math.radians(turn_)
+        gap(m, x + far * math.sin(a), z + far * math.cos(a), TERRACE + 0.05, 1.3 + 1.1 * dice(i, 4), i + 40)
+    # What the panes let through, all round under the wall.
+    for i in range(SEGMENTS):
+        mid = (i + 0.5) / SEGMENTS * math.tau
+        if not Shell.stands(i, 0) or dice(i, 5) >= 0.8 or off(mid, math.radians(-70)) < 0.1:
+            continue
+        lies = lambda s, far, mid=mid: (x + (r - 4.6 - far) * math.sin(mid) + s * math.cos(mid), TERRACE + 0.065, z + (r - 4.6 - far) * math.cos(mid) - s * math.sin(mid))
+        coloured(m, lies, i, 7)
+    # Round the tree the floor has been lifted, a slab at a time.
+    for i in range(22):
+        a, far = i / 22 * math.tau + dice(i, 91) * 0.2, 5.4 + 4.6 * dice(i, 92)
+        px, pz = x - 8 + far * math.sin(a), z - 9 + far * math.cos(a)
+        m.box(1.5, 0.3, 1.2).tilt(x=-7 - 9 * dice(i, 93)).turn(math.degrees(a)).at(px, TERRACE - 0.05, pz).paint((WARM, PALE, STONE)[i % 3])
     # Rain, a hand deep over the old mosaic and deeper where the floor has gone.
-    rim(m, rain, TERRACE, TERRACE - 1.0, inward=True).paint("ivoryShade")
+    rim(m, rain, TERRACE, TERRACE - 1.0, inward=True).paint(SHADE)
     floor(m, rain, TERRACE - 1.0).paint("inkIndigo")
     blotches(m, rain, TERRACE - 0.98, ("deepStoneDark", "nightIceDark", "crownGoldDark"), 14, (0.5, 1.3))
     paths(m, "dome", GARDEN, ["rose"], 1.6)
@@ -341,7 +412,7 @@ def ballroom(m, x, z, r, hole):
     clear = lambda points: not any(inside(hole, *p) for p in points)
     n = 40
     at = lambda a, far: (x + far * math.sin(a), z + far * math.cos(a))
-    bands = [(1.0, 0.93, ("gardenWall", "gardenWall")), (0.93, 0.89, ("crownGold", "crownGoldDark")), (0.89, 0.7, (WARM, "dustShade")), (0.7, 0.67, ("crownGold", "crownGoldLight")), (0.67, 0.46, ("choirMid", WARM)), (0.46, 0.43, ("crownGold", "crownGoldDark")), (0.43, 0.0, (WARM, WARM))]
+    bands = [(1.0, 0.93, (SHADE, STONE)), (0.93, 0.89, ("crownGoldDark", "crownGold")), (0.89, 0.7, (WARM, STONE)), (0.7, 0.67, ("crownGold", "crownGoldLight")), (0.67, 0.46, (SHADE, WARM)), (0.46, 0.43, ("crownGold", "crownGoldDark")), (0.43, 0.0, (WARM, WARM))]
     for far, near, colours in bands:
         for i in range(n):
             a, b = i / n * math.tau, (i + 1) / n * math.tau
@@ -354,7 +425,7 @@ def ballroom(m, x, z, r, hole):
         long, w = r * (0.41 if i % 2 == 0 else 0.27), 0.055
         points = [at(a, long), at(a - w * 2, r * 0.13), at(a + w * 2, r * 0.13)]
         if clear(points):
-            flat(m, points, y + 0.01).paint(("crownGoldLight", "maple")[i % 2])
+            flat(m, points, y + 0.01).paint(("crownGold", "wineFaded")[i % 2])
     if clear([at(i, r * 0.13) for i in range(6)]):
         flat(m, [at(i / 12 * math.tau, r * 0.13) for i in range(12)], y + 0.015).paint("crownGoldPale")
 
@@ -467,16 +538,16 @@ def wall_round(m):
             for s in (-1, 1):
                 for k, (off_x, low) in enumerate(((1.95, 10.4), (1.25, 11.5), (0.45, 12.1))):
                     m.box(0.8, drum - 2 - low, 1.0).turn(spin).at(x + math.cos(mid) * off_x * s, low, z - math.sin(mid) * off_x * s).paint((PALE, STONE, PALE)[k])
-            if not door and dice(i, 5) < 0.75:
-                m.box(0.16, 9.2, 0.16).turn(spin).at(x, 3.2, z).paint("crownGoldDark")
-                for k in range(3):
-                    m.box(3.6, 0.14, 0.14).turn(spin).at(x, 5.2 + k * 2.2, z).paint("crownGoldDark")
-                for k in range(4):
-                    if dice(i, k, 9) < 0.5:
-                        s = -1 if k % 2 else 1
-                        m.box(1.6, 2.0, 0.08).turn(spin).at(x + math.cos(mid) * 0.9 * s, 3.3 + (k // 2) * 4.4 + (0.0 if k < 2 else 0.1), z - math.sin(mid) * 0.9 * s).paint(("paneRose", "paneAmber", "paneTeal", "paneViolet")[(i + k) % 4]).use("window")
+            if not door and dice(i, 5) < 0.8:
+                frame = lambda s, y, x=x, z=z, mid=mid: (x + math.cos(mid) * s, y, z - math.sin(mid) * s)
+                panes(m, frame, 3.7, 3.3, 11.6, i)
+            # Ivy comes in over the cornice, and roses with it.
+            if dice(i, 6) < 0.7:
+                ivy(m, (r - 1.5) * math.sin(a), drum - 0.2, (r - 1.5) * math.cos(a), math.degrees(a) + 180, 2.4, 4 + 8 * dice(i, 7), i, 5, 0.3)
+            if dice(i, 8) < 0.6:
+                ivy(m, r * math.sin(mid), drum + 0.1, r * math.cos(mid), spin, 4.6, 3 + 5 * dice(i, 9), i + 50, 5, 1.0)
             m.box(wide, 2.0, 1.8).turn(spin).at(x, drum - 2, z).paint(WARM)
-            m.box(wide + 0.2, 0.5, 2.6).turn(spin).at(x, drum - 0.3, z).paint("ivoryCool")
+            m.box(wide + 0.2, 0.5, 2.6).turn(spin).at(x, drum - 0.3, z).paint(STONE)
             m.box(wide, 0.28, 0.2).turn(spin).at((r - 1.5) * math.sin(mid), drum - 1.3, (r - 1.5) * math.cos(mid)).paint("crownGold")
         elif pier is False:
             stump(m, i, a, px, pz)
@@ -495,6 +566,10 @@ def stump(m, i, a, x, z):
         for k in range(3):
             m.cylinder(1.04 - 0.03 * k, 0.16, 12).at(x, 3.6 + k * 3.8, z).paint(STONE)
         m.lathe([(0.9, 0), (1.5, 0.8), (1.5, 1.3), (0, 1.3)], 12).at(x, Shell.drum - 1.3, z).paint("crownGold")
+        # Roses have climbed it, and are most of the way up the rib.
+        for k in range(5):
+            b = a + k * 1.3
+            ivy(m, x + 0.94 * math.sin(b), 5.5 + 9 * dice(i, k, 3), z + 0.94 * math.cos(b), math.degrees(b), 1.5, 5.4, i + k, 6, 0.05)
         return
     if i in OPEN:
         return
@@ -502,7 +577,9 @@ def stump(m, i, a, x, z):
     m.cylinder(1.3, 0.7, 10).at(x, 0, z).paint(STONE)
     m.cylinder(0.98, high, 10).at(x, 0.7, z).paint(WARM if i % 2 else PALE)
     m.cylinder(0.9, 0.3, 6).tilt(x=14).at(x + 0.1, 0.62 + high, z).paint(STONE)
-    m.box(1.5, 0.16, 1.1).turn(i * 40).at(x, 0.74 + high, z + 0.1).paint("ruinMossTop")
+    for k in range(2):
+        b = 0.7 + k * 2.2
+        ivy(m, x + 0.95 * math.sin(b), 0.8 + high, z + 0.95 * math.cos(b), math.degrees(b), 1.5, high, i + k, 4, 0.04)
 
 
 def ribs(m):
@@ -515,6 +592,14 @@ def ribs(m):
         for k in range(steps):
             s, t = low + (0.97 - low) * k / steps, low + (0.97 - low) * (k + 1) / steps
             beam(m, Shell.at(a, s, -0.12), Shell.at(a, t, -0.12), a, 0.62 if bare else 0.5, "crownGold" if k % 3 else "crownGoldLight")
+        if i in TALL:
+            faces = Faces()
+            for k in range(16):
+                px, py, pz = Shell.at(a, 0.02 + k * 0.021, -0.3)
+                if k % 2 == 0:
+                    m.rock(0.75 - 0.03 * k, 0.22, 0).at(px, py - 0.4, pz).paint(GREENS[k % 3])
+                flower(faces, px + 0.5 * math.sin(k * 2.0 + a), py + 0.3, pz + 0.5 * math.cos(k * 2.0 + a), 0.3, ROSES[k % 7], (math.sin(a), 0.6, math.cos(a)))
+            faces.put(m)
     # Three rings hold them, whole only where the shell is, and a last one round the eye.
     for share, thick in ((0.34, 0.4), (0.64, 0.4), (0.93, 0.6)):
         for i in range(SEGMENTS):
@@ -536,24 +621,6 @@ def ribs(m):
         for i in range(8):
             m.box(0.22, 1.0, 0.16).at(0, 1.1, 0).tilt(z=i * 45).at(math.sin(math.radians(-i * 45)) * 1.1, 2.4 + math.cos(math.radians(i * 45)) * 1.1 - 0.5, 0).paint("crownGoldLight")
     g.tilt(z=9).turn(45).at(0, top + 8.0, 0)
-
-
-def beam(m, p, q, a, thick, colour):
-    """A square bar from one spot to another. With `a` it stands across the way out at that angle."""
-    faces = Faces()
-    d = [q[j] - p[j] for j in range(3)]
-    long = math.sqrt(sum(c * c for c in d)) or 1
-    d = [c / long for c in d]
-    side = (math.cos(a), 0, -math.sin(a)) if a is not None else (d[1] * 0 - d[2], 0, d[0])
-    if a is None:
-        n = math.hypot(side[0], side[2]) or 1
-        side = (0, 1, 0)
-    up = (side[1] * d[2] - side[2] * d[1], side[2] * d[0] - side[0] * d[2], side[0] * d[1] - side[1] * d[0])
-    h = thick / 2
-    corner = lambda o, s, u: tuple(o[j] - d[j] * 0.05 * (1 if o is p else -1) + side[j] * h * s + up[j] * h * u for j in range(3))
-    for (s0, u0), (s1, u1), toward in (((-1, 1), (1, 1), up), ((-1, -1), (1, -1), [-c for c in up]), ((1, -1), (1, 1), side), ((-1, -1), (-1, 1), [-c for c in side])):
-        faces.add(colour, [corner(p, s0, u0), corner(p, s1, u1), corner(q, s1, u1), corner(q, s0, u0)], toward)
-    faces.put(m)
 
 
 # --- The Gatecrasher ----------------------------------------------------------------------------------
@@ -581,35 +648,34 @@ def gatecrasher(m, v):
         s, c = math.sin(a), math.cos(a)
         limb(m, [(-8 + s * 2, 1.6, -9 + c * 2, 1.3), (-8 + s * far * 0.55, 0.45, -9 + c * far * 0.55, 0.75), (-8 + s * far + c * 1.4, 0.1, -9 + c * far - s * 1.4, 0.42), (-8 + s * far * 1.35 + c * 2, -0.35, -9 + c * far * 1.35 - s * 2, 0.2)], 5, "steamRootTop")
     clouds = [
-        (7, 52, 6, 9.5), (17, 47, -2, 7.4), (2, 51, 17, 8.0), (20, 52, 12, 7.8), (4, 60, -1, 8.2), (-2, 41, 13, 5.4), (12, 58, 8, 8.0),
-        (10, 45, 14, 6.6), (-17, 23.5, 0, 4.4), (-4, 55, 9, 6.4), (24, 46, 6, 5.2), (10, 49, 21, 5.6), (-6, 50, 16, 4.8), (16, 59, 2, 6.0),
+        (7, 52, 6, 8.6), (17, 47, -2, 6.6), (2, 51, 17, 7.0), (20, 52, 12, 7.0), (4, 60, -1, 7.4), (-2, 41, 13, 4.6), (12, 58, 8, 7.2),
+        (10, 45, 14, 5.6), (-17, 23.5, 0, 3.8), (-4, 55, 9, 5.8), (24, 46, 6, 4.6), (10, 49, 21, 4.8), (-6, 50, 16, 4.2), (16, 59, 2, 5.4),
     ]
-    greens = ("leaves", "leavesLight", "hallLeaf", "springTurfDark", "leavesLight")
+    greens = ("leaves", "hallLeaf", "leaves", "pine")
+    sunny = ("leavesLight", "springTurfDark", "leavesLight", "hallLeafLight", "leaves")
+    petals = Faces()
+    n = 0
     for i, (x, y, z, r) in enumerate(clouds):
-        m.rock(r, 0.17, 2 if r > 6 else 1).scale(1, 0.72, 1).at(x, y - r * 0.6, z).paint(greens[i % 5]).use("leaves")
-        m.rock(r * 0.72, 0.16).scale(1, 0.5, 1).at(x - r * 0.1, y + r * 0.42, z - r * 0.1).paint(("springTurf", "palmLeaf", "hallLeafLight")[i % 3]).use("leaves")
-    # It is in flower on the side of the sea.
-    for i in range(46):
-        x, y, z, r = clouds[i % len(clouds)]
-        a, up = dice(i, 1) * math.tau, dice(i, 2) * 0.9
-        s = r * math.cos(up)
-        size = 0.7 + 0.7 * dice(i, 3)
-        m.rock(size, 0.2, 1 if size > 1 else 0).at(x + s * math.sin(a), y - r * 0.25 + r * 0.8 * math.sin(up) - size, z + s * math.cos(a)).paint(("blossomLight", "blossom", "blossomLight", "porcelain")[i % 4]).use("leaves")
+        # Many small heads round every bough, with the sky between them.
+        count = max(4, round(r * 1.1))
+        for k in range(count):
+            t = (k + 0.5) / count
+            a, up = k * 2.4 + i, 1 - 1.55 * t
+            out = math.sqrt(max(0.0, 1 - up * up)) * r * 0.82
+            px, py, pz = x + out * math.sin(a), y + up * r * 0.5, z + out * math.cos(a)
+            size = r * (0.26 + 0.12 * dice(i, k, 3)) + 0.5
+            m.rock(size, 0.22, 1).scale(1.1, 0.68, 1.1).at(px, py - size * 0.68, pz).paint((sunny if up > 0.1 else greens)[(k + i) % (5 if up > 0.1 else 4)]).use("leaves")
+            # In flower all over, the most where the sun is.
+            for q in range(4 if up > -0.2 else 1):
+                b, lift = dice(n, q, 5) * math.tau, 0.1 + 0.8 * dice(n, q, 6)
+                s_ = size * 1.1 * math.cos(lift)
+                d = (math.sin(b) * math.cos(lift), math.sin(lift) + 0.2, math.cos(b) * math.cos(lift))
+                flower(petals, px + s_ * math.sin(b), py + size * 0.68 * math.sin(lift) - 0.1, pz + s_ * math.cos(b), 0.34 + 0.24 * dice(n, q, 7), ("blossomLight", "blossom", "porcelain", "blossomLight")[(n + q) % 4], d)
+            # Sprays that stand out of it, so that the crown ends in leaves and not in lumps.
+            for q in range(3 if k % 2 else 2):
+                b, lift = a + (q - 1) * 0.9, 0.5 * (dice(n, q, 8) - 0.3)
+                far = size * 1.12
+                m.rock(size * (0.3 + 0.16 * dice(n, q, 9)), 0.26, 0).scale(1.2, 0.7, 1.2).at(px + far * math.sin(b), py - size * 0.2 + lift * size, pz + far * math.cos(b)).paint((sunny if up > -0.1 else greens)[(n + q) % 4]).use("leaves")
+            n += 1
+    petals.put(m, "leaves")
     m.stands(6.4, 6.4, -8, -9)
-
-
-def limb(m, path, sides, colour="dawnTrunkTop"):
-    """A trunk or a bough along a line of spots, each with how thick it is there."""
-    faces = Faces()
-    rings = []
-    for k, (x, y, z, r) in enumerate(path):
-        rings.append([(x + r * math.cos(i / sides * math.tau) * (1 + 0.16 * (dice(i, k, 5) - 0.5)), y, z + r * math.sin(i / sides * math.tau) * (1 + 0.16 * (dice(i, k, 6) - 0.5))) for i in range(sides)])
-    for k in range(len(rings) - 1):
-        for i in range(sides):
-            j = (i + 1) % sides
-            a = (i + 0.5) / sides * math.tau
-            faces.add(colour if i % 3 else "dawnTrunk", [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], (math.cos(a), 0.05, math.sin(a)))
-    x, y, z, _ = path[-1]
-    for i in range(sides):
-        faces.add(colour, [rings[-1][i], rings[-1][(i + 1) % sides], (x, y + 0.1, z)], (0, 1, 0))
-    faces.put(m)

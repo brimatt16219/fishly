@@ -200,11 +200,9 @@ export const THINGS: readonly Row[] = [
   ...PLINTHS.map(({ x, y, z }): Row => ['grace-plinth', x, y, z]),
   ['landing-bell', JETTY.x + 2.8, SHORE, JETTY.z - 3, -20],
   // Along the edge of the terrace, on both sides of the great stairs, and what hangs over it.
-  ...[-35.4, -31.2, -20.4, -17.2].map(
-    (x, i): Row => ['grace-balustrade', x, TERRACE, -22.7, 0, i % 3],
-  ),
-  ...[5, 8.2, 11.4, 14.6, 17.8, 21, 24.2].map(
-    (x, i): Row => ['grace-balustrade', x, TERRACE, -22.7, 0, [0, 2, 0, 1, 2, 0, 0][i]],
+  ...[-35.4, -20.4, -17.2].map((x, i): Row => ['grace-balustrade', x, TERRACE, -22.7, 0, i % 3]),
+  ...[5, 8.2, 11.4, 20.6, 23.8].map(
+    (x, i): Row => ['grace-balustrade', x, TERRACE, -22.7, 0, [0, 2, 0, 1, 2][i]],
   ),
   ...[-80, -76.8, -73.6, -70.4].map(
     (x, i): Row => ['grace-balustrade', x, TERRACE, -29.7, 0, (i * 2) % 3],
@@ -221,7 +219,27 @@ export const THINGS: readonly Row[] = [
   ['grace-column', 18, SHORE, 51.6, 0, 3],
   ['grace-column', -22.6, SHORE, 51.4, 60, 1],
   ['grace-column', -38.6, TERRACE, -33.6, 0, 2],
-  ['grace-column', 22.4, TERRACE, -29.6, 0, 1],
+  // What fell, beside the ways: a rib of the dome over the terrace wall, drums and corners in the grass.
+  ['grace-rib', 24.6, LAWN, -13.6],
+  ['grace-blocks', 28.6, LAWN, -17.6, 30, 0],
+  ['grace-blocks', 27, LAWN, 9, 100, 1],
+  ['grace-blocks', -34, LAWN, 6, 200, 2],
+  ['grace-blocks', -31, LAWN, -2.6, 20, 0],
+  ['grace-blocks', 34.4, LAWN, 12.8, 250, 2],
+  ['grace-blocks', -48, TERRACE, -26.4, 0, 1],
+  ['grace-blocks', 17.6, SHORE, 60.6, 60, 0],
+  ['grace-blocks', 36.6, TERRACE, -58, 140, 2],
+  // The roots of the Gatecrasher, where they have come out over the wall.
+  ['grace-roots', 16.2, TERRACE, -22, 0, 0],
+  ['grace-roots', -31.4, TERRACE, -22, 0, 1],
+  // A supper that nobody has cleared away, and who sat there.
+  ['grace-table', -76, TERRACE, -40.4, 0],
+  ['grace-chair', -77.2, TERRACE, -41.8, 0],
+  ['grace-chair', -74.8, TERRACE, -41.8, 10],
+  ['grace-chair', -76.4, TERRACE, -38.8, 180],
+  ['grace-chair', -73.6, TERRACE, -38.6, 230, 1],
+  ['grace-chair', -52, TERRACE, -51.4, 30],
+  ['grace-chair', -60.6, TERRACE, -51.6, -60, 1],
   // Trees that were small once.
   ['grace-linden', 19.4, LAWN, 38, 0, 0],
   ['grace-linden', 31.4, LAWN, 24.8, 60, 2],
@@ -273,6 +291,27 @@ const KEPT: readonly Outline[] = [
   clear(-62, -22, 3.4, 10),
   clear(52, -38, 9, 3.4),
 ];
+/** Banners of the last ball: on the pillars of the gallery, under the cornice of the dome, and on the wall by the great stairs. */
+const BANNERS: readonly Row[] = [
+  ...[1, 2, 4, 5].map(
+    (i): Row => ['grace-banner', round(LEFT + BAY * i), TERRACE + 8.6, HEAD + 0.6, 0, i % 3],
+  ),
+  ...[-100, -48, 168, 140].map((angle, i): Row => {
+    const a = (angle * Math.PI) / 180;
+    const out = dome.r - 1.7;
+    return [
+      'grace-banner',
+      round(dome.x + out * Math.sin(a)),
+      TERRACE + 14.6,
+      round(dome.z + out * Math.cos(a)),
+      angle + 180,
+      i % 3,
+      1.35,
+    ];
+  }),
+  ['grace-banner', -16.4, TERRACE - 0.1, -21.4, 0, 0, 0.62],
+  ['grace-banner', 4.4, TERRACE - 0.1, -21.4, 0, 1, 0.62],
+];
 const STANDING = placements([...LAMPS, ...THINGS]);
 const FOOTPRINTS = footprintsData as unknown as Footprints;
 type Kinds = readonly (readonly [string, number])[];
@@ -302,7 +341,8 @@ const strewn = (
   );
 const BALLROOM = clear(dome.x, dome.z, dome.r - 3);
 export const STREWN: readonly Row[] = [
-  ...strewn(GARDEN, LAWN, [['grace-grass', 3]], 150, 3, [0.9, 1.5], [TERRACE_GROUND]),
+  ...strewn(GARDEN, LAWN, [['grace-meadow', 4]], 270, 3, [0.9, 1.5], [TERRACE_GROUND]),
+  ...strewn(GARDEN, LAWN, [['grace-grass', 3]], 50, 4, [0.9, 1.4], [TERRACE_GROUND]),
   ...strewn(
     GARDEN,
     LAWN,
@@ -316,8 +356,29 @@ export const STREWN: readonly Row[] = [
     [0.8, 1.2],
     [TERRACE_GROUND],
   ),
-  ...strewn(FRONT, SHORE, [['grace-grass', 3]], 12, 7),
-  ...strewn(TERRACE_GROUND, TERRACE, [['grace-grass', 3]], 40, 9, [0.8, 1.2], [BALLROOM]),
+  ...strewn(
+    FRONT,
+    SHORE,
+    [
+      ['grace-grass', 3],
+      ['grace-meadow', 4],
+    ],
+    26,
+    7,
+  ),
+  ...strewn(
+    TERRACE_GROUND,
+    TERRACE,
+    [
+      ['grace-grass', 3],
+      ['grace-meadow', 4],
+    ],
+    80,
+    9,
+    [0.7, 1.1],
+    [BALLROOM],
+  ),
+  ...BANNERS,
 ];
 
 export const GRACEFALL_BLOCKING: Readonly<Record<string, number>> = {
@@ -334,4 +395,9 @@ export const GRACEFALL_BLOCKING: Readonly<Record<string, number>> = {
   'grace-plinth': 0.92,
   'grace-balustrade': 0.95,
   'grace-chandelier': 0.9,
+  'grace-rib': 1,
+  'grace-roots': 1,
+  'grace-blocks': 0.9,
+  'grace-table': 1,
+  'grace-chair': 0.8,
 };

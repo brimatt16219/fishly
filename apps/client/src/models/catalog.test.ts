@@ -58,6 +58,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-highlorn': 1150,
   // Gracefall: stairs as wide as a street, chandeliers, roses in heaps, and statues that one looks at for long.
   'islet-gracefall': 950,
+  // A cupola on six pillars, once in the sea before Seven Alone.
+  'islet-seven-alone': 850,
   // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
   'islet-burnishaw': 2500,
   // the great crane's foot, the clock and the Glass Engine, of which there is one each,
@@ -80,8 +82,8 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   // The great arch of Highlorn, 40 m high with steps all over its crest: it is ground.
   'highlorn-arch': 1600,
   // The dome of Gracefall, 78 m high in two pieces of which there is one each, the tree through it, and its great stairs.
-  'grace-dome': 6800,
-  'grace-tree': 3300,
+  'grace-dome': 9400,
+  'grace-tree': 12600,
   'grace-stair': 1400,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,

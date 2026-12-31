@@ -76,6 +76,7 @@ MODULES = (
     "place_dawdler",
     "place_whistling_arches",
     "near_kit",
+    "overgrown",
     "place_drizzle_end",
     "place_kettle_rock",
     "place_snuffed_light",

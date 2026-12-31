@@ -7,7 +7,23 @@ banners, chandeliers, and the six Listeners with their plinths. See `place_grace
 import math
 
 from kit import model
-from place_gracefall import PALE, SHADE, SHAPE, STONE, WARM, Faces, dice
+from overgrown import (
+    GREENS,
+    PALE,
+    ROSES,
+    SHADE,
+    STONE,
+    WARM,
+    WET,
+    Faces,
+    beam,
+    dice,
+    flower,
+    ivy,
+    limb,
+    panes,
+)
+from place_gracefall import SHAPE
 from place_kitehook_bluff import rod_of
 
 GOLD, GOLDS = "crownGold", ("crownGold", "crownGoldLight", "crownGoldDark")
@@ -23,7 +39,9 @@ def tuft(m, x, y, z, r, colour="leaves"):
 
 
 def bloom(m, x, y, z, i=0, size=0.13):
-    m.rock(size, 0.0, 0).at(x, y - size, z).paint(("wallPink", "blossom", "coatWoolLight", "porcelain", "stormGem")[i % 5] if i % 5 != 2 else "blossomLight")
+    faces = Faces()
+    flower(faces, x, y - size * 0.4, z, size * 1.25, ROSES[i % 7], (0.15, 1, 0.5))
+    faces.put(m)
 
 
 # --- Stairs, bridges, and the way over the fallen columns ---------------------------------------------
@@ -40,12 +58,13 @@ def stair(m, v):
     for i in range(n):
         top = high - high * (i + 1) / (n + 1)
         deep = min(top + 0.3, 1.4)
-        m.box(wide, deep, long / n + 0.02).at(0, top - deep, long * (i + 0.5) / n).paint((WARM, PALE, "dustWhite", STONE)[(i * 3) % 4])
+        m.box(wide, deep, long / n + 0.02).at(0, top - deep, long * (i + 0.5) / n).paint((WARM, PALE, PALE, STONE)[(i * 3) % 4])
         if v == 0:
             # What was a carpet once: it came down the stairs, and stayed.
-            m.box(3.2, 0.03, long / n * 0.92).at(0, top, long * (i + 0.5) / n).paint(("inkRed", "feltRed", "roofDark")[i % 3])
-            for side in (-1, 1):
-                m.box(0.16, 0.035, long / n * 0.92).at(side * 1.6, top, long * (i + 0.5) / n).paint(GOLD)
+            if dice(i, 3) > 0.16:
+                m.box(3.2 - 0.9 * dice(i, 4) ** 2, 0.03, long / n * 0.92).at(0.3 * (dice(i, 5) - 0.5), top, long * (i + 0.5) / n).paint(("wineFaded", "wineFadedDark", "wineFadedPale", "wineFaded")[int(dice(i, 6) * 4)])
+                if dice(i, 7) > 0.4:
+                    m.box(0.13, 0.036, long / n * 0.92).at((-1) ** i * 1.32, top, long * (i + 0.5) / n).paint("crownGoldDark")
         if i % 3 == 1:
             m.box(wide * 0.12, 0.05, long / n * 0.7).at((-1) ** i * wide * 0.4, top, long * (i + 0.5) / n).paint(MOSS)
     for side in (-1, 1):
@@ -54,13 +73,14 @@ def stair(m, v):
         m.loft([[(x + dx, y + dy, z) for dx, dy in ((-0.4, 0), (0.4, 0), (0.4, 0.18), (-0.4, 0.18))] for y, z in ((high + 0.5, -0.05), (0.6, long + 0.05))]).paint(WARM)
         m.box(0.95, 1.25, 0.95).at(x, -0.1, long).paint(STONE)
         m.box(1.1, 0.16, 1.1).at(x, 1.15, long).paint(WARM)
+        ivy(m, x + side * 0.34, high + 0.6, 0.9, 90 * side, 2.4, high * 0.8, v * 3 + side, 5, 0.03)
         if v == 0:
             urn(m, x, 1.3, long, 1.2, side)
     m.stands(wide, long, 0, long / 2)
 
 
 def urn(m, x, y, z, size=1.0, k=0):
-    m.lathe([(0.2, 0), (0.12, 0.16), (0.36, 0.44), (0.42, 0.66), (0.34, 0.74), (0, 0.74)], 9).scale(size).at(x, y, z).paint("ivoryCool")
+    m.lathe([(0.2, 0), (0.12, 0.16), (0.36, 0.44), (0.42, 0.66), (0.34, 0.74), (0, 0.74)], 9).scale(size).at(x, y, z).paint(STONE)
     for i in range(3):
         a = i * 2.1 + k
         tuft(m, x + 0.16 * math.sin(a) * size, y + 0.86 * size, z + 0.16 * math.cos(a) * size, 0.26 * size, ("leaves", "hallLeaf", "leavesLight")[i])
@@ -77,7 +97,7 @@ def bridge(m, v):
     crown = lambda t: y0 + (y1 - y0) * t + 0.5 * math.sin(t * math.pi)
     for i in range(n):
         t = (i + 0.5) / n
-        m.box(wide, 0.34, long / n + 0.02).at(0, crown(t) - 0.34, long * (t - 0.5)).paint((WARM, PALE, "dustWhite", STONE)[i % 4])
+        m.box(wide, 0.34, long / n + 0.02).at(0, crown(t) - 0.34, long * (t - 0.5)).paint((WARM, PALE, PALE, STONE)[i % 4])
     for side in (-1, 1):
         for i in range(4):
             t0, t1 = i / 4, (i + 1) / 4
@@ -86,7 +106,7 @@ def bridge(m, v):
         for t in (0.02, 0.98):
             m.box(0.5, 1.0, 0.5).at(side * (wide / 2 + 0.16), crown(t) - 0.4, long * (t - 0.5)).paint(WARM)
     for t in (0.2, 0.8):
-        m.box(wide - 0.2, crown(t) + 2.4, 0.8).at(0, -2.6, long * (t - 0.5)).paint("ivoryWet")
+        m.box(wide - 0.2, crown(t) + 2.4, 0.8).at(0, -2.6, long * (t - 0.5)).paint(WET)
     m.stands(wide, long)
 
 
@@ -107,8 +127,8 @@ def fallen(m, v):
         for i, (p, q) in enumerate(zip(profile, profile[1:])):
             mx = (p[0] + q[0]) / 2
             wet = (p[1] + q[1]) / 2 < 0.2
-            faces.add("ivoryWet" if wet else (STONE, SHADE, STONE)[i % 3], [(p[0] + dx, p[1], z0), (q[0] + dx, q[1], z0), (q[0] + dx, q[1], z1), (p[0] + dx, p[1], z1)], (mx, 0.3, 0))
-        faces.add((WARM, PALE, "dustWhite")[(k + v) % 3], [(-flat_ + dx, top, z0), (flat_ + dx, top, z0), (flat_ + dx, top, z1), (-flat_ + dx, top, z1)], (0, 1, 0))
+            faces.add(WET if wet else (STONE, SHADE, STONE)[i % 3], [(p[0] + dx, p[1], z0), (q[0] + dx, q[1], z0), (q[0] + dx, q[1], z1), (p[0] + dx, p[1], z1)], (mx, 0.3, 0))
+        faces.add((WARM, PALE, PALE)[(k + v) % 3], [(-flat_ + dx, top, z0), (flat_ + dx, top, z0), (flat_ + dx, top, z1), (-flat_ + dx, top, z1)], (0, 1, 0))
         for z, s in ((z0, -1), (z1, 1)):
             for p, q in zip(profile, profile[1:]):
                 faces.add(SHADE, [(dx, top - 0.02, z), (p[0] + dx, p[1], z), (q[0] + dx, q[1], z)], (0, 0, s))
@@ -146,16 +166,19 @@ def column(m, v):
         t0, t1 = 0.56 - 0.07 * k / 3, 0.56 - 0.07 * (k + 1) / 3
         m.cylinder(t0, high / parts - 0.03, 10, t1).at(0, 0.54 + k * high / parts, 0).paint((PALE, WARM, PALE)[k % 3])
     if v == 0:
+        for k in range(3):
+            m.box(0.07, 1.1 + k * 0.5, 0.03).tilt(z=(-1) ** k * 9).at(0.12 * (k - 1), 1.4 + k * 2.0, 0.52 - 0.02 * k).paint(SHADE)
         capital(m, 0.54 + high)
+        ivy(m, 0, 9.0, 0.56, 0, 1.0, 3.2, 4, 4, 0.05)
         return
     m.cylinder(0.5, 0.26, 6, 0.2).tilt(x=12).at(0.05, 0.5 + high, 0).paint(STONE)
-    if v in (2, 3):
-        m.box(0.7, 0.1, 0.6).turn(30).at(-0.05, 0.62 + high, 0.05).paint(MOSS)
-    for i in range(2 + v % 2):
-        # Ivy, up the side that has the sun.
-        a = 0.5 + i * 0.9
-        h = min(high * 0.9, 1.2 + 1.3 * i)
-        m.box(0.42, h, 0.1).turn(math.degrees(a)).at(0.55 * math.sin(a), 0.4, 0.55 * math.cos(a)).paint(MOSSES[i % 3])
+    for i in range(3):
+        # Ivy and roses, up the side that has the sun.
+        a = -0.3 + i * 1.0
+        ivy(m, 0.53 * math.sin(a), 0.62 + high * (1 - 0.25 * i), 0.53 * math.cos(a), math.degrees(a), 0.95, max(0.6, high * 0.85), v * 5 + i, 3 + v % 2, 0.03)
+    tuft(m, 0.1, 0.7 + high, 0.1, 0.42, "leavesLight")
+    for i in range(4):
+        bloom(m, 0.3 * math.sin(i * 1.6), 1.02 + high, 0.3 * math.cos(i * 1.6), i + v, 0.13)
     if v == 4:
         for k in range(3):
             m.cylinder(0.54 - 0.02 * k, 1.5, 10).tilt(x=90).turn(90 + (k - 1) * 5).at(1.2 + k * 1.6, 0.52, 0.2 * k).paint((PALE, WARM, STONE)[k])
@@ -176,17 +199,22 @@ def bay(m, v):
         for i in range(5):
             h = 0.6 + 0.7 * dice(i, 4)
             m.box(BAY / 5 - 0.03, h, d).at(-half + BAY / 5 * (i + 0.5), 0, 0).paint((PALE, STONE, WARM)[i % 3])
-            if i % 2:
-                m.box(0.8, 0.1, 0.8).at(-half + BAY / 5 * (i + 0.5), h - 0.02, 0).paint(MOSSES[i % 3])
+        ivy(m, -1.2, 1.1, d / 2, 0, 2.6, 1.1, 2, 6, 0.03)
+        ivy(m, 1.6, 0.9, -d / 2, 180, 2.4, 0.9, 3, 5, 0.03)
+        for i in range(3):
+            tuft(m, -1.6 + i * 1.5, 1.05, 0, 0.4, GREENS[i])
+            bloom(m, -1.4 + i * 1.5, 1.36, 0.1, i, 0.15)
         return
     pier = lambda x, h: m.box(1.1, h, d + 0.34).at(x, 0, 0).paint(WARM)
     if v == 3:
         for i in range(6):
             h = HIGH - 1.2 - i * 1.35 - 0.6 * dice(i, 3)
             m.box(BAY / 6 - 0.02, h, d).at(-half + BAY / 6 * (i + 0.5), 0, 0).paint((PALE, WARM, STONE)[i % 3])
-            m.box(BAY / 6, 0.12, d * 0.8).at(-half + BAY / 6 * (i + 0.5), h - 0.02, 0).paint(MOSSES[i % 3])
         for i in range(4):
-            m.box(0.9, 1.6 + i * 0.5, 0.1).at(-half + 0.8 + i * 1.3, 0.1, d / 2 + 0.03).paint(MOSSES[i % 3])
+            top = HIGH - 1.4 - (i * 1.4 + 0.5) * 1.35
+            ivy(m, -half + 0.9 + i * 1.4, top, d / 2, 0, 1.9, min(top, 2.4 + i * 0.4), i + 30, 6, 0.03)
+            ivy(m, -half + 0.9 + i * 1.4, top, -d / 2, 180, 1.9, min(top, 2.0), i + 40, 4, 0.03)
+            tuft(m, -half + 1.0 + i * 1.4, top + 0.15, 0, 0.5, GREENS[i % 3])
         return
     pier(-half + 0.5, HIGH)
     if v == 0:
@@ -198,13 +226,12 @@ def bay(m, v):
             for off, low in ((1.55, 6.9), (0.85, 7.6)):
                 m.box(0.8, HIGH - 0.8 - low, d).at(0.35 + s * off, low, 0).paint((PALE, STONE)[off < 1])
         m.box(1.0, 0.8, d).at(0.35, 7.9, 0).paint(PALE)
-        m.box(0.12, 6.4, 0.12).at(0.35, 1.5, 0).paint(GOLD)
-        for k in range(3):
-            m.box(3.9, 0.1, 0.1).at(0.35, 3.1 + k * 1.5, 0).paint(GOLD)
-        for k, (x, y) in enumerate(((-0.6, 1.6), (1.3, 3.2), (-0.6, 4.7), (1.3, 6.1))):
-            m.box(1.7, 1.4, 0.06).at(x, y, 0).paint(("paneAmber", "paneRose", "paneTeal", "paneAmber")[k]).use("window")
+        panes(m, lambda s, y: (0.35 + s, y, 0), 3.9, 1.6, 7.6, 5)
+        ivy(m, -1.9, HIGH - 0.8, d / 2, 0, 2.0, 5.6, 8, 7, 0.2)
+        ivy(m, 2.2, HIGH - 0.8, d / 2, 0, 1.4, 3.0, 9, 4, 0.2)
+        ivy(m, 1.0, HIGH, -d / 2, 180, 4.0, 5.0, 10, 6, 0.3)
     else:
-        m.box(BAY - 1.0, HIGH, d).at(0.5, 0, 0).paint("wallPink" if v == 2 else "gardenWallTop")
+        m.box(BAY - 1.0, HIGH, d).at(0.5, 0, 0).paint("wineFadedPale" if v == 2 else STONE)
         m.box(BAY - 1.0, 1.1, d + 0.14).at(0.5, 0, 0).paint(WARM)
         m.box(BAY - 1.0, 0.1, d + 0.2).at(0.5, 1.1, 0).paint(GOLD)
         w, h, y = ((3.4, 5.4, 1.9), (2.6, 3.4, 2.6))[v - 1]
@@ -283,19 +310,151 @@ def chandelier(m, v):
 
 @thing("grace-banner", 3, sits="free")
 def banner(m, v):
-    """A long banner, its top at y = 0 and flat against what is behind it (-z): what was red is rose, and it frays."""
-    main, trim = (("inkRed", GOLD), ("coatWoolLight", "crownGoldLight"), ("blanketBlueDark", GOLD))[v]
-    m.box(1.9, 0.12, 0.12).at(0, -0.1, 0.06).paint("crownGoldDark")
-    for i in range(6):
-        z = 0.06 + 0.05 * math.sin(i * 1.3 + v)
-        m.box(1.6 - 0.02 * i, 0.84, 0.05).at(0, -0.94 - i * 0.8, z).paint(main if i % 3 != 1 else ("wallPink", "coatWool", "blanketBlue")[v])
+    """A long banner, its top at y = 0 and flat against what is behind it (-z): faded wine or gold, and in rags at its foot."""
+    main, dark, trim = (("wineFaded", "wineFadedDark", "crownGoldDark"), ("crownGoldDark", "bronzeDark", "wineFadedDark"), ("wineFadedPale", "wineFaded", "crownGold"))[v]
+    m.box(2.1, 0.12, 0.12).at(0, -0.1, 0.06).paint("crownGoldDark")
+    faces = Faces()
+    look = (0, 0.1, 1)
+    long = (6.2, 5.2, 6.5)[v]
+    columns, rows = 5, 5
+    # It hangs in folds, and every strip of it has torn off at a height of its own.
+    ends = [long * (0.62 + 0.38 * dice(v, i, 3)) for i in range(columns)]
+    fold = lambda s, y: 0.1 + 0.07 * math.sin(s * 5 + y * 0.6 + v)
+    for i in range(columns):
+        s0, s1 = -0.9 + 1.8 * i / columns, -0.9 + 1.8 * (i + 1) / columns
+        for k in range(rows):
+            y0, y1 = -0.08 - ends[i] * 0.82 * k / rows, -0.08 - ends[i] * 0.82 * (k + 1) / rows
+            if k == 3 and i == (v * 2 + 1) % 5:
+                continue
+            colour = trim if i in (0, 4) and k < 4 else dark if (i + k) % 4 == 0 else main
+            faces.add(colour, [(s0, y0, fold(s0, y0)), (s1, y0, fold(s1, y0)), (s1, y1, fold(s1, y1)), (s0, y1, fold(s0, y1))], look)
+        y = -0.08 - ends[i] * 0.82
+        faces.add(main if i % 2 else dark, [(s0, y, fold(s0, y)), (s1, y, fold(s1, y)), (s0 + 0.36 * dice(v, i, 4), -ends[i], 0.12)], look)
+    # A dome with a sun over it: the arms of the house.
+    y = -1.9
+    for k in range(6):
+        a, b = math.pi * k / 6, math.pi * (k + 1) / 6
+        faces.add(trim, [(0, y, 0.21), (0.5 * math.cos(a), y + 0.5 * math.sin(a), 0.21), (0.5 * math.cos(b), y + 0.5 * math.sin(b), 0.21)], look)
+    faces.add(trim, [(0, y + 0.62, 0.21), (0.17, y + 0.8, 0.21), (0, y + 0.98, 0.21), (-0.17, y + 0.8, 0.21)], look)
+    faces.put(m)
+
+
+@thing("grace-table")
+def table(m, v):
+    """A long table that is still laid: a cloth gone grey at the hem, plates, one glass on its side, and candles burnt down to nothing."""
+    m.box(3.4, 0.1, 1.2).at(0, 0.8, 0).paint("porcelain")
+    for i in range(9):
         for s in (-1, 1):
-            m.box(0.12, 0.84, 0.06).at(s * 0.72, -0.94 - i * 0.8, z + 0.01).paint(trim)
-    for i, long in enumerate((0.9, 0.3, 1.2, 0.5)):
-        m.box(0.34, long, 0.05).at(-0.58 + i * 0.4, -4.95 - long, 0.08).paint(main)
-    # A dome with a sun on it: the arms of the house.
-    m.lathe([(0.5, 0), (0.42, 0.3), (0, 0.55)], 7).scale(1, 1, 0.12).at(0, -2.7, 0.13).paint(trim)
-    m.box(0.5, 0.5, 0.04).at(0, -2.05, 0.12).tilt(z=45).paint(trim)
+            m.box(0.36, 0.36 + 0.3 * dice(i, s), 0.04).at(-1.5 + i * 0.375, 0.82 - 0.36 - 0.3 * dice(i, s), s * 0.6).paint(("porcelain", STONE)[i % 2])
+    for x in (-1.4, 1.4):
+        for z in (-0.4, 0.4):
+            m.box(0.12, 0.8, 0.12).at(x, 0, z).paint("crownGoldDark")
+    for i in range(6):
+        x, z = -1.2 + (i % 3) * 1.2, (-1) ** (i // 3) * 0.36
+        m.cylinder(0.17, 0.03, 8).at(x, 0.9, z).paint(WARM)
+        m.cylinder(0.1, 0.02, 7).at(x, 0.93, z).paint(("wineFadedPale", GOLD, STONE)[i % 3])
+        if i == 4:
+            m.cylinder(0.06, 0.2, 6, 0.1).tilt(z=90).at(x + 0.34, 0.98, z).paint("glassWhite")
+        else:
+            m.cylinder(0.05, 0.22, 6, 0.09).at(x + 0.28, 0.9, z).paint("glassWhite")
+    m.lathe([(0.2, 0), (0.05, 0.1), (0.04, 0.5), (0.1, 0.54)], 7).at(-0.6, 0.9, 0).paint(GOLD)
+    m.cylinder(0.05, 0.08, 5).at(-0.6, 1.44, 0).paint("porcelain")
+    m.lathe([(0.3, 0), (0.36, 0.1), (0, 0.1)], 8).at(0.6, 0.9, 0).paint(GOLD)
+    tuft(m, 0.6, 1.05, 0, 0.26, "leavesLight")
+    for i in range(4):
+        bloom(m, 0.6 + 0.2 * math.sin(i * 1.6), 1.22, 0.2 * math.cos(i * 1.6), i, 0.12)
+    m.stands(3.4, 1.2)
+
+
+@thing("grace-chair", 2)
+def chair(m, v):
+    """A gilded chair of the ball, and one that has fallen over."""
+    with m.group() as g:
+        for x in (-0.22, 0.22):
+            for z in (-0.2, 0.2):
+                m.box(0.06, 0.5, 0.06).at(x, 0, z).paint("crownGoldDark")
+        m.box(0.56, 0.1, 0.52).at(0, 0.48, 0).paint("wineFaded")
+        for x in (-0.24, 0.24):
+            m.box(0.07, 0.8, 0.07).at(x, 0.5, -0.24).paint(GOLD)
+        m.lathe([(0.24, 0), (0.28, 0.2), (0.2, 0.44), (0, 0.5)], 8).scale(1, 1, 0.2).at(0, 0.74, -0.24).paint("wineFadedPale")
+    if v:
+        g.tilt(x=-88).at(0, 0.3, 0.5)
+    m.stands(0.6, 0.6 if v == 0 else 1.2)
+
+
+@thing("grace-rib")
+def rib(m, v):
+    """
+    A gilded rib that came down out of the dome, 16 m long along z: its head still leans on the terrace wall at -z, and
+    its foot is deep in the lawn. Roses have it now.
+    """
+    spots = [(0.25 * math.sin(t * 3), 5.6 - 6.4 * t ** 1.5 + 1.5 * math.sin(t * math.pi), -8 + 16 * t) for t in [i / 9 for i in range(10)]]
+    for i, (p, q) in enumerate(zip(spots, spots[1:])):
+        beam(m, p, q, 0, 0.66, ("crownGoldDark", GOLD, "crownGoldLight")[i % 3])
+    for i, side in ((2, 1), (5, -1)):
+        x, y, z = spots[i]
+        beam(m, (x, y, z), (x + side * 1.9, y + 0.7, z + 0.3), None, 0.4, "crownGoldDark")
+    for i, (x, y, z) in enumerate(spots[1:-1]):
+        ivy(m, x + 0.34, y + 0.32, z, 90, 1.9, min(2.6, max(0.5, y)), i + 70, 5, 0.03)
+        if i % 2:
+            tuft(m, x, y + 0.4, z, 0.5, GREENS[i % 3])
+        for k in range(3):
+            bloom(m, x + 0.2 * (k - 1), y + 0.62, z + 0.5 * (k - 1), i + k, 0.17)
+    m.stands(1.1, 15)
+
+
+@thing("grace-roots", 2, sits="free")
+def roots(m, v):
+    """
+    Roots of the great tree that have found the edge of the terrace: they come up through its floor (y = 0) at -z, go
+    over the coping and down the wall 5 m to the lawn. The wall's face is at z = 0.
+    """
+    for i in range(4):
+        x, w = -1.9 + i * 1.25 + 0.5 * dice(v, i), 0.36 + 0.24 * dice(v, i, 2)
+        sway = (dice(v, i, 3) - 0.5) * 2.4
+        limb(m, [(x - sway * 0.4, -0.3, -1.9, w * 0.6), (x - sway * 0.2, 0.34, -1.2, w), (x, 0.42, -0.3, w * 1.1)], 5, "steamRootTop")
+        # Down the wall they are flat ropes, since a limb is round about the upright.
+        limb(m, [(x + sway, -5.2, 1.0 + 0.4 * i % 2, w * 1.2), (x + sway * 0.7, -3.6, 0.62, w), (x + sway * 0.2, -1.6, 0.6, w * 0.9), (x, 0.5, 0.35, w * 0.9)], 6, "steamRootTop")
+    ivy(m, 0.6, 0.2, 0.4, 0, 3.4, 3.6, v + 80, 8, 0.4)
+    m.stands(4.2, 2.6, 0, -0.6)
+
+
+@thing("grace-blocks", 3)
+def blocks(m, v):
+    """What fell: drums and corners of marble in the grass, one with its gold still on it."""
+    for i in range(3 + v):
+        a, far = dice(v, i) * math.tau, 1.2 * dice(v, i, 1)
+        size = 0.5 + 0.5 * dice(v, i, 2)
+        part = m.cylinder(size * 0.62, size * 0.8, 9).tilt(x=78) if i % 3 == 1 else m.box(size * 1.3, size * 0.8, size).tilt(x=14 * dice(v, i, 3), z=10)
+        part.turn(math.degrees(a)).at(far * math.sin(a), -0.1 + (size * 0.5 if i % 3 == 1 else 0), far * math.cos(a)).paint((WARM, PALE, STONE)[i % 3])
+    m.box(1.0, 0.2, 0.3).turn(30 * v).at(0.3, 0.5, 0.4).paint("crownGoldDark")
+    tuft(m, -0.5, 0.3, 0.7, 0.44, GREENS[v])
+    for i in range(4):
+        bloom(m, -0.5 + 0.24 * math.sin(i * 1.6), 0.62, 0.7 + 0.24 * math.cos(i * 1.6), i + v, 0.13)
+    m.stands(2.2, 2.0)
+
+
+@thing("grace-meadow", 4)
+def meadow(m, v):
+    """Two metres of meadow, as it has been since nobody mows: long grass, seed heads, and flowers in it."""
+    faces = Faces()
+    for i in range(18):
+        a, far = dice(i, v) * math.tau, 1.25 * math.sqrt(dice(i, v, 1))
+        x, z, high = far * math.sin(a), far * math.cos(a), 0.34 + 0.46 * dice(i, v, 2)
+        lean = (dice(i, v, 3) - 0.5) * 0.4
+        colour = ("springTurfDark", "grass", "meadowGold", "hallLeaf", "bluffGrassSun")[i % 5]
+        w = 0.1
+        turn = dice(i, v, 4) * math.pi
+        dx, dz = w * math.cos(turn), w * math.sin(turn)
+        blade = [(x - dx, 0, z - dz), (x + dx, 0, z + dz), (x + lean, high, z + lean * 0.5)]
+        faces.add(colour, blade, (dz, 0.1, -dx))
+        faces.add(colour, blade, (-dz, 0.1, dx))
+    kinds = (("porcelain", "sunGold", "porcelain"), ("roseDeep", "porcelain", "blossom"), ("snowLilac", "blanketBlue", "porcelain"), ("sunGold", "blossomLight", "snowLilac"))[v]
+    for i in range(8):
+        a, far = dice(i, v, 6) * math.tau, 1.2 * math.sqrt(dice(i, v, 7))
+        flower(faces, far * math.sin(a), 0.4 + 0.26 * dice(i, v, 8), far * math.cos(a), 0.11, kinds[i % 3])
+    faces.put(m, "leaves")
+    m.stands()
 
 
 @thing("grace-balustrade", 3)
@@ -312,10 +471,12 @@ def balustrade(m, v):
     else:
         m.box(3.0, 0.17, 0.46).at(0, 0.78, 0).paint(PALE)
     m.box(0.5, 1.06, 0.52).at(-1.5, 0, 0).paint(PALE)
-    if v == 2:
-        for i in range(5):
-            tuft(m, -1.1 + i * 0.55, 0.95 - 0.1 * (i % 2), 0.1 * (-1) ** i, 0.36, ("leaves", "hallLeaf", "leavesLight")[i % 3])
-            bloom(m, -1.0 + i * 0.5, 1.12, 0.26, i)
+    # Roses have come over it, and hang down on the far side.
+    ivy(m, (0.3, -0.7, 0)[v], 0.98, 0.2, 0, (1.7, 1.3, 3.1)[v], (2.2, 1.6, 3.4)[v], v + 15, (6, 5, 12)[v], 0.05)
+    for i in range((2, 2, 6)[v]):
+        tuft(m, -1.2 + i * (0.5 if v == 2 else 1.1), 0.98 - 0.08 * (i % 2), 0.1 * (-1) ** i, 0.36, GREENS[i % 3])
+        for k in range(2):
+            bloom(m, -1.25 + i * (0.5 if v == 2 else 1.1) + k * 0.22, 1.24, 0.2 * (-1) ** (i + k), i + k + v, 0.15)
 
 
 # --- Gardens ---------------------------------------------------------------------------------------------------
@@ -409,9 +570,11 @@ def roses(m, v):
         size = 0.42 + 0.22 * dice(i, v, 4)
         x, z = far * math.sin(a), far * math.cos(a) * 0.7
         m.rock(size, 0.22, 1 if v < 2 else 0).at(x, y, z).paint(("leaves", "hallLeaf", "pine")[i % 3]).use("leaves")
-        for k in range(2):
-            b = a + k * 2.4
-            bloom(m, x + size * 0.7 * math.sin(b), y + size * (0.9 + 0.3 * k), z + size * 0.7 * math.cos(b), i + k + v, 0.14)
+        # One colour to a bush, but for a stranger here and there.
+        for k in range(6):
+            b = a + k * 1.7
+            colour = v * 2 + (1 if k == 5 else 0)
+            bloom(m, x + size * 0.75 * math.sin(b), y + size * (0.9 + 0.75 * dice(i, k)), z + size * 0.75 * math.cos(b), colour, 0.15)
     if v == 2:
         for s in (-1, 1):
             m.box(0.08, 2.6, 0.08).at(s * 0.5, 0, 0).paint("bronzeDark")
