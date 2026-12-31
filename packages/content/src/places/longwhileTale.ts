@@ -8,7 +8,7 @@ import { LEVEL, onLongwhile } from './longwhile/at.ts';
  * tale gathers it, a quarter of an hour from each of the four old places. Nobody here is in a hurry,
  * nobody grows old, and everybody means something else by "soon".
  */
-const { sand: SAND, lawn: LAWN, knoll: KNOLL, fell: FELL } = LEVEL;
+const { sand: SAND, lawn: LAWN, knoll: KNOLL, fell: FELL, meadow: MEADOW, ridge: RIDGE } = LEVEL;
 /** The floor of the Works and of the ledge (`insides/longwhileInsides.json`). */
 const FLOOR = 1;
 
@@ -137,18 +137,18 @@ export const LONGWHILE_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  by(62.4, 17, {
+  by(68, 22.4, {
     id: 'peony-quartermain',
     name: 'Peony Quartermain',
     role: 'Weeds a clock',
-    y: LAWN,
+    y: MEADOW,
     turn: 60,
     reach: 2.3,
     greeting: 'Mind the four, it is just up.',
     lines: [
       'Twelve beds, and each of them opens at its hour. It is right to within a poppy.',
       'The poppies are never on time. I have spoken to them. They nodded. That is all that they ever do.',
-      'It is a very warm clock. Bees sit on the hands and ride round. I do not charge them.',
+      'It is a very warm clock. Bees sit on the edge of the shadow and ride round. I do not charge them.',
       'There are other clocks on this island, and they have all stopped but this. It is a matter of watering.',
     ],
     says: [
@@ -389,7 +389,7 @@ const RIGHT_TWICE: Quest = {
       hidden: true,
       waiting: 'It runs in the autumn. It has stopped at the hour at which the sun comes up.',
       hints: [
-        'One of the clocks is of water, and stands in the autumn, in the west.',
+        'One of the clocks is of water, and stands in the autumn, beyond the covered bridge.',
         'It stopped at half past five, and somebody has scratched a sunrise beside it.',
         'Stand before it at dawn, from 5:00 until 7:00.',
       ],
@@ -398,7 +398,7 @@ const RIGHT_TWICE: Quest = {
         label: 'Tell it that it is right',
         reach: 2.4,
         time: ['dawn'],
-        spots: [{ id: 'right-water', ...onLongwhile(-76, 18.8), y: LAWN }],
+        spots: [{ id: 'right-water', ...onLongwhile(-77, 36.4), y: RIDGE }],
         reads: [
           'A single drop falls. It has been waiting for that since before the barns were built.',
         ],
@@ -409,7 +409,7 @@ const RIGHT_TWICE: Quest = {
       hidden: true,
       waiting: 'It has to have the sun on it, or it does not know what to say.',
       hints: [
-        'One of the clocks is of ice, and stands at the top of the winter.',
+        'One of the clocks is of ice, and stands on the Fell, in the winter.',
         'It is a sundial, and slow. It only knows the middle of the day.',
         'On the Fell, by day, from 7:00 until 18:00.',
       ],
@@ -418,7 +418,7 @@ const RIGHT_TWICE: Quest = {
         label: 'Tell it that it is right',
         reach: 3,
         time: ['day'],
-        spots: [{ id: 'right-ice', ...onLongwhile(-37, -75.8), y: FELL }],
+        spots: [{ id: 'right-ice', ...onLongwhile(-19.6, -69.4), y: FELL }],
         reads: [
           'The shadow moves on by the width of a hair. It creaks. It sounds pleased, for a glacier.',
         ],
@@ -429,7 +429,7 @@ const RIGHT_TWICE: Quest = {
       hidden: true,
       waiting: 'It closes, one bed after another. There is one that opens only then.',
       hints: [
-        'One of the clocks grows, and lies in the summer, in the east.',
+        'One of the clocks grows, and lies on the high meadow of summer.',
         'The bed of the seven opens as the others shut.',
         'By the flower clock at dusk, from 18:00 until 20:00.',
       ],
@@ -438,7 +438,7 @@ const RIGHT_TWICE: Quest = {
         label: 'Tell it that it is right',
         reach: 2.6,
         time: ['dusk'],
-        spots: [{ id: 'right-flowers', ...onLongwhile(63.4, 12), y: LAWN }],
+        spots: [{ id: 'right-flowers', ...onLongwhile(68.4, 13.4), y: MEADOW }],
         reads: ['A poppy opens, late, and bright red about it. It nods. This time it means it.'],
       },
     },
@@ -486,7 +486,7 @@ const WHOEVER_IS_IN: Quest = {
       waiting: 'Up on the Knoll, in the spring. You will hear when you are near.',
       hints: [
         'He lives in the north-east, on a small hill, under a very large bird.',
-        'The way goes up from the ring road, by a short stair.',
+        'The way goes up from the ring road, by two short stairs.',
         "Mortimer Nook, before the Cuckoo's.",
       ],
       task: {
@@ -503,7 +503,7 @@ const WHOEVER_IS_IN: Quest = {
       waiting: 'To Peony? But then what was he doing with it? Well. He was in.',
       hints: [
         'She weeds a clock, in the summer, in the east.',
-        'It lies a little south of the east road, beyond the ring.',
+        'It lies on the high meadow, south of the east road. A stair goes up from the ring.',
         'Peony Quartermain, by the flower clock.',
       ],
       task: {

@@ -33,7 +33,7 @@ export const OLD_AT = {
   weighhouse: inSea('weighhouse'),
 } as const;
 
-/** Its heights over the sea: the beach, the four gardens, the ice, the Knoll and the Fell. */
+/** Its heights over the sea: beach, gardens, ice, the court of the tower, and what is high in each quarter. */
 export const LEVEL = shape.levels;
 
 /** Which season lies in which quarter while nobody has pulled the lever, by the sides of x and z. */
@@ -63,6 +63,9 @@ export function spread(x: number, z: number): { x: number; z: number } {
   };
   return { x: out(x, dx), z: out(z, dz) };
 }
+
+/** Whether a spot lies on the raised court that the tower stands on. */
+export const isOnCourt = (x: number, z: number): boolean => Math.hypot(x, z) < shape.court;
 
 export const JETTY = { x: 0, z: 88, turn: 0 } as const;
 /** The middle of the landing's last piece, where a boat is called. */

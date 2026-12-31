@@ -36,32 +36,32 @@
   },
   "whileLeaf": {
     "summer": "leaves",
-    "autumn": "mapleOrange",
+    "autumn": "autumnRusset",
     "winter": "snow"
   },
   "whileLeafDeep": {
     "summer": "hallLeaf",
-    "autumn": "maple",
+    "autumn": "autumnWine",
     "winter": "frostLeaf"
   },
   "whileLeafPale": {
     "summer": "leavesLight",
-    "autumn": "mapleGold",
+    "autumn": "autumnFaded",
     "winter": "snowBright"
   },
   "whileBloom": {
     "summer": "paintWhite",
-    "autumn": "sunGold",
+    "autumn": "autumnFaded",
     "winter": "snowBright"
   },
   "whileBloomTwo": {
     "summer": "sunGold",
-    "autumn": "canvasRed",
+    "autumn": "maple",
     "winter": "iceBlue"
   },
   "whileDrift": {
     "summer": "wheat",
-    "autumn": "mapleOrange",
+    "autumn": "autumnLitter",
     "winter": "snowBright"
   },
   "whileIce": {

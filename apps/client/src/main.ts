@@ -1312,6 +1312,7 @@ async function start(): Promise<void> {
         ...LONGWHILE_CLOCKS,
         rules: LONGWHILE_RULES,
         lawn: LONGWHILE_LEVEL.lawn,
+        court: LONGWHILE_LEVEL.court,
         ice: LONGWHILE_LEVEL.ice,
         models,
         sparks,

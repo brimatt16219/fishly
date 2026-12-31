@@ -416,7 +416,7 @@ const DEBTS: readonly QuestSpot[] = [
   {
     id: 'debt-wheel',
     ...onQuarterholm(1.2, 4.4),
-    y: 0.95,
+    y: 1.95,
     turn: 40,
     leaves: 'debt-wheel',
     tells: [

@@ -22,6 +22,7 @@ import type { LineUse } from '../lines/LineShow';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
 import { SEEN_FAR } from '../view/seen';
+import { type Moves, Moving } from './Moving';
 import { seasonPaint } from './SeasonPaint';
 
 const THINGS = 'islet-longwhile';
@@ -37,7 +38,7 @@ const ON_IT = 135;
 const TURN = Math.PI * 2;
 /** How far out of the middle of the tower its hands turn, the short one behind the long one. */
 const PINS = [10.32, 10.62] as const;
-/** Metres over the lawn from which the pendulum hangs, how far it swings, and how long it takes, there and back. */
+/** Metres over the court from which the pendulum hangs, how far it swings, and how long it takes, there and back. */
 const HANGS = 20.6;
 const SWINGS = 0.17;
 const SWING_SECONDS = 7.4;
@@ -80,16 +81,18 @@ type Row = readonly [x: number, y: number, z: number];
 
 export interface LongwhileShowOptions {
   rules: LongwhileRules;
-  /** How high its lawn and its ice lie. */
+  /** How high its lawn, the court of the tower and its ice lie. */
   lawn: number;
+  court: number;
   ice: number;
   /** The numbers of the tower: how high the middle of its faces is over the sea. */
   face: number;
   /** The middles of its clocks in the sea, and which way the lever stands, in degrees. */
-  flowers: Spot;
   noonDoor: Spot;
   cuckoo: Spot;
   leverTurn: number;
+  /** What moves by itself in the four quarters. */
+  moves: Moves;
   /** The rooms within it, on the map of the sea. */
   works: Spot;
   dial: Row;
@@ -121,7 +124,7 @@ export class LongwhileShow {
   private readonly pendulum = new THREE.Group();
   private readonly arm = new THREE.Group();
   private readonly leaf = new THREE.Group();
-  private readonly flowerHands = [new THREE.Group(), new THREE.Group()] as const;
+  private readonly moving: Moving;
   private readonly dialHands = [new THREE.Group(), new THREE.Group()] as const;
   private readonly lids: THREE.Group[] = [];
   private readonly cogs: THREE.Group[] = [];
@@ -147,7 +150,8 @@ export class LongwhileShow {
       back: new MovingBack(platformId(one.id), rules.works.body),
     }));
     this.backs = this.platforms.map(({ back }) => back);
-    this.near.add(this.pendulum, this.arm, this.leaf, ...this.flowerHands);
+    this.moving = new Moving(options.models, options.moves);
+    this.near.add(this.pendulum, this.arm, this.leaf, this.moving.group);
     this.within.add(...this.dialHands);
     this.group.add(this.near, this.within, ...this.backs.map(({ root }) => root));
   }
@@ -312,22 +316,19 @@ export class LongwhileShow {
       });
     }
     this.pendulum.add(models.spawn('while-pendulum'));
-    this.pendulum.position.set(rules.middle.x, this.options.lawn + HANGS, rules.middle.z);
+    this.pendulum.position.set(rules.middle.x, this.options.court + HANGS, rules.middle.z);
   };
 
   private readonly buildThings = (): void => {
-    const { models, rules, lawn, ice, flowers, noonDoor, leverTurn } = this.options;
+    const { models, rules, court, ice, noonDoor, leverTurn } = this.options;
     this.arm.add(models.spawn('while-lever-arm'));
     this.arm.rotation.order = 'YXZ';
     this.arm.rotation.y = (leverTurn * Math.PI) / 180;
-    this.arm.position.set(rules.turn.lever.x, lawn + 1.3, rules.turn.lever.z);
+    this.arm.position.set(rules.turn.lever.x, court + 1.3, rules.turn.lever.z);
     this.leaf.add(models.spawn('while-noon-leaf'));
-    this.leaf.position.set(noonDoor.x, lawn, noonDoor.z);
+    this.leaf.position.set(noonDoor.x, court, noonDoor.z);
     this.leaf.rotation.y = Math.PI / 2;
-    this.flowerHands.forEach((hand, i) => {
-      hand.add(models.spawn('while-flower-hand', i));
-      hand.position.set(flowers.x, lawn + 0.92 + i * 0.1, flowers.z);
-    });
+    this.moving.build();
     // The lids are painted like the ice round them, which the lever may have turned to something else.
     rules.ice.holes.forEach(({ x, z }, i) => {
       const { group } = models.place([
@@ -367,7 +368,7 @@ export class LongwhileShow {
   }
 
   update(delta: number, hour: number, player: Spot): void {
-    const { rules, works, dial, flowers } = this.options;
+    const { rules, works, dial } = this.options;
     this.player = { x: player.x, z: player.z };
     this.tellSeasons(delta);
     this.tellNoon(hour);
@@ -389,12 +390,7 @@ export class LongwhileShow {
       this.leans += Math.max(-step, Math.min(step, (isOver ? LEANS : -LEANS) - this.leans));
       this.arm.rotation.z = this.leans;
       this.leaf.visible = thirteenthAt(rules.thirteenth, hour) === 'open';
-      // The flower clock is slow: it stops to look at the flowers.
-      const slow = (hour + 11.3) % 12;
-      this.flowerHands[0].rotation.y = -(slow / 12) * TURN;
-      this.flowerHands[1].rotation.y = -(slow % 1) * TURN;
-      const isBy = this.isNear(flowers, NEAR);
-      for (const hand of this.flowerHands) hand.visible = isBy;
+      this.moving.update(this.clock, this.player);
       this.lids.forEach((lid, i) => {
         lid.visible = !isHoleOpen(this.open, i);
       });
@@ -509,11 +505,11 @@ export class LongwhileShow {
   }
 
   private sparkle({ x, z }: Spot): void {
-    const { sparks, lawn } = this.options;
+    const { sparks, court } = this.options;
     for (let i = 0; i < sparks.howMany(26); i++) {
       sparks.add({
         x: x + 0.5,
-        y: lawn + Math.random() * 2.4,
+        y: court + Math.random() * 2.4,
         z: z + (Math.random() - 0.5) * 1.6,
         vx: 0.6 + Math.random() * 1.4,
         vy: Math.random() * 0.9,

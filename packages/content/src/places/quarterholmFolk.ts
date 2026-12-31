@@ -1,11 +1,10 @@
-import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
-import { onQuarterholm } from './quarterholm.ts';
+import { groundOf, onQuarterholm } from './quarterholm.ts';
 
 const at = (x: number, z: number) => ({
   area: 'lanternquay' as const,
   ...onQuarterholm(x, z),
-  y: LAWN,
+  y: groundOf(x, z),
 });
 
 /** Who lives on Quarterholm, by the rules of `townsfolk.ts`. One of the three is a gate. */

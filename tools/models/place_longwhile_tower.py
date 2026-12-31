@@ -15,8 +15,8 @@ GROUP = "islet-longwhile-tower"
 T = SHAPE["tower"]
 LEG, FOOT = T["leg"], T["foot"] / 2
 STONE = ("ivoryLight", "ivory", "ivoryLight", "ivoryCool")
-#: From the lawn that it stands on, which lies 0.95 over the sea.
-FACE = T["face"] - 0.95
+#: From the court that it stands on.
+FACE = T["face"] - SHAPE["levels"]["court"]
 SIDES = tuple((math.sin(i * math.pi / 2), math.cos(i * math.pi / 2)) for i in range(4))
 CORNERS = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 

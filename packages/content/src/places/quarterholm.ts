@@ -8,16 +8,17 @@
 
 import { LAWN, type Row, SAND } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
-import { OLD_AT, spread } from './longwhile/at.ts';
+import { isOnCourt, LEVEL, OLD_AT, spread } from './longwhile/at.ts';
 import { POND_AT } from './longwhile/shape.ts';
 import shape from './quarterholm.json' with { type: 'json' };
 
 /** Its middle in the sea. */
 export const QUARTERHOLM_AT = OLD_AT.quarterholm;
+const { court: COURT } = LEVEL;
 /** The basin in the middle: how high its water and its lid lie, and how far out its rim is. */
-export const BASIN = { water: LAWN + 0.42, lid: LAWN + 0.52, rim: 2.42 } as const;
+export const BASIN = { water: COURT + 0.42, lid: COURT + 0.52, rim: 2.42 } as const;
 /** Where the vane stands that points to the season of the world. */
-export const VANE = { x: -3.3, z: -3.3, top: LAWN + 2.24 } as const;
+export const VANE = { x: -3.3, z: -3.3, top: COURT + 2.24 } as const;
 export const BASIN_WATER = shape.basin as unknown as readonly Corner[];
 
 /** What lay on its shore between winter and spring lies where that line ends now. */
@@ -29,10 +30,15 @@ export const onQuarterholm = (x: number, z: number): { x: number; z: number } =>
   const at = spread(x, z);
   return { x: round(QUARTERHOLM_AT.x + at.x), z: round(QUARTERHOLM_AT.z + at.z) };
 };
+/** How high the ground lies at a spot of it, from its old middle. */
+export const groundOf = (x: number, z: number): number => {
+  const at = spread(x, z);
+  return isOnCourt(at.x, at.z) ? COURT : LAWN;
+};
 const out = (rows: readonly Row[]): Row[] =>
   rows.map(([model, x, y, z, ...rest]): Row => {
     const at = spread(x, z);
-    return [model, at.x, y, at.z, ...rest];
+    return [model, at.x, y === LAWN ? groundOf(x, z) : y, at.z, ...rest];
   });
 
 export const QUARTERHOLM_LAMPS: readonly Row[] = out([
@@ -43,8 +49,8 @@ export const QUARTERHOLM_LAMPS: readonly Row[] = out([
 ]);
 
 export const QUARTERHOLM_THINGS: readonly Row[] = [
-  ['odd-basin', 0, LAWN, 0],
-  ['season-vane', VANE.x, LAWN, VANE.z],
+  ['odd-basin', 0, COURT, 0],
+  ['season-vane', VANE.x, COURT, VANE.z],
   // What the island keeps to itself, where winter ends (`quarterholmGives.ts`).
   ['mud-boot', MUD.x, SAND, MUD.z, 20, 0],
   ...out([

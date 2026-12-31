@@ -10,6 +10,7 @@ import {
   boxOf,
   edgeWalls,
   landsOf,
+  OVERHEAD,
   oddBasin,
   type PartId,
   poolsOf,
@@ -23,7 +24,15 @@ import {
 type More = Partial<PlacePart>;
 const STANDING = [...THINGS, ...STREWN];
 const part = (id: PartId, more: More = {}): PlacePart => {
-  const { shore = [], walkways = [], lamps = [], things = [], land = {}, walls = [] } = more;
+  const {
+    shore = [],
+    walkways = [],
+    lamps = [],
+    cliffs = [],
+    things = [],
+    land = {},
+    walls = [],
+  } = more;
   const { pools = [], waters = [], blocking = {}, ...rest } = more;
   return {
     ...rest,
@@ -31,6 +40,7 @@ const part = (id: PartId, more: More = {}): PlacePart => {
     box: boxOf(id),
     shore: [[`isle-longwhile-${id}`, 0, 0, 0], ...shore],
     walkways: [...standsIn(id, [...STAIRS, ...BRIDGES]), ...walkways],
+    cliffs: [...standsIn(id, OVERHEAD), ...cliffs],
     lamps: [...standsIn(id, LAMPS), ...lamps],
     things: [...standsIn(id, STANDING), ...things],
     land: { ...landsOf(id), ...land },
@@ -49,7 +59,7 @@ const PARTS: readonly PlacePart[] = [
   part('tower', {
     tall: 130,
     // Old Punctual stands over everything and is seen from the farthest. Its legs stop a player in `shape.ts`.
-    cliffs: [['while-tower', 0, LEVEL.lawn, 0]],
+    cliffs: [['while-tower', 0, LEVEL.court, 0]],
     walls: edgeWalls(oddBasin(BASIN_WATER), []),
     pools: [{ habitat: 'odd-day', y: BASIN.water, outline: BASIN_WATER }],
   }),
