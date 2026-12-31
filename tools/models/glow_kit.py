@@ -9,11 +9,21 @@ import math
 
 from overgrown import Faces, dice
 
+
+class Hues(dict):
+    """A family by its name, or three colours that a cave has mixed for itself."""
+
+    def __missing__(self, key):
+        if isinstance(key, str):
+            raise KeyError(key)
+        return key
+
+
 #: The families of light: deep, middle and pale. A cave has two or three of them, never all.
-FAMILIES = {
+FAMILIES = Hues({
     key: tuple("glow" + key.capitalize() + tone for tone in ("Deep", "", "Pale"))
     for key in ("violet", "magenta", "ice", "teal", "lime", "rose", "coral", "amber", "ink", "dawn")
-}
+})
 #: Where the light on a crystal seems to come from, so that all of them agree.
 SUN = (0.42, 0.72, 0.55)
 
@@ -31,7 +41,7 @@ def tone(normal, family, k=0.0):
     """Which of the three colours a face has, by the way it looks. `k` sets single faces off from their like."""
     n = _unit(normal)
     share = sum(a * b for a, b in zip(n, SUN)) + k
-    colours = FAMILIES[family] if isinstance(family, str) else family
+    colours = FAMILIES[family]
     return colours[2] if share > 0.72 else colours[1] if share > -0.05 else colours[0]
 
 
@@ -111,11 +121,11 @@ def cube(faces, x, y, z, size, family, seed=0):
             square = ((-1, -1), (1, -1), (1, 1), (-1, 1))
             spots = [corner(p, q, s) if n is way else corner(s, p, q) if n is u else corner(p, s, q) for p, q in square]
             out = tuple(c * s for c in n)
-            faces.add(tone(out, family), spots, out)
+            faces.add(tone(out, family, -0.5), spots, out)
             # A smaller square set in each side.
             mid = [sum(p[k] for p in spots) / 4 for k in range(3)]
             inner = [tuple(mid[k] + (p[k] - mid[k]) * 0.62 + out[k] * 0.015 for k in range(3)) for p in spots]
-            faces.add(tone(out, family, 0.6), inner, out)
+            faces.add(tone(out, family, 0.05), inner, out)
 
 
 def cap(faces, x, y, z, high, wide, family, seed=0, sides=8, stalk="glSlateLight"):

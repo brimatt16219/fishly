@@ -42,9 +42,13 @@ export interface CaveShape extends RoomShape {
   holes: Readonly<Record<string, readonly Corner[]>>;
   mouths: readonly Mouth[];
   ways: readonly (readonly Corner[])[];
-  /** The shore of a lake with an isle in it, and that isle. */
-  lake?: readonly Corner[];
-  isle?: readonly Corner[];
+  /** The same waters as `pools`, but the shore of each apart from the isles in it. */
+  lakes?: Readonly<
+    Record<string, { shore: readonly Corner[]; isles: readonly (readonly Corner[])[] }>
+  >;
+  /** Where the cart runs, and where the raft goes. */
+  rails?: Readonly<Record<string, readonly Corner[]>>;
+  raft?: readonly Corner[];
 }
 
 const sinOf = (turn: number): number => Math.round(Math.sin((turn * Math.PI) / 180));
@@ -82,8 +86,8 @@ const spanOf = (one: Span, past = 0.8): Opening => {
 export function caveWalls(shape: CaveShape): Corner[][] {
   const raised = Object.values(shape.raised ?? {});
   const ends = [...shape.stairs.map(headOf), ...shape.bridges.map((one) => spanOf(one, 3))];
-  const waters: (readonly Corner[])[] = shape.lake
-    ? [shape.lake, shape.isle ?? []]
+  const waters: (readonly Corner[])[] = shape.lakes
+    ? Object.values(shape.lakes).flatMap(({ shore, isles }) => [shore, ...isles])
     : Object.values(shape.pools ?? {}).map(({ outline }) => outline);
   return [
     ...raised.flatMap(({ outline }, i) =>
@@ -100,7 +104,12 @@ export function caveWalls(shape: CaveShape): Corner[][] {
         shape.bridges.map((one) => spanOf(one, 3)),
       ),
     ),
-    ...Object.values(shape.holes).flatMap((outline) => edgeWalls(outline, [])),
+    ...Object.values(shape.holes).flatMap((outline) =>
+      edgeWalls(
+        outline,
+        shape.bridges.map((one) => spanOf(one, 3)),
+      ),
+    ),
   ];
 }
 
@@ -112,6 +121,29 @@ export const caveWalkways = (id: string, shape: CaveShape): Row[] => [
     return [`${id}-bridge`, x, one.y, z, alongX(one) ? 90 : 0, i];
   }),
 ];
+
+/** What one walks under between two feet that stand this far off the middle of the way, along its x. */
+const OVER_A_WAY: Readonly<Record<string, number>> = { 'cave-arch': 3.6, 'glow-cross': 3.7 };
+/** The feet of those: a box round each, as the model itself says that nothing of it is in the way. */
+const feetOf = ([model, x, , z, turn = 0]: Row): Corner[][] => {
+  const off = OVER_A_WAY[model];
+  if (off === undefined) return [];
+  const [ux, uz] = [Math.cos((turn * Math.PI) / 180), -Math.sin((turn * Math.PI) / 180)];
+  return [-off, off].map((side) => {
+    const [fx, fz] = [x + ux * side, z + uz * side];
+    const corner = (a: number, b: number): Corner => [
+      Math.round((fx + a) * 100) / 100,
+      Math.round((fz + b) * 100) / 100,
+    ];
+    return [
+      corner(-0.7, -0.7),
+      corner(0.7, -0.7),
+      corner(0.7, 0.7),
+      corner(-0.7, 0.7),
+      corner(-0.7, -0.7),
+    ];
+  });
+};
 
 /** How high the ground of a cave is at a spot, for what stands there. */
 export const caveHeight = (shape: CaveShape, x: number, z: number): number =>
@@ -142,6 +174,6 @@ export function cave(
     id,
     shape,
     walkways: [...caveWalkways(id, shape), ...(more.walkways ?? [])],
-    walls: [...caveWalls(shape), ...(more.walls ?? [])],
+    walls: [...caveWalls(shape), ...more.things.flatMap(feetOf), ...(more.walls ?? [])],
   };
 }

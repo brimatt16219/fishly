@@ -80,6 +80,8 @@ const OVERHEAD = [
   'flint-arch',
   'gl-arch',
   'gl-spout',
+  'cave-arch',
+  'glow-cross',
   'while-gate',
   'while-pendulum-hall',
   'while-covered-bridge',

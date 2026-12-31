@@ -496,5 +496,19 @@
   "glLitInkNear": "#2a408e",
   "glLitCoral": "#7a3832",
   "glLitCoralNear": "#b45846",
-  "glVoid": "#0d0f20"
+  "glVoid": "#0d0f20",
+  "glWarmDark": "#231a26",
+  "glWarm": "#3a2a34",
+  "glWarmLight": "#584048",
+  "glFernDark": "#14221f",
+  "glFern": "#20362f",
+  "glFernLight": "#345046",
+  "glFrostDark": "#1a2238",
+  "glFrost": "#2c3a58",
+  "glFrostLight": "#4a5e84",
+  "glDeepDark": "#0c1226",
+  "glDeep": "#141d3a",
+  "glDeepLight": "#22305a",
+  "glRail": "#8a7a8c",
+  "glSleeper": "#4a3440"
 }

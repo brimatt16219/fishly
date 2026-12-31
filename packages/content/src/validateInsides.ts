@@ -236,10 +236,10 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
   entry.id('id', room.id);
   entry.text('name', room.name, LONGEST_NAME + 4);
   const { shape, look, pools = [], turns = [] } = room;
-  entry.range('floor', shape.floor, 0.3, 4);
-  if (!shape.isles) entry.range('wall', shape.wall, 2, 16);
+  entry.range('floor', shape.floor, 0, 4);
+  if (!shape.isles) entry.range('wall', shape.wall, 2, 26);
   for (const [name, { y }] of Object.entries(shape.raised ?? {})) {
-    entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 10);
+    entry.range(`the height of ${name}`, y, shape.floor, shape.floor + 12);
   }
   checkLook(entry, look);
   for (const { once, look: later } of turns) {

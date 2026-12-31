@@ -1,8 +1,9 @@
-import type { Inside, InsideRoom } from '../insideTypes.ts';
+import type { DoorKind, DoorSide, Inside, InsideDoor, InsideRoom } from '../insideTypes.ts';
 import type { Row } from '../maps/rows.ts';
 import { onGlowering } from '../places/glowering/at.ts';
 import { type CaveShape, cave, standing } from './caves.ts';
-import shapes from './gloweringInsides.json' with { type: 'json' };
+import { type CaveId, caveShape, DEEP_CAVES } from './gloweringDeep.ts';
+import { LIGHTS, type Light } from './growth.ts';
 
 /**
  * The caverns under Glowering (task 5.143), which are the island: cave under cave, from the ring of
@@ -12,24 +13,6 @@ import shapes from './gloweringInsides.json' with { type: 'json' };
 export const NAVE = 'glow-nave';
 export const LAST_LIGHT = 'glow-last';
 
-const shapeOf = (id: keyof typeof shapes.rooms): CaveShape =>
-  shapes.rooms[id] as unknown as CaveShape;
-
-/** The order of the shared crystals in their model: `ORDER` of `inside_glowering.py`. */
-const FAMILY = [
-  'violet',
-  'magenta',
-  'ice',
-  'teal',
-  'lime',
-  'rose',
-  'coral',
-  'amber',
-  'ink',
-  'dawn',
-] as const;
-export type Light = (typeof FAMILY)[number];
-
 /** How a cave's things are written: each by its spot, on whatever ground lies there. */
 function kitOf(shape: CaveShape) {
   const at = standing(shape);
@@ -37,7 +20,7 @@ function kitOf(shape: CaveShape) {
     (size: 0 | 1 | 2) =>
     (light: Light, ...spots: readonly (readonly [x: number, z: number, scale?: number])[]): Row[] =>
       spots.map(([x, z, scale = 1], i) =>
-        at('glow-cluster', x, z, (i * 73) % 360, FAMILY.indexOf(light) * 3 + size, scale),
+        at('glow-cluster', x, z, (i * 73) % 360, LIGHTS.indexOf(light) * 3 + size, scale),
       );
   return {
     at,
@@ -46,15 +29,15 @@ function kitOf(shape: CaveShape) {
     low: crystals(2),
     moss: (light: Light, ...spots: readonly (readonly [number, number])[]): Row[] =>
       spots.map(([x, z], i) =>
-        at('glow-tuft', x, z, (i * 97) % 360, FAMILY.indexOf(light) * 2 + (i % 2)),
+        at('glow-tuft', x, z, (i * 97) % 360, LIGHTS.indexOf(light) * 2 + (i % 2)),
       ),
     threads: (light: Light, ...spots: readonly (readonly [number, number, number])[]): Row[] =>
-      spots.map(([x, y, z], i) => ['glow-threads', x, y, z, (i * 61) % 360, FAMILY.indexOf(light)]),
+      spots.map(([x, y, z], i) => ['glow-threads', x, y, z, (i * 61) % 360, LIGHTS.indexOf(light)]),
   };
 }
 const GLOW_BLOCKING = { 'glow-cluster': 0.6 } as const;
 
-const naveShape = shapeOf(NAVE);
+const naveShape = caveShape(NAVE);
 const nave = kitOf(naveShape);
 const violetNave: InsideRoom = cave(NAVE, naveShape, {
   name: 'The Violet Nave',
@@ -181,7 +164,7 @@ const violetNave: InsideRoom = cave(NAVE, naveShape, {
   blocking: { ...GLOW_BLOCKING, 'nave-column': 0.8, 'nave-organ': 0.9 },
 });
 
-const lastShape = shapeOf(LAST_LIGHT);
+const lastShape = caveShape(LAST_LIGHT);
 const last = kitOf(lastShape);
 const lastLight: InsideRoom = cave(LAST_LIGHT, lastShape, {
   name: 'The Last Light',
@@ -219,18 +202,18 @@ const lastLight: InsideRoom = cave(LAST_LIGHT, lastShape, {
     last.at('last-root', 1, -1.4),
     ...(
       [
-        [-10, -34, 0, 3],
-        [8, -34.6, 0, 0],
+        [-11, -34.4, 2, 3],
+        [9.4, -34.8, -3, 4],
         [-29, -25.4, 40, 0],
-        [30, -25.4, -44, 0],
+        [30.4, -25, -46, 4],
         [36, -14, -80, 1],
-        [-36.4, 2, 90, 1],
-        [-15, -21.6, 24, 2],
+        [-36.4, 2, 90, 5],
+        [-15, -21.6, 24, 6],
         [20, -13.6, -40, 2],
-        [22.6, 23, 200, 1],
-        [-20, 25.6, 160, 1],
-        [-34, 14.6, 120, 2],
-        [34.4, 0.4, 90, 2],
+        [22.6, 23, 200, 6],
+        [-20, 25.6, 160, 2],
+        [-34, 14.6, 120, 6],
+        [34.4, 0.4, 90, 1],
       ] as const
     ).map(([x, z, turn, form]) => last.at('last-curtain', x, z, turn, form)),
     ...(
@@ -307,32 +290,135 @@ const lastLight: InsideRoom = cave(LAST_LIGHT, lastShape, {
   blocking: { ...GLOW_BLOCKING, 'last-root': 0.9, 'last-curtain': 0.9, 'last-bloom': 0.5 },
 });
 
-const intoNave = onGlowering(8, -14);
+/** A cave's own way on, by its place in the list of its mouths, as one side of a door. */
+const mouthOf = (room: CaveId, which: number, label: string): DoorSide => {
+  const { x, z, turn } = caveShape(room).mouths[which] ?? { x: 0, z: 0, turn: 0 };
+  const [sin, cos] = [
+    Math.round(Math.sin((turn * Math.PI) / 180)),
+    Math.round(Math.cos((turn * Math.PI) / 180)),
+  ];
+  return {
+    room,
+    x,
+    z,
+    reach: 1.6,
+    label,
+    stand: { x: x + sin * 3.4, z: z + cos * 3.4, facing: turn },
+  };
+};
+const outside = (x: number, z: number, facing: number, label: string): DoorSide => {
+  const at = onGlowering(x, z);
+  const a = (facing * Math.PI) / 180;
+  return {
+    ...at,
+    reach: 2,
+    label,
+    stand: {
+      x: at.x + Math.round(Math.sin(a) * 24) / 10,
+      z: at.z + Math.round(Math.cos(a) * 24) / 10,
+      facing,
+    },
+  };
+};
+const way = (id: string, a: DoorSide, b: DoorSide, kind: DoorKind = 'door'): InsideDoor => ({
+  id,
+  kind,
+  a,
+  b,
+});
 
 export const GLOWERING_INSIDE: Inside = {
   id: 'under-glowering',
   name: 'The Caverns of Glowering',
   of: 'glowering',
   pack: 'glowering',
-  rooms: [violetNave, lastLight],
+  rooms: [violetNave, ...DEEP_CAVES, lastLight],
   doors: [
+    // From outside.
+    way(
+      'nave-mouth',
+      outside(8, -14, 0, 'Into the violet light'),
+      mouthOf(NAVE, 0, 'Out to the sea cave'),
+    ),
+    way(
+      'curtain-mouth',
+      outside(25, -13.5, 0, 'Behind the fall'),
+      mouthOf('glow-curtain', 0, 'Out through the fall'),
+    ),
+    way(
+      'garden-mouth',
+      outside(-66, -1, 0, 'Into the rosy light'),
+      mouthOf('glow-garden', 0, 'Out to the Prickles'),
+    ),
+    way(
+      'points-mouth',
+      outside(-24, 16, 0, 'Into the amber light'),
+      mouthOf('glow-points', 0, 'Out to Underledge'),
+    ),
+    // The upper caves.
+    way('nave-well', mouthOf(NAVE, 1, 'To the Well'), mouthOf('glow-well', 0, 'To the Nave')),
+    way(
+      'nave-curtain',
+      mouthOf(NAVE, 2, 'To the Wet Curtain'),
+      mouthOf('glow-curtain', 1, 'To the Nave'),
+    ),
+    way('nave-garden', mouthOf(NAVE, 3, 'To the Garden'), mouthOf('glow-garden', 1, 'To the Nave')),
+    way(
+      'curtain-well',
+      mouthOf('glow-curtain', 2, 'To the Well'),
+      mouthOf('glow-well', 1, 'To the Wet Curtain'),
+    ),
+    // Down the Well.
+    way(
+      'well-egg',
+      mouthOf('glow-well', 4, 'Crawl in'),
+      mouthOf('glow-egg', 0, 'Crawl out'),
+      'crawl',
+    ),
+    way(
+      'well-breathe',
+      mouthOf('glow-well', 2, 'Breathe in'),
+      mouthOf('glow-breathe', 0, 'To the Well'),
+    ),
+    way(
+      'well-shallows',
+      mouthOf('glow-well', 3, 'To the Shallows'),
+      mouthOf('glow-shallows', 0, 'Up the Well'),
+    ),
+    way(
+      'breathe-ledge',
+      mouthOf('glow-breathe', 1, 'To the Shallows'),
+      mouthOf('glow-shallows', 1, 'Breathe in'),
+    ),
+    way(
+      'breathe-parlour',
+      mouthOf('glow-breathe', 2, 'To the Parlour'),
+      mouthOf('glow-parlour', 0, 'Breathe in'),
+    ),
+    way(
+      'parlour-shallows',
+      mouthOf('glow-parlour', 1, 'To the Shallows'),
+      mouthOf('glow-shallows', 2, 'To the Parlour'),
+    ),
     {
-      id: 'nave-mouth',
-      kind: 'door',
-      a: {
-        ...intoNave,
-        reach: 2,
-        label: 'Into the violet light',
-        stand: { x: intoNave.x, z: intoNave.z + 2.4, facing: 0 },
-      },
-      b: {
-        room: NAVE,
-        x: 0,
-        z: 30.4,
-        reach: 1.6,
-        label: 'Out to the sea cave',
-        stand: { x: 0, z: 27, facing: 180 },
-      },
+      ...way(
+        'siding-out',
+        mouthOf('glow-siding', 1, 'Crawl out'),
+        mouthOf('glow-points', 4, 'Crawl in'),
+        'crawl',
+      ),
+      oneWay: true,
     },
+    // To the bottom.
+    way(
+      'shallows-beams',
+      mouthOf('glow-shallows', 3, 'Down to the Beams'),
+      mouthOf('glow-beams', 0, 'Up to the Shallows'),
+    ),
+    way(
+      'beams-last',
+      mouthOf('glow-beams', 1, 'To the last light'),
+      mouthOf(LAST_LIGHT, 0, 'To the Beams'),
+    ),
   ],
 };
