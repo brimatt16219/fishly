@@ -42,7 +42,7 @@ export const POOL_SHORT: Readonly<Record<EnchantPool, string>> = {
   plain: 'Plain enchants',
   strong: 'Strong enchants',
   bargain: 'Each has its price',
-  second: 'For the second slot',
+  second: 'For the 2nd slot',
   unwritten: 'Fills both slots',
 };
 

@@ -204,7 +204,7 @@ export class AltarPanel extends ListPanel {
       name,
       thing: { kind: 'relic', id },
       count: `x${held.toLocaleString('en-GB')}`,
-      details: [`${left} of ${all} to come`, POOL_SHORT[relic.pool]],
+      details: [`${left} of ${all} left`, POOL_SHORT[relic.pool]],
       packs: [give, see],
     };
   }
