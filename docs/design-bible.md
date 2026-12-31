@@ -2140,7 +2140,7 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | Rod                      | Level | Lure / luck / Control / Calm / kg | Coins an hour                             | Its way                                                              |
 | ------------------------ | ----- | --------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
 | A Fine Point, showpiece  | 118   | 88 / 285 / 33 / 33 / 120,000      | 19,880                                    | 1,900,000 coins in the Cloakroom, whose door asks for five fish       |
-| The Cornerstone, shop    | 84    | 66 / 214 / 4 / 34 / 62,000        | 12,420                                    | 460,000 coins at Mags Trowel's                                       |
+| The Cornerstone, shop    | 84    | 66 / 214 / 4 / 34 / 58,000        | 12,420                                    | 460,000 coins at Mags Trowel's                                       |
 | Shall We, tale           | 108   | 74 / 232 / 33 / 34 / 66,000       | 15,520 for whoever takes the bigger one   | Regrets Only                                                         |
 | The Pretender, the fourth | 96   | 80 / 246 / 31 / 32 / 52,000       | 12,060 for the stand-in, more for people  | One Too Many, an errand of Isolde Varnish's                          |
 
