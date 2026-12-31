@@ -536,7 +536,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'Seven rocks, and on each somebody who is quite alone. Post goes by rod.',
     ...onGracefall(GRACE.seven.x, GRACE.seven.z),
     radius: 38,
-    trap: [24, 24],
+    trap: [40, -28],
   },
   {
     id: 'the-unmoved',
@@ -545,7 +545,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A garden with twelve statues. By day they stand where they stand.',
     ...onGracefall(GRACE.unmoved.x, GRACE.unmoved.z),
     radius: 25,
-    trap: [-34, -14],
+    trap: [-36, 16],
   },
   {
     id: 'dullstone',
@@ -563,7 +563,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A hill that breathes. Everybody says not to stamp on it.',
     ...onGracefall(GRACE.turtle.x, GRACE.turtle.z),
     radius: 34,
-    trap: [-26, 16],
+    trap: [14, 30],
   },
   {
     id: 'the-open-ballroom',
