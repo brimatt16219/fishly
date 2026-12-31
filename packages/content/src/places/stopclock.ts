@@ -1,6 +1,7 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { DECK, ROCK } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './longwhile/at.ts';
 import shape from './stopclock.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
@@ -38,8 +39,7 @@ export const STOPCLOCK_PLACE: PlaceData = {
     id: 'stopclock',
     name: 'Stopclock',
     note: 'A clock that lay down in the sea. Set its hands, and it is that hour here.',
-    x: 500,
-    z: 60,
+    ...OLD_AT.stopclock,
     radius: 16,
   },
   area: 'far-isles',

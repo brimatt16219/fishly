@@ -8,6 +8,7 @@ import { HIGHLORN } from './highlorn/index.ts';
 import { HOLLOWKEEL } from './hollowkeel/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
+import { LONGWHILE } from './longwhile/index.ts';
 import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
 import { OWLIGHT } from './owlight/index.ts';
 import { makeProvingGround } from './provingGround.ts';
@@ -40,6 +41,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   BURNISHAW,
   HIGHLORN,
   GRACEFALL,
+  LONGWHILE,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

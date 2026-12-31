@@ -8,11 +8,12 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './longwhile/at.ts';
 import type { PlaceData } from './types.ts';
 import shape from './upturnedGlass.json' with { type: 'json' };
 
 /** Its middle in the sea. */
-export const GLASS_AT = { x: 640, z: 420 } as const;
+export const GLASS_AT = OLD_AT['upturned-glass'];
 /** The slab under the neck, and the wheel on either side that lifts it, round the middle of the place. */
 export const GLASS_SLAB = shape.slab;
 export const GLASS_WHEELS = shape.wheels;

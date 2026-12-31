@@ -9,7 +9,7 @@
  */
 
 import type { Inside, InsideRoom, RoomShape } from '../insideTypes.ts';
-import { QUARTERHOLM_AT } from '../places/quarterholm.ts';
+import { onQuarterholm } from '../places/quarterholm.ts';
 import shapes from './restOfWinter.json' with { type: 'json' };
 
 const rooms = shapes.rooms as unknown as Record<
@@ -19,7 +19,7 @@ const rooms = shapes.rooms as unknown as Record<
 export const WINTER_FLOOR = 1;
 /** The gap in the snowbank, round the middle of Quarterholm. */
 export const SNOW_GAP = { x: -8.9, z: -14.2 } as const;
-const out = { x: QUARTERHOLM_AT.x + SNOW_GAP.x, z: QUARTERHOLM_AT.z + SNOW_GAP.z };
+const out = onQuarterholm(SNOW_GAP.x, SNOW_GAP.z);
 /** The cabin in the hollow, its woodpile, and the stove inside, each round the middle of its room. */
 export const CABIN = { x: -13, z: 6.6 } as const;
 export const WOODPILE = { x: -9.6, z: 10.6 } as const;

@@ -1,6 +1,7 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { DECK, ROCK } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './longwhile/at.ts';
 import type { PlaceData } from './types.ts';
 import shape from './weighhouse.json' with { type: 'json' };
 
@@ -57,8 +58,7 @@ export const WEIGHHOUSE_PLACE: PlaceData = {
     id: 'weighhouse',
     name: 'The Weighhouse',
     note: 'Lay in fish until the scales hang level, and a pool opens.',
-    x: -470,
-    z: 238,
+    ...OLD_AT.weighhouse,
     radius: 16,
   },
   area: 'far-isles',

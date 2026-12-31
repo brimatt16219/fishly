@@ -11,15 +11,11 @@ import { MOON_BASIN } from './moonBasin.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
-import { QUARTERHOLM } from './quarterholm.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
-import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_TOE } from './theToe.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import type { PlaceData } from './types.ts';
-import { UPTURNED_GLASS } from './upturnedGlass.ts';
-import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
 
 /**
  * The smaller places of the sea, one file each (`<id>.ts`): where it lies,
@@ -35,10 +31,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   SLAGWATER_CUT,
   GLASSWRACK,
   CINDERBLOOM_BEDS,
-  QUARTERHOLM,
-  STOPCLOCK_PLACE,
-  WEIGHHOUSE_PLACE,
-  UPTURNED_GLASS,
   HUSH,
   MOON_BASIN,
   TOLL_ROCK,
