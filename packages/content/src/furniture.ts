@@ -166,8 +166,7 @@ export const FURNITURE: FurnitureRules = {
     {
       id: 'sulky-cuckoo',
       name: 'Sulking Cuckoo',
-      description:
-        'From Longwhile. It has been told what time it is, and disagrees.',
+      description: 'From Longwhile. It has been told what time it is, and disagrees.',
       price: 32_000,
       size: [0.9, 0.7],
       paint: 8,
@@ -175,8 +174,7 @@ export const FURNITURE: FurnitureRules = {
     {
       id: 'year-in-a-pot',
       name: 'Tree of Four Minds',
-      description:
-        'From Longwhile. One quarter blossoms, and one has to be swept up.',
+      description: 'From Longwhile. One quarter blossoms, and one has to be swept up.',
       price: 24_000,
       size: [0.9, 0.9],
       paint: 4,

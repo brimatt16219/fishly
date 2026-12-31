@@ -211,6 +211,7 @@ export const OVERHEAD: readonly Row[] = [
   ...GATES,
   ...ICE_ARCHES,
   ['while-pendulum-hall', shape.hall.x, LEVEL.ridge, shape.hall.z],
+  ['while-covered-bridge', overGorge.x, LEVEL.ridge, overGorge.z],
 ];
 /**
  * Great cogs, half sunk into the ground: x, y, z, turn, size, which of them, and turns a minute.
@@ -234,7 +235,7 @@ export const COGS: readonly (readonly [
   [-28, LEVEL.lawn, -9.4, 10, 1.3, 1, 0.4],
   [-66, LEVEL.ice, -36, 34, 1.7, 0, 0],
   [-88, LEVEL.lawn, -48, 80, 1.3, 1, 0],
-  [-15, LEVEL.fell, -66.4, -20, 1.2, 0, 0],
+  [-20, LEVEL.fell, -82.4, -20, 1.2, 0, 0],
   [9.6, LEVEL.lawn, -27, -24, 1.2, 0, -0.5],
   [62, LEVEL.lawn, -20, 40, 1.4, 1, 0],
   [18.6, LEVEL.bloom, -72, 78, 1.2, 1, 0.3],

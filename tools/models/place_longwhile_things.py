@@ -490,7 +490,7 @@ def barn(m, v):
             m.box(0.12, 1.0, 0.1).tilt(z=k * 45).at(0, knee - 0.2, front + 0.12).paint("brass")
     for x in (-wide / 2 + 0.5, wide / 2 - 0.5):
         m.lathe([(0.1, 0), (0.18, 0.12), (0.18, 0.34), (0.08, 0.46)], 6).at(x, 1.9, front + 0.16).paint("lantern").use("lamp")
-    m.light(0, 2.3, front + 1.2)
+    m.light(0, 2.3, front + 0.42)
     m.stands(wide + 0.3, deep + 0.3)
 
 
@@ -724,13 +724,13 @@ def gate(m, v):
         if abs(x) < 1.7:
             continue
         z = (dice(i, 96) - 0.5) * 1.2
-        m.ball(size).scale(1.15, 0.72, 1.1).turn(i * 40).at(x, y - 0.2, z).paint(LEAF[i % 3]).use("leaves")
-        m.ball(size * 0.7).scale(1.2, 0.45, 1.1).at(x, y + size * 0.75, z).paint("whileDrift").use("leaves")
+        m.ball(size).scale(1.15, 0.72, 1.1).turn(i * 40).at(x, y - 0.2, z).paint(LEAF[i % 3])
+        m.ball(size * 0.7).scale(1.2, 0.45, 1.1).at(x, y + size * 0.75, z).paint("whileDrift")
     for i in range(12):
         side = -1 if i % 2 else 1
         x, z = side * (2.9 + 0.9 * dice(i, 97)), (-1 if i % 4 < 2 else 1) * (0.72 + 0.2 * dice(i, 98))
         top, long = 5.2, 0.7 + 1.6 * dice(i, 99)
-        m.loft([[(x + p, top, z + q) for p, q in ring(0.26, 5)], [(x + p, top - long * 0.5, z + q) for p, q in ring(0.3, 5)], [(x, top - long, z)] * 5]).paint(("whileLeaf", "whileBloomTwo", "whileLeafPale")[i % 3]).use("leaves")
+        m.loft([[(x + p, top, z + q) for p, q in ring(0.26, 5)], [(x + p, top - long * 0.5, z + q) for p, q in ring(0.3, 5)], [(x, top - long, z)] * 5]).paint(("whileLeaf", "whileBloomTwo", "whileLeafPale")[i % 3])
     for i in range(6):
         side = -1 if i % 2 else 1
         m.rock(0.5 + 0.2 * dice(i, 90), 0.2, 1).scale(1.3, 0.6, 1).turn(i * 50).at(side * (4.4 + 0.3 * dice(i, 89)), 0, -1.1 + 1.1 * (i // 2)).paint(("whileDrift", "whileLeafDeep", "whileTurfDeep")[i % 3])
@@ -889,7 +889,12 @@ def bowl(m, v):
     """One of its bowls, on the pin that it tips about, which lies a little under its rim."""
     r = BOWLS[v][2]
     m.lathe([(0.2, -r * 0.62), (r * 0.62, -r * 0.5), (r * 0.94, -r * 0.14), (r, 0.16), (r * 1.08, 0.24), (r * 0.9, 0.24), (r * 0.82, -0.02), (r * 0.5, -r * 0.34), (0.1, -r * 0.42)], 14).paint("crownGold")
-    m.lathe([(r * 0.99, -0.06), (r * 1.03, 0.08)], 14).paint("nightIce")
+    band = Faces()
+    for i in range(14):
+        a0, a1 = (i + 0.5) / 14 * math.tau, (i + 1.5) / 14 * math.tau
+        spot = lambda out, y, a: (out * math.cos(a), y, out * math.sin(a))
+        band.add("nightIce", [spot(r * 1.0, -0.06, a0), spot(r * 1.0, -0.06, a1), spot(r * 1.05, 0.1, a1), spot(r * 1.05, 0.1, a0)], (math.cos((a0 + a1) / 2), 0, math.sin((a0 + a1) / 2)))
+    band.put(m)
     m.ball(0.16).at(0, -r * 0.62 - 0.26, 0).paint("crownGoldLight")
     for z in (-1, 1):
         m.box(0.2, 0.3, 0.14).at(0, -0.12, z * r * 1.02).paint("nightIceDark")
@@ -1054,8 +1059,8 @@ def two_tree(m, v):
     for side in (-1, 1):
         for i, (x, y, z, r) in enumerate(((0.0, 4.4, 1.3, 1.5), (1.8, 4.0, 1.2, 1.25), (-1.8, 4.1, 1.2, 1.3), (0.6, 5.6, 1.0, 1.2), (-0.9, 5.7, 0.9, 1.1), (0.2, 3.6, 2.4, 1.05), (0.0, 6.7, 0.7, 0.85))):
             z *= side
-            m.ball(r).roughen(0.07).scale(1.08, 0.78, 0.98).turn(i * 47).at(x, y - r * 0.8, z).paint(LEAF[i % 2]).use("leaves")
-            m.ball(r * 0.76).roughen(0.08).scale(1.08, 0.6, 1.0).turn(i * 31).at(x - 0.1 * r, y + r * 0.02, z).paint("whileLeafPale" if i % 3 != 1 else "whileLeaf").use("leaves")
+            m.ball(r).roughen(0.07).scale(1.08, 0.78, 0.98).turn(i * 47).at(x, y - r * 0.8, z).paint(LEAF[i % 2])
+            m.ball(r * 0.76).roughen(0.08).scale(1.08, 0.6, 1.0).turn(i * 31).at(x - 0.1 * r, y + r * 0.02, z).paint("whileLeafPale" if i % 3 != 1 else "whileLeaf")
         for k in range(8):
             a = side * (0.3 + 2.5 * k / 7)
             r = 1.7 + 1.2 * dice(k, side, 141)

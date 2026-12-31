@@ -177,14 +177,23 @@ def grass(m, land, count, avoid):
 PATHS = [key for key in SHAPE["ways"] if key not in ("south", "east", "north", "west")]
 
 
+#: Which part draws the high ground of a quarter, whole, with the ways on it.
+OWNS = {"winter": ("crown", "fell"), "spring": ("knoll", "bloom"), "east": ("meadow",), "west": ("ridge", "tarn")}
+
+
+def is_drawn_by(part, x, z):
+    """Whether what lies at a spot belongs to a part: by its box, but for high ground."""
+    on = next((key for key, (_, _, corners) in HIGH.items() if key != "court" and inside(corners, x, z)), None)
+    return on in OWNS.get(part, ()) if on else box_has(SHAPE["boxes"][part], x, z)
+
+
 def trodden(m, part, wide=1.55):
     """A way of the season's own: trodden earth, sand, leaves or snow, with an edge that frays."""
-    box = SHAPE["boxes"][part]
     for key in PATHS:
         line = smooth([tuple(p) for p in SHAPE["ways"][key]], 1.7)
         for i in range(len(line) - 1):
             (ax, az), (bx, bz) = line[i], line[i + 1]
-            if not box_has(box, (ax + bx) / 2, (az + bz) / 2) or min(abs(ax + bx), abs(az + bz)) < 4.4:
+            if not is_drawn_by(part, (ax + bx) / 2, (az + bz) / 2) or min(abs(ax + bx), abs(az + bz)) < 4.4:
                 continue
             y = ground_at(*line[i])
             if y != ground_at(*line[i + 1]) or y in (None, SAND, COURT):

@@ -133,8 +133,8 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'signs':
       return [
-        `Every ${moment.rests} s ${moment.count} lamps light up on the track, with one, two and three marks`,
-        `Touch them with the bar in that order: ${worth}, and the fish stops for ${moment.stops} s`,
+        `Every ${moment.rests} s ${moment.count} lamps light up, with one, two and three marks`,
+        `Touch them in that order: ${worth}. The fish stops for ${moment.stops} s`,
         'One out of its turn, and they all go dark. It costs no more than that',
       ];
     case 'eclipse':

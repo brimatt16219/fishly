@@ -764,6 +764,7 @@ export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './
 export {
   ballOn,
   blowsOf,
+  darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
@@ -779,12 +780,11 @@ export {
   readyOf,
   ringOn,
   shotsLeft,
+  signsOn,
   sleepyOf,
   steamLeft,
   tapsIn,
   waveOn,
-  signsOn,
-  darkLeft,
   whirlOn,
 } from './moments.ts';
 export * from './moths.ts';

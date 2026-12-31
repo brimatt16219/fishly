@@ -855,37 +855,45 @@ export class MomentShow {
     const way = n === 1 ? 1 : -1;
     const right = this.options.right().clone().setY(0).normalize();
     this.sound(isGust ? 'momentGust' : 'momentWave', at, isOwn);
-    this.add(who, 'wave', isGust ? 'moment-leafwave' : 'moment-wave', 0, WAVE.seconds, at, (live) => {
-      const t = live.age / live.lasts;
-      const along = (t * 2 - 1) * WAVE.far * way;
-      const { bobber } = live.at;
-      // Up out of the sea, and back into it.
-      const high = Math.min(1, t * 5, (1 - t) * 4);
-      live.object.position.set(
-        bobber.x + right.x * along,
-        this.level(bobber) - (1 - high) * 1.2,
-        bobber.z + right.z * along,
-      );
-      // Turned a little to whoever looks, or one would see it from its end alone.
-      live.object.rotation.y = turnTo(right.x * way, right.z * way) - way * 0.45;
-      live.object.scale.set(1, 0.3 + high * 0.75, 1);
-      if (random() < 0.3 * this.options.sparks.share) {
-        const { x: px, z: pz } = live.object.position;
-        const side = between(-1.8, 1.8);
-        this.options.sparks.add({
-          x: px - right.z * side,
-          y: this.level(bobber) + 0.9 * high,
-          z: pz + right.x * side,
-          vx: right.x * way * 1.5,
-          vy: between(0.6, 1.5),
-          vz: right.z * way * 1.5,
-          gravity: 4,
-          life: between(0.4, 0.7),
-          ramp: colours,
-          shapes: ['pair', 'dot', 'dot'],
-        });
-      }
-    });
+    this.add(
+      who,
+      'wave',
+      isGust ? 'moment-leafwave' : 'moment-wave',
+      0,
+      WAVE.seconds,
+      at,
+      (live) => {
+        const t = live.age / live.lasts;
+        const along = (t * 2 - 1) * WAVE.far * way;
+        const { bobber } = live.at;
+        // Up out of the sea, and back into it.
+        const high = Math.min(1, t * 5, (1 - t) * 4);
+        live.object.position.set(
+          bobber.x + right.x * along,
+          this.level(bobber) - (1 - high) * 1.2,
+          bobber.z + right.z * along,
+        );
+        // Turned a little to whoever looks, or one would see it from its end alone.
+        live.object.rotation.y = turnTo(right.x * way, right.z * way) - way * 0.45;
+        live.object.scale.set(1, 0.3 + high * 0.75, 1);
+        if (random() < 0.3 * this.options.sparks.share) {
+          const { x: px, z: pz } = live.object.position;
+          const side = between(-1.8, 1.8);
+          this.options.sparks.add({
+            x: px - right.z * side,
+            y: this.level(bobber) + 0.9 * high,
+            z: pz + right.x * side,
+            vx: right.x * way * 1.5,
+            vy: between(0.6, 1.5),
+            vz: right.z * way * 1.5,
+            gravity: 4,
+            life: between(0.4, 0.7),
+            ramp: colours,
+            shapes: ['pair', 'dot', 'dot'],
+          });
+        }
+      },
+    );
   }
 
   private charge(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
@@ -929,7 +937,11 @@ export class MomentShow {
     const isCrumb = of === 'crumb';
     const colours = { dumpling: DOUGH, crumb: SUNNY, petal: PETALS, letter: DUST }[of];
     if (n % 2 === 0) {
-      const sounds = { dumpling: 'momentDrops', crumb: 'momentCrumb', petal: 'momentPetal' } as const;
+      const sounds = {
+        dumpling: 'momentDrops',
+        crumb: 'momentCrumb',
+        petal: 'momentPetal',
+      } as const;
       this.sound(of === 'letter' ? 'momentThrown' : sounds[of], at, isOwn);
       const angle = between(0, Math.PI * 2);
       const [dx, dz] = [Math.cos(angle) * 1.5, Math.sin(angle) * 1.1];
@@ -1219,27 +1231,36 @@ export class MomentShow {
     if (this.live.some((one) => one.who === who && one.kind === 'tiptoe')) return;
     for (const side of [0, 1]) {
       let steps = 0;
-      this.add(who, 'tiptoe', isIce ? 'moment-floe' : 'moment-slipper', side, SHOES.stays, at, (live) => {
-        const { bobber } = live.at;
-        const paces = live.age / SHOES.step + side;
-        // Each stands while the other goes.
-        const pace = Math.floor(paces / 2) * 2 + 2 * out((paces % 2) - 1 > 0 ? (paces % 2) - 1 : 0);
-        const angle = pace * 0.32 + side * 0.16;
-        const wide = SHOES.radius + (side === 0 ? -0.16 : 0.16);
-        const lift = Math.sin(Math.PI * share((paces % 2) - 1)) * 0.34;
-        const fades = Math.min(share(live.age / 0.3), share((live.lasts - live.age) / 0.4));
-        live.object.position.set(
-          bobber.x + Math.cos(angle) * wide,
-          this.level(bobber) + 0.05 + lift,
-          bobber.z + Math.sin(angle) * wide,
-        );
-        live.object.rotation.set(lift * 1.2, turnTo(-Math.sin(angle), Math.cos(angle)), 0);
-        live.object.scale.setScalar(Math.max(0.01, fades * 1.3));
-        const now = Math.floor(paces / 2);
-        if (now === steps) return;
-        steps = now;
-        this.options.ripple(live.object.position.x, live.object.position.z);
-      });
+      this.add(
+        who,
+        'tiptoe',
+        isIce ? 'moment-floe' : 'moment-slipper',
+        side,
+        SHOES.stays,
+        at,
+        (live) => {
+          const { bobber } = live.at;
+          const paces = live.age / SHOES.step + side;
+          // Each stands while the other goes.
+          const pace =
+            Math.floor(paces / 2) * 2 + 2 * out((paces % 2) - 1 > 0 ? (paces % 2) - 1 : 0);
+          const angle = pace * 0.32 + side * 0.16;
+          const wide = SHOES.radius + (side === 0 ? -0.16 : 0.16);
+          const lift = Math.sin(Math.PI * share((paces % 2) - 1)) * 0.34;
+          const fades = Math.min(share(live.age / 0.3), share((live.lasts - live.age) / 0.4));
+          live.object.position.set(
+            bobber.x + Math.cos(angle) * wide,
+            this.level(bobber) + 0.05 + lift,
+            bobber.z + Math.sin(angle) * wide,
+          );
+          live.object.rotation.set(lift * 1.2, turnTo(-Math.sin(angle), Math.cos(angle)), 0);
+          live.object.scale.setScalar(Math.max(0.01, fades * 1.3));
+          const now = Math.floor(paces / 2);
+          if (now === steps) return;
+          steps = now;
+          this.options.ripple(live.object.position.x, live.object.position.z);
+        },
+      );
     }
   }
 
