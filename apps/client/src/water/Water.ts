@@ -36,6 +36,19 @@ import { WAVES } from './waves';
 /** The width of the surface in metres, at the least, and the steps it grows in for a wider picture. */
 const SIZE = 96;
 const SIZE_STEP = 8;
+/**
+ * How far off everything is that was drawn before the water. It is copied from the picture of the
+ * world, and has to be kept as that one is: with the marks of `behind/glass.ts`.
+ */
+const soFar = new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type);
+soFar.format = THREE.DepthStencilFormat;
+/** Its types leave out the third thing it can be given. */
+const depthSoFar = viewportDepthTexture as unknown as (
+  uv: THREE.Node,
+  level: null,
+  into: THREE.DepthTexture,
+) => THREE.TextureNode;
+
 /** How far past the picture's edge it goes: it moves in whole cells, and waves rise over it. */
 const SPARE = 1.5;
 const CELL = 0.5;
@@ -341,7 +354,7 @@ export class Water {
     const waterViewZ = positionView.z;
     const depthAt = (uv: Vec2Node): FloatNode => {
       const sceneViewZ = orthographicDepthToViewZ(
-        viewportDepthTexture(uv).r,
+        depthSoFar(uv, null, soFar).r,
         cameraNear,
         cameraFar,
       );
