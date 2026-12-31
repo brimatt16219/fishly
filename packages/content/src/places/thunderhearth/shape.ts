@@ -194,12 +194,14 @@ const cut = (outline: Outline, axis: 0 | 1, at: number, side: 1 | -1): Corner[] 
     const t = da / (da - db);
     return [...kept, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]];
   });
-/** The lava of one part of the island: the lake and its river go through several. */
-export const poolsOf = (part: PartId): NonNullable<GroundData['pools']> => {
+/** What of an outline lies in a part; nothing, if none of it does. */
+export const inPart = (part: PartId, all: Outline): Corner[] => {
   const [minX, minZ, maxX, maxZ] = boxOf(part);
-  return LAVA.map((all) =>
-    cut(cut(cut(cut(all, 0, minX, 1), 0, maxX, -1), 1, minZ, 1), 1, maxZ, -1),
-  )
-    .filter((outline) => outline.length > 2)
-    .map((outline) => ({ habitat: OLD_FIRE, y: LEVEL.lava, outline }));
+  const own = cut(cut(cut(cut(all, 0, minX, 1), 0, maxX, -1), 1, minZ, 1), 1, maxZ, -1);
+  return own.length > 2 ? own : [];
 };
+/** The lava of one part of the island: the lake and its river go through several. */
+export const poolsOf = (part: PartId): NonNullable<GroundData['pools']> =>
+  LAVA.map((all) => inPart(part, all))
+    .filter((outline) => outline.length > 0)
+    .map((outline) => ({ habitat: OLD_FIRE, y: LEVEL.lava, outline }));

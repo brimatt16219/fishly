@@ -29,7 +29,7 @@ const SECRET = 'the-one-who-comes-after';
 const LUKEWARM = 'neither-hot-nor-cold';
 
 export const THUNDERHEARTH_FOLK: readonly Townsperson[] = [
-  by(-19.8, 72.4, {
+  by(-10.8, 56.2, {
     id: 'garnet-bellweather',
     name: 'Garnet Bellweather',
     role: 'Sells what will not burn',
@@ -55,7 +55,7 @@ export const THUNDERHEARTH_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  by(-12.2, 55.4, {
+  by(-20.8, 63.8, {
     id: 'phineas-strike',
     name: 'Phineas Strike',
     role: 'Counts them',
@@ -132,8 +132,8 @@ export const THUNDERHEARTH_FOLK: readonly Townsperson[] = [
 
 /** At Garnet Bellweather's: her scales before the stall, a sheet of copper that one sees oneself in, and the red rod. */
 export const THUNDERHEARTH_COUNTER = onThunderhearth(SHOP.x + 0.8, SHOP.z + 2.2);
-export const THUNDERHEARTH_MIRROR = onThunderhearth(-13.6, 69.8);
-export const THUNDERHEARTH_STAND = onThunderhearth(-12.6, 74.4);
+export const THUNDERHEARTH_MIRROR = onThunderhearth(-16.8, 53.8);
+export const THUNDERHEARTH_STAND = onThunderhearth(-9.6, 53.4);
 /** In the Ringing Room, by the water. */
 export const RINGING_STAND = inRoom('the-ringing-room', 3.6, 4.4);
 
@@ -535,7 +535,7 @@ export const THUNDERHEARTH_RODS: readonly Rod[] = [
     worth: 980_000,
     level: 112,
     stats: { lure: 90, luck: 290, control: -12, calm: 8, strength: 110_000 },
-    coat: { id: 'struckglass', chance: 0.14 },
+    coat: { id: 'struckglass', chance: 0.07 },
     gives: {
       heavier: 1.45,
       second: 0.1,

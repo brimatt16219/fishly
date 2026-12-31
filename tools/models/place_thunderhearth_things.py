@@ -128,6 +128,17 @@ def organ(m, v):
             if row and i % 3 == 1:
                 hexagon(faces, x, z, 0.34, high + 0.02, high - 0.05, 0, ("lavaOrange", "lavaRed"), None)
     faces.put(m)
+    # The breath that comes up between the pipes: seams of fire in the joints, which are what one sees of it by night.
+    glow = Faces()
+    for i in range(0, 30, 2):
+        t = (i + 0.5) / 30 * 2 - 1
+        x, tall = t * 11.5, (15.5 - 9.5 * abs(t) ** 1.3) * (0.16 + 0.34 * dice(i, 81))
+        z = 1.62 + 0.03 * x * x * 0.55
+        for k in range(3):
+            y0, y1 = tall * k / 3 + 0.2, tall * (k + 1) / 3
+            s0, s1 = 0.12 * (dice(i, k, 82) - 0.5), 0.12 * (dice(i, k + 1, 82) - 0.5)
+            glow.add(("lavaGold", "lavaOrange", "lavaRed")[k], [(x + s0 - 0.13, y0, z), (x + s0 + 0.13, y0, z), (x + s1 + 0.09 - 0.03 * k, y1, z - 0.05), (x + s1 - 0.09 + 0.03 * k, y1, z - 0.05)], (0, 0.2, 1))
+    glow.put(m, "flame")
     m.stands(23, 4)
 
 
@@ -235,6 +246,249 @@ def stack(m, v):
                 flower(heads, x + 0.3 * math.sin(k * 2.1), high + 0.12, z + 0.3 * math.cos(k * 2.1), 0.2, ("emberPetal", "emberGold", "emberRose")[(k + i) % 3])
     faces.put(m)
     heads.put(m, "leaves")
+
+
+# --- The square, the storm's own spots, and the shore ----------------------------------------------------
+
+
+@thing("flint-hearth")
+def hearth(m, v):
+    """The hearth of Emberwick: a ring of basalt with lava let in from below, a hood of copper over it on three legs, and a kettle."""
+    faces = Faces()
+    for k in range(14):
+        a = k / 14 * math.tau
+        hexagon(faces, 1.55 * math.sin(a), 1.55 * math.cos(a), 0.4, 0.62 + 0.26 * dice(k, 91), -0.2, a, (("flintPathPale", "flintStoneLight", "flintStone")[k % 3], "flintStone", "flintStoneDark"), None)
+    faces.put(m)
+    flat(m, ring(1.35, 12), 0.42).paint("lavaOrange").use("flame")
+    flat(m, ring(0.7, 8), 0.45).paint("lavaGold").use("flame")
+    for k in range(3):
+        a = k / 3 * math.tau + 0.52
+        tube(m, (1.75 * math.sin(a), 0.4, 1.75 * math.cos(a)), (0.95 * math.sin(a), 3.0, 0.95 * math.cos(a)), 0.09, 0.07, "wetCopperDark", 5)
+    m.lathe([(1.5, 2.75), (1.54, 2.88), (0.7, 3.7), (0.34, 4.9), (0.3, 5.5), (0.22, 5.5)], 10).paint("wetCopper")
+    m.lathe([(1.56, 2.72), (1.6, 2.9)], 10).paint("verdigris")
+    m.lathe([(0.36, 4.86), (0.5, 5.0), (0.36, 5.14)], 10).paint("verdigris")
+    m.cone(0.5, 0.45, 8).at(0, 5.7, 0).paint("verdigris")
+    tube(m, (0, 2.9, 0), (0, 1.7, 0), 0.025, 0.025, "iron", 3)
+    m.lathe([(0.12, 1.0), (0.34, 1.05), (0.4, 1.3), (0.26, 1.55), (0, 1.6)], 9).paint("cinderStem")
+    tube(m, (0.3, 1.2, 0), (0.62, 1.5, 0), 0.07, 0.04, "cinderStem", 4)
+    m.light(0, 1.6, 0)
+    m.stands(4)
+
+
+@thing("flint-awning", 2)
+def awning(m, v):
+    """A sail between two poles, for shade from a mountain that never goes out. One walks under it."""
+    dye, pale = (("coralRed", "emberGold"), ("nightViolet", "emberRose"))[v]
+    for x, y in ((-1.7, 2.9), (1.7, 2.6)):
+        tube(m, (x, 0, 0), (x * 1.04, y + 0.25, 0), 0.08, 0.06, "cinderStem", 5)
+        m.ball(0.1).at(x * 1.04, y + 0.2, 0).paint("crownGold")
+        m.rock(0.26, 0.2, 1).scale(1.2, 0.7, 1).at(x, 0, 0).paint("flintStone")
+    n = 6
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        sag = lambda t: 2.9 - 0.3 * t - 0.5 * math.sin(t * math.pi)
+        m.loft([[(-1.75 + 3.5 * t, sag(t) - dy + dz * 0.1, dz) for dz, dy in ((-1.05, 0), (1.05, 0.28), (1.05, 0.34), (-1.05, 0.06))] for t in (t0, t1)]).paint((dye, pale)[i % 2])
+    m.stands(0.4)
+
+
+@thing("flint-vent", 3)
+def vent(m, v):
+    """A small mouth in the ground, rusty at the lip, that breathes. The steam is the page's."""
+    size = (0.6, 0.85, 0.45)[v]
+    for k in range((1, 2, 3)[v]):
+        x, z = (0, 0) if k == 0 else (size * 1.7 * math.sin(k * 2.2 + v), size * 1.7 * math.cos(k * 2.2 + v))
+        s = size * (1 - 0.24 * k)
+        lip = lambda r, y, i: (x + r * math.sin(i / 9 * math.tau) * (0.88 + 0.24 * dice(i, k, v)), y * (0.86 + 0.3 * dice(i, k, v + 5)), z + r * math.cos(i / 9 * math.tau) * (0.88 + 0.24 * dice(i, k, v)))
+        rows = [[lip(r * s, y * s, i) for i in range(9)] for r, y in ((1.7, -0.05), (1.15, 0.42), (0.72, 0.8))]
+        m.loft(rows[:2]).paint(("flintStoneDark", "flintEarth", "flintStone")[k])
+        m.loft(rows[1:]).paint("flintRust")
+        flat(m, [(x + s * 0.6 * p, z + s * 0.6 * q) for p, q in ring(1, 8)], 0.8 * s * 0.9 + 0.05).paint("lavaRed").use("flame")
+    m.stands(size * 2.6)
+
+
+@thing("flint-pin", 2)
+def pin(m, v):
+    """A mast on the shoulder of the mountain for whatever comes down: bright copper with collars of glass, and round its foot the sand is glass."""
+    high = (11.0, 8.5)[v]
+    splash(m, (2.3, 1.8)[v], "glassPale", 9, 0.05)
+    for k in range(3):
+        a = k / 3 * math.tau + v
+        tube(m, (1.25 * math.sin(a), 0, 1.25 * math.cos(a)), (0, high * 0.42, 0), 0.1, 0.07, "wetCopperDark", 4)
+        m.rock(0.34, 0.24, 1).at(1.25 * math.sin(a), -0.05, 1.25 * math.cos(a)).paint(ROCK[k])
+    m.lathe([(0.2, 0), (0.18, high * 0.5), (0.07, high)], 7).paint("wetCopper")
+    for i, t in enumerate((0.5, 0.66, 0.82)):
+        m.lathe([(0.14, high * t - 0.16), (0.44 - 0.08 * i, high * t), (0.14, high * t + 0.16)], 8).paint(("verdigris", "glassGreen", "glassPale")[i])
+    for k in range(4):
+        a = k / 4 * math.tau + 0.4
+        tube(m, (0, high * 0.9, 0), (0.55 * math.sin(a), high * 0.97, 0.55 * math.cos(a)), 0.045, 0.015, "crownGold", 3)
+    m.cone(0.09, 1.0, 5).at(0, high - 0.05, 0).paint("crownGoldLight")
+    for k in range(4):
+        a = k * 1.7 + v
+        tube(m, (1.7 * math.sin(a), 0, 1.7 * math.cos(a)), (2.1 * math.sin(a), 0.7 + 0.6 * dice(k, v, 93), 2.1 * math.cos(a)), 0.13, 0.03, ("glassGreen", "paneRose")[k % 2], 4)
+    m.stands(1.6)
+
+
+@thing("flint-pool", 3)
+def tide_pool(m, v):
+    """A pool that the sea leaves in the black rock: weed, stars and small bright shells. In one of them the water shines by itself."""
+    size = (1.7, 2.3, 1.4)[v]
+    rim = [(p * (0.84 + 0.3 * dice(i, v, 1)), q * (0.84 + 0.3 * dice(i, v, 1))) for i, (p, q) in enumerate(ring(size, 11))]
+    for i, (x, z) in enumerate(rim):
+        m.rock(0.42 + 0.26 * dice(i, v, 2), 0.24, 1).scale(1.25, 0.6, 1).turn(i * 49).at(x * 1.08, -0.1, z * 1.08).paint(("flintStoneDark", "flintStone", "blackSandDark", "flintMossDark")[int(dice(i, v, 3) * 4)])
+    flat(m, rim, 0.05).paint("basinDeep" if v != 1 else "glassDeep")
+    water = flat(m, [(x * 0.8 + 0.1, z * 0.8) for x, z in rim], 0.08).paint(("glassDeep", "glassGreen", "stormShallow")[v])
+    if v == 1:
+        water.use("glow")
+    faces = Faces()
+    for k in range((5, 9, 4)[v]):
+        a, r = k * 2.4 + v, size * 0.22 * math.sqrt(k + 0.4)
+        x, z = r * math.sin(a), r * math.cos(a)
+        colour = ("coralRed", "glassPale", "emberGold", "emberRose")[(k + v) % 4]
+        for j in range(5):
+            b = j / 5 * math.tau + k
+            faces.add(colour, [(x, 0.11, z), (x + 0.09 * math.cos(b - 0.5), 0.1, z + 0.09 * math.sin(b - 0.5)), (x + 0.24 * math.cos(b), 0.1, z + 0.24 * math.sin(b)), (x + 0.09 * math.cos(b + 0.5), 0.1, z + 0.09 * math.sin(b + 0.5))], (0, 1, 0))
+    faces.put(m, "glow" if v == 1 else None)
+    m.stands(size * 2)
+
+
+@thing("flint-shingle", 3)
+def shingle(m, v):
+    """A drift of glass that the sea has rounded: green, pale and rose, on the black sand."""
+    faces = Faces()
+    for k in range((22, 30, 16)[v]):
+        a, r = k * 2.4, (0.95, 1.3, 0.7)[v] * math.sqrt(k / 20)
+        x, z, s = r * 1.7 * math.sin(a), r * math.cos(a), 0.09 + 0.13 * dice(k, v, 95)
+        colour = ("glassGreen", "glassPale", "emberRose", "glassWhite", "glassDeep", "paneRose")[int(dice(k, v, 96) * 6)]
+        y = s * 0.8
+        corners = [(x + s * 1.3 * math.cos(k + j * math.tau / 5), 0.0, z + s * math.sin(k + j * math.tau / 5)) for j in range(5)]
+        top = [(x + (px - x) * 0.5, y, z + (pz - z) * 0.5) for px, _, pz in corners]
+        faces.add(colour, top, (0, 1, 0))
+        for j in range(5):
+            faces.add(colour, [corners[j], corners[(j + 1) % 5], top[(j + 1) % 5], top[j]], (corners[j][0] - x, 0.6, corners[j][2] - z))
+    faces.put(m)
+
+
+@thing("flint-seagrass", 3)
+def sea_grass(m, v):
+    """Grass of the black shore, blown over by the storm: long, blue green, with rusty heads."""
+    faces = Faces()
+    for k in range((16, 22, 10)[v]):
+        a, r = k * 2.4, 0.16 * math.sqrt(k)
+        x, z, high = r * math.sin(a), r * math.cos(a), 0.6 + 0.75 * dice(k, v, 97)
+        lean = 0.35 + 0.3 * dice(k, v, 98)
+        for way in ((0.3, 0.4, 0.8), (-0.3, 0.4, -0.8)):
+            faces.add(("flintMossDark", "copperTurfDeep", "flintMoss")[k % 3], [(x - 0.06, 0, z), (x + 0.06, 0, z), (x + lean * 0.5 + 0.03, high * 0.7, z + 0.05), (x + lean * 0.5 - 0.05, high * 0.7, z + 0.05)], way)
+            faces.add("flintRust" if k % 4 == 0 else "flintMoss", [(x + lean * 0.5 - 0.05, high * 0.7, z + 0.05), (x + lean * 0.5 + 0.03, high * 0.7, z + 0.05), (x + lean, high, z + 0.1)], way)
+    faces.put(m, "leaves")
+    m.stands()
+
+
+@thing("flint-driftwood", 2)
+def driftwood(m, v):
+    """A tree that came by sea and was struck on the beach: silver wood at one end and green glass at the other."""
+    path = (((-1.9, 0.2, 0.2), (-0.7, 0.34, -0.1), (0.5, 0.3, 0.1), (1.7, 0.55, -0.1)), ((-1.4, 0.18, 0), (-0.3, 0.3, 0.2), (0.8, 0.42, 0), (1.4, 0.9, -0.2)))[v]
+    for i, (a, b) in enumerate(zip(path, path[1:])):
+        tube(m, a, b, 0.27 - i * 0.06, 0.22 - i * 0.06, ("ashLight", "ashLight", "glassGreen")[i], 6)
+    for k in range(4):
+        x, y, z = path[k % 3 + 1]
+        a = k * 1.8 + v
+        tube(m, (x, y, z), (x + 0.6 * math.cos(a), y + 0.5 + 0.4 * dice(k, v, 99), z + 0.6 * math.sin(a)), 0.09, 0.02, ("ashLight", "glassPale", "glassGreen", "glassPale")[k], 4)
+    m.stands(3, 0.8)
+
+
+@thing("flint-wreck", 1)
+def wreck(m, v):
+    """
+    A ship that lay on the black beach when it struck: half of her is still ribs of dark wood, and the
+    other half, towards +x, is the same ribs in glass, with the light still in them. 13 metres long, one can walk between.
+    """
+    n = 11
+    hull = lambda x: 2.7 * (1 - 0.72 * (abs(x + 0.4) / 7) ** 2.6)
+    high = lambda x: 3.0 + 0.05 * x * x
+    for i in range(n):
+        x = -6 + 12 * i / (n - 1)
+        glass = i >= 5
+        for side in (-1, 1):
+            tall = high(x) - (0 if glass else 1.5 * dice(i, side, 101))
+            spots = [(0, 0.1), (0.72, 0.34), (1.0, 1.1), (1.06, 2.0), (0.92, tall)]
+            for k, ((w0, y0), (w1, y1)) in enumerate(zip(spots, spots[1:])):
+                colour = ("glassDeep", "glassGreen", "paneRose" if i % 3 == 0 else "glassGreen", "glassPale")[k] if glass else ("wreckDeckDark", "wreckHull", "wreckHull", "wreckDeckDark")[k]
+                tube(m, (x, y0, side * hull(x) * w0), (x + 0.1 * k, y1, side * hull(x) * w1), 0.27 - k * 0.03, 0.25 - k * 0.04, colour, 5)
+        if glass and i % 2:
+            m.ball(0.15).at(x + 0.4, high(x) - 0.05, 0.92 * hull(x)).paint("glassWhite").use("glow")
+    for a, b, thick, colour in (((-6.6, 0.1, 0), (0, 0.12, 0), 0.34, "wreckHull"), ((0, 0.12, 0), (6.4, 0.3, 0), 0.34, "glassDeep"), ((6.4, 0.3, 0), (8.0, 2.4, 0), 0.32, "glassGreen"), ((8.0, 2.4, 0), (9.0, 5.4, 0), 0.24, "glassPale"), ((-6.6, 0.1, 0), (-7.5, 3.0, 0), 0.32, "wreckHull")):
+        tube(m, a, b, thick, thick * 0.7, colour, 5)
+    # Planks that hold still, three rows on the far side and one on the near.
+    for row, (y, w) in enumerate(((0.62, 0.9), (1.1, 1.02), (1.6, 1.06))):
+        for side in (-1, 1):
+            for i in range(n - 1):
+                if (side == 1 and row > 0 and i not in (0, 1, 8, 9)) or dice(i * 7 + row, side, 107) < 0.16 + 0.1 * row:
+                    continue
+                x0, x1 = -6 + 1.2 * i, -4.8 + 1.2 * i
+                a, b = (x0, y, side * hull(x0) * w * 1.06), (x1, y, side * hull(x1) * w * 1.06)
+                m.loft([[(q[0], q[1] + dy, q[2] + dz) for dy, dz in ((-0.2, -0.05), (0.2, -0.05), (0.2, 0.05), (-0.2, 0.05))] for q in (a, b)]).paint(("glassGreen", "glassPale", "glassDeep")[(i + row) % 3] if i > 4 else ("wreckDeckDark", "wreckHull")[(i + row) % 2])
+    strike(m, (1.2, 0.2, 0), (0.12, 1, 0.05), 9, 0.4, 2, 0.5)
+    for k in range(7):
+        a = k * 2.1
+        tube(m, (1.2 + 0.7 * math.sin(a), 0, 0.7 * math.cos(a)), (1.2 + 1.5 * math.sin(a), 0.5 + dice(k, 102), 1.5 * math.cos(a)), 0.16, 0.03, ("glassGreen", "glassPale", "emberRose")[k % 3], 4)
+    m.stands(12, 4)
+
+
+@thing("flint-needle", 1, sits="water")
+def needle(m, v):
+    """A stack in the sea that was struck so often that its upper half is glass: 17 metres high, and it leans to where it came from."""
+    rows = []
+    for t, r in ((-0.08, 3.4), (0.06, 2.7), (0.24, 2.0), (0.4, 1.9), (0.56, 1.5), (0.74, 0.95), (0.9, 0.45), (1, 0.05)):
+        lean = 2.0 * t * t
+        rows.append([(lean + p * (0.82 + 0.36 * dice(i, round(t * 30), 103)), 17 * t, q * (0.82 + 0.36 * dice(i, round(t * 30), 104))) for i, (p, q) in enumerate(ring(r, 8))])
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
+        m.loft([a, b]).paint(("blackSandDark", "flintStoneDark", "flintStone", "glassDeep", "glassGreen", "glassGreen", "glassPale")[i])
+    for k in range(9):
+        a, t = k * 2.4, 0.42 + 0.05 * k
+        x, z, y = 1.8 * math.sin(a) * (1.1 - t), 1.8 * math.cos(a) * (1.1 - t), 17 * t
+        tube(m, (x + 2 * t * t, y, z), (x * 2.2 + 2 * t * t, y + 1.4 + dice(k, 105), z * 2.2), 0.22, 0.03, ("paneRose", "glassPale", "glassGreen")[k % 3], 4)
+    m.ball(0.5).at(1.7, 15.4, 0).paint("glassWhite").use("glow")
+    faces = Faces()
+    for k in range(9):
+        a = k * 0.7
+        hexagon(faces, 3.4 * math.sin(a), 3.4 * math.cos(a), 0.8, 0.5 + 2.4 * dice(k, 106), -1.4, 0.2, ("flintStoneLight", "flintStone", "flintStoneDark"), None)
+    faces.put(m)
+
+
+#: The seven that ring: how high each is, the lowest note first, and the light in it.
+NOTES = ("glassDeep", "glassGreen", "glassPale", "glassWhite", "emberRose", "paneRose", "oddRose")
+
+
+@thing("flint-ringing", 7)
+def ringing_tree(m, v):
+    """
+    One of the seven great trees that ring. The lower its note, the taller and thicker: from 9 metres to
+    5, with a ring of drops round its crown, all of one colour, and a hammer on a chain at the height of a hand.
+    """
+    high, thick, colour = 9.2 - v * 0.7, 0.56 - v * 0.045, NOTES[v]
+    fork = (0.2, high * 0.52, 0.1)
+    tube(m, (0, -0.2, 0), fork, thick, thick * 0.7, "glassDeep", 7)
+    for k in range(5):
+        a = k / 5 * math.tau + v
+        out, y = 1.7 + 0.8 * dice(k, v, 111), high * (0.84 + 0.16 * dice(k, v, 112))
+        bend = (fork[0] + out * 0.55 * math.sin(a), high * 0.72, fork[2] + out * 0.55 * math.cos(a))
+        tip = (fork[0] + out * math.sin(a), y, fork[2] + out * math.cos(a))
+        tube(m, fork, bend, thick * 0.6, thick * 0.36, "glassGreen", 5)
+        tube(m, bend, tip, thick * 0.36, 0.05, colour, 5)
+        for j in range(3):
+            t = 0.35 + 0.3 * j
+            x, z = bend[0] + (tip[0] - bend[0]) * t, bend[2] + (tip[2] - bend[2]) * t
+            top = bend[1] + (tip[1] - bend[1]) * t
+            long = 0.5 + 0.5 * dice(k, j, v)
+            tube(m, (x, top, z), (x, top - long, z), 0.02, 0.02, "glassWhite", 3)
+            m.lathe([(0, -0.34), (0.15, -0.2), (0.11, 0), (0, 0.12)], 6).at(x, top - long, z).paint(colour).use("glow")
+    # Rings of copper round the trunk, as many as its number.
+    for k in range(v + 1):
+        m.lathe([(thick * 0.98, 0), (thick * 1.12, 0.05), (thick * 0.98, 0.1)], 9).at(0.05, 0.7 + k * 0.17, 0.03).paint("crownGold" if k % 2 else "wetCopper")
+    for k in range(5):
+        a = k / 5 * math.tau + 0.4
+        tube(m, (thick * 0.6 * math.sin(a), 0.5, thick * 0.6 * math.cos(a)), (1.25 * math.sin(a), -0.08, 1.25 * math.cos(a)), thick * 0.4, 0.05, ("glassDeep", colour)[k % 2], 4)
+    m.stands(1.1)
 
 
 # --- What grows ----------------------------------------------------------------------------------------
@@ -380,6 +634,23 @@ def house(m, v):
         tube(m, ((r + 0.6) * math.sin(a), high, (r + 0.6) * math.cos(a)), (0.4 * math.sin(a), high + 1.8, 0.4 * math.cos(a)), 0.05, 0.05, edge, 3)
     m.lathe([(0.34, high + 1.7), (0.42, high + 2.3), (0.5, high + 2.35), (0.3, high + 2.35)], 8).paint("flintStoneDark")
     m.box(0.36, 0.05, 0.36).at(0, high + 2.33, 0).paint("lavaOrange").use("flame")
+    # The rod on the roof, with a ball of glass that keeps a little of each stroke, and its wire down to the ground.
+    a = (0.9, -0.8, 2.5, -2.3)[v]
+    x, z = r * 0.55 * math.sin(a), r * 0.55 * math.cos(a)
+    tube(m, (x, high + 0.9, z), (x, high + 3.7, z), 0.07, 0.03, "wetCopper", 4)
+    m.ball(0.17).at(x, high + 2.85, z).paint("glassPale")
+    m.cone(0.07, 0.5, 5).at(x, high + 3.6, z).paint("crownGoldLight")
+    far = r + 0.7
+    tube(m, (x, high + 1.3, z), (far * math.sin(a), high - 0.1, far * math.cos(a)), 0.035, 0.035, "wetCopperDark", 3)
+    tube(m, (far * math.sin(a), high - 0.1, far * math.cos(a)), (far * math.sin(a), 0, far * math.cos(a)), 0.035, 0.035, "wetCopperDark", 3)
+    # A cloth over the door, held out by two arms.
+    dye = ("coralRed", "emberGold", "glassGreen", "nightViolet")[v]
+    for i in range(5):
+        w = 2.1 / 5
+        x0 = -1.05 + i * w
+        rows = ((high - 0.42, r + 0.05), (high - 0.62, r + 0.85), (high - 0.86, r + 1.3))
+        for (y0, z0), (y1, z1) in zip(rows, rows[1:]):
+            m.loft([[(q, y0, z0), (q, y1, z1), (q, y1 - 0.05, z1), (q, y0 - 0.05, z0)] for q in (x0, x0 + w)]).paint(dye if i % 2 == 0 else "porcelain")
     m.box(1.25, 1.85, 0.4).at(0, 0, r * 0.95).paint("flintStoneDark")
     m.box(0.95, 1.62, 0.1).at(0, 0.02, r * 0.95 + 0.2).paint("cinderStem")
     m.box(0.12, 0.12, 0.08).at(0.3, 0.8, r * 0.95 + 0.26).paint("crownGold")
@@ -425,7 +696,7 @@ def bench(m, v):
     m.stands(2.3, 0.7)
 
 
-@thing("flint-raft", sits="water")
+@model("line-pumice-raft", "islet-lines", sits="water")
 def raft(m, v):
     """The slab of pumice that people ride, its deck at 0.5, with a rail and a mast with a lamp."""
     rows = []

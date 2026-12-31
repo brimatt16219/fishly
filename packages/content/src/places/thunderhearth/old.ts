@@ -7,7 +7,7 @@ import { offJetty } from '../simmerdown/at.ts';
 import { SLAGWATER_CUT } from '../slagwaterCut.ts';
 import type { PlaceData } from '../types.ts';
 import { JETTIES, LEVEL, moved, type OldSpot, placed, SPOTS } from './at.ts';
-import { ROOTS } from './shape.ts';
+import { inPart, ROOTS } from './shape.ts';
 
 /**
  * The four old places that Thunderhearth grew round, each as it was about its own middle and put
@@ -36,14 +36,27 @@ const put = (at: OldSpot, place: PlaceData) => ({
   blocking: place.blocking ?? {},
 });
 
+const ROCK = moved('slagwater-cut', SLAGWATER_CUT.land.rock ?? []);
+const OLD_CUT = put('slagwater-cut', SLAGWATER_CUT);
+const crustIn = (part: 'south' | 'cut') =>
+  OLD_CUT.pools.flatMap((pool) => {
+    const outline = inPart(part, pool.outline);
+    return outline.length > 0 ? [{ ...pool, outline }] : [];
+  });
+/** The corner of the old rock, and of its crust, that reaches over the wedge between the rivers. */
+export const CUT_CORNER = {
+  land: { 'cut-corner': inPart('south', ROCK) },
+  pools: crustIn('south'),
+};
 export const CUT = {
-  ...put('slagwater-cut', SLAGWATER_CUT),
+  ...OLD_CUT,
+  pools: crustIn('cut'),
   shore: placed('slagwater-cut', SLAGWATER_CUT.shore),
   walkways: placed('slagwater-cut', SLAGWATER_CUT.walkways ?? []),
   lamps: placed('slagwater-cut', SLAGWATER_CUT.lamps ?? []),
   things: placed('slagwater-cut', SLAGWATER_CUT.things),
   afloat: placed('slagwater-cut', SLAGWATER_CUT.afloat ?? []),
-  land: { 'cut-rock': moved('slagwater-cut', SLAGWATER_CUT.land.rock ?? []) },
+  land: { 'cut-rock': inPart('cut', ROCK) },
   waters: SLAGWATER_CUT.waters.map((water) => ({
     ...water,
     outline: moved('slagwater-cut', water.outline),

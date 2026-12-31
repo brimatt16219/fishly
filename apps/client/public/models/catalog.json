@@ -305,7 +305,8 @@
   "islet-thunderhearth-arches": "islet-thunderhearth-arches.glb",
   "islet-thunderhearth-copper": "islet-thunderhearth-copper.glb",
   "islet-thunderhearth-cone": "islet-thunderhearth-cone.glb",
-  "islet-thunderhearth": "islet-thunderhearth.glb"
+  "islet-thunderhearth": "islet-thunderhearth.glb",
+  "inside-thunderhearth": "inside-thunderhearth.glb"
  },
  "models": [
   {
@@ -215655,7 +215656,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-south__0",
-     "triangles": 5731,
+     "triangles": 6959,
      "min": [
       -61.4,
       -6.5,
@@ -215683,7 +215684,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-middle__0",
-     "triangles": 6436,
+     "triangles": 8155,
      "min": [
       -39.4,
       -6.5,
@@ -215711,7 +215712,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-cut__0",
-     "triangles": 2508,
+     "triangles": 3109,
      "min": [
       22.269,
       -6.5,
@@ -215739,7 +215740,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-glass__0",
-     "triangles": 1863,
+     "triangles": 2428,
      "min": [
       22.6,
       -6.5,
@@ -215767,7 +215768,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-pipes__0",
-     "triangles": 5738,
+     "triangles": 6592,
      "min": [
       -39.4,
       -6.5,
@@ -215775,7 +215776,7 @@
      ],
      "max": [
       39.4,
-      12,
+      12.0,
       -12.6
      ],
      "lights": [],
@@ -215795,7 +215796,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-flint__0",
-     "triangles": 4928,
+     "triangles": 6952,
      "min": [
       -83.4,
       -6.5,
@@ -215823,7 +215824,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-back__0",
-     "triangles": 1582,
+     "triangles": 1681,
      "min": [
       -118.232,
       -6.5,
@@ -215851,7 +215852,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-garden__0",
-     "triangles": 4966,
+     "triangles": 6431,
      "min": [
       -121.093,
       -6.5,
@@ -215879,7 +215880,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-arches__0",
-     "triangles": 1863,
+     "triangles": 2071,
      "min": [
       -127.245,
       -6.5,
@@ -215907,7 +215908,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-copper__0",
-     "triangles": 6791,
+     "triangles": 7820,
      "min": [
       4.6,
       -6.5,
@@ -215935,7 +215936,7 @@
    "variants": [
     {
      "node": "flint-cone__0",
-     "triangles": 3856,
+     "triangles": 4074,
      "min": [
       -41.504,
       0.6,
@@ -215943,15 +215944,15 @@
      ],
      "max": [
       41.016,
-      74,
+      74.0,
       41.81
      ],
      "lights": [],
      "feet": [
-      -40,
-      -40,
-      40,
-      40
+      -40.0,
+      -40.0,
+      40.0,
+      40.0
      ]
     }
    ]
@@ -216404,7 +216405,7 @@
    "variants": [
     {
      "node": "flint-organ__0",
-     "triangles": 1288,
+     "triangles": 1378,
      "min": [
       -12.118,
       -0.3,
@@ -216418,9 +216419,9 @@
      "lights": [],
      "feet": [
       -11.5,
-      -2,
+      -2.0,
       11.5,
-      2
+      2.0
      ]
     }
    ]
@@ -217075,7 +217076,7 @@
    "variants": [
     {
      "node": "flint-house__0",
-     "triangles": 480,
+     "triangles": 656,
      "min": [
       -3.127,
       -0.2,
@@ -217083,8 +217084,8 @@
      ],
      "max": [
       3.127,
-      4.68,
-      3.2
+      6.4,
+      3.8
      ],
      "lights": [],
      "feet": [
@@ -217096,7 +217097,7 @@
     },
     {
      "node": "flint-house__1",
-     "triangles": 480,
+     "triangles": 656,
      "min": [
       -2.73,
       -0.2,
@@ -217104,8 +217105,8 @@
      ],
      "max": [
       2.717,
-      5.08,
-      2.8
+      6.8,
+      3.4
      ],
      "lights": [],
      "feet": [
@@ -217117,7 +217118,7 @@
     },
     {
      "node": "flint-house__2",
-     "triangles": 480,
+     "triangles": 656,
      "min": [
       -3.724,
       -0.2,
@@ -217125,8 +217126,8 @@
      ],
      "max": [
       3.713,
-      4.78,
-      3.8
+      6.5,
+      4.4
      ],
      "lights": [],
      "feet": [
@@ -217138,7 +217139,7 @@
     },
     {
      "node": "flint-house__3",
-     "triangles": 480,
+     "triangles": 656,
      "min": [
       -2.426,
       -0.2,
@@ -217146,8 +217147,8 @@
      ],
      "max": [
       2.427,
-      4.48,
-      2.5
+      6.2,
+      3.1
      ],
      "lights": [],
      "feet": [
@@ -217222,12 +217223,12 @@
    ]
   },
   {
-   "name": "flint-raft",
-   "group": "islet-thunderhearth",
+   "name": "line-pumice-raft",
+   "group": "islet-lines",
    "sits": "water",
    "variants": [
     {
-     "node": "flint-raft__0",
+     "node": "line-pumice-raft__0",
      "triangles": 242,
      "min": [
       -1.736,
@@ -217236,12 +217237,12 @@
      ],
      "max": [
       1.616,
-      3,
+      3.0,
       2.387
      ],
      "lights": [
       [
-       0,
+       0.0,
        2.7,
        -1.75
       ]
@@ -217251,6 +217252,1906 @@
       -2.361,
       1.616,
       2.387
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-garnet-bellweather",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-garnet-bellweather__0",
+     "triangles": 268,
+     "min": [
+      -0.596,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.571,
+      1.817,
+      0.732
+     ],
+     "lights": [],
+     "feet": [
+      -0.596,
+      -0.24,
+      0.55,
+      0.657
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-garnet-bellweather-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-garnet-bellweather-head__0",
+     "triangles": 372,
+     "min": [
+      -0.344,
+      0.02,
+      -0.31
+     ],
+     "max": [
+      0.344,
+      0.76,
+      0.301
+     ],
+     "lights": [],
+     "feet": [
+      -0.344,
+      -0.31,
+      0.344,
+      0.301
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-phineas-strike",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-phineas-strike__0",
+     "triangles": 448,
+     "min": [
+      -0.551,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.405,
+      1.369,
+      0.571
+     ],
+     "lights": [],
+     "feet": [
+      -0.551,
+      -0.325,
+      0.405,
+      0.571
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-phineas-strike-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-phineas-strike-head__0",
+     "triangles": 276,
+     "min": [
+      -0.402,
+      0.02,
+      -0.422
+     ],
+     "max": [
+      0.384,
+      0.86,
+      0.286
+     ],
+     "lights": [],
+     "feet": [
+      -0.402,
+      -0.422,
+      0.384,
+      0.286
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-persis-tyne",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-persis-tyne__0",
+     "triangles": 254,
+     "min": [
+      -0.589,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.61,
+      2.436,
+      0.652
+     ],
+     "lights": [],
+     "feet": [
+      -0.589,
+      -0.315,
+      0.61,
+      0.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-persis-tyne-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-persis-tyne-head__0",
+     "triangles": 256,
+     "min": [
+      -0.348,
+      -0.32,
+      -0.325
+     ],
+     "max": [
+      0.439,
+      0.54,
+      0.288
+     ],
+     "lights": [],
+     "feet": [
+      -0.348,
+      -0.325,
+      0.439,
+      0.288
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-emmeline-rodd",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-emmeline-rodd__0",
+     "triangles": 416,
+     "min": [
+      -0.464,
+      0.0,
+      -0.384
+     ],
+     "max": [
+      0.688,
+      1.29,
+      0.874
+     ],
+     "lights": [],
+     "feet": [
+      -0.464,
+      -0.384,
+      0.688,
+      0.874
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-emmeline-rodd-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-emmeline-rodd-head__0",
+     "triangles": 278,
+     "min": [
+      -0.418,
+      0.02,
+      -0.46
+     ],
+     "max": [
+      0.418,
+      1.07,
+      0.417
+     ],
+     "lights": [],
+     "feet": [
+      -0.418,
+      -0.46,
+      0.418,
+      0.417
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room__0",
+     "triangles": 1060,
+     "min": [
+      -11.182,
+      0.0,
+      -10.787
+     ],
+     "max": [
+      11.588,
+      1.24,
+      9.582
+     ],
+     "lights": [],
+     "feet": [
+      -11.182,
+      -10.787,
+      11.588,
+      9.582
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-0",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-0__0",
+     "triangles": 416,
+     "min": [
+      -4.209,
+      1.0,
+      -10.885
+     ],
+     "max": [
+      7.686,
+      7.83,
+      -8.611
+     ],
+     "lights": [],
+     "feet": [
+      -4.209,
+      -10.885,
+      7.686,
+      -8.611
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-1",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-1__0",
+     "triangles": 320,
+     "min": [
+      -10.869,
+      1.0,
+      -10.078
+     ],
+     "max": [
+      -3.795,
+      7.007,
+      -3.39
+     ],
+     "lights": [],
+     "feet": [
+      -10.869,
+      -10.078,
+      -3.795,
+      -3.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-2",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-2__0",
+     "triangles": 188,
+     "min": [
+      -11.27,
+      1.0,
+      -3.787
+     ],
+     "max": [
+      -10.118,
+      7.052,
+      1.964
+     ],
+     "lights": [],
+     "feet": [
+      -11.27,
+      -3.787,
+      -10.118,
+      1.964
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-3",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-3__0",
+     "triangles": 376,
+     "min": [
+      -11.272,
+      1.0,
+      1.591
+     ],
+     "max": [
+      -3.191,
+      7.052,
+      9.672
+     ],
+     "lights": [],
+     "feet": [
+      -11.272,
+      1.591,
+      -3.191,
+      9.672
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-4",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-4__0",
+     "triangles": 256,
+     "min": [
+      -3.553,
+      1.0,
+      8.855
+     ],
+     "max": [
+      4.753,
+      7.927,
+      9.705
+     ],
+     "lights": [],
+     "feet": [
+      -3.553,
+      8.855,
+      4.753,
+      9.705
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-5",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-5__0",
+     "triangles": 188,
+     "min": [
+      4.387,
+      1.0,
+      5.388
+     ],
+     "max": [
+      9.604,
+      7.275,
+      9.657
+     ],
+     "lights": [],
+     "feet": [
+      4.387,
+      5.388,
+      9.604,
+      9.657
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-6",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-6__0",
+     "triangles": 376,
+     "min": [
+      9.004,
+      1.0,
+      -4.788
+     ],
+     "max": [
+      11.684,
+      7.83,
+      5.913
+     ],
+     "lights": [],
+     "feet": [
+      9.004,
+      -4.788,
+      11.684,
+      5.913
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-ringing-room-wall-7",
+   "group": "inside-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-ringing-room-wall-7__0",
+     "triangles": 188,
+     "min": [
+      7.187,
+      1.0,
+      -9.208
+     ],
+     "max": [
+      11.254,
+      7.052,
+      -4.387
+     ],
+     "lights": [],
+     "feet": [
+      7.187,
+      -9.208,
+      11.254,
+      -4.387
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-crown",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-crown__0",
+     "triangles": 484,
+     "min": [
+      -6.888,
+      0.0,
+      -0.651
+     ],
+     "max": [
+      7.26,
+      8.563,
+      1.507
+     ],
+     "lights": [],
+     "feet": [
+      -6.5,
+      -0.8,
+      6.5,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-bolt",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-bolt__0",
+     "triangles": 312,
+     "min": [
+      -1.212,
+      -0.087,
+      -0.906
+     ],
+     "max": [
+      1.32,
+      5.638,
+      1.006
+     ],
+     "lights": [
+      [
+       0.0,
+       2.6,
+       0.3
+      ]
+     ],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-bowls",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-bowls__0",
+     "triangles": 752,
+     "min": [
+      -2.4,
+      0.0,
+      -0.65
+     ],
+     "max": [
+      2.4,
+      1.266,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -2.4,
+      -0.7,
+      2.4,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-shard",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-shard__0",
+     "triangles": 140,
+     "min": [
+      -0.978,
+      0.0,
+      -1.099
+     ],
+     "max": [
+      0.776,
+      2.774,
+      0.599
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "node": "ringing-shard__1",
+     "triangles": 196,
+     "min": [
+      -0.797,
+      0.0,
+      -1.221
+     ],
+     "max": [
+      1.052,
+      1.806,
+      1.14
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "node": "ringing-shard__2",
+     "triangles": 112,
+     "min": [
+      -0.874,
+      0.0,
+      -0.814
+     ],
+     "max": [
+      0.476,
+      3.496,
+      0.651
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-lamp",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-lamp__0",
+     "triangles": 188,
+     "min": [
+      -0.373,
+      -0.004,
+      -0.373
+     ],
+     "max": [
+      0.373,
+      2.52,
+      0.373
+     ],
+     "lights": [
+      [
+       0.1,
+       2.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-drops",
+   "group": "inside-thunderhearth",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "ringing-drops__0",
+     "triangles": 288,
+     "min": [
+      -0.932,
+      -2.954,
+      -0.794
+     ],
+     "max": [
+      0.917,
+      0.0,
+      1.034
+     ],
+     "lights": [],
+     "feet": [
+      -0.932,
+      -0.794,
+      0.917,
+      1.034
+     ]
+    },
+    {
+     "node": "ringing-drops__1",
+     "triangles": 192,
+     "min": [
+      -0.756,
+      -2.396,
+      -0.443
+     ],
+     "max": [
+      0.659,
+      0.0,
+      0.815
+     ],
+     "lights": [],
+     "feet": [
+      -0.756,
+      -0.443,
+      0.659,
+      0.815
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ringing-door",
+   "group": "inside-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ringing-door__0",
+     "triangles": 80,
+     "min": [
+      -1.565,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      1.565,
+      3.8,
+      0.85
+     ],
+     "lights": [],
+     "feet": [
+      -1.45,
+      -0.5,
+      1.45,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "name": "piece-lava-lamp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "piece-lava-lamp__0",
+     "triangles": 390,
+     "min": [
+      -0.228,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.228,
+      1.4,
+      0.24
+     ],
+     "lights": [
+      [
+       0.0,
+       1.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.228,
+      -0.24,
+      0.228,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "piece-seven-bowls",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "piece-seven-bowls__0",
+     "triangles": 936,
+     "min": [
+      -0.62,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.636,
+      0.738,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.25,
+      0.636,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "piece-floating-table",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "piece-floating-table__0",
+     "triangles": 520,
+     "min": [
+      -0.535,
+      -0.013,
+      -0.543
+     ],
+     "max": [
+      0.488,
+      0.92,
+      0.539
+     ],
+     "lights": [],
+     "feet": [
+      -0.535,
+      -0.543,
+      0.488,
+      0.539
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-hearth",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-hearth__0",
+     "triangles": 600,
+     "min": [
+      -1.901,
+      -0.2,
+      -1.95
+     ],
+     "max": [
+      1.901,
+      6.15,
+      1.95
+     ],
+     "lights": [
+      [
+       0.0,
+       1.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.0,
+      -2.0,
+      2.0,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-awning",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-awning__0",
+     "triangles": 200,
+     "min": [
+      -2.004,
+      -0.002,
+      -1.05
+     ],
+     "max": [
+      1.966,
+      3.3,
+      1.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    },
+    {
+     "node": "flint-awning__1",
+     "triangles": 200,
+     "min": [
+      -1.924,
+      -0.002,
+      -1.05
+     ],
+     "max": [
+      1.998,
+      3.3,
+      1.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-vent",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-vent__0",
+     "triangles": 70,
+     "min": [
+      -0.924,
+      -0.035,
+      -0.948
+     ],
+     "max": [
+      0.898,
+      0.554,
+      0.898
+     ],
+     "lights": [],
+     "feet": [
+      -0.78,
+      -0.78,
+      0.78,
+      0.78
+     ]
+    },
+    {
+     "node": "flint-vent__1",
+     "triangles": 140,
+     "min": [
+      -1.288,
+      -0.049,
+      -2.522
+     ],
+     "max": [
+      1.578,
+      0.784,
+      1.348
+     ],
+     "lights": [],
+     "feet": [
+      -1.105,
+      -1.105,
+      1.105,
+      1.105
+     ]
+    },
+    {
+     "node": "flint-vent__2",
+     "triangles": 210,
+     "min": [
+      -1.243,
+      -0.026,
+      -0.893
+     ],
+     "max": [
+      0.782,
+      0.414,
+      1.166
+     ],
+     "lights": [],
+     "feet": [
+      -0.585,
+      -0.585,
+      0.585,
+      0.585
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-pin",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-pin__0",
+     "triangles": 514,
+     "min": [
+      -2.273,
+      -0.2,
+      -2.054
+     ],
+     "max": [
+      2.43,
+      11.95,
+      2.126
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    },
+    {
+     "node": "flint-pin__1",
+     "triangles": 514,
+     "min": [
+      -2.025,
+      -0.2,
+      -2.043
+     ],
+     "max": [
+      2.243,
+      9.45,
+      2.091
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-pool",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-pool__0",
+     "triangles": 376,
+     "min": [
+      -2.603,
+      -0.1,
+      -2.391
+     ],
+     "max": [
+      2.244,
+      0.559,
+      2.624
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "node": "flint-pool__1",
+     "triangles": 416,
+     "min": [
+      -2.992,
+      -0.1,
+      -2.992
+     ],
+     "max": [
+      3.68,
+      0.583,
+      3.447
+     ],
+     "lights": [],
+     "feet": [
+      -2.3,
+      -2.3,
+      2.3,
+      2.3
+     ]
+    },
+    {
+     "node": "flint-pool__2",
+     "triangles": 366,
+     "min": [
+      -2.167,
+      -0.1,
+      -2.04
+     ],
+     "max": [
+      2.136,
+      0.609,
+      1.874
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -1.4,
+      1.4,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-shingle",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-shingle__0",
+     "triangles": 286,
+     "min": [
+      -1.507,
+      0.0,
+      -1.006
+     ],
+     "max": [
+      1.758,
+      0.176,
+      1.074
+     ],
+     "lights": [],
+     "feet": [
+      -1.507,
+      -1.006,
+      1.758,
+      1.074
+     ]
+    },
+    {
+     "node": "flint-shingle__1",
+     "triangles": 390,
+     "min": [
+      -2.701,
+      0.0,
+      -1.583
+     ],
+     "max": [
+      2.543,
+      0.174,
+      1.54
+     ],
+     "lights": [],
+     "feet": [
+      -2.701,
+      -1.583,
+      2.543,
+      1.54
+     ]
+    },
+    {
+     "node": "flint-shingle__2",
+     "triangles": 208,
+     "min": [
+      -1.258,
+      0.0,
+      -0.619
+     ],
+     "max": [
+      1.084,
+      0.17,
+      0.642
+     ],
+     "lights": [],
+     "feet": [
+      -1.258,
+      -0.619,
+      1.084,
+      0.642
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-seagrass",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-seagrass__0",
+     "triangles": 96,
+     "min": [
+      -0.675,
+      0.0,
+      -0.479
+     ],
+     "max": [
+      1.11,
+      1.24,
+      0.663
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "flint-seagrass__1",
+     "triangles": 132,
+     "min": [
+      -0.675,
+      0.0,
+      -0.659
+     ],
+     "max": [
+      1.204,
+      1.291,
+      0.827
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "flint-seagrass__2",
+     "triangles": 60,
+     "min": [
+      -0.436,
+      0.0,
+      -0.444
+     ],
+     "max": [
+      0.992,
+      1.227,
+      0.525
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-driftwood",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-driftwood__0",
+     "triangles": 108,
+     "min": [
+      -1.972,
+      -0.065,
+      -0.578
+     ],
+     "max": [
+      1.772,
+      1.43,
+      0.697
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.4,
+      1.5,
+      0.4
+     ]
+    },
+    {
+     "node": "flint-driftwood__1",
+     "triangles": 108,
+     "min": [
+      -1.451,
+      -0.065,
+      -0.808
+     ],
+     "max": [
+      1.468,
+      1.505,
+      0.721
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.4,
+      1.5,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-wreck",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-wreck__0",
+     "triangles": 2352,
+     "min": [
+      -7.683,
+      -0.214,
+      -3.082
+     ],
+     "max": [
+      9.141,
+      15.407,
+      3.028
+     ],
+     "lights": [],
+     "feet": [
+      -6.0,
+      -2.0,
+      6.0,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-needle",
+   "group": "islet-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-needle__0",
+     "triangles": 468,
+     "min": [
+      -4.099,
+      -1.4,
+      -4.004
+     ],
+     "max": [
+      4.109,
+      17.0,
+      4.184
+     ],
+     "lights": [],
+     "feet": [
+      -4.099,
+      -4.004,
+      4.109,
+      4.184
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-ringing",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-ringing__0",
+     "triangles": 774,
+     "min": [
+      -2.246,
+      -0.224,
+      -1.815
+     ],
+     "max": [
+      2.647,
+      9.21,
+      2.124
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__1",
+     "triangles": 824,
+     "min": [
+      -1.699,
+      -0.224,
+      -1.724
+     ],
+     "max": [
+      1.845,
+      8.146,
+      2.166
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__2",
+     "triangles": 874,
+     "min": [
+      -1.684,
+      -0.223,
+      -1.708
+     ],
+     "max": [
+      2.42,
+      7.659,
+      2.044
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__3",
+     "triangles": 924,
+     "min": [
+      -1.572,
+      -0.224,
+      -1.813
+     ],
+     "max": [
+      2.396,
+      7.1,
+      2.352
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__4",
+     "triangles": 974,
+     "min": [
+      -1.639,
+      -0.223,
+      -1.725
+     ],
+     "max": [
+      2.474,
+      6.253,
+      2.049
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__5",
+     "triangles": 1024,
+     "min": [
+      -1.936,
+      -0.223,
+      -1.551
+     ],
+     "max": [
+      1.966,
+      5.599,
+      2.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "node": "flint-ringing__6",
+     "triangles": 1074,
+     "min": [
+      -2.107,
+      -0.223,
+      -2.17
+     ],
+     "max": [
+      2.106,
+      4.969,
+      2.246
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.55,
+      0.55,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-smallthunder",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-smallthunder__0",
+     "triangles": 292,
+     "min": [
+      -0.401,
+      0.1,
+      -0.393
+     ],
+     "max": [
+      0.42,
+      0.99,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.401,
+      -0.393,
+      0.42,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-emberwreath",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-emberwreath__0",
+     "triangles": 468,
+     "min": [
+      -0.375,
+      0.365,
+      -0.39
+     ],
+     "max": [
+      0.46,
+      0.671,
+      0.352
+     ],
+     "lights": [],
+     "feet": [
+      -0.375,
+      -0.39,
+      0.46,
+      0.352
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-pointedhat",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-pointedhat__0",
+     "triangles": 580,
+     "min": [
+      -0.483,
+      -0.08,
+      -0.483
+     ],
+     "max": [
+      0.483,
+      1.42,
+      0.483
+     ],
+     "lights": [],
+     "feet": [
+      -0.483,
+      -0.483,
+      0.483,
+      0.483
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-stormjar",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-stormjar__0",
+     "triangles": 666,
+     "min": [
+      -0.324,
+      -0.4,
+      -0.73
+     ],
+     "max": [
+      0.327,
+      0.83,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.324,
+      -0.73,
+      0.327,
+      0.005
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-tempest",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-tempest__0",
+     "triangles": 620,
+     "min": [
+      -1.658,
+      -0.096,
+      -1.62
+     ],
+     "max": [
+      1.656,
+      1.956,
+      1.616
+     ],
+     "lights": [],
+     "feet": [
+      -1.658,
+      -1.62,
+      1.656,
+      1.616
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-fork",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-fork__0",
+     "triangles": 52,
+     "min": [
+      -0.3,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      0.851,
+      3.0,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.05,
+      0.851,
+      0.05
+     ]
+    },
+    {
+     "node": "moment-fork__1",
+     "triangles": 52,
+     "min": [
+      -0.691,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      0.28,
+      3.0,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.691,
+      -0.05,
+      0.28,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moment-bomb",
+   "group": "moments",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moment-bomb__0",
+     "triangles": 228,
+     "min": [
+      -0.425,
+      0.0,
+      -0.425
+     ],
+     "max": [
+      0.425,
+      1.3,
+      0.425
+     ],
+     "lights": [],
+     "feet": [
+      -0.425,
+      -0.425,
+      0.425,
+      0.425
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stand-back-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stand-back-rod__0",
+     "triangles": 844,
+     "min": [
+      -0.206,
+      -0.4,
+      -0.28
+     ],
+     "max": [
+      0.206,
+      0.197,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.206,
+      -0.28,
+      0.206,
+      1.9
+     ]
+    },
+    {
+     "node": "stand-back-rod__1",
+     "triangles": 820,
+     "min": [
+      -0.215,
+      -0.4,
+      -0.28
+     ],
+     "max": [
+      0.215,
+      0.197,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.215,
+      -0.28,
+      0.215,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "happy-medium-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "happy-medium-rod__0",
+     "triangles": 1288,
+     "min": [
+      -0.43,
+      -0.252,
+      -0.28
+     ],
+     "max": [
+      0.423,
+      0.32,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.28,
+      0.423,
+      1.9
+     ]
+    },
+    {
+     "node": "happy-medium-rod__1",
+     "triangles": 1288,
+     "min": [
+      -0.43,
+      -0.252,
+      -0.28
+     ],
+     "max": [
+      0.423,
+      0.32,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.28,
+      0.423,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "touch-and-go-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "touch-and-go-rod__0",
+     "triangles": 356,
+     "min": [
+      -0.085,
+      -0.214,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.275,
+      1.92
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.92
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twice-in-one-place-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "twice-in-one-place-rod__0",
+     "triangles": 1048,
+     "min": [
+      -0.339,
+      -0.314,
+      -0.28
+     ],
+     "max": [
+      0.363,
+      0.369,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.339,
+      -0.28,
+      0.363,
+      2.0
+     ]
+    },
+    {
+     "node": "twice-in-one-place-rod__1",
+     "triangles": 1248,
+     "min": [
+      -0.445,
+      -0.427,
+      -0.28
+     ],
+     "max": [
+      0.447,
+      0.466,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.445,
+      -0.28,
+      0.447,
+      2.0
      ]
     }
    ]

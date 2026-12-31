@@ -3,7 +3,7 @@ import { jettyWalk, offJetty } from '../simmerdown/at.ts';
 import type { LargePlaceData, PlacePart } from '../types.ts';
 import { JETTIES, JETTY, THUNDERHEARTH_AT } from './at.ts';
 import { AFLOAT, LAMPS, STREWN, THINGS, THUNDERHEARTH_BLOCKING } from './dress.ts';
-import { CUT, GARDEN, GLASS, OLD_DOCKS, WOOD } from './old.ts';
+import { CUT, CUT_CORNER, GARDEN, GLASS, OLD_DOCKS, WOOD } from './old.ts';
 import {
   BRIDGES,
   boxOf,
@@ -48,7 +48,7 @@ const part = (id: PartId, more: More = {}): PlacePart => {
 
 /** Those that lie nearest the landing first. */
 const PARTS: readonly PlacePart[] = [
-  part('south', { walkways: jettyWalk(JETTY) }),
+  part('south', { walkways: jettyWalk(JETTY), ...CUT_CORNER }),
   part('middle'),
   part('cut', CUT),
   // Old Flint stands over everything and is seen from the farthest.

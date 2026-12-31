@@ -93,4 +93,27 @@ export const RINGING: readonly { x: number; z: number }[] = [
   { x: 47.8, z: -30 },
   { x: 58.6, z: -32 },
 ];
-export const SHOP = { x: -17, z: 70.4, turn: 20 } as const;
+export const SHOP = { x: -13.6, z: 53.4, turn: -10 } as const;
+/** The middle of Emberwick: the hearth, and how far the stones of its square go. */
+export const HEARTH = { x: -17, z: 62, far: 6.6 } as const;
+/** Masts on the mountain where a stroke may land beside its top: x, z, how high the ground lies, which of the two. */
+export const PINS = [
+  { x: -55, z: -15, y: LEVEL.brow, kind: 0, high: 11 },
+  { x: -25, z: -5, y: LEVEL.brow, kind: 1, high: 8.5 },
+  { x: 8, z: -20, y: LEVEL.bench, kind: 0, high: 11 },
+  { x: -70, z: -42, y: LEVEL.ridge, kind: 1, high: 8.5 },
+] as const;
+/** Small mouths in the ground that breathe steam: x, z and which of the three. */
+export const VENTS = [
+  [-16.4, 24, 1],
+  [17.4, -14.6, 0],
+  [29.6, -8, 1],
+  [-23, 41.4, 2],
+  [-6.2, 47, 0],
+  [72.6, 30, 1],
+  [-85.6, -13, 0],
+  [-58, -80, 1],
+  [21, -45.4, 2],
+  [-44.6, 52.4, 0],
+  [34, -4.6, 2],
+] as const;

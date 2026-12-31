@@ -3,7 +3,7 @@ import { insideOutline, placements, type Row, scatter } from '../../maps/rows.ts
 import type { Corner, Footprints } from '../../types.ts';
 import { offJetty } from '../simmerdown/at.ts';
 import { clear } from '../swelter/shape.ts';
-import { JETTY, LEVEL, MAST, SHOP, SPLASH, SPOTS } from './at.ts';
+import { HEARTH, JETTY, LEVEL, MAST, PINS, RINGING, SHOP, SPLASH, SPOTS, VENTS } from './at.ts';
 import { BELLS } from './old.ts';
 import { heightAt, LANDINGS, LAVA, type Outline, ROADS, SHAPE } from './shape.ts';
 
@@ -26,9 +26,9 @@ const LAMP_SPOTS: readonly Corner[] = [
   // From the landing to Emberwick, and on up to the first stairs.
   [-7.6, 87],
   [-1.6, 78],
-  [-11, 71],
-  [-7.4, 62.4],
-  [-19.6, 57.6],
+  [-10.6, 72.6],
+  [-9.2, 62.8],
+  [-22, 56.8],
   [-26.4, 44],
   [-26.6, 30.4],
   [-34.2, 14.6],
@@ -81,10 +81,16 @@ const LAMP_SPOTS: readonly Corner[] = [
 export const LAMPS: readonly Row[] = [
   ...LAMP_SPOTS.map(([x, z]) => on('flint-lamp', x, z)),
   on('flint-stall', SHOP.x, SHOP.z, SHOP.turn),
-  on('flint-house', -26.6, 74, 40, 0),
-  on('flint-house', -34, 68.4, 70, 1),
-  on('flint-house', -28, 54.6, 120, 2),
-  on('flint-house', -38, 56, 60, 3),
+  on('flint-hearth', HEARTH.x, HEARTH.z),
+  // Round the square, each with its door to the hearth, and a second row behind.
+  on('flint-house', -25.4, 68.6, 128, 0),
+  on('flint-house', -16.2, 73.4, 185, 2),
+  on('flint-house', -6.4, 66.6, 247, 3),
+  on('flint-house', -25.4, 54.6, 48, 1),
+  on('flint-house', -35, 69.4, 110, 3),
+  on('flint-house', -39.6, 56, 60, 2),
+  on('flint-awning', -20.6, 53, -10, 1),
+  on('flint-awning', -30.6, 65.6, 0, 0),
   on('flint-house', -3, 51.6, -40, 1),
   on('flint-house', 9.4, 82, -60, 3),
 ];
@@ -96,6 +102,26 @@ export const THINGS: readonly Row[] = [
   ['flint-organ', 0, LEVEL.pipes, -92.4],
   on('flint-splash', SPLASH.x, SPLASH.z, 0, 0, 0.84),
   on('flint-mast', MAST.x, MAST.z),
+  ...PINS.map(({ x, z, kind }) => on('flint-pin', x, z, kind * 40, kind)),
+  ...VENTS.map(([x, z, which], i) => on('flint-vent', x, z, i * 50, which)),
+  // The seven that ring, each with its own note.
+  ...RINGING.map(({ x, z }, i) => on('flint-ringing', x, z, i * 51, i)),
+  // Along the black shore: a ship that is half glass, trees that came by sea, and what the tide leaves.
+  on('flint-wreck', -64, 69, -33),
+  on('flint-driftwood', -42, 81, 20, 0),
+  on('flint-driftwood', -90.4, 41, 80, 1),
+  on('flint-driftwood', 90, -26, 70, 0),
+  on('flint-driftwood', 55, -89, 10, 1),
+  on('flint-driftwood', -97, -38, 95, 0),
+  on('flint-driftwood', 11, 89.4, 5, 1),
+  on('flint-pool', -49.6, 75.6, 0, 1),
+  on('flint-pool', -77, 60.6, 60, 0),
+  on('flint-pool', -34, 82.6, 30, 2),
+  on('flint-pool', 95.6, -11, 0, 1),
+  on('flint-pool', 93.4, -19, 70, 0),
+  on('flint-pool', 83, -33, 20, 2),
+  on('flint-pool', 44, -92, 0, 0),
+  on('flint-pool', -75, -75.4, 40, 2),
   // Lesser vents, along the back way and on the shelves of the mountain.
   on('flint-horn', -50, -91, 0, 0),
   on('flint-horn', -69.6, -84.6, 60, 1),
@@ -112,12 +138,13 @@ export const THINGS: readonly Row[] = [
   on('flint-bench', -28, -2, 60),
   on('flint-bench', 71, -40.6, 100),
   on('flint-bench', -3, -73.8, 180),
-  on('flint-bench', -15.4, 57.6, 0),
+  on('flint-bench', -20.4, 66.4, 142),
+  on('flint-bench', -12.2, 65.6, 232),
   on('flint-bench', -50, 72, 200),
 ];
 
 const STACKS: readonly (readonly [number, number, number, number])[] = [
-  [48, 96, 0, 1],
+  [46, 100, 0, 0.9],
   [-22, 100, 2, 1.1],
   [-38, 97, 0, 0.9],
   [97, 44, 0, 1],
@@ -139,9 +166,11 @@ const STACKS: readonly (readonly [number, number, number, number])[] = [
   [-106, 34, 2, 1.1],
 ];
 /** Columns that stand in the sea round the island. */
-export const AFLOAT: readonly Row[] = STACKS.map(
-  ([x, z, which, size], i): Row => ['flint-stack', x, 0, z, i * 67, which, size],
-);
+export const AFLOAT: readonly Row[] = [
+  // The needle in the south-east: a stack that was struck until its upper half was glass.
+  ['flint-needle', 54, 0, 98, 200],
+  ...STACKS.map(([x, z, which, size], i): Row => ['flint-stack', x, 0, z, i * 67, which, size]),
+];
 
 // --- What grows ----------------------------------------------------------------------------------
 
@@ -168,6 +197,9 @@ const KEPT: readonly Outline[] = [
   clear(glasswrack.x, glasswrack.z - 1, 12, 9.6),
   clear(copperwood.x, copperwood.z, 6.6, 8),
   clear(SHOP.x, SHOP.z + 2, 4, 4),
+  clear(HEARTH.x, HEARTH.z, HEARTH.far),
+  ...PINS.map(({ x, z }) => clear(x, z, 2.6)),
+  ...RINGING.map(({ x, z }) => clear(x, z, 2)),
   // The rim of the lake, for whoever fishes there, and the raft's landing.
   clear(6, 20, 13, 3.6),
   clear(23, -4, 3.4, 8),
@@ -313,7 +345,7 @@ const DRIFTS: readonly (readonly [number, number, number, number, number, number
   [-78, 44.6, 6, 1.6, 85, 13],
   [-54.6, 38, 4, 1.6, 0, 9],
   // Along the ways.
-  [-14, 82, 5, 2, 70, 9],
+  [-18, 82, 5, 2, 70, 9],
   [4, 78, 5, 2, 20, 8],
   [-16, 46, 6, 2, 30, 10],
   [-2, 34, 6, 2.6, 70, 12],
@@ -343,6 +375,44 @@ const BEDS = DRIFTS.flatMap(([x, z, long, wide, turn, count], i) =>
     0.05,
   ),
 );
+/** What the sea leaves on the black sand, in drifts: the middle, how long and wide, which way, how many, and whether glass or grass. */
+const TIDE: readonly (readonly [number, number, number, number, number, number, boolean])[] = [
+  [-56, 73, 5, 1.6, 60, 7, true],
+  [-70, 62, 4, 1.6, 50, 6, false],
+  [-46, 79, 4, 1.4, 60, 7, false],
+  [-28, 85, 5, 1.4, 75, 6, true],
+  [-15, 88.6, 4, 1.3, 85, 6, false],
+  [-83, 55, 5, 1.6, 40, 7, true],
+  [-93.6, 36, 4, 1.4, 20, 6, false],
+  [-99, 8, 5, 1.4, 5, 7, true],
+  [-99, -16, 5, 1.2, 0, 6, false],
+  [-91, -54, 4, 1.4, 20, 5, true],
+  [-70, -79, 5, 1.4, 60, 7, false],
+  [-48, -91, 4, 1.4, 80, 5, true],
+  [18, -97, 5, 1.2, 90, 6, false],
+  [36, -93, 4, 1.4, 80, 5, true],
+  [62, -84, 5, 1.6, 60, 7, false],
+  [73, -76, 4, 1.6, 45, 5, true],
+  [77, -40, 4, 1.6, 0, 7, false],
+  [87, -30, 4, 1.6, 40, 6, true],
+  [96, -4, 6, 1.8, 0, 9, true],
+  [95, -15, 4, 1.4, 10, 6, false],
+  [96, 18, 4, 1.4, 0, 6, true],
+  [88, 33, 4, 1.4, 30, 6, false],
+  [12, 88, 4, 1.4, 90, 6, false],
+];
+const WASHED = TIDE.flatMap(([x, z, long, wide, turn, count, isGlass], i) =>
+  strewn(
+    circle(x, z, long, wide, turn),
+    [[isGlass ? 'flint-shingle' : 'flint-seagrass', 3]],
+    count,
+    901 + i,
+    [0.85, 1.4],
+    0.7,
+    [],
+    0.05,
+  ),
+);
 const besideDrifts = DRIFTS.map(([x, z]) => clear(x, z, 3));
 const box = (minX: number, minZ: number, maxX: number, maxZ: number): Outline =>
   clear((minX + maxX) / 2, (minZ + maxZ) / 2, (maxX - minX) / 2, (maxZ - minZ) / 2);
@@ -368,7 +438,7 @@ const OPEN = (
     [...trunks, ...besideDrifts],
   ),
 );
-export const STREWN: readonly Row[] = [...TREES, ...UNDER, ...BEDS, ...OPEN].filter(
+export const STREWN: readonly Row[] = [...TREES, ...UNDER, ...BEDS, ...WASHED, ...OPEN].filter(
   // Whatever stood in an old place already has its own spot there.
   ([, x, , z]) => !insideOutline(clear(garden.x, garden.z, 10), x, z),
 );
@@ -385,4 +455,13 @@ export const THUNDERHEARTH_BLOCKING: Readonly<Record<string, number>> = {
   'flint-stack': 0.8,
   'flint-mast': 0.1,
   'flint-splash': 0.1,
+  'flint-hearth': 0.8,
+  'flint-ringing': 0.4,
+  'flint-awning': 0.1,
+  'flint-vent': 0.6,
+  'flint-pin': 0.6,
+  'flint-pool': 0.7,
+  'flint-driftwood': 0.7,
+  'flint-wreck': 0.7,
+  'flint-needle': 0.7,
 };

@@ -63,52 +63,164 @@ def near_stair(x, z, by):
     return any(math.dist((x, z), (one["x"] + math.sin(math.radians(one["turn"])) * one["long"] * t, one["z"] + math.cos(math.radians(one["turn"])) * one["long"] * t)) < one["half"] + by for one in SHAPE["stairs"].values() for t in (0, 0.5, 1))
 
 
-def blotches(m, corners, y, colours, count, sizes, avoid=()):
-    """Small patches in loose drifts, each a few of them together."""
-    xs, zs = [p[0] for p in corners], [p[1] for p in corners]
-    made = tries = 0
-    while made < count and tries < count * 10:
-        tries += 1
-        x, z = m.between(min(xs), max(xs)), m.between(min(zs), max(zs))
-        if not inside(corners, x, z):
-            continue
-        lean, colour = m.between(0, math.pi), colours[made % len(colours)]
-        for _ in range(3):
-            size = m.between(*sizes)
-            px, pz = x + m.between(-1, 1) * sizes[1] * 2.6, z + m.between(-1, 1) * sizes[1] * 2.6
-            s, c = math.sin(lean), math.cos(lean)
-            around = []
-            for a, b in ring(1, 7, m.between(0, 1)):
-                k = m.between(0.75, 1.2)
-                a, b = a * size * 1.35 * k, b * size * 0.62 * k
-                around.append((px + a * c - b * s, pz + a * s + b * c))
-            if all(inside(corners, *p) for p in around) and not any(inside(one, *p) for one in avoid for p in [(px, pz), *around]):
-                flat(m, around, y + 0.012 + (made % 5) * 0.003).paint(colour)
-        made += 1
+#: What lies on the ash in each part, so that no quarter looks like the next: wide fields, and what is strewn.
+TONES = {
+    "south": (("blackSandLight", "flintAshDark", "flintAshLight", "blackSand"), ("flintAshLight", "blackSandLight", "flintRed")),
+    "middle": (("flintEarth", "flintStoneDark", "flintRed", "flintAshDark"), ("flintRust", "flintEarth", "flintStoneDark")),
+    "cut": (("flintEarth", "blackSand", "flintAshDark", "flintRed"), ("flintRust", "flintStoneDark", "flintAshLight")),
+    "glass": (("flintGlassSand", "flintAshLight", "flintSlate", "flintGlassSand"), ("flintGlassPale", "flintSlateLight", "flintGlassSand")),
+    "copper": (("copperTurfDeep", "flintSlate", "flintMossDark", "copperTurf"), ("verdigris", "flintMoss", "copperTurfPale")),
+    "pipes": (("flintSlate", "flintSlateLight", "flintStone", "flintMossDark"), ("flintSlateLight", "flintMoss", "flintStoneLight")),
+    "flint": (("flintEarth", "flintRed", "flintAshDark", "flintStone"), ("flintRust", "flintAshLight", "flintRed")),
+    "back": (("flintSlate", "flintMossDark", "flintAshDark", "flintMoss"), ("flintMoss", "flintSlateLight", "flintMossDark")),
+    "garden": (("ashDark", "flintEarth", "ashWarm", "flintMossDark"), ("ashLight", "flintRust", "flintMoss")),
+    "arches": (("blackSand", "flintMossDark", "blackSandLight", "flintSlate"), ("flintMoss", "blackSandLight", "flintSlateLight")),
+}
+#: The square of Emberwick, with the hearth in its middle: x, z and how far its stones go.
+SQUARE = (-17, 62, 6.6)
 
 
-def patches(m, land, y, colours, count, sizes, avoid=()):
-    """Wide soft fields of another tone, ragged at the edge, that keep to their own ground."""
+def drifts(m, land, y, colours, count, sizes, avoid=()):
+    """Fields of another tone with a soft edge: a ragged middle, and round it crumbs that thin out."""
     xs, zs = [p[0] for p in land], [p[1] for p in land]
     faces = Faces()
-    for k in range(count):
+    free = lambda px, pz: inside(land, px, pz) and not any(inside(one, px, pz) for one in avoid)
+    made = tries = 0
+    while made < count and tries < count * 8:
+        tries += 1
         x, z, size, lean = m.between(min(xs), max(xs)), m.between(min(zs), max(zs)), m.between(*sizes), m.between(0, math.pi)
-        if not inside(land, x, z) or any(inside(one, x, z) for one in avoid):
+        if not free(x, z):
             continue
-        s, c = math.sin(lean), math.cos(lean)
-        around = []
-        for i in range(16):
-            a = i / 16 * math.tau
-            far, reach = size * (0.7 + 0.45 * dice(i, x, z)), 0.5
-            u, w = math.sin(a) * 1.5, math.cos(a)
-            spot = lambda r: (x + (u * c + w * s) * r, z + (w * c - u * s) * r)
-            while reach < far and inside(land, *spot(reach)) and not any(inside(one, *spot(reach)) for one in avoid):
+        s, c, colour = math.sin(lean), math.cos(lean), colours[made % len(colours)]
+        spot = lambda a, r: (x + (math.sin(a) * 1.55 * c + math.cos(a) * s) * r, z + (math.cos(a) * c - math.sin(a) * 1.55 * s) * r)
+        far = []
+        for i in range(12):
+            a = i / 12 * math.tau
+            want, reach = size * (0.62 + 0.16 * math.sin(a * 3 + made) + 0.34 * dice(i, x, z)), 0.5
+            while reach < want and free(*spot(a, reach)):
                 reach += 0.5
-            around.append(spot(max(0.3, min(far, reach - 0.5))))
-        up = y + 0.004 + (k % 4) * 0.002
-        for i in range(16):
-            faces.add(colours[k % len(colours)], [(x, up, z), (around[i][0], up, around[i][1]), (around[i - 1][0], up, around[i - 1][1])], (0, 1, 0))
+            far.append(max(0.25, min(want, reach - 0.4)))
+        up = y + 0.004 + (made % 5) * 0.0025
+        for i in range(12):
+            a, b = i / 12 * math.tau, (i - 1) / 12 * math.tau
+            p, q = spot(a, far[i]), spot(b, far[i - 1])
+            faces.add(colour, [(x, up, z), (p[0], up, p[1]), (q[0], up, q[1])], (0, 1, 0))
+            for k in range(1):
+                r = far[i] + 0.2 + 1.1 * dice(i, k, made)
+                t, w = a + 0.2 * (dice(i, k, 9) - 0.5), (0.3 - 0.1 * k) * (0.7 + 0.7 * dice(i, k, 8))
+                px, pz = spot(t, r)
+                if far[i] > want * 0.5 and dice(i, k, made + 3) > 0.45 and free(px, pz) and free(px + w, pz) and free(px, pz + w) and free(px - w, pz):
+                    faces.add(colour, [(px - w, up, pz), (px, up, pz + w * 0.7), (px + w * 1.2, up, pz + w * 0.1), (px + w * 0.1, up, pz - w * 0.8)], (0, 1, 0))
+        made += 1
     faces.put(m)
+
+
+#: Old flows that set in ropes: x, z, how large, and which way they ran.
+ROPES = ((-9, 24.6, 2.6, 20), (-12, 4, 2.4, 110), (12, -13, 2.6, 60), (25, -3, 2.3, 200), (-14, 41, 2.8, 30), (10, 47.6, 0, 0), (-2, 70, 2.2, 150), (15, 79, 2.0, 20), (72, 21, 2.5, 80), (84, 20, 2.0, 30), (-41, 44, 2.6, 40), (-30, 62.8, 0, 0), (22, -34, 2.6, 120), (-20, -80, 2.6, 60), (-60, -82, 2.4, 90), (-84, -52, 2.4, 40), (-91, -14, 2.0, 10), (-64, 56, 2.2, 70), (42, -20, 2.2, 100), (78, -40, 2.0, 60))
+#: Cracks with fire in them, near the lava: x, z, which way, and how long.
+CRACKS = ((-10, 14, 30, 3.4), (-12, -4, 100, 3.0), (3, 24.4, 80, 2.8), (17, -12.6, 40, 3.2), (24, 2, 160, 3.0), (18, 37.4, 20, 0), (14, 83, 100, 2.6), (30, 88, 60, 0), (-3, 45, 140, 3.0), (-24, 34, 60, 2.6), (70, 25, 20, 2.8), (62, 9, 80, 2.6), (30, -14, 130, 2.8), (12, -40, 20, 2.6), (-8, -63, 70, 2.8), (14, -61, 110, 2.6), (-52, -88, 100, 2.8), (-90, -38, 10, 2.6), (-16, 27, 160, 2.6))
+
+
+def ropes(m, part):
+    """Lava that set as it ran: a dark tongue with a fold at every step it took."""
+    faces = Faces()
+    for n, (x, z, size, turn) in enumerate(ROPES):
+        y = ground_at(x, z)
+        if not size or y is None or not box_has(SHAPE["boxes"][part], x, z):
+            continue
+        s, c = math.sin(math.radians(turn)), math.cos(math.radians(turn))
+        at = lambda u, w: (x + u * c + w * s, z + w * c - u * s)
+        wide = lambda w: size * (0.62 + 0.3 * math.sin((w / size + 1.4) * 1.5) + 0.1 * dice(n, round(w * 3)))
+        rows = [-size * 1.3 + size * 2.6 * k / 9 for k in range(10)]
+        if not all(ground_at(*at(u, w)) == y and not near_way(*at(u, w), 1.5) for w in (rows[0], 0, rows[-1]) for u in (-wide(w), 0, wide(w))):
+            continue
+        for k, (a, b) in enumerate(zip(rows, rows[1:])):
+            for i in range(6):
+                t0, t1 = i / 3 - 1, (i + 1) / 3 - 1
+                bow = lambda t: size * 0.42 * (1 - t * t)
+                p = [at(t0 * wide(a), a + bow(t0)), at(t1 * wide(a), a + bow(t1)), at(t1 * wide(b), b + bow(t1)), at(t0 * wide(b), b + bow(t0))]
+                high, low = y + 0.15 * (1 - (i - 2.5) ** 2 / 9), y + 0.03
+                faces.add(("flintRope", "flintStoneDark", "flintStone")[(k + (dice(i, k, n) > 0.7)) % 3], [(p[0][0], low, p[0][1]), (p[1][0], low, p[1][1]), (p[2][0], high, p[2][1]), (p[3][0], high, p[3][1])], (0, 1, 0))
+        if n % 2 == 0:
+            for t in (-0.3, 0.35):
+                a, b = at(t * size * 0.7, size * 0.1), at(t * size * 0.4, size * 0.75)
+                faces_line(m, a, b, y + 0.19, 0.055, "lavaOrange")
+    faces.put(m)
+
+
+def faces_line(m, a, b, y, w, colour, slot="flame"):
+    """A thin line on the ground, pointed at both ends."""
+    long = math.dist(a, b) or 1
+    nx, nz = -(b[1] - a[1]) / long * w, (b[0] - a[0]) / long * w
+    mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    one = Faces()
+    one.add(colour, [(a[0], y, a[1]), (mx + nx, y, mz + nz), (b[0], y, b[1]), (mx - nx, y, mz - nz)], (0, 1, 0))
+    one.put(m, slot)
+
+
+def cracks(m, part):
+    """Where the ground has burst: a dark seam, rust along it, and fire far down in it."""
+    for n, (x, z, turn, long) in enumerate(CRACKS):
+        y = ground_at(x, z)
+        if not long or y is None or not box_has(SHAPE["boxes"][part], x, z):
+            continue
+        a, spots = math.radians(turn), [(x, z)]
+        for k in range(4):
+            a += (dice(k, n) - 0.5) * 1.5
+            spots.append((spots[-1][0] + math.sin(a) * long / 4, spots[-1][1] + math.cos(a) * long / 4))
+        branch = (spots[2][0] + math.sin(a + 1.2) * long * 0.3, spots[2][1] + math.cos(a + 1.2) * long * 0.3)
+        if any(ground_at(*p) != y or near_way(*p, 1.7) for p in [*spots, branch]):
+            continue
+        for p, q in [*zip(spots, spots[1:]), (spots[2], branch)]:
+            faces_line(m, p, q, y + 0.022, 0.42, "flintRust", "")
+            faces_line(m, p, q, y + 0.027, 0.2, "flintStoneDark", "")
+            faces_line(m, p, q, y + 0.032, 0.085, "lavaOrange" if n % 2 else "lavaGold")
+
+
+def near_way(x, z, by):
+    """Whether a spot lies on one of the ways, or so near to it."""
+    for points in SHAPE["ways"].values():
+        for (ax, az), (bx, bz) in zip(points, points[1:]):
+            dx, dz = bx - ax, bz - az
+            t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+            if math.dist((x, z), (ax + dx * t, az + dz * t)) < by:
+                return True
+    return False
+
+
+def square(m):
+    """The square of Emberwick: rings of flat stones round the hearth, worn by feet, loose at the edge."""
+    x, z, far = SQUARE
+    flat(m, [(x + p * (0.9 + 0.2 * dice(i, 71)), z + q * (0.9 + 0.2 * dice(i, 71))) for i, (p, q) in enumerate(ring(far, 22))], ASH + 0.034).paint("flintAshDark")
+    for row in range(5):
+        r0, r1 = 1.9 + row * 0.92, 1.9 + (row + 1) * 0.92 - 0.09
+        count = 9 + row * 4
+        for i in range(count):
+            if dice(i, row, 72) < (0, 0, 0.04, 0.12, 0.34)[row]:
+                continue
+            a, b = (i + 0.5 * (row % 2)) / count * math.tau, (i + 0.5 * (row % 2) + 0.92) / count * math.tau
+            spots = [(x + r * math.sin(t), z + r * math.cos(t)) for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))]
+            flat(m, spots, ASH + 0.046 + 0.006 * dice(i, row, 73)).paint(("flintPath", "flintPathPale", "flintAshLight", "flintPath", "wetCopperDark")[int(dice(i, row, 74) * 4.25)])
+
+
+def seams(m, line, ways, mine, top, high, seed):
+    """Cracks down the edge of a shelf with fire in them, for the night."""
+    faces, i = Faces(), 3 + int(dice(seed, 41) * 5)
+    while i < len(line):
+        at, i = i, i + 6 + int(dice(i, seed, 42) * 7)
+        x, z = line[at]
+        if not mine[at] or near_stair(x, z, 1.4):
+            continue
+        (nx, nz), (sx, sz) = ways[at], (-ways[at][1], ways[at][0])
+        side, spots = 0.0, []
+        for k in range(5):
+            y = top - 0.3 - (high - 0.6) * k / 4
+            side += (dice(at, k, seed) - 0.5) * 0.9
+            spots.append((side, y, 1.75 if 0 < k else 1.0))
+        for (s0, y0, f0), (s1, y1, f1) in zip(spots, spots[1:]):
+            p = lambda s, y, f: (x + nx * f + sx * s, y, z + nz * f + sz * s)
+            faces.add("lavaOrange" if at % 2 else "lavaRed", [p(s0 - 0.09, y0, f0), p(s0 + 0.09, y0, f0), p(s1 + 0.06, y1, f1), p(s1 - 0.06, y1, f1)], (nx, 0.3, nz))
+    faces.put(m, "flame")
 
 
 # --- Edges -------------------------------------------------------------------------------------------
@@ -180,6 +292,7 @@ def lobes(m, part, key, seed):
         if i % 3 == 0 and not near_stair(x, z, 1.4) and ground_at(x, z) == foot:
             m.rock(0.45 + 0.6 * dice(i, seed, 6), 0.26, 1).scale(1.2, 0.9, 1).turn(i * 50).at(x, foot - 0.05, z).paint(("flintStone", "flintStoneDark", "flintRed")[i % 9 // 3])
     faces.put(m)
+    seams(m, line, ways, mine, top, high, seed)
     vines(m, line, ways, mine, top, high, seed)
 
 
@@ -320,25 +433,56 @@ def _side(line, n):
 MAIN = ("south", "up", "square", "beach", "back", "east", "north", "copper")
 
 
+def goes_on(x, z, key):
+    """Whether something meets a way at its end: a stair, a jetty, a bridge or another way."""
+    if near_stair(x, z, 2.2) or any(math.dist((x, z), one[end]) < 3 for one in SHAPE["bridges"].values() for end in ("from", "to")):
+        return True
+    for other, points in SHAPE["ways"].items():
+        if other != key and any(math.dist((x, z), p) < 2.5 for p in points):
+            return True
+    return any(math.dist((x, z), p) < 4 for p in ((0, 93), (101, 4), (-101, 20), (87, -62))) or math.dist((x, z), SQUARE[:2]) < SQUARE[2] + 1
+
+
 def trodden(m, part):
-    """The ways: pale ash trodden flat, frayed at the edge, with flat stones laid in the main ones."""
+    """The ways: pale ash trodden flat, frayed at the edge, with flat stones laid in the main ones. Where one ends, it thins out."""
     box = SHAPE["boxes"][part]
     for key, points in SHAPE["ways"].items():
         wide = 1.75 if key in MAIN else 1.3
         line = smooth([tuple(p) for p in points], 1.8)
+        heights = [ground_at(*p) for p in line]
+        there = [heights[i] is not None and heights[i] == heights[i + 1] and not any(inside(one, *line[i]) for one in LAVA) for i in range(len(line) - 1)]
+
+        def share(i):
+            """How much of its breadth a way has at one of its spots."""
+            if (i == 0 or i == len(line) - 1) and goes_on(*line[i], key):
+                return 1
+            ends = [k for k in range(max(0, i - 2), min(len(there), i + 2)) if not there[k]] or ([0] if i < 2 else [0] if i > len(line) - 3 else [])
+            if not ends or near_stair(*line[i], 3) or goes_on(*line[i], key):
+                return 1
+            before, after = i > 0 and there[i - 1], i < len(there) and there[i]
+            return 0.3 if not (before and after) else 0.72
+
         for i in range(len(line) - 1):
             (ax, az), (bx, bz) = line[i], line[i + 1]
-            y = ground_at(ax, az)
-            if not box_has(box, (ax + bx) / 2, (az + bz) / 2) or y is None or y != ground_at(bx, bz) or any(inside(one, ax, az) for one in LAVA):
+            y = heights[i]
+            if not there[i] or not box_has(box, (ax + bx) / 2, (az + bz) / 2):
                 continue
             (nx, nz), (px, pz) = _side(line, i), _side(line, i + 1)
-            w0, w1 = wide * (0.88 + 0.26 * dice(i, 3)), wide * (0.88 + 0.26 * dice(i + 1, 3))
-            e0, e1 = w0 + 0.22 + 0.34 * dice(i, 4), w1 + 0.22 + 0.34 * dice(i + 1, 4)
+            w0, w1 = wide * (0.84 + 0.34 * dice(i, 3)) * share(i), wide * (0.84 + 0.34 * dice(i + 1, 3)) * share(i + 1)
+            e0, e1 = w0 + 0.18 + 0.44 * dice(i, 4), w1 + 0.18 + 0.44 * dice(i + 1, 4)
             flat(m, [(ax + nx * e0, az + nz * e0), (bx + px * e1, bz + pz * e1), (bx - px * e1, bz - pz * e1), (ax - nx * e0, az - nz * e0)], y + 0.032).paint("flintAshDark")
             flat(m, [(ax + nx * w0, az + nz * w0), (bx + px * w1, bz + pz * w1), (bx - px * w1, bz - pz * w1), (ax - nx * w0, az - nz * w0)], y + 0.042).paint("flintPath")
             if key in MAIN or i % 2:
-                s, size = (dice(i, 6) - 0.5) * wide * 1.2, 0.4 + 0.3 * dice(i, 8)
+                s, size = (dice(i, 6) - 0.5) * min(w0, w1) * 1.2, (0.4 + 0.3 * dice(i, 8)) * min(1, share(i) + 0.2)
                 flat(m, [((ax + bx) / 2 + nx * s + a * size, (az + bz) / 2 + nz * s + b * size * 0.75) for a, b in ring(1, 6, i)], y + 0.052).paint(("flintPathPale", "flintAshLight", "flintPathPale")[i % 3])
+        # Single stones that go on for a bit where the way has stopped.
+        for i in range(1, len(line)):
+            if there[i - 1] and i < len(there) and not there[i] or (i < len(there) and there[i] and not there[i - 1]):
+                for k in range(5):
+                    x, z = line[i][0] + (dice(i, k, 51) - 0.5) * 3.6, line[i][1] + (dice(i, k, 52) - 0.5) * 3.6
+                    y = ground_at(x, z)
+                    if y is not None and y < 2 and box_has(box, x, z) and all(ground_at(x + p, z + q) == y for p, q in ((0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.5))) and not near_stair(x, z, 0.4):
+                        flat(m, [(x + a, z + b) for a, b in ring(0.24 + 0.16 * dice(i, k, 53), 6, k)], y + 0.03).paint("flintPathPale" if k % 2 else "flintPath")
 
 
 def banks(m, part):
@@ -366,17 +510,26 @@ def banks(m, part):
 # --- The parts --------------------------------------------------------------------------------------
 
 
+def area_of(line):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1]))) / 2
+
+
 def lay(m, part, many=26, avoid=()):
     hills = [corners for _, _, corners in HIGH.values()]
     lawns = pieces(part, "ash")
     for beach in pieces(part, "sand"):
         floor(m, beach, SAND).paint("blackSand")
         sea_floor(m, beach, near=2.4, far=6.0, shallow="blackSandLight", deep="seabedDeep")
-        blotches(m, beach, SAND, ("blackSandLight", "blackSandDark"), many // 2, (0.4, 1.3), avoid=lawns)
+        drifts(m, beach, SAND, ("blackSandLight", "blackSandDark", "flintGlassSand", "blackSandLight"), many // 2, (1.2, 3.4), lawns)
+    wide, small = TONES[part]
     for land in lawns:
         floor(m, land, ASH).paint("flintAsh")
-        patches(m, land, ASH, ("flintAshDark", "flintAshLight", "flintAshDark", "flintMossDark"), 16, (2.4, 5.5), [*hills, *avoid])
-        blotches(m, land, ASH, ("flintAshLight", "flintAshDark", "flintMoss", "flintAshLight", "flintRed"), many, (0.3, 1.1), avoid=[*hills, *avoid])
+        drifts(m, land, ASH, wide, max(7, round(area_of(land) / 135)), (3.0, 6.2), [*hills, *avoid])
+        drifts(m, land, ASH + 0.013, small, max(6, round(area_of(land) / 130)), (0.9, 2.0), [*hills, *avoid])
+    ropes(m, part)
+    cracks(m, part)
+    if part == "south":
+        square(m)
     skirt(m, part, SAND_LINE, ((0, SAND), (1.2, 0.1), (2.6, -1.2)), ("blackSandDark", "seabed"), seed=1)
     for line in (ASH_LINE, WEDGE_LINE):
         skirt(m, part, line, ((0, ASH), (0.35, ASH - 0.22), (0.6, SAND - 0.04)), ("flintAshLight", ("flintStone", "flintStoneDark")), 0.12, seed=2)
@@ -387,8 +540,8 @@ def lay(m, part, many=26, avoid=()):
         holes = POOLS if key == "copper" else []
         for land in pieces(part, key):
             floor(m, land, top, [hole for hole in holes if all(inside(land, *p) for p in hole)]).paint(turf)
-            patches(m, land, top, wide, 9, (1.8, 4.2), [*above, *holes])
-            blotches(m, land, top, small, 10, (0.3, 0.95), avoid=[*above, *holes])
+            drifts(m, land, top, wide, 5, (1.8, 4.2), [*above, *holes])
+            drifts(m, land, top + 0.013, small, 6, (0.7, 1.5), [*above, *holes])
         EDGES[style](m, part, key, 61 + n)
     trodden(m, part)
     banks(m, part)
@@ -453,6 +606,22 @@ def cone(m, v):
         faces.add("lavaRed", [d, c, low(then, 0.5, 65.5), low(top, 0.5, 65.5)], (-top[0], 3, -top[2]))
     faces.put(m)
     flat(m, ring(5.2, 14), 65.8).paint("lavaGold").use("flame")
+    # Seams that show by night how large it is: down the gullies, thin, and never to the foot.
+    glow = Faces()
+    for n in range(17):
+        turn = int(n * SIDES / 17 + dice(n, 61) * 3)
+        if abs((turn / SIDES * 360 - NOTCH + 180) % 360 - 180) < 16:
+            continue
+        first, last = 2 + int(dice(n, 62) * 6), 11 + int(dice(n, 63) * 7)
+        for k in range(first, last):
+            if dice(n, k, 64) < 0.2:
+                continue
+            a0, a1 = turn + int(dice(n, k, 65) * 2), turn + int(dice(n, k + 1, 65) * 2)
+            (x0, y0, z0), (x1, y1, z1) = on_cone(a0, RISES[k], 0.12), on_cone(a1, RISES[k + 1], 0.12)
+            r = math.hypot(x0, z0) or 1
+            sx, sz, w = z0 / r, -x0 / r, 0.1 + 0.13 * dice(n, k, 66)
+            glow.add(("lavaRed", "lavaOrange", "lavaRed")[k % 3], [(x0 - sx * w, y0, z0 - sz * w), (x0 + sx * w, y0, z0 + sz * w), (x1 + sx * w * 0.7, y1, z1 + sz * w * 0.7), (x1 - sx * w * 0.7, y1, z1 - sz * w * 0.7)], (x0, 6, z0))
+    glow.put(m, "flame")
     # Ledges and horns that break its outline.
     for i in range(26):
         k, turn = 4 + int(dice(i, 31) * 13), int(dice(i, 32) * SIDES)
