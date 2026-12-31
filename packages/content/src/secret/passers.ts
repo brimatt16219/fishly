@@ -89,6 +89,8 @@ export const PASSER_ODDS: PasserOdds = {
     ...every(GREAT_WATERS, 'A great fish shows itself (`hunts.ts`).'),
   },
   about: { usual: 2.4, least: 1, most: 3 },
+  // The long pools of Gracefall: there one sees first, and casts then.
+  clear: { 'still-waters': { about: { usual: 5, least: 4, most: 6 }, draw: 12 } },
   stir: {
     time: { dawn: 1.25, dusk: 1.25, night: 0.9 },
     weather: { rain: 1.15, fog: 1.1, wind: 0.8, storm: 0.55 },

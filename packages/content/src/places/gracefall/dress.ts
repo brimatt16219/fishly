@@ -386,7 +386,6 @@ export const GRACEFALL_BLOCKING: Readonly<Record<string, number>> = {
   'grace-column': 0.92,
   'grace-hedge': 0.98,
   'grace-hedge-post': 1,
-  'grace-gate': 0,
   'grace-yew': 0.8,
   'grace-linden': 1,
   'grace-roses': 0.8,

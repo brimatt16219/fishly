@@ -108,7 +108,7 @@ export const GRACEFALL: LargePlaceData = {
     radius: 108,
   },
   area: 'far-isles',
-  dock: dockAt(JETTY, 'Gracefall, the Carriage Steps'),
+  dock: dockAt(JETTY, 'Gracefall'),
   more: [dockAt(SIDE_JETTY, 'Gracefall, the Side Door'), ...OLD_DOCKS],
   wakes: [
     [-8, 57],

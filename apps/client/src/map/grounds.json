@@ -201,19 +201,19 @@
   "isle-gracefall-dome": [
     [2.9, "93b65c", 5506],
     [6.94, "2f3a70", 285],
-    [7.8, "d3dae5", 184],
-    [8, "c3cbd7", 7707]
+    [7.8, "c6cedb", 184],
+    [8, "b7c0ce", 7707]
   ],
-  "isle-gracefall-dull": [[2.92, "93b65c", 863], [3.05, "cfc6ae", 127]],
-  "isle-gracefall-front": [[1.14, "c3cbd7", 1431]],
+  "isle-gracefall-dull": [[2.92, "93b65c", 1406], [3.05, "cfc6ae", 192]],
+  "isle-gracefall-front": [[1.14, "b7c0ce", 1431]],
   "isle-gracefall-gallery": [
     [2.9, "93b65c", 2596],
     [3.03, "adc970", 122],
-    [7.8, "d3dae5", 115],
-    [7.94, "c3cbd7", 3200],
-    [8.12, "d3dae5", 108]
+    [7.8, "c6cedb", 115],
+    [7.94, "b7c0ce", 3200],
+    [8.12, "c6cedb", 108]
   ],
-  "isle-gracefall-maze": [[2.92, "93b65c", 6116], [3.05, "cfc6ae", 541]],
+  "isle-gracefall-maze": [[2.92, "93b65c", 5456], [3.05, "cfc6ae", 480]],
   "isle-gracefall-pools": [[1.9, "323b48", 1288], [2.92, "93b65c", 5834], [3.05, "cfc6ae", 742]],
   "isle-gracefall-west": [[2.92, "93b65c", 3004], [3.05, "cfc6ae", 530]],
   "isle-half-pint-yard": [[0.1, "703d2f", 1289], [0.6, "a3705a", 623], [0.92, "e2cfb4", 970]],
@@ -445,7 +445,7 @@
   "isle-rosewater-gardens": [[0.9, "e2cfb4", 2542], [1.04, "93b65c", 641]],
   "isle-rosewater-quarry": [[0.9, "e2cfb4", 145]],
   "isle-rosewater-square": [[0.42, "efe6d3", 116], [0.9, "e2cfb4", 2140], [1.04, "efe6d3", 96]],
-  "isle-seven-alone": [[0.1, "a9b4c3", 977], [0.3, "c3cbd7", 561], [0.5, "d3dae5", 1019]],
+  "isle-seven-alone": [[0.1, "a0abbb", 977], [0.3, "b7c0ce", 561], [0.5, "c6cedb", 1019]],
   "isle-simmerdown-back": [
     [0.42, "a99ba6", 3303],
     [0.83, "48585e", 464],
