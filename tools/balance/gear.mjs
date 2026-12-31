@@ -34,7 +34,7 @@ const PLACES = [
  * Caldera a fifth less is well: luck has little left to give its best rod, and the gold out of lava
  * is the same whatever a rod wears.
  */
-const BANDS = { plain: [8, 12], strong: [20, 30], bargain: [14, 24], second: [6, 10] };
+const BANDS = { plain: [8, 12], strong: [20, 30], bargain: [14, 24], second: [6, 10], unwritten: [35, 45] };
 const SURE = Number(process.argv[2] ?? 0.005);
 
 const hourly = ({ fresh, mastered }) =>

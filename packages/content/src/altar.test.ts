@@ -11,9 +11,11 @@ type Writable = { -readonly [K in keyof Content]: Loose<Content[K]> };
 type Loose<T> = T extends object ? { -readonly [K in keyof T]: Loose<T[K]> } : T;
 
 describe('the enchants', () => {
-  it('are in four pools of the sizes the owner decided on', () => {
+  it('are in five pools of the sizes the owner decided on', () => {
     const size = (of: string) => CONTENT.enchants.filter(({ pool }) => pool === of).length;
-    expect(['plain', 'strong', 'bargain', 'second'].map(size)).toEqual([29, 8, 7, 8]);
+    expect(['plain', 'strong', 'bargain', 'second', 'unwritten'].map(size)).toEqual([
+      29, 8, 7, 8, 8,
+    ]);
   });
 
   // Players own these. An id may never go, and what one gives may be made better but never

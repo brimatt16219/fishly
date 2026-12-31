@@ -190,7 +190,7 @@ const stairwell: InsideRoom = {
       area: 'far-isles',
       habitat: 'unlit-lake',
       pool: 'well',
-      glow: { rim: 0xc0fff0, deep: 0x0c3448, light: 0x6ce0d8 },
+      glow: { rim: 0xc0fff0, deep: 0x0c3448, light: 0x6ce0d8, from: 'thin' },
       shines: [
         { x: -4, y: 1.8, z: 1 },
         { x: 6, y: 1.8, z: 2 },
@@ -215,15 +215,11 @@ const stairwell: InsideRoom = {
     ['castle-mat', 4, GROUND, 15.8, 0],
     ['castle-mat', 15.6, GROUND, 9.2, 90],
     ['castle-mat', 15.8, FIRST, 1.6, 90],
-    ['castle-lamp', 0.6, GROUND, 15.4, 0],
-    ['castle-lamp', 7.4, GROUND, 15.4, 0],
-    ['castle-lamp', -9.6, GROUND, 12.4, 0],
-    ['castle-lamp', 10, GROUND, 7.4, 0],
-    ['castle-lamp', -15.8, FIRST, 6.8, 0],
-    ['castle-lamp', -8, NEWEL, -11.6, 0],
-    ['castle-lamp', -1.6, TOP, -11.4, 0],
-    ['castle-lamp', 3.4, TOP, -11.4, 0],
-    ['castle-lamp', 12, FIRST, -1.4, 0],
+    ['castle-candelabra', 0.6, GROUND, 16.2, 0, 0],
+    ['castle-candelabra', 7.4, GROUND, 16.2, 0, 0],
+    ['castle-candelabra', 16.2, GROUND, 6.7, 0, 0],
+    ['castle-candelabra', 16.2, FIRST, -1.4, 0, 0],
+    ['castle-chandelier', 3, 10.4, 11, 0, 0],
     ['castle-seat', -2.6, GROUND, 13.6, 180],
     ['castle-seat', 10.8, GROUND, 14, 220],
     ...candles([
@@ -240,8 +236,13 @@ const stairwell: InsideRoom = {
     ]),
   ],
   hung: [
-    ['castle-window', -3.7, 11.2, -16.9, 0, 0],
-    ['castle-window', 5.7, 11.2, -16.9, 0, 0],
+    ['castle-window', 0.9, 8.6, -16.9, 0, 0],
+    ['castle-sconce', -1.7, 12.4, -16.9, 0, 0],
+    ['castle-sconce', 3.5, 12.4, -16.9, 0, 0],
+    ['castle-sconce', -12, 9.4, -16.9, 0, 0],
+    ['castle-sconce', -16.9, 6.4, 4, 90, 0],
+    ['castle-sconce', -16.9, 3.4, 11, 90, 1],
+    ['castle-sconce', -16.9, 3.4, 14.6, 90, 1],
     ['castle-window', 13, 5, -16.9, 0, 1],
     ['castle-window', -16.9, 9, 2, 90, 1],
     ['castle-window', -16.9, 9, -13, 90, 0],
@@ -269,9 +270,30 @@ const stairwell: InsideRoom = {
       Object.values(lies).flatMap(({ sides }) => sides),
     ),
   ],
-  blocking: { 'castle-lamp': 0.4, 'castle-seat': 0.8 },
+  blocking: { 'castle-candelabra': 0.4, 'castle-seat': 0.8 },
 };
 
+/** Who eats in the Great Hall at any hour: along a table, at which one, and on which side of it. */
+const EATING: readonly (readonly [number, number, 1 | -1])[] = [
+  [-9.4, -5, 1],
+  [-8.3, -5, 1],
+  [-8.8, -5, -1],
+  [-1.6, -5, 1],
+  [3.2, -5, -1],
+  [4.4, -5, -1],
+  [3.8, -5, 1],
+  [-6.2, 0, 1],
+  [-5.1, 0, -1],
+  [0.6, 0, 1],
+  [1.8, 0, 1],
+  [7.6, 0, -1],
+  [-10, 5, 1],
+  [-3.2, 5, -1],
+  [-2.1, 5, 1],
+  [-1, 5, 1],
+  [8.4, 5, 1],
+  [9.3, 5, -1],
+];
 const hall: InsideRoom = {
   id: GREAT_HALL,
   name: 'The Great Hall',
@@ -290,34 +312,64 @@ const hall: InsideRoom = {
     sounds: [{ effect: 'emberCrackle', every: [3, 7], at: { x: 4, z: -9 } }],
   },
   things: [
-    ['castle-table', -1, GROUND, -5, 0, 0],
-    ['castle-table', -1, GROUND, 0, 0, 1],
-    ['castle-table', -1, GROUND, 5, 0, 2],
+    ['castle-table', 0.4, GROUND, -5, 0, 0],
+    ['castle-table', 0.4, GROUND, 0, 0, 1],
+    ['castle-table', 0.4, GROUND, 5, 0, 2],
+    ['hall-chair', 13.1, GROUND, 0, 90],
+    ...EATING.map(
+      ([x, z, side], i): Row => [
+        'castle-student',
+        x,
+        GROUND + 0.5,
+        z + side * 1.14,
+        side > 0 ? 180 : 0,
+        (i * 3) % 4,
+      ],
+    ),
+    // Two of the academics, at the high table.
+    ['castle-student', -20.9, 2.14, 1.8, 90, 4],
+    ['castle-student', -20.9, 2.14, -3.6, 90, 5],
     ['castle-high-table', -20, 1.6, 0, 90],
     ['castle-steps', -16, GROUND, 0, 90],
-    ['castle-hearth', 16, GROUND, -9.2, 0],
-    ['castle-lamp', 13.6, GROUND, -3, 0],
-    ['castle-lamp', 13.6, GROUND, 8.4, 0],
-    ['castle-lamp', -14, GROUND, -8.6, 0],
-    ['castle-lamp', -14, GROUND, 8.6, 0],
+    ['castle-hearth', 17.4, GROUND, -9.2, 0, 2],
+    ['castle-seat', 14.7, GROUND, -3.6, 160],
+    ['castle-seat', 20.6, GROUND, -3.6, 200],
+    ['hall-sideboard', -8.6, GROUND, 9.2, 180, 0],
+    ['hall-sideboard', 1, GROUND, 9.2, 180, 1],
+    ['hall-sideboard', 10.6, GROUND, 9.2, 180, 0],
+    ['castle-candelabra', -3.8, GROUND, 9.2, 0, 0],
+    ['castle-candelabra', 5.8, GROUND, 9.2, 0, 0],
+    ['castle-candelabra', 22.2, GROUND, 1.6, 0, 0],
+    ['castle-candelabra', 22.2, GROUND, 6.4, 0, 0],
+    ['castle-candelabra', -14.5, GROUND, -9.2, 0, 0],
+    ['castle-candelabra', -0.5, GROUND, -9.2, 0, 0],
+    ['castle-candelabra', -21.6, 1.6, 8.6, 0, 0],
+    ['castle-candelabra', -21.6, 1.6, -8.6, 0, 0],
     ['castle-mat', 21.6, GROUND, 4, 90],
-    ...candles(
-      Array.from({ length: 24 }, (_, i): [number, number, number] => [
-        -14 + (i % 8) * 3.8 + (i % 3) * 0.7,
-        7 + ((i * 7) % 5) * 0.8,
-        -5.4 + Math.floor(i / 8) * 5.2 + (i % 2),
-      ]),
-    ),
+    // In three long clouds over the tables, and a few that have strayed.
+    ...Array.from({ length: 66 }, (_, i): Row => {
+      const row = i % 3;
+      const n = Math.floor(i / 3);
+      return [
+        'hall-candle',
+        -11.6 + n * 1.12 + ((i * 7) % 5) * 0.14,
+        5.6 + ((i * 11) % 9) * 0.42,
+        -5 + row * 5 + (((i * 13) % 7) - 3) * 0.42,
+        i * 50,
+        i % 3,
+      ];
+    }),
   ],
   hung: [
-    ...[-18, -11, -4, 3].map((x): Row => ['castle-window', x, 5.4, -9.9, 0, 2]),
+    ...[-18, -11, -4, 3].map((x): Row => ['castle-window', x, 3.4, -9.9, 0, 2]),
+    ...[-14.5, -7.5, -0.5, 6.4].map((x, i): Row => ['hall-banner', x, 4.4, -9.9, 0, i % 3]),
     ['castle-window', 22.9, 5, -4, -90, 2],
     ['castle-window', -22.9, 5.6, 0, 90, 3],
-    ['castle-banner', -22.9, 8, -6.4, 90, 0],
-    ['castle-banner', -22.9, 8, 6.4, 90, 2],
+    ['hall-banner', -22.9, 4.8, -6.4, 90, 0],
+    ['hall-banner', -22.9, 4.8, 6.4, 90, 2],
     ['castle-door', 9.6, GROUND, -9.9, 0, 1],
   ],
-  blocking: { 'castle-lamp': 0.4 },
+  blocking: { 'castle-candelabra': 0.4, 'castle-seat': 0.8 },
 };
 
 const undercroft: InsideRoom = {
@@ -342,7 +394,7 @@ const undercroft: InsideRoom = {
       area: 'far-isles',
       habitat: 'unlit-lake',
       pool: 'unlit',
-      glow: { rim: 0xc0fff0, deep: 0x0c3448, light: 0x6ce0d8 },
+      glow: { rim: 0xc0fff0, deep: 0x0c3448, light: 0x6ce0d8, from: 'deep' },
       shines: [
         { x: 9.6, y: 1.8, z: -4 },
         { x: 6, y: 1.8, z: 8 },
@@ -362,13 +414,13 @@ const undercroft: InsideRoom = {
     ['undercroft-moss', -10, GROUND, 11.4, 40, 2],
     ['undercroft-moss', 17.8, GROUND, 12, 10, 0],
     ['undercroft-barrels', 18, GROUND, -3.4, 90],
-    ['castle-lamp', 17.2, GROUND, -12.4, 0],
-    ['castle-lamp', 18, GROUND, 9, 0],
-    ['castle-lamp', 4.4, GROUND, 13.4, 0],
+    ['castle-candelabra', 18.6, GROUND, -13.4, 0, 1],
+    ['castle-candelabra', 19, GROUND, 9, 0, 1],
+    ['castle-candelabra', 4.4, GROUND, 14.2, 0, 1],
     ['castle-mat', 18.6, GROUND, 6, 90],
   ],
   hung: [['castle-door', 15.4, GROUND, -14.9, 0, 1]],
-  blocking: { 'castle-lamp': 0.4, 'undercroft-moss': 0.5 },
+  blocking: { 'castle-candelabra': 0.4, 'undercroft-moss': 0.5 },
 };
 
 const stillroom: InsideRoom = {
@@ -396,11 +448,15 @@ const stillroom: InsideRoom = {
     ['stillroom-bench', 4.4, GROUND, 1.4, 0, 1],
     ['stillroom-stool', -5, GROUND, 3.2, 0],
     ['stillroom-stool', 4.4, GROUND, 3.2, 0],
-    ['castle-lamp', -8.8, GROUND, 6.6, 0],
-    ['castle-lamp', 8.8, GROUND, 6.6, 0],
+    ['castle-chandelier', 0, 6.4, 0.6, 0, 1],
     ['castle-mat', 0, GROUND, 6.6, 0],
   ],
   hung: [
+    ['castle-sconce', -9.9, 3.2, 6.2, 90, 2],
+    ['castle-sconce', 9.9, 3.2, -2.6, -90, 2],
+    ['castle-sconce', 9.9, 3.2, 3, -90, 2],
+    ['castle-sconce', -3.9, 3.2, -8.9, 0, 2],
+    ['castle-sconce', 3.9, 3.2, -8.9, 0, 2],
     ['stillroom-shelf', 0, GROUND, -8.9, 0, 0],
     ['stillroom-shelf', -9.9, GROUND, -1.4, 90, 1],
     ['stillroom-herbs', 0, 6.4, -8.9, 0],
@@ -408,7 +464,7 @@ const stillroom: InsideRoom = {
     ['castle-window', 7.9, 4.6, -6.9, -45, 0],
     ['castle-door', -9.9, GROUND, 4, 90, 2],
   ],
-  blocking: { 'castle-lamp': 0.4, 'stillroom-kettle': 0.8, 'stillroom-stool': 0.7 },
+  blocking: { 'stillroom-kettle': 0.8, 'stillroom-stool': 0.7 },
 };
 
 const LIBRARY_GALLERY = 5;
@@ -447,13 +503,14 @@ const library: InsideRoom = {
     ['castle-globe', 14.4, GROUND, 4, 0],
     ['castle-seat', 13.4, GROUND, 11.6, 200],
     ['castle-seat', -2, GROUND, 11.4, 170],
-    ['castle-lamp', -8.6, GROUND, -4.6, 0],
-    ['castle-lamp', 17, GROUND, 11.6, 0],
-    ['castle-lamp', 1.6, GROUND, 12.6, 0],
-    ['castle-lamp', 17.4, LIBRARY_GALLERY, -8.4, 0],
-    ['castle-lamp', -13.4, LIBRARY_GALLERY, 9, 0],
-    ['castle-lamp', 4.8, LIBRARY_UPPER, -13, 0],
-    ['castle-lamp', -17.8, LIBRARY_UPPER, 2.6, 0],
+    ['castle-chandelier', 0, 8, 1, 0, 1],
+    ['castle-chandelier', 9, 8, 1, 30, 1],
+    ['castle-candelabra', 15.2, GROUND, 12.8, 200, 2],
+    ['castle-candelabra', 0, GROUND, 12.8, 200, 2],
+    ['castle-candelabra', 18.2, LIBRARY_GALLERY, -13, -45, 2],
+    ['castle-candelabra', -12.8, LIBRARY_GALLERY, 9.3, 180, 2],
+    ['castle-candelabra', 5.2, LIBRARY_UPPER, -13.3, 0, 2],
+    ['castle-candelabra', -18.3, LIBRARY_UPPER, 3.3, 90, 2],
     ['castle-mat', 17.6, GROUND, 8, 90],
   ],
   hung: [
@@ -473,7 +530,7 @@ const library: InsideRoom = {
     ['library-flight', 6, LIBRARY_GALLERY, -12.3, 90, 1],
   ],
   walls: [...rails(-12, 7, 8, 'x'), ...rails(6, -12.3, 8, 'x')],
-  blocking: { 'castle-lamp': 0.4, 'castle-seat': 0.8, 'castle-globe': 0.7 },
+  blocking: { 'castle-candelabra': 0.4, 'castle-seat': 0.8, 'castle-globe': 0.7 },
 };
 
 const stacks: InsideRoom = {
@@ -506,10 +563,11 @@ const stacks: InsideRoom = {
     ['stacks-pile', -12.4, GROUND, 8.6, 60, 1],
     ['stacks-pile', 4.4, GROUND, 1.6, 20, 2],
     ['stacks-pile', 0.6, 4.2, -9, 0, 0],
-    ['castle-lamp', 12.6, GROUND, -4.6, 0],
-    ['castle-lamp', -4.6, GROUND, 3.8, 0],
-    ['castle-lamp', 4, GROUND, 4.6, 0],
-    ['castle-lamp', -12.8, 4.2, -5.2, 0],
+    ['castle-chandelier', 1.6, 6.6, 3.6, 0, 1],
+    ['castle-candelabra', 13.2, GROUND, -5.6, -90, 2],
+    ['castle-candelabra', 13.2, GROUND, 6.2, -90, 2],
+    ['castle-candelabra', -13.2, GROUND, 6.6, 90, 2],
+    ['castle-candelabra', -13.2, 4.2, -5, 90, 2],
     ['castle-mat', 4.6, GROUND, 8.8, 0],
     ['castle-mat', 12.8, GROUND, 3, 90],
     ...candles([
@@ -531,9 +589,23 @@ const stacks: InsideRoom = {
   ],
   walkways: [['library-flight', 2, GROUND, -7, 90, 2]],
   walls: rails(2, -7, 6.4, 'x'),
-  blocking: { 'castle-lamp': 0.4, 'stacks-pile': 0.8, 'stacks-case': 0.9 },
+  blocking: { 'castle-candelabra': 0.4, 'stacks-pile': 0.8, 'stacks-case': 0.9 },
 };
 
+/** Who sits in the Long Schoolroom: the middle of each, before what is added for the bench. */
+const LEARNING: readonly (readonly [number, number, number])[] = [
+  [-7.9, GROUND, -2.4],
+  [-6.3, GROUND, -2.4],
+  [-3, GROUND, -2.4],
+  [2.9, GROUND, -2.4],
+  [6.3, GROUND, -2.4],
+  [-4.5, GROUND, 0.9],
+  [4.5, GROUND, 0.9],
+  [7.9, GROUND, 0.9],
+  [-6.4, 1.6, 4.2],
+  [3, 1.6, 4.2],
+  [7.8, 2.2, 7.2],
+];
 const schoolroom: InsideRoom = {
   id: SCHOOLROOM,
   name: 'The Long Schoolroom',
@@ -552,28 +624,42 @@ const schoolroom: InsideRoom = {
     sounds: [{ effect: 'chalk', every: [4, 9], at: { x: 0, z: -8 } }],
   },
   things: [
-    ...[-10, -5.4, 5.4, 10].flatMap((x, i): Row[] => [
-      ['school-desk', x, GROUND, 0.6, 0, i % 3],
+    ...[-7.1, -3.7, 3.7, 7.1].flatMap((x, i): Row[] => [
+      ['school-desk', x, GROUND, -2.4, 0, (i + 1) % 3],
+      ['school-desk', x, GROUND, 0.9, 0, i % 3],
       ['school-desk', x, 1.6, 4.2, 0, (i + 1) % 3],
       ['school-desk', x, 2.2, 7.2, 0, (i + 2) % 3],
     ]),
     ['castle-steps', 0, GROUND, 3, 0],
     ['castle-steps', 0, 1.6, 6, 0],
-    ['school-lectern', 5.6, GROUND, -5.4, 0],
+    ...LEARNING.map(
+      ([x, y, z], i): Row => ['castle-student', x, y + 0.55, z + 0.5, 180, (i * 3 + 1) % 4],
+    ),
+    ['stacks-case', -13, GROUND, 0.6, 90, 0],
+    ['stacks-case', 13, GROUND, 0.6, -90, 2],
+    ['school-lectern', 4.6, GROUND, -6.4, 0],
     ['castle-globe', -10.4, GROUND, -6, 0],
     ['school-skeleton', 11, GROUND, -6.6, -20],
-    ['castle-lamp', -6.6, GROUND, -7.6, 0],
-    ['castle-lamp', 8.4, GROUND, -7.6, 0],
+    ['castle-chandelier', 0, 7.4, 0.6, 0, 2],
+    ['castle-chandelier', 0, 7.4, -5, 0, 2],
     ['castle-mat', 12.8, GROUND, -3.6, 90],
   ],
   hung: [
+    ['school-chart', -5.7, 2.4, -8.9, 0, 0],
+    ['school-chart', 5.7, 2.4, -8.9, 0, 1],
+    ['school-chart', -13.9, 5, 0.6, 90, 2],
+    ['school-chart', 13.9, 5, 0.6, -90, 0],
+    ['school-chart', 13.9, 4, 5, -90, 1],
+    ['castle-sconce', -13.9, 4, -6.6, 90, 0],
+    ['castle-sconce', -13.9, 4, -1.6, 90, 0],
+    ['castle-sconce', 13.9, 4, -6.4, -90, 0],
     ['school-board', 0, 2, -8.9, 0],
     ['castle-window', -10, 5, -8.9, 0, 3],
     ['castle-window', 10, 5, -8.9, 0, 3],
     ['castle-window', -13.9, 5, 5, 90, 3],
     ['castle-door', -13.9, GROUND, -4, 90, 0],
   ],
-  blocking: { 'castle-lamp': 0.4, 'castle-globe': 0.7, 'school-desk': 0.85 },
+  blocking: { 'stacks-case': 0.9, 'castle-globe': 0.7, 'school-desk': 0.85 },
 };
 
 const scriptorium: InsideRoom = {
@@ -584,10 +670,10 @@ const scriptorium: InsideRoom = {
     rules: 0x5848a0,
     breaks: 0xe8f4ff,
     wears: 'the signs that go round the table, and never through it',
-    light: { color: 0xe4dcff, strength: 1.2 },
-    soft: { above: 0xb4a4f0, below: 0x443c6c, strength: 1.4 },
+    light: { color: 0xd4ccff, strength: 0.95 },
+    soft: { above: 0xb4a4f0, below: 0x443c6c, strength: 1.15 },
     lamps: 0xc8b8ff,
-    lampsLit: 0.7,
+    lampsLit: 0.85,
     dark: 0x100c24,
     underfoot: 'stone',
     motes: [{ colors: [0xffffff, 0xd4c8ff, 0x7c68d8], rise: 0.2, every: 4, shape: 'plus' }],
@@ -596,14 +682,14 @@ const scriptorium: InsideRoom = {
   things: [
     ['script-table', 0, 1.6, -1, 0],
     ['castle-steps', 0, GROUND, 3.2, 0],
-    ['script-ring', 0, 5.4, -1, 0],
+    ['script-ring', 0, 4.9, -1, 0],
     ['script-desk', -6.4, GROUND, -4.4, 55],
     ['script-desk', 6.4, GROUND, -4.4, -55],
     ['script-stele', -6.6, GROUND, 4.8, 140, 0],
     ['script-stele', 6.6, GROUND, 4.8, 220, 1],
-    ['script-lamp', -4.6, GROUND, 4.4, 0],
-    ['script-lamp', 4.6, GROUND, 4.4, 0],
-    ['script-lamp', 0, GROUND, -7.6, 0],
+    ['script-lamp', -3.2, GROUND, 8.7, 0],
+    ['script-lamp', 3.2, GROUND, 8.7, 0],
+    ['script-lamp', 0, GROUND, -8.7, 0],
   ],
   hung: [
     ['castle-window', 0, 4.4, -9.5, 0, 3],
@@ -638,8 +724,8 @@ const study: InsideRoom = {
     ['study-perch', 4.4, GROUND, 1.6, -30],
     ['castle-seat', -3.4, GROUND, 3.6, 140],
     ['castle-seat', 2.6, GROUND, 4.4, 210],
-    ['castle-lamp', -7, GROUND, 1.8, 0],
-    ['castle-lamp', 3.4, GROUND, -6.4, 0],
+    ['castle-candelabra', -7.8, GROUND, 2.4, 0, 0],
+    ['castle-candelabra', 3.2, GROUND, -7.8, 0, 0],
     ['castle-mat', 0, GROUND, 7.4, 0],
   ],
   hung: [
@@ -649,7 +735,7 @@ const study: InsideRoom = {
     ['castle-picture', -8.6, 3.6, 0, 90, 0],
     ['castle-picture', 8.6, 3.6, 0, -90, 1],
   ],
-  blocking: { 'castle-lamp': 0.4, 'castle-seat': 0.8 },
+  blocking: { 'castle-candelabra': 0.4, 'castle-seat': 0.8 },
 };
 
 const dome: InsideRoom = {
@@ -677,9 +763,9 @@ const dome: InsideRoom = {
     ['dome-desk', 9, GROUND, 4.8, -115],
     ['castle-globe', -8.6, GROUND, -5, 0],
     ['dome-moons', 8.6, GROUND, -5, 0],
-    ['castle-lamp', -4.4, GROUND, 8.8, 0],
-    ['castle-lamp', 4.4, GROUND, 8.8, 0],
-    ['castle-lamp', 0, GROUND, -10.8, 0],
+    ['castle-candelabra', -4.6, GROUND, 10.8, 0, 3],
+    ['castle-candelabra', 4.6, GROUND, 10.8, 0, 3],
+    ['castle-candelabra', 3.6, GROUND, -11.2, 0, 3],
     ['castle-mat', 11.6, GROUND, 0, 90],
   ],
   hung: [
@@ -688,7 +774,7 @@ const dome: InsideRoom = {
   ],
   walkways: [['library-flight', 0, GROUND, 2.8, 0, 3]],
   walls: rails(0, 2.8, 4.6, 'z'),
-  blocking: { 'castle-lamp': 0.4, 'castle-globe': 0.7 },
+  blocking: { 'castle-candelabra': 0.4, 'castle-globe': 0.7 },
 };
 
 const lostWing: InsideRoom = {
@@ -713,7 +799,7 @@ const lostWing: InsideRoom = {
       area: 'far-isles',
       habitat: 'drowned-aisle',
       pool: 'drowned',
-      glow: { rim: 0xdcd4ff, deep: 0x2c2c74, light: 0xa89cf4 },
+      glow: { rim: 0xdcd4ff, deep: 0x2c2c74, light: 0xa89cf4, from: 'thin' },
       shines: [
         { x: 0, y: 1.6, z: 4 },
         { x: 8, y: 1.6, z: -4 },

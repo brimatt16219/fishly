@@ -263,7 +263,7 @@ def room(name, paving, face, **how):
 
 
 room("the-stairwell", with_carpet(flags(PAVING), [(1, 2.4, 5.6, 5, 16.6)]), masonry(), under="duskStoneShade", rim="duskTrim", deep=2.4, foot=-2)
-room("the-great-hall", with_carpet(flags(("duskPathPale", "duskPath", "duskPathPale", "duskPathEdge"), 1.7), [(1, -15.6, 12, -3.2, -1.8), (1, -15.6, 12, 1.8, 3.2)]), masonry("duskOchre", 6.4))
+room("the-great-hall", with_carpet(flags(("duskPathPale", "duskPath", "duskPathPale", "duskPathEdge"), 1.7), [(1, -15.2, 13.6, -3.2, -1.8), (1, -15.2, 21.6, 1.8, 3.2), (1, 14.2, 20.6, -6.2, -2.4)]), masonry("duskOchre", 6.4))
 room("the-undercroft", flags(("duskSlate", "duskSlateDark", "duskStoneShade"), 1.4), rock_wall, rim="duskStonePale", deep=1.2)
 room("the-stillroom", flags(("duskSlateLight", "duskPathEdge", "duskLeafTeal", "duskSlateLight"), 1.1), masonry("copperGreen", 4))
 room("the-library", with_carpet(boards((OAK, OAK_PALE, "boxWood"), 0.6), [(1, -3, 12.6, -0.9, 2.9)], "duskBottle"), book_wall, under=OAK_DARK)
@@ -489,10 +489,10 @@ def picture(m, v):
     f.put(m)
 
 
-@castle("castle-hearth", 2)
+@castle("castle-hearth", 3)
 def hearth(m, v):
     """A fireplace that one could stand in, and nobody does."""
-    k = (1.0, 0.68)[v]
+    k = (1.0, 0.68, 1.36)[v]
     w, h = 5.0 * k, 3.6 * k
     for s in (-1, 1):
         m.box(0.8 * k, h, 1.2 * k).at(s * (w / 2 - 0.4 * k), 0, 0.3 * k).paint("duskStonePale")
@@ -614,7 +614,7 @@ def laid(m, long, seed):
 @castle("castle-table", 3)
 def table(m, v):
     """One of the long tables, with a bench on both sides."""
-    long = 20.0
+    long = 24.0
     m.box(long, 0.14, 1.3).at(0, 0.84, 0).paint("boxWood")
     m.box(long - 0.3, 0.06, 0.5).at(0, 0.965, 0).paint(("duskOxblood", "duskIndigo", "duskBottle")[v])
     for i in range(6):
@@ -1017,7 +1017,19 @@ def enchanting_table(m, v):
         for t in (-1, 1):
             tube(m, [(s * 1.75, 0, t * 0.85, 0.2), (s * 1.3, 0.35, t * 0.55, 0.13), (s * 1.5, 0.85, t * 0.6, 0.18)], "duskTrim", 6)
     m.loft([[(x * k, y, z * k) for x, z in ((-2.0, -0.9), (2.0, -0.9), (2.3, 0), (2.0, 0.9), (-2.0, 0.9), (-2.3, 0))] for y, k in ((0.82, 0.92), (0.95, 1.0), (1.12, 1.0))]).paint("nightDeep")
-    m.box(3.5, 0.03, 0.26).at(0, 1.11, 0).paint("inkShine").use("glow")
+    m.box(3.6, 0.03, 0.42).at(0, 1.11, 0).paint("sparkWhite").use("glow")
+    m.loft([[(x, y, z) for x, z in ((-2.02, -0.92), (2.02, -0.92), (2.33, 0), (2.02, 0.92), (-2.02, 0.92), (-2.33, 0))] for y in (0.97, 1.04)]).paint("inkShine").use("glow")
+    # A book that is open over it, and the signs that come out of the book and go up.
+    for s in (-1, 1):
+        m.box(0.62, 0.05, 0.86).tilt(z=s * 14).at(s * 0.31, 1.72, 0).paint("sparkWhite").use("glow")
+    up = Faces()
+    for i in range(16):
+        a, r, y = i * 2.399, 0.35 + 0.075 * i, 2.1 + i * 0.15
+        x, z, k = r * math.sin(a), r * math.cos(a), 0.17 + 0.05 * (i % 3)
+        for way in ((1, 0, 1), (-1, 0, -1)):
+            up.add(("sparkWhite", "inkShine", "snowViolet")[i % 3], [(x - k, y, z + k), (x, y - k * 1.3, z), (x + k, y, z - k), (x, y + k * 1.3, z)], way)
+    up.put(m, "glow")
+    m.light(0, 2.0, 0.4)
     f = Faces()
     for i in range(9):
         x = -1.6 + i * 0.4
@@ -1036,14 +1048,14 @@ def signs(m, v):
     for i in range(n):
         a = i / n * math.tau
         u, w = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a))
-        at = lambda p, q, r=2.9: (u[0] * r + w[0] * p, q, u[1] * r + w[1] * p)
+        at = lambda p, q, r=3.1: (u[0] * r + w[0] * p, q, u[1] * r + w[1] * p)
         for side in (-1, 1):
             way = (u[0] * side, 0, u[1] * side)
-            f.add("inkShine", [at(-0.06, -0.3), at(0.06, -0.3), at(0.06, 0.3), at(-0.06, 0.3)], way)
+            f.add("inkShine", [at(-0.09, -0.46), at(0.09, -0.46), at(0.09, 0.46), at(-0.09, 0.46)], way)
             h = -0.2 + 0.4 * dice(i, 3)
-            f.add("sparkWhite", [at(-0.24, h), at(0.24, h + 0.1), at(0.24, h + 0.2), at(-0.24, h + 0.1)], way)
+            f.add("sparkWhite", [at(-0.36, h), at(0.36, h + 0.14), at(0.36, h + 0.3), at(-0.36, h + 0.16)], way)
             if i % 2:
-                f.add("inkShine", [at(-0.3, 0.3), at(0, 0.5), at(0.3, 0.3), at(0, 0.38)], way)
+                f.add("inkShine", [at(-0.44, 0.42), at(0, 0.72), at(0.44, 0.42), at(0, 0.54)], way)
     f.put(m, "glow")
 
 
@@ -1433,3 +1445,255 @@ def riding_book(m, v):
     m.loft([[(x, -0.1, 0.9), (x, -0.16, 1.2), (x, -0.5, 1.45), (x, -0.8, 1.4)] for x in (-0.07, 0.07)]).paint("coralRed")
     for i, (x, z) in enumerate(((0.5, 0.82), (-0.86, -0.8))):
         m.cylinder(0.1, 0.012, 7).at(x, 0.02, z).paint("coralRed" if i else "crownGold")
+
+
+# --- What lights the rooms -------------------------------------------------------------------------------------
+
+
+@castle("castle-candelabra", 4)
+def candelabra(m, v):
+    """What stands by the walls: five arms of brass, a net float on iron legs, a reading lamp with a green shade, and a small moon on silver."""
+    if v == 0:
+        m.lathe([(0.36, 0), (0.3, 0.1), (0.09, 0.2), (0.07, 0.9), (0.12, 1.0), (0.06, 1.1), (0.05, 1.86)], 8).paint("brass")
+        for i in range(5):
+            a = i / 5 * math.tau
+            x, z = (0.5 * math.sin(a), 0.5 * math.cos(a)) if i else (0, 0)
+            y = 1.86 if i else 2.06
+            if i:
+                tube(m, [(0, 1.42, 0, 0.045), (x * 0.7, 1.4, z * 0.7, 0.04), (x, y - 0.06, z, 0.04)], "brass", 5)
+            m.lathe([(0.04, y - 0.06), (0.13, y), (0.13, y + 0.03)], 7).at(x, 0, z).paint("duskGilt")
+            candle(m, x, y + 0.03, z, 0.26, 0.065)
+        m.light(0, 2.3, 0)
+    elif v == 1:
+        for i in range(3):
+            a = i / 3 * math.tau + 0.5
+            tube(m, [(0.42 * math.sin(a), 0, 0.42 * math.cos(a), 0.06), (0.06 * math.sin(a), 0.9, 0.06 * math.cos(a), 0.05), (0.2 * math.sin(a), 1.5, 0.2 * math.cos(a), 0.045)], "iron", 5)
+        m.ball(0.3, 2).at(0, 1.42, 0).paint("glassPale").use("lamp")
+        m.lathe([(0.31, 1.68), (0.32, 1.74)], 9).paint("iron")
+        m.light(0, 1.7, 0)
+    elif v == 2:
+        m.lathe([(0.32, 0), (0.28, 0.08), (0.06, 0.14), (0.05, 1.8)], 8).paint("brass")
+        tube(m, [(0, 1.75, 0, 0.045), (0, 2.02, 0.12, 0.045), (0, 2.0, 0.4, 0.045)], "brass", 5)
+        m.lathe([(0.36, 1.62), (0.3, 1.8), (0.1, 1.98)], 9).at(0, 0, 0.42).paint("copperGreen")
+        m.lathe([(0, 1.6), (0.32, 1.61), (0.33, 1.66)], 9).at(0, 0, 0.42).paint("lantern").use("lamp")
+        m.light(0, 1.6, 0.42)
+    else:
+        m.lathe([(0.34, 0), (0.28, 0.1), (0.07, 0.18), (0.06, 1.7)], 8).paint("duskTrim")
+        m.ball(0.27, 2).at(0, 1.96, 0).paint("sunGold").use("lamp")
+        n = 14
+        for i in range(n):
+            a, b = i / n * math.tau, (i + 1) / n * math.tau
+            tube(m, [(0.46 * math.cos(a), 1.96 + 0.2 * math.sin(a), 0.42 * math.sin(a), 0.03), (0.46 * math.cos(b), 1.96 + 0.2 * math.sin(b), 0.42 * math.sin(b), 0.03)], "duskGilt", 4)
+        m.light(0, 2.1, 0)
+    m.stands(0.7)
+
+
+@castle("castle-sconce", 3, sits="water")
+def sconce(m, v):
+    """What hangs on the walls: two candles before a plate of brass, a lantern on an arm of iron, and a flask that has not stopped glowing."""
+    if v == 0:
+        m.loft([[(-0.24, 0, z), (0.24, 0, z), (0.32, 0.5, z), (0, 0.95, z), (-0.32, 0.5, z)] for z in (0.0, 0.08)]).paint("duskGilt")
+        for s in (-1, 1):
+            tube(m, [(0, 0.24, 0.06, 0.05), (s * 0.24, 0.16, 0.36, 0.045), (s * 0.3, 0.36, 0.42, 0.045)], "brass", 5)
+            m.lathe([(0.05, 0.36), (0.14, 0.42), (0.14, 0.45)], 7).at(s * 0.3, 0, 0.42).paint("brass")
+            candle(m, s * 0.3, 0.45, 0.42, 0.28, 0.07)
+        m.light(0, 0.9, 0.7)
+    elif v == 1:
+        m.box(0.24, 0.7, 0.1).at(0, 0.3, 0.05).paint("iron")
+        tube(m, [(0, 0.9, 0.06, 0.05), (0, 1.12, 0.5, 0.05), (0, 0.98, 0.72, 0.045)], "iron", 5)
+        m.lathe([(0.1, 0.3), (0.22, 0.38), (0.22, 0.42)], 6).at(0, 0, 0.72).paint("iron")
+        m.lathe([(0.17, 0.42), (0.21, 0.78)], 6).at(0, 0, 0.72).paint(LIT).use("lamp")
+        m.cone(0.28, 0.26, 6).at(0, 0.78, 0.72).paint("duskRoof")
+        m.light(0, 0.7, 1.0)
+    else:
+        m.lathe([(0.2, 0), (0.2, 0.05)], 8).tilt(x=90).at(0, 0.5, 0).paint("wetCopper")
+        m.lathe([(0.24, 0.44), (0.24, 0.5), (0.2, 0.5)], 8).at(0, 0, 0.34).paint("wetCopper")
+        m.box(0.07, 0.07, 0.3).at(0, 0.45, 0.14).paint("wetCopper")
+        m.lathe([(0.0, 0.14), (0.24, 0.24), (0.27, 0.42), (0.1, 0.66), (0.09, 0.84)], 8).at(0, 0, 0.34).paint("glassGreen").use("lamp")
+        m.lathe([(0.12, 0.82), (0.12, 0.88)], 8).at(0, 0, 0.34).paint("glassPale")
+        m.light(0, 0.6, 0.7)
+
+
+@castle("castle-chandelier", 3, sits="water")
+def chandelier(m, v):
+    """What hangs over the middle: a wheel of iron, two crowns of brass one over the other, and five globes of milk glass."""
+    tiers = (((1.7, 0.0, 12),), ((1.35, 0.0, 10), (0.75, 0.75, 6)), ((1.2, 0.0, 5),))[v]
+    metal, gilt = (("iron", "brass"), ("brass", "duskGilt"), ("brass", "duskGilt"))[v]
+    for r, y, n in tiers:
+        k = 16
+        for i in range(k):
+            a, b = i / k * math.tau, (i + 1) / k * math.tau
+            tube(m, [(r * math.sin(a), y, r * math.cos(a), 0.06), (r * math.sin(b), y, r * math.cos(b), 0.06)], metal, 4)
+        for i in range(n):
+            a = (i + 0.5) / n * math.tau
+            x, z = r * math.sin(a), r * math.cos(a)
+            if v == 2:
+                m.ball(0.27, 2).at(x, y - 0.62, z).paint("sparkWhite").use("lamp")
+                m.cylinder(0.05, 0.3, 5).at(x, y - 0.3, z).paint(gilt)
+            else:
+                m.lathe([(0.05, -0.04), (0.14, 0.05), (0.14, 0.08)], 6).at(x, y, z).paint(gilt)
+                candle(m, x, y + 0.08, z, 0.26, 0.07)
+        for i in range(4):
+            a = i / 4 * math.tau
+            tube(m, [(r * math.sin(a), y, r * math.cos(a), 0.035), (0, y + 1.5, 0, 0.035)], metal, 3)
+    top = tiers[-1][1] + 1.5
+    m.ball(0.16, 1).at(0, top - 0.1, 0).paint(gilt)
+    m.box(0.06, 5.0, 0.06).at(0, top, 0).paint(metal)
+    m.light(0, 0.2, 0)
+
+
+# --- More for the Great Hall and the Schoolroom ----------------------------------------------------------------------
+
+
+@castle("hall-banner", 3, sits="water")
+def long_banner(m, v):
+    """A banner as long as a boat, from high on the wall down between two windows."""
+    cloth, light = (("duskIndigo", "duskIndigoLight"), ("duskPlum", "duskPlumLight"), ("duskBottle", "duskBottleLight"))[v]
+    m.box(2.9, 0.16, 0.16).at(0, 8.4, 0.2).paint("duskGilt")
+    for s in (-1, 1):
+        m.ball(0.17, 1).at(s * 1.5, 8.4, 0.2).paint("duskGilt")
+    f = Faces()
+    f.add(cloth, [(-1.25, 1.3, 0.2), (1.25, 1.3, 0.2), (1.25, 8.4, 0.2), (-1.25, 8.4, 0.2)], FRONT)
+    f.add(cloth, [(-1.25, 1.3, 0.2), (0, 0, 0.2), (1.25, 1.3, 0.2)], FRONT)
+    for s in (-1, 1):
+        f.add("duskGilt", [(s * 1.25, 1.3, 0.22), (s * 1.05, 1.3, 0.22), (s * 1.05, 8.4, 0.22), (s * 1.25, 8.4, 0.22)], FRONT)
+        f.add("duskGilt", [(s * 1.25, 1.3, 0.22), (0, 0, 0.22), (0, 0.24, 0.22), (s * 1.05, 1.36, 0.22)], FRONT)
+    quad(f, light, -1.05, 1.05, 6.9, 7.9, 0.22)
+    quad(f, light, -1.05, 1.05, 2.0, 2.3, 0.22)
+    # The quill over a half moon, and three small stars.
+    f.add("duskGilt", [(-0.85, 4.0, 0.23), (0.0, 3.1, 0.23), (0.85, 4.0, 0.23), (0, 3.6, 0.23)], FRONT)
+    f.add("duskPage", [(-0.16, 3.7, 0.24), (0.04, 3.7, 0.24), (0.72, 6.2, 0.24), (0.14, 5.5, 0.24)], FRONT)
+    for x, y in ((-0.6, 5.3), (-0.3, 6.1), (-0.75, 6.4)):
+        f.add("sunGold", [(x - 0.14, y, 0.24), (x, y - 0.14, 0.24), (x + 0.14, y, 0.24), (x, y + 0.14, 0.24)], FRONT)
+    f.put(m)
+
+
+@castle("hall-candle", 3, sits="joint")
+def great_candle(m, v):
+    """A floating candle for a hall: as thick as an arm, with wax that has run down and stopped in the air."""
+    r, high = ((0.17, 0.8), (0.14, 1.05), (0.2, 0.6))[v]
+    m.cylinder(r, high, 7).at(0, -high / 2, 0).paint("candleWax")
+    m.lathe([(r * 1.25, high / 2 - 0.12), (r * 1.2, high / 2), (0, high / 2)], 7).paint("candleWax")
+    for i in range(3):
+        a = i * 2.2 + v
+        m.box(0.07, 0.2 + 0.12 * (i % 2), 0.07).at(r * math.sin(a), high / 2 - 0.36 - 0.1 * (i % 2), r * math.cos(a)).paint("ivoryLight")
+    m.cone(r * 0.72, 0.42, 6).at(0, high / 2 + 0.02, 0).paint("candleFire").use("flame")
+
+
+PUPILS = (
+    ("canvasBlue", "skinLight", "hairGinger"), ("canvasBlue", "skinDark", "hairDark"), ("canvasBlue", "skinTan", "hairBrown"),
+    ("canvasBlue", "skinMid", "hairBlond"), ("duskPlum", "skinLight", "hairGrey"), ("duskBottle", "skinDark", "sparkWhite"),
+)
+
+
+@castle("castle-student", 6, sits="joint")
+def student(m, v):
+    """Somebody who sits, their seat at y = 0, and looks towards +z: four students in ink blue and two of the academics."""
+    gown, skin, hair = PUPILS[v]
+    m.lathe([(0.36, -0.06), (0.32, 0.2), (0.26, 0.62), (0.16, 0.74)], 8).paint(gown)
+    m.box(0.5, 0.16, 0.5).at(0, -0.02, 0.26).paint(gown)
+    m.lathe([(0.24, 0.66), (0.26, 0.72), (0.16, 0.78)], 8).paint("crownGold" if v > 3 else "duskTrim")
+    for s in (-1, 1):
+        m.box(0.15, 0.4, 0.15).at(s * 0.14, -0.42, 0.44).paint("nightDeep")
+        lift = 0.18 if s == (1 if v % 2 else -1) else 0
+        tube(m, [(s * 0.3, 0.58, 0, 0.1), (s * 0.34, 0.34 + lift, 0.24, 0.1), (s * 0.16, 0.42 + lift * 1.6, 0.52, 0.08)], gown, 5)
+        m.ball(0.085, 1).at(s * 0.15, 0.43 + lift * 1.6, 0.56).paint(skin)
+    m.box(0.46, 0.44, 0.42).at(0, 0.78, 0).paint(skin)
+    for s in (-1, 1):
+        m.box(0.07, 0.1, 0.03).at(s * 0.1, 0.96, 0.205).paint("eye")
+    m.box(0.5, 0.14, 0.46).at(0, 1.16, -0.02).paint(hair)
+    m.box(0.5, 0.34 if v % 3 else 0.5, 0.12).at(0, 0.86 if v % 3 else 0.7, -0.2).paint(hair)
+    if v == 1:
+        for s in (-1, 1):
+            m.ball(0.15, 1).at(s * 0.26, 1.26, -0.06).paint(hair)
+    elif v == 3:
+        m.lathe([(0.24, 1.28), (0.25, 1.36), (0, 1.38)], 8).paint("canvasBlue")
+        m.box(0.62, 0.04, 0.62).turn(45).at(0, 1.37, 0).paint("canvasBlue")
+        m.box(0.03, 0.2, 0.03).at(0.3, 1.18, 0.28).paint("crownGold")
+    elif v == 4:
+        m.lathe([(0.44, 1.28), (0.42, 1.31), (0.24, 1.32), (0.16, 1.66), (0.03, 1.98)], 9).paint("duskPlumLight")
+    elif v == 5:
+        m.box(0.4, 0.3, 0.14).at(0, 0.62, 0.2).paint(hair)
+
+
+@castle("hall-chair")
+def kept_chair(m, v):
+    """The chair at the end of the long table that is always free. Its back has a name on it. One sits looking towards -z."""
+    m.box(0.8, 0.12, 0.8).at(0, 0.5, 0).paint("duskOxblood")
+    m.box(0.9, 0.12, 0.9).at(0, 0.4, 0).paint("boxWood")
+    for s in (-1, 1):
+        for z in (-0.36, 0.36):
+            m.box(0.12, 0.42, 0.12).at(s * 0.36, 0, z).paint(OAK_DARK)
+        m.box(0.12, 1.2, 0.12).at(s * 0.38, 0.5, 0.4).paint(OAK_DARK)
+        m.ball(0.1, 1).at(s * 0.38, 1.74, 0.4).paint("duskGilt")
+    m.box(0.7, 0.8, 0.08).at(0, 0.76, 0.4).paint("boxWood")
+    for i, long in enumerate((0.44, 0.3)):
+        m.box(long, 0.05, 0.03).at(0, 1.28 - i * 0.16, 0.45).paint("duskGilt")
+    m.stands(0.9)
+
+
+@castle("hall-sideboard", 2)
+def sideboard(m, v):
+    """A long low board by the wall with what comes after the soup: pies, a barrel, a cake with too many floors. Its front is +z."""
+    long = 5.4
+    m.box(long, 0.9, 0.9).paint(OAK)
+    m.box(long + 0.24, 0.12, 1.1).at(0, 0.9, 0).paint(OAK_PALE)
+    for i in range(4):
+        x = -long / 2 + 0.7 + i * 1.34
+        m.box(1.06, 0.62, 0.05).at(x, 0.14, 0.45).paint(OAK_DARK)
+        m.ball(0.06, 1).at(x + 0.4, 0.46, 0.5).paint("duskGilt")
+    m.box(long - 0.5, 0.03, 0.7).at(0, 1.02, 0).paint("ivoryLight")
+    if v == 0:
+        for i, (r, y) in enumerate(((0.52, 0), (0.4, 0.3), (0.28, 0.58))):
+            m.cylinder(r, 0.28, 10).at(-1.6, 1.05 + y, 0).paint(("porcelain", "coralPink", "porcelain")[i])
+        m.ball(0.1, 1).at(-1.6, 1.98, 0).paint("coralRed")
+        for i in range(3):
+            m.lathe([(0.26, 1.05), (0.34, 1.2), (0.26, 1.3), (0, 1.36)], 9).at(-0.3 + i * 0.85, 0, 0.05).paint(("duskOchreLight", "boxWoodLight", "duskOchre")[i])
+        m.lathe([(0.12, 1.05), (0.24, 1.3), (0.1, 1.6), (0.13, 1.7)], 8).at(2.2, 0, 0).paint("duskGilt")
+    else:
+        with m.group() as keg:
+            m.lathe([(0.34, -0.5), (0.44, 0), (0.34, 0.5)], 10).paint("boxWood")
+            for y in (-0.34, 0.3):
+                m.lathe([(0.42, y), (0.42, y + 0.07)], 10).paint("iron")
+        keg.tilt(z=90).at(-1.6, 1.5, 0)
+        m.box(0.8, 0.12, 0.6).at(-1.6, 1.03, 0).paint(OAK_DARK)
+        for i in range(5):
+            m.lathe([(0.1, 1.05), (0.1, 1.28), (0.08, 1.28)], 7).at(-0.6 + i * 0.3, 0, 0.2 - 0.26 * (i % 2)).paint("duskGilt")
+        m.lathe([(0.2, 1.05), (0.5, 1.2), (0.46, 1.22)], 10).at(1.6, 0, 0).paint("duskTrim")
+        for i in range(7):
+            a = i * 2.4
+            m.ball(0.15, 1).at(1.6 + 0.24 * math.sin(a) * (i > 0), 1.3 + 0.12 * (i == 0), 0.24 * math.cos(a) * (i > 0)).paint(("duskOxbloodLight", "duskOchreLight", "duskTurfPale")[i % 3])
+    m.stands(long + 0.2, 1.1)
+
+
+@castle("school-chart", 3, sits="water")
+def chart(m, v):
+    """What hangs on the walls of a schoolroom: a fish with everything named, the moon and what it does, and knots that hold."""
+    m.box(2.3, 0.12, 0.12).at(0, 2.9, 0.1).paint(OAK_DARK)
+    m.box(2.3, 0.12, 0.12).at(0, 0, 0.1).paint(OAK_DARK)
+    f = Faces()
+    quad(f, "duskPage", -1.05, 1.05, 0.1, 2.9, 0.1)
+    if v == 0:
+        f.add("canvasBlue", [(-0.7, 1.5, 0.12), (-0.2, 1.05, 0.12), (0.45, 1.5, 0.12), (-0.2, 1.95, 0.12)], FRONT)
+        f.add("canvasBlue", [(0.35, 1.5, 0.12), (0.8, 1.1, 0.12), (0.7, 1.5, 0.12), (0.8, 1.9, 0.12)], FRONT)
+        quad(f, "sparkWhite", -0.5, -0.38, 1.54, 1.66, 0.13)
+        for i, x in enumerate((-0.5, -0.1, 0.3)):
+            quad(f, "coralRed", x, x + 0.03, 2.0 - 0.1 * i, 2.4, 0.13)
+            quad(f, "inkIndigo", x - 0.16, x + 0.2, 2.44, 2.5, 0.13)
+    elif v == 1:
+        for i in range(5):
+            x = -0.8 + i * 0.4
+            quad(f, "nightDeep", x - 0.15, x + 0.15, 2.1, 2.4, 0.12)
+            quad(f, "sunGold", x - 0.12 + 0.05 * i, x + 0.12, 2.13, 2.37, 0.13)
+        for i in range(8):
+            y = 0.6 + 0.35 * (1 + math.sin(i * 0.9))
+            quad(f, ("canvasBlue", "cloudBlue")[i % 2], -0.92 + i * 0.23, -0.72 + i * 0.23, 0.4, y + 0.2, 0.12)
+    else:
+        for i in range(6):
+            x, y = -0.62 + (i % 2) * 1.0, 0.5 + (i // 2) * 0.78
+            f.add("coralRed", [(x - 0.2, y, 0.12), (x, y - 0.2, 0.12), (x + 0.2, y, 0.12), (x, y + 0.2, 0.12)], FRONT)
+            f.add("duskPage", [(x - 0.11, y, 0.13), (x, y - 0.11, 0.13), (x + 0.11, y, 0.13), (x, y + 0.11, 0.13)], FRONT)
+            quad(f, "coralRed", x + 0.12, x + 0.42, y - 0.05, y + 0.04, 0.12)
+    for i in range(3):
+        quad(f, "duskPageDark", -0.8, 0.5 - 0.2 * i, 0.2 + i * 0.07, 0.24 + i * 0.07, 0.115) if v == 0 else None
+    f.put(m)

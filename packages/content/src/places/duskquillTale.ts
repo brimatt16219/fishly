@@ -290,7 +290,7 @@ const A_PLACE: Quest = {
         by: 'find',
         label: 'Sit down',
         reach: 2,
-        spots: [{ id: 'the-kept-place', ...inRoom(GREAT_HALL, 11.2, 0), y: 1 }],
+        spots: [{ id: 'the-kept-place', ...inRoom(GREAT_HALL, 14.2, 0), y: 1 }],
         reads: [
           'A plate, a spoon, a folded napkin. On the back of the chair somebody has carved a name, and it is yours.',
           'The carving is very old. The soup is hot.',
@@ -551,7 +551,7 @@ const LEAVES_OUT: Quest = {
         reach: 2,
         spots: [
           { id: 'line-bones', ...inRoom(SCHOOLROOM, 9.2, -5), y: 1 },
-          { id: 'line-fire', ...inRoom(GREAT_HALL, 16, -6.6), y: 1 },
+          { id: 'line-fire', ...inRoom(GREAT_HALL, 17.4, -5.4), y: 1 },
           { id: 'line-ink', ...inRoom(SCRIPTORIUM, -4.8, -3), y: 1 },
           { id: 'line-brass', ...inRoom(DOME_ROOM, 7, -3.6), y: 1 },
         ],

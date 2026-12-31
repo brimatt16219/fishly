@@ -65,6 +65,8 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'upturned-glass': { x: -545, z: -367 },
   // From the landing below Emberwick.
   thunderhearth: { x: 753, z: -352 + 86 },
+  // From the jetty of Duskquill.
+  duskquill: { x: 565 - 4, z: 310 + 94 },
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },
