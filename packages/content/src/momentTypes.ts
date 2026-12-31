@@ -118,6 +118,8 @@ export interface LampMoment {
 /** So many seconds on the fish without a slip, and something heavy comes down on it. */
 export interface SlamMoment {
   kind: 'slam';
+  /** What it is, if not a lid. The rule is the same. */
+  of?: 'brick';
   holds: number;
   /** Seconds after one until it begins to rise for the next. */
   rests: number;
@@ -276,6 +278,35 @@ export interface BoltMoment {
   stops: number;
 }
 
+/**
+ * A fine blade. After so many seconds on the fish it lunges, `count` times, `apart` seconds from one
+ * to the next. Each finds the fish only if the bar is on it at that moment, and brings `seconds`.
+ * The last of them, if it finds it, pins the fish for `stops`.
+ */
+export interface StabMoment {
+  kind: 'stabs';
+  holds: number;
+  count: number;
+  apart: number;
+  seconds: number;
+  stops: number;
+}
+
+/**
+ * A dark fish that swims round the light one and is not real. So many seconds on the light one, clear
+ * of the dark one, bring `seconds`. Whoever has had the bar over the dark one for `fools` seconds has
+ * been fooled: it costs `costs`, and what was held is gone. The dark one swims the same dance on
+ * every cast, so it says nothing about the fish.
+ */
+export interface DecoyMoment {
+  kind: 'decoy';
+  holds: number;
+  strays: number;
+  fools: number;
+  seconds: number;
+  costs: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -297,15 +328,17 @@ export type RodMoment =
   | ParryMoment
   | SteamMoment
   | BounceMoment
-  | BoltMoment;
+  | BoltMoment
+  | StabMoment
+  | DecoyMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
- * that came with a catch, a copy of a neighbour's fish, two halves of a pair side by side, and the
- * bell that answers a perfect cast.
+ * that came with a catch, a copy of a neighbour's fish, two halves of a pair side by side, the
+ * bell that answers a perfect cast, and two shadows of which one is to have the bait.
  */
 export type RodSight =
-  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find' | 'answer';
+  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find' | 'answer' | 'two';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

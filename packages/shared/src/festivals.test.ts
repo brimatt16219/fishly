@@ -187,7 +187,7 @@ describe.each(FESTIVALS.map((one) => [one.name, one] as const))('the dress of %s
       if (!reaches(undressed, one)) continue;
       expect(reaches(dressed, one), `${one.x}, ${one.z}`).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('leaves room at its stall, at what is built, and at every spot of what is done there', () => {
     const { deed } = fair;

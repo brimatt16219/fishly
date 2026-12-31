@@ -124,30 +124,6 @@ const OWL_NIGHT: PlaceLook = {
   glow: hex(0x2c5484),
 };
 
-/** Turnturtle: a long afternoon with everybody asleep in it, and an evening the colour of a lit window. */
-const TURTLE_DAY: PlaceLook = {
-  ...SEVEN_DAY,
-  light: 1.02,
-  saturation: 1.02,
-  tint: [1.03, 1.01, 0.95],
-  sun: hex(0xffe2ac),
-  sky: hex(0xc4dcd0),
-  shafts: 0.5,
-  mistColor: hex(0xf0e2c0),
-  glow: hex(0xb8e4cc),
-};
-const TURTLE_DUSK: PlaceLook = {
-  ...SEVEN_DUSK,
-  light: 1,
-  tint: [1.07, 0.98, 0.9],
-  sun: hex(0xffa860),
-  sunShare: 0.6,
-  sky: hex(0xc88a84),
-  glow: hex(0xffb070),
-  glowShare: 0.55,
-};
-const TURTLE_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x34406c), glow: hex(0x3a4c74) };
-
 /** Hush: all white, with the colour gone out of the sea round it as the sound has. */
 const HUSH_DAY: PlaceLook = {
   ...SEVEN_DAY,
@@ -459,6 +435,58 @@ const LORN_NIGHT: PlaceLook = {
   houses: 1,
 };
 
+/** Gracefall: late light on pale stone all day long, a rose and gold hour, and a night of deep blue with gold in the windows. */
+const GRACE_DAY: PlaceLook = {
+  light: 1.04,
+  ambient: 1.02,
+  saturation: 1.04,
+  tint: [0.99, 1, 1.03],
+  sun: hex(0xfff0d4),
+  sunShare: 0.6,
+  sky: hex(0xc8d8ec),
+  skyShare: 0.4,
+  shafts: 0.9,
+  mist: 0.12,
+  mistTop: 1.4,
+  mistColor: hex(0xf0eef0),
+  glow: hex(0xe4e8d0),
+  glowShare: 0.35,
+  lanterns: 0,
+  houses: 0.35,
+  bell: 0,
+};
+const GRACE_DUSK: PlaceLook = {
+  ...GRACE_DAY,
+  light: 0.98,
+  ambient: 1.05,
+  saturation: 1.06,
+  tint: [1.05, 0.96, 0.98],
+  sun: hex(0xffac74),
+  sky: hex(0xb48cac),
+  mist: 0.2,
+  mistColor: hex(0xf0b8a4),
+  glow: hex(0xf4ae94),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+const GRACE_NIGHT: PlaceLook = {
+  ...GRACE_DAY,
+  light: 0.92,
+  ambient: 1.12,
+  saturation: 1,
+  tint: [0.95, 0.98, 1.08],
+  sun: hex(0xb4c4f0),
+  sky: hex(0x38467c),
+  skyShare: 0.5,
+  mist: 0.26,
+  mistColor: hex(0x5c6a9c),
+  glow: hex(0x46568c),
+  glowShare: 0.45,
+  lanterns: 1,
+  houses: 1,
+};
+
 /** Crookgable: brick and slate under a dusky sky by day, violet by night, with purple smoke over it and red lamps in it. */
 const CROOK_DAY: PlaceLook = {
   light: 0.92,
@@ -560,6 +588,23 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     opens: 1.7,
     from: 165,
     whole: 104,
+  },
+  gracefall: {
+    day: GRACE_DAY,
+    dusk: GRACE_DUSK,
+    night: GRACE_NIGHT,
+    water: {
+      shallow: 0xb8e4cc,
+      mid: 0x68bcb4,
+      deep: 0x34889c,
+      abyss: 0x20587c,
+      foam: 0xfff8e8,
+      limits: [0.7, 1.9, 3.4],
+      lively: 0.45,
+    },
+    opens: 1.5,
+    from: 175,
+    whole: 112,
   },
   highlorn: {
     day: LORN_DAY,
@@ -694,38 +739,6 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     lamps: 0x70e8a0,
     from: 160,
     whole: 104,
-  },
-  turnturtle: {
-    day: TURTLE_DAY,
-    dusk: TURTLE_DUSK,
-    night: TURTLE_NIGHT,
-    water: {
-      shallow: 0xbfe8c4,
-      mid: 0x78ccb4,
-      deep: 0x3a9c9c,
-      abyss: 0x24688a,
-      foam: 0xfff8e4,
-      limits: [0.7, 1.8, 3.2],
-      lively: 0.45,
-    },
-    from: 78,
-    whole: 46,
-  },
-  'seven-alone': {
-    day: SEVEN_DAY,
-    dusk: SEVEN_DUSK,
-    night: SEVEN_NIGHT,
-    water: {
-      shallow: 0xb4f0dc,
-      mid: 0x6cd8cc,
-      deep: 0x2fa8b4,
-      abyss: 0x1f6f94,
-      foam: 0xfffdf0,
-      limits: [0.75, 1.9, 3.4],
-      lively: 0.7,
-    },
-    from: 74,
-    whole: 42,
   },
 };
 

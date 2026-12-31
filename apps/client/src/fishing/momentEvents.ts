@@ -22,7 +22,9 @@ import {
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
- *   Of the curtains for the day 2 and 3: they hang there, and they open.
+ *   Of the curtains for the day, and of a building stone, 2 and 3: they hang there, and they open or it falls.
+ * - `stabs`: 0, on guard; 1, 2 and so on, that lunge has found the fish; 9, the last one has, and pins it.
+ * - `decoy`: 0, a dark fish swims there too; 1, the light one was held clear of it; 2, one was fooled.
  * - `whirl`: 0, it opens; 1, it shuts over the fish.
  * - `shots`: 0, one lies ready; 1, it is fired.
  * - `ring`: how many hits in a row, on each of them; 0, a row of three or more is over.
@@ -43,6 +45,8 @@ export interface MomentEvent {
 export const TUNE_NOTES = 10;
 /** A ball is thrown. */
 export const THROWN = 12;
+/** The last lunge of a bout. */
+export const PINNED = 9;
 /** The fish is asleep. */
 export const ASLEEP = 12;
 /** Steps off the fish after which its going on tiptoe is told of again. */
@@ -92,6 +96,12 @@ function eventOf(
       return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
         ? 0
         : undefined;
+    case 'stabs':
+      if (struck) return after.count === 0 ? PINNED : after.count;
+      return after.near === step ? 0 : undefined;
+    case 'decoy':
+      if (struck) return after.near === step ? 2 : 1;
+      return step === 0 ? 0 : undefined;
     case 'steam':
       return struck ? 1 : step === 0 && moment.left > 0 ? 2 : undefined;
     case 'falls': {
@@ -120,7 +130,7 @@ function eventOf(
     case 'hand':
     case 'grapnel':
     case 'drapes': {
-      const first = moment.kind === 'drapes' && moment.of === 'day' ? 2 : 0;
+      const first = (moment.kind === 'drapes' || moment.kind === 'slam') && moment.of ? 2 : 0;
       if (struck) return first + 1;
       return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
         ? first

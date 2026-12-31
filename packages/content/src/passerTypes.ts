@@ -44,6 +44,13 @@ export interface PasserOdds {
   without: Readonly<Record<string, string>>;
   /** Singles and schools about a player at a time, in ordinary weather. */
   about: { usual: number; least: number; most: number };
+  /**
+   * Waters so clear and still that one sees whom one casts for, by habitat: so many about a player,
+   * and a cast beside one draws its fish so many times as much.
+   */
+  clear: Readonly<
+    Record<string, { about: { usual: number; least: number; most: number }; draw: number }>
+  >;
   /** By what the hour, the weather and the season multiply that. 1 if left out. */
   stir: {
     time: Readonly<Partial<Record<TimeOfDay, number>>>;

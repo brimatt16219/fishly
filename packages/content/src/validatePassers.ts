@@ -37,6 +37,14 @@ export function checkPassers(
   entry.range('about.least', about.least, 0, about.most);
   entry.range('about.most', about.most, about.least, 5);
   entry.range('about.usual', about.usual, about.least, about.most);
+  for (const [habitat, { about: some, draw }] of Object.entries(odds.clear)) {
+    if (!waters.has(habitat)) entry.fail(`${habitat} is no water of any area.`);
+    if (odds.without[habitat]) entry.fail(`${habitat} is clear, and has none.`);
+    entry.range(`about.least in ${habitat}`, some.least, about.least, some.most);
+    entry.range(`about.most in ${habitat}`, some.most, some.least, 7);
+    entry.range(`about.usual in ${habitat}`, some.usual, some.least, some.most);
+    entry.range(`draw in ${habitat}`, draw, odds.draw, 20);
+  }
   for (const [when, times] of Object.values(stir).flatMap((one) => Object.entries(one))) {
     entry.range(`stir at ${when}`, times ?? 1, 0.2, 2);
   }

@@ -110,14 +110,17 @@ export class Mirror {
   private drifted = 0;
 
   constructor(
-    outline: readonly Corner[],
+    /** Its edge, or those of all the waters that lie at one height. */
+    outline: readonly Corner[] | readonly (readonly Corner[])[],
     place: { x: number; y: number; z: number },
     pictures: { color: THREE.Texture; glow: THREE.Texture },
     /** What is left of the sky's three colours in it: deep water keeps little of them. */
     private readonly keeps: Rgb = [1, 1, 1],
   ) {
-    const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)));
-    const geometry = new THREE.ShapeGeometry(shape);
+    const outlines = (typeof outline[0]?.[0] === 'number' ? [outline] : outline) as Corner[][];
+    const geometry = new THREE.ShapeGeometry(
+      outlines.map((one) => new THREE.Shape(one.map(([x, z]) => new THREE.Vector2(x, z)))),
+    );
     // The outline is written across x and z, and laid flat with its face up.
     geometry.rotateX(Math.PI / 2);
     const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });

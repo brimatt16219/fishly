@@ -489,10 +489,12 @@ function drawAsSeen(
 ): void {
   const kind = seen && kindsOf(content, area, habitat)[seen];
   if (!kind) return;
+  const { clear, draw: usual } = content.passerOdds;
+  const draw = clear[habitat]?.draw ?? usual;
   const sums = new Map<RarityId, { before: number; after: number }>();
   local.forEach(({ id, rarity }, i) => {
     const before = parts[i] ?? 0;
-    const after = before * (kind.includes(id) ? content.passerOdds.draw : 1);
+    const after = before * (kind.includes(id) ? draw : 1);
     const sum = sums.get(rarity) ?? { before: 0, after: 0 };
     sums.set(rarity, { before: sum.before + before, after: sum.after + after });
     parts[i] = after;

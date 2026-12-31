@@ -1,5 +1,10 @@
-import { LAWN } from './maps/rows.ts';
-import { UNMOVED_AT, UNMOVED_COURT, UNMOVED_GATES, UNMOVED_SHAPE } from './places/theUnmoved.ts';
+import {
+  UNMOVED_AT,
+  UNMOVED_COURT,
+  UNMOVED_GATES,
+  UNMOVED_SHAPE,
+  UNMOVED_Y,
+} from './places/theUnmoved.ts';
 import type { AreaId, Corner } from './types.ts';
 
 /** A hedge between two cells of the garden, in the sea's metres: 5 m long, along x or z. */
@@ -165,7 +170,7 @@ const hedge = (one: { x: number; z: number; along: string }): GardenHedge => ({
 export const UNMOVED: UnmovedRules = {
   place: 'the-unmoved',
   ...UNMOVED_AT,
-  y: LAWN,
+  y: UNMOVED_Y,
   radius: 34,
   from: 21,
   until: 5,

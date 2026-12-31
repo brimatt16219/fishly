@@ -256,9 +256,11 @@ import {
   THROUGH_SECONDS,
   type Thing,
   type TrapView,
+  TWO_GONE,
   tankDistance,
   timeOfDay,
   toSea,
+  twoInOne,
   unlocksReached,
   variantOf,
   WalkMap,
@@ -410,6 +412,7 @@ import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
 import { DEEP_WATER, deepPlace } from './godsdeep/look';
+import { StillWaters } from './gracefall/StillWaters';
 import { Statues } from './guild/Statues';
 import { HalfPintDesk } from './halfPint/HalfPintDesk';
 import { decorModel } from './hall/decorModel';
@@ -1053,6 +1056,7 @@ async function start(): Promise<void> {
     else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
     else if (tarn?.covers(x, z)) tarn.ring(x, z);
+    else if (stillWaters?.covers(x, z)) stillWaters.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
@@ -2672,6 +2676,9 @@ async function start(): Promise<void> {
   /** The black water on top of Highlorn. */
   const tarn = world ? new Tarn(pipeline.reflection) : undefined;
   if (tarn) isles?.group.add(tarn.mesh);
+  /** The long pools of Gracefall, and the rain in its ballroom. */
+  const stillWaters = world ? new StillWaters(pipeline.reflection) : undefined;
+  if (stillWaters) isles?.group.add(stillWaters.group);
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
   /** The giant's chest, behind the forge of Emberjaw. */
@@ -3098,6 +3105,7 @@ async function start(): Promise<void> {
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
     ...(tarn ? [tarn.mesh] : []),
+    ...(stillWaters ? [stillWaters.group] : []),
     ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
@@ -5061,6 +5069,7 @@ async function start(): Promise<void> {
     oldest: () => daylight?.besideOldest(),
     grab: (act) => grabSide.spotFor(act),
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
+    isBare: (plinth) => small?.turnabout.isBare(plinth) ?? false,
     still: () => stillness,
   });
   /** The crews of Lashings, Jethro's barrow, and the Purser on the player's shoulder. */
@@ -5598,7 +5607,8 @@ async function start(): Promise<void> {
       drained: small?.open(sky.hour) ?? [],
       festival: festival.id,
     });
-    return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
+    const now = walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
+    return now && small ? small.turnabout.on(now) : now;
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
@@ -5661,7 +5671,7 @@ async function start(): Promise<void> {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
     // Some things are there only from a few seconds after the stroke on.
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${small?.turnabout.now} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;
@@ -8545,6 +8555,8 @@ async function start(): Promise<void> {
     } else line.reel(false);
   };
 
+  /** The player has been told how to choose between two shadows. Once is enough: on a phone the line lies over them. */
+  let toldTwo = false;
   const loop = new FishingLoop(
     (message) => link.send(message),
     () => link.available,
@@ -8689,6 +8701,14 @@ async function start(): Promise<void> {
         rodMoments.show(link.id ?? '', 'dream', n, true);
         const dream = RODS.find(({ id }) => id === loop.rodId)?.gives?.dreams?.[n];
         if (dream) say(`It dreams of ${dream.of}. ${givesWords(dream.gives).join(', ')}.`, 4);
+      },
+      two: (both) => {
+        rodMoments.show(link.id ?? '', 'two', both ? twoInOne(both) : TWO_GONE, true);
+        if (both && !toldTwo) {
+          toldTwo = true;
+          const how = touch.visible ? 'The button on the left' : 'E';
+          say(`Two shadows. ${how} offers the bait to the other one.`, 4);
+        }
       },
       half: (beside) => {
         if (beside === 'near') return;
@@ -10353,7 +10373,7 @@ async function start(): Promise<void> {
           nearer: pipeline.nearer,
         },
       });
-      tarn?.update({
+      const mirrored = {
         delta,
         seconds,
         hour: sky.hour,
@@ -10365,12 +10385,16 @@ async function start(): Promise<void> {
           mirrored: pipeline.reflections,
           nearer: pipeline.nearer,
         },
-      });
-      pipeline.reflection.level = tarn?.near ? tarn.level : skyglass.level;
+      };
+      tarn?.update(mirrored);
+      stillWaters?.update(mirrored);
+      // Of the waters that lie over the sea, the one that the player is beside.
+      const above = tarn?.near ? tarn.level : stillWaters?.level;
+      pipeline.reflection.level = above ?? skyglass.level;
       // From up there the sea is far below, and what is mirrored is not mirrored in it.
-      water.setMirrors(tarn?.near !== true);
+      water.setMirrors(above === undefined);
+      // A mirror is worth the drawing of what little stands round it on a phone as well. A whole palace is not.
       const mirrors = skyglass.near || tarn?.near === true;
-      // A mirror is worth the drawing of what little stands round it on a phone as well.
       if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
         pipeline.reflections = mirrors;
       }
@@ -10837,7 +10861,7 @@ async function start(): Promise<void> {
     straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
     // E uses the place the player stands at, and Enter opens chat.
     if (keys.wasPressed('KeyE') && island && !panelOpen) {
-      if (loop.busy) loop.beat();
+      if (loop.busy || loop.two) loop.beat();
       else here?.use();
     } else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
 
@@ -11164,7 +11188,8 @@ async function start(): Promise<void> {
     gearAuras.hushed = bossShow?.isFighting === true || hunts?.isReeling === true;
     gearAuras.bobber = line.state === 'floating' ? line.bobberPosition : undefined;
     touch.setBeat(
-      loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup),
+      loop.two !== undefined ||
+        (loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup)),
     );
     if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
     if (overheadDue && !(shown || held || cardDue || landed || card.visible)) {

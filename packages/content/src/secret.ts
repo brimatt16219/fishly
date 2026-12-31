@@ -133,6 +133,7 @@ import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GRAB_ODDS } from './secret/grab.ts';
+import { GRACEFALL_SECRETS } from './secret/gracefall.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
 import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
@@ -379,6 +380,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROSEWATER_SECRETS,
   ...BURNISHAW_SECRETS,
   ...HIGHLORN_SECRETS,
+  ...GRACEFALL_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

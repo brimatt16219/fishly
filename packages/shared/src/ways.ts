@@ -245,7 +245,8 @@ export function endsOf(map: IslandMap, { x, z, radius }: Spot & { radius: number
       const [minX = 0, minZ = 0, maxX = 0, maxZ = 0] =
         map.footprints[one.model]?.[one.variant ?? 0] ?? [];
       const scale = one.scale ?? 1;
-      const isAlongX = maxX - minX > maxZ - minZ;
+      // The great stairs of Gracefall are wider than they are long, and all come down along z.
+      const isAlongX = !one.model.startsWith('grace-') && maxX - minX > maxZ - minZ;
       const turn = (one.turn ?? 0) + (isAlongX ? Math.PI / 2 : 0);
       const [low, high] = isAlongX ? [minX, maxX] : [minZ, maxZ];
       const width = (isAlongX ? maxZ - minZ : maxX - minX) * scale;

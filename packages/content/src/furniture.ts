@@ -164,6 +164,31 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'small-chandelier',
+      name: 'Chandelier, Small',
+      description: 'From Gracefall. It came down in the ninth year, and is proud of it.',
+      price: 34_000,
+      size: [0.9, 0.9],
+      paint: 8,
+    },
+    {
+      id: 'unfinished-portrait',
+      name: 'Portrait of Nobody',
+      description:
+        'From Gracefall. A gold frame on an easel, and room in it for whoever comes last.',
+      price: 27_000,
+      size: [0.9, 0.7],
+      paint: 8,
+    },
+    {
+      id: 'rose-urn',
+      name: 'Urn of Roses',
+      description: 'From Gracefall. Marble, with a crack. The roses did that, and are not sorry.',
+      price: 18_000,
+      size: [0.7, 0.7],
+      paint: 4,
+    },
+    {
       id: 'evening-bell',
       name: 'Evening Bell',
       description: 'From Highlorn. It rings once at dusk, and then it listens.',

@@ -225,6 +225,19 @@ export const WARES: readonly WareStand[] = [
         wares: [rod('some-assembly-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
       }),
     ),
+  // Beside Mags Trowel on Gracefall.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('cornerstone-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('cornerstone-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
+      }),
+    ),
   // Before Rurik Stane's house on Highlorn.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('stones-throw-rod'))

@@ -136,6 +136,8 @@ export interface ReelHelp extends GiftHelp {
   stands?: number;
   /** Seconds it stays where it is let go, with each press taking it the other way. */
   swaps?: number;
+  /** The bar is so many times as wide and as slow. */
+  brick?: { wide: number; slow: number };
   /** Seconds in which the first slip of a fight costs nothing. */
   spares?: number;
   /** Near either end of the track a slip costs so many times as much. */
@@ -272,12 +274,14 @@ export function reelSetup(
   const drain = fill * rules.progress.drain;
   const gifts = giftSteps(help, rate, fill);
   const slack = Math.max(rules.cleanSlack.seconds, rules.cleanSlack.share * seconds);
+  const wide = Math.min(rules.bar.widest, barWidth(rod.control, rules) * (help.brick?.wide ?? 1));
+  const slow = help.brick?.slow ?? 1;
   return {
     stepsPerSecond: rate,
-    barWidth: barWidth(rod.control, rules),
-    push: rules.bar.push / (rate * rate),
-    drift: rules.bar.drift / (rate * rate),
-    topSpeed: rules.bar.topSpeed / rate,
+    barWidth: wide,
+    push: (rules.bar.push * slow) / (rate * rate),
+    drift: (rules.bar.drift * slow) / (rate * rate),
+    topSpeed: (rules.bar.topSpeed * slow) / rate,
     bounce: rules.bar.bounce,
     start: Math.min(0.8, rules.progress.start + help.start),
     fill,
@@ -324,13 +328,13 @@ export function reelSetup(
       bites: {
         after: Math.round(help.bites.after * rate),
         every: Math.round(help.bites.every * rate),
-        piece: barWidth(rod.control, rules) * help.bites.piece,
+        piece: wide * help.bites.piece,
         most: help.bites.most,
         heals: Math.round(help.bites.heals * rate),
       },
     }),
     ...(help.calms && {
-      calms: calmSteps(barWidth(rod.control, rules), rules, help.calms, help.breathes?.wide),
+      calms: calmSteps(wide, rules, help.calms, help.breathes?.wide),
     }),
   };
 }

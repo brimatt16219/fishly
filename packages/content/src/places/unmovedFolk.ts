@@ -1,6 +1,5 @@
-import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { UNMOVED_AT, UNMOVED_LAST, UNMOVED_SHAPE } from './theUnmoved.ts';
+import { UNMOVED_AT, UNMOVED_LAST, UNMOVED_SHAPE, UNMOVED_Y } from './theUnmoved.ts';
 
 /**
  * Who is at the Unmoved: a head gardener who is certain that nothing moves there, and a
@@ -15,7 +14,7 @@ const WALK = 'after-you-madam';
 const LAST = 'the-thirteenth-plinth';
 const plinth = (i: number) => {
   const [x = 0, z = 0] = UNMOVED_SHAPE.day[i] ?? [];
-  return { ...at(x, z), y: LAWN, turn: 0 };
+  return { ...at(x, z), y: UNMOVED_Y, turn: 0 };
 };
 
 export const UNMOVED_FOLK: readonly Townsperson[] = [
@@ -24,7 +23,7 @@ export const UNMOVED_FOLK: readonly Townsperson[] = [
     name: 'Rosamund Box',
     role: 'Head gardener',
     ...at(3.6, 12),
-    y: LAWN,
+    y: UNMOVED_Y,
     turn: -15,
     reach: 2.3,
     greeting: 'Keep off nothing.',
@@ -55,7 +54,7 @@ export const UNMOVED_FOLK: readonly Townsperson[] = [
     name: 'Edgar Nodd',
     role: 'Night watchman',
     ...at(-3.4, 11.6),
-    y: LAWN,
+    y: UNMOVED_Y,
     turn: 165,
     reach: 2.3,
     greeting: 'All quiet. All thirteen.',
@@ -251,7 +250,7 @@ export const UNMOVED_HIDDEN: readonly HiddenPlace[] = [
     hint: 'A chart of where they do not go is kept with the spades.',
     label: 'Look behind the spades',
     ...at(-14.6, 13.6),
-    y: LAWN,
+    y: UNMOVED_Y,
     reach: 1.5,
     lines: [
       'Seven plans of the garden, each with a dotted line and "NOT HERE" beside it, in red, underlined.',
@@ -267,7 +266,7 @@ export const UNMOVED_HIDDEN: readonly HiddenPlace[] = [
     hint: 'Somebody of stone sat on the bench at the far left.',
     label: 'Pick up the glove',
     ...at(-15.6, -8.5),
-    y: LAWN,
+    y: UNMOVED_Y,
     reach: 1.4,
     lines: [
       'It is a glove, and it is granite, and it is still a little warm.',

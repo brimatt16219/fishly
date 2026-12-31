@@ -2657,6 +2657,10 @@ export type QuestTask =
       sliding?: true;
       /** In the order of the list: one out of its turn, and they begin again. */
       inOrder?: true;
+      /** So many of them are enough, where not all of them have to be found. */
+      enough?: number;
+      /** Only while no Listener stands there: each spot has the id of its plinth (`gracefall.ts`). */
+      bare?: true;
       /** What is written there, read out once the last of them is seen to. */
       reads?: readonly string[];
     }

@@ -53,7 +53,17 @@ export type MomentEffect =
   | 'momentSunk'
   | 'momentGrumble'
   | 'momentBolt'
-  | 'momentAnswer';
+  | 'momentAnswer'
+  | 'momentGuard'
+  | 'momentLunge'
+  | 'momentPinned'
+  | 'momentHoist'
+  | 'momentStone'
+  | 'momentDark'
+  | 'momentTrue'
+  | 'momentFooled'
+  | 'momentTwo'
+  | 'momentTurned';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -562,6 +572,89 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         });
       }
       return when + 2.4;
+    },
+    // Steel drawn along steel.
+    momentGuard: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2400,
+        to: 5200,
+        peak: 0.06,
+        attack: 0.12,
+        decay: 0.22,
+      }),
+    momentLunge: (kit, out, when, { note = 1 }) => {
+      const from = [1175, 1319, 1568, 1760][note - 1] ?? 1760;
+      hiss(kit, out, when, { filter: 'highpass', from: 5200, to: 2200, peak: 0.09, decay: 0.07 });
+      return tone(kit, out, when + 0.02, { wave: 'triangle', from, peak: 0.13, decay: 0.3 });
+    },
+    momentPinned: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 5600, to: 1800, peak: 0.12, decay: 0.1 });
+      tone(kit, out, when + 0.02, { wave: 'sine', from: 180, to: 70, peak: 0.28, decay: 0.2 });
+      for (const [from, peak] of [
+        [1760, 0.12],
+        [2637, 0.06],
+      ] as const) {
+        tone(kit, out, when + 0.03, { wave: 'triangle', from, peak, decay: 0.9 });
+      }
+      return when + 1;
+    },
+    // A rope over a beam, and then the stone.
+    momentHoist: (kit, out, when) => {
+      for (const after of [0, 0.3, 0.6]) {
+        hiss(kit, out, when + after, {
+          filter: 'bandpass',
+          from: 260,
+          to: 420,
+          peak: 0.07,
+          attack: 0.1,
+          decay: 0.14,
+        });
+      }
+      return when + 0.9;
+    },
+    momentStone: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 92, to: 34, peak: 0.42, decay: 0.55 });
+      tone(kit, out, when + 0.03, { wave: 'triangle', from: 210, to: 90, peak: 0.12, decay: 0.12 });
+      return hiss(kit, out, when + 0.02, {
+        filter: 'lowpass',
+        from: 1400,
+        to: 220,
+        peak: 0.2,
+        decay: 0.6,
+      });
+    },
+    momentDark: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'sine', from: 277, to: 233, peak: 0.09, decay: 0.8 }),
+    momentTrue: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 784, peak: 0.1, decay: 0.25 });
+      return tone(kit, out, when + 0.1, { wave: 'triangle', from: 1175, peak: 0.1, decay: 0.5 });
+    },
+    // The same two, upside down and a little off.
+    momentFooled: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 466, peak: 0.12, decay: 0.2 });
+      return tone(kit, out, when + 0.12, {
+        wave: 'triangle',
+        from: 330,
+        to: 262,
+        peak: 0.12,
+        decay: 0.5,
+      });
+    },
+    // Two who bow, and one who turns to the other.
+    momentTwo: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 440, peak: 0.09, decay: 0.45 });
+      return tone(kit, out, when + 0.22, { wave: 'sine', from: 554, peak: 0.09, decay: 0.6 });
+    },
+    momentTurned: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 700, to: 1500, peak: 0.05, decay: 0.16 });
+      return tone(kit, out, when + 0.05, {
+        wave: 'sine',
+        from: 554,
+        to: 440,
+        peak: 0.1,
+        decay: 0.3,
+      });
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

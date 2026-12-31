@@ -9,10 +9,11 @@ import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './dullstone.json' with { type: 'json' };
+import { OLD_AT } from './gracefall/at.ts';
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const DULLSTONE_AT = { x: -360, z: -615 } as const;
+export const DULLSTONE_AT = OLD_AT.dullstone;
 /** The crack in the rock, round the middle of the place. */
 export const CRACK = shape.crack;
 

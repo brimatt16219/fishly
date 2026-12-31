@@ -42,12 +42,37 @@ const personOf = (id: string) => {
   if (!person) throw new Error(id);
   return person;
 };
+/** Metres between two spots that are tried, and how far from the middle of the ring anybody goes. */
+const GRID = 0.4;
+const ROUND = 46;
+/**
+ * All that can be walked to from its landing without going up to the palace, from where nothing
+ * leads back to another of the rocks.
+ */
+const walkedOn = (map: WalkMap): ((x: number, z: number) => boolean) => {
+  const been = new Set<string>();
+  const queue: [number, number][] = [[0, 0]];
+  const open = (i: number, j: number) => {
+    const [x, z] = [ashore.x + i * GRID, ashore.z + j * GRID];
+    return Math.hypot(x - sea.x, z - sea.z) < ROUND && map.fits(x, z);
+  };
+  for (let here = queue.pop(); here; here = queue.pop()) {
+    const [i, j] = here;
+    if (been.has(`${i} ${j}`) || !open(i, j)) continue;
+    been.add(`${i} ${j}`);
+    queue.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
+  }
+  return (x, z) =>
+    been.has(`${Math.round((x - ashore.x) / GRID)} ${Math.round((z - ashore.z) / GRID)}`);
+};
 /** Somewhere to stand within reach of a spot that can be walked to, if there is one. */
-const comesNear = (map: WalkMap, x: number, z: number, reach: number): boolean =>
-  Array.from({ length: 16 }, (_, k) => ({
+const comesNear = (map: WalkMap, x: number, z: number, reach: number): boolean => {
+  const isWalkedOn = walkedOn(map);
+  return Array.from({ length: 16 }, (_, k) => ({
     x: x + Math.cos((k * Math.PI) / 8) * (reach - 0.4),
     z: z + Math.sin((k * Math.PI) / 8) * (reach - 0.4),
-  })).some((spot) => map.fits(spot.x, spot.z) && map.route(ashore, spot, 0.25, 120) !== undefined);
+  })).some((spot) => isWalkedOn(spot.x, spot.z));
+};
 
 describe('Seven Alone', () => {
   it('is seven rocks with nothing between them but water, for whoever has carried no letter', () => {
@@ -70,12 +95,13 @@ describe('Seven Alone', () => {
       const map = mapOf(record);
       let event: QuestEvent;
       if (task.by === 'post') {
+        const isWalkedOn = walkedOn(map);
         // From some spot one can walk to, with some strength, a line comes down well inside the net.
         const from = Array.from({ length: 24 * 8 }, (_, k) => {
           const a = ((k % 24) / 24) * Math.PI * 2;
           const far = 4 + Math.floor(k / 24) * 0.6;
           return { x: task.x + Math.sin(a) * far, z: task.z + Math.cos(a) * far, way: a + Math.PI };
-        }).find((spot) => map.fits(spot.x, spot.z) && map.route(ashore, spot, 0.25, 120));
+        }).find((spot) => map.fits(spot.x, spot.z) && isWalkedOn(spot.x, spot.z));
         if (!from) throw new Error('Nowhere to throw it from');
         const spots = Array.from({ length: 21 }, (_, k) =>
           castLanding(from.x, from.z, from.way, k / 20, rules),

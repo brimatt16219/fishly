@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu';
 import type { RestEffect } from '../audio/restRecipes';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { WorksEffect } from '../audio/worksRecipes';
+import { TurnaboutShow } from '../gracefall/TurnaboutShow';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { BerthShow } from './BerthShow';
@@ -99,6 +100,7 @@ export class SmallPlaces {
   readonly wild: WildShow;
   readonly ebb: EbbShow;
   readonly unmoved: UnmovedShow;
+  readonly turnabout: TurnaboutShow;
   readonly fleeting: FleetingShow;
   readonly undertow: UndertowShow;
   readonly copper: CopperShow;
@@ -135,6 +137,8 @@ export class SmallPlaces {
     this.group.add(this.glass.group, this.charge.group, this.wild.group);
     this.ebb = new EbbShow(options);
     this.unmoved = new UnmovedShow(options);
+    this.turnabout = new TurnaboutShow(options);
+    this.group.add(this.turnabout.group);
     this.fleeting = new FleetingShow({ ...options, ...options.fleeting });
     this.group.add(this.ebb.group, this.unmoved.group, this.fleeting.group);
     this.undertow = new UndertowShow(options);
@@ -181,6 +185,7 @@ export class SmallPlaces {
       this.forts.hear(message);
     else
       return (
+        this.turnabout.hear(message) ||
         this.fleeting.hear(message) ||
         this.undertow.hear(message) ||
         this.halfMade.hear(message) ||
@@ -204,6 +209,7 @@ export class SmallPlaces {
     this.charge.clear();
     this.ebb.clear();
     this.unmoved.clear();
+    this.turnabout.clear();
     this.fleeting.clear();
     this.undertow.clear();
     this.copper.clear();
@@ -333,6 +339,7 @@ export class SmallPlaces {
     this.wild.update(seconds, hour, player);
     this.ebb.update(seconds, delta, hour, player);
     this.unmoved.update(seconds, delta, player);
+    this.turnabout.update(delta, player);
     this.fleeting.update(seconds, hour, player);
     this.undertow.update(seconds, delta, player);
     this.copper.update(seconds, hour, player);

@@ -96,6 +96,11 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'some-assembly-rod': [any(110), kilos(3_500), at('midway-isles', 50)],
   'head-of-steam-rod': [any(130), rare(18), giants(4)],
   'return-to-sender-rod': [by(['day'], 45), clean(45), rare(16)],
+  // ---- Gracefall
+  'cornerstone-rod': [kilos(5_200), clean(55), by(['day'], 60)],
+  'pretender-rod': [any(120), row(14), by(['night'], 45)],
+  'shall-we-rod': [by(['dusk'], 45), rare(24), giants(6)],
+  'fine-point-rod': [row(16), rare(8, 'epic'), clean(80)],
   // ---- Highlorn
   'wide-awake-rod': [by(['day'], 35), by(['dawn'], 25), clean(38)],
   'far-answer-rod': [clean(48), by(['dusk'], 30), row(11)],

@@ -939,6 +939,92 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Gracefall
+  // Bricks, each with a number, and the one that all of it stands on.
+  'cornerstone-rod': {
+    rim: 'R',
+    track: 'z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      'rrrrrr/rRrrrR/wwwwww/rrRrrr/rrrrRr/wwwwww/RrrrrR/rrRrrr/wwwwww/rrrrrR/rRrrrr/wwwwww/rrrRrr/RrrrrR/wwwwww',
+    ),
+    crest: [
+      art(
+        '...wwwwwwwww.../...wssssssshw../...ws.....sHw../...wsg.g.gsHw../...wssssssshw../.rrrwrrrwrrrwr./.wwwwwwwwwwwww./.rwrrrwrrrwrrr.',
+      ),
+    ],
+  },
+  // A gold frame, and in it one fish that is light, and one that would like to be.
+  'pretender-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'q',
+    fill: 'M',
+    grain: 'a',
+    weave: WEAVE.cloth,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '.GGGG./GyyyyG/Gy..yG/Gx..xG/Gxx.xG/Gx..xG/Gy..yG/GyyyyG/.GGGG./..GG../.vGGv./v.GG.v/..GG../.GGGG./GGGGGG',
+    ),
+    crest: [
+      art(
+        '.GGGGGGGGGGGGG./.G...........G./.G..ii..x..x.G./.G.iiii.xxxx.G./.G.iiiiixxxxxG./.G.iiii.xxxx.G./.G..ii..x..x.G./.G...........G./.GGGGGGGGGGGGG.',
+      ),
+      art(
+        '.GGGGGGGGGGGGG./.G...........G./.G.ii..x..x..G./.Giiii.xxxx..G./.Giiiiixxxxx.G./.Giiii.xxxx..G./.G.ii..x..x..G./.G...........G./.GGGGGGGGGGGGG.',
+      ),
+    ],
+  },
+  // Candles, and two who go round each other.
+  'shall-we-rod': {
+    rim: 'G',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.dots,
+    mark: 'W',
+    fish: FISH.finned,
+    cap: art(
+      '...g../..ggg./..ghg./...g../..hh../..hh../.GhhG./.GGGG./...G../.G.G.G/.GGGGG/...G../..GGG./...G../...G../..GGG./.GGGGG',
+    ),
+    crest: [
+      art(
+        '....p.....h..../...ppp...hhh.../....p.....h..../...PPP..hhhhh../..PPPPPhhYhhhh./...PPP...YYY.../..PPPPP..YYY.../.PPPPPPP.Y.Y.../.PPPPPPP.Y.Y...',
+      ),
+      art(
+        '....h.....p..../...hhh...ppp.../....h.....p..../..hhhhh..PPP.../.hhhhYhhPPPPP../...YYY...PPP.../...YYY..PPPPP../...Y.Y.PPPPPPP./...Y.Y.PPPPPPP.',
+      ),
+    ],
+  },
+  // A guard of gold and blue steel, and nothing on it that is not needed.
+  'fine-point-rod': {
+    rim: 'M',
+    track: 'N',
+    rest: 'J',
+    fill: 'i',
+    grain: 'M',
+    weave: WEAVE.rungs,
+    mark: 'Y',
+    fish: FISH.long,
+    cap: art(
+      '...M../...M../...M../...W../...M../...M../...M../...W../...M../...M../..gMg./.gGMGg/gGGGGg/gG.G.g/.g.k.g/..kkg./...k../..kkk./..GGG.',
+    ),
+    crest: [
+      art(
+        '..gg........M../.g..g......M.../g.GGg.....M..../g.kGGg...W...../.gkkGGg.M....../..kk.gGMG....../.kk...gGGg...../kk.....gg......',
+      ),
+      art(
+        '..gg........W../.g..g......M.../g.GGg.....W..../g.kGGg...M...../.gkkGGg.M....../..kk.gGMG....../.kk...gGGg...../kk.....gg......',
+      ),
+    ],
+  },
   // ------------------------------------------------ Highlorn
   // A gold pole and cloth as yellow as an egg, drawn back, with the sun between.
   'wide-awake-rod': {

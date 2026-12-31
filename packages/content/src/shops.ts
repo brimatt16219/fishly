@@ -13,6 +13,7 @@ import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
+import { GRACEFALL_COUNTER, GRACEFALL_STAND } from './places/gracefallTale.ts';
 import { HIGHLORN_COUNTER, HIGHLORN_STAND } from './places/highlornTale.ts';
 import { onBluff } from './places/kitehookBluff.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
@@ -49,6 +50,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...BURNISHAW_COUNTER, reach: 1.9, person: 'araminta' },
     // Rurik Stane's scales, before his house in Stillsteps on Highlorn.
     { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
+    // Mags Trowel's honest stone, under the garden wall at the Carriage Steps of Gracefall.
+    { area: 'lanternquay', ...GRACEFALL_COUNTER, reach: 1.9, person: 'mags-trowel' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -175,6 +178,30 @@ export const SHOPS: ShopRules = {
       rods: ['stones-throw-rod'],
       bags: false,
     },
+    // Beside Mags Trowel at the Carriage Steps of Gracefall.
+    {
+      area: 'lanternquay',
+      ...GRACEFALL_STAND,
+      reach: 1.8,
+      name: 'Bricks, numbered',
+      wares: 'far-isles',
+      rods: ['cornerstone-rod'],
+      bags: false,
+    },
+    // In the Cloakroom under the terrace of Gracefall, while its door stands open.
+    ...OFFERINGS.filter(({ id }) => id === 'coat-door').map(
+      ({ id, x, z, reach }): RodShop => ({
+        area: 'lanternquay',
+        x,
+        z,
+        reach,
+        name: 'The Cloakroom',
+        wares: 'far-isles',
+        rods: ['fine-point-rod'],
+        behind: id,
+        bags: false,
+      }),
+    ),
     // Under the skylight on the roofs of Crookgable, while it stands open.
     ...OFFERINGS.filter(({ id }) => id === 'skylight').map(
       ({ id, x, z, reach }): RodShop => ({

@@ -192,6 +192,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'gracefall',
+    line: 'The last dance has not been danced',
+    seconds: 6,
+    // Up over the long water, between the hedges and the west garden, and in under the dome.
+    stops: [
+      [26, 14, 58],
+      [-6, 9, 26],
+      [-2, 18, -40],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -244,17 +255,6 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 1.5, 0],
     ],
   },
-  // Round from Wilfred's rock to the captain's, over the water that nobody mentions.
-  {
-    place: 'seven-alone',
-    line: 'Quite alone, every one of them',
-    seconds: 4.6,
-    stops: [
-      [16, 1.5, 6],
-      [4, 1.5, -13],
-      [-3, 1, 1],
-    ],
-  },
   // Round the rock with the rails, and down to the platform.
   // Up the ropes, and over the edge of the shelf.
   {
@@ -302,16 +302,6 @@ export const FLIGHTS: readonly Flight[] = [
       [-13, 4.5, 6],
     ],
   },
-  {
-    place: 'dullstone',
-    line: 'A grey rock',
-    seconds: 4.4,
-    stops: [
-      [7, 6, 9],
-      [1, 3.4, 4],
-      [-0.6, 2, 1.4],
-    ],
-  },
   // In over the copper crowns, past two of the great trees, and down to the bench.
   {
     place: 'copperwood',
@@ -343,17 +333,6 @@ export const FLIGHTS: readonly Flight[] = [
       [12, 6, -6],
       [-11, 5, -7],
       [0, 2, 2],
-    ],
-  },
-  // Over the long water, and past the twelve to the one with the lantern.
-  {
-    place: 'the-unmoved',
-    line: 'Kindly look away',
-    seconds: 4.6,
-    stops: [
-      [9, 7, -12],
-      [-6, 3.4, 0],
-      [0, 2, 7.6],
     ],
   },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
@@ -389,18 +368,6 @@ export const FLIGHTS: readonly Flight[] = [
       [26, 2, 44],
       [-10, 2, 26],
       [0, 4, 0],
-    ],
-  },
-
-  // Along her whole length, from the root over her bow to the letters on their heads.
-  {
-    place: 'turnturtle',
-    line: 'Softly. It is asleep',
-    seconds: 4.6,
-    stops: [
-      [-20, 3, 6],
-      [-4, 5, 0],
-      [18, 3, -2],
     ],
   },
 

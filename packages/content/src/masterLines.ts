@@ -463,6 +463,12 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
   'fleece-dace': 'You let it go, and could not say which cloud it was. It knew that you would not.',
   'updraught-ray': 'You held still for so long that it rested on your line. Neither of you moved.',
   'cold-front': 'You felt it turn before the wind did. It has begun to nod to you, from far off.',
+  'curtsey-minnow':
+    'It went down a little lower for you than for the others. You have been noticed.',
+  'dance-card': 'There was one line free on it, at the very end. It has your name there now.',
+  'chandelier-koi': 'You looked up when you let it go. For a moment the whole ceiling was lit.',
+  'footman-pike': 'It opened the water for you before you had asked. It did not meet your eye.',
+  'the-last-guest': 'You showed it the way out. It thanked you, and went back in.',
   'the-long-answer': 'You asked nothing this time. It came all the same.',
   'the-night-express': 'It waits for you a minute longer than it should. The windows wave.',
   'the-one-below': 'It has your face, some evenings. It is kind about it.',

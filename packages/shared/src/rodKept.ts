@@ -336,6 +336,8 @@ const MOMENT_KINDS: readonly RodMomentKind[] = [
   'steam',
   'bounce',
   'bolt',
+  'stabs',
+  'decoy',
 ];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {

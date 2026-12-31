@@ -19,6 +19,10 @@ export function readClientMessage(value: unknown): ClientMessage | undefined {
       return Number.isInteger(message.step) && (message.step as number) >= 0
         ? { type: message.type, step: message.step as number }
         : undefined;
+    case 'choose':
+      return message.which === 0 || message.which === 1
+        ? { type: 'choose', which: message.which }
+        : undefined;
     case 'equip':
       return typeof message.rodId === 'string' && message.rodId.length <= 64
         ? { type: 'equip', rodId: message.rodId }

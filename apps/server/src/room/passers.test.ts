@@ -1,4 +1,4 @@
-import { onQuay, SEA_MAP } from '@fishly/content';
+import { onQuay, SEA_MAP, TURNABOUT } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { memberAt, outlineRule, passerAt, ROOM, WalkMap } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -65,6 +65,23 @@ describe('fish that swim by', () => {
     expect(all.seen(1200).every(({ id }) => !ids.has(id))).toBe(true);
     all.tick(1201, [{ id: 'one', x: 300, z: -300 }]);
     expect(all.seen(1201).every(({ x }) => x > 200)).toBe(true);
+  });
+
+  it('are seen by the half dozen in the still pools of Gracefall, in two shapes and more', () => {
+    // On the way beside the long pool, west of the hedges.
+    const eye: Eye = { id: 'one', x: TURNABOUT.x - 73, z: TURNABOUT.z + 24 };
+    const all = seaOf();
+    const kinds = new Set<string>();
+    let least = 99;
+    for (let now = 0; now < 1500; now += 0.5) {
+      all.tick(now, [eye]);
+      const here = all.seen(now);
+      for (const { kind } of here) kinds.add(kind);
+      if (now > 60) least = Math.min(least, here.length);
+      expect(here.length).toBeLessThanOrEqual(6);
+    }
+    expect(least).toBeGreaterThanOrEqual(2);
+    expect(kinds.size).toBeGreaterThanOrEqual(3);
   });
 
   it('come in every water that has any, stay in it, and lie clear of the shore', () => {

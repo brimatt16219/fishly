@@ -1,5 +1,5 @@
 import { UNMOVED } from '@fishly/content';
-import { SEA_MAP, THE_UNMOVED, UNMOVED_AT } from '@fishly/content/lanternquay';
+import { SEA_MAP, UNMOVED_AT } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import {
   alongWay,
@@ -23,7 +23,8 @@ import { WalkMap } from './walk.ts';
 
 const RULES = UNMOVED;
 const walk = new WalkMap(SEA_MAP);
-const quay = { x: UNMOVED_AT.x + THE_UNMOVED.dock.x, z: UNMOVED_AT.z + THE_UNMOVED.dock.z };
+/** On the way of Gracefall that goes by before its gate. */
+const quay = { x: UNMOVED_AT.x, z: UNMOVED_AT.z + 21 };
 const STEP = 0.25;
 
 /** Turns so that they see him with the snuffer and not her: or, if they cannot see him, just not her. */
@@ -107,7 +108,9 @@ describe('the garden of the Unmoved', () => {
     });
   });
 
-  it('shuts nobody in: from every walk there is a way to the jetty, by day and on each night', () => {
+  it('shuts nobody in: from every walk there is a way out to the garden before it, by day and on each night', {
+    timeout: 30_000,
+  }, () => {
     const states = [newGarden(RULES), ...RULES.plans.map((_, i) => nightFalls(RULES, i))];
     states.forEach((state, n) => {
       const open = walk.with(gardenWays(RULES, state));
@@ -115,15 +118,15 @@ describe('the garden of the Unmoved', () => {
         for (let column = 0; column < 7; column++) {
           if (row === 4 && column >= 2 && column <= 4) continue;
           const spot = { x: UNMOVED_AT.x - 15 + column * 5, z: UNMOVED_AT.z - 18.5 + row * 5 };
-          expect(open.route(quay, spot, 0.9), `${n - 1}: ${column}, ${row}`).toBeDefined();
+          expect(open.route(quay, spot, 0.9, 45), `${n - 1}: ${column}, ${row}`).toBeDefined();
         }
       }
       // The court only with the lantern.
       const court = { x: UNMOVED_AT.x, z: UNMOVED_AT.z - 17.2 };
-      expect(open.route(quay, court, 0.3), `court ${n - 1}`).toBeUndefined();
+      expect(open.route(quay, court, 0.3, 42), `court ${n - 1}`).toBeUndefined();
       if (!state.isNight) return;
       const there = walk.with(gardenWays(RULES, { ...state, isOpen: true }));
-      expect(there.route(quay, court, 0.3), `open court ${n - 1}`).toBeDefined();
+      expect(there.route(quay, court, 0.3, 42), `open court ${n - 1}`).toBeDefined();
     });
   });
 

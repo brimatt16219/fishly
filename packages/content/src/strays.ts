@@ -105,15 +105,16 @@ export const STRAYS: StrayRules = {
       way: [
         [-173, -365],
         // Round Rosewater on its far side, between it and the cold.
-        [-165, -540],
-        [-158, -650],
+        [-150, -540],
+        [-150, -650],
         [-60, -722],
         [10, -735],
         [-90, -745],
-        [-190, -660],
+        // And round Gracefall, by the far side of its dome.
         [-275, -773],
-        [-236, -588],
-        [-319, -596],
+        [-430, -700],
+        [-430, -566],
+        [-392, -432],
         [-243, -389],
       ],
       from: 200,

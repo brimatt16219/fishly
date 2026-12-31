@@ -60,6 +60,7 @@ const LIMITS = {
   stir: [1.1, 2],
   plumb: [0.3, 0.9],
   hauls: [2, 2],
+  asks: [3, 8],
 } as const;
 const REEL_LIMITS = { fill: [0.5, 2], start: [0.01, 0.3], drain: [0.3, 1], slack: [1, 3] } as const;
 
@@ -70,6 +71,10 @@ export function checkGives(
   { variants, areas }: Pick<Content, 'variants' | 'areas'>,
 ): void {
   if (Object.keys(gives).length === 0) entry.fail('gives nothing.');
+  if (gives.brick) {
+    entry.range('gives.brick.wide', gives.brick.wide, 1.1, 2);
+    entry.range('gives.brick.slow', gives.brick.slow, 0.4, 0.95);
+  }
   if (gives.splice) {
     entry.range('gives.splice.seconds', gives.splice.seconds, 4, 12);
     entry.range('gives.splice.start', gives.splice.start, 0.05, 0.3);
@@ -461,6 +466,26 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     if (moment.seconds * moment.most > moment.flies * MOST_BROUGHT * 1.1) {
       entry.fail(`${name} brings too much.`);
     }
+    return;
+  }
+  if (moment.kind === 'stabs') {
+    entry.range(`${name}.holds`, moment.holds, 1, 8);
+    entry.whole(`${name}.count`, moment.count, 2, 5);
+    entry.range(`${name}.apart`, moment.apart, 0.2, 0.8);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    const round = moment.holds + moment.count * moment.apart;
+    if (moment.seconds * moment.count > round * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'decoy') {
+    entry.range(`${name}.holds`, moment.holds, 0.5, 5);
+    entry.range(`${name}.strays`, moment.strays, 0.15, 0.45);
+    entry.range(`${name}.fools`, moment.fools, 0.5, 2.5);
+    entry.range(`${name}.costs`, moment.costs, 0.1, 2);
+    // One is never on the light one alone all of the time, and being fooled costs.
+    if (moment.seconds > moment.holds) entry.fail(`${name} brings too much.`);
     return;
   }
   if (moment.kind === 'bolt') {

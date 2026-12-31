@@ -2,6 +2,7 @@ import { BURNISHAW_LOOKS } from './burnishawGear.ts';
 import { CITY_LOOKS } from './crookgableGear.ts';
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
+import { GRACEFALL_LOOKS } from './gracefallGear.ts';
 import { HIGHLORN_LOOKS } from './highlornGear.ts';
 import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
@@ -9,6 +10,7 @@ import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import { OWL_LOOKS } from './owlightGear.ts';
 import { BURNISHAW_MIRROR } from './places/burnishawTale.ts';
+import { GRACEFALL_MIRROR } from './places/gracefallTale.ts';
 import { HIGHLORN_MIRROR } from './places/highlornTale.ts';
 import { EIDERDOWNS_MIRROR } from './places/owlightTale.ts';
 import { ROSE_MIRROR } from './places/rosewaterTale.ts';
@@ -276,6 +278,7 @@ export const LOOKS: LookCatalogue = {
       ...ROSE_LOOKS.hat,
       ...BURNISHAW_LOOKS.hat,
       ...HIGHLORN_LOOKS.hat,
+      ...GRACEFALL_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -477,6 +480,7 @@ export const LOOKS: LookCatalogue = {
       ...ROSE_LOOKS.back,
       ...BURNISHAW_LOOKS.back,
       ...HIGHLORN_LOOKS.back,
+      ...GRACEFALL_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -649,6 +653,12 @@ export const LOOKS: LookCatalogue = {
       ...HIGHLORN_MIRROR,
       of: 'rurik-stane',
       name: "Rurik Stane's, on Highlorn",
+    },
+    {
+      area: 'lanternquay',
+      ...GRACEFALL_MIRROR,
+      of: 'mags-trowel',
+      name: "Mags Trowel's, on Gracefall",
     },
     {
       area: 'lanternquay',

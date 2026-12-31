@@ -1,5 +1,5 @@
 import type { AreaId, OutlineId } from '@fishly/content';
-import type { Content, Haunt } from '@fishly/content/secret';
+import type { Content, Haunt, PasserOdds } from '@fishly/content/secret';
 import {
   type CatchConditions,
   isBeside,
@@ -372,7 +372,8 @@ export class Passers {
   }
 
   private wantedBy(eye: Eye, eyes: readonly Eye[]): number {
-    const { about, stir } = this.content.passerOdds;
+    const { about: usual, stir } = this.content.passerOdds;
+    const about = this.clearBy(eye)?.about ?? usual;
     const { time, weather, season } = this.world.skyAt(eye.x, eye.z);
     const times =
       (stir.time[time] ?? 1) * (stir.weather[weather] ?? 1) * (stir.season[season] ?? 1);
@@ -380,6 +381,19 @@ export class Passers {
     const others = eyes.filter(({ x, z }) => Math.hypot(x - eye.x, z - eye.z) <= ABOUT).length - 1;
     const more = Math.min(CROWD_MOST, Math.floor(others / CROWD));
     return Math.max(about.least, Math.min(about.most, here)) + more;
+  }
+
+  /** The rules of the clear water that somebody stands beside, if there is any within a few steps of them. */
+  private clearBy({ x, z }: Eye): PasserOdds['clear'][string] | undefined {
+    const { clear } = this.content.passerOdds;
+    for (const way of ROUND) {
+      for (const out of [3, 6]) {
+        const water = this.world.waterAt(x + way.x * out, z + way.z * out);
+        const rules = water && clear[water.habitat];
+        if (rules) return rules;
+      }
+    }
+    return undefined;
   }
 
   /** One comes to somebody, in water within a cast or so, to the spot it likes best of a few. */
