@@ -631,7 +631,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A clock that lay down in the sea. Set its hands, and it is that hour here.',
     ...onLongwhile(WHILE.stopclock.x, WHILE.stopclock.z),
     radius: 16,
-    trap: [2, 21],
+    trap: [0, -24],
   },
   {
     id: 'upturned-glass',

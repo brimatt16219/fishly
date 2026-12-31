@@ -90,7 +90,7 @@ export const STOPCLOCK_PLACE: PlaceData = {
     ferry: true,
     moorings: [
       { x: -4.6, z: 12, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 0, z: 18.3, turn: -90, length: 15, beam: 4.7 },
+      { x: 2, z: 18.3, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };

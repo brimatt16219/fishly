@@ -54,9 +54,9 @@ const VIA: readonly (readonly Corner[])[] = [
   [[-1160, 150]],
   // Under the edge of the ice of Frostspire Reach.
   [
-    [-760, -400],
-    // Between Quarterholm and Dullstone.
-    [-470, -690],
+    [-710, -520],
+    // Round Longwhile, and between it and Gracefall.
+    [-420, -680],
     [-180, -745],
   ],
 ];
