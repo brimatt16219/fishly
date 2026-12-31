@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import type { IsleShow, IslesFrame } from '../isles/IslesShow';
 import { PALETTE } from '../models/palette';
 import { lay, overlay } from '../render/light';
+import { domeShell } from './shell';
 
 const { dome, levels } = GRACEFALL_SHAPE;
 /** Petals on their way down at once, from how high over the floor, and how fast. */
@@ -98,7 +99,8 @@ export class GracefallShow implements IsleShow {
     });
   }
 
-  update({ seconds, dark }: IslesFrame): void {
+  update({ delta, seconds, dark, player, camera }: IslesFrame): void {
+    domeShell.update(delta, player, camera);
     this.light.value = Math.max(0, 1 - dark / GONE_AT);
     this.shafts.visible = this.light.value > 0;
     const lasts = PETALS.high / PETALS.falls;

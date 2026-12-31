@@ -21,6 +21,7 @@ import {
 } from '@fishly/content/lanternquay';
 import { inside, placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { domeShell, SHELL } from '../gracefall/shell';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
@@ -394,7 +395,22 @@ export function* buildPlace(
   shore.group.traverse((part) => {
     part.castShadow = false;
   });
-  const cliffs = yield* models.placeSlowly(place.cliffs);
+  const isShell = ({ model, variant }: Placement): boolean =>
+    model === SHELL.model && variant === SHELL.variant;
+  const cliffs = yield* models.placeSlowly(
+    place.cliffs.filter((one) => !isShell(one)),
+    place.cliffs.some(isShell),
+  );
+  // The great dome of Gracefall opens as a whole, by a rule of its own.
+  if (place.cliffs.some(isShell)) {
+    const shell = yield* models.placeSlowly(place.cliffs.filter(isShell), true);
+    shell.group.name = SHELL.model;
+    shell.group.traverse((part) => {
+      if (part instanceof THREE.Mesh && part.name === 'solid') part.material = domeShell.material;
+    });
+    group.add(shell.group);
+    domeShell.stands = shell.group;
+  }
   const lawn = yield* models.placeSlowly(place.lawn);
   const walkways = yield* models.placeSlowly(place.walkways);
   group.add(shore.group, cliffs.group, lawn.group, walkways.group);

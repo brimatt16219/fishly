@@ -113,6 +113,9 @@ export function giveWay<M extends THREE.NodeMaterial>(material: M, also?: Float)
   return opensAt(material, (also ? rounds().min(also) : rounds()) as unknown as Float);
 }
 
+/** How far outside an opening of `reach` metres about the player a pixel is. For `also` of `giveWay`. */
+export const aboutPlayer = (reach: Float): Float => outside(feet as unknown as Vec3, reach);
+
 /** An opening of one's own about the player, so wide and no wider: 0 has it shut. */
 export function opensRound<M extends THREE.NodeMaterial>(material: M, reach: Float): M {
   return opensAt(material, outside(feet as unknown as Vec3, reach.sub(RIM + PLAIN), MIDDLE, STAYS));

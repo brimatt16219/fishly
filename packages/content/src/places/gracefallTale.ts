@@ -415,7 +415,7 @@ const NOBODY_STOOD_HERE: Quest = {
         time: ['night'],
         reads: [
           'You say nothing, and it is the right thing. In the water stands the dome, whole, with every star in its place.',
-          'When you turn round there are six plinths empty that you know of. On your shoulder lies a wreath of ivy.',
+          'When you turn round there are six plinths empty that you know of. On your head lies a wreath of ivy.',
         ],
       },
     },
