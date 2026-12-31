@@ -58,9 +58,9 @@ export const POD: PodRules = {
     {
       rest: [-125, -394],
       out: [
-        // Between Rosewater and the Unmoved, and round the ice.
-        [-165, -540],
-        [-185, -690],
+        // Between Rosewater and Gracefall, and round the ice.
+        [-151, -500],
+        [-151, -660],
         [-300, -760],
         [-400, -900],
         [-480, -1010],

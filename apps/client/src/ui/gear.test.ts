@@ -192,7 +192,7 @@ describe('gear on the page', () => {
       'A small storm drifts after the fish',
       '2.6 s on a fish under it, and lightning strikes: worth 2.08 s on it',
       'The fish stops for 0.8 s, and the cloud starts and has to come back',
-      'The bar is 45% wider',
+      'The bar is 35% wider',
       'And as slow as a building stone: 38% slower to start and to stop',
       'Fish come heavier',
       '4 s on a fish without a slip, and a great stone comes down',
