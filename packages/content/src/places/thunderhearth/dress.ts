@@ -94,14 +94,15 @@ export const LAMPS: readonly Row[] = [
   ...LAMP_SPOTS.map(([x, z]) => on('flint-lamp', x, z)),
   on('flint-stall', SHOP.x, SHOP.z, SHOP.turn),
   on('flint-hearth', HEARTH.x, HEARTH.z),
-  ...HOUSES.map(([x, z, turn, which]) => on('flint-house', x, z, turn, which)),
-  on('flint-awning', -20.6, 53, -10, 1),
-  on('flint-awning', -30.6, 65.6, 0, 0),
 ];
 
 export const THINGS: readonly Row[] = [
   ...BELLS,
   ['landing-bell', offJetty(JETTY, 3.2, -2.4).x, SAND, offJetty(JETTY, 3.2, -2.4).z, -20],
+  // Windows glow by themselves, without a light of their own.
+  ...HOUSES.map(([x, z, turn, which]) => on('flint-house', x, z, turn, which)),
+  on('flint-awning', -20.6, 53, -10, 1),
+  on('flint-awning', -30.6, 65.6, 0, 0),
   // The landmarks.
   ['flint-organ', 0, LEVEL.pipes, -92.4],
   on('flint-splash', SPLASH.x, SPLASH.z, 0, 0, 0.84),
