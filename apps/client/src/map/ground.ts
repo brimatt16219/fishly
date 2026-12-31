@@ -221,8 +221,9 @@ export function placeShapes(place: SeaPlace, parts: readonly MapPart[], entryOf:
     .flatMap((spot) => {
       const found = versionOf(spot);
       if (!found) return [];
-      const { min, max } = found.version;
-      const corners = cornersOf(spot, [min[0], min[2], max[0], max[2]]);
+      const { feet, min, max } = found.version;
+      // Where one walks, and not what stands under it: a great arch is wider than the way over it.
+      const corners = cornersOf(spot, feet ?? [min[0], min[2], max[0], max[2]]);
       const isStone = isOfStone(spot.model);
       return [
         outlined(corners, isStone ? STONE : colour('board'), isStone ? INK : colour('boardEdge')),

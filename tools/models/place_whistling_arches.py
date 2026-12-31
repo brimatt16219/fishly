@@ -29,22 +29,22 @@ ROCK_TOP = 0.6
 # The bands the stone lies in, the same through every pier and span: how high
 # each ends, its colour, and how far the wind has worn it back.
 BANDS = (
-    (1.0, "kilnBrick", 0.0),
-    (1.9, "wallPink", 0.14),
-    (3.2, "ivoryWarm", 0.02),
-    (3.9, "kilnBrick", 0.2),
-    (5.5, "wallPink", 0.05),
-    (6.3, "ivoryWarm", 0.22),
-    (7.6, "kilnBrick", 0.08),
-    (8.5, "wallPink", 0.2),
-    (9.8, "ivoryWarm", 0.04),
-    (10.6, "kilnBrick", 0.18),
-    (12.0, "wallPink", 0.03),
-    (12.9, "ivoryWarm", 0.16),
-    (14.2, "kilnBrick", 0.04),
-    (15.0, "wallPink", 0.18),
-    (16.2, "ivoryWarm", 0.05),
-    (17.6, "kilnBrick", 0.12),
+    (1.0, "ashDark", 0.0),
+    (1.9, "ashWarm", 0.14),
+    (3.2, "dawnAshLight", 0.02),
+    (3.9, "ashDark", 0.2),
+    (5.5, "ashWarm", 0.05),
+    (6.3, "dawnAshLight", 0.22),
+    (7.6, "ashDark", 0.08),
+    (8.5, "ashWarm", 0.2),
+    (9.8, "dawnAshLight", 0.04),
+    (10.6, "ashDark", 0.18),
+    (12.0, "ashWarm", 0.03),
+    (12.9, "dawnAshLight", 0.16),
+    (14.2, "ashDark", 0.04),
+    (15.0, "ashWarm", 0.18),
+    (16.2, "dawnAshLight", 0.05),
+    (17.6, "ashDark", 0.12),
 )
 
 
@@ -61,12 +61,12 @@ def _bands(low, high):
 @model("isle-whistling-arches", GROUP, sits="water")
 def isle_whistling_arches(m, v):
     rock = m.uneven([tuple(c) for c in SHAPE["land"]["rock"]], 2.2, 0.16)
-    m.land(grow(rock, 0.45), 0.24, -1.4, 0.8).paint("fenRoot")
-    m.land(rock, ROCK_TOP, 0.1, 0.3).paint("kilnBrick")
+    m.land(grow(rock, 0.45), 0.24, -1.4, 0.8).paint("rockDark")
+    m.land(rock, ROCK_TOP, 0.1, 0.3).paint("ashDark")
     # Bands of paler stone, worn smooth across the spit as the sea left them.
     for y, wide, colour in (
-        (-3.2, 0.5, "wallPink"), (-1.0, 0.8, "ivoryWarm"), (0.9, 0.35, "wallPink"), (3.1, 0.6, "wallPink"),
-        (6.3, 0.9, "ivoryWarm"), (8.3, 0.4, "wallPink"), (10.6, 0.7, "wallPink"),
+        (-3.2, 0.5, "ashWarm"), (-1.0, 0.8, "dawnAshLight"), (0.9, 0.35, "ashWarm"), (3.1, 0.6, "ashWarm"),
+        (6.3, 0.9, "dawnAshLight"), (8.3, 0.4, "ashWarm"), (10.6, 0.7, "ashWarm"),
     ):
         left = -9.7 - 2.3 * math.sin(max(0, min(1, (y + 4) / 12)) * math.pi * 0.62)
         right = -4.9 - (0.9 if y < -2 else 0) - (0.5 if y > 9 else 0)
@@ -99,7 +99,9 @@ def whistling_pier(m, v):
     sides = [SHAPE["arches"][i] for i in (v - 1, v) if 0 <= i < 3]
     height = max(arch["springs"] for arch in sides) + (3.0 if len(sides) > 1 else 1.7)
     shape = [m.between(0.94, 1.04) for _ in range(9)]
-    for i, (low, high, colour, worn) in enumerate(_bands(-1.2, height)):
+    # Through the one by the spit goes a way: from the hanging bridge of Highlorn to the stair down.
+    beds = [*_bands(-1.2, 8.5), *_bands(11.8, 13.4)] if v == 1 else _bands(-1.2, height)
+    for i, (low, high, colour, worn) in enumerate(beds):
         # Broad at the foot, narrow at the waist, and out again to carry the arch.
         t = max(0.0, low) / height
         waist = 1.0 - 0.17 * math.sin(math.pi * min(1, t * 1.1))
@@ -111,12 +113,16 @@ def whistling_pier(m, v):
             )
             for k in range(9)
         ]
-        m.land(ring, high, low, 0.1 if i % 3 else 0.02).paint("fenRoot" if high < 0.4 else colour)
+        m.land(ring, high, low, 0.1 if i % 3 else 0.02).paint("rockDark" if high < 0.4 else colour)
+    if v == 1:
+        for side in (-1, 1):
+            for low, high, colour, worn in _bands(8.4, 11.9):
+                m.box(0.55 - worn * 0.5, high - low + 0.02, deep * 1.5 - worn).at(side * 1.92, low, 0).paint(colour)
     # Weed and wet stone at the waterline.
     ring = [
         ((wide + 0.18) * math.cos(k / 9 * math.tau), (deep + 0.18) * math.sin(k / 9 * math.tau)) for k in range(9)
     ]
-    m.land(ring, 0.28, -1.0, 0.25).paint("fenRoot")
+    m.land(ring, 0.28, -1.0, 0.25).paint("rockDark")
     for k in range(5):
         a = m.between(0, math.tau)
         m.box(0.5, 0.5, 0.2).turn(-math.degrees(a) + 90).at(
@@ -132,7 +138,7 @@ def whistling_pier(m, v):
     if v in (0, 3):
         # The outer piers end in the open, with grass on their heads.
         top = [((wide - 0.5) * math.cos(k / 7 * math.tau), (deep - 0.6) * math.sin(k / 7 * math.tau)) for k in range(7)]
-        m.land(top, height + 0.18, height - 0.1, 0.25).paint("palmLeaf")
+        m.land(top, height + 0.18, height - 0.1, 0.25).paint("stormMoss")
 
 
 @model("isle-arch-span", GROUP, variants=3, sits="air")
@@ -188,13 +194,13 @@ def arch_span(m, v):
         x = m.between(-reach * 0.86, reach * 0.86)
         y = over(x)
         m.ball(m.between(0.45, 0.8)).scale(1.5, 0.45, 1.1).at(x, y - 0.12, m.between(-0.7, 0.7)).paint(
-            m.pick(("palmLeaf", "grass", "grassDark"))
+            m.pick(("stormMossLight", "weedGrey", "stormMoss"))
         )
     for k in range(4 + v):
         x = m.between(-reach * 0.7, reach * 0.7)
         side = m.pick((-1, 1))
         m.box(0.12, m.between(0.6, 1.3), 0.1).at(x, over(x) - 1.1, side * (deep(x) + 0.04)).paint(
-            m.pick(("palmLeaf", "leaves"))
+            m.pick(("stormMoss", "weedGrey"))
         ).use("leaves")
 
 

@@ -58,6 +58,7 @@ import type { HalfMadeRules } from './halfMadeTypes.ts';
 import type { HalfPintRules } from './halfPintTypes.ts';
 import type { HallGuest, PrizeChoice } from './hallGuests.ts';
 import type { HandRules } from './handActs.ts';
+import type { HarbourRules, MachineId } from './harbourTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
@@ -892,12 +893,18 @@ export type Bobber = {
 
 // ---------------------------------------------------------------- secret
 
+/** What some fish bite only during. */
+export type FishOnly = 'bell' | MachineId;
+
 /** The half of a species that only the server knows. */
 export interface FishSecret {
   /** Which of its area's waters it lives in. */
   habitats: readonly string[];
-  /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
-  only?: 'bell';
+  /**
+   * It bites at no other time: `bell`, only while the Spirit Bell has the village of the past
+   * standing; or one of the machines of Burnishaw, only while that is awake (`burnishaw.ts`).
+   */
+  only?: FishOnly;
   /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
   under?: readonly FruitId[];
   /** It comes up only where the water of so many jugs has come down together (`pour.ts`). */
@@ -1563,6 +1570,8 @@ export interface Content {
   /** The lift of the Overlock, and what carries one along a way of its own. */
   lock: LockRules;
   lines: readonly LineRules[];
+  /** What moves in Burnishaw (`burnishaw.ts`). */
+  harbour: HarbourRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */
@@ -1856,6 +1865,8 @@ export interface IslandMap {
     drains?: true;
     /** Which water it is follows from its player's own dream. Without one it is none. */
     dreamt?: true;
+    /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
+    below?: true;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
@@ -1908,6 +1919,8 @@ export type WayKey =
   | { by: 'awake'; boss: string }
   /** The two isles of the Dangles that this bridge joins hang level, and still (`dangles.ts`). */
   | { by: 'level'; bridge: string }
+  /** The Courtesy of Burnishaw is down (`harbour.ts`). */
+  | { by: 'courtesy' }
   /** That a festival is not on: its dress is in the way only while it is. */
   | { by: 'plain'; festival: string }
   /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
@@ -2821,6 +2834,8 @@ export interface Quest {
     x: number;
     z: number;
     reach: number;
+    /** What the button says, where the player has to use what is there: merely coming by does not begin it. */
+    use?: string;
     time?: readonly TimeOfDay[];
     weather?: readonly Weather[];
     sight: QuestSight;

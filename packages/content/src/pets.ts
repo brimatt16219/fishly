@@ -1,6 +1,7 @@
 import { at as onPlace } from './maps/quayPlaces.ts';
 import joints from './petJoints.json' with { type: 'json' };
 import type { PetJoints, PetRules, PetSpot } from './petTypes.ts';
+import { onBluff } from './places/kitehookBluff.ts';
 import { MOTHWICK_AT } from './places/mothwickWood.ts';
 import { POSTHASTE_QUEST } from './posthaste.ts';
 
@@ -8,6 +9,7 @@ import { POSTHASTE_QUEST } from './posthaste.ts';
 export const PET_JOINTS = joints as unknown as Readonly<Record<string, PetJoints>>;
 
 const at = (x: number, z: number, turn: number): PetSpot => ({ x, z, turn });
+const onKitehook = (x: number, z: number, turn: number): PetSpot => ({ ...onBluff(x, z), turn });
 const inMothwick = (x: number, z: number, turn: number): PetSpot =>
   at(MOTHWICK_AT.x + x, MOTHWICK_AT.z + z, turn);
 
@@ -162,7 +164,7 @@ export const PETS: PetRules = {
       tells: 'It has eaten two kites, a ladder, and a letter of complaint about the ladder.',
       clue: 'It keeps to Kitehook Bluff, and goes higher whenever somebody comes near.',
       meets: {
-        spots: [at(226, -590, 0), at(240, -582, 200), at(218, -561, 90)],
+        spots: [onKitehook(0, -24, 0), onKitehook(15, -21, 200), onKitehook(-7, 4, 90)],
         reach: 3.2,
         asks: { by: 'leads' },
         shy: 'A goat, chewing part of a kite. It goes on up, and looks back to see if you can.',

@@ -54,12 +54,29 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   // and its landmark in three pieces, with the hall beside it.
   'islet-rosewater-tower': 6500,
   'islet-rosewater-hall': 3500,
+  // Highlorn: two hanging bridges of ten and sixteen metres, and what is drawn many times at once.
+  'islet-highlorn': 1150,
+  // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
+  'islet-burnishaw': 2500,
+  // the great crane's foot, the clock and the Glass Engine, of which there is one each,
+  'islet-burnishaw-patience': 3000,
+  'islet-burnishaw-court': 2200,
+  'islet-burnishaw-gallery': 3600,
+  // what moves there, seen from everywhere,
+  'islet-burnishaw-moves': 2900,
+  // and the rails of a whole district in one piece each.
+  'islet-burnishaw-south': 2700,
+  'islet-burnishaw-west': 2000,
+  'islet-burnishaw-east': 2500,
+  'islet-burnishaw-yard': 2000,
   // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
   'islet-hollowkeel-ship': 1500,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
 const MOST_BY_MODEL: Readonly<Record<string, number>> = {
+  // The great arch of Highlorn, 40 m high with steps all over its crest: it is ground.
+  'highlorn-arch': 1600,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,
   'peg-rails': 1950,
@@ -244,6 +261,15 @@ describe('the model files', () => {
             // kettle as wide as a square, whose feet lie on its rim and not on the ground.
             expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
             expect(highY).toBeLessThanOrEqual(11);
+          } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
+            // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
+            // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.
+            const ofCloud = model.name === 'lorn-cloud';
+            expect(lowY).toBeGreaterThanOrEqual(
+              ofCloud ? -21 : model.sits === 'water' ? -6.6 : -4.2,
+            );
+            expect(lowY).toBeLessThanOrEqual(model.sits === 'ground' ? 0.4 : 13);
+            expect(highY).toBeLessThanOrEqual(model.name.startsWith('isle-') ? 74 : 13);
           } else if (model.name.startsWith('compromise-')) {
             // A ship as long as a street, with her keel in the sand and her mast in the clouds.
             expect(lowY).toBeGreaterThanOrEqual(-0.6);
@@ -255,6 +281,19 @@ describe('the model files', () => {
             // and the two upper pieces of a tower that is one model in three.
             expect(lowY).toBeGreaterThanOrEqual(-4);
             expect(highY).toBeLessThanOrEqual(50);
+          } else if (/^isle-burnishaw-/.test(model.name)) {
+            // Terraces up to ten metres over the sea.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(11.5);
+          } else if (/^burn-(stair|rails|leg|lights|engine|gangway|shaft)/.test(model.name)) {
+            // What joins two floors ten metres apart, lies on the upper one or hangs over a street;
+            // and the Glass Engine, whose cellar shows.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(26);
+          } else if (model.group === 'islet-burnishaw-moves') {
+            // What rides, hangs, turns or flies has its middle where it is held, not where it stands.
+            expect(lowY).toBeGreaterThanOrEqual(-12);
+            expect(highY).toBeLessThanOrEqual(26);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.

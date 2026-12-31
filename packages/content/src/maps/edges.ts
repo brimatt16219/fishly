@@ -53,6 +53,38 @@ export function edgeWalls(outline: readonly Corner[], gaps: readonly Opening[]):
   return walls;
 }
 
+/** Walls that stand already, with openings broken through them where a way was laid later. */
+export const broken = (walls: readonly Corner[][], gaps: readonly Opening[]): Corner[][] =>
+  walls.flatMap((wall) => {
+    const pieces: Corner[][] = [];
+    let line: Corner[] = [];
+    const end = () => {
+      if (line.length > 1) pieces.push(line);
+      line = [];
+    };
+    wall.slice(1).forEach((to, index) => {
+      const from = wall[index] ?? to;
+      const count = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / PIECE));
+      const at = (k: number): Corner => [
+        from[0] + ((to[0] - from[0]) * k) / count,
+        from[1] + ((to[1] - from[1]) * k) / count,
+      ];
+      let isOpen = false;
+      for (let k = 0; k < count; k++) {
+        const [x, z] = at(k + 0.5);
+        const opensHere = opens(gaps, x, z);
+        if (opensHere && line.length > 0) {
+          if (k > 0) line.push(at(k));
+          end();
+        } else if (!opensHere && line.length === 0) line.push(at(k));
+        isOpen = opensHere;
+      }
+      if (!isOpen) line.push(to);
+    });
+    end();
+    return pieces;
+  });
+
 /** The two sides of a flight of stairs or a bridge, which nobody steps off or onto. */
 export function sideWalls(way: Opening, along: 'x' | 'z'): Corner[][] {
   const { x, z, width, depth } = way;

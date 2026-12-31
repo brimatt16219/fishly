@@ -377,6 +377,18 @@ export const PLACES = [
     waters: { 'grand-canal': {} },
   },
   {
+    name: 'The Basin',
+    area: 'midway-isles',
+    levels: [45, 110],
+    waters: { 'the-basin': {} },
+  },
+  {
+    name: 'The Warm Outflow',
+    area: 'midway-isles',
+    levels: [45, 110],
+    waters: { 'warm-outflow': {} },
+  },
+  {
     name: 'The Quiet Canals',
     area: 'midway-isles',
     levels: [30, 90],

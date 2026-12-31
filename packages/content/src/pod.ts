@@ -69,11 +69,12 @@ export const POD: PodRules = {
         // Between Simmerdown and Rosewater.
         [20, -400],
         [200, -395],
-        [330, -190],
-        [380, -180],
-        [520, -170],
-        [570, -120],
-        [700, 40],
+        [430, -350],
+        // Between Highlorn and the Overlock.
+        [570, -250],
+        [597, -150],
+        [597, -80],
+        [690, 20],
       ],
     },
     {

@@ -65,6 +65,8 @@ export interface CatchConditions {
   seen?: OutlineId;
   /** Whether the Spirit Bell has the past standing, when three fish of Mistmere Fen bite that never do else. */
   past?: boolean;
+  /** The machines of Burnishaw that are awake: some of its fish bite only then. */
+  awake?: readonly string[];
   /** The fallen fruit the bobber lies among, in Windfall Orchard. */
   fruit?: FruitId;
   /** How many jugs' water came down together where the bobber lies, in the Basin of Swelter. */
@@ -113,6 +115,12 @@ export interface Catch {
   waitMs: number;
 }
 
+/** Whether what a fish bites only during goes on now. */
+function isTimeFor(only: FishSecret['only'], { past, awake = [] }: CatchConditions): boolean {
+  if (only === undefined) return true;
+  return only === 'bell' ? past === true : awake.includes(only);
+}
+
 /**
  * The exact chance of every fish under these conditions. This is also what
  * the book shows a player who has mastered a fish.
@@ -152,7 +160,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     (species) =>
       species.area === conditions.area &&
       secretOf(content, species).habitats.includes(conditions.habitat) &&
-      (conditions.past || !secretOf(content, species).only) &&
+      isTimeFor(secretOf(content, species).only, conditions) &&
       !(conditions.unheld && isWonder(species.rarity)) &&
       isUnder(secretOf(content, species), conditions.fruit) &&
       (secretOf(content, species).poured ?? 0) <= (conditions.poured ?? 0),

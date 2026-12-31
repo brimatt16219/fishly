@@ -99,6 +99,8 @@ export interface Pool {
   dreamt?: true;
   /** Cloud and not water: its model draws all of it, and the page only what drifts (`kitehook`). */
   cloud?: true;
+  /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
+  below?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;

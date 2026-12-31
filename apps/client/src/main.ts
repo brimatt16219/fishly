@@ -54,6 +54,7 @@ import {
   type GuideLook,
   HALF_PINT,
   HANDS,
+  HARBOUR,
   HAZARDS,
   HIDDEN_PLACES,
   HOLD_RULES,
@@ -140,11 +141,27 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternquay';
+import {
+  BLUFF,
+  BLUFF_CLOUD,
+  BURNISHAW_AT,
+  BURNISHAW_LEVEL,
+  COGS,
+  ENGINE_HALL,
+  FLATS,
+  HIGHLORN_AT,
+  HIGHLORN_SHAPE,
+  JETS,
+  KITEHOOK_AT,
+  STACKS,
+  STRINGS,
+  VALVE,
+} from '@fishly/content/lanternquay';
 import {
   abroad,
   anvilNext,
   ashoreFrom,
+  BEGINS,
   type BirdView,
   BOARD_REACH,
   type BoardsRequest,
@@ -285,6 +302,7 @@ import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { RayShow } from './boss/RayShow';
 import { StillShow } from './boss/StillShow';
+import { HarbourShow } from './burnishaw/HarbourShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
@@ -345,6 +363,7 @@ import {
   toldBurst,
 } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
+import { LyingStorms } from './effects/moments/LyingStorm';
 import { MomentShow } from './effects/moments/MomentShow';
 import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
@@ -403,6 +422,7 @@ import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
+import { Tarn } from './highlorn/Tarn';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
 import { bindings, KEYS_STORE, keyName } from './input/bindings';
@@ -619,6 +639,10 @@ import { WorksDesk } from './works/WorksDesk';
 
 const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
+/** How far over the sea the picture reaches past what it looks at, in metres, before what lies out there is built for it. */
+const HIGH_UP = 12;
+/** How far the heads of the old cloud stand up out of it, in metres, at the most. */
+const CLOUD_HEADS = 0.4;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
@@ -638,6 +662,10 @@ const HEARD_FROM = 14;
 const GREAT_CARD_MS = 3800;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
+/** The old cloud under the Cloudbrink of Highlorn, which bears a float. */
+const OLD_CLOUD = HIGHLORN_SHAPE.cloudWater.map(
+  ([x = 0, z = 0]) => [x + HIGHLORN_AT.x, z + HIGHLORN_AT.z] as const,
+);
 const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
@@ -955,6 +983,7 @@ async function start(): Promise<void> {
         ...(small?.deck ?? []),
         ...(caves?.turtle.deck ?? []),
         ...(dangles?.deck ?? []),
+        ...(harbour?.deck ?? []),
       ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
@@ -1023,7 +1052,9 @@ async function start(): Promise<void> {
   /** Starts a ring spreading over the sea, or the pool at that spot. */
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (tarn?.covers(x, z)) tarn.ring(x, z);
     else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
@@ -1236,6 +1267,35 @@ async function start(): Promise<void> {
         },
       })
     : undefined;
+  /** Where boats go, as this page has it: the bridge of Burnishaw is lifted out of it. */
+  const crewSea = new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP));
+  /** What moves in Burnishaw. */
+  const harbour = world
+    ? new HarbourShow({
+        rules: HARBOUR,
+        middle: BURNISHAW_AT,
+        quay: BURNISHAW_LEVEL.quay,
+        cogs: COGS,
+        jets: JETS,
+        strings: STRINGS,
+        stacks: STACKS,
+        hall: ENGINE_HALL,
+        valve: VALVE,
+        outflow: { x: BURNISHAW_AT.x + 52, z: BURNISHAW_AT.z + 72 },
+        models,
+        ask: (request) => link.askHarbour(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z) => sound.playAt(effect, x, z),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        stopFishing: () => loop.walk(),
+        raise: (model, isRaised) => {
+          if (isRaised) crewSea.raised.add(model);
+          else crewSea.raised.delete(model);
+        },
+      })
+    : undefined;
+  if (harbour) scene.add(harbour.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -1287,7 +1347,7 @@ async function start(): Promise<void> {
     // Those that carry players and no boats come after those that boats are tied to.
     [
       ...[...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
-      ...[...(lineShow?.backs ?? []), ...(punts?.hulls ?? []), opening],
+      ...[...(lineShow?.backs ?? []), ...(harbour?.backs ?? []), ...(punts?.hulls ?? []), opening],
     ],
   );
   scene.add(boats.group);
@@ -1472,6 +1532,8 @@ async function start(): Promise<void> {
     write: writeStored,
   });
   const rig = new CameraRig();
+  const seaMiddle = new THREE.Vector3();
+  const farInView = new THREE.Vector3();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
   if (world) world.prepare = (thing) => pipeline.prepare(thing);
@@ -2317,8 +2379,10 @@ async function start(): Promise<void> {
   if (isles) scene.add(isles.group);
   // What goes into the cloud or comes out of it throws puffs of it, and no water.
   splashes.instead = (x, z, count) => {
-    if (!isles?.clouds || !inside(CLOUD_AT, x, z)) return false;
-    isles.clouds.puff(x, BLUFF.cloud, z, Math.min(9, 2 + Math.round(count / 2)));
+    const many = Math.min(9, 2 + Math.round(count / 2));
+    if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, many);
+    else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, many);
+    else return false;
     sound.playAt('cloudPuff', x, z);
     return true;
   };
@@ -2614,6 +2678,9 @@ async function start(): Promise<void> {
   scene.add(shelter.group, leads.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
+  /** The black water on top of Highlorn. */
+  const tarn = world ? new Tarn(pipeline.reflection) : undefined;
+  if (tarn) isles?.group.add(tarn.mesh);
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
   /** The giant's chest, behind the forge of Emberjaw. */
@@ -3039,6 +3106,7 @@ async function start(): Promise<void> {
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
+    ...(tarn ? [tarn.mesh] : []),
     ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
@@ -3511,6 +3579,13 @@ async function start(): Promise<void> {
     isCalm: () => settings.lessFlashing,
   });
   scene.add(rodMoments.group);
+  const lyingStorms = new LyingStorms({
+    models,
+    sparks,
+    heightAt: (x, z) => poolLevel(x, z) ?? 0,
+    right: () => rig.rightward(seenRight),
+  });
+  scene.add(lyingStorms.group);
   /** The doors that ask for something: in the hold of the Compromise, and on the roofs of Crookgable. */
   const lockers = new LockerShow({
     models,
@@ -3521,6 +3596,7 @@ async function start(): Promise<void> {
   });
   if (world) scene.add(lockers.group);
   const rodDesk = new RodDesk({
+    storms: (all) => lyingStorms.set(all),
     did: ({ by, moment, n }) => {
       // What came up with a catch waits for the card of it.
       if (by === link.id && (moment === 'gift' || moment === 'find')) {
@@ -3741,6 +3817,7 @@ async function start(): Promise<void> {
         // A bobber falls through the light of a lamp, and lies on a warm cell.
         child !== candle?.group &&
         child !== lineShow?.group &&
+        child !== harbour?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -3800,7 +3877,7 @@ async function start(): Promise<void> {
     ownId: () => link.id,
     boat: (ownerId) => boats.of(ownerId),
     ask: (request) => link.askBoat(request),
-    sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
+    sea: crewSea,
     mists: crewMists,
     letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.ithmere.awake !== undefined,
     turnedBack: (mist) => {
@@ -3949,7 +4026,9 @@ async function start(): Promise<void> {
     if (level === undefined) return ground === undefined;
     const { x: fromX, z: fromZ } = player.position;
     // Nothing may stand in the pool there, and it may not be on a step over the player's.
-    return (ground ?? level) <= level + 0.06 && walk?.castReaches(fromX, fromZ, x, z) === true;
+    // The old cloud under Highlorn has heads that stand up out of it, and a float lies on those too.
+    const softly = inside(OLD_CLOUD, x, z) ? CLOUD_HEADS : 0.06;
+    return (ground ?? level) <= level + softly && walk?.castReaches(fromX, fromZ, x, z) === true;
   };
 
   // --- Fishing ---
@@ -5525,6 +5604,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
+      raised: harbour?.isRaised === true,
       drained: small?.open(sky.hour) ?? [],
       festival: festival.id,
     });
@@ -5585,12 +5665,13 @@ async function start(): Promise<void> {
   let questSky = '';
   /** When the other bell answers from far down, for whoever gave back its tongue. */
   let deepBellAt = Number.POSITIVE_INFINITY;
+  const skyAsSeen = () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() });
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
     // Some things are there only from a few seconds after the stroke on.
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()}`;
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;
@@ -6111,10 +6192,10 @@ async function start(): Promise<void> {
       auras.update(0, rig.camera, rig.pixelsPerMetre);
       gearAuras.update(0, rig.camera, rig.pixelsPerMetre, rig.focus);
       weatherShow.update(weatherFrame(0));
-      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
       if (world) castNearView(world.cells, rig.camera);
       sun.update(rig.focus);
-      water.update(rig.focus, seconds);
+      water.update(rig.seaInView(seaMiddle), seconds);
       world?.faceCamera(rig.yawAngle);
       pipeline.render(offset);
     },
@@ -7123,6 +7204,11 @@ async function start(): Promise<void> {
     const things = questLog.things().filter(({ open }) => open);
     const pieces = questLog.pieces().filter(({ open }) => open);
     return [
+      ...questLog
+        .toBegin(skyAsSeen())
+        .map(({ label, quest, x, z, reach }) =>
+          seeTo(label, { id: BEGINS, x, y: 0, z }, reach, { type: 'use', quest, spot: BEGINS }),
+        ),
       ...things.map(({ label, spot, reach, quest }) =>
         seeTo(label, spot, reach, { type: 'use', quest, spot: spot.id }),
       ),
@@ -7365,6 +7451,10 @@ async function start(): Promise<void> {
       const ride = lineShow.use(aboard.ownerId);
       return ride && { ...ride, places: [], away: 0 };
     }
+    if (aboard && harbour?.carries(aboard.ownerId)) {
+      const ride = harbour.use(aboard.ownerId);
+      return ride && { ...ride, places: [], away: 0 };
+    }
     if (lockShow?.holds(aboard?.ownerId) || opening.carries(aboard?.ownerId)) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
@@ -7490,6 +7580,8 @@ async function start(): Promise<void> {
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
     footing?.heightAt(x, SHORE_HEIGHT + 2, z) ??
+    // Where there is nothing so low, such as on the platforms of Burnishaw: whatever there is.
+    footing?.topAt(x, z) ??
     SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
   const landAt = (x: number, z: number): void => {
@@ -7526,6 +7618,7 @@ async function start(): Promise<void> {
     small?.clear();
     candle?.clear();
     lineShow?.clear();
+    harbour?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7729,6 +7822,7 @@ async function start(): Promise<void> {
     shore: (message) => shore.hear(message, player.position),
     passers: (message) => passers.hear(message),
     candle: (message) => candle?.hear(message),
+    harbour: (message) => harbour?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -8218,7 +8312,7 @@ async function start(): Promise<void> {
     if (hole) return { x: hole.x, z: hole.z };
     const edge = sinksAt();
     if (edge) return { x: edge.x, z: edge.z };
-    return castLanding(
+    const thrown = castLanding(
       player.position.x,
       player.position.z,
       facing,
@@ -8228,6 +8322,7 @@ async function start(): Promise<void> {
         RODS.find(({ id }) => id === loop.rodId),
       ),
     );
+    return walk?.runsOn(player.position, thrown) ?? thrown;
   };
   /** How a line on a kite hangs with this much string. */
   const flownBy = (out: number): Flown => ({
@@ -8577,9 +8672,17 @@ async function start(): Promise<void> {
       perfect: () => {
         sound.play('castPerfect');
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 10, 1.2);
-        say('A perfect cast!', 1.6);
+        // A rod with a bell is answered, and its answer is heard instead.
+        if (RODS.find(({ id }) => id === loop.rodId)?.gives?.perfect) {
+          rodMoments.show(link.id ?? '', 'answer', 0, true);
+          say('A perfect cast! And an answer.', 2.4);
+        } else say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
+      steam: (seconds) => {
+        if (seconds < 3) return;
+        say(`Steam up! It blows off for ${seconds} s: quick bites, heavy fish.`, 4);
+      },
       bitten: (isGone) => {
         if (isGone) sound.play('bite', { size: 1.6 });
         else sound.play('stoneRight');
@@ -9140,6 +9243,8 @@ async function start(): Promise<void> {
       // The next press of anything calls the bird up, and none is a cast.
     } else if (lineShow?.chase?.isOn) {
       if (!actionWasHeld && (actionHeld || tapped)) say(LONG_WAY_DOWN.chase?.words.line ?? '');
+    } else if (harbour?.carries(crew.aboard?.ownerId)) {
+      if (!actionWasHeld && (actionHeld || tapped)) say('Not from up here. Get off first.');
     } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
@@ -9468,6 +9573,7 @@ async function start(): Promise<void> {
       lookedFrom = looksFrom === undefined ? undefined : rig.yawAngle;
       rig.face(looksFrom ?? back ?? rig.yawAngle);
     }
+    harbour?.walk(crew.aboard?.ownerId);
     for (const one of lineShow?.backs ?? []) {
       if (!one.told) continue;
       if (carriedBy?.id === one.id) line.carry(one.takes);
@@ -9568,6 +9674,7 @@ async function start(): Promise<void> {
       showDeep();
     }
     lockShow?.update(performance.now() / 1000, player.position);
+    harbour?.update(delta, seconds, player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
     // The way in is looked at, not worked: what is of no use yet comes with the shore.
     document.body.classList.toggle('rowed-in', opening.isOn);
@@ -9602,6 +9709,7 @@ async function start(): Promise<void> {
         const isHigh =
           daylight?.under(ownerId) ||
           lineShow?.carries(ownerId) ||
+          harbour?.carries(ownerId) ||
           punts?.carries(ownerId) ||
           lockShow?.holds(ownerId);
         const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
@@ -10150,7 +10258,7 @@ async function start(): Promise<void> {
     });
     if (world) {
       comforts.update(seconds, player.position);
-      glides.update(player.position.x, player.position.z);
+      glides.update(player.position.x, player.position.z, seconds);
       together.update(seconds, player.position.x, player.position.z);
       festival.update(seconds);
       firsts.update(seconds);
@@ -10255,10 +10363,26 @@ async function start(): Promise<void> {
           nearer: pipeline.nearer,
         },
       });
-      pipeline.reflection.level = skyglass.level;
+      tarn?.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        player: player.position,
+        magnified: rig.magnified,
+        weather: weatherShow.look,
+        picture: {
+          ...pipeline.internal,
+          mirrored: pipeline.reflections,
+          nearer: pipeline.nearer,
+        },
+      });
+      pipeline.reflection.level = tarn?.near ? tarn.level : skyglass.level;
+      // From up there the sea is far below, and what is mirrored is not mirrored in it.
+      water.setMirrors(tarn?.near !== true);
+      const mirrors = skyglass.near || tarn?.near === true;
       // A mirror is worth the drawing of what little stands round it on a phone as well.
-      if (quality === 'medium' && skyglass.near !== pipeline.reflections && !sky.indoors) {
-        pipeline.reflections = skyglass.near;
+      if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
+        pipeline.reflections = mirrors;
       }
       if (!toldSoftly && !crew.aboard && skyglass.covers(player.position.x, player.position.z)) {
         toldSoftly = true;
@@ -10584,6 +10708,7 @@ async function start(): Promise<void> {
           ? kit.use(player.position)
           : undefined
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
+          harbour?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
@@ -10794,6 +10919,7 @@ async function start(): Promise<void> {
       ...(innWants?.packs ?? []),
       ...(candleWants?.packs ?? []),
       ...(lineWants?.packs ?? []),
+      ...(harbour?.wanted(player.position.x, player.position.z) ?? []),
       ...(lockWants?.packs ?? []),
       ...(pint?.packs ?? []),
     ])
@@ -10812,10 +10938,13 @@ async function start(): Promise<void> {
           ],
         },
       }),
-      // A flight over a place looks at what is far from the player.
-      ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),
+      // A flight over a place looks at what is far from the player, and so does whoever
+      // stands high on a mountain: from there the picture reaches out over the sea.
+      ...((views.landing.going || photo.isOpen || rig.overlook > HIGH_UP) && {
+        seen: rig.seaInView(farInView, 0.5),
+      }),
     });
-    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach + rig.overlook);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -11061,6 +11190,7 @@ async function start(): Promise<void> {
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();
+    lyingStorms.update(drawnDelta);
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);
     if (statues && island) {
@@ -11429,6 +11559,7 @@ async function start(): Promise<void> {
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
+          ...(harbour?.lamps ?? []),
           ...(candle?.lamps ?? []),
           ...(pint?.lamps ?? []),
           ...festival.lamps,
@@ -11446,7 +11577,7 @@ async function start(): Promise<void> {
       bobbers: afloat(),
       shoal: seaShoals.shadows(player.position.x, player.position.z),
     });
-    water.update(rig.focus, seconds);
+    water.update(rig.seaInView(seaMiddle), seconds);
     runPools(seconds);
     runDusk(sky.dark);
     // Whatever floats in lava lies in a dark patch it has cooled, which grows from the moment it lands.

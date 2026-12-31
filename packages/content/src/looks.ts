@@ -1,11 +1,15 @@
+import { BURNISHAW_LOOKS } from './burnishawGear.ts';
 import { CITY_LOOKS } from './crookgableGear.ts';
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
+import { HIGHLORN_LOOKS } from './highlornGear.ts';
 import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
 import { inRoom } from './insides/index.ts';
 import { FITTING } from './insides/quayShops.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import { OWL_LOOKS } from './owlightGear.ts';
+import { BURNISHAW_MIRROR } from './places/burnishawTale.ts';
+import { HIGHLORN_MIRROR } from './places/highlornTale.ts';
 import { EIDERDOWNS_MIRROR } from './places/owlightTale.ts';
 import { ROSE_MIRROR } from './places/rosewaterTale.ts';
 import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
@@ -270,6 +274,8 @@ export const LOOKS: LookCatalogue = {
       ...CITY_LOOKS.hat,
       ...OWL_LOOKS.hat,
       ...ROSE_LOOKS.hat,
+      ...BURNISHAW_LOOKS.hat,
+      ...HIGHLORN_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -316,6 +322,7 @@ export const LOOKS: LookCatalogue = {
       ...CITY_LOOKS.glasses,
       ...OWL_LOOKS.glasses,
       ...ROSE_LOOKS.glasses,
+      ...BURNISHAW_LOOKS.glasses,
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -468,6 +475,8 @@ export const LOOKS: LookCatalogue = {
       ...CITY_LOOKS.back,
       ...OWL_LOOKS.back,
       ...ROSE_LOOKS.back,
+      ...BURNISHAW_LOOKS.back,
+      ...HIGHLORN_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -628,6 +637,18 @@ export const LOOKS: LookCatalogue = {
       ...ROSE_MIRROR,
       of: 'corisande',
       name: "Corisande Blow's, on Rosewater",
+    },
+    {
+      area: 'lanternquay',
+      ...BURNISHAW_MIRROR,
+      of: 'araminta',
+      name: "Araminta Spindle's, in Burnishaw",
+    },
+    {
+      area: 'lanternquay',
+      ...HIGHLORN_MIRROR,
+      of: 'rurik-stane',
+      name: "Rurik Stane's, on Highlorn",
     },
     {
       area: 'lanternquay',

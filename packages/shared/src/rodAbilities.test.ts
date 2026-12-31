@@ -173,6 +173,7 @@ describe('the abilities of rods', () => {
         'reefheart-rod',
         'snooze-rod',
         'spare-verse-rod',
+        'weather-permitting-rod',
       ].sort(),
     );
   });

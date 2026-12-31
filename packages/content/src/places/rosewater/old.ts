@@ -1,9 +1,11 @@
 import type { Row } from '../../maps/rows.ts';
+import ebb from '../ebbStreet.json' with { type: 'json' };
 import { EBB_STREET } from '../ebbStreet.ts';
 import { LONG_LEGS } from '../longLegs.ts';
+import quarry from '../theLowering.json' with { type: 'json' };
 import { THE_LOWERING } from '../theLowering.ts';
 import type { PlaceData } from '../types.ts';
-import { groundOf, type OldSpot, placed, round, SPOTS } from './at.ts';
+import { groundOf, OLD_AT, type OldSpot, placed, round, SPOTS } from './at.ts';
 
 /**
  * The three places that Rosewater grew out of, as they always were, each round its own middle and
@@ -39,4 +41,16 @@ export const OLD_DOCKS = [
   dockOf('ebb', EBB_STREET),
   dockOf('quarry', THE_LOWERING),
 ];
+/** The broad stairs up to the two old terraces, in the sea: each goes up towards -z. */
+export const BROAD_STAIRS = (
+  [
+    ['ebb', ebb.ramp],
+    ['quarry', quarry.ramp],
+  ] as const
+).map(([at, { x, from, to, width }]) => ({
+  x: round(x + OLD_AT[at].x),
+  foot: round(from + OLD_AT[at].z),
+  head: round(to + OLD_AT[at].z),
+  width,
+}));
 export type { Row };

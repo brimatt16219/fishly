@@ -55,6 +55,7 @@ import {
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  BEGINS,
   type BellMessage,
   type BellProblem,
   type BenchMessage,
@@ -126,6 +127,7 @@ import {
   HOMES_RECORD,
   halfDay,
   hallGuest,
+  harbourClock,
   hasOil,
   hasPiece,
   hasReached,
@@ -358,6 +360,7 @@ import { HalfMade } from './HalfMade.ts';
 import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
+import { Harbour } from './Harbour.ts';
 import { Hazards } from './Hazards.ts';
 import { Hearth } from './Hearth.ts';
 import { Homes } from './Homes.ts';
@@ -962,6 +965,30 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.showPlace(one);
       }
     },
+  });
+  /** What moves in Burnishaw: the trains, the lifts, the bridge and the machines that one wakes. */
+  private readonly harbour = new Harbour(this.around, islandSettings.content.harbour, {
+    clock: () => harbourClock(Date.now()),
+    board: (seat, id, on) => this.boardAt(seat, id, on),
+    putAshore: (seat, spot, why) => {
+      this.putAshore(seat, spot, why);
+      seat.firm = { x: spot.x, z: spot.z };
+      delete seat.onPast;
+    },
+    carried: (seat) => this.placeAboard(seat),
+    boats: (at, reach) => {
+      const now = performance.now();
+      return this.fleet.near(at, reach).map(([ownerId, { boat, at: pose, movedAt }]) => ({
+        ...pose,
+        boat: boat.id,
+        length: boat.length,
+        still: (now - movedAt) / 1000,
+        crewed: this.aboardOf(ownerId).length > 0,
+      }));
+    },
+    raise: (model, isRaised) => this.fleet.raise(model, isRaised),
+    woke: () => {},
+    rode: () => {},
   });
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
@@ -1786,6 +1813,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...this.daylight.backs,
       ...this.halfPint.backs,
       ...this.lines.backs,
+      ...this.harbour.backs,
       ...this.punts.backs,
       this.opening.back,
     ];
@@ -1909,7 +1937,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.fishing, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       const isCast = (message as { type?: unknown } | undefined)?.type === 'cast';
-      if (seat && isCast && this.lines.isChased(seat)) return;
+      if (seat && isCast && (this.lines.isChased(seat) || this.harbour.carries(seat))) return;
       seat?.host.receive(message);
       if (seat?.host.busy) this.acts.casts(seat);
     });
@@ -1989,6 +2017,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.line, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.lines.receive(seat, message);
+    });
+    this.onMessage(ROOM.harbour, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.harbour.receive(seat, message);
     });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
@@ -2418,6 +2450,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           : (this.reach.lands(this.seats.get(id), x, z, facing) ??
             this.deep.lands(this.seats.get(id), x, z) ??
             this.ember.lands(x, z, facing)),
+      runsOn: (from, to) => this.walk.runsOn(from, to),
       waterAt: (x, z, from, power) => {
         // Out of the Half-Pint a line goes down in the layer that she is in, and nowhere else.
         const under = this.halfPint.water(this.seats.get(id));
@@ -2519,6 +2552,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...(calms && { calms }),
           ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
           past: this.bell.rings(seconds()),
+          awake: this.harbour.awake,
           borrowed: {
             ...placeSky(islandSettings.content.sea, x, z, this.state),
             ...strayOver(STRAYS, x, z, Date.now() / 1000)?.lends,
@@ -2537,6 +2571,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (lying) {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
+          if (lying.luck) whole.temporaryLuck = (whole.temporaryLuck ?? 1) * lying.luck;
         }
         const cold = isCold(whole.area, this.state.season);
         const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id, cold);
@@ -2764,6 +2799,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pike.arrived(seat, saved?.quests);
     this.draught.arrived(seat, saved?.quests);
     this.lines.greet(seat);
+    this.harbour.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -2810,6 +2846,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.halfPint.outside(seat) ??
       this.punts.outside(seat) ??
       this.lines.outside(seat) ??
+      this.harbour.outside(seat) ??
       this.insides.outside(seat)
     );
   }
@@ -3386,6 +3423,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.candle.greet(seat);
     this.lift.greet(seat);
     this.lines.greet(seat);
+    this.harbour.greet(seat);
     this.tricks.greet(seat);
     this.offerings.greet(seat);
     this.shore.greet(seat);
@@ -3488,6 +3526,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.candle.left(seat);
       this.lift.left(seat);
       this.lines.left(seat);
+      this.harbour.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
       this.offerings.left(seat);
@@ -3689,6 +3728,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       turtle: this.caves.turtle.ways,
       songs: this.choir.ways,
       level: this.dangles.level,
+      raised: !this.harbour.courtesy.isOpen,
       drained: [...this.quarry.dry(this.state.hour), ...this.ebb.ways(), ...this.unmoved.ways()],
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
@@ -3994,6 +4034,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.halfPint.outside(seat) !== undefined ||
       this.punts.isIn(seat) ||
       this.lines.outside(seat) !== undefined ||
+      this.harbour.carries(seat) ||
       this.opening.isIn(seat) ||
       this.lift.holds(seat.aboard?.ownerId),
     toHallDoor: (seat) => {
@@ -5142,6 +5183,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.halfPint.tick();
     this.lift.tick();
     this.lines.tick();
+    this.harbour.tick();
     this.punts.tick();
     for (const seat of this.seats.values()) this.carryOn(seat);
     for (const ownerId of this.fleet.makeWay()) {
@@ -5259,7 +5301,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ownerId = seat.aboard?.ownerId;
     const moving = ownerId !== undefined && this.fleet.underWay(ownerId, performance.now());
     const boat = moving ? this.fleet.of(ownerId)?.at : undefined;
-    if (seat.finds.pass(passed, boat, hourNow())) this.sendFinds(seat);
+    let parcel: ReturnType<Harbour['dropsBy']>;
+    const dropped = () => {
+      parcel = boat && this.harbour.dropsBy(boat);
+      return parcel;
+    };
+    if (!seat.finds.pass(passed, boat, hourNow(), dropped)) return;
+    this.sendFinds(seat);
+    if (parcel && this.walk.waterAt(parcel.x, parcel.z)) this.harbour.dropped(seat, parcel);
   }
 
   /** Takes in whatever of a player's own floats by the boat they are aboard. */
@@ -7754,6 +7803,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return undefined;
       }
       case 'use': {
+        if (request.spot === BEGINS) {
+          const begins = content.quests.find(({ id }) => id === request.quest)?.starts;
+          if (!begins?.use) return 'unknown';
+          if (!this.stands(seat, begins, begins.reach)) return 'away';
+          const { x, z } = begins;
+          const at = { x, z, time: timeOfDay(this.state.hour), weather: this.state.weather };
+          if (!holdsNow(begins, at)) return 'now';
+          const standing = { level: seat.host.level, visited: seat.visited };
+          const begun = quests.beginBy(request.quest, at, standing);
+          if (!begun) return 'unknown';
+          this.write(seat, (store, who) => store.setQuest(who, begun));
+          return undefined;
+        }
         const task = quests.stepOf(request.quest)?.step.task;
         const spot =
           task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;
@@ -8184,6 +8246,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       case 'dream':
         this.rodWorks.showMoment(id, 'dream', sight.n);
+        break;
+      case 'answer':
+        this.rodWorks.showMoment(id, 'answer');
         break;
       case 'half':
         this.rodWorks.showMoment(id, 'half');

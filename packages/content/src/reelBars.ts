@@ -939,6 +939,174 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Highlorn
+  // A gold pole and cloth as yellow as an egg, drawn back, with the sun between.
+  'wide-awake-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.cloth,
+    mark: 'W',
+    fish: FISH.round,
+    cap: art(
+      'GGGGGG/.g.g.g/yhyhyh/yhyhyh/yGyhyh/yhyhyh/yhyhGh/yhyhyh/yhyhy./yhGhy./yhyhy./gggg../yhyh../yhyhy./yhyGyh/yhyhyh/gggggg',
+    ),
+    crest: [
+      art(
+        'gGGGGGGGGGGGGGg/.yhy...g...yhy./.yhyh..g..hyhy./.yGy.g.y.g.yGy./.yhy..yyy..yhy./.yh..gyyyg..hy./.yg...yyy...gy./.yh..g.y.g..hy./.yhy...g...yhy.',
+      ),
+    ],
+  },
+  // Dry stone, a rope, and a bell under a small roof of snow.
+  'far-answer-rod': {
+    rim: 'A',
+    track: 'N',
+    rest: 'c',
+    fill: 'a',
+    grain: 's',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '..WW../.WWWW./WWAAWW/.A..A./.AggA./.AggA./.gggg./.gGGg./..GG../.A..A./aAaAaA/AaAaAa/aAaAaA/AaAaAa/AAAAAA',
+    ),
+    crest: [
+      art(
+        '....WWWWWWW..../..WWWWWWWWWWW../...A...g...A.../...A..ggg..A.../...A..ggg..A.../...A.ggggg.A.../...A.GGGGG.A.../..aaa..G..aaa../.aaaaaaaaaaaaa.',
+      ),
+      art(
+        '....WWWWWWW..../..WWWWWWWWWWW../...A...g...A.../...A.ggg...A.../...Aggg....A.../...ggggg...A.../...AGGGG...A.../..aaaG....aaa../.aaaaaaaaaaaaa.',
+      ),
+    ],
+  },
+  // A wall without mortar, and the one stone that would not stay in it.
+  'stones-throw-rod': {
+    rim: 'A',
+    track: 'K',
+    rest: 'e',
+    fill: 's',
+    grain: 'a',
+    weave: WEAVE.brick,
+    mark: 'W',
+    fish: FISH.plain,
+    cap: art(
+      '..ss../.sWss./.ssss./..ss../....../AAAAAA/AsAaaA/AAAAAA/AaaAsA/AAAAAA/AsAaaA/AAAAAA/AaaAsA/AAAAAA',
+    ),
+    crest: [
+      art(
+        '......sss....../.....sWsss...../.....sssss...../......sss....../.............../.aaa.sss.aa.sss/AAAAAAAAAAAAAAA/sss.aaaa.sss.aa',
+      ),
+      art(
+        '.............../......sss....../.....sWsss...../.....sssss...../......sss....../.aaa.sss.aa.sss/AAAAAAAAAAAAAAA/sss.aaaa.sss.aa',
+      ),
+    ],
+  },
+  // A small storm that sits on it as a cat does.
+  'weather-permitting-rod': {
+    rim: 'A',
+    track: 'K',
+    rest: 'J',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.slant,
+    mark: 'y',
+    fish: FISH.finned,
+    cap: art(
+      '..WW../.WWWW./WWWWWW/aWWWWa/.aaaa./.y..I./yy.I../.y..I./y..I../..I..I/.I..I./II.III/IjIjIj/jIjIjI/IjIjIj',
+    ),
+    crest: [
+      art(
+        '.....WWWW....../...WWWWWWWW..../.WWWWWWWWWWWWW./WWWWWWWWWWWWWWW/aaWWWaaaWWWWaaa/..aaaa.aaaaa.../..I..yy..I..I../.I..yy..I..I.../.....y..I..I...',
+      ),
+      art(
+        '.....WWWW....../...WWWWWWWW..../.WWWWWWWWWWWWW./WWWWWWWWWWWWWWW/aaWWWaaaWWWWaaa/..aaaa.aaaaa.../...I..I..I..I../..I..I..I..I.../.I..I..I..I....',
+      ),
+    ],
+  },
+  // ------------------------------------------------ Burnishaw
+  'on-the-dot-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.gggg./gwkwwg/gwkwwg/gwkkwg/gwwwwg/.gggg./..GG../GGGGGG/rRrRrR/RrRrRr/GGGGGG/..GG../..GG../.GGGG.',
+    ),
+    crest: [
+      art(
+        '.....ggggg...../....gwwkwwg..../...gwwwkwwwg.../gggwwwwkwwwwggg/...gwwwkkkwg.../....gwwwwwg..../.....ggggg.....',
+      ),
+      art(
+        '.....ggggg...../....gwwwwwg..../...gwwwwwwwg.../gggwwwwkkkkwggg/...gwwwkwwwg.../....gwwkwwg..../.....ggggg.....',
+      ),
+    ],
+  },
+  'some-assembly-rod': {
+    rim: 'O',
+    track: 'E',
+    rest: 'e',
+    fill: 'o',
+    grain: 'b',
+    weave: WEAVE.rungs,
+    mark: 'i',
+    fish: FISH.plain,
+    cap: art(
+      '.a..a./.aaaa./..aa../..aa../OOOOOO/oOoOoO/OOOOOO/..AA../..AA../OOOOOO/OoOoOo/OOOOOO/.a..a./.aaaa.',
+    ),
+    crest: [
+      art(
+        '..a.a.....g.g../.aaaaa...ggggg./aaA.Aaa.ggG.Ggg/.aA.AaaaagG.Gg./aaA.Aaa.ggG.Ggg/.aaaaa...ggggg./..a.a.....g.g..',
+      ),
+      art(
+        '.a...a....g.g../..aaa....ggggg./.aA.Aa..ggG.Ggg/aaA.Aaaa.gG.Gg./.aA.Aa..ggG.Ggg/..aaa....ggggg./.a...a....g.g..',
+      ),
+    ],
+  },
+  'head-of-steam-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      '..WW../.WWWW./..WW../...W../..oo../..OO../gggggg/oOoOoO/oOoOoO/gggggg/RRooRR/RogyoR/RRooRR/gggggg/G....G/G....G',
+    ),
+    crest: [
+      art(
+        '..W.........W../.WWW...W...WWW./..W...WWW...W../..o..ggggg..o../.oOogwwkwwgoOo./.oOogwwkwwgoOo./.oOogwkwwwgoOo./oooooogggoooooo',
+      ),
+      art(
+        '.WW...W.W...WW./WWW..WWWWW..WWW/.W....W.W....W./..o..ggggg..o../.oOogwwwwwgoOo./.oOogwwkkkgoOo./.oOogwwwwwgoOo./oooooogggoooooo',
+      ),
+    ],
+  },
+  'return-to-sender-rod': {
+    rim: 't',
+    track: 'N',
+    rest: 'U',
+    fill: 'F',
+    grain: 'i',
+    weave: WEAVE.slant,
+    mark: 'p',
+    fish: FISH.long,
+    cap: art(
+      '.tttt./tFuFut/tuFuFt/tFuFut/tuFuFt/tFuFut/.tttt./..cc../..cc../..BB../..BB../..BB../.gggg.',
+    ),
+    crest: [
+      art(
+        'wwwwwwwwwwwwwww/wswwwwwwwwwwwsw/wwswwwwwwwwwsww/wwwsswwwwwssww./wwwwwssrssw..../wwwwwwrrrw...../.sssssssss.....',
+      ),
+    ],
+  },
   // ------------------------------------------------ Rosewater
   'one-for-each-rod': {
     rim: 'g',

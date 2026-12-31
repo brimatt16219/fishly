@@ -1,5 +1,7 @@
-/** Where the yard of the Half-Pint lies (`planned.ts`), for what stands on it and for its rules. */
-export const YARD_AT = { x: 496, z: -96 } as const;
+import { OLD_AT } from './burnishaw/at.ts';
+
+/** Where the yard of the Half-Pint lies, a district of Burnishaw, for what stands on it and for its rules. */
+export const YARD_AT = OLD_AT.pint;
 /** Where she lies in the water at the end of her slip, round the yard's middle. */
 export const SLIP_AT = { x: 18, z: -1.6 } as const;
 

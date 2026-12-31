@@ -58,9 +58,9 @@ describe('one half of a pair', () => {
     expect(whole.luck).toBeGreaterThan(near.luck);
   });
 
-  it('waits for a day that is not hung up yet', () => {
+  it('has its other half, the day', () => {
     const halves = RODS.flatMap(({ gives }) => gives?.half ?? []);
-    expect(halves.map(({ of }) => of)).toEqual(['night']);
+    expect(halves.map(({ of }) => of).sort()).toEqual(['day', 'night']);
   });
 });
 

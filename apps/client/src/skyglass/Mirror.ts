@@ -113,6 +113,8 @@ export class Mirror {
     outline: readonly Corner[],
     place: { x: number; y: number; z: number },
     pictures: { color: THREE.Texture; glow: THREE.Texture },
+    /** What is left of the sky's three colours in it: deep water keeps little of them. */
+    private readonly keeps: Rgb = [1, 1, 1],
   ) {
     const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)));
     const geometry = new THREE.ShapeGeometry(shape);
@@ -150,7 +152,8 @@ export class Mirror {
     const set = (target: THREE.Color, [r, g, b]: Rgb): void => {
       const grey = (r * 0.3 + g * 0.55 + b * 0.15) * 0.86;
       const to = (value: number, tint: number) => value + (grey * tint - value) * dull * 0.8;
-      target.setRGB(to(r, 0.96), to(g, 1), to(b, 1.06), THREE.SRGBColorSpace);
+      const [red, green, blue] = this.keeps;
+      target.setRGB(to(r, 0.96) * red, to(g, 1) * green, to(b, 1.06) * blue, THREE.SRGBColorSpace);
     };
     set(this.low.value, sky.low);
     set(this.middle.value, sky.middle);

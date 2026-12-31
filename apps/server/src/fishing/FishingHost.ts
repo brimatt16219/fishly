@@ -147,6 +147,8 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** The machines of Burnishaw that are awake (`Harbour.ts`). */
+  awake?: readonly string[];
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
   /** What bites here for this player, whatever else is in it. It wears nothing and brings nothing. */
@@ -215,6 +217,8 @@ export type Sight =
   | { type: 'dream'; n: number }
   /** The two halves of a pair fish side by side. */
   | { type: 'half' }
+  /** A perfect cast, with a rod that is the better for it. */
+  | { type: 'answer' }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
   /** `level`: the level the catch took the player to, when it raised it. */
@@ -270,6 +274,11 @@ export interface HostOptions {
   ) => Water | undefined;
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
+  /** Where a throw comes to rest that falls short of a cloud under a cliff (`WalkMap.runsOn`). */
+  runsOn?: (
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+  ) => { x: number; z: number };
   /**
    * Where a bobber has got to after so many seconds that does not stay where it came down, and
    * which water it is in there. What takes it is a fish of that water.
@@ -480,6 +489,8 @@ export class FishingHost {
   private run = 0;
   /** The last bite was let go by, for gear that answers only a second knock. */
   private knocked = false;
+  /** The tank of a rod that was let go, and until when it blows off. */
+  private steam: { rodId: string; until: number } | undefined;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private trying: Trying | undefined;
@@ -618,8 +629,8 @@ export class FishingHost {
       return;
     }
     const flown = this.options.lands?.(x, z, facing);
-    const spot =
-      flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.working));
+    const thrown = castLanding(x, z, facing, power, castRulesWith(content.cast, this.working));
+    const spot = flown ?? this.options.runsOn?.({ x, z }, thrown) ?? thrown;
     const post = this.options.posts?.(spot.x, spot.z);
     if (post) {
       this.after(content.cast.flightSeconds * 1000, () =>
@@ -656,7 +667,13 @@ export class FishingHost {
     const { hunt, told } = asCast;
     const dream = hunt || told ? undefined : dreamOf(this.working, seed);
     const awake = hunt || told ? this.bare() : this.worn();
-    const worn = dream === undefined ? awake : { ...awake, dream };
+    // A kite and a line let down are not thrown, and what is great comes in its own time.
+    const isPerfect = !flown && !hunt && !asCast.depth && isPerfectCast(power, content.cast);
+    const worn = {
+      ...awake,
+      ...(dream !== undefined && { dream }),
+      ...(isPerfect && !told && { perfect: true as const }),
+    };
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
     const gifted = water.gift
@@ -707,8 +724,6 @@ export class FishingHost {
     }
     const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
-    // A kite and a line let down are not thrown, and what is great comes in its own time.
-    const isPerfect = !flown && !hunt && !water.depth && isPerfectCast(power, content.cast);
     const waits = Math.round(
       rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1) * gear.encore,
     );
@@ -760,6 +775,7 @@ export class FishingHost {
     if (calls) this.options.show?.({ type: 'ship' });
     if (dream !== undefined) this.options.show?.({ type: 'dream', n: dream });
     if (worn.beside === 'whole') this.options.show?.({ type: 'half' });
+    if (worn.perfect && this.working.gives?.perfect) this.options.show?.({ type: 'answer' });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -944,6 +960,7 @@ export class FishingHost {
     const hooked = this.hooked;
     if (!hooked) return;
     this.clearTimers();
+    this.vent(hooked);
     const { setup, path } = fightOf(content, hooked);
     const fighting: Fighting = {
       setup,
@@ -1100,6 +1117,9 @@ export class FishingHost {
     });
     // Gone is gone, however the fight went.
     if (result.fired) this.options.fired?.(result.fired);
+    if (result.steamed !== undefined) {
+      this.letGoSteam(fighting.startedAt + (result.steamed / setup.stepsPerSecond) * 1000);
+    }
     const passed = ((now() - fighting.startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
     if (result.outcome !== 'landed' || result.steps > passed) {
       this.lose(false, result.hearts);
@@ -1123,6 +1143,37 @@ export class FishingHost {
     const most = this.options.loads(shots.most);
     const others = moments.filter((one) => one !== shots);
     return { moments: most > 0 ? [...others, { ...shots, most }] : others };
+  }
+
+  /** Seconds for which the rod in hand still blows off its steam. */
+  private steaming(): number {
+    const { steam, working } = this;
+    if (steam?.rodId !== working.id) return 0;
+    return Math.max(0, (steam.until - this.options.now()) / 1000);
+  }
+
+  /** As a fight begins: the minute has gone on while the line was out. */
+  private vent(hooked: Hooked): void {
+    const { reel } = hooked.gear;
+    if (!reel.moments?.some((one) => one.kind === 'steam' && one.left !== undefined)) return;
+    const left = this.steaming();
+    const moments = reel.moments.flatMap((one): RodMoment[] =>
+      one.kind !== 'steam' ? [one] : left > 0 ? [{ ...one, left }] : [],
+    );
+    hooked.gear = { ...hooked.gear, reel: { ...reel, moments } };
+  }
+
+  /** Its player has let go of a full tank, at that time: it is empty, and blows off for a while. */
+  private letGoSteam(at: number): void {
+    const { working: rod } = this;
+    const { kept, keep, now, send } = this.options;
+    const steam = rod.gives?.moments?.find((one) => one.kind === 'steam');
+    if (!steam || !kept) return;
+    const until = Math.min(at, now()) + steam.lasts * 1000;
+    this.steam = { rodId: rod.id, until };
+    keep?.(rod.id, turned(kept(rod.id)));
+    this.showKept();
+    send({ type: 'steam', left: Math.max(0, Math.round((until - now()) / 1000)) });
   }
 
   /** What was on the hook is another fish by now, if it took this long. */
@@ -1449,6 +1500,7 @@ export class FishingHost {
     const clothes = this.options.clothes?.() ?? [];
     const { working } = this;
     const { rings, half } = working.gives ?? {};
+    const steam = this.steaming();
     const beside = half && this.options.beside?.(half);
     const caught = (id: string): boolean => this.caught.has(id);
     return {
@@ -1460,6 +1512,7 @@ export class FishingHost {
       ...(loadout?.() ?? { charms: [] }),
       ...(this.options.kept && { kept: this.options.kept(working.id) }),
       ...(beside && { beside }),
+      ...(steam > 0 && { steam }),
     };
   }
 

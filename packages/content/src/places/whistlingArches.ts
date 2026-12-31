@@ -1,5 +1,6 @@
 import { ROCK } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './highlorn/at.ts';
 import type { PlaceData } from './types.ts';
 import shapes from './whistling-arches.json' with { type: 'json' };
 
@@ -19,8 +20,7 @@ export const WHISTLING_ARCHES: PlaceData = {
     id: 'whistling-arches',
     name: 'The Whistling Arches',
     note: 'Three arches, tall enough for a mast. Fish lie under whichever hums.',
-    x: 336,
-    z: -100,
+    ...OLD_AT.arches,
     radius: 30,
   },
   area: 'midway-isles',
@@ -30,13 +30,12 @@ export const WHISTLING_ARCHES: PlaceData = {
     return ['isle-arch-span', (pier.right + next.left) / 2, 0, row, 0, i] as const;
   }),
   lamps: [
-    ['wind-shelter', -10, ROCK, 5, 24],
+    ['wind-shelter', -10.2, ROCK, 5.8, 24],
     ['lantern-post', -5.4, ROCK, -2.2],
   ],
   things: [
-    ['whistling-pier', middle(piers[1] ?? { left: 0, right: 0 }), 0, row, 0, 1],
     ['arch-vane', -10.6, ROCK, 0.2],
-    ['course-slate', -6.2, ROCK, 2.6, -12],
+    ['course-slate', -5.4, ROCK, 0.2, -40],
     ['landing-bell', -5.8, ROCK, 10.4, -15],
     ['rope-coil', -10.4, ROCK, 10.4],
     ['crate', -11.2, ROCK, 8.4, 20, 1],
@@ -45,7 +44,8 @@ export const WHISTLING_ARCHES: PlaceData = {
     ['gull', -6.6, ROCK, 13, 150],
   ],
   afloat: [
-    ...[0, 2, 3].map(
+    // Through the second one goes the way down from the hanging bridge of Highlorn.
+    ...[0, 1, 2, 3].map(
       (i) => ['whistling-pier', middle(piers[i] ?? { left: 0, right: 0 }), 0, row, 0, i] as const,
     ),
     ['rock', -25.6, -0.3, -4, 0, 3, 1.7],

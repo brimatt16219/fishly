@@ -111,6 +111,10 @@ export interface Fall {
   from: number;
   to: number;
   width: number;
+  /** Which way it falls, in degrees; else towards +z. */
+  turn?: number;
+  /** Water from the snow: grey and white, not green. */
+  cold?: boolean;
 }
 
 /** The pools of each step are a water of their own, with one fish that is in no other. */

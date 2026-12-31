@@ -78,8 +78,8 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       id: 'stair',
       name: 'Six steps down',
       words: 'Six steps, a handrail, and then the sea. Something heavy and slow is on the seventh.',
-      x: 360,
-      z: 712,
+      x: 240,
+      z: 760,
       turn: 25,
     },
     {

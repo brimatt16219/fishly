@@ -66,6 +66,7 @@ export const remembers = ({
   copies,
   gifts,
   finds,
+  tank,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -87,6 +88,7 @@ export const remembers = ({
     copies,
     gifts,
     finds,
+    tank,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
@@ -152,7 +154,7 @@ export function keptAfterCatch(
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // Full, it waits for a neighbour, or for what is to come up, for as long as it takes.
-  const waits = gives.copies ?? gives.gifts ?? gives.finds;
+  const waits = gives.copies ?? gives.gifts ?? gives.finds ?? gives.tank;
   if (waits) {
     const turns = Math.min(waits.every, kept.turns + 1);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
@@ -328,6 +330,12 @@ const MOMENT_KINDS: readonly RodMomentKind[] = [
   'drapes',
   'whirl',
   'shots',
+  'ring',
+  'breaks',
+  'parry',
+  'steam',
+  'bounce',
+  'bolt',
 ];
 
 export function readRodRequest(value: unknown): RodRequest | undefined {

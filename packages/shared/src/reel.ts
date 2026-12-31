@@ -218,6 +218,8 @@ export interface ReelResult {
   snatched?: number;
   /** Set with a rod that fires small fish: how many of them. */
   fired?: number;
+  /** Set with a full tank that was let go: the step it was. */
+  steamed?: number;
   /** A second fish is in the pocket, and comes up with this one. */
   pocketed?: true;
   /** Set with a rod that saves hearts: how many the fight took. */
@@ -638,6 +640,11 @@ export function stepReel(
   }
 }
 
+function steamedAt({ moments }: ReelSetup, state: ReelState): Pick<ReelResult, 'steamed'> {
+  const own = state.moments?.each[moments?.findIndex(({ kind }) => kind === 'steam') ?? -1];
+  return own && own.done > 0 ? { steamed: own.at } : {};
+}
+
 /** The result of a fight as it stands. One that took a heart is never clean. */
 export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
   const spent = (setup.hearts?.left ?? 0) - state.hearts;
@@ -654,6 +661,7 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     ...(setup.moments?.some(({ kind }) => kind === 'shots') && {
       fired: timesDone('shots', setup.moments, state.moments),
     }),
+    ...steamedAt(setup, state),
     ...(state.outcome === 'landed' &&
       timesDone('pair', setup.moments, state.moments) > 0 && { pocketed: true }),
     ...(setup.hearts && { hearts: spent }),

@@ -5,14 +5,10 @@ import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { GLASSWRACK } from './glasswrack.ts';
-import { HALF_MADE_ISLAND } from './halfMadeIsland.ts';
-import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
-import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { MOON_BASIN } from './moonBasin.ts';
-import { NINEPENNY_LINE_PLACE } from './ninepennyLine.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
@@ -23,13 +19,11 @@ import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_TOE } from './theToe.ts';
 import { THE_UNMOVED } from './theUnmoved.ts';
-import { THE_UPBEAT } from './theUpbeat.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
 import { UPTURNED_GLASS } from './upturnedGlass.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
-import { WHISTLING_ARCHES } from './whistlingArches.ts';
 
 /**
  * The smaller places of the sea, one file each (`<id>.ts`): where it lies,
@@ -42,11 +36,9 @@ import { WHISTLING_ARCHES } from './whistlingArches.ts';
 export const SMALL_PLACES: readonly PlaceData[] = [
   OPEN_PALM,
   SKYGLASS_FLATS,
-  WHISTLING_ARCHES,
   SLAGWATER_CUT,
   GLASSWRACK,
   CINDERBLOOM_BEDS,
-  KITEHOOK_BLUFF,
   QUARTERHOLM,
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,
@@ -54,19 +46,15 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   DULLSTONE,
   UPTURNED_GLASS,
   TURNTURTLE,
-  THE_UPBEAT,
   HUSH,
   MOON_BASIN,
   TOLL_ROCK,
   THE_TOE,
-  HALF_PINT_YARD,
   THE_DANGLES,
   THE_UNMOVED,
   CANDLEMOUTH,
-  NINEPENNY_LINE_PLACE,
   OVERLOCK,
   PLUGHOLE,
-  HALF_MADE_ISLAND,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
   BRUSHWORK_COVE,

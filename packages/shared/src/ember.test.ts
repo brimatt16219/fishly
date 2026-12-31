@@ -1,5 +1,5 @@
 import { BAITS, BEDS, BOBBERS, FISH, KILN, KITE, PARTS, RARITIES } from '@fishly/content';
-import { SEA_MAP } from '@fishly/content/lanternquay';
+import { KITEHOOK_AT, SEA_MAP } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { bedWater, flowerFor, stageOf, untilFlower } from './bed.ts';
 import { readEmberRequest } from './ember.ts';
@@ -113,17 +113,17 @@ describe('a bait on a kite', () => {
   it('is thrown from the top of the bluff and from nowhere else', () => {
     const walk = new WalkMap(SEA_MAP);
     // At the brink, by the pennant, looking out over the cloud.
-    const from = { x: 226 + 5.8, z: -566 + 0.5 };
+    const from = { x: KITEHOOK_AT.x + 5.8, z: KITEHOOK_AT.z + 0.5 };
     expect(walk.fits(from.x, from.z)).toBe(true);
     expect(fliesFrom(KITE, from.x, from.z)).toBe(true);
     const spot = kiteSpot(KITE, from.x, from.z, Math.PI / 2);
     expect(walk.waterAt(spot.x, spot.z)).toMatchObject({ habitat: 'low-cloud' });
     expect(walk.castReaches(from.x, from.z, spot.x, spot.z)).toBe(true);
     // From the shore below, the cloud is out of reach.
-    const below = { x: 226 - 1.6, z: -566 + 15.6 };
+    const below = { x: KITEHOOK_AT.x - 1.6, z: KITEHOOK_AT.z + 15.6 };
     expect(walk.fits(below.x, below.z)).toBe(true);
     expect(fliesFrom(KITE, below.x, below.z)).toBe(false);
-    expect(walk.castReaches(below.x, below.z, 226 + 5, -566 + 14)).toBe(false);
+    expect(walk.castReaches(below.x, below.z, KITEHOOK_AT.x + 5, KITEHOOK_AT.z + 14)).toBe(false);
   });
 });
 

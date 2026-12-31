@@ -13,6 +13,7 @@ import { FEN_INSIDES } from './fenInsides.ts';
 import { BRIGHTFOOT_INSIDE, DOUBTFUL_INSIDE } from './fleetingInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { GEODE_INSIDE } from './geode.ts';
+import { GLASS_ENGINE } from './glassEngine.ts';
 import { GLASS_WORKS } from './glassWorks.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { HALF_PINT_INSIDE } from './halfPintInside.ts';
@@ -38,6 +39,7 @@ import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
 import { SWALLOW_INSIDES } from './swallowInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
+import { THE_HUSH } from './theHush.ts';
 import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 import { UNLANDED_INSIDES } from './unlandedInsides.ts';
@@ -93,6 +95,8 @@ export const INSIDES: readonly Inside[] = [
   LENDING_INSIDE,
   HOLLOWKEEL_INSIDE,
   CROOKGABLE_INSIDE,
+  GLASS_ENGINE,
+  THE_HUSH,
   ...QUAY_SHOPS,
 ];
 

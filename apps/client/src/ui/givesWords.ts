@@ -137,8 +137,12 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'drapes':
       return [
-        `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
-        `It takes it for night, and stops for ${moment.stops} s`,
+        moment.of === 'day'
+          ? `${moment.holds} s on a fish, and two curtains open on it: ${worth}`
+          : `${moment.holds} s on a fish, and two curtains shut on it: ${worth}`,
+        moment.of === 'day'
+          ? `It blinks at the daylight, and stops for ${moment.stops} s`
+          : `It takes it for night, and stops for ${moment.stops} s`,
       ];
     case 'whirl':
       return [
@@ -152,6 +156,44 @@ function momentWords(moment: RodMoment): string[] {
         `${moment.aims} s on a fish, and the second key fires one: ${worth}`,
         `The big one stops for ${moment.stops} s. The small one is gone for good`,
         'Never a favourite, a Rare fish, or one that somebody asked you for',
+      ];
+    case 'ring':
+      return [
+        `Every ${moment.every} s a ring closes round the fish`,
+        `Press the second key as they meet: ${worth}`,
+        `Hits in a row are worth more, up to ${moment.most} times as much`,
+        'A miss costs you the row, and no more',
+      ];
+    case 'breaks':
+      return [
+        `${moment.holds} s on a fish, and a great blow falls: ${worth}`,
+        `After ${moment.blows} blows the rod is in ${moment.pieces} pieces`,
+        'They lie on the track, one after another. Gather them with the bar',
+        'With the last of them it is whole, and strikes again',
+      ];
+    case 'parry':
+      return [
+        `Every ${moment.every} s something flies at a mark near the fish`,
+        `Have the bar there and press the second key: ${worth}`,
+        `If it hits your bar you lose ${moment.costs} s. Off the mark it goes by`,
+      ];
+    case 'bounce':
+      return [
+        `A round stone comes down near the fish every ${moment.flies} s`,
+        `Have your bar under it and it bounces: ${worth}`,
+        `Each time in a row is worth more, up to ${moment.most} times as much`,
+        'Let it fall, and you only wait for the next',
+      ];
+    case 'bolt':
+      return [
+        'A small storm drifts after the fish',
+        `${moment.holds} s on a fish under it, and lightning strikes: ${worth}`,
+        `The fish stops for ${moment.stops} s, and the cloud starts and has to come back`,
+      ];
+    case 'steam':
+      return [
+        `With a full tank the second key lets go, for ${moment.lasts} s`,
+        `Every second on a fish then counts ${(1 + moment.seconds).toFixed(1)} times`,
       ];
   }
 }
@@ -289,12 +331,21 @@ const WORDS: Words = {
     ),
   ],
   grows: ({ coat }) => [`Feed it ${coatName(coat)} fish and it grows`],
-  leaves: ({ every, seconds, coat }) => [
-    every === 1
-      ? `Each clean catch leaves its light in the water for ${seconds} s`
-      : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
-    `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
-  ],
+  leaves: ({ every, seconds, coat, luck, of }) => {
+    if (of === 'storm') {
+      return [
+        `Every ${every} clean catches a small storm stands over the water for ${seconds} s`,
+        `Under it fish bite sooner for all${luck ? `, with ${percent(luck - 1)} more luck` : ''}`,
+      ];
+    }
+    return [
+      every === 1
+        ? `Each clean catch leaves its light in the water for ${seconds} s`
+        : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
+      `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
+    ];
+  },
+  perfect: (gives) => givesWords(gives).map((words) => `After a perfect cast: ${words}`),
   byWeather: (kinds) =>
     Object.entries(kinds).map(
       ([weather, stats]) => `${statWords(stats)} in ${WEATHER_WORDS[weather as Weather]}`,
@@ -385,6 +436,10 @@ const WORDS: Words = {
     `After ${every} catches something else comes up as well`,
     `A crate, a bottle with a map (${percent(bottle)}) or a chest (${percent(chest)})`,
     'It counts towards the finds of the hour',
+  ],
+  tank: ({ every, wait, heavier }) => [
+    `Every fish you land fills its tank. After ${every} it is full, and keeps`,
+    `While it blows off, bites take ${percent(1 - wait)} less time and fish are ${percent(heavier - 1)} heavier`,
   ],
   half: ({ of, radius, near, whole }) => [
     `One half of a pair: the ${of}`,

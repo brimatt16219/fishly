@@ -7,6 +7,7 @@
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
 import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
+import { BURNISHAW_FISH } from './fish/burnishaw.ts';
 import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
@@ -33,6 +34,7 @@ import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
+import { HIGHLORN_FISH } from './fish/highlorn.ts';
 import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
@@ -242,6 +244,7 @@ export { FLEETING } from './fleeting.ts';
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
+export { HARBOUR } from './burnishaw.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
@@ -310,6 +313,7 @@ export { GEMS, type GemRules, type GemSeam } from './gems.ts';
 export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export {
+  type CarryCourse,
   GLIDER_STYLES,
   GLIDES,
   type GlideCourse,
@@ -338,6 +342,7 @@ export {
   PRIZE_CHOICES,
   type PrizeChoice,
 } from './hallGuests.ts';
+export * from './harbourTypes.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
@@ -467,6 +472,7 @@ export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
 export { SHAPE as OLD_DAYLIGHT_SHAPE } from './places/oldDaylight/shape.ts';
+export { BROAD_STAIRS } from './places/rosewater/old.ts';
 export {
   type IsleDisc,
   type NeckRules,
@@ -632,6 +638,7 @@ export type {
   FishColors,
   FishFood,
   FishLook,
+  FishOnly,
   FishSpecies,
   Flight,
   FlightStop,
@@ -851,6 +858,8 @@ export const FISH: readonly FishSpecies[] = [
   ...CROOKGABLE_FISH,
   ...OWLIGHT_FISH,
   ...ROSEWATER_FISH,
+  ...BURNISHAW_FISH,
+  ...HIGHLORN_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

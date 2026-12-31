@@ -58,7 +58,7 @@ export const LOWERING_FOLK: readonly Townsperson[] = [
     id: 'wilkin',
     name: 'Old Wilkin',
     role: 'At the pump',
-    ...at(-3.2, 14.6),
+    ...at(-3.2, 16.4),
     y: RIM,
     turn: 20,
     reach: 2.2,

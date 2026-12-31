@@ -1,5 +1,5 @@
 import { GLIDES } from '@fishly/content';
-import { type GlidePath, glidePaths } from '@fishly/shared';
+import { carryOf, type GlidePath, glidePaths } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
 import { buildBlobShadow } from '../character/BlobShadow';
 import type { Character } from '../character/Character';
@@ -97,7 +97,9 @@ export class Ride {
   /** The glider itself, as soon as its model is here. */
   private hang(): void {
     if (this.wing) return;
-    const name = `glider-${this.style}`;
+    const carry = carryOf(GLIDES, this.path.course.id);
+    if (carry?.kind === 'wind') return;
+    const name = carry ? 'lorn-hook' : `glider-${this.style}`;
     if (this.world.models.ready(name)) {
       this.wing = this.world.models.spawn(name);
       this.character.hangOn(this.wing);

@@ -50,7 +50,7 @@ const decks = Object.entries(shape.decks) as [
 const FLIGHTS = [
   { variant: 0, x: 0, z: 15.9, y: DECK, run: 4.4 },
   { variant: 1, x: -5, z: -4.1, y: MAIN, run: 6.2 },
-  { variant: 2, x: 14.1, z: -7.1, y: MAIN, run: 7.3 },
+  { variant: 2, x: 14.6, z: -7.1, y: MAIN, run: 7.3 },
 ] as const;
 const BRIDGES = [
   { x: 11, z: 6.4, y: MAIN },
@@ -174,20 +174,20 @@ const THINGS: readonly Row[] = [
   ['legs-cat', 2.9, MAIN + 1.0, 3.0, 40],
   ['trap-stack', -7.4, MAIN, 14.2, 10, 1],
   ['rose-tub', 7.9, MAIN, 14.6, 0, 2],
-  ['bench', -1.0, MAIN, 14.4, 180],
-  ['net-rack', 8.0, MAIN, 7.8, 90],
+  ['bench', -4.4, MAIN, 14.9, 180],
+  ['net-rack', 0.4, MAIN, 2.9, 0],
   ['rose-tub', -7.9, MAIN, 11.4, 0, 0],
   ['legs-garden', 7.9, MAIN, 12.0, 90, 1],
   ['bucket', -5.6, MAIN, 7.4, 40],
-  ['legs-pole', -8.4, MAIN, 7.6],
-  ['legs-pole', 0.6, MAIN, 7.6],
-  ['legs-pennants', -3.9, MAIN, 7.6],
+  ['legs-pole', -8.4, MAIN, 8],
+  ['legs-pole', 0.6, MAIN, 8],
+  ['legs-pennants', -3.9, MAIN, 8],
   // The yard, full of traps.
   ['trap-stack', 20.4, MAIN, 8.0, 0, 1],
   ['trap-stack', 18.6, MAIN, 7.9, 20, 2],
   ['trap-stack', 16.6, MAIN, 8.1, -10, 0],
   // The homes.
-  ['legs-garden', -14.4, MAIN, 4.4, 30, 0],
+  ['legs-garden', -16.0, MAIN, 3.8, 90, 0],
   ['legs-garden', -16.4, MAIN, 8.0, 0, 1],
   ['washing-line', -18.6, MAIN, 7.9, 0, 0, 0.8],
   ['rose-tub', -21, MAIN, 7.8, 0, 2],
@@ -198,8 +198,8 @@ const THINGS: readonly Row[] = [
   ['legs-pole', -7.2, UPPER, -8.6],
   ['legs-pole', 1.8, UPPER, -8.6],
   ['legs-pennants', -2.7, UPPER, -8.6],
-  ['rose-tub', 6.9, UPPER, -12.9, 0, 1],
-  ['rose-tub', 7, UPPER, -11.5, 0, 0],
+  ['rose-tub', 5.9, UPPER, -13.2, 0, 1],
+  ['rose-tub', 6.9, UPPER, -12.6, 0, 0],
   // The lookout.
   ['lookout-perch', LOOKOUT_PERCH.x, UPPER, LOOKOUT_PERCH.z, LOOKOUT_PERCH.turn],
   ['legs-crane', 17.7, UPPER, -8.7, 90],
@@ -251,9 +251,9 @@ export const LONG_LEGS: PlaceData = {
   walls: [
     ...edgeWalls(HOLE, []),
     ...FLIGHTS.flatMap(({ x, z, run }) =>
-      sideWalls({ x, z: z + run / 2, width: 1.9, depth: run - 0.4 }, 'z'),
+      sideWalls({ x, z: z + run / 2, width: 2.4, depth: run - 0.4 }, 'z'),
     ),
-    ...BRIDGES.flatMap(({ x, z }) => sideWalls({ x, z, width: 3.9, depth: 1.8 }, 'x')),
+    ...BRIDGES.flatMap(({ x, z }) => sideWalls({ x, z, width: 3.9, depth: 2.4 }, 'x')),
   ],
   waters: [{ habitat: 'under-the-legs', outline: WATER }],
   blocking: {

@@ -671,3 +671,85 @@ The old quarters after they were given the look of the city, taken the same way 
 | Long Legs                        | 3.47  | 3.56   | 3.65 | 321,000   | 194   |
 | Ebb Street, at 20:36             | 2.89  | 2.90   | 3.09 | 326,000   | 128   |
 | The Lowering, at 20:36           | 3.18  | 3.37   | 3.37 | 299,000   | 152   |
+
+Ebb Street and The Lowering once more, after their balustrades had become repeated pieces, taken the same way on the evening of that day. A first round at noon was disturbed by other work on the computer (single turns of up to 11 ms, on the old quay too) and is left out:
+
+| Place                               | Least | Middle | Most | Triangles | Draws |
+| ----------------------------------- | ----- | ------ | ---- | --------- | ----- |
+| Lanternquay, the old quay           | 4.31  | 4.42   | 4.56 | 349,000   | 245   |
+| Ebb Street                          | 3.44  | 3.51   | 4.20 | 368,000   | 161   |
+| Ebb Street, again                   | 3.48  | 3.51   | 4.02 | 367,000   | 161   |
+| The Lowering                        | 3.48  | 3.66   | 4.93 | 312,000   | 159   |
+| Lanternquay, the old quay, at 20:36 | 4.24  | 4.27   | 4.42 | 347,000   | 258   |
+| Ebb Street, at 20:36                | 2.97  | 3.04   | 4.09 | 279,000   | 121   |
+| Ebb Street, at 20:36, again         | 2.93  | 3.01   | 3.11 | 279,000   | 121   |
+| The Lowering, at 20:36              | 3.37  | 3.40   | 3.48 | 305,000   | 159   |
+
+### Burnishaw beside Lanternquay (task 5.138)
+
+Taken 2026-12-29 in the same way (`fishly.measure(24, 8)`, five turns, high quality, 1280 by 800, WebGPU, clear weather). Other work ran on the computer, so each row stands beside the old quay of Lanternquay from the same run, and turns that this work plainly spoiled (the old quay itself at 5.5 to 7.3 ms, the crane once at 6.3) were taken again or left out.
+
+| Place                                   | Middle     | The old quay in that run | Triangles | Draws |
+| --------------------------------------- | ---------- | ------------------------ | --------- | ----- |
+| Burnishaw, the landing                  | 4.20       | 4.78                     | 209,000   | 163   |
+| Burnishaw, under the crane, first turn  | 3.98       | 3.98                     | 328,000   | 183   |
+| Burnishaw, under the crane, second turn | 3.73       | 4.20                     | 329,000   | 187   |
+| Burnishaw, under the crane, third turn  | 3.91       | 4.24                     | 328,000   | 183   |
+| Burnishaw, the fountain court           | 3.33       | 4.85                     | 260,000   | 143   |
+| Burnishaw, before the Glass Engine      | 4.20       | 4.78                     | 242,000   | 146   |
+| The landing, at 20:36                   | 3.62       | 4.35                     | 208,000   | 161   |
+| Under the crane, at 20:36, two turns    | 3.98, 3.95 | 4.13, 4.38               | 342,000   | 206   |
+| Brass Row, at 20:36                     | 3.95       | 4.20                     | 268,000   | 178   |
+| Before the Glass Engine, at 20:36       | 3.80       | 4.35                     | 251,000   | 153   |
+
+The crane is the dearest spot, and level with the old quay at most. Trains, lifts, crane and airships were moving throughout.
+
+`pnpm load 60` on 2026-12-30, with everything that moves in Burnishaw in the room and other work on the computer: busy 5.9% typical and 18.6% at most, event loop delay 34 ms at the 99th percentile and 235 ms at worst, 1.2 kB a second to each player, no bite missed and no fish lost as late. The room was not measured without the harbour on the same evening, so this says that it is well, not what the harbour costs.
+
+`pnpm load slow` on the same day, three of its six round trips, 6 stand-ins for 2 minutes each, with the slowest taken twice:
+
+| Round trip     | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| -------------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 200 ms         | 31     | 87%    | 0%      | 0%           | 0 of 31      | 0.59 s                  |
+| 1000 ms        | 25     | 100%   | 0%      | 0%           | 0 of 25      | 1.48 s                  |
+| 1600 ms        | 24     | 79%    | 13%     | 0%           | 0 of 25      | 2.18 s                  |
+| 1600 ms, again | 21     | 95%    | 5%      | 0%           | 0 of 22      | 2.16 s                  |
+
+Nothing is lost as late and no bite is missed. At 1.6 seconds 4 of 45 fights escaped, where 0 of 21 did on 2026-12-23: too few to say that it has become worse, and the cause was not looked for. In the first of those two runs two connections closed while joining, and were tried again.
+
+### The rods of Burnishaw at the reel (task 5.138)
+
+The fights of `pnpm reel` on 2026-12-30, 300 for each fish, played in parts. Each rod has the same 245 fish, every fourth of the game. A cell is the share landed cleanly and the seconds of a fight; every rod landed all of them with all three stand-ins.
+
+| Level | Rod                                  | Sharp       | Steady      | Slow        |
+| ----- | ------------------------------------ | ----------- | ----------- | ----------- |
+| 60    | One for Each                         | 98.6%, 10.1 | 92.0%, 10.5 | 69.4%, 11.5 |
+| 60    | Moonrake                             | 98.5%, 10.1 | 91.6%, 10.5 | 68.5%, 11.6 |
+| 62    | **Some Assembly**                    | 100%, 6.1   | 99.4%, 6.2  | 92.9%, 6.6  |
+| 66    | **On the Dot**                       | 99.4%, 8.2  | 95.3%, 8.5  | 73.3%, 10.5 |
+| 70    | Evening Gun                          | 100%, 6.3   | 99.6%, 6.5  | 93.2%, 7.1  |
+| 74    | **Return to Sender**, at first       | 97.8%, 8.2  | 89.3%, 8.5  | 64.1%, 9.5  |
+| 74    | **Return to Sender**, as it is now   | 98.0%, 8.1  | 90.0%, 8.4  | 65.1%, 9.4  |
+| 75    | Softshoe                             | 99.9%, 9.8  | 99.0%, 10.0 | 91.1%, 10.5 |
+| 78    | Slow Waltz                           | 99.9%, 8.8  | 98.9%, 9.0  | 89.7%, 9.4  |
+| 80    | Second Knock                         | 96.4%, 10.3 | 86.2%, 10.7 | 56.8%, 12.3 |
+| 86    | **Head of Steam**, without its steam | 99.5%, 10.0 | 95.7%, 10.3 | 79.0%, 11.1 |
+| 88    | Clearpane                            | 85.4%, 10.7 | 65.2%, 11.6 | 29.8%, 15.6 |
+
+Return to Sender was made stronger: fish 12% heavier, a parcel sent back brings 1.85 s (1.75 before, and 1.86 is the most the rules of a moment allow), and one that lands costs 0.25 s (0.35 before). Its coins went from 12,450 to 13,020 an hour on the Midway Isles, where the Evening Gun of level 70 brings 13,500 in the same run and Some Assembly 12,520. A wider window (0.20 s for 0.17) was tried and left out: it helped only the slow stand-in, since the other two met every parcel in time already. So was luck of 215 for 198, which brought some 14 coins.
+
+### Highlorn beside Lanternquay (task 5.139)
+
+Taken 2026-12-30 in the same way (`fishly.measure(24, 8)`, five turns, high quality, WebGPU, clear weather), at 1600 by 1000. The old quay was measured at the start and the end of both runs.
+
+| Place                           | Middle | The old quay in that run | Triangles | Draws |
+| ------------------------------- | ------ | ------------------------ | --------- | ----- |
+| Highlorn, the brink             | 3.46   | 3.94, 4.41               | 231,000   | 136   |
+| Highlorn, the crest of the arch | 3.38   | 3.94, 4.41               | 120,000   | 94    |
+| Highlorn, the landing           | 4.31   | 3.94, 4.41               | 238,000   | 210   |
+| Highlorn, the village           | 4.31   | 3.93, 4.50               | 264,000   | 214   |
+| Highlorn, by the tarn           | 3.94   | 3.93, 4.50               | 222,000   | 187   |
+| Highlorn, the Needle            | 3.19   | 3.93, 4.50               | 119,000   | 77    |
+| The brink, at 20:36             | 3.56   | 3.93, 4.50               | 237,000   | 144   |
+
+No spot is dearer than the old quay. From the brink and the arch, where one sees farthest, most of the picture is sea.

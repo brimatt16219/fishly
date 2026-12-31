@@ -698,7 +698,7 @@ export const ROSE_HIDDEN: readonly HiddenPlace[] = [
     name: 'A cat with a berth',
     hint: 'On the terrace over the Grand Canal somebody pays no rent.',
     label: 'Look behind the wisteria',
-    ...onRosewater(27, 37.6),
+    ...onRosewater(30.4, 37),
     y: Y,
     reach: 1.8,
     lines: [

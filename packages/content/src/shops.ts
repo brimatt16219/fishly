@@ -8,10 +8,13 @@ import { inRoom } from './insides/index.ts';
 import { SHOWROOM } from './insides/quayShops.ts';
 import { at } from './maps/quayPlaces.ts';
 import { OFFERINGS } from './offerings.ts';
+import { BURNISHAW_COUNTER, BURNISHAW_STAND } from './places/burnishawTale.ts';
 import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
+import { HIGHLORN_COUNTER, HIGHLORN_STAND } from './places/highlornTale.ts';
+import { onBluff } from './places/kitehookBluff.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onLegs } from './places/longLegs.ts';
@@ -42,6 +45,10 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...EIDERDOWNS_COUNTER, reach: 1.9, person: 'eiderdown' },
     // Corisande Blow's counter under the arcade of Rosewater.
     { area: 'lanternquay', ...ROSE_COUNTER, reach: 1.9, person: 'corisande' },
+    // Araminta Spindle's scales, in Brass Row of Burnishaw.
+    { area: 'lanternquay', ...BURNISHAW_COUNTER, reach: 1.9, person: 'araminta' },
+    // Rurik Stane's scales, before his house in Stillsteps on Highlorn.
+    { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -64,7 +71,7 @@ export const SHOPS: ShopRules = {
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
     // Before Dorcas's scale on Kitehook Bluff.
-    { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
+    { area: 'lanternquay', ...onBluff(0.8, 5), reach: 1.8 },
     // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
     { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9, person: 'maud' },
     // Before the Purser's counter on the red ship of Lashings.
@@ -148,6 +155,26 @@ export const SHOPS: ShopRules = {
       rods: ['finders-keepers-rod'],
       bags: false,
     },
+    // In Brass Row of Burnishaw, beside Araminta Spindle's door.
+    {
+      area: 'lanternquay',
+      ...BURNISHAW_STAND,
+      reach: 1.8,
+      name: 'Brass Row',
+      wares: 'midway-isles',
+      rods: ['some-assembly-rod'],
+      bags: false,
+    },
+    // Before Rurik Stane's house in Stillsteps on Highlorn: what is too round for a wall.
+    {
+      area: 'lanternquay',
+      ...HIGHLORN_STAND,
+      reach: 1.8,
+      name: 'Round stones',
+      wares: 'midway-isles',
+      rods: ['stones-throw-rod'],
+      bags: false,
+    },
     // Under the skylight on the roofs of Crookgable, while it stands open.
     ...OFFERINGS.filter(({ id }) => id === 'skylight').map(
       ({ id, x, z, reach }): RodShop => ({
@@ -194,8 +221,7 @@ export const SHOPS: ShopRules = {
     // The rack of kites at the brink of Kitehook Bluff.
     {
       area: 'lanternquay',
-      x: 230.2,
-      z: -569.4,
+      ...onBluff(4.2, -3.4),
       reach: 1.7,
       name: "Swithin's rack",
       wares: 'ember-isles',

@@ -506,7 +506,7 @@ export function* buildPlace(
     place.pools?.filter(
       ({ still, moves, cloud, drains, dreamt }) => !still && !moves && !cloud && !drains && !dreamt,
     ) ?? [];
-  if (pools.length > 0) {
+  if (pools.length > 0 || place.falls?.length) {
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;
   }

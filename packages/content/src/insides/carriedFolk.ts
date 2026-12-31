@@ -91,7 +91,7 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
     name: 'Bernard Points',
     role: 'Guard, driver and buffet',
     ...ground,
-    ...ninepenny(-4.8, 16.6),
+    ...ninepenny(-4.6, 15.4),
     turn: 20,
     reach: 2.6,
     greeting: 'All aboard. Both of you.',
@@ -498,7 +498,7 @@ export const CARRIED_HIDDEN: readonly HiddenPlace[] = [
     name: 'A ticket for an aunt',
     hint: 'It has waited at the booth longer than anyone has.',
     label: 'Look under the ledge',
-    ...ninepenny(-10.4, 16),
+    ...ninepenny(-8.8, 16.2),
     y: LAWN,
     reach: 1.8,
     lines: [

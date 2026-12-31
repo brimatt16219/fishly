@@ -2,13 +2,19 @@ import { edgeWalls, sideWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
 import { DECK, placements, type Row, SAND, scatter } from '../maps/rows.ts';
 import type { Corner, Footprints } from '../types.ts';
+import { OLD_AT } from './highlorn/at.ts';
 import shape from './kitehookBluff.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 type Outline = readonly Corner[];
 
 /** Its middle in the sea. */
-export const KITEHOOK_AT = { x: 226, z: -566 } as const;
+export const KITEHOOK_AT = OLD_AT.kitehook;
+/** A spot of it in the sea, from its own middle. */
+export const onBluff = (x: number, z: number): { x: number; z: number } => ({
+  x: Math.round((KITEHOOK_AT.x + x) * 100) / 100,
+  z: Math.round((KITEHOOK_AT.z + z) * 100) / 100,
+});
 /** How high the top of the headland lies over the sea, and the cloud at its foot. */
 export const BLUFF = { top: 4.4, cloud: 2 } as const;
 export const BLUFF_TOP = shape.top as unknown as Outline;
@@ -34,7 +40,7 @@ const THINGS: readonly Row[] = [
   ['kite-rack', 3.1, BLUFF.top, -4.6, 60],
   ['string-drum', 0.6, BLUFF.top, 0.8, 100],
   ['moored-kite', -14.8, BLUFF.top, 7, -20, 0],
-  ['moored-kite', -15.6, BLUFF.top, -5.4, 30, 1],
+  ['moored-kite', -14.4, BLUFF.top, -10.6, 30, 1],
   ['moored-kite', 1.8, BLUFF.top, -16.6, 10, 2],
   ['moored-kite', -1.2, BLUFF.top, 8.4, -10, 3],
   ['edge-post', 6, BLUFF.top, 1.8, 0, 0],

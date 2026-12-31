@@ -504,6 +504,18 @@ describe('steps that wait for the spirit bell', () => {
   });
 });
 
+it('a curtain on the Crown of Highlorn begins its errand once it is drawn, and not as one walks by', () => {
+  const quest = questOf('gone-ahead');
+  const { x, z } = quest.starts ?? { x: 0, z: 0 };
+  const at = { x, z, time: 'day', weather: 'clear' } as const;
+  expect(startsHere(quest, at)).toBe(false);
+  expect(startsHere(quest, at, true)).toBe(true);
+  expect(startsHere(quest, { ...at, time: 'night' }, true)).toBe(false);
+  expect(startsHere(quest, { ...at, x: x + 3 }, true)).toBe(false);
+  // And one that begins by itself is not to be asked for from afar.
+  expect(startsHere(questOf('a-step-down'), { ...at, time: 'night' }, true)).toBe(false);
+});
+
 describe('the long riddle', () => {
   const quest = questOf('a-step-down');
   const none = { fish: [], rarities: [] };

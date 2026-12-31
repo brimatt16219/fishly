@@ -20,6 +20,7 @@ import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
+import { HARBOUR } from './burnishaw.ts';
 import { SLEEPER } from './caldera.ts';
 import { CANDLEMOUTH_RULES } from './candlemouth.ts';
 import { CAST_RULES } from './cast.ts';
@@ -105,6 +106,7 @@ import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { BRUSHWORK_SECRETS } from './secret/brushworkCove.ts';
+import { BURNISHAW_SECRETS } from './secret/burnishaw.ts';
 import { CANDLEMOUTH_SECRETS } from './secret/candlemouth.ts';
 import { CARRIED_SECRETS } from './secret/carried.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
@@ -136,6 +138,7 @@ import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HALF_PINT_LOWER_SECRETS } from './secret/halfPintLower.ts';
 import { HALF_PINT_UPPER_SECRETS } from './secret/halfPintUpper.ts';
+import { HIGHLORN_SECRETS } from './secret/highlorn.ts';
 import { HOLLOWKEEL_SECRETS } from './secret/hollowkeel.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
@@ -374,6 +377,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...CROOKGABLE_SECRETS,
   ...OWLIGHT_SECRETS,
   ...ROSEWATER_SECRETS,
+  ...BURNISHAW_SECRETS,
+  ...HIGHLORN_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
@@ -456,6 +461,7 @@ export const CONTENT: Content = {
   candle: CANDLEMOUTH_RULES,
   lock: OVERLOCK_RULES,
   lines: LINES,
+  harbour: HARBOUR,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

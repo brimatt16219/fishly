@@ -153,6 +153,8 @@ export interface DrapeMoment {
   holds: number;
   seconds: number;
   stops: number;
+  /** Drawn back instead, and it is broad day: the other half of the pair. The rule is the same. */
+  of?: 'day';
 }
 
 /**
@@ -180,6 +182,100 @@ export interface ShotMoment {
   stops: number;
 }
 
+/**
+ * A ring that closes round the fish, every so many seconds. A press of the second button as the two
+ * meet, with the bar on the fish, is a hit. Hits in a row are worth more: `seconds` once for the
+ * first, twice for the second, and so on up to `most`. One that is missed costs the row, and no more.
+ */
+export interface RingMoment {
+  kind: 'ring';
+  every: number;
+  /** Seconds that it can be seen closing. */
+  closes: number;
+  /** Seconds to each side of the meeting that still count. */
+  window: number;
+  seconds: number;
+  most: number;
+}
+
+/**
+ * A great blow after every so many seconds on the fish, and with the last of its `blows` the rod is
+ * in pieces. They lie on the track one after another, near the fish: the bar over one gathers it up,
+ * and with the last of them the rod is whole and strikes again.
+ */
+export interface BreakMoment {
+  kind: 'breaks';
+  holds: number;
+  blows: number;
+  seconds: number;
+  stops: number;
+  pieces: number;
+  /** Seconds that a piece lies in one place before it rolls to another. */
+  stays: number;
+  near: number;
+  far: number;
+}
+
+/**
+ * Something flies along the track from the far end to a mark near the fish. A press of the second
+ * button as it is there, with the bar over the mark, sends it back into the fish. Whoever has the bar
+ * there and does nothing is knocked: `costs` seconds of the catch. Elsewhere it goes by.
+ */
+export interface ParryMoment {
+  kind: 'parry';
+  every: number;
+  /** Seconds that the slowest of them takes. Every second one comes in two thirds of it. */
+  flies: number;
+  window: number;
+  seconds: number;
+  costs: number;
+  near: number;
+  far: number;
+}
+
+/**
+ * The steam of a rod with a tank (`GearGives.tank`). The room gives it to a fight only when the tank
+ * is full, or while it is blowing off already. A press lets it go: from then on every second on the
+ * fish brings so many `seconds` more, in this fight and in those of the minute that it `lasts`.
+ */
+export interface SteamMoment {
+  kind: 'steam';
+  lasts: number;
+  seconds: number;
+  /** Seconds of it that are left as the fight begins, if it was let go before. */
+  left?: number;
+}
+
+/**
+ * A ball in the air over the track. It comes down near the fish, `flies` seconds after the last time,
+ * and one can see where. With the bar there it bounces, and each time in a row is worth more: `seconds`
+ * once for the first, twice for the second, up to `most`. Elsewhere it is gone, and another is thrown
+ * after `rests` seconds. It costs nothing else.
+ */
+export interface BounceMoment {
+  kind: 'bounce';
+  flies: number;
+  rests: number;
+  seconds: number;
+  most: number;
+  near: number;
+  far: number;
+}
+
+/**
+ * A small storm over the track, which drifts after the fish by `drifts` of the track a second. After
+ * so many seconds with the fish on the bar and within `reach` of the cloud, lightning strikes it, and
+ * the cloud starts and has to come after it again.
+ */
+export interface BoltMoment {
+  kind: 'bolt';
+  holds: number;
+  drifts: number;
+  reach: number;
+  seconds: number;
+  stops: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -195,14 +291,21 @@ export type RodMoment =
   | TapMoment
   | DrapeMoment
   | WhirlMoment
-  | ShotMoment;
+  | ShotMoment
+  | RingMoment
+  | BreakMoment
+  | ParryMoment
+  | SteamMoment
+  | BounceMoment
+  | BoltMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
- * that came with a catch, a copy of a neighbour's fish, and two halves of a pair side by side.
+ * that came with a catch, a copy of a neighbour's fish, two halves of a pair side by side, and the
+ * bell that answers a perfect cast.
  */
 export type RodSight =
-  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find';
+  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find' | 'answer';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

@@ -193,6 +193,10 @@ const HIGHEST: Readonly<Record<string, number>> = {
   crookgable: 20,
   // The room of rose glass at the top of the Evenglass.
   rosewater: 24,
+  // The great arch, and the lake on the Crown.
+  highlorn: 46,
+  // The lamps on the arm of Grand Patience.
+  burnishaw: 40,
   // The sun in the crown of the Perch.
   owlight: 20,
   // Over the lake, which lies twelve metres up.

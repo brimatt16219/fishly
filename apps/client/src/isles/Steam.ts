@@ -54,6 +54,8 @@ export class Steam {
   constructor(
     private readonly most: number,
     color: number,
+    /** How high a puff is beside its width. */
+    private readonly tall = 0.85,
   ) {
     const material = new ToonMaterial({ color });
     // Drawn after the sea, as sparks are.
@@ -96,7 +98,7 @@ export class Steam {
       this.matrix.compose(
         this.spot.set(x, y, z),
         this.turn.setFromAxisAngle(this.up, turn),
-        this.size.set(size, size * 0.85, size),
+        this.size.set(size, size * this.tall, size),
       );
       this.mesh.setMatrixAt(i, this.matrix);
     });

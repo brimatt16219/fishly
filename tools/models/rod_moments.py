@@ -7,7 +7,9 @@ Those of Crookgable and Owlight after them: a crumb of the sun, a conker, two sl
 second fish and the pocket it goes into, a grapnel, five owls with their notes and their
 moon, and six dreams. And of the fourth rods: four drinks, the bell of a posser, two
 curtains and a drawing of a fish. And of the rods of Rosewater: a whirlpool, a small fish in the
-air, a parcel, and what comes up on a line that looks for treasure.
+air, a parcel, and what comes up on a line that looks for treasure. And of the rods of Burnishaw: a brass
+hoop, a steam hammer and the four pieces that a rod comes apart into, a parcel and a whistle. And of the
+rods of Highlorn: two curtains for the day, a round stone, a bell, a small storm and its lightning.
 
 They are drawn on the water by `apps/client/src/effects/moments`, which moves them. Each
 stands on the water at its own middle, so that y = 0 is the surface. What is a ghost is of
@@ -516,6 +518,46 @@ def locker(m, v):
     m.stands(2.0, 0.6)
 
 
+@moment("stone")
+def stone(m, v):
+    """A stone that was too round for a wall, 0.7 m through."""
+    m.ball(0.35).at(0, -0.35, 0).paint("rockLight")
+    m.box(0.3, 0.1, 0.26).at(0.05, 0.24, 0).tilt(z=-10).paint("snow")
+    m.box(0.12, 0.05, 0.3).at(-0.27, 0.0, 0.05).tilt(z=60).paint("ruinMoss")
+
+
+@moment("bell")
+def bell(m, v):
+    """The other bell, far off and as pale as an echo, 1.3 m high."""
+    m.box(0.9, 0.08, 0.1).at(0, 1.26, 0).paint("ghostCloth").use("glow")
+    m.box(0.05, 0.16, 0.05).at(0, 1.12, 0).paint("ghostCloth").use("glow")
+    m.lathe([(0.04, 1.14), (0.22, 1.08), (0.28, 0.7), (0.36, 0.4), (0.5, 0.2), (0.5, 0.12)], 10).paint("crownGoldPale").use("glow")
+    m.lathe([(0.53, 0.1), (0.53, 0.2)], 10).paint("crownGoldLight").use("glow")
+    m.lathe([(0.32, 0.62), (0.32, 0.68)], 10).paint("crownGoldLight").use("glow")
+    m.ball(0.11).at(0, -0.06, 0).paint("crownGold").use("glow")
+
+
+@moment("storm")
+def storm(m, v):
+    """A small storm, 3 m across: white heads, a flat dark foot, and lights in it."""
+    for x, y, z, r, colour in (
+        (-0.9, 0.3, 0.1, 0.5, "stormSlateTop"), (-0.3, 0.35, 0.35, 0.62, "cloudShade"), (0.4, 0.32, -0.2, 0.66, "stormSlateTop"), (1.0, 0.28, 0.15, 0.46, "stormSlateLight"),
+        (-0.5, 0.75, -0.1, 0.52, "cloudBlue"), (0.2, 0.95, 0.05, 0.6, "cloudWhite"), (0.75, 0.68, 0.05, 0.42, "cloudBlue"), (0.0, 1.4, -0.05, 0.36, "sparkWhite"),
+    ):
+        m.ball(r).at(x, y - r, z).paint(colour)
+    m.lathe([(1.2, 0), (1.35, 0.12), (1.0, 0.3)], 10).paint("stormSlate")
+    for x, z in ((-0.6, 0.5), (0.5, 0.55), (0.1, -0.6)):
+        m.box(0.18, 0.05, 0.14).at(x, -0.03, z).paint("lampYellow").use("lamp")
+
+
+@moment("bolt")
+def bolt(m, v):
+    """One stroke of lightning, 2.6 m high, with its foot on the water and its face towards +z."""
+    line = [(0.1, 2.6), (-0.28, 1.7), (0.06, 1.7), (-0.34, 0.87), (0.0, 0.87), (-0.16, 0.0), (0.42, 1.1), (0.1, 1.1), (0.46, 1.9), (0.14, 1.9), (0.5, 2.6)]
+    m.loft([[(x, y, z) for x, y in line] for z in (-0.05, 0.05)]).paint("sparkWhite").use("lamp")
+    m.box(0.05, 0.6, 0.05).at(0.42, 0.8, 0).tilt(z=-40).paint("lampYellow").use("lamp")
+
+
 @model("compromise-locker-door", "islet-hollowkeel-ship", sits="joint")
 def locker_door(m, v):
     """The door, hung at its left edge (x = 0), with the palm of a wooden hand on it. Its face is towards +z."""
@@ -617,19 +659,31 @@ def posser(m, v):
         m.ball(0.1 + 0.03 * (i % 3)).at(0.55 * math.sin(a), -0.04, 0.55 * math.cos(a)).paint("sparkWhite").use("glow")
 
 
-@moment("curtain", 2)
+@moment("curtain", 4)
 def curtain(m, v):
-    """One curtain of a pair, 1.5 m wide and 2.4 tall, with its face towards +z: the left and the right."""
-    side = -1 if v == 0 else 1
+    """One curtain of a pair, 1.5 m wide and 2.4 tall, with its face towards +z: the left and the right, of the night and of the day."""
+    side = -1 if v % 2 == 0 else 1
+    day = v >= 2
     m.box(1.7, 0.07, 0.07).at(0, 2.38, 0).paint("crownGold").use("glow")
     m.ball(0.12).at(side * 0.88, 2.29, 0).paint("crownGoldLight").use("glow")
     for i in range(7):
         x0, x1 = -0.75 + i * 0.214, -0.75 + (i + 1) * 0.214
         z = 0.07 if i % 2 else -0.04
-        m.box(0.225, 2.2, 0.1).at((x0 + x1) / 2, 0.1, z).paint(("nightDeep", "blanketBlueDark")[i % 2])
+        m.box(0.225, 2.2, 0.1).at((x0 + x1) / 2, 0.1, z).paint((("sunGold", "crownGoldPale") if day else ("nightDeep", "blanketBlueDark"))[i % 2])
         m.box(0.23, 0.09, 0.12).at((x0 + x1) / 2, 0.04, z).paint("crownGoldLight").use("glow")
         if i % 2 == 0:
             m.box(0.05, 0.2, 0.18).at((x0 + x1) / 2, 2.27, 0).paint("crownGoldLight").use("glow")
+    if day:
+        # A sun that comes up from the hem, and three small clouds.
+        half = [(math.cos(math.radians(i * 22.5)) * 0.4, 0.2 + math.sin(math.radians(i * 22.5)) * 0.4) for i in range(9)]
+        m.loft([[(x, y, z) for x, y in half] for z in (0.1, 0.16)]).paint("emberMid").use("glow")
+        for i in range(5):
+            a = math.radians(18 + i * 36)
+            m.box(0.07, 0.26, 0.05).tilt(z=math.degrees(a) - 90).at(math.cos(a) * 0.48, 0.2 + math.sin(a) * 0.48, 0.13).paint("lampYellow").use("lamp")
+        for x, y in ((-0.4, 1.8), (0.35, 1.5), (-0.2, 1.2)):
+            m.box(0.36, 0.1, 0.05).at(x * side, y, 0.13).paint("cloudWhite").use("glow")
+            m.box(0.2, 0.1, 0.05).at(x * side, y + 0.08, 0.13).paint("cloudWhite").use("glow")
+        return
     for x, y, r in ((-0.5, 1.7, 0.13), (0.1, 1.95, 0.09), (0.45, 1.45, 0.15), (-0.15, 1.15, 0.1), (-0.55, 0.7, 0.14), (0.3, 0.65, 0.09)):
         corners = [((r if i % 2 == 0 else r * 0.4) * math.sin(i * math.pi / 4) + x * side, (r if i % 2 == 0 else r * 0.4) * math.cos(i * math.pi / 4) + y) for i in range(8)]
         m.loft([[(px, py, z) for px, py in corners] for z in (0.1, 0.16)]).paint("lampYellow").use("lamp")
@@ -734,3 +788,83 @@ def find(m, v):
         m.box(0.84, 0.07, 0.54).at(0, 0.32, 0).paint("crownGoldLight").use("glow")
         m.box(0.16, 0.18, 0.06).at(0, 0.24, 0.26).paint("crownGoldLight").use("glow")
         m.box(0.05, 0.08, 0.03).at(0, 0.28, 0.3).paint("eye")
+
+
+@moment("hoop")
+def hoop(m, v):
+    """A brass hoop 2 m wide with twelve studs, one for each hour, that shuts round a bobber."""
+    for i in range(20):
+        a = math.tau * i / 20
+        m.box(0.33, 0.09, 0.08).turn(math.degrees(a)).at(math.sin(a), 0, math.cos(a)).paint("crownGoldLight" if i % 2 else "crownGold").use("glow")
+    for i in range(12):
+        a = math.tau * i / 12
+        m.box(0.09 if i % 3 else 0.16, 0.16, 0.12).turn(math.degrees(a)).at(math.sin(a), 0.03, math.cos(a)).paint("sparkWhite" if i % 3 == 0 else "wetCopper").use("glow")
+
+
+@moment("hammer")
+def hammer(m, v):
+    """A steam hammer 1.3 m wide, head down, with its piston over it. Its face is at y = 0."""
+    m.box(1.1, 0.5, 0.8).paint("iron")
+    m.box(1.24, 0.16, 0.94).at(0, 0, 0).paint("fishSilver")
+    m.box(1.2, 0.1, 0.9).at(0, 0.42, 0).paint("crownGold")
+    m.cylinder(0.15, 0.9, 8).at(0, 0.52, 0).paint("fishSilver")
+    m.cylinder(0.34, 0.6, 10).at(0, 1.3, 0).paint("wetCopper")
+    for y in (1.26, 1.82):
+        m.cylinder(0.4, 0.12, 10).at(0, y, 0).paint("crownGoldLight").use("glow")
+    for x in (-0.42, 0.42):
+        m.box(0.12, 0.12, 0.86).at(x, 0.2, 0).paint("crownGoldLight").use("glow")
+
+
+@moment("piece", 4)
+def piece(m, v):
+    """What a rod is made of once it has come apart: a cogwheel, its reel, a length of it, a spring."""
+    if v == 0:
+        m.cylinder(0.26, 0.12, 10).paint("crownGold").use("glow")
+        for i in range(8):
+            a = math.tau * i / 8
+            m.box(0.13, 0.12, 0.13).turn(math.degrees(a)).at(math.sin(a) * 0.3, 0, math.cos(a) * 0.3).paint("crownGoldLight").use("glow")
+        m.cylinder(0.09, 0.15, 6).paint("iron")
+    elif v == 1:
+        m.cylinder(0.3, 0.07, 10).paint("wetCopper").use("glow")
+        m.cylinder(0.2, 0.26, 8).paint("sparkWhite")
+        m.cylinder(0.3, 0.07, 10).at(0, 0.22, 0).paint("wetCopper").use("glow")
+        m.box(0.3, 0.06, 0.08).at(0.18, 0.28, 0).paint("iron")
+        m.box(0.08, 0.17, 0.08).at(0.3, 0.29, 0).paint("boxWoodDark")
+    elif v == 2:
+        with m.group() as rod:
+            m.cylinder(0.08, 0.86, 6).paint("boxWood")
+            for y in (0.0, 0.38, 0.74):
+                m.cylinder(0.11, 0.12, 6).at(0, y, 0).paint("crownGoldLight").use("glow")
+        rod.tilt(z=78).at(0.4, 0.05, 0)
+    else:
+        for i in range(12):
+            a = math.tau * i / 6
+            m.box(0.22, 0.05, 0.07).turn(math.degrees(a)).at(math.sin(a) * 0.18, i * 0.045, math.cos(a) * 0.18).paint("fishSilver" if i % 2 else "fishSilver").use("glow")
+
+
+@moment("letter")
+def letter(m, v):
+    """A parcel 0.6 m wide in brown paper and string, with a red seal, that nobody asked for."""
+    m.box(0.62, 0.4, 0.44).at(0, -0.2, 0).paint("boxWood")
+    m.box(0.09, 0.44, 0.48).at(0.05, -0.22, 0).paint("sparkWhite").use("glow")
+    m.box(0.66, 0.44, 0.09).at(0, -0.22, 0).paint("sparkWhite").use("glow")
+    m.box(0.18, 0.06, 0.18).at(0.05, 0.21, 0).turn(45).paint("feltRed").use("glow")
+    for s in (-1, 1):
+        m.box(0.16, 0.07, 0.07).tilt(z=s * 24).at(0.05 + s * 0.13, 0.25, 0).paint("sparkWhite").use("glow")
+
+
+@moment("whistle")
+def whistle(m, v):
+    """The top of a boiler with a tall brass whistle on it, 2 m high, out of the water."""
+    m.lathe([(0.0, 0.62), (0.4, 0.56), (0.72, 0.34), (0.84, 0.0), (0.84, -0.3)], 12).paint("wetCopper")
+    m.cylinder(0.89, 0.12, 12).at(0, 0.02, 0).paint("crownGold")
+    for i in range(8):
+        a = math.tau * i / 8
+        m.box(0.1, 0.1, 0.1).at(math.sin(a) * 0.88, 0.03, math.cos(a) * 0.88).paint("crownGoldLight").use("glow")
+    m.cylinder(0.12, 0.5, 8).at(0, 0.55, 0).paint("crownGold")
+    m.cylinder(0.27, 0.14, 10).at(0, 0.98, 0).paint("crownGoldLight").use("glow")
+    m.cylinder(0.24, 0.6, 10).at(0, 1.22, 0).paint("crownGoldLight").use("glow")
+    m.lathe([(0.26, 1.82), (0.18, 1.94), (0.0, 1.98)], 10).paint("crownGold")
+    m.box(0.12, 0.12, 0.12).at(0, 1.96, 0).paint("sparkWhite").use("glow")
+    m.box(0.56, 0.07, 0.07).at(0.28, 0.82, 0).tilt(z=16).paint("iron")
+    m.box(0.13, 0.13, 0.13).at(0.55, 0.94, 0).paint("feltRed").use("glow")

@@ -571,6 +571,7 @@ export {
   tankDistance,
 } from './hall.ts';
 export * from './hallGuests.ts';
+export * from './harbour.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   ailing,
@@ -759,17 +760,23 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  ballOn,
+  blowsOf,
   dodgeOn,
   fallOn,
   isDrowsy,
+  isFull,
   lampsLit,
   type MomentKept,
   type MomentStep,
   type MomentsKept,
   notesOn,
+  parryOn,
   readyOf,
+  ringOn,
   shotsLeft,
   sleepyOf,
+  steamLeft,
   tapsIn,
   waveOn,
   whirlOn,
@@ -866,6 +873,7 @@ export * from './punts.ts';
 export * from './quarterholm.ts';
 export {
   ABOARD,
+  BEGINS,
   bellHolds,
   comesNow,
   deedFor,
