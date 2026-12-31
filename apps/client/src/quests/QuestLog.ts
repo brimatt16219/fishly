@@ -189,6 +189,8 @@ export interface QuestLogOptions {
   rainsBack?: () => readonly RainId[];
   /** The part of the day and the weather, for what is there only then. */
   sky?: () => { time: TimeOfDay; weather: Weather };
+  /** Whether no Listener stands on a plinth now, for a step that reads what is cut there. */
+  isBare?: (plinth: string) => boolean;
   /** Seconds the player has kept still, for a step that asks for it. */
   still?: () => { x: number; z: number; seconds: number };
 }
@@ -774,6 +776,7 @@ export class QuestLog {
         if (!isPast && sky && !holdsNow(task, sky)) return;
         for (const spot of task.spots) {
           const open = !isPast && !record.found.includes(spot.id);
+          if (open && task.bare && !this.options.isBare?.(spot.id)) continue;
           // What there is to see of a case lies there until it is closed.
           const clue = record.done ? undefined : this.clueAt(quest.id, spot.id);
           const leaves = clue ?? spot.leaves ?? task.leaves;

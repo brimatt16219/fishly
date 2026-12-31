@@ -737,6 +737,7 @@ export {
   whyNotSold,
   wordOfNight,
 } from './market.ts';
+export * from './maze.ts';
 export {
   type CaughtFish,
   CLOSE_HELD,

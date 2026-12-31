@@ -21,6 +21,8 @@ import {
   ISLAND_PATHS,
   onQuay,
   QUAY_SPAWN,
+  SEVEN_ALONE,
+  SEVEN_ROCKS,
   STAIRS,
   stepAt,
 } from '@fishly/content/lanternquay';
@@ -360,7 +362,11 @@ describe('the paths of Lanternquay', () => {
   // Alone, who come to supper and have only planks to them, in `sevenAlone.test.ts`.
   it.each(
     TOWNSFOLK.people.filter(
-      ({ x, z }) => insideOf(x, z) === undefined && placeAt(SEA, x, z)?.id !== 'seven-alone',
+      ({ x, z }) =>
+        insideOf(x, z) === undefined &&
+        !SEVEN_ROCKS.some(
+          (rock) => Math.hypot(x - SEVEN_ALONE.x - rock.x, z - SEVEN_ALONE.z - rock.z) < rock.r,
+        ),
     ),
   )('can walk up to $name, who stands in the way', { timeout: 30_000 }, (person) => {
     // Whoever is not always there, or goes elsewhere one day, is in nobody's way.

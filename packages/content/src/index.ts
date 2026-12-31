@@ -325,6 +325,13 @@ export { LEDGE_RULES } from './godsdeepRooms.ts';
 export { ROPE_ROUND } from './godsdeepRound.ts';
 export type * from './godsdeepTypes.ts';
 export { GRAB } from './grab.ts';
+export {
+  LISTENERS,
+  type ListenerRules,
+  type MazeRules,
+  type MazeSide,
+  TURNABOUT,
+} from './gracefall.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';

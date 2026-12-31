@@ -518,6 +518,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   quarry?: number;
   /** The night of the Unmoved by this plan (0 to 6), at once, with the lantern so many metres on her way. Set the hour to a night, too. */
   garden?: { plan: number; lantern?: number };
+  /** The Listeners of Gracefall stand on these plinths, by their numbers from 0. */
+  listeners?: number[];
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */

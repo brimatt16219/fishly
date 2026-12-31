@@ -354,6 +354,7 @@ import { Fleeting } from './Fleeting.ts';
 import { Forts } from './Forts.ts';
 import { Glides } from './Glides.ts';
 import { Grab, type GrabPaid } from './Grab.ts';
+import { Gracefall } from './Gracefall.ts';
 import { Grove } from './Grove.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { HalfMade } from './HalfMade.ts';
@@ -1033,6 +1034,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     hour: () => this.state.hour,
     roll: Math.random,
     setDown: (seat, to, words) => this.setDown(seat, to, words),
+  });
+  /** Which maze of the Turnabout each player walks in, and where the Listeners stand. */
+  private readonly gracefall = new Gracefall(this.around, {
+    now: seconds,
+    day: () => this.late.today,
+    roll: Math.random,
   });
   /** Where the lightning goes in Copperwood, and who said so before it did. */
   private readonly copper = new Copper(this.around, {
@@ -1856,6 +1863,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.comforts.tick();
       this.dullstone.tick();
+      this.gracefall.tick();
       this.candle.tick();
       this.tricks.tick();
       this.offerings.tick();
@@ -3736,7 +3744,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: seat.quests.done,
       puzzles: seat.quests.solved,
     });
-    return this.walk.with(this.choir.walks(open));
+    return this.gracefall.on(this.walk.with(this.choir.walks(open)), seat);
   }
 
   // ------------------------------------------------------------ Ithmere
@@ -4970,6 +4978,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lending.greet(seat);
     this.undertow.greet(seat);
     this.unmoved.greet(seat);
+    this.gracefall.greet(seat);
     this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
@@ -7825,6 +7834,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
         if (!holdsNow(task, now)) return 'now';
         if (task.sliding && !this.reach.slides()) return 'snow';
+        if (task.bare && !this.gracefall.isBare(spot.id)) return 'now';
         this.quest(seat, { type: 'used', spot: spot.id, ...now, ...this.struck }, request.quest);
         // The first time it is part of a tale, and burns for everybody all the same.
         if (spot.id === LIT_LAMP) this.state.beam = this.lamp.light(this.state.hour);
@@ -8672,6 +8682,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       lending,
       asks,
       garden,
+      listeners,
       copper,
       forts,
       bones16,
@@ -8803,6 +8814,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellQuarry();
     }
     if (typeof garden === 'object' && garden !== null) this.unmoved.choose(garden);
+    if (Array.isArray(listeners)) this.gracefall.force(listeners);
     if (typeof hearth === 'number') {
       this.hearth.force(hearth, seconds());
       this.tellHearth();

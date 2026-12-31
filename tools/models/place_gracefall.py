@@ -43,14 +43,49 @@ def ground(name):
 
 
 def gap(m, x, z, y, r, seed):
-    """Where the floor has gone: earth between broken edges, grass in it, and two slabs that have slid."""
-    edge = [(x + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.sin(i / 9 * math.tau), z + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.cos(i / 9 * math.tau)) for i in range(9)]
-    flat(m, edge, y).paint("fenRootTop")
-    flat(m, [(x + (a - x) * 0.72, z + (b - z) * 0.72) for a, b in edge], y + 0.006).paint("leafLitterDark")
-    flat(m, [(x + (a - x) * 0.4 + 0.2, z + (b - z) * 0.44) for a, b in edge], y + 0.012).paint("springTurfDark")
-    for i in range(2):
-        a = dice(seed, i, 62) * math.tau
-        m.box(0.8, 0.14, 0.6).tilt(x=8, z=6).turn(math.degrees(a)).at(x + r * 0.8 * math.sin(a), y - 0.02, z + r * 0.8 * math.cos(a)).paint((WARM, PALE)[i])
+    """Where a floor has given way, in four kinds: a hole down to the earth, a long crack with grass in it, slabs that have sunk, and a slab that roses have pushed up."""
+    kind, turn = seed % 4, dice(seed, 1, 60) * math.tau
+    u, w = (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
+    at = lambda s, t: (x + u[0] * s + w[0] * t, z + u[1] * s + w[1] * t)
+    grass = Faces()
+
+    def blades(spots, high):
+        for k, (s, t) in enumerate(spots):
+            (gx, gz), lean = at(s, t), (dice(seed, k, 65) - 0.5) * 0.3
+            for way in ((0.6, 0.1, 0.8), (-0.6, -0.1, -0.8)):
+                grass.add(("springTurfDark", "hallLeaf", "grass")[k % 3], [(gx - 0.1, y, gz + 0.06), (gx + 0.1, y, gz - 0.06), (gx + lean, y + high * (0.6 + 0.6 * dice(seed, k, 66)), gz)], way)
+
+    if kind == 0:
+        edge = [(x + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.sin(i / 9 * math.tau), z + r * (0.62 + 0.5 * dice(seed, i, 61)) * math.cos(i / 9 * math.tau)) for i in range(9)]
+        flat(m, edge, y).paint(SHADE)
+        flat(m, [(x + (a - x) * 0.82, z + (b - z) * 0.82) for a, b in edge], y + 0.006).paint("leafLitterDark")
+        blades([((dice(seed, k, 67) - 0.5) * r * 1.2, (dice(seed, k, 68) - 0.5) * r * 1.2) for k in range(9)], 0.34)
+        for i in range(2):
+            a = dice(seed, i, 62) * math.tau
+            m.box(0.8, 0.14, 0.6).tilt(x=8, z=6).turn(math.degrees(a)).at(x + r * 0.8 * math.sin(a), y - 0.02, z + r * 0.8 * math.cos(a)).paint((WARM, PALE)[i])
+    elif kind == 1:
+        # Thin, bent twice, and three times as long as a hole is wide.
+        spine = [(s * r * 0.5, (dice(seed, s + 9, 63) - 0.5) * r * 0.9) for s in range(-3, 4)]
+        near = [at(s, t - 0.05 - 0.16 * dice(seed, i, 64) * (0 < i < 6)) for i, (s, t) in enumerate(spine)]
+        far = [at(s, t + 0.05 + 0.16 * dice(seed, i, 69) * (0 < i < 6)) for i, (s, t) in enumerate(spine)]
+        crack = Faces()
+        for i in range(6):
+            crack.add("leafLitterDark", [(near[i][0], y, near[i][1]), (near[i + 1][0], y, near[i + 1][1]), (far[i + 1][0], y, far[i + 1][1]), (far[i][0], y, far[i][1])], (0, 1, 0))
+        crack.put(m)
+        blades([(s + 0.3 * k, t) for s, t in spine[1:-1] for k in (-1, 0, 1)], 0.42)
+    elif kind == 2:
+        for i, (s, t) in enumerate(((-0.6, -0.4), (0.62, -0.3), (0.05, 0.62))):
+            sx, sz = at(s * r, t * r)
+            m.box(1.0, 0.2, 0.86).tilt(x=5 - 7 * i, z=6 * (-1) ** i).turn(-math.degrees(turn) + 9 * i).at(sx, y - 0.11, sz).paint((STONE, SHADE, PALE)[i])
+        blades([(-0.1, -0.35 + 0.2 * k) for k in range(5)] + [(0.3 * k, 0.12) for k in range(-2, 3)], 0.26)
+    else:
+        m.box(1.3, 0.16, 1.0).tilt(x=13).turn(-math.degrees(turn)).at(x, y + 0.02, z).paint(WARM)
+        for i in range(4):
+            s, t = (dice(seed, i, 71) - 0.5) * 1.3, 0.5 + 0.35 * dice(seed, i, 72)
+            bx, bz = at(s, t)
+            m.rock(0.24 + 0.12 * dice(seed, i, 73), 0.24, 0).at(bx, y - 0.05, bz).paint(GREENS[i % 3])
+            flower(grass, bx, y + 0.24, bz, 0.13, ROSES[(seed + i) % 7])
+    grass.put(m)
 
 
 def pieces(part, kind):
@@ -157,7 +192,7 @@ def front(m, v):
         floor(m, land, SHORE).paint(PALE)
         slabs(m, land, SHORE, 0.34)
         blotches(m, land, SHORE + 0.02, ("bluffGrass", "springTurfDark", "bluffGrassSun"), 22, (0.6, 1.9), avoid=[[(-11, 47), (-1, 47), (-1, 70), (-11, 70)]])
-    for i, (x, z) in enumerate(((11, 58), (-19, 52), (6, 64), (-16, 64.4))):
+    for i, (x, z) in enumerate(((11, 58), (-19, 52), (6, 64))):
         gap(m, x, z, SHORE + 0.04, 1.3, i + 9)
     # A great compass of three stones about the middle, where the carriages turned.
     rose(m, -6, 60, SHORE + 0.03, 5.2)
@@ -207,7 +242,7 @@ def pools(m, v):
         basin(m, corners, GARDEN)
     for i, corners in enumerate(BASINS.values()):
         lilies(m, corners, GARDEN - 0.08, i, 22)
-    for i, (x, z) in enumerate(((-14.6, 2), (3, 30), (-14.2, 36), (2.6, 7), (-14, 25.6))):
+    for i, (x, z) in enumerate(((-14.6, 2), (3, 30), (-14.2, 34))):
         gap(m, x, z, GARDEN + 0.06, 1.1, i)
     paths(m, "pools", GARDEN, ["cross"], 1.5)
     paths(m, "pools", GARDEN, ["gallery", "round"], 1.6)
@@ -361,8 +396,8 @@ def gallery(m, v):
             flat(m, [(x - size / 2, z - size / 2), (x - size / 2, z + size / 2), (x + size / 2, z + size / 2), (x + size / 2, z - size / 2)], TERRACE + 0.036).paint(m.pick((SHADE, STONE, SHADE)))
     z = g["z"] + 1.6
     carpet(m, hall[0][0] + 1.2, hall[2][0] - 1.6, z, 1.6, TERRACE + 0.045)
-    for i, (gx, gz) in enumerate(((-80, -38.6), (-71, -49.4), (-58.6, -38.2), (-48, -48), (-66.6, -44.6))):
-        gap(m, gx, gz, TERRACE + 0.05, (1.5, 1.2, 1.7, 1.4, 0.9)[i], i + 20)
+    for i, (gx, gz) in enumerate(((-80, -38.6), (-58.6, -38.2), (-48, -48), (-68, -48.8))):
+        gap(m, gx, gz, TERRACE + 0.05, (1.5, 1.7, 1.4, 1.2)[i], i + 20)
     for i in (0, 3):
         x = g["x"] - g["wide"] / 2 + 6.1 * (i + 0.55)
         coloured(m, lambda s, far, x=x: (x + s, TERRACE + 0.055, hall[0][1] + 1.4 + far), i + 3, 9)
@@ -383,7 +418,7 @@ def dome_ground(m, v):
         floor(m, land, TERRACE, [rain]).paint(PALE)
         slabs(m, land, TERRACE, 0.3, avoid=[whole])
     ballroom(m, x, z, r - 1.2, rain)
-    for i, (far, turn_) in enumerate(((24, 58), (20, 96), (25.5, 128), (23, -20), (26, -52), (14, 80), (25, 12), (18, 142), (12, -36))):
+    for i, (far, turn_) in enumerate(((24, 58), (20, 96), (25.5, 128), (23, -20), (26, -52), (25, 12))):
         a = math.radians(turn_)
         gap(m, x + far * math.sin(a), z + far * math.cos(a), TERRACE + 0.05, 1.3 + 1.1 * dice(i, 4), i + 40)
     # What the panes let through, all round under the wall.

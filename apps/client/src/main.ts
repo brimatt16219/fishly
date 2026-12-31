@@ -5067,6 +5067,7 @@ async function start(): Promise<void> {
     oldest: () => daylight?.besideOldest(),
     grab: (act) => grabSide.spotFor(act),
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
+    isBare: (plinth) => small?.turnabout.isBare(plinth) ?? false,
     still: () => stillness,
   });
   /** The crews of Lashings, Jethro's barrow, and the Purser on the player's shoulder. */
@@ -5604,7 +5605,8 @@ async function start(): Promise<void> {
       drained: small?.open(sky.hour) ?? [],
       festival: festival.id,
     });
-    return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
+    const now = walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
+    return now && small ? small.turnabout.on(now) : now;
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
@@ -5667,7 +5669,7 @@ async function start(): Promise<void> {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
     // Some things are there only from a few seconds after the stroke on.
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${small?.turnabout.now} ${questLog.waitsForBell()} ${questLog.toBegin(skyAsSeen()).map(({ quest }) => quest)}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;
