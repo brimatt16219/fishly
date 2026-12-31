@@ -987,3 +987,94 @@ def coat_door_hook(m, v):
         m.loft([[(x, y, z) for x, y in body] for z in (0.07, 0.14)]).paint("fishSilver").use("glow")
         m.box(0.04, 0.04, 0.02).at(0.03, -0.4, 0.15).paint("eye")
     m.stands()
+
+
+# ---- the rods of Longwhile: a year, a post that never finds one, an order and a black sun
+
+
+@moment("petal", 2)
+def petal(m, v):
+    """A sprig of blossom 0.6 m wide, with five petals round a gold heart, or a small one still half shut."""
+    for i in range(5):
+        a = math.tau * i / 5
+        x, z = math.sin(a), math.cos(a)
+        r = 0.2 if v == 0 else 0.13
+        m.box(0.24, 0.07, 0.24).turn(45 + math.degrees(a)).at(x * r, 0.03 + (0.06 if v else 0), z * r).paint("blossom" if i % 2 else "blossomLight")
+    m.ball(0.09).at(0, 0.06, 0).paint("sunGold").use("glow")
+    m.box(0.26, 0.05, 0.1).turn(20).at(0.26, 0, -0.18).paint("leavesLight")
+
+
+@moment("leafwave")
+def leaf_wave(m, v):
+    """A gust 3.4 m wide and 1.7 high, all of maple leaves, that rolls over towards +z with a pale curl of wind in it."""
+    random = [0.13, 0.71, 0.42, 0.93, 0.28, 0.57, 0.85, 0.06, 0.37, 0.66, 0.51]
+    for i in range(46):
+        s = -1 + (i % 12) / 5.5
+        a = math.radians(-40 + (i // 12) * 62 + random[i % 11] * 40)
+        high = 1 - 0.45 * s * s
+        y, z = 0.72 + math.cos(a) * 0.72, math.sin(a) * 0.62
+        m.box(0.3, 0.07, 0.24).tilt(x=math.degrees(a), z=random[(i * 3) % 11] * 60 - 30).at(s * 1.65, y * high, z - 0.35 * s * s).paint(("maple", "mapleOrange", "mapleGold", "wheat")[i % 4])
+    for i in range(3):
+        s = -0.6 + i * 0.6
+        m.loft([[(s * 1.6 + x, y, z) for y, z in ((0.3, -0.3), (1.1, -0.1), (1.35, 0.3), (1.2, 0.34), (1.0, 0.02), (0.3, -0.18))] for x in (-0.05, 0.05)]).paint("sparkWhite").use("glow")
+
+
+@moment("floe", 2)
+def floe(m, v):
+    """A plate of ice 0.9 m wide on the water with one small footprint in its snow, a left and a right."""
+    corners = [(math.sin(math.tau * i / 7) * (0.46 if i % 2 else 0.4), math.cos(math.tau * i / 7) * (0.42 if i % 3 else 0.47)) for i in range(7)]
+    m.loft([[(x, y, z) for x, z in corners] for y in (-0.12, 0.05)]).paint("iceBlue")
+    m.loft([[(x * 0.86, y, z * 0.86) for x, z in corners] for y in (0.05, 0.1)]).paint("sparkWhite")
+    s = 1 if v else -1
+    m.box(0.13, 0.03, 0.2).at(s * 0.03, 0.095, 0.07).paint("fishBlue")
+    m.box(0.1, 0.03, 0.11).at(s * 0.02, 0.095, -0.13).paint("fishBlue")
+
+
+@moment("signal", 6)
+def signal(m, v):
+    """A signal lamp on a float, 1.3 m high, with one, two or three pips: the first three are dark, the others burn."""
+    number, lit = v % 3, v >= 3
+    light = ("lampRose", "lampYellow", "lampSky")[number]
+    m.lathe([(0.0, -0.1), (0.3, -0.06), (0.36, 0.06), (0.24, 0.16), (0, 0.18)], 9).paint("wetCopperDark")
+    m.cylinder(0.06, 0.46, 6).at(0, 0.14, 0).paint("crownGoldDark")
+    m.lathe([(0.2, 0.56), (0.25, 0.62), (0.25, 0.68)], 8).paint("crownGoldDark")
+    glass = m.lathe([(0.2, 0.68), (0.24, 0.86), (0.2, 1.06)], 8).paint(light if lit else "stormSlateDark")
+    if lit:
+        glass.use("lamp")
+    m.lathe([(0.27, 1.05), (0.24, 1.12), (0.08, 1.27), (0, 1.29)], 8).paint("wetCopper")
+    for i in range(number + 1):
+        x = (i - number / 2) * 0.16
+        pip = m.box(0.1, 0.1, 0.06).at(x, 0.27, 0.27).paint("sparkWhite")
+        if lit:
+            pip.use("glow")
+
+
+@moment("eclipse", 2)
+def eclipse(m, v):
+    """The black sun, 2.4 m wide and flat towards +z, with its middle at the origin: a small dull moon first, and then the ring of fire."""
+    if v == 0:
+        m.cylinder(0.62, 0.1, 14).tilt(x=90).at(0, 0, -0.05).paint("stormSlateDark")
+        for x, y, r in ((-0.2, 0.18, 0.14), (0.22, -0.08, 0.1), (-0.1, -0.28, 0.08)):
+            m.cylinder(r, 0.04, 8).tilt(x=90).at(x, y, 0.05).paint("stormSlateDeep")
+        m.lathe([(0.6, -0.02), (0.68, -0.02), (0.68, 0.02), (0.6, 0.02)], 16).tilt(x=90).paint("emberMid").use("glow")
+        return
+    for ring, (inner, outer, count, colour, z) in enumerate(((0.58, 1.22, 12, "emberDeep", -0.09), (0.58, 0.98, 12, "emberGold", -0.05))):
+        for i in range(count):
+            a = math.tau * (i + ring * 0.5) / count
+            far = outer * (1 if i % 2 else 0.78)
+            points = [(math.sin(a - 0.2) * inner, math.cos(a - 0.2) * inner), (math.sin(a + 0.07) * far, math.cos(a + 0.07) * far), (math.sin(a + 0.2) * inner, math.cos(a + 0.2) * inner)]
+            m.loft([[(x, y, z + dz) for x, y in points] for dz in (-0.02, 0.02)]).paint(colour).use("glow")
+    m.lathe([(0.58, -0.03), (0.7, -0.03), (0.7, 0.03), (0.58, 0.03)], 18).tilt(x=90).paint("emberWhite").use("glow")
+    m.cylinder(0.6, 0.12, 18).tilt(x=90).at(0, 0, -0.04).paint("voidBlack")
+    m.ball(0.11).at(0.44, 0.34, 0.06).paint("sparkWhite").use("glow")
+
+
+@moment("chute")
+def chute(m, v):
+    """A parachute of brown paper, 1.7 m wide, on four strings that meet at the origin, over whatever hangs there."""
+    m.lathe([(0.86, 1.3), (0.7, 1.62), (0.38, 1.84), (0, 1.92)], 8).paint("boxWoodLight")
+    m.lathe([(0.8, 1.28), (0.64, 1.56), (0, 1.76)], 8).paint("boxWood")
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        m.loft([[(math.sin(a) * r + d, y, math.cos(a) * r) for d in (-0.02, 0.02)] + [(math.sin(a) * r, y, math.cos(a) * r + 0.03)] for r, y in ((0.03, 0.2), (0.82, 1.34))]).paint("sparkWhite")
+    m.box(0.3, 0.02, 0.2).tilt(x=52).at(0, 1.58, 0.66).paint("canvasRed")

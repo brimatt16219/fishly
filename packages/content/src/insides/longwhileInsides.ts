@@ -119,9 +119,6 @@ const works: InsideRoom = {
     ],
   ],
   blocking: {
-    'punctual-front': 0,
-    'punctual-wheel-stand': 0,
-    'punctual-shaft': 0,
     'punctual-weights': 0.8,
     'punctual-post': 0.6,
     'punctual-bench': 0.85,
@@ -130,10 +127,8 @@ const works: InsideRoom = {
     'punctual-cot': 0.85,
     'punctual-chair': 0.7,
     'punctual-chimes': 0.8,
-    'punctual-ladder': 0,
     'punctual-crates': 0.85,
     'punctual-lamp': 0.35,
-    'punctual-mat': 0,
   },
 };
 
@@ -163,10 +158,6 @@ const dial: InsideRoom = {
     ['punctual-lamp', 8.1, 1, -1.6, 0],
   ],
   blocking: {
-    'dial-face': 0,
-    'dial-below': 0,
-    'dial-rail': 0,
-    'dial-hatch': 0,
     'dial-glass': 0.6,
     'punctual-lamp': 0.35,
   },
@@ -223,16 +214,11 @@ const spare: InsideRoom = {
     ['spare-door', -0.6, 1, 9.3, 180],
   ],
   blocking: {
-    'spare-edge': 0,
     'spare-tree': 0.35,
-    'spare-splash': 0,
     'spare-clock': 0.7,
     'spare-bench': 0.8,
     'spare-table': 0.8,
-    'spare-birds': 0,
-    'spare-tuft': 0,
     'spare-lamp': 0.35,
-    'spare-door': 0,
   },
 };
 
@@ -292,7 +278,7 @@ export const LONGWHILE_INSIDE: Inside = {
       a: {
         ...noonDoor,
         reach: 2.1,
-        label: 'Through the thirteenth door',
+        label: 'Through the door',
         stand: { x: noonDoor.x + 1.8, z: noonDoor.z, facing: 90 },
       },
       b: {

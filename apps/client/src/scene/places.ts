@@ -22,6 +22,7 @@ import {
 import { inside, placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { domeShell, SHELL } from '../gracefall/shell';
+import { seasonPaint } from '../longwhile/SeasonPaint';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
@@ -92,6 +93,8 @@ export interface PlaceParts {
   grassAbove?: number;
   /** The colours of the grass at a spot, if it has its own, or nothing where none grows. */
   tuftsAt?: (x: number, z: number) => readonly number[] | undefined;
+  /** It is painted for spring, and wears the season of each quarter (`longwhile/SeasonPaint.ts`). */
+  dresses?: true;
   /** The side of a patch of grass that is drawn or left out as one, if less than a cell (`CELL`), in metres. */
   grassPatch?: number;
   /** Reeds grow along this waterline. */
@@ -194,7 +197,7 @@ const partsOf = (islet: Islet): PlaceParts => ({
   ...(islet.shines && { shines: islet.shines }),
   ...(islet.givesWay && { givesWay: true }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
-  ...(islet.id === QUARTERS.place && { tuftsAt }),
+  ...(islet.part?.of === QUARTERS.place && { tuftsAt, dresses: true }),
 });
 
 /** Every place in the sea that can be drawn, home first. */
@@ -488,6 +491,7 @@ export function* buildPlace(
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;
   }
+  if (place.dresses) yield* seasonPaint.dress(group);
   const land = [shore.group, cliffs.group, lawn.group];
   const plants =
     grown ??
@@ -498,6 +502,7 @@ export function* buildPlace(
       models,
       wind,
     ));
+  if (place.dresses) seasonPaint.dressPlants(plants);
   return { group, plants, ground: land, decks: [walkways.group], cells, spots, sides };
 }
 

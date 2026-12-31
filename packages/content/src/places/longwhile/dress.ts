@@ -3,7 +3,16 @@ import { placements, type Row, scatter } from '../../maps/rows.ts';
 import type { Corner, Footprints } from '../../types.ts';
 import { QUARTERHOLM_LAMPS, QUARTERHOLM_THINGS } from '../quarterholm.ts';
 import { clear } from '../swelter/shape.ts';
-import { JETTY, LEVEL, LEVER, NOON_DOOR, SPOTS, WORKS_DOOR } from './at.ts';
+import {
+  CUCKOO_HOUSE,
+  JETTY,
+  LEVEL,
+  LEVER,
+  LEVER_TURN,
+  NOON_DOOR,
+  SPOTS,
+  WORKS_DOOR,
+} from './at.ts';
 import {
   FELL,
   HOLES,
@@ -69,7 +78,7 @@ export const THINGS: readonly Row[] = [
   ...HOURS,
   ['landing-bell', JETTY.x + 3.2, SAND, JETTY.z - 2.4, -20],
   // Under and beside the tower.
-  ['while-lever', LEVER.x, LAWN, LEVER.z, 30],
+  ['while-lever', LEVER.x, LAWN, LEVER.z, LEVER_TURN],
   ['while-works-door', WORKS_DOOR.x, LAWN, WORKS_DOOR.z],
   ['while-noon-door', NOON_DOOR.x, LAWN, NOON_DOOR.z, 90],
   ['while-bench', 19, LAWN, 19, 225],
@@ -80,7 +89,7 @@ export const THINGS: readonly Row[] = [
   ['while-flower-clock', flowers.x, LAWN, flowers.z],
   ['while-water-clock', -76, LAWN, 16.4, 0],
   ['while-ice-dial', -40.6, FELL_TOP, -78.6, 0],
-  ['while-cuckoo-house', 40.6, KNOLL_TOP, -78.4, 0],
+  ['while-cuckoo-house', CUCKOO_HOUSE.x, KNOLL_TOP, CUCKOO_HOUSE.z, 0],
   // The Threshing Floor.
   ['while-barn', -21, LAWN, 61, 0, 0],
   ['while-barn', -32.6, LAWN, 62.6, 20, 1],

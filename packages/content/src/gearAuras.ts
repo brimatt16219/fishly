@@ -448,6 +448,97 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['plus', 'dot'], inks: [[0xf2c14e, 0xffe49a]] },
   },
+  'all-year-round-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['petal', 'dot', 'flake'],
+        inks: [
+          [0xffb0c8, WHITE],
+          [0x86d67c, 0xf6e7a0],
+          [0xe8743c, 0xffd84a],
+          [0x8fc4de, WHITE],
+        ],
+        count: 4,
+        from: 0.3,
+        to: 0.9,
+        reach: 9,
+        seconds: 4.8,
+        sway: 3,
+      },
+    ],
+    throws: { shapes: ['petal', 'flake'], inks: [[0xffb0c8, WHITE]] },
+  },
+  'left-with-a-neighbour-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['letter'],
+        inks: [[0xd6b684, WHITE]],
+        count: 2,
+        from: 0.3,
+        to: 0.6,
+        reach: 10,
+        seconds: 5,
+        sway: 4,
+      },
+    ],
+    throws: { shapes: ['letter', 'dot'], inks: [[0xd6b684, WHITE]] },
+  },
+  'in-that-order-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['lamp', 'dot', 'dot'],
+        inks: [
+          [0xffb0c8, WHITE],
+          [0xffd84a, WHITE],
+          [0x8fc4de, WHITE],
+        ],
+        count: 3,
+        from: 0.4,
+        to: 0.9,
+        reach: 11,
+        seconds: 5.2,
+        tilt: 0.4,
+      },
+    ],
+    throws: { shapes: ['lamp', 'dot'], inks: [[0xffd84a, WHITE]] },
+  },
+  'dark-at-noon-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['streak', 'dot', 'star'],
+        inks: [
+          [0xf08a3c, 0xffe49a],
+          [0x4cc8c2, 0xc9f2e0],
+        ],
+        count: 6,
+        from: 0.5,
+        to: 0.8,
+        reach: 15,
+        seconds: 4.4,
+        tilt: 0.6,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'star'],
+        inks: [[0x4b3a70, 0xb494f4]],
+        count: 4,
+        from: 0.2,
+        to: 1,
+        reach: 12,
+        seconds: 3.6,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['star', 'streak'], inks: [[0xf08a3c, 0xffe49a]] },
+  },
   'cornerstone-rod': {
     power: 1,
     layers: [

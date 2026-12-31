@@ -28,6 +28,15 @@ const TRIES = 6;
 /** The hour now, counted from 1970: what finds are limited by. */
 export const hourNow = (): number => Math.floor(Date.now() / 3_600_000);
 
+/** A parcel is a crate with the rod's own coins in it, and never a map or a chest: one that nobody fetches goes back. */
+export const inParcel = ({
+  coins,
+}: NonNullable<GearGives['parcels']>): Omit<NonNullable<GearGives['finds']>, 'every'> => ({
+  bottle: 0,
+  chest: 0,
+  coins: { crate: coins, chest: coins },
+});
+
 /** Something taken: what it was, where, and what was in it. */
 export interface Taken {
   from: FindKind | 'chest';
@@ -36,6 +45,8 @@ export interface Taken {
   held?: Findings;
   /** A chest held the prize bobber. */
   prize?: boolean;
+  /** It came by post, onto the shore. */
+  post?: true;
 }
 
 /**
@@ -168,7 +179,7 @@ export class Finds {
    * whatever floats by, so nothing comes once that is full. The coins in it are the rod's.
    */
   haul(
-    finds: NonNullable<GearGives['finds']>,
+    finds: Omit<NonNullable<GearGives['finds']>, 'every'>,
     { x, z }: { x: number; z: number },
     level: number,
     hour: number,

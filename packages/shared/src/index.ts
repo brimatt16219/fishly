@@ -783,6 +783,8 @@ export {
   steamLeft,
   tapsIn,
   waveOn,
+  signsOn,
+  darkLeft,
   whirlOn,
 } from './moments.ts';
 export * from './moths.ts';
@@ -1012,6 +1014,7 @@ export {
   keptShown,
   type LeftView,
   nothingKept,
+  type ParcelView,
   pieceNow,
   RODS_RECORD,
   type RodMessage,

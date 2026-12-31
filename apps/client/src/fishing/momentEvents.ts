@@ -1,5 +1,6 @@
 import type { RodMomentKind } from '@fishly/content';
 import {
+  darkLeft,
   lampsLit,
   type MomentKept,
   type MomentStep,
@@ -15,10 +16,14 @@ import {
  * how far it is, and goes to the others as it is:
  *
  * - `wave`: 0 and 1, a front sets out to the left or to the right; 2, it has gone over the fish.
+ *   Of a gust of leaves 3, 4 and 5 instead.
  * - `charge`: 0, it is full; 1, it fires.
- * - `falls`: 0, something drops; 1, it is caught. 2 and 3, the same of a crumb of light.
+ * - `falls`: 0, something drops; 1, it is caught. 2 and 3, the same of a crumb of light,
+ *   4 and 5 of a petal, 6 and 7 of a parcel.
  * - `dodge`: 0, a conker drops; 1, it has hit the bar; 2, it has come down beside it.
- * - `tiptoe`: 0, the fish hears nothing any more.
+ * - `tiptoe`: 0, the fish hears nothing any more. 1, on ice.
+ * - `signs`: 0, they lie there; 1, 2 and so on, that one was touched in its turn; 9, all of them; 8, they are dark again.
+ * - `eclipse`: 0, the moon comes near; 1, it is dark; 2, it is over.
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
@@ -47,6 +52,9 @@ export const TUNE_NOTES = 10;
 export const THROWN = 12;
 /** The last lunge of a bout. */
 export const PINNED = 9;
+/** All signs in their order, and signs that have gone out. */
+export const IN_ORDER = 9;
+export const OUT_OF_ORDER = 8;
 /** The fish is asleep. */
 export const ASLEEP = 12;
 /** Steps off the fish after which its going on tiptoe is told of again. */
@@ -67,10 +75,11 @@ function eventOf(
   const struck = after.at === step;
   switch (moment.kind) {
     case 'wave': {
-      if (struck || after.near === step) return 2;
+      const gust = moment.of ? 3 : 0;
+      if (struck || after.near === step) return gust + 2;
       if (step % moment.every !== 0) return undefined;
       const front = waveOn(moment, step);
-      return front && (front.way > 0 ? 1 : 0);
+      return front && gust + (front.way > 0 ? 1 : 0);
     }
     case 'charge':
       return struck ? 1 : after.near === step ? 0 : undefined;
@@ -105,7 +114,7 @@ function eventOf(
     case 'steam':
       return struck ? 1 : step === 0 && moment.left > 0 ? 2 : undefined;
     case 'falls': {
-      const first = moment.of === 'crumb' ? 2 : 0;
+      const first = { dumpling: 0, crumb: 2, petal: 4, parcel: 6 }[moment.of];
       if (struck) return first + 1;
       return step >= moment.every && step % moment.every === 0 ? first : undefined;
     }
@@ -113,7 +122,23 @@ function eventOf(
       if (after.near === step) return struck ? 1 : 2;
       return step >= moment.every && step % moment.every === 0 ? 0 : undefined;
     case 'tiptoe':
-      return after.near === step && step - before.near > AGAIN ? 0 : undefined;
+      return after.near === step && step - before.near > AGAIN
+        ? moment.of
+          ? 1
+          : 0
+        : undefined;
+    case 'signs':
+      if (struck) return IN_ORDER;
+      if (after.near === step) return 0;
+      if (after.count > before.count) return after.count;
+      return after.count < before.count ? OUT_OF_ORDER : undefined;
+    case 'eclipse':
+      if (struck) return 1;
+      if (step > 0 && darkLeft(moment, after, step) === 0 && darkLeft(moment, after, step - 1) > 0)
+        return 2;
+      return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
+        ? 0
+        : undefined;
     case 'pair':
       return struck ? 1 : step === 0 ? 0 : undefined;
     case 'tune':

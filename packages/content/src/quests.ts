@@ -61,6 +61,7 @@ import { HIGHLORN_QUESTS } from './places/highlornTale.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LENDING_QUESTS } from './places/lendingFolk.ts';
 import { LODESTONE_QUESTS } from './places/lodestoneFolk.ts';
+import { LONGWHILE_QUESTS } from './places/longwhileTale.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { LOWERING_QUESTS } from './places/loweringFolk.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
@@ -1213,6 +1214,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...BURNISHAW_QUESTS,
   ...HIGHLORN_QUESTS,
   ...GRACEFALL_QUESTS,
+  ...LONGWHILE_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

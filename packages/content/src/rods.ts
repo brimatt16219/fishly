@@ -18,6 +18,7 @@ import { BURNISHAW_RODS } from './places/burnishawTale.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
 import { GRACEFALL_RODS } from './places/gracefallTale.ts';
 import { HIGHLORN_RODS } from './places/highlornTale.ts';
+import { LONGWHILE_RODS } from './places/longwhileTale.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { OWL_RODS } from './places/owlightTale.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
@@ -334,6 +335,7 @@ export const RODS: readonly Rod[] = [
   ...CALDERA_RODS,
   ...FROST_RODS,
   ...GRACEFALL_RODS,
+  ...LONGWHILE_RODS,
   ...ORROWEN_RODS,
   ...WEATHERBACK_RODS,
   ...CLAMORNE_RODS,

@@ -6,6 +6,7 @@ import type {
   GearEffect,
   Place,
   RarityId,
+  Season,
   StatChange,
   TimeOfDay,
   Weather,
@@ -280,6 +281,19 @@ export interface GearGives {
    * lasts bites come in `wait` times the time, and what bites is `heavier`.
    */
   tank?: { every: number; wait: number; heavier: number };
+  /**
+   * After `every` catches a parcel comes down on the shore near its player, who has to fetch it
+   * within `stays` seconds. In it are coins and bait, as in a crate, and it counts towards
+   * the most of an hour as one does (`finds`).
+   */
+  parcels?: { every: number; stays: number; coins: { least: number; most: number } };
+  /** It has another strength in each season, by the season of the water its line is in. */
+  seasons?: Readonly<Record<Season, RodSeason>>;
+  /** While this weather lasts it is awake, and gives all of this besides. */
+  wakes?: {
+    weather: Weather;
+    gives: Pick<GearGives, 'stats' | 'reel' | 'heavier' | 'coat' | 'second'>;
+  };
   /** What it gives besides after a perfect cast (`CAST.perfect`), and only then. */
   perfect?: Pick<GearGives, 'stats' | 'heavier'>;
   /** One half of a pair. */
@@ -304,6 +318,12 @@ export interface RodForm {
   gives: Pick<GearGives, 'stats' | 'reel' | 'stands' | 'moments' | 'heavier' | 'coat'>;
 }
 
+/** What a rod is in one season, in the order of the model's versions: spring, summer, autumn, winter. */
+export interface RodSeason {
+  name: string;
+  gives: Pick<GearGives, 'stats' | 'moments' | 'heavier'>;
+}
+
 /** A dream of a rod's. It only ever adds to what the rod is awake. */
 export interface RodDream {
   id: string;
@@ -313,9 +333,10 @@ export interface RodDream {
 }
 
 /** Everything a rod does in a fight that one can see, at whatever hour. */
-export const allMoments = ({ moments, forms }: GearGives = {}): RodMoment[] => [
+export const allMoments = ({ moments, forms, seasons }: GearGives = {}): RodMoment[] => [
   ...(moments ?? []),
   ...(forms ?? []).flatMap(({ gives }) => gives.moments ?? []),
+  ...Object.values(seasons ?? {}).flatMap(({ gives }) => gives.moments ?? []),
 ];
 /** Whether there is anything of it to see at all, in a fight or before one. */
 export const isShowy = (gives: GearGives = {}): boolean =>
@@ -324,7 +345,8 @@ export const isShowy = (gives: GearGives = {}): boolean =>
   gives.drinks !== undefined ||
   gives.copies !== undefined ||
   gives.gifts !== undefined ||
-  gives.finds !== undefined;
+  gives.finds !== undefined ||
+  gives.parcels !== undefined;
 
 /** One piece of a rod that is made of several. */
 export interface RodPiece {

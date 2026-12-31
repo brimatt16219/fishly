@@ -106,6 +106,8 @@ import {
   type LineRequest,
   type LineSight,
   type LockMessage,
+  type LongwhileMessage,
+  type LongwhileRequest,
   type LookAnswer,
   type MarketMessage,
   type MarketRequest,
@@ -506,6 +508,7 @@ export interface RoomEvents {
   candle(message: CandleMessage): void;
   /** Of the trains, the bridge and the machines of Burnishaw. */
   harbour(message: HarbourMessage): void;
+  longwhile(message: LongwhileMessage): void;
   /** The cars and rafts that carry players, and the lift of the Overlock. */
   line(message: LineMessage): void;
   lock(message: LockMessage): void;
@@ -708,6 +711,11 @@ export class Connection implements FishingLink {
   /** Gets on or off a car or raft, or does something on it. */
   askLine(request: LineRequest): void {
     if (this.available) this.room?.send(ROOM.line, request);
+  }
+
+  /** Pulls the lever of Longwhile, saws its ice, or steps on or off a platform of the Works. */
+  askLongwhile(request: LongwhileRequest): void {
+    if (this.available) this.room?.send(ROOM.longwhile, request);
   }
 
   /** Gets on or off a train or a lift of Burnishaw, or wakes a machine. */
@@ -1194,6 +1202,7 @@ export class Connection implements FishingLink {
     on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
     on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
     on(ROOM.harbour, (message: HarbourMessage) => this.events.harbour(message));
+    on(ROOM.longwhile, (message: LongwhileMessage) => this.events.longwhile(message));
     on(ROOM.line, (message: LineMessage) => this.events.line(message));
     on(ROOM.lock, (message: LockMessage) => this.events.lock(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));

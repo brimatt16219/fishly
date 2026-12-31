@@ -83,7 +83,7 @@ export const LONGWHILE: LargePlaceData = {
   sea: {
     id: 'longwhile',
     name: 'Longwhile',
-    note: 'A season in every quarter, and one tower for all four. It has the right time. Nobody else does.',
+    note: 'A season in every quarter, and one tower for all four. It has the right time.',
     ...LONGWHILE_AT,
     radius: 115,
     // Summer, spring, winter and autumn, on from the corner between +z and +x.

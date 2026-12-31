@@ -59,7 +59,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'burnishaw', name: 'Burnishaw', x: 340, z: 580, radius: 118, levels: [45, 110] },
   { id: 'highlorn', name: 'Highlorn', x: 477, z: -114, radius: 89, levels: [15, 90] },
   { id: 'gracefall', name: 'Gracefall', x: -290, z: -582, radius: 108, levels: [80, 130] },
-  { id: 'longwhile', name: 'Longwhile', x: -540, z: -460, radius: 108, levels: [60, 130] },
+  { id: 'longwhile', name: 'Longwhile', x: -545, z: -457, radius: 115, levels: [60, 130] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },

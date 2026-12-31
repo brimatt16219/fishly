@@ -19,6 +19,7 @@ import { onBluff } from './places/kitehookBluff.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onLegs } from './places/longLegs.ts';
+import { LONGWHILE_COUNTER, LONGWHILE_STAND, SPARE_STAND } from './places/longwhileTale.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { AMABELS_CRUMBS, EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
 import { onQuarterholm } from './places/quarterholm.ts';
@@ -53,6 +54,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
     // Mags Trowel's honest stone, under the garden wall at the Carriage Steps of Gracefall.
     { area: 'lanternquay', ...GRACEFALL_COUNTER, reach: 1.9, person: 'mags-trowel' },
+    // Barley Latterday's scales, before the stall on the Threshing Floor of Longwhile.
+    { area: 'lanternquay', ...LONGWHILE_COUNTER, reach: 1.9, person: 'barley-latterday' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',
@@ -177,6 +180,26 @@ export const SHOPS: ShopRules = {
       name: 'Round stones',
       wares: 'midway-isles',
       rods: ['stones-throw-rod'],
+      bags: false,
+    },
+    // Beside Barley Latterday's stall on the Threshing Floor of Longwhile.
+    {
+      area: 'lanternquay',
+      ...LONGWHILE_STAND,
+      reach: 1.8,
+      name: 'The last of it',
+      wares: 'far-isles',
+      rods: ['all-year-round-rod'],
+      bags: false,
+    },
+    // On the grass of the Spare Hour, which has a door only at noon.
+    {
+      area: 'lanternquay',
+      ...SPARE_STAND,
+      reach: 1.8,
+      name: 'Left standing',
+      wares: 'far-isles',
+      rods: ['dark-at-noon-rod'],
       bags: false,
     },
     // Beside Mags Trowel at the Carriage Steps of Gracefall.

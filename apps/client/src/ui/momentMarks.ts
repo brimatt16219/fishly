@@ -1,5 +1,6 @@
 import {
   ballOn,
+  darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
@@ -12,6 +13,7 @@ import {
   type ReelState,
   readyOf,
   ringOn,
+  signsOn,
   sleepyOf,
   steamLeft,
   tapsIn,
@@ -29,15 +31,21 @@ import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 export interface MomentPicture {
   /** A front that crosses, and which way it runs. */
-  wave?: { at: number; way: 1 | -1 };
+  wave?: { at: number; way: 1 | -1; isLeaves?: true };
   /** What falls: how high it still is, 1 to 0, and whether it is about to go. */
-  fall?: { at: number; high: number; isGoing: boolean; of: 'dumpling' | 'crumb' };
+  fall?: { at: number; high: number; isGoing: boolean; of: 'dumpling' | 'crumb' | 'petal' | 'parcel' };
   /** What comes down and is to be dodged. */
   conker?: { at: number; high: number };
   /** The bar was hit just now. */
   isHit?: boolean;
   /** Whoever fishes goes on tiptoe: which foot is down. */
   tiptoe?: 0 | 1;
+  /** It is ice that one goes over. */
+  isIce?: true;
+  /** Signs to be touched in their order: where each lies, how many have been, and whether they are about to go. */
+  signs?: { at: number[]; lit: number; isGoing: boolean };
+  /** The moon before the sun: how near it is, and while it is dark what is left of that. */
+  eclipse?: { share: number; left: number };
   /** The second fish, how near the pocket it is, and whether it is in there. */
   second?: { at: number; share: number; isIn: boolean };
   /** A dark fish that is not real: where it is, how near it is to having fooled one, and how long the light one was held. */
@@ -97,7 +105,9 @@ export interface MomentPicture {
       | 'stabs'
       | 'decoy'
       | 'brick'
-      | 'day';
+      | 'day'
+      | 'signs'
+      | 'eclipse';
   };
 }
 
@@ -121,7 +131,13 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
     const since = (step - own.at) / (BURST * stepsPerSecond);
     if (moment.kind === 'wave') {
       const front = waveOn(moment, step);
-      if (front) picture.wave = { at: front.at, way: front.way };
+      if (front) {
+        picture.wave = {
+          at: front.at,
+          way: front.way,
+          ...(moment.of && { isLeaves: true as const }),
+        };
+      }
       return;
     }
     if (moment.kind === 'falls') {
@@ -140,6 +156,7 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
     }
     if (moment.kind === 'tiptoe') {
       if (step - own.near <= 2) {
+        if (moment.of) picture.isIce = true;
         picture.tiptoe = Math.floor((step / stepsPerSecond) * 2.5) % 2 === 0 ? 0 : 1;
       }
       return;
@@ -220,6 +237,21 @@ export function momentPicture(state: ReelState, setup: ReelSetup): MomentPicture
       picture.burst = { share: Math.floor(since * 8) / 8, by };
     }
     if (moment.kind === 'bounce' || moment.kind === 'decoy') return;
+    if (moment.kind === 'signs') {
+      const lie = signsOn(moment, own, step);
+      if (lie) {
+        const at = lie.at.map((one) => Math.round(one * 200) / 200);
+        picture.signs = { at, lit: lie.lit, isGoing: lie.left < 0.25 };
+      }
+      return;
+    }
+    if (moment.kind === 'eclipse') {
+      picture.eclipse = {
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+        left: Math.ceil(darkLeft(moment, own, step) * FINE) / FINE,
+      };
+      return;
+    }
     if (moment.kind === 'stabs') {
       const lunges = lungesOf(moment, own);
       const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
@@ -342,6 +374,35 @@ const FOAM = [
   '........',
   '......#.',
   '.....###',
+];
+/** Leaves that a gust rolls along. */
+const GUST = [
+  '..##....',
+  '.####.#.',
+  '..##.###',
+  '#..#..#.',
+  '##...#..',
+  '.#..###.',
+  '..#..##.',
+  '.###..#.',
+  '..#..##.',
+];
+const BLOSSOM = ['..#.#..', '.#####.', '#######', '.#####.', '#######', '.##.##.'];
+/** A lamp with one, two or three pips under it. */
+const SIGNAL = ['...#...', '..###..', '.#####.', '.#####.', '.#####.', '.#####.'];
+const MOON = ['.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.'];
+const RAYS = [
+  '.....#.....',
+  '.#...#...#.',
+  '..#.....#..',
+  '...........',
+  '...........',
+  '##.......##',
+  '...........',
+  '...........',
+  '..#.....#..',
+  '.#...#...#.',
+  '.....#.....',
 ];
 const DUMPLING = ['...#...', '..#.#..', '.#####.', '#######', '#######', '.#####.'];
 const PLEATS = ['.......', '...#...', '..#.#..', '.#.#.#.', '.......', '.......'];
@@ -533,8 +594,11 @@ export function drawMomentsUnder(
   if (wave) {
     const x = left + Math.round(wave.at * room) - 4;
     const y = top + tall - WAVE.length;
-    edged(sprite, WAVE, BLUE, [x, y], wave.way < 0);
-    put(sprite, FOAM, CREAM, [x, y], wave.way < 0);
+    if (wave.isLeaves) edged(sprite, GUST, ORANGE, [x, y], wave.way < 0);
+    else {
+      edged(sprite, WAVE, BLUE, [x, y], wave.way < 0);
+      put(sprite, FOAM, CREAM, [x, y], wave.way < 0);
+    }
   }
 }
 
@@ -558,6 +622,9 @@ export function drawMomentsOver(
     storm,
     blade,
     decoy,
+    isIce,
+    signs,
+    eclipse,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -603,6 +670,13 @@ export function drawMomentsOver(
       const up = side === tiptoe ? 3 : 0;
       edged(sprite, FOOT, CREAM, [x, top + tall - FOOT.length - 1 - up], side === 1);
     }
+    // Ice, all along the lower edge, with a crack here and there.
+    if (isIce) {
+      fill(sprite, left, top + tall - 1, room, 1, BLUE);
+      for (let x = left + 5; x < left + room - 2; x += 13) {
+        fill(sprite, x, top + tall - 1, 2, 1, CREAM);
+      }
+    }
   }
   if (ready?.kind === 'whirl') drawGauge(sprite, ready.share, lies);
   if (ready?.kind === 'shots') {
@@ -619,6 +693,8 @@ export function drawMomentsOver(
     drawGauge(sprite, ready.share, lies);
   }
   if (decoy) drawGauge(sprite, decoy.share, lies);
+  if (signs) drawSigns(sprite, signs, lies);
+  if (eclipse) drawEclipse(sprite, eclipse, lies, fish);
   if (blade) {
     // Drawn back over the fish, and down on it with each lunge; one notch is lit for each.
     const isLunging = blade.lunges !== undefined;
@@ -671,6 +747,22 @@ export function drawMomentsOver(
     }
     edged(sprite, CRUMB, fall.isGoing ? ORANGE : GOLD, [x, y]);
     fill(sprite, x + 2, y + 3, 3, 1, CREAM);
+  } else if (fall && fall.of !== 'dumpling') {
+    const isPetal = fall.of === 'petal';
+    const rows = isPetal ? BLOSSOM : PARCEL;
+    // A petal goes to and fro on its way down, and a parcel hangs from a sheet of paper.
+    const sways = isPetal && fall.high > 0 ? Math.round(Math.sin(fall.high * 14) * 3) : 0;
+    const spot = left + Math.round(fall.at * room) - 3;
+    const x = Math.min(left + room - 7, Math.max(left, spot));
+    const y = Math.round((top + tall - rows.length) * (1 - fall.high));
+    if (fall.high > 0) {
+      fill(sprite, x, top + tall - 2, 7, 2, DARK);
+      fill(sprite, x + 1, top + tall - 1, 5, 1, CREAM);
+      if (!isPetal && y >= 4) edged(sprite, ['.#####.', '#######'], CREAM, [x, y - 4]);
+    }
+    const colour = fall.isGoing ? SHADE : isPetal ? PINK : ORANGE;
+    edged(sprite, rows, colour, [Math.min(left + room - 7, Math.max(left, x + sways)), y]);
+    if (isPetal) fill(sprite, Math.max(left, x + sways) + 2, y + 2, 3, 2, GOLD);
   } else if (fall) {
     const x = Math.min(left + room - 7, Math.max(left, left + Math.round(fall.at * room) - 3));
     const rests = top + tall - DUMPLING.length;
@@ -683,6 +775,55 @@ export function drawMomentsOver(
     edged(sprite, DUMPLING, fall.isGoing ? SHADE : CREAM, [x, y]);
     put(sprite, PLEATS, fall.isGoing ? CREAM : ORANGE, [x, y]);
   }
+}
+
+/** Three lamps on the track with one, two and three pips. The next one is bright, and what was touched burns. */
+function drawSigns(
+  sprite: Sprite,
+  { at, lit, isGoing }: NonNullable<MomentPicture['signs']>,
+  { left, top, room, tall }: Track,
+): void {
+  at.forEach((place, i) => {
+    const x = Math.min(left + room - 7, Math.max(left, left + Math.round(place * room) - 3));
+    const isLit = i < lit;
+    const isNext = i === lit;
+    const colour = isLit ? GOLD : isNext ? (isGoing ? ORANGE : CREAM) : LIFT;
+    edged(sprite, SIGNAL, colour, [x, top]);
+    if (!isLit) fill(sprite, x + 2, top + 2, 3, 3, DARK);
+    fill(sprite, x - 1, top + tall - 4, 9, 4, DARK);
+    for (let pip = 0; pip <= i; pip++) {
+      fill(sprite, x + 3 - i + pip * 2, top + tall - 3, 1, 2, isLit ? GOLD : CREAM);
+    }
+  });
+}
+
+/** The moon slides over the sun above the fish, and while it is dark the whole track has a rim of fire. */
+function drawEclipse(
+  sprite: Sprite,
+  { share, left: dark }: NonNullable<MomentPicture['eclipse']>,
+  lies: Track,
+  fish: Box,
+): void {
+  const { left, top, room, tall } = lies;
+  const middle = fish.left + Math.floor(fish.width / 2);
+  const y = Math.max(2, top - 7);
+  if (dark > 0) {
+    const half = Math.round((dark * room) / 2);
+    for (const edge of [top, top + tall - 1]) {
+      fill(sprite, left, edge, room, 1, DARK);
+      fill(sprite, left + Math.floor(room / 2) - half, edge, half * 2, 1, ORANGE);
+    }
+    edged(sprite, RAYS, GOLD, [middle - 5, y - 2]);
+    edged(sprite, MOON, CREAM, [middle - 3, y]);
+    put(sprite, ['.###.', '#####', '#####', '#####', '.###.'], DARK, [middle - 2, y + 1]);
+    return;
+  }
+  drawGauge(sprite, share, lies);
+  if (share < 0.3) return;
+  edged(sprite, MOON, GOLD, [middle - 3, y]);
+  // So much of it the moon has covered, from the right.
+  const covered = Math.min(6, Math.round(share * 6));
+  fill(sprite, middle + 4 - covered, y + 1, covered, 5, DARK);
 }
 
 /** How far out a ring is first seen, in pixels. */

@@ -155,6 +155,7 @@ import { LENDING_SECRETS } from './secret/lendingRocks.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LODESTONE_SECRETS } from './secret/lodestoneRock.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
+import { LONGWHILE_SECRETS } from './secret/longwhile.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
@@ -382,6 +383,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...BURNISHAW_SECRETS,
   ...HIGHLORN_SECRETS,
   ...GRACEFALL_SECRETS,
+  ...LONGWHILE_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,

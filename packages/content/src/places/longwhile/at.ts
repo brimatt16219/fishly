@@ -4,7 +4,7 @@ import shape from '../longwhile.json' with { type: 'json' };
 import { offJetty } from '../simmerdown/at.ts';
 
 /** The middle of Longwhile in the sea: the lid of the Odd Day, under the tower. */
-export const LONGWHILE_AT = { x: -540, z: -460 } as const;
+export const LONGWHILE_AT = { x: -545, z: -457 } as const;
 
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 /** A spot of Longwhile in the sea, from the island's own middle. */
@@ -87,3 +87,6 @@ export const WORKS_DOOR = { x: -8.5, z: 11.7 } as const;
 export const NOON_DOOR = { x: 11.7, z: -8.5 } as const;
 /** The great lever, by the leg of summer. */
 export const LEVER = { x: 15.4, z: 8.6 } as const;
+/** Which way it stands, in degrees. */
+export const LEVER_TURN = 30;
+export const CUCKOO_HOUSE = { x: 40.6, z: -78.4 } as const;

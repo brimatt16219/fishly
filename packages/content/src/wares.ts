@@ -225,6 +225,31 @@ export const WARES: readonly WareStand[] = [
         wares: [rod('some-assembly-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
       }),
     ),
+  // On Longwhile: beside the stall of Barley Latterday, and on the grass of the Spare Hour.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('all-year-round-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('all-year-round-rod', 1.1, -0.9), bait('peeler-crab', 1.5, 0.9, 'bit-jar')],
+      }),
+    ),
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('dark-at-noon-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('dark-at-noon-rod', 1.2, -0.9), bait('daylight-button', 0.6, 0.9, 'bit-jar')],
+      }),
+    ),
   // Beside Mags Trowel on Gracefall.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('cornerstone-rod'))

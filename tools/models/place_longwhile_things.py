@@ -498,6 +498,20 @@ def mark(m, v):
     m.stands(0.5)
 
 
+@thing("while-ice-lid", 5)
+def ice_lid(m, v):
+    """What lies in each of the five holes until somebody saws: ice of the same kind, with an old cut round it."""
+    corners = [tuple(p) for p in SHAPE["holes"][v]]
+    mx, mz = sum(p[0] for p in corners) / len(corners), sum(p[1] for p in corners) / len(corners)
+    round_ = lambda s, y: [((x - mx) * s, y, (z - mz) * s) for x, z in corners]
+    m.loft([round_(1.0, -0.2), round_(1.0, 0.0)]).paint("iceSheet")
+    m.loft([round_(0.93, -0.1), round_(0.93, 0.008)]).paint("whileIcePale")
+    m.loft([round_(0.62, -0.1), round_(0.62, 0.014)]).paint("whileIce")
+    for k in range(3):
+        a = k * 2.1 + v
+        m.box(0.07, 0.01, 0.9).turn(math.degrees(a)).at(0.35 * math.sin(a), 0.012, 0.35 * math.cos(a)).paint("ivoryLight")
+
+
 # --- What one walks on ---------------------------------------------------------------------------------------------
 
 

@@ -92,8 +92,8 @@ export interface HarbourShowOptions {
   raise: (model: string, isRaised: boolean) => void;
 }
 
-/** A carriage or the floor of a lift, as the page has whatever carries players. */
-class MovingBack implements Carrier {
+/** A carriage, the floor of a lift or a platform of the Works, as the page has whatever carries players. */
+export class MovingBack implements Carrier {
   readonly at: Pose = { x: 0, z: 0, facing: 0 };
   readonly root = new THREE.Group();
   readonly isKnown = true;

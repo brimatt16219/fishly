@@ -180,6 +180,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !word &&
     !shows &&
     !warm &&
+    !opens.thirteenth &&
     !wave &&
     !song &&
     !moonless &&
@@ -235,9 +236,9 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
   entry.text('name', room.name, LONGEST_NAME + 4);
   const { shape, look, pools = [], turns = [] } = room;
   entry.range('floor', shape.floor, 0.3, 4);
-  if (!shape.isles) entry.range('wall', shape.wall, 2, 9);
+  if (!shape.isles) entry.range('wall', shape.wall, 2, 16);
   for (const [name, { y }] of Object.entries(shape.raised ?? {})) {
-    entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 8);
+    entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 10);
   }
   checkLook(entry, look);
   for (const { once, look: later } of turns) {

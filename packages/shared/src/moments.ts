@@ -14,12 +14,19 @@ import type { RodMoment, RodMomentKind } from '@fishly/content';
 
 /** The numbers of each, worked out per step. `brings` is what it adds to the catch. */
 export type MomentStep =
-  | { kind: 'wave'; every: number; crosses: number; brings: number; carries: number }
+  | {
+      kind: 'wave';
+      every: number;
+      crosses: number;
+      brings: number;
+      carries: number;
+      of?: 'leaves';
+    }
   | { kind: 'charge'; holds: number; brings: number; burns: number }
   | {
       kind: 'falls';
       /** What it looks like, for the page. */
-      of: 'dumpling' | 'crumb';
+      of: 'dumpling' | 'crumb' | 'petal' | 'parcel';
       every: number;
       drops: number;
       stays: number;
@@ -44,7 +51,7 @@ export type MomentStep =
   | { kind: 'drapes'; holds: number; brings: number; stops: number; of?: 'day' }
   | { kind: 'taps'; apart: number; round: number; brings: number; stops: number }
   | { kind: 'dodge'; every: number; drops: number; brings: number; near: number; far: number }
-  | { kind: 'tiptoe'; from: number; brings: number }
+  | { kind: 'tiptoe'; from: number; brings: number; of?: 'ice' }
   | { kind: 'pair'; holds: number; strays: number; swims: number; brings: number }
   | { kind: 'whirl'; holds: number; turns: number; pulls: number; brings: number }
   | { kind: 'shots'; holds: number; most: number; brings: number; stops: number }
@@ -70,6 +77,17 @@ export type MomentStep =
       near: number;
       far: number;
     }
+  | {
+      kind: 'signs';
+      count: number;
+      apart: number;
+      rests: number;
+      stays: number;
+      brings: number;
+      stops: number;
+    }
+  /** What it brings is what each step on the fish adds while it is dark. */
+  | { kind: 'eclipse'; holds: number; lasts: number; brings: number }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
@@ -145,6 +163,7 @@ export function momentSteps(
           crosses: steps(one.crosses),
           brings,
           carries: one.carries,
+          ...(one.of && { of: one.of }),
         };
       case 'charge':
         return { kind: 'charge', holds: steps(one.holds), brings, burns: steps(one.burns) };
@@ -221,7 +240,24 @@ export function momentSteps(
         return { kind: 'dodge', every, drops, brings: -brings, near, far };
       }
       case 'tiptoe':
-        return { kind: 'tiptoe', from: one.from, brings };
+        return { kind: 'tiptoe', from: one.from, brings, ...(one.of && { of: one.of }) };
+      case 'signs':
+        return {
+          kind: 'signs',
+          count: one.count,
+          apart: one.apart,
+          rests: steps(one.rests),
+          stays: steps(one.stays),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'eclipse':
+        return {
+          kind: 'eclipse',
+          holds: steps(one.holds),
+          lasts: steps(one.lasts),
+          brings: fill * one.seconds,
+        };
       case 'pair': {
         const holds = Math.round(one.share / fill);
         return { kind: 'pair', holds, strays: one.strays, swims: SWIMS / rate, brings };
@@ -425,6 +461,7 @@ export const readyOf = (
     | 'breaks'
     | 'stabs'
     | 'decoy'
+    | 'eclipse'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
@@ -523,6 +560,37 @@ export const lungesOf = (
 export const fooledBy = ({ fools }: Of<'decoy'>, { count }: Pick<MomentKept, 'count'>): number =>
   Math.min(1, count / fools);
 
+/** Where three signs lie round their middle, by their order: each way of it can be gone without crossing a later one. */
+const SIGNS = [
+  [0, 1, -1],
+  [-1, 0, 1],
+  [0, -1, 1],
+  [1, 0, -1],
+] as const;
+/** How near the middle of the bar has to come to one, as a share of how far they lie apart. */
+const TOUCHES = 0.4;
+/** The signs that lie on the track on a step: where each is, and how many have been touched. */
+export function signsOn(
+  { apart, stays }: Of<'signs'>,
+  { near, done, count, spot }: Pick<MomentKept, 'near' | 'done' | 'count' | 'spot'>,
+  step: number,
+): { at: number[]; lit: number; left: number } | undefined {
+  const age = step - near;
+  if (age < 0 || age >= stays) return undefined;
+  const order = SIGNS[done % SIGNS.length] ?? SIGNS[0];
+  return { at: order.map((by) => spot + by * apart), lit: count, left: 1 - age / stays };
+}
+
+/** What is left of the dark on a step, 1 to 0, while the moon is before the sun. */
+export function darkLeft(
+  { lasts }: Of<'eclipse'>,
+  { near }: Pick<MomentKept, 'near'>,
+  step: number,
+): number {
+  const age = step - near;
+  return age >= 0 && age < lasts ? 1 - age / lasts : 0;
+}
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
@@ -601,6 +669,9 @@ export function playMoments(
     if (moment.kind === 'steam' && steamLeft(moment, own, now.step) > 0) {
       if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
     }
+    if (moment.kind === 'eclipse' && darkLeft(moment, own, now.step) > 0) {
+      if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
+    }
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += worthOf(moment, own);
@@ -628,7 +699,7 @@ export function playMoments(
 function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   if (moment.kind === 'ring' || moment.kind === 'bounce') return moment.brings * count;
   // Letting go brings nothing by itself: what follows does.
-  if (moment.kind === 'steam') return 0;
+  if (moment.kind === 'steam' || moment.kind === 'eclipse') return 0;
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
   // Fooled on this step, or not.
@@ -900,6 +971,47 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.spot = inTrack(place < 0.5 ? place + STARTS : place - STARTS);
       return true;
     }
+    case 'signs': {
+      const lie = signsOn(moment, own, step);
+      if (!lie) {
+        // Untouched they have gone, or they have not come yet. `held` counts the rest between.
+        if (own.near !== NEVER) {
+          own.near = NEVER;
+          own.count = 0;
+        }
+        if (++own.held < moment.rests) return false;
+        own.held = 0;
+        own.near = step;
+        const edge = EDGE + moment.apart;
+        own.spot = Math.min(1 - edge, Math.max(edge, place));
+        return false;
+      }
+      if (!helped) return false;
+      const reach = moment.apart * TOUCHES;
+      const on = lie.at.findIndex((at) => Math.abs(at - bar) <= reach);
+      if (on < own.count) return false;
+      if (on > own.count) {
+        own.count = 0;
+        return false;
+      }
+      own.count++;
+      if (own.count < moment.count) return false;
+      own.count = 0;
+      own.near = NEVER;
+      own.done++;
+      return true;
+    }
+    case 'eclipse':
+      if (darkLeft(moment, own, step) > 0) return false;
+      if (!holds) {
+        own.held = Math.max(0, own.held - 0.5);
+        return false;
+      }
+      if (++own.held < moment.holds) return false;
+      own.held = 0;
+      own.near = step;
+      own.done++;
+      return true;
     case 'steam':
       if (!now.pressed || !isFull(moment, own)) return false;
       own.done = 1;

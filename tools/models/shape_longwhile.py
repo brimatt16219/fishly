@@ -16,16 +16,16 @@ from big_shape import _PLACES, rough, write
 S = 34
 BOXES = {
     # The western pan of the hourglass lies whole in the part of summer.
-    "south": [-42, 42, 39, 108],
+    "south": [-42, 42, 33.5, 108],
     "tower": [-42, -42, 42, 42],
-    "summer": [39, 42, 108, 108],
+    "summer": [33.5, 42, 108, 108],
     "autumn": [-108, 42, -42, 108],
-    "east": [42, -42, 108, 42],
+    "east": [42, -41, 108, 42],
     # The Long Ice lies whole in its part, and so do the four ponds.
     "west": [-108, -28, -42, 42],
     "winter": [-108, -108, -42, -28],
     "north": [-42, -108, 42, -42],
-    "spring": [42, -108, 108, -42],
+    "spring": [42, -108, 108, -41],
 }
 LEVELS = {"sand": 0.5, "lawn": 0.95, "ice": 0.78, "knoll": 3.0, "fell": 5.0}
 SPOTS = {"stopclock": (80, -50), "upturned-glass": (62, 60), "weighhouse": (-60, 64), "quarterholm": (0, 0)}

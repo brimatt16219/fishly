@@ -122,6 +122,12 @@ const SILVER = ramp('sparkWhite', 'cloudWhite', 'spiritPale', 'iron');
 const DUST = ramp('sparkWhite', 'porcelain', 'ghostCloth', 'iron');
 const INK = ramp('ghostCloth', 'iron', 'iron');
 const BRASS = ramp('sparkWhite', 'crownGoldLight', 'crownGold', 'emberDeep');
+const PETALS = ramp('sparkWhite', 'blossomLight', 'blossom');
+const LEAVES = ramp('mapleGold', 'mapleOrange', 'maple');
+const ICY = ramp('sparkWhite', 'sparkAqua', 'iceBlue');
+const SIGNS = { stays: 6.4, apart: 1.35, out: 1.2 };
+const SUN = { over: 2.7, waits: 5, dark: 2.8 };
+const POST = { drops: 2.2, from: 7 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
 type OverHead = 'drink' | 'copy' | 'gift' | 'find';
@@ -177,6 +183,7 @@ export class MomentShow {
         kind === 'dream' ||
         kind === 'half' ||
         kind === 'answer' ||
+        kind === 'parcel' ||
         kind === 'two'
       ) {
         this.awaited.set(who, { kind, n, isOwn, until: this.seconds + 3 });
@@ -211,7 +218,7 @@ export class MomentShow {
         this.conker(who, n, here, isOwn);
         break;
       case 'tiptoe':
-        this.slippers(who, here, isOwn);
+        this.slippers(who, n === 1, here, isOwn);
         break;
       case 'pair':
         this.second(who, n, here, isOwn);
@@ -267,6 +274,15 @@ export class MomentShow {
       case 'two':
         this.two(who, n, here, isOwn);
         break;
+      case 'signs':
+        this.signals(who, n, here, isOwn);
+        break;
+      case 'eclipse':
+        this.eclipse(who, n, here, isOwn);
+        break;
+      case 'parcel':
+        this.post(who, here, isOwn);
+        break;
       case 'answer':
         this.answer(who, here, isOwn);
         break;
@@ -305,6 +321,99 @@ export class MomentShow {
   }
 
   // ---------------------------------------------------------------- the four of Gracefall
+
+  /** Three lamps on floats behind the bobber, that are lit one by one in their order. */
+  private signals(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const all = this.live.filter((one) => one.who === who && one.kind === 'signs');
+    const float = (i: number, isLit: boolean, lasts: number, comes: boolean): void => {
+      this.add(who, 'signs', 'moment-signal', i + (isLit ? 3 : 0), lasts, at, (live) => {
+        live.object.userData.sign = i;
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const up = comes ? out(live.age / 0.35) : 1;
+        const goes = share((live.lasts - live.age) / 0.35);
+        const off = (i - 1) * SIGNS.apart;
+        const x = bobber.x + right.x * off + right.z * SIGNS.out;
+        const z = bobber.z + right.z * off - right.x * SIGNS.out;
+        const y = Math.sin(this.seconds * 2 + i * 1.7) * 0.05 - (1 - Math.min(up, goes)) * 1.4;
+        live.object.position.set(x, this.level(bobber) + y, z);
+        this.faces(live.object);
+      });
+    };
+    if (n === 0 || n === 8) {
+      this.sound(n === 0 ? 'momentSigns' : 'momentKnock', at, isOwn);
+      for (const one of all) this.drop(one);
+      for (const i of [0, 1, 2]) float(i, false, SIGNS.stays, n === 0);
+      return;
+    }
+    if (n < 8) {
+      this.sound('momentSign', at, isOwn, { note: n });
+      const dark = all.find(({ object }) => object.userData.sign === n - 1);
+      if (dark) this.drop(dark);
+      float(n - 1, true, SIGNS.stays, false);
+      return;
+    }
+    this.sound('momentOrder', at, isOwn);
+    this.flash(at, LIGHTS, 16);
+    const { x, y, z } = at.bobber;
+    this.spray(x, y + 0.6, z, 24, LIGHTS, { up: 3, out: 2.2 });
+    this.options.ripple(x, z);
+    if (isOwn) this.options.shake(1, 0.12);
+    for (const one of all) one.lasts = Math.min(one.lasts, one.age + 0.9);
+  }
+
+  /** The moon comes up over the bobber, and goes before a sun that nobody had seen there. */
+  private eclipse(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.filter((one) => one.who === who && one.kind === 'eclipse');
+    if (n === 0 && hangs.length > 0) return;
+    if (n === 2) {
+      for (const one of hangs) one.lasts = Math.min(one.lasts, one.age + 0.4);
+      return;
+    }
+    for (const one of hangs) this.drop(one);
+    const isDark = n === 1;
+    this.sound(isDark ? 'momentEclipse' : 'momentMoon', at, isOwn);
+    if (isDark) {
+      const { x, y, z } = at.bobber;
+      this.flash(at, FIRE, 18);
+      this.options.splash(x, z, 18, 1.6);
+      this.options.ripple(x, z);
+      this.spray(x, y + SUN.over, z, 30, FIRE, { up: 1.6, out: 3 });
+      if (isOwn) this.options.shake(1, 0.18);
+    }
+    const lasts = isDark ? SUN.dark : SUN.waits;
+    this.add(who, 'eclipse', 'moment-eclipse', isDark ? 1 : 0, lasts, at, (live, delta) => {
+      const { bobber } = live.at;
+      const up = out(live.age / (isDark ? 0.18 : 1.1));
+      const goes = share((live.lasts - live.age) / 0.35);
+      const over = isDark ? SUN.over : SUN.over * (0.45 + up * 0.55);
+      live.object.position.set(bobber.x, this.level(bobber) + over, bobber.z);
+      this.faces(live.object);
+      const size = isDark ? 0.8 + up * 0.35 : 0.6 + up * 0.4;
+      live.object.scale.setScalar(Math.max(0.01, size * goes * (isDark ? 1 : up)));
+      if (isDark && random() < delta * 26 * this.options.sparks.share) {
+        this.mote(live.object, FIRE);
+      }
+    });
+  }
+
+  /** The post: a parcel comes down on a sheet of paper, and is blown past to the shore. */
+  private post(who: string, at: AtTheReel, isOwn: boolean): void {
+    this.sound('momentPost', at, isOwn);
+    this.flash(at, DUST, 8);
+    this.add(who, 'parcel', 'moment-chute', 0, POST.drops, at, (live) => {
+      const { bobber, tip } = live.at;
+      const t = live.age / live.lasts;
+      // From over the bobber towards whoever fishes, and over their head.
+      live.object.position.set(
+        bobber.x + (tip.x - bobber.x) * t * 0.9,
+        this.level(bobber) + POST.from - t * 2.2,
+        bobber.z + (tip.z - bobber.z) * t * 0.9,
+      );
+      live.object.rotation.set(0, live.age * 0.8, Math.sin(live.age * 3) * 0.2);
+      live.object.scale.setScalar(Math.max(0.01, Math.min(share(t * 6), share((1 - t) * 5))));
+    });
+  }
 
   /** A foil that hangs on guard over the bobber, and lunges at it. */
   private foil(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
@@ -730,19 +839,23 @@ export class MomentShow {
 
   // ---------------------------------------------------------------- the six, and the ship
 
-  private wave(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+  private wave(who: string, told: number, at: AtTheReel, isOwn: boolean): void {
     const { x, z } = at.bobber;
+    // A front of water, or from 3 on one of leaves.
+    const isGust = told >= 3;
+    const n = isGust ? told - 3 : told;
+    const colours = isGust ? LEAVES : FOAM;
     if (n === 2) {
       this.options.splash(x, z, 16, 1.5);
       this.options.ripple(x, z);
-      this.spray(x, at.bobber.y, z, 12, FOAM, { up: 2.4, out: 1.3 });
-      this.flash(at, FOAM);
+      this.spray(x, at.bobber.y, z, isGust ? 26 : 12, colours, { up: 2.4, out: 1.3 });
+      this.flash(at, colours);
       return;
     }
     const way = n === 1 ? 1 : -1;
     const right = this.options.right().clone().setY(0).normalize();
-    this.sound('momentWave', at, isOwn);
-    this.add(who, 'wave', 'moment-wave', 0, WAVE.seconds, at, (live) => {
+    this.sound(isGust ? 'momentGust' : 'momentWave', at, isOwn);
+    this.add(who, 'wave', isGust ? 'moment-leafwave' : 'moment-wave', 0, WAVE.seconds, at, (live) => {
       const t = live.age / live.lasts;
       const along = (t * 2 - 1) * WAVE.far * way;
       const { bobber } = live.at;
@@ -768,7 +881,7 @@ export class MomentShow {
           vz: right.z * way * 1.5,
           gravity: 4,
           life: between(0.4, 0.7),
-          ramp: FOAM,
+          ramp: colours,
           shapes: ['pair', 'dot', 'dot'],
         });
       }
@@ -812,14 +925,16 @@ export class MomentShow {
   }
 
   private falls(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
-    const isCrumb = n >= 2;
-    const colours = isCrumb ? SUNNY : DOUGH;
+    const of = (['dumpling', 'crumb', 'petal', 'letter'] as const)[n >> 1] ?? 'dumpling';
+    const isCrumb = of === 'crumb';
+    const colours = { dumpling: DOUGH, crumb: SUNNY, petal: PETALS, letter: DUST }[of];
     if (n % 2 === 0) {
-      this.sound(isCrumb ? 'momentCrumb' : 'momentDrops', at, isOwn);
+      const sounds = { dumpling: 'momentDrops', crumb: 'momentCrumb', petal: 'momentPetal' } as const;
+      this.sound(of === 'letter' ? 'momentThrown' : sounds[of], at, isOwn);
       const angle = between(0, Math.PI * 2);
       const [dx, dz] = [Math.cos(angle) * 1.5, Math.sin(angle) * 1.1];
-      const version = !isCrumb && random() < 0.5 ? 1 : 0;
-      const model = isCrumb ? 'moment-crumb' : 'moment-dumpling';
+      const version = (of === 'dumpling' || of === 'petal') && random() < 0.5 ? 1 : 0;
+      const model = `moment-${of}`;
       let isDown = false;
       this.add(who, 'falls', model, version, FALL.drops + FALL.stays, at, (live, delta) => {
         const { bobber } = live.at;
@@ -834,8 +949,8 @@ export class MomentShow {
         live.object.rotation.y = live.age * (t < 1 ? 5 : 0.8);
         // A little too large, so that one sees what it is.
         live.object.scale.setScalar(1.35);
-        if (isCrumb && random() < delta * 14 * this.options.sparks.share) {
-          this.mote(live.object, SUNNY);
+        if ((isCrumb || of === 'petal') && random() < delta * 14 * this.options.sparks.share) {
+          this.mote(live.object, colours);
         }
         if (t >= 1 && !isDown) {
           isDown = true;
@@ -1098,13 +1213,13 @@ export class MomentShow {
   }
 
   /** Two slippers go round the bobber on the water, one step and then the other. */
-  private slippers(who: string, at: AtTheReel, isOwn: boolean): void {
-    this.sound('momentHush', at, isOwn);
-    this.flash(at, NIGHT, 6);
+  private slippers(who: string, isIce: boolean, at: AtTheReel, isOwn: boolean): void {
+    this.sound(isIce ? 'momentIce' : 'momentHush', at, isOwn);
+    this.flash(at, isIce ? ICY : NIGHT, 6);
     if (this.live.some((one) => one.who === who && one.kind === 'tiptoe')) return;
     for (const side of [0, 1]) {
       let steps = 0;
-      this.add(who, 'tiptoe', 'moment-slipper', side, SHOES.stays, at, (live) => {
+      this.add(who, 'tiptoe', isIce ? 'moment-floe' : 'moment-slipper', side, SHOES.stays, at, (live) => {
         const { bobber } = live.at;
         const paces = live.age / SHOES.step + side;
         // Each stands while the other goes.

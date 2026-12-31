@@ -66,6 +66,7 @@ export const remembers = ({
   copies,
   gifts,
   finds,
+  parcels,
   tank,
 }: GearGives = {}): boolean =>
   [
@@ -88,6 +89,7 @@ export const remembers = ({
     copies,
     gifts,
     finds,
+    parcels,
     tank,
   ].some((one) => one !== undefined);
 
@@ -154,7 +156,7 @@ export function keptAfterCatch(
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // Full, it waits for a neighbour, or for what is to come up, for as long as it takes.
-  const waits = gives.copies ?? gives.gifts ?? gives.finds ?? gives.tank;
+  const waits = gives.copies ?? gives.gifts ?? gives.finds ?? gives.parcels ?? gives.tank;
   if (waits) {
     const turns = Math.min(waits.every, kept.turns + 1);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
@@ -296,6 +298,12 @@ export interface LeftView {
   left: number;
 }
 
+export interface ParcelView {
+  id: number;
+  x: number;
+  z: number;
+  left: number;
+}
 export type RodMessage =
   | { type: 'fed'; rodId: string; meals: number; grew?: string; full?: true }
   | { type: 'refused'; problem: RodProblem }
@@ -312,10 +320,14 @@ export type RodMessage =
   /** The small fish out of the bag that lie ready for this fight, the first to go first, and then those that went. */
   | { type: 'loaded'; fish: string[] }
   | { type: 'fired'; fish: string[] }
+  /** The parcels that lie on the shore for this player, and for how many milliseconds more. */
+  | { type: 'parcels'; all: ParcelView[] }
   | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
 
 const MOMENT_KINDS: readonly RodMomentKind[] = [
   'wave',
+  'signs',
+  'eclipse',
   'charge',
   'falls',
   'lamps',

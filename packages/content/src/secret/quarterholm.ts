@@ -11,7 +11,7 @@ import type { FishSecret } from '../types.ts';
  */
 export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
   'workaday-roach': {
-    habitats: ['blossom-pond', 'midsummer-pool', 'leaffall-tarn', 'ice-hole'],
+    habitats: ['blossom-pond', 'midsummer-pool', 'leaffall-tarn', 'ice-hole', 'under-the-ice'],
     share: 1,
     prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['drifter'], tempo: 0.45, stamina: 0.35 },
@@ -53,13 +53,13 @@ export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['leaper', 'diver'], tempo: 0.55, stamina: 0.6 },
   },
   'bobble-cod': {
-    habitats: ['ice-hole'],
+    habitats: ['ice-hole', 'under-the-ice'],
     share: 1,
     prefers: { season: ['winter'], bait: ['lugworm', 'eel-strip'] },
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.45, stamina: 0.45 },
   },
   'solstice-pike': {
-    habitats: ['ice-hole'],
+    habitats: ['ice-hole', 'under-the-ice'],
     share: 1,
     prefers: { season: ['winter'], time: ['dusk', 'night'], bait: ['glow-grub'] },
     fight: { behaviours: ['feinter', 'darter', 'sulker'], tempo: 0.65, stamina: 0.7 },
@@ -71,7 +71,7 @@ export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['darter'], tempo: 0.48, stamina: 0.3 },
   },
   yesterfin: {
-    habitats: ['odd-day'],
+    habitats: ['odd-day', 'spare-hour'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
     even: ['time'],

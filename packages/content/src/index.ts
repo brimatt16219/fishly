@@ -49,6 +49,7 @@ import { LENDING_FISH } from './fish/lendingRocks.ts';
 import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
+import { LONGWHILE_FISH } from './fish/longwhile.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
@@ -872,6 +873,7 @@ export const FISH: readonly FishSpecies[] = [
   ...BURNISHAW_FISH,
   ...HIGHLORN_FISH,
   ...GRACEFALL_FISH,
+  ...LONGWHILE_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

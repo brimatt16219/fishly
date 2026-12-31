@@ -349,7 +349,7 @@ import { Enough } from './Enough.ts';
 import { Evening } from './Evening.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
-import { Finds, hourNow, type Taken } from './Finds.ts';
+import { Finds, hourNow, inParcel, type Taken } from './Finds.ts';
 import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
 import { Fleeting } from './Fleeting.ts';
@@ -403,6 +403,7 @@ import { Offerings } from './Offerings.ts';
 import { OldPike } from './OldPike.ts';
 import { Opening } from './Opening.ts';
 import { Orchard } from './Orchard.ts';
+import { type ParcelRules, Parcels } from './Parcels.ts';
 import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
 import { casesOf, persuade } from './Persuading.ts';
@@ -1212,6 +1213,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     played: (seat) => this.firsts.did(seat, 'draughts'),
   });
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  private readonly parcels = new Parcels(this.around, seconds);
   private readonly copies = new Copies(this.around, this.rodWorks, seconds, (seat, fish) =>
     this.keepCopy(seat, fish),
   );
@@ -3603,6 +3605,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.firsts.gone(seat);
       this.swallow.left(seat);
       this.rodWorks.gone(seat);
+      this.parcels.gone(seat);
       this.copies.gone(seat);
       this.shots.gone(seat);
       this.tackle.gone(seat);
@@ -4276,6 +4279,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.takeFinds(seat);
     } else {
       this.landed(seat);
+      for (const one of this.parcels.take(seat)) this.keepFound(seat, one);
       this.questsAt(seat);
       this.temple.moved(seat);
       this.ledges.moved(seat);
@@ -5383,6 +5387,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private haul(seat: Seat, at: { x: number; z: number }): void {
     const { id: rodId, gives } = seat.host.working;
     const kept = this.rodWorks.of(seat.id, rodId);
+    if (gives?.parcels && kept.turns >= gives.parcels.every) this.sendParcel(seat, gives.parcels);
     if (!gives?.finds || kept.turns < gives.finds.every) return;
     const taken = seat.finds.haul(gives.finds, at, seat.host.level, hourNow());
     if (!taken) return;
@@ -5397,6 +5402,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
   }
 
+  /** The post has come: it lands on the shore, and whoever fishes has to walk over for it. */
+  private sendParcel(seat: Seat, parcels: ParcelRules): void {
+    const { id: rodId } = seat.host.working;
+    const spot = this.parcels.spotFor(seat, newSeed());
+    const taken = spot && seat.finds.haul(inParcel(parcels), spot, seat.host.level, hourNow());
+    if (!taken) return;
+    this.rodWorks.keep(seat.id, rodId, turned(this.rodWorks.of(seat.id, rodId)));
+    seat.host.showKept();
+    this.parcels.drop(seat, { ...taken, post: true }, parcels.stays);
+    this.rodWorks.showMoment(seat.id, 'parcel', 0, true);
+  }
+
   private dig(seat: Seat): void {
     if (seat.aboard) return;
     const taken = seat.finds.dig(seat.placed.x, seat.placed.z, seat.host.level);
@@ -5406,7 +5423,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Puts what a player found in their bag, saves it and tells their page. */
-  private keepFound(seat: Seat, { from, x, z, held, prize }: Taken): void {
+  private keepFound(seat: Seat, { from, x, z, held, prize, post }: Taken): void {
     const kept = held && seat.bag.keep(held);
     const sea = seat.finds.saved;
     const stock =
@@ -5423,6 +5440,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       x,
       z,
       ...(kept && { held: kept }),
+      ...(post && { post }),
       ...(stock && { stock }),
     };
     if (from === 'chest' && seat.finds.chests === this.keyChest(seat)) message.key = true;
