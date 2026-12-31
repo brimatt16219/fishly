@@ -215656,7 +215656,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-south__0",
-     "triangles": 7019,
+     "triangles": 7103,
      "min": [
       -61.4,
       -6.5,
@@ -215684,7 +215684,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-middle__0",
-     "triangles": 8203,
+     "triangles": 8257,
      "min": [
       -39.4,
       -6.5,
@@ -215712,7 +215712,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-cut__0",
-     "triangles": 3145,
+     "triangles": 3163,
      "min": [
       22.269,
       -6.5,
@@ -215740,7 +215740,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-glass__0",
-     "triangles": 2434,
+     "triangles": 2446,
      "min": [
       22.6,
       -6.5,
@@ -215768,7 +215768,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-pipes__0",
-     "triangles": 6694,
+     "triangles": 6784,
      "min": [
       -39.4,
       -6.5,
@@ -215824,7 +215824,7 @@
    "variants": [
     {
      "node": "isle-thunderhearth-back__0",
-     "triangles": 1687,
+     "triangles": 1699,
      "min": [
       -118.232,
       -6.5,

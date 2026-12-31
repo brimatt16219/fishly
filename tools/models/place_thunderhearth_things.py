@@ -118,7 +118,7 @@ def sea_arch(m, v):
 @thing("flint-organ", 1)
 def organ(m, v):
     """The Organ: the tallest of the columns, in ranks like the pipes of one, lit from below where a breath of the mountain comes up."""
-    faces = Faces()
+    faces, glow = Faces(), Faces()
     for i in range(31):
         t = i / 30 * 2 - 1
         x = t * 11.5
@@ -130,10 +130,9 @@ def organ(m, v):
             colours = (("flintStoneLight", "flintStone", "flintStoneDark"), ("flintAshLight", "flintStoneLight", "flintStone"), ("flintStoneLight", "flintStoneDark", "flintStone"))[int(dice(i, row, 3) * 3)]
             hexagon(faces, x, z, 0.62, high, -0.3, dice(i, row, 4), colours, (0, 1) if abs(t) < 0.9 else None)
             if row and i % 3 == 1:
-                hexagon(faces, x, z, 0.34, high + 0.02, high - 0.05, 0, ("lavaOrange", "lavaRed"), None)
+                hexagon(glow, x, z, 0.38, high + 0.02, high - 0.05, 0, ("lavaOrange", "lavaRed"), None)
     faces.put(m)
     # The breath that comes up between the pipes: seams of fire in the joints, which are what one sees of it by night.
-    glow = Faces()
     for i in range(0, 30, 2):
         t = (i + 0.5) / 30 * 2 - 1
         x, tall = t * 11.5, (15.5 - 9.5 * abs(t) ** 1.3) * (0.16 + 0.34 * dice(i, 81))

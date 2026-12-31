@@ -102,8 +102,8 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'shall-we-rod': [by(['dusk'], 45), rare(24), giants(6)],
   'fine-point-rod': [row(16), rare(8, 'epic'), clean(80)],
   // ---- Thunderhearth
-  'stand-back-rod': [lava(35), any(115), giants(3)],
-  'happy-medium-rod': [clean(60), lava(30), rare(18)],
+  'stand-back-rod': [kilos(4_000), any(115), giants(3)],
+  'happy-medium-rod': [clean(60), by(['dawn', 'dusk'], 45), rare(18)],
   'touch-and-go-rod': [row(14), clean(65), rare(6, 'epic')],
   'twice-in-one-place-rod': [under(['storm', 'rain'], 60), rare(10, 'epic'), giants(8)],
   // ---- Longwhile

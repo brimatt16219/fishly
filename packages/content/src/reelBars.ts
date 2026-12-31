@@ -2581,11 +2581,11 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // ------------------------------------------------ Thunderhearth: copper, glass and what falls on them
   // Red, with a fuse.
   'stand-back-rod': {
-    rim: 'C',
-    track: 'k',
-    rest: 'R',
-    fill: 'r',
-    grain: 'o',
+    rim: 'O',
+    track: 'K',
+    rest: 'S',
+    fill: 'o',
+    grain: 'G',
     weave: WEAVE.rungs,
     mark: 'g',
     fish: FISH.round,
@@ -2605,11 +2605,11 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'happy-medium-rod': {
     rim: 'O',
     track: 'C',
-    rest: 'B',
+    rest: 'c',
     fill: 'b',
-    grain: 'h',
+    grain: 'Y',
     weave: WEAVE.plain,
-    mark: 'I',
+    mark: 'i',
     fish: FISH.plain,
     cap: art(
       '..BB../..cc../..cc../.BBBB./.cccc./.gggg./gyWWyg/gyWWyg/.gggg./.cccc./.BBBB./..cc../..cc../..BB..',
@@ -2627,7 +2627,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'touch-and-go-rod': {
     rim: 't',
     track: 'X',
-    rest: 'u',
+    rest: 'U',
     fill: 'F',
     grain: 'W',
     weave: WEAVE.slant,
@@ -2649,9 +2649,9 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'twice-in-one-place-rod': {
     rim: 'O',
     track: 'x',
-    rest: 'V',
+    rest: 'q',
     fill: 'v',
-    grain: 'W',
+    grain: 'I',
     weave: WEAVE.slant,
     mark: 'g',
     fish: FISH.finned,

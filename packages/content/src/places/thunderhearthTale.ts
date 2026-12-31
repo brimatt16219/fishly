@@ -101,6 +101,10 @@ export const THUNDERHEARTH_FOLK: readonly Townsperson[] = [
         greet: 'In the middle! Look at you.',
         line: 'I tell everybody about you now. I say, there was one who stood in the middle, and look.',
       },
+      {
+        when: { time: ['night'] },
+        line: 'You need no lantern on the river. It is the only river I know that one can read by.',
+      },
     ],
   }),
   by(61.6, -66.2, {

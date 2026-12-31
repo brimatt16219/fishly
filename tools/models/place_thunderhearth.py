@@ -339,11 +339,11 @@ def columns(m, part, key, seed):
         if not mine[i]:
             continue
         # Now and then the breath of the mountain shows in a joint, for the night.
-        if (i + seed) % 8 == 3 and not near_stair(x, z, 1.6):
+        if (i + seed) % 4 == 1 and not near_stair(x, z, 1.6):
             sx, sz = -nz, nx
             for k in range(3):
                 y0, y1 = foot + high * k / 3 * 0.8 + 0.1, foot + high * (k + 1) / 3 * 0.8
-                s0, s1, w = 0.75 + 0.2 * (dice(i, k, 31) - 0.5), 0.75 + 0.2 * (dice(i, k + 1, 31) - 0.5), 0.12 - 0.03 * k
+                s0, s1, w = 0.75 + 0.2 * (dice(i, k, 31) - 0.5), 0.75 + 0.2 * (dice(i, k + 1, 31) - 0.5), 0.17 - 0.04 * k
                 p = lambda s, y: (x + nx * 1.12 + sx * s, y, z + nz * 1.12 + sz * s)
                 glow.add(("lavaGold", "lavaOrange", "lavaRed")[k], [p(s0 - w, y0), p(s0 + w, y0), p(s1 + w * 0.7, y1), p(s1 - w * 0.7, y1)], (nx, 0.3, nz))
         step = 0.0 if near_stair(x, z, 0.4) else 0.1 + 0.1 * dice(i, seed)
