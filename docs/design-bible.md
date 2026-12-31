@@ -342,6 +342,41 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **To wear and to have:** the Dawn feather, a snow hood, a rope and bell; the evening bell and a stone by itself for the house. Three hidden places.
 - **Four rods,** by the table in "Rods with a moment".
 
+#### Gracefall, the ruined palace (theme decided 2026-12-30; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-30:** two moods in one, overgrown and peaceful, and grand and sad; a great broken dome seen from far out at sea; statues that change places while nobody looks and lead to hidden things; a hedge maze laid out anew each game day with a prize pool in its middle; long still pools whose fish are seen as shadows; the four rods of the table in "Rods with a moment". No stone hand, no dance. The name and everything else here is **proposed**. Built in task 5.140.
+
+```
+   N              .-~ the Gatecrasher, a tree ~-.
+        ________  (   THE OPEN BALLROOM   )        .--.
+   w   |THE LONG|__(  under the dome, 78 m )_ rose (Dull-)
+       |GALLERY  __  rain on its floor    __|court \stone/
+       '-=stair='   '------==stairs==-----'  =stair= '==' 
+   .-------.   |door|      8 m           .-----------.
+   |  The  |        .-. | long | .-.  L  |  THE      |
+   |Unmoved|  L     | | | water| | |     = TURNABOUT |
+   |garden |        | | |      | | |     |  a maze   |
+   '-------'   3 m  '-' |______| '-'  L  '---=-------'
+     ~ ~ ~ ~ \       CARRIAGE STEPS    /  ~ ~ ~ ~
+    ( Turnturtle )==| landing 1.2 m |        o   o
+    (  a boat    )  '------==------'  fallen o  Seven o
+                                  '=columns=o  Alone  o      S
+      L: where a statue may stand, two or three in each district
+```
+
+- **Where:** round (-290, -582), radius 108. That is where the Unmoved and Dullstone lay, 86 and 77 m off, and it is the only free water near any of the four that is wide enough: Rosewater is 62 m away to the east, Quarterholm 61 m to the north-west. Turnturtle and Seven Alone come from farther off.
+- **Levels:** 12 to 150 by its old places. What is new on it is for levels 80 to 130. Its ground is open to everybody.
+- **Three heights:** the Carriage Steps by the sea (1.2 m), the gardens (3 m), and the palace on its terrace (8 m).
+- **The great dome** is 60 m wide and stands 78 m over the sea, more than any mountain of the game. The north and west of its shell stand, green copper outside, and night blue with gold stars inside. The south and east are gone but for bare gilded ribs, which keep its shape against the sky, so the usual camera looks into it.
+- **The Gatecrasher** is the tree that came to the last ball without being asked, through the floor. Its crown fills the hole in the dome.
+- **Its districts:** the Open Ballroom, with rain standing on its floor; the Long Gallery, half a roof, gold frames, faded banners and dusty chandeliers; the Rose Court; the Still Waters, one long water that holds the dome upside down and two narrow ones beside it; the Turnabout, the maze; the Carriage Steps with the landing.
+- **The old places:** the Unmoved is the palace's west garden, with its nights as ever. Dullstone is a dull rock off the north-east shore, over a bridge, its geode inside. Seven Alone lies in the sea in the south-east and is reached dry over a row of fallen columns, which ends at its first rock and nowhere else, so that the post still has to go by rod. Turnturtle lies in the bay in the south-west and turns over there, with the five cave pieces and eight oars. Each keeps its people, fish, quests, hidden things and a landing.
+- **The Listeners:** six statues of guests and ten low plinths. One goes to another plinth only while nobody is near enough to see either. The server decides it, the same for everybody. Under each statue's feet a line is cut, to be read only while the plinth is empty; seven of the ten make the secret. So nobody has to wait for a certain statue, and nobody who stands and looks can keep the secret from the others. Each also looks at something hidden.
+- **The Turnabout:** eleven by eleven walks, 2.6 m wide, from the number of the game day alone, by the same rule on the page and in the room. Two gates, a prize pool in the middle. Whoever is within when the day changes keeps the maze they went into until they are out of it; only then do they get the new one. So nobody is shut in or pushed.
+- **The still pools** show their fish as shadows, in three sizes and three ways of moving. A cast beside one is a cast for a fish of that size. The page is told the size and the way it moves, never the fish.
+- **Rooms:** the Cloakroom behind a sealed door in the terrace wall, where the guests' coats still hang. Dullstone's geode stays the other.
+- **The tale, Regrets Only:** the last ball never ended, since one invitation was never answered, and the steward would not put out the lights before the list was done. It goes by all four old places and ends under the dome.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
