@@ -17,6 +17,8 @@ import {
   type SchoolMessage,
   type SchoolProblem,
   type SchoolRequest,
+  type StarTip,
+  starTips,
   whyNoLesson,
   writeSchool,
 } from '@fishly/shared';
@@ -44,6 +46,7 @@ export interface SchoolHost {
   give(seat: Seat, record: QuestRecord, relicId: string): void;
   /** They passed a lesson, for a step of a quest that asks for it. */
   passed(seat: Seat, lesson: LessonId): void;
+  random(): number;
 }
 
 interface Under {
@@ -220,9 +223,17 @@ export class School {
       type: 'ended',
       lesson: 'telescope',
       passed: true,
-      ...(pays && { first: true }),
+      ...(pays && { first: true, ...this.tip(seat) }),
     });
     this.greet(seat);
+  }
+
+  /** When some rare fish or other comes, in a sea they have the level for. */
+  private tip(seat: Seat): { comes: StarTip } | undefined {
+    const { fish, secrets, areas } = this.room.content;
+    const tips = starTips(fish, secrets, areas, seat.host.level);
+    const comes = tips[Math.floor(this.host.random() * tips.length)];
+    return comes && { comes };
   }
 
   private record(report: Report): QuestRecord {

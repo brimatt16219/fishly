@@ -3,6 +3,9 @@ import { isOnFlight, ROOM, type SwingNow, swingWays, swungBy } from '@fishly/sha
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
+/** A flight that is put where it lies has arrived a little before now, however seconds are rounded. */
+const ARRIVED = 0.05;
+
 export interface DuskquillHost {
   clock(): number;
   /** The middle of a room, on the sea's map. */
@@ -46,7 +49,7 @@ export class Duskquill {
       const { lie, at } = this.flights[i] as SwingNow;
       // The first of all sets out from now on, not at once for whoever comes in.
       if (at === Number.NEGATIVE_INFINITY) {
-        this.flights[i] = { lie, at: now - stairs.goes };
+        this.flights[i] = { lie, at: now - stairs.goes - ARRIVED };
         return;
       }
       if (now - at < stairs.goes + flight.rests) return;
@@ -62,7 +65,7 @@ export class Duskquill {
 
   /** For looking at it: both lie this way and have just arrived. */
   force(lie: 0 | 1): void {
-    const at = this.host.clock() - this.rules.stairs.goes;
+    const at = this.host.clock() - this.rules.stairs.goes - ARRIVED;
     this.flights.forEach((_, i) => {
       this.flights[i] = { lie, at };
     });

@@ -6,6 +6,7 @@ import { gearOf } from './gear.ts';
 import { starOn, threeOn } from './moments.ts';
 import { NO_HELP, type ReelSetup, type ReelState, reelSetup, startReel, stepReel } from './reel.ts';
 import { playWithoutSteering } from './reelBot.ts';
+import { weatherKind } from './weather.ts';
 
 const rodOf = (id: string) => {
   const rod = RODS.find((one) => one.id === id);
@@ -33,7 +34,6 @@ function plays(setup: ReelSetup, steps: number, play: Play = {}): ReelState {
   while (state.step < steps) {
     state.progress = 0.4;
     state.bar = bar(state);
-    state.velocity = 0;
     stepReel(state, setup, state.bar + off(state), hand && state.step % 2 === 0, false);
     each?.(state, state.progress - 0.4);
   }
@@ -75,18 +75,16 @@ describe('the pale fish of As I Recall', () => {
   if (echo?.kind !== 'echo') throw new Error('no echo');
 
   it('swims after the other, and brings more while the bar covers both', () => {
-    let [least, most] = [1, 0];
-    plays(setup, 300, {
-      off: ({ step }) => (step < 60 ? 0 : 0),
-      each: ({ step }, gained) => {
-        if (step < 100) return;
-        least = Math.min(least, gained);
-        most = Math.max(most, gained);
-      },
-    });
-    expect(most).toBeGreaterThan(0);
-    const without = plays({ ...setup, moments: [] }, 1);
-    expect(without.moments).toBeUndefined();
+    const gainOf = (one: ReelSetup): number => {
+      let last = 0;
+      plays(one, 300, {
+        each: (_, gained) => {
+          last = gained;
+        },
+      });
+      return last;
+    };
+    expect(gainOf(setup)).toBeGreaterThan(gainOf({ ...setup, moments: [] }) * 1.05);
   });
 
   it('brings nothing to whoever only has the pale one', () => {
@@ -119,10 +117,10 @@ describe('the three places of One of Three', () => {
         }
         return bar;
       },
-      // Whoever goes there has the fish: it takes shelter as well.
-      off: (now) => -(now.moments?.shift ?? 0),
+      // Whoever goes there has the fish, which takes shelter as well. The others lose sight of it.
+      off: (now) => (toSafe ? -(now.moments?.shift ?? 0) : 0.5 - now.bar),
       each: (now, gained) => {
-        if (own(now).at !== now.step) return;
+        if (own(now).at !== now.step - 1) return;
         if (gained > 0) won++;
         else lost++;
       },
@@ -131,10 +129,8 @@ describe('the three places of One of Three', () => {
   };
 
   it('pay whoever finds the safe one, and cost whoever stands on another', () => {
-    expect(goes(true)).toMatchObject({ lost: 0 });
-    expect(goes(true).won).toBe(5);
-    expect(goes(false)).toMatchObject({ won: 0, done: 0 });
-    expect(goes(false).lost).toBe(5);
+    expect(goes(true)).toEqual({ won: 5, lost: 0, done: 5 });
+    expect(goes(false)).toEqual({ won: 0, lost: 5, done: 0 });
   });
 
   it('are seen in time, one of them safe, and not always the same', () => {
@@ -187,7 +183,7 @@ describe('the four rods of Duskquill', () => {
     (id) => {
       const gear = gearOf(
         { rod: rodOf(id), enchants: [], charms: [] },
-        { area: 'far-isles', time: 'day', streak: 0 },
+        { area: 'far-isles', time: 'day', streak: 0, sky: weatherKind(CONTENT.weather, 'clear') },
       );
       let [landed, fights] = [0, 0];
       for (const [seed, { id: fish }] of HARD.filter((_, i) => i % 6 === 0).entries()) {

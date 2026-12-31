@@ -1,4 +1,15 @@
-import { LESSONS, type Lesson, type LessonId, type SchoolRules } from '@fishly/content';
+import {
+  type Area,
+  type AreaId,
+  LESSONS,
+  type Lesson,
+  type LessonId,
+  type RarityId,
+  type SchoolRules,
+  type TimeOfDay,
+  type Weather,
+} from '@fishly/content';
+import type { FishSecret } from '@fishly/content/secret';
 import type { QuestRecord } from './quests.ts';
 import { pick, type Random, stream } from './random.ts';
 
@@ -272,6 +283,32 @@ export function readSchoolRequest(value: unknown): SchoolRequest | undefined {
 }
 
 /** From the room, on the same channel as the stairs. */
+/** Not which fish it is: only how rare, in which sea, and what it waits for. */
+export interface StarTip {
+  area: AreaId;
+  rarity: RarityId;
+  time?: readonly TimeOfDay[];
+  weather?: readonly Weather[];
+}
+
+/** The fish that the stars know something about, for a player of this level. */
+export function starTips(
+  fish: readonly { id: string; area: AreaId; rarity: RarityId }[],
+  secrets: Readonly<Record<string, Pick<FishSecret, 'prefers' | 'only'>>>,
+  areas: readonly Pick<Area, 'id' | 'levels'>[],
+  level: number,
+): StarTip[] {
+  const near = new Set(
+    areas.filter(({ levels }) => levels && levels.from <= level).map(({ id }) => id),
+  );
+  return fish.flatMap(({ id, area, rarity }) => {
+    const { only, prefers: { time, weather } = {} } = secrets[id] ?? {};
+    if (only || !near.has(area) || !(rarity === 'epic' || rarity === 'legendary')) return [];
+    if (!time && !weather) return [];
+    return [{ area, rarity, ...(time && { time }), ...(weather && { weather }) }];
+  });
+}
+
 export type SchoolMessage =
   /** They stand on the Riding Book, or are off it again; or why they are not. */
   | { type: 'aboard'; id: string }
@@ -289,5 +326,12 @@ export type SchoolMessage =
     }
   | { type: 'marked'; right: boolean }
   /** `first`: a lesson passed for the first time, or a night that paid. */
-  | { type: 'ended'; lesson: LessonKind; passed: boolean; first?: true }
+  | {
+      type: 'ended';
+      lesson: LessonKind;
+      passed: boolean;
+      first?: true;
+      /** What the telescope tells after a night that paid: when a rare fish comes, and where. */
+      comes?: StarTip;
+    }
   | { type: 'refused'; problem: SchoolProblem };

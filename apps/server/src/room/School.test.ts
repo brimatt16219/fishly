@@ -1,4 +1,5 @@
 import { DUSKQUILL_RULES, INSIDE_ROOMS, type LessonId, RELICS } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import { type QuestRecord, SCHOOL_RECORD, type SchoolMessage } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import type { Around } from './around.ts';
@@ -27,7 +28,12 @@ function room({
   } as unknown as Seat;
   const store = { setQuest: (_: string, record: QuestRecord) => kept.push(record) };
   const around = {
-    content: { duskquill: DUSKQUILL_RULES },
+    content: {
+      duskquill: DUSKQUILL_RULES,
+      fish: CONTENT.fish,
+      secrets: CONTENT.secrets,
+      areas: CONTENT.areas,
+    },
     send: (_: Seat, __: string, message: SchoolMessage) => said.push(message),
     write: (_: Seat, run: (to: typeof store, who: string) => void) => run(store, 'who'),
   };
@@ -48,6 +54,7 @@ function room({
       got.relics.push(relic);
     },
     passed: (_, lesson) => got.lessons.push(lesson),
+    random: () => 0.5,
   });
   school.arrived(seat, [
     {

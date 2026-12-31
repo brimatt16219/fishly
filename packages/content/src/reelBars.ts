@@ -2676,7 +2676,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'eternal-student-rod': {
     rim: 'R',
     track: 'N',
-    rest: 'j',
+    rest: 'J',
     fill: 'w',
     grain: 'M',
     weave: WEAVE.rungs,
@@ -2720,7 +2720,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   'one-of-three-rod': {
     rim: 'U',
     track: 'X',
-    rest: 'u',
+    rest: 'D',
     fill: 'y',
     grain: 'h',
     weave: WEAVE.dots,

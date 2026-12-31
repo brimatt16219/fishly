@@ -1067,6 +1067,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     passed: (seat, lesson) =>
       this.quest(seat, { type: 'acted', act: `lesson-${lesson}`, count: 1 }),
+    random: Math.random,
   });
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
@@ -1261,7 +1262,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roll: Math.random,
     addDecor: (seat, id) => seat.hall.addDecor(id),
   });
-  private readonly drinks = new Drinks(this.around);
+  private readonly drinks = new Drinks(this.around, undefined, undefined, (seat, lesson) =>
+    this.school.hasPassed(seat, lesson),
+  );
   private readonly toys = new Toys(this.around, {
     now: seconds,
     isOut: (seat) => this.outOfDoors(seat) === undefined,

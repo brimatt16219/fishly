@@ -1,4 +1,11 @@
-import { type Drink, drinkPrice, type GearGives } from '@fishly/content';
+import {
+  BREWERS,
+  type Drink,
+  drinkPrice,
+  type GearGives,
+  type LessonId,
+  SPELL_REST,
+} from '@fishly/content';
 import {
   DRINK_RECORD,
   type DrinkMessage,
@@ -20,6 +27,8 @@ interface Kept {
   drunk: number;
   /** Until when each drink helps, in seconds since 1970, so that it runs on while they are away. */
   untils: Map<string, number>;
+  /** When they may say the next small spell. */
+  rests: number;
   daft?: { pose: string; until: number; again: number } | undefined;
 }
 
@@ -33,11 +42,18 @@ export class Drinks {
   private readonly room: Around;
   private readonly now: () => number;
   private readonly random: () => number;
+  private readonly hasPassed: (seat: Seat, lesson: LessonId) => boolean;
 
-  constructor(room: Around, now: () => number = () => Date.now() / 1000, random = Math.random) {
+  constructor(
+    room: Around,
+    now: () => number = () => Date.now() / 1000,
+    random = Math.random,
+    hasPassed: (seat: Seat, lesson: LessonId) => boolean = () => false,
+  ) {
     this.room = room;
     this.now = now;
     this.random = random;
+    this.hasPassed = hasPassed;
   }
 
   private drinkOf(id: string): Drink | undefined {
@@ -53,6 +69,7 @@ export class Drinks {
     this.kept.set(seat.id, {
       drunk: record?.count ?? 0,
       untils: readUntils(record?.found ?? [], this.now()),
+      rests: this.restsUntil(record?.found ?? []),
     });
     this.greet(seat);
   }
@@ -74,14 +91,47 @@ export class Drinks {
     const kept = this.kept.get(seat.id);
     const drink = request && this.drinkOf(request.drink);
     if (!request || !kept || !drink || drink.byRod) return;
-    const problem = this.pour(seat, kept, drink, request.brew === true);
+    const problem = drink.spell
+      ? this.say(seat, kept, drink, drink.spell)
+      : this.pour(seat, kept, drink, request.brew === true);
     if (problem) this.tell(seat, { type: 'refused', problem });
+  }
+
+  /** Whoever comes back rests on from the spell that is still on them, so leaving gains nothing. */
+  private restsUntil(found: readonly string[]): number {
+    let rests = 0;
+    for (const [id, until] of readUntils(found, this.now())) {
+      const drink = this.drinkOf(id);
+      if (drink?.spell) rests = Math.max(rests, until - drink.seconds + SPELL_REST);
+    }
+    return rests;
+  }
+
+  /** A small spell of the castle school: free, said anywhere on foot or afloat, and then not for a while. */
+  private say(seat: Seat, kept: Kept, drink: Drink, lesson: LessonId): DrinkProblem | undefined {
+    const now = this.now();
+    if (!this.hasPassed(seat, lesson)) return 'lesson';
+    if (kept.rests > now) return 'rests';
+    kept.rests = now + SPELL_REST;
+    kept.untils.set(drink.id, now + drink.seconds);
+    const found = untilsKept(kept.untils, now);
+    const record = { ...newQuest(DRINK_RECORD), count: kept.drunk, found };
+    this.room.write(seat, (store, who) => store.setQuest(who, record));
+    this.tell(seat, { type: 'drank', drink: drink.id });
+    this.greet(seat);
+    return undefined;
   }
 
   private pour(seat: Seat, kept: Kept, drink: Drink, isBrewed: boolean): DrinkProblem | undefined {
     const { room } = this;
     if (room.isTrading(seat)) return 'trading';
-    if (!room.content.pourers.some((person) => room.standsBy(seat, person))) return 'away';
+    const pourers = room.content.pourers.filter((person) => room.standsBy(seat, person));
+    if (pourers.length === 0) return 'away';
+    const mayPour = (person: string) => {
+      const lesson = BREWERS[person];
+      return !lesson || this.hasPassed(seat, lesson);
+    };
+    if (!pourers.some(mayPour)) return 'lesson';
     const { gives } = drink;
     if (!seat.host.idle || room.isAtHelm(seat)) return 'busy';
     const brew = isBrewed ? drink.brew : undefined;

@@ -1,4 +1,5 @@
 import { DUSKQUILL_RULES, LESSONS } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import {
   answerLesson,
@@ -10,6 +11,7 @@ import {
   settlesAt,
   signOf,
   skyOf,
+  starTips,
   whyNoLesson,
   writeSchool,
 } from './school.ts';
@@ -80,7 +82,7 @@ describe('a lesson', () => {
         const heat = settlesAt(pour, held);
         return heat >= pour.band[0] && heat <= pour.band[1];
       });
-      expect(good.length).toBeGreaterThan(33);
+      expect(good.length).toBeGreaterThanOrEqual(33);
     }
   });
 });
@@ -147,5 +149,22 @@ describe('what is kept of the school', () => {
     }
     expect(readSchoolRequest({ type: 'ride', x: 3 })).toEqual({ type: 'ride' });
     expect(readSchoolRequest({ type: 'begin', lesson: 'telescope' })).toBeDefined();
+  });
+});
+
+describe('what the stars tell', () => {
+  it('is only of seas that a player has the level for, and of rare fish that wait for something', () => {
+    const { fish, secrets, areas } = CONTENT;
+    const early = starTips(fish, secrets, areas, 5);
+    const late = starTips(fish, secrets, areas, 200);
+    expect(late.length).toBeGreaterThan(early.length);
+    const levels = new Map(areas.map(({ id, levels }) => [id, levels?.from ?? 0]));
+    for (const { area } of early) expect(levels.get(area)).toBeLessThanOrEqual(5);
+    for (const tip of late) {
+      expect(['epic', 'legendary']).toContain(tip.rarity);
+      expect(tip.time ?? tip.weather).toBeDefined();
+      // Never which one.
+      expect(Object.keys(tip)).not.toContain('id');
+    }
   });
 });

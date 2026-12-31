@@ -151,7 +151,7 @@ const SCHOOL: SchoolRules = {
     pours: [
       { band: [0.56, 0.74], rate: 0.16, quickens: 0.03, coasts: 0.08 },
       { band: [0.66, 0.8], rate: 0.2, quickens: 0.06, coasts: 0.12 },
-      { band: [0.78, 0.9], rate: 0.12, quickens: 0.12, coasts: 0.16 },
+      { band: [0.77, 0.91], rate: 0.12, quickens: 0.12, coasts: 0.16 },
     ],
   },
   stars: { points: [4, 5, 6], others: 7 },

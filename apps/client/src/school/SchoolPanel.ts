@@ -22,7 +22,7 @@ import {
   skyBoard,
   starSpot,
 } from './boards';
-import { lessonName, lessonWords, OPENS, OVER } from './words';
+import { lessonName, lessonWords, OPENS, OVER, tipWords } from './words';
 
 export interface SchoolPanelOptions {
   request: (request: SchoolRequest) => void;
@@ -346,7 +346,7 @@ export class SchoolPanel extends ListPanel {
     };
   }
 
-  private drawEnd({ lesson, passed, first }: Ended): ListPage {
+  private drawEnd({ lesson, passed, first, comes }: Ended): ListPage {
     const again = this.goButton(passed ? 'Once more' : 'Try again', () =>
       this.options.request({ type: 'begin', lesson: lesson as LessonKind }),
     );
@@ -358,7 +358,7 @@ export class SchoolPanel extends ListPanel {
     return {
       title: passed ? 'Passed' : 'Not yet',
       line: lessonName(lesson),
-      body: [this.text(words)],
+      body: [this.text(words), ...(comes ? [this.text(tipWords(comes))] : [])],
       foot: [again],
     };
   }

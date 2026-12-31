@@ -139,6 +139,10 @@ export const DUSKQUILL_FOLK: readonly Townsperson[] = [
         when: { done: TALE },
         line: 'There is a higher lesson, at the slab by the door. It is the same thing, only from the other end.',
       },
+      {
+        when: { doing: TALE },
+        line: 'You press too hard. Everybody does in the first year. The sign is not going to run away.',
+      },
     ],
   }),
   within(STILLROOM, -1.8, -2.8, {

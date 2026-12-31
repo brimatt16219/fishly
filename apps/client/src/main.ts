@@ -121,6 +121,7 @@ import {
   SHRINE,
   SLEEPER,
   SOCIAL,
+  SPELLS,
   SPYGLASS,
   STORM,
   SUPPER_TALK,
@@ -2196,6 +2197,11 @@ async function start(): Promise<void> {
     parts: () => bagPanel.view?.pouch ?? {},
     came: (n) => {
       overheadDue = { kind: 'drink', n };
+    },
+    hasPassed: (lesson) => school.has(lesson),
+    said: () => {
+      const { x, y, z } = player.position;
+      specialBurst(sparks, x, y + 1.2, z, ALTAR_LIGHT, false);
     },
     changed: () => {
       if (nowPanel.isOpen) nowPanel.refresh();
@@ -6091,6 +6097,8 @@ async function start(): Promise<void> {
   const hasEarned = (earn: Parameters<typeof isEarned>[0]): boolean =>
     isEarned(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds());
   const social = new SocialSide({
+    spells: () => SPELLS.filter(({ spell }) => spell && school.has(spell)),
+    saySpell: (drink) => link.askDrink({ drink }),
     wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),

@@ -1,4 +1,5 @@
 import { INNS } from './inns.ts';
+import type { LessonId } from './schoolTypes.ts';
 
 /**
  * Potions that help for a time and drinks that are only daft (task 5.79).
@@ -18,6 +19,11 @@ export interface Drink {
   seconds: number;
   /** Nobody pours it: it comes with a catch, on the rod for it. Only the last of these helps. */
   byRod?: true;
+  /**
+   * No drink at all, but a small spell from the castle school of Duskquill: whoever has passed this
+   * lesson says it wherever they are, for nothing, and then has to rest (`SPELL_REST`).
+   */
+  spell?: LessonId;
   gives:
     | {
         /** Counts with all other luck of the moment, under its cap of twice. */
@@ -65,6 +71,38 @@ const ROD_DRINKS: readonly Drink[] = [
 }));
 export const FROM_THE_STRAW: readonly string[] = ROD_DRINKS.map(({ id }) => id);
 
+/** Seconds from one small spell until the next, whichever it is. */
+export const SPELL_REST = 600;
+/** What the three first lessons of the castle school teach on the side. Each helps less than any potion. */
+export const SPELLS: readonly Drink[] = [
+  {
+    id: 'spell-after-you',
+    name: 'After You',
+    words: 'You say it to the water, politely. Bites come a little sooner for two minutes.',
+    spell: 'signs',
+    gives: { wait: 0.92 },
+  },
+  {
+    id: 'spell-second-helping',
+    name: 'Second Helping',
+    words: 'Whatever is down there eats up. Giants come a little more often for two minutes.',
+    spell: 'kettle',
+    gives: { giants: 1.2 },
+  },
+  {
+    id: 'spell-borrowed-light',
+    name: 'Borrowed Light',
+    words: 'One star, to be given back. A little more luck for two minutes, never past twice.',
+    spell: 'stars',
+    gives: { luck: 1.1 },
+  },
+].map((one) => ({
+  ...one,
+  spell: one.spell as LessonId,
+  price: { base: 0, level: 0 },
+  seconds: 120,
+}));
+
 export const DRINKS: readonly Drink[] = [
   {
     id: 'clover-fizz',
@@ -110,10 +148,18 @@ export const DRINKS: readonly Drink[] = [
     gives: { daft: 'stone' },
   },
   ...ROD_DRINKS,
+  ...SPELLS,
 ];
 
-/** Who pours them: Nell on the first beach, and the keeper of every inn. */
-export const POURERS: readonly string[] = ['nell', ...INNS.map(({ person }) => person)];
+/** Who lets a player brew at their kettles only once they have passed the lesson for it. */
+export const BREWERS: Readonly<Record<string, LessonId>> = { 'bartholomew-scald': 'kettle' };
+
+/** Who pours them: Nell on the first beach, the keeper of every inn, and whoever teaches it. */
+export const POURERS: readonly string[] = [
+  'nell',
+  ...INNS.map(({ person }) => person),
+  ...Object.keys(BREWERS),
+];
 
 export const drinkPrice = ({ price }: Drink, level: number): number =>
   price.base + price.level * level;

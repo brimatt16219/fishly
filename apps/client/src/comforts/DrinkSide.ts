@@ -1,4 +1,13 @@
-import { DRINKS, type Drink, drinkPrice, FROM_THE_STRAW, PARTS, POURERS } from '@fishly/content';
+import {
+  BREWERS,
+  DRINKS,
+  type Drink,
+  drinkPrice,
+  FROM_THE_STRAW,
+  type LessonId,
+  PARTS,
+  POURERS,
+} from '@fishly/content';
 import type { DrinkMessage, DrinkProblem, DrinkRequest } from '@fishly/shared';
 import type { TalkExtra } from '../quests/QuestTalk';
 
@@ -8,6 +17,8 @@ const PROBLEMS: Readonly<Record<DrinkProblem, string>> = {
   coins: 'You have not the coins for that.',
   parts: 'You have not all that goes into it.',
   busy: 'Finish what you are doing first.',
+  lesson: 'Pass the lesson for it first, in Duskquill Castle.',
+  rests: 'Not again so soon. A small spell needs ten minutes to come back.',
 };
 
 const OFFERED = 'All of it is made here, and most of it on purpose. What will you have?';
@@ -16,6 +27,10 @@ export interface DrinkSideOptions {
   ask: (request: DrinkRequest) => void;
   say: (words: string, seconds?: number) => void;
   play: (effect: 'fightGives') => void;
+  /** Whether they have passed a lesson of the castle school. */
+  hasPassed: (lesson: LessonId) => boolean;
+  /** They said a small spell: something is to be seen of it. */
+  said: () => void;
   level: () => number;
   coins: () => number;
   /** What parts the player has, by id. */
@@ -27,9 +42,14 @@ export interface DrinkSideOptions {
 }
 
 /** What one can order. The others only ever come up with a fish. */
-const POURED = DRINKS.filter(({ byRod }) => !byRod);
+const POURED = DRINKS.filter(({ byRod, spell }) => !byRod && !spell);
 
 const drinkOf = (id: string): Drink | undefined => DRINKS.find((one) => one.id === id);
+
+const overWords = (drink: Drink | undefined): string =>
+  drink?.spell
+    ? `${drink.name} is over. It was only a small one.`
+    : `The ${drink?.name ?? 'drink'} has worn off.`;
 
 const number = (count: number): string => count.toLocaleString('en-GB');
 
@@ -61,6 +81,8 @@ export class DrinkSide {
 
   extras(person: string): TalkExtra[] {
     if (!POURERS.includes(person)) return [];
+    const lesson = BREWERS[person];
+    if (lesson && !this.options.hasPassed(lesson)) return [];
     return [
       {
         label: 'Something to drink?',
@@ -112,12 +134,13 @@ export class DrinkSide {
         if (!drink) break;
         if (drink.byRod) this.options.came(FROM_THE_STRAW.indexOf(drink.id));
         else this.options.play('fightGives');
+        if (drink.spell) this.options.said();
         this.options.say(`${drink.name}. ${drink.words}`, 5);
         break;
       }
       case 'over':
         this.helps = this.helps.filter(({ drink }) => drink !== message.drink);
-        this.options.say(`The ${drinkOf(message.drink)?.name ?? 'drink'} has worn off.`, 4);
+        this.options.say(overWords(drinkOf(message.drink)), 4);
         this.options.changed();
         break;
       case 'refused':
