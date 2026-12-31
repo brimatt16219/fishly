@@ -2252,6 +2252,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **In That Order** has three lamps on the track, to be touched in their order: 2.2 seconds of progress, and the fish stops for 1.2.
 - **Left With a Neighbour** drops parcels on the track, 1.8 seconds each. After every ninth catch a real one, with 260 to 700 coins, lands on the shore near by for four minutes.
 
+**Built, the four of Thunderhearth** (task 5.142; the four kinds decided, names, levels, ways and numbers proposed), on the Midway Isles again, where the Slowfrost Rod brings 18,800, Dark at Noon 21,040 and Day Job 19,750:
+
+| Rod                           | Level | Lure / luck / Control / Calm / kg | Coins an hour             | Its way                               |
+| ----------------------------- | ----- | --------------------------------- | ------------------------- | ------------------------------------- |
+| Twice in One Place, showpiece | 136   | 90 / 326 / 33 / 34 / 175,000      | 22,170, in a storm 23,320 | 3,000,000 coins in the Ringing Room   |
+| Stand Back, shop              | 82    | 80 / 226 / 30 / 31 / 36,000       | 14,400                    | 430,000 coins at Garnet Bellweather's |
+| Touch and Go, tale            | 112   | 90 / 290 / -12 / 8 / 110,000      | 19,380                    | Answer by Return, the tale            |
+| Happy Medium, the fourth      | 98    | 80 / 244 / 34 / 33 / 60,000       | 14,920                    | Neither Hot Nor Cold, an errand       |
+
+- **Twice in One Place** strikes for every 1.5 seconds that the fish is held, each time with one fork more, up to four; the last one stops the fish, and it begins anew. In a storm it is awake: 40 more luck, heavier fish, more second fish, and a bolt every second.
+- **Stand Back** lays a bomb where the bar is, with the second key. It goes off 1.1 seconds later, and a fish near it is stopped and 1.6 seconds of progress are won. One that hits nothing costs nothing.
+- **Touch and Go** has hardly any bar, and its fish kicks aside; whoever still has it when it comes back wins 1.7 seconds. A stand-in lands only 23% of its catches clean and so has little XP by it. It pays in coins, heavy fish, second fish and a coat of its own, struck glass.
+- **Happy Medium** counts only the middle of its bar, which grows from 30% to 92% of it for as long as the fish is minded.
+
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
 - **Gifts:** after six catches the next plain one, up to rare, goes to as many as four who fish within 25 m, by the bounds of Likewise: plain, no XP, book or record, never copied again, never a first catch or what an errand asks for, and nothing between two who have blocked each other. Nobody is given more than one in two minutes, whoever gives it, so at most 30 an hour or about 1,200 coins.

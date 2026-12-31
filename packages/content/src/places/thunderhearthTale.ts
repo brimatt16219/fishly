@@ -559,15 +559,15 @@ export const THUNDERHEARTH_RODS: readonly Rod[] = [
     level: 136,
     stats: { lure: 90, luck: 326, control: 33, calm: 34, strength: 175_000 },
     gives: {
-      heavier: 1.9,
-      second: 0.08,
+      heavier: 2,
+      second: 0.13,
       moments: [{ kind: 'strikes', holds: 1.5, count: 4, slips: 0.7, seconds: 0.37, stops: 0.9 }],
       wakes: {
         weather: 'storm',
         gives: {
           stats: { luck: 40 },
           heavier: 1.1,
-          second: 0.1,
+          second: 0.15,
           moments: [{ kind: 'strikes', holds: 1, count: 4, slips: 0.7, seconds: 0.24, stops: 0.9 }],
         },
       },
