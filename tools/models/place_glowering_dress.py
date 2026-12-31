@@ -24,7 +24,9 @@ def slab(faces, x, z, wide, deep, high, turn, seed, turf=True, foot=-0.4, lean=0
     n = 6 + int(dice(seed, 1) * 3)
     corners = [(0.72 + 0.5 * dice(seed, i, 2), i / n * math.tau + (dice(seed, i, 3) - 0.5) * 0.5) for i in range(n)]
     ca, sa = math.cos(turn), math.sin(turn)
-    tilt = ((dice(seed, 4) - 0.5) * 0.5, (dice(seed, 5) - 0.5) * 0.5)
+    tilt = ((dice(seed, 4) - 0.5) * 1.1, (dice(seed, 5) - 0.5) * 1.1)
+    # Its layers have slid on one another, so that none looks like the drum of a column.
+    slid = [((dice(seed, k, 10) - 0.5) * 0.34 * wide * (k > 0), (dice(seed, k, 11) - 0.5) * 0.34 * deep * (k > 0)) for k in range(4)]
     layers = [(foot, 1.08), (high * (0.3 + 0.12 * dice(seed, 6)), 1.0), (high * (0.68 + 0.1 * dice(seed, 7)), 0.97), (high, 0.86)]
 
     def ring(k):
@@ -32,7 +34,7 @@ def slab(faces, x, z, wide, deep, high, turn, seed, turf=True, foot=-0.4, lean=0
         step = 0.06 * (k % 2)
         got = []
         for q, a in corners:
-            px, pz = math.sin(a) * q * (r + step) * wide / 2, math.cos(a) * q * (r + step) * deep / 2
+            px, pz = math.sin(a) * q * (r + step) * wide / 2 + slid[k][0], math.cos(a) * q * (r + step) * deep / 2 + slid[k][1]
             up = y + (px * tilt[0] + pz * tilt[1]) * (0.4 * k / 3 + 0.1 if k else 0)
             got.append((x + px * ca + pz * sa + lean * y, up, z - px * sa + pz * ca))
         return got

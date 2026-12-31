@@ -307,7 +307,7 @@ const BETTER_OR_WORSE: Quest = {
       },
     },
   ],
-  prize: { coins: 14_500, xp: 21_000 },
+  prize: { coins: 14_500, xp: 21_000, rod: 'for-better-or-worse-rod' },
 };
 
 /** The secret: what is there when the light is not. */
@@ -464,7 +464,7 @@ const SECOND_THOUGHTS: Quest = {
       },
     },
   ],
-  prize: { coins: 10_000, xp: 14_500 },
+  prize: { coins: 10_000, xp: 14_500, rod: 'on-second-thoughts-rod' },
 };
 
 export const GLOWERING_QUESTS: readonly Quest[] = [BETTER_OR_WORSE, LIGHTS_OUT, SECOND_THOUGHTS];
@@ -506,7 +506,7 @@ export const GLOWERING_HIDDEN: readonly HiddenPlace[] = [
     name: 'The other one',
     hint: 'Behind the fall somebody has waited for a hand.',
     label: 'Look at the nail',
-    ...inRoom('glow-curtain', 25.4, 12.6),
+    ...inRoom('glow-curtain', 18.6, 14.2),
     y: 1.2,
     reach: 1.9,
     lines: [

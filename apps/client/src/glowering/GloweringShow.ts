@@ -114,8 +114,6 @@ export class GloweringShow {
   private offset: number | undefined;
   private crystal: Extract<GloweringMessage, { type: 'own' }>['crystal'] = null;
   private toldAt = 0;
-  /** The caverns this player has been in, for the chart of them. */
-  seen: readonly string[] = [];
   private choice = 0;
   private shownOwn = '';
   private player = { x: Number.POSITIVE_INFINITY, z: 0 };
@@ -189,7 +187,6 @@ export class GloweringShow {
       const was = this.crystal;
       this.crystal = message.crystal;
       this.toldAt = performance.now();
-      this.seen = message.seen;
       const { bed } = this.options.rules.crystal;
       const [before, now] = [was, message.crystal].map(
         (one) => one?.fed.filter((day) => day !== null).length ?? 0,

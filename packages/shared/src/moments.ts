@@ -115,6 +115,29 @@ export type MomentStep =
       far: number;
       brings: number;
     }
+  | { kind: 'grates'; holds: number; stays: number; reach: number; brings: number }
+  /** What it brings is what each step on the fish adds while it is cross. */
+  | { kind: 'temper'; lasts: number; narrower: number; brings: number }
+  | {
+      kind: 'spells';
+      every: number;
+      stays: number;
+      brings: number;
+      costs: number;
+      stops: number;
+      near: number;
+      far: number;
+    }
+  /** What each curtain adds to each step on the fish. */
+  | {
+      kind: 'aurora';
+      holds: number;
+      count: number;
+      slips: number;
+      lasts: number;
+      brings: number;
+      stops: number;
+    }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
@@ -257,6 +280,42 @@ export function momentSteps(
           stays: steps(one.stays),
           far: one.far,
           brings,
+        };
+      case 'grates':
+        return {
+          kind: 'grates',
+          holds: steps(one.holds),
+          stays: steps(one.stays),
+          reach: one.reach,
+          brings,
+        };
+      case 'temper':
+        return {
+          kind: 'temper',
+          lasts: steps(one.lasts),
+          narrower: one.narrower,
+          brings: fill * one.seconds,
+        };
+      case 'spells':
+        return {
+          kind: 'spells',
+          every: steps(one.every),
+          stays: steps(one.stays),
+          brings,
+          costs: fill * rate * one.costs,
+          stops: steps(one.stops),
+          near: one.near,
+          far: one.far,
+        };
+      case 'aurora':
+        return {
+          kind: 'aurora',
+          holds: steps(one.holds),
+          count: one.count,
+          slips: steps(one.slips),
+          lasts: steps(one.lasts),
+          brings: fill * one.seconds,
+          stops: steps(one.stops),
         };
       case 'stabs':
         return {
@@ -526,6 +585,8 @@ export const readyOf = (
     | 'decoy'
     | 'eclipse'
     | 'strikes'
+    | 'grates'
+    | 'aurora'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
@@ -693,6 +754,66 @@ export function kickOn(
   return { way, phase: age < darts + stays ? 'gone' : 'back' };
 }
 
+/** The bars that keep a fish in on a step: the two places, and what is left of their time, 1 to 0. */
+export function gratesOn(
+  { stays, reach }: Of<'grates'>,
+  { near, spot }: Pick<MomentKept, 'near' | 'spot'>,
+  step: number,
+): { from: number; to: number; left: number } | undefined {
+  const age = step - near;
+  if (age < 0 || age >= stays) return undefined;
+  return { from: spot - reach, to: spot + reach, left: 1 - age / stays };
+}
+
+/** What is left of a rod's temper on a step, 1 to 0, and none if nothing has slipped. */
+export function crossLeft(
+  { lasts }: Of<'temper'>,
+  { near }: Pick<MomentKept, 'near'>,
+  step: number,
+): number {
+  const age = step - near;
+  return age >= 0 && age < lasts ? 1 - age / lasts : 0;
+}
+/** The share of its temper in which the bar draws in, and in which it lets out again. */
+const DRAWS_IN = 0.1;
+/** How wide the bar is of what it would be: narrower while the rod is cross. */
+export function narrowed(
+  moments: readonly MomentStep[] | undefined,
+  kept: MomentsKept | undefined,
+  step: number,
+): number {
+  let share = 1;
+  moments?.forEach((moment, i) => {
+    const own = kept?.each[i];
+    if (moment.kind !== 'temper' || !own) return;
+    const left = crossLeft(moment, own, step);
+    if (left > 0) share -= moment.narrower * Math.min(1, left / DRAWS_IN, (1 - left) / DRAWS_IN);
+  });
+  return share;
+}
+
+/** Of so many spells this share is good. */
+const GOOD_ONES = 0.6;
+/** The spell that lies on the track on a step: where, which kind, whether it works yet, and what is left of it, 1 to 0. */
+export function spellOn(
+  { every, stays }: Of<'spells'>,
+  { held, spot }: Pick<MomentKept, 'held' | 'spot'>,
+  step: number,
+): { n: number; at: number; isGood: boolean; isReady: boolean; left: number } | undefined {
+  const n = Math.floor(step / every);
+  const age = step - n * every;
+  if (n < 1 || n <= held || age >= stays) return undefined;
+  const isGood = spread(n * 2) < GOOD_ONES;
+  return { n, at: spot, isGood, isReady: age >= stays * SETTLES, left: 1 - age / stays };
+}
+
+/** Whether the whole sky is lit on a step. */
+export const isSkyFull = (
+  { lasts, count }: Of<'aurora'>,
+  { at, count: lit }: Pick<MomentKept, 'at' | 'count'>,
+  step: number,
+): boolean => lit === count && step - at < lasts;
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
@@ -722,7 +843,7 @@ const EDGE = 0.07;
 const inTrack = (at: number): number => Math.min(1 - EDGE, Math.max(EDGE, at));
 
 function spotFor(
-  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry' | 'bounce'>,
+  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry' | 'bounce' | 'spells'>,
   n: number,
   place: number,
 ): number {
@@ -775,6 +896,12 @@ export function playMoments(
       if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
     }
     if (moment.kind === 'middle') given.brings += minds(moment, own, now);
+    if (now.inside && now.helped && !now.inTheAir) {
+      if (moment.kind === 'temper' && crossLeft(moment, own, now.step) > 0) {
+        given.brings += moment.brings;
+      }
+      if (moment.kind === 'aurora') given.brings += moment.brings * own.count;
+    }
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += worthOf(moment, own);
@@ -784,7 +911,9 @@ export function playMoments(
         ? tapsIn(moment, own) === 0
         : moment.kind === 'strikes'
           ? own.count === moment.count
-          : moment.kind !== 'stabs' || own.count === 0;
+          : moment.kind === 'spells'
+            ? own.count > 0
+            : moment.kind !== 'stabs' || own.count === 0;
     const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
@@ -796,6 +925,9 @@ export function playMoments(
   const kicks = moments.findIndex((one) => one.kind === 'kicks');
   const [kicking, kicked] = [moments[kicks], kept.each[kicks]];
   if (kicking?.kind === 'kicks' && kicked) kick(kicking, kicked, kept, now);
+  const grates = moments.findIndex((one) => one.kind === 'grates');
+  const [grate, caught] = [moments[grates], kept.each[grates]];
+  if (grate?.kind === 'grates' && caught) pen(grate, caught, kept, now);
   // Every other step the fish waits, which is half its speed.
   if (given.stops === 0 && now.step < kept.burnsUntil && now.step % 2 === 1 && !now.inTheAir) {
     given.stops = 1;
@@ -810,6 +942,8 @@ function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   }
   // Letting go brings nothing by itself: what follows does.
   if (moment.kind === 'steam' || moment.kind === 'eclipse' || moment.kind === 'middle') return 0;
+  if (moment.kind === 'temper' || moment.kind === 'aurora') return 0;
+  if (moment.kind === 'spells') return count > 0 ? moment.brings : -moment.costs;
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
   // Fooled on this step, or not.
@@ -1182,6 +1316,59 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.done++;
       return true;
     }
+    case 'grates':
+      if (gratesOn(moment, own, step) || !holds || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.near = step;
+      own.spot = inTrack(place);
+      own.done++;
+      return true;
+    // `count`: the fish has been on the bar since it was last cross.
+    case 'temper':
+      if (inTheAir || !helped) return false;
+      if (inside) {
+        own.count = 1;
+        return false;
+      }
+      if (own.count === 0) return false;
+      own.count = 0;
+      own.near = step;
+      own.done++;
+      return true;
+    case 'spells': {
+      if (step >= moment.every && step % moment.every === 0) {
+        own.spot = spotFor(moment, step / moment.every, place);
+      }
+      const spell = spellOn(moment, own, step);
+      if (!spell?.isReady || !helped || Math.abs(spell.at - bar) > half) return false;
+      own.held = spell.n;
+      own.count = spell.isGood ? 1 : 0;
+      if (spell.isGood) own.done++;
+      return true;
+    }
+    case 'aurora': {
+      if (own.count === moment.count) {
+        own.near = step;
+        if (isSkyFull(moment, own, step)) return false;
+        own.count = 0;
+        own.held = 0;
+        return false;
+      }
+      if (!holds) {
+        if (step - own.near > moment.slips && own.near !== NEVER) {
+          own.count = Math.max(0, own.count - 1);
+          own.held = 0;
+          own.near = step;
+        }
+        return false;
+      }
+      own.near = step;
+      if (++own.held < moment.holds) return false;
+      own.held = 0;
+      if (++own.count < moment.count) return false;
+      own.done++;
+      return true;
+    }
     case 'steam':
       if (!now.pressed || !isFull(moment, own)) return false;
       own.done = 1;
@@ -1252,6 +1439,21 @@ function kick(kicks: Of<'kicks'>, own: MomentKept, kept: MomentsKept, now: Momen
   const most = kicks.far / Math.max(1, kicks.darts);
   const off = (isGone ? own.spot : 0) - kept.shift;
   kept.shift += Math.min(most, Math.max(-most, off));
+}
+
+/** The share of their time in which a fish finds back to its path once the bars are down. */
+const FINDS_BACK = 0.4;
+/** Between two bars the fish swims as it would, but no farther than they let it. */
+function pen(grates: Of<'grates'>, own: MomentKept, kept: MomentsKept, now: MomentNow): void {
+  if (now.inTheAir) return;
+  const shut = gratesOn(grates, own, now.step);
+  const path = now.place - kept.shift;
+  if (shut) {
+    kept.shift = Math.min(shut.to, Math.max(shut.from, path)) - path;
+    return;
+  }
+  const most = Math.max(0.002, grates.reach / Math.max(1, grates.stays * FINDS_BACK));
+  kept.shift -= Math.min(most, Math.max(-most, kept.shift));
 }
 
 /** The share of its time in which a whirlpool has drawn the fish in, from as far as it can reach. */

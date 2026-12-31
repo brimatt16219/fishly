@@ -38,12 +38,12 @@ QUARTERS = {
 }
 #: What each way is made of: its colours, how wide a piece is, how far one lies from the next, and what share of them is gone.
 MADE = {
-    "slabs": (("glPathPale", "glPath", "glPathPale"), 0.75, 1.45, 0.08), "worn": (("glTurfPale", "glPath", "glTurfPale"), 1.0, 0.8, 0.0),
+    "slabs": (("glPath", "glRockPale", "glPathPale"), 0.75, 1.45, 0.08), "worn": (("glTurfPale", "glPath", "glTurfPale"), 1.0, 0.8, 0.0),
     "gravel": (("glShingleLight", "glShingle", "glSand"), 0.9, 0.75, 0.05), "steps": (("glSlateLight", "glRockPale", "glPath"), 0.5, 1.25, 0.0),
     "shells": (("glSandLight", "glPathPale", "glSand"), 0.34, 0.8, 0.3),
 }
 WAYS = {
-    "landing": "slabs", "village": "slabs", "ring-west": "steps", "ring-east": "steps", "beach": "shells", "candle": "gravel", "low": "worn", "prickles": "gravel", "cove": "worn",
+    "landing": "slabs", "village": "slabs", "ring-west": "steps", "ring-east": "steps", "beach": "shells", "candle": "gravel", "low": "worn", "garden": "worn", "prickles": "gravel", "cove": "worn",
     "mid": "worn", "shelf": "worn", "high": "worn", "back": "gravel", "brow": "slabs", "brow-back": "worn", "weeps": "steps", "weeps-low": "steps", "weeps-east": "worn", "lock": "gravel",
 }
 #: The light in the cracks, by quarter.
@@ -288,6 +288,51 @@ def stair(m, v):
         cluster(glow, side * (half + 0.5), 0.2, long + 0.5, ("teal", "violet", "ice")[v % 3], v * 3 + side, 4, 1.4, 0.2, 0.5, 0.2)
     glow.put(m, "flame")
     m.stands()
+
+
+#: What light lies behind a mouth: that of the cave it leads to.
+MOUTHS = ("violet", "ice", "rose", "amber")
+
+
+@model("gl-mouth", "islet-glowering-grotto", variants=len(MOUTHS))
+def mouth(m, v):
+    """A way into the rock: a ragged frame of slate that stands out of the cliff, a short passage lit from its far end, and that light on the ground before it."""
+    family, n, faces, glow = MOUTHS[v], 11, Faces(), Faces()
+    lit = "glLit" + family.capitalize()
+
+    def ring(k, wide, high, z, rough, salt):
+        t = k / (n - 1) * math.pi
+        r = 1 + rough * (dice(k, v, salt) - 0.4)
+        return (-math.cos(t) * wide * r * (1 if 0 < k < n - 1 else 1.08), (high * r * math.sin(t) ** 0.62 if 0 < k < n - 1 else -0.35), z + rough * 1.3 * (dice(k, v, salt + 1) - 0.5))
+
+    # From the cliff round the frame and in to the end of the passage.
+    rows = [(4.2, 6.0, -4.4, 0.34, 1), (3.7, 5.3, -1.3, 0.34, 3), (2.75, 4.3, 0.15, 0.2, 5), (1.75, 3.35, 0.0, 0.1, 7), (1.6, 3.15, -1.7, 0.08, 9), (1.45, 2.95, -3.4, 0.05, 11)]
+    for q, (a, b) in enumerate(zip(rows, rows[1:])):
+        for k in range(n - 1):
+            t = (k + 0.5) / (n - 1) * math.pi
+            out = (-math.cos(t), math.sin(t), 0.5) if q < 2 else (math.cos(t) * 0.2, 0.1, 1) if q == 2 else (math.cos(t), -math.sin(t), 0)
+            pick = dice(k // 2, v, q + 20) + 0.35 * math.sin(t)
+            colour = lit if q == 3 else lit + "Near" if q == 4 else "glTurf" if q == 0 and math.sin(t) > 0.8 else ROCK[min(3, int(pick * 3) + (q == 2))]
+            corners = [ring(k, *a), ring(k + 1, *a), ring(k + 1, *b), ring(k, *b)]
+            faces.add(colour, corners[:3], out)
+            faces.add(colour, [corners[0], corners[2], corners[3]], out)
+    # The end of the passage, brighter towards its middle, as if it went on round a corner.
+    for tone, wide, high, z in ((0, 1.6, 3.1, -3.35), (1, 1.05, 2.2, -3.3), (2, 0.5, 1.3, -3.25)):
+        edge = [ring(k, wide, high, z, 0.0, 0) for k in range(n)]
+        for p, q in zip(edge, edge[1:]):
+            glow.add(FAMILIES[family][tone], [(0, -0.1, z), p, q], (0, 0, 1))
+    # Its light on the floor and out on the ground.
+    for colour, wide, far, y in ((lit, 3.0, 2.6, 0.05), (lit + "Near", 1.9, 1.5, 0.07)):
+        spots = [(-wide, y, -0.2), *[(math.sin(k / 7 * math.pi - math.pi / 2) * wide * (0.9 + 0.2 * dice(k, v, 31)), y, 0.1 + math.cos(k / 7 * math.pi - math.pi / 2) * far * (0.8 + 0.4 * dice(k, v, 32))) for k in range(8)], (wide, y, -0.2)]
+        for p, q in zip(spots, spots[1:]):
+            faces.add(colour, [(0, y, -0.2), p, q], (0, 1, 0))
+    faces.add(lit + "Near", [(-1.75, 0.08, 0.3), (1.75, 0.08, 0.3), (1.5, 0.08, -3.4), (-1.5, 0.08, -3.4)], (0, 1, 0))
+    for side in (-1, 1):
+        cluster(glow, side * 3.0, 0, 0.5, family, v * 5 + side, 4, 1.5, 0.22, 0.6, 0.3)
+        crystal(glow, (side * 2.3, 3.9, -0.1), (side * 0.7, 0.8, 0.6), 1.3, 0.26, family, v * 3 + side, 5)
+    faces.put(m)
+    glow.put(m, "flame")
+    m.stands(0.1, 0.1)
 
 
 @model("gl-arch", "islet-glowering-prow", sits="water")

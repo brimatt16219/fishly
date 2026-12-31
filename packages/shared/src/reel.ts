@@ -16,6 +16,7 @@ import {
   type MomentStep,
   type MomentsKept,
   momentSteps,
+  narrowed,
   playMoments,
   startMoments,
   takesPress,
@@ -393,7 +394,7 @@ export function widthOf(state: Readonly<ReelState>, setup: ReelSetup): number {
   let width = kept ? setup.barWidth * breathOf(gifts, kept) : setup.barWidth;
   if (bites) width -= bites.piece * bitten;
   if (calms) width += calms.piece * calmOf(state, setup);
-  return width;
+  return setup.moments ? width * narrowed(setup.moments, state.moments, state.step) : width;
 }
 
 /** The bar after a step against a fish that bites back: another piece gone, or whole again. */

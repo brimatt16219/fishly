@@ -40,22 +40,22 @@ def isle(m, v):
     # Without the notch of the tub, for what lies round it under the water.
     outer = land[4:] + [land[0]]
     m.land(m.uneven(grow(outer, 6), 7, 0.9), -3.4, -7, 5).paint("seabedDeep")
-    m.land(grow(land, 0.35), LAWN - 0.3, -3.4, 0.0).paint("ruinDark")
-    m.land(grow(land, 0.05), LAWN, LAWN - 0.45, 0.1).paint("ruinMoss")
+    m.land(grow(land, 0.35), LAWN - 0.3, -3.4, 0.0).paint("glRock")
+    m.land(grow(land, 0.05), LAWN, LAWN - 0.45, 0.1).paint("glTurf")
     for i in range(46):
         x, z = m.between(-6, 28), m.between(1, 15)
         r = m.between(0.7, 1.9)
         if not all(within(land, x + dx * r, z + dz * r) for dx in (-1, 1) for dz in (-1, 1)):
             continue
         spots = [(x + r * math.sin(k / 7 * math.tau), z + r * math.cos(k / 7 * math.tau)) for k in range(7)]
-        m.land(spots, LAWN + 0.02 + 0.01 * (i % 3), LAWN - 0.05).paint(("ruinMossTop", "fenMoss", "grass")[i % 3])
+        m.land(spots, LAWN + 0.02 + 0.01 * (i % 3), LAWN - 0.05).paint(("glTurfLight", "glTurf", "glTurfPale")[i % 3])
     for x, z in ((8, 14.2), (8, 11.6), (7.6, 9), (8, 6.4), (8.6, 3.8), (4.8, 9.4), (1.8, 8.8), (-1.4, 8.4), (11.4, 6)):
-        m.land(m.uneven([(x + 1.2 * math.sin(k / 6 * math.tau), z + 1.1 * math.cos(k / 6 * math.tau)) for k in range(6)], 3, 0.2), LAWN + 0.07, LAWN - 0.1).paint("ruinTop")
+        m.land(m.uneven([(x + 1.2 * math.sin(k / 6 * math.tau), z + 1.1 * math.cos(k / 6 * math.tau)) for k in range(6)], 3, 0.2), LAWN + 0.07, LAWN - 0.1).paint("glRockPale")
 
 
 @here("isle-overlock-shelf", sits="water")
 def shelf(m, v):
-    """The shelf: two steps of rock, green all over, water running down it in threads, and a rim of trees on top."""
+    """The shelf, in the colours of Glowering since it grew round it: two steps of rock, green all over, water running down it in threads, and a rim of trees on top."""
     land = [tuple(c) for c in SHAPE["land"]]
     foot = [tuple(c) for c in SHAPE["foot"]]
     back = land[land.index((30, -3)) : land.index((-27, 7)) + 1]
@@ -63,12 +63,18 @@ def shelf(m, v):
     east = foot + [p for p in back if p[0] > -7] + [(-7.1, -31)]
     west = [(-13.0, 11.6), (-13.0, -3.4), (-7.0, -3.4), (-7.0, -31)] + [p for p in back if p[0] < -7] + [(-19, 11)]
     for part, low in ((east, 0.4), (west, -3.0)):
-        m.land(m.uneven(grow(part, -0.2), 4, 0.25), 5.2, low, 0.25).paint("ruinDark")
-        m.land(m.uneven(grow(part, -0.5), 4, 0.3), 5.7, 4.9, 0.0).paint("ruinMoss")
-        m.land(m.uneven(grow(part, -1.2), 4, 0.25), HIGH - 0.7, 5.3, 0.4).paint("ruinStone")
-        m.land(grow(part, -0.9), HIGH, HIGH - 0.9, 0.0).paint("ruinMossTop")
+        m.land(m.uneven(grow(part, -0.2), 4, 0.25), 5.2, low, 0.25).paint("glRock")
+        m.land(m.uneven(grow(part, -0.5), 4, 0.3), 5.7, 4.9, 0.0).paint("glTurf")
+        m.land(m.uneven(grow(part, -1.2), 4, 0.25), HIGH - 0.7, 5.3, 0.4).paint("glRockLight")
+        m.land(grow(part, -0.9), HIGH, HIGH - 0.9, 0.0).paint("glTurfLight")
+    for i in range(34):
+        # The top in more than one tone, like the ground that goes on from it.
+        (x, z), r = (m.between(-27, 28), m.between(-28, 6)), m.between(1.2, 3.2)
+        spots = [(x + r * 1.4 * math.sin(k / 7 * math.tau), z + r * math.cos(k / 7 * math.tau)) for k in range(7)]
+        if all(within(part, *spot) for part in (east,) for spot in spots) or all(within(west, *spot) for spot in spots):
+            m.land(spots, HIGH + 0.02 + 0.008 * (i % 4), HIGH - 0.05).paint(("glTurf", "glTurfDark", "glTurfPale", "glSlate")[i % 4])
     # Where the two halves meet, behind the tub.
-    m.box(3.4, 1.2, 26).at(-7, HIGH - 1.22, -17.6).paint("ruinMossTop")
+    m.box(3.4, 1.2, 26).at(-7, HIGH - 1.22, -17.6).paint("glTurfLight")
     # Moss that hangs, and the threads of water between it.
     line = [(-7.1, 0.9), (-3, -0.7), (4, -1.7), (12, -0.5), (20, 1.5), (27.4, 2.1)]
     n = 0
@@ -83,9 +89,9 @@ def shelf(m, v):
                 m.lathe([(0.7, 0), (0.5, 0.1), (0.2, 0.12)], 7).at(x, LAWN, z + 0.5).paint("poolTurquoise")
                 continue
             long = 1.6 + 2.4 * ((n * 5) % 7) / 6
-            m.box(1.1, long, 0.3).tilt(z=(n % 3 - 1) * 3).at(x, HIGH - 0.4 - long, z - 0.6).paint(("ruinMoss", "ruinMossTop", "fenMossSun")[n % 3])
+            m.box(1.1, long, 0.3).tilt(z=(n % 3 - 1) * 3).at(x, HIGH - 0.4 - long, z - 0.6).paint(("glTurf", "glTurfLight", "glTurfPale")[n % 3])
             if n % 2:
-                m.box(0.9, 1.3 + 0.5 * (n % 3), 0.3).at(x, 3.7 - 0.5 * (n % 3), z + 0.1).paint("ruinMoss")
+                m.box(0.9, 1.3 + 0.5 * (n % 3), 0.3).at(x, 3.7 - 0.5 * (n % 3), z + 0.1).paint("glTurf")
     # Trees along the rim, small from here. Behind them somebody has a lake.
     for i, (x, z) in enumerate(((-24, 2), (-19, 6), (2, -5), (9, -4), (16, -3), (23, -4), (-16, -6), (-1, -9), (12, -9), (20, -12), (-22, -10), (-10, -22), (4, -22), (15, -22))):
         s = 0.9 + 0.35 * (i % 3)

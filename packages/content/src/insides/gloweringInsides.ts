@@ -315,8 +315,8 @@ const outside = (x: number, z: number, facing: number, label: string): DoorSide 
     reach: 2,
     label,
     stand: {
-      x: at.x + Math.round(Math.sin(a) * 24) / 10,
-      z: at.z + Math.round(Math.cos(a) * 24) / 10,
+      x: at.x + Math.round(Math.sin(a) * 18) / 10,
+      z: at.z + Math.round(Math.cos(a) * 18) / 10,
       facing,
     },
   };
@@ -356,12 +356,12 @@ export const GLOWERING_INSIDE: Inside = {
     ),
     way(
       'garden-mouth',
-      outside(-66, -1, 0, 'Into the rosy light'),
+      outside(-63.2, 4.4, -18, 'Into the rosy light'),
       mouthOf('glow-garden', 0, 'Out to the Prickles'),
     ),
     way(
       'points-mouth',
-      outside(-24, 16, 0, 'Into the amber light'),
+      outside(-23.6, 16, 90, 'Into the amber light'),
       mouthOf('glow-points', 0, 'Out to Underledge'),
     ),
     // The upper caves.

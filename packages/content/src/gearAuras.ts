@@ -448,6 +448,97 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['plus', 'dot'], inks: [[0xf2c14e, 0xffe49a]] },
   },
+  'not-that-way-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot', 'plus'],
+        inks: [[0xffc060, WHITE]],
+        count: 2,
+        from: 0.6,
+        to: 0.6,
+        reach: 8,
+        seconds: 4,
+        tilt: 0.4,
+      },
+    ],
+    throws: { shapes: ['dot', 'crystal'], inks: [[0xffc060, WHITE]] },
+  },
+  'on-second-thoughts-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['ember', 'plus'],
+        inks: [[0xd83c4c, 0xffb090]],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 8,
+        seconds: 2.2,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['ember', 'plus'], inks: [[0xd83c4c, 0xffb090]] },
+  },
+  'for-better-or-worse-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['star', 'dot'],
+        inks: [
+          [0x9cf0c0, WHITE],
+          [0xe86cf0, WHITE],
+        ],
+        count: 4,
+        from: 0.8,
+        to: 0.8,
+        reach: 11,
+        seconds: 5,
+        tilt: 0.5,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'crystal'],
+      inks: [
+        [0x9cf0c0, WHITE],
+        [0xe86cf0, WHITE],
+      ],
+    },
+  },
+  'up-all-night-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['streak', 'dot', 'streak'],
+        inks: [
+          [0x7cf0b0, WHITE],
+          [0xb07cf8, WHITE],
+        ],
+        count: 6,
+        from: 0.6,
+        to: 1,
+        reach: 15,
+        seconds: 6.4,
+        tilt: 0.35,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'plus'],
+        inks: [[0x7cf0b0, 0xf0b0ff]],
+        count: 4,
+        from: 0.2,
+        to: 1,
+        reach: 11,
+        seconds: 4,
+        sway: 3,
+      },
+    ],
+    throws: { shapes: ['streak', 'star'], inks: [[0x7cf0b0, WHITE]] },
+  },
   'stand-back-rod': {
     power: 1,
     layers: [

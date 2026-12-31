@@ -79,7 +79,13 @@ export type MomentEffect =
   | 'momentDud'
   | 'momentMiddle'
   | 'momentKick'
-  | 'momentHeld';
+  | 'momentHeld'
+  | 'momentGate'
+  | 'momentCross'
+  | 'momentCalm'
+  | 'momentBlessed'
+  | 'momentCursed'
+  | 'momentAurora';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -776,6 +782,41 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         peak: 0.16 + note * 0.05,
         decay: 0.7 + note * 0.15,
       });
+    },
+    // Two gates of iron, one just after the other.
+    momentGate: (kit, out, when) => {
+      for (const at of [when, when + 0.07]) {
+        hiss(kit, out, at, { filter: 'bandpass', from: 1500, to: 500, peak: 0.16, decay: 0.12 });
+        tone(kit, out, at, { wave: 'triangle', from: 294, to: 247, peak: 0.1, decay: 0.3 });
+      }
+      return tone(kit, out, when + 0.07, { wave: 'sine', from: 98, to: 73, peak: 0.2, decay: 0.3 });
+    },
+    // It breathes in through its teeth.
+    momentCross: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'square', from: 165, to: 147, peak: 0.045, decay: 0.35 });
+      tone(kit, out, when + 0.1, { wave: 'square', from: 175, to: 156, peak: 0.045, decay: 0.4 });
+      return hiss(kit, out, when, {
+        ...{ filter: 'bandpass', from: 700, to: 1800, peak: 0.08, attack: 0.15, decay: 0.3 },
+      });
+    },
+    momentCalm: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'sine', from: 330, to: 262, peak: 0.06, decay: 0.5 }),
+    momentBlessed: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 784, peak: 0.09, decay: 0.4 });
+      tone(kit, out, when + 0.07, { wave: 'sine', from: 988, peak: 0.08, decay: 0.5 });
+      return tone(kit, out, when + 0.14, { wave: 'sine', from: 1319, peak: 0.07, decay: 0.7 });
+    },
+    momentCursed: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 311, to: 156, peak: 0.11, decay: 0.5 });
+      return tone(kit, out, when + 0.05, {
+        ...{ wave: 'triangle', from: 440, to: 208, peak: 0.08, decay: 0.55 },
+      });
+    },
+    // One light after another, each a little higher. `note` is how many hang there.
+    momentAurora: (kit, out, when, { note = 1 }) => {
+      const from = [330, 392, 494, 659][note] ?? 659;
+      tone(kit, out, when, { wave: 'sine', from: from * 1.5, peak: 0.05, attack: 0.2, decay: 1 });
+      return tone(kit, out, when, { wave: 'sine', from, peak: 0.08, attack: 0.12, decay: 1.2 });
     },
     momentFuse: (kit, out, when) => {
       tone(kit, out, when, { wave: 'triangle', from: 220, to: 130, peak: 0.12, decay: 0.12 });

@@ -2,6 +2,7 @@ import { BURNISHAW_LOOKS } from './burnishawGear.ts';
 import { CITY_LOOKS } from './crookgableGear.ts';
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { GLIDER_STYLES } from './gliders.ts';
+import { GLOWERING_LOOKS, GLOWERING_MIRROR } from './gloweringGear.ts';
 import { GRACEFALL_LOOKS } from './gracefallGear.ts';
 import { HIGHLORN_LOOKS } from './highlornGear.ts';
 import { DABNEYS_MIRROR } from './insides/hollowkeelTale.ts';
@@ -285,6 +286,7 @@ export const LOOKS: LookCatalogue = {
       ...GRACEFALL_LOOKS.hat,
       ...LONGWHILE_LOOKS.hat,
       ...THUNDERHEARTH_LOOKS.hat,
+      ...GLOWERING_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -489,6 +491,7 @@ export const LOOKS: LookCatalogue = {
       ...GRACEFALL_LOOKS.back,
       ...LONGWHILE_LOOKS.back,
       ...THUNDERHEARTH_LOOKS.back,
+      ...GLOWERING_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -673,6 +676,12 @@ export const LOOKS: LookCatalogue = {
       ...LONGWHILE_MIRROR,
       of: 'barley-latterday',
       name: "Barley Latterday's, on Longwhile",
+    },
+    {
+      area: 'lanternquay',
+      ...GLOWERING_MIRROR,
+      of: 'wendeline-murk',
+      name: "Wendeline Murk's, on Glowering",
     },
     {
       area: 'lanternquay',

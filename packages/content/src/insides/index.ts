@@ -112,6 +112,17 @@ const FROM_Z = 3000;
 const APART = 130;
 const IN_A_ROW = 16;
 
+/**
+ * The caverns of Glowering lie by themselves, past all rows: some reach 58 m from their middle, so they
+ * stand wider apart than the rest. From the first on, row by row.
+ */
+const CAVERNS: Readonly<Record<string, { x: number; z: number }>> = Object.fromEntries(
+  GLOWERING_INSIDE.rooms.map(({ id }, i) => [
+    id,
+    { x: ((i % 5) - 2) * 180, z: 5000 + Math.floor(i / 5) * 180 },
+  ]),
+);
+
 /** How far its shell reaches from its middle. */
 const reachOf = ({ shape: { shell } }: InsideRoom): number =>
   Math.ceil(Math.max(...shell.map(([x, z]) => Math.hypot(x, z)))) + 2;
@@ -132,6 +143,7 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     ...CITY[room.id],
     ...LEDGES[room.id],
     ...SKY[room.id],
+    ...CAVERNS[room.id],
     // So does the island of gold, for whoever has all of its map.
     ...(room.id === ENOUGH_INSIDE.id && ENOUGH_AT),
     // And the beach that is shut till June, up a wrong turn under the sea.

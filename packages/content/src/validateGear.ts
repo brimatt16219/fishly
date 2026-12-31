@@ -555,6 +555,40 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
     return;
   }
+  if (moment.kind === 'grates') {
+    entry.range(`${name}.holds`, moment.holds, 1.5, 8);
+    entry.range(`${name}.stays`, moment.stays, 0.5, 5);
+    entry.range(`${name}.reach`, moment.reach, 0.01, 0.2);
+    if (moment.seconds > (moment.holds + moment.stays) * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'temper') {
+    entry.range(`${name}.lasts`, moment.lasts, 1, 8);
+    entry.range(`${name}.narrower`, moment.narrower, 0.1, 0.5);
+    if (moment.seconds > MOST_BROUGHT * 2) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'spells') {
+    entry.range(`${name}.every`, moment.every, 1.5, 8);
+    entry.range(`${name}.stays`, moment.stays, 1, moment.every);
+    entry.range(`${name}.costs`, moment.costs, 0.1, 2);
+    entry.range(`${name}.stops`, moment.stops, 0, 2);
+    entry.range(`${name}.near`, moment.near, 0.05, moment.far);
+    entry.range(`${name}.far`, moment.far, moment.near, 0.5);
+    if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'aurora') {
+    entry.range(`${name}.holds`, moment.holds, 0.5, 5);
+    entry.whole(`${name}.count`, moment.count, 2, 5);
+    entry.range(`${name}.slips`, moment.slips, 0.2, 2);
+    entry.range(`${name}.lasts`, moment.lasts, 1, 8);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds * moment.count > MOST_BROUGHT * 2) entry.fail(`${name} brings too much.`);
+    return;
+  }
   if (moment.kind === 'eclipse') {
     entry.range(`${name}.holds`, moment.holds, 2, 10);
     entry.range(`${name}.lasts`, moment.lasts, 1, 6);

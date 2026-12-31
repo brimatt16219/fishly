@@ -36,7 +36,8 @@ const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
   lanternquay: QUAY_SPAWN,
-  candlemouth: { x: -590, z: -57.8 },
+  // Both are on Glowering now, each with its own landing.
+  candlemouth: { x: -618 - 46, z: -72 + 88.2 },
   hollowkeel: { x: -239.4, z: 209 },
   crookgable: { x: -88, z: 454 },
   burnishaw: { x: 310, z: 643 },
@@ -63,9 +64,11 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   weighhouse: { x: -545, z: -367 },
   quarterholm: { x: -545, z: -367 },
   'upturned-glass': { x: -545, z: -367 },
+  // The landing in the sea cave.
+  glowering: { x: -618 + 12, z: -72 + 42 },
   // From the landing below Emberwick.
   thunderhearth: { x: 753, z: -352 + 86 },
-  overlock: { x: 672 + 8, z: -120 + 13 },
+  overlock: { x: -618 + 82, z: -72 + 15.2 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },
   'tidelight-knoll': { x: 180, z: -262.8 },
@@ -110,6 +113,22 @@ const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[
 };
 /** As far as the longest hall is from end to end. */
 const FAR = 110;
+const isCave = (id: string) => id.startsWith('glow-');
+/** Ways of a line, which reach some caves that no door leads to: one is carried through, and gets off elsewhere. */
+const isRiddenTo = (id: string) => id === 'glow-siding' || id === 'glow-reach';
+/** A spot in a water: its middle, or beside it where an isle or a crossing lies in the middle. */
+const wetOf = (at: { x: number; z: number }, outline: readonly (readonly [number, number])[]) => {
+  const [mx, mz] = outline
+    .reduce(([sx, sz], [x, z]) => [sx + x, sz + z] as const, [0, 0] as const)
+    .map((sum) => sum / outline.length) as [number, number];
+  const spots = [0, 0.3, 0.5, 0.7].flatMap((share) =>
+    (share ? outline : outline.slice(0, 1)).map(([x, z]) => ({
+      x: at.x + mx + (x - mx) * share,
+      z: at.z + mz + (z - mz) * share,
+    })),
+  );
+  return spots.find(({ x, z }) => shut.waterAt(x, z) && !shut.fits(x, z)) ?? spots[0];
+};
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);
   if (!found) throw new Error(id);
@@ -156,7 +175,7 @@ describe('the rooms of every inside', () => {
             : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
       // Whoever is on a line is carried through its rooms, and gets off out of doors.
-      it.skipIf(inside.noWayOut === 'line')(
+      it.skipIf(inside.noWayOut === 'line' || isRiddenTo(room.id))(
         'has somewhere to stand by each of its doors, and a way from any to any other',
         () => {
           expect(stands.length).toBeGreaterThan(0);
@@ -191,7 +210,10 @@ describe('the rooms of every inside', () => {
           // What the bell drains is walked on while it rings, and not before.
           // In the middle of such a water is the isle, but for that behind Enough.
           const aside = isSailedTo(room.id) && mz > -15 ? 26 : 0;
-          const goal = { x: place.x + mx, z: place.z + mz + aside };
+          const goal = isCave(room.id)
+            ? wetOf(place, outline)
+            : { x: place.x + mx, z: place.z + mz + aside };
+          if (!goal) throw new Error(room.id);
           expect(shut.route(from, goal, 0.25, FAR)).toBeUndefined();
           if (!drains && !song) expect(sea.route(from, goal, 0.25, FAR)).toBeUndefined();
         }
@@ -203,7 +225,8 @@ describe('the rooms of every inside', () => {
           const [x, z] = outline
             .reduce(([sx, sz], [cx, cz]) => [sx + cx, sz + cz] as const, [0, 0] as const)
             .map((sum) => sum / outline.length) as [number, number];
-          expect(shut.waterAt(place.x + x, place.z + z)).toMatchObject({ area, habitat });
+          const spot = isCave(room.id) ? wetOf(place, outline) : { x: place.x + x, z: place.z + z };
+          expect(spot && shut.waterAt(spot.x, spot.z)).toMatchObject({ area, habitat });
         }
         // A river goes on past the two ends of its room, so that it does not stop in the picture.
         const beyond = place.radius + 3;
@@ -316,7 +339,11 @@ describe('doors', () => {
     expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
     for (const { room, inside } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
-      if (inside.noWayOut === 'line' || HALF_PINT.halls.some((hall) => hall.room === room.id)) {
+      if (
+        inside.noWayOut === 'line' ||
+        room.id === 'glow-reach' ||
+        HALF_PINT.halls.some((hall) => hall.room === room.id)
+      ) {
         // The way out is the boat one came in.
         expect(out, room.id).toBeUndefined();
         continue;

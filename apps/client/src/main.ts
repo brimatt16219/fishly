@@ -416,6 +416,7 @@ import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
 import { GLIDER_PICTURE } from './glide/GlidePanel';
 import { GlideShow } from './glide/GlideShow';
+import { CaveChart } from './glowering/CaveChart';
 import { GloweringShow } from './glowering/GloweringShow';
 import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
@@ -1364,6 +1365,7 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (glowering) scene.add(glowering.group);
+  const caveChart = new CaveChart();
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -2943,6 +2945,7 @@ async function start(): Promise<void> {
         : ledTo,
   });
   const chartPanel = maps.panel;
+  maps.mini.under = caveChart;
   maps.mini.way = settings.minimap;
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
@@ -7932,7 +7935,10 @@ async function start(): Promise<void> {
     harbour: (message) => harbour?.hear(message),
     longwhile: (message) => longwhile?.hear(message),
     thunderhearth: (message) => hearth?.hear(message),
-    glowering: (message) => glowering?.hear(message),
+    glowering: (message) => {
+      glowering?.hear(message);
+      if (message.type === 'own') caveChart.know(message.seen);
+    },
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -11578,10 +11584,18 @@ async function start(): Promise<void> {
       loop.stage === 'fighting';
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     gullsSeen = gulls;
+    // The caves under Glowering have a chart of their own, where there would be open sea.
+    const { x: inX, z: inZ } = player.position;
+    const inCaves = caveChart.covers(inX, inZ);
     maps.update(
       onSea(),
-      island && walk && isOutside && !isInTheWay
-        ? { ...onSea(), yaw: rig.yawAngle, isAboard: crew.aboard !== undefined }
+      island && walk && (isOutside || inCaves) && !isInTheWay
+        ? {
+            ...onSea(),
+            ...(inCaves && { x: inX, z: inZ }),
+            yaw: rig.yawAngle,
+            isAboard: crew.aboard !== undefined,
+          }
         : undefined,
       seconds,
     );

@@ -163,6 +163,23 @@ export const FURNITURE: FurnitureRules = {
       size: [0.8, 0.8],
       paint: 8,
     },
+    {
+      id: 'damp-seat',
+      name: 'Parlour Seat',
+      description:
+        'From Glowering. A mushroom. It gives a little, and then it gives a little more.',
+      price: 20_000,
+      size: [0.9, 0.9],
+      paint: 4,
+    },
+    {
+      id: 'moss-lamp',
+      name: 'Jar of Moss',
+      description: 'From Glowering. It shines by itself. Water it when it begins to read to you.',
+      price: 28_000,
+      size: [0.5, 0.5],
+      paint: 8,
+    },
     // Grown in the Unpicked Garden, under Glowering (`glowering.ts`): one shape for each way of feeding it.
     {
       id: 'own-crystal-spire',
