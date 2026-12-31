@@ -126,7 +126,8 @@ describe('the beds of Cinderbloom', () => {
     // The scale was loose: the fish is still in the bag.
     expect(page.seat.bag.fishOf(fish)).toBeDefined();
     expect(await refused(page, { type: 'plant', fish })).toBe('full');
-    page.stand(placeNamed(SEA, 'cinderbloom-beds')?.x ?? 0, -640 + 2.95);
+    const { x: bedX = 0, z: bedZ = 0 } = placeNamed(SEA, 'cinderbloom-beds') ?? {};
+    page.stand(bedX, bedZ + 2.95);
     const north = Math.PI;
     expect(await cast(page, north, 0)).toBe(BEDS.habitat);
     await pullIn(page);
@@ -140,7 +141,7 @@ describe('the beds of Cinderbloom', () => {
     again.room.send(ROOM.clock, { hall: 400 });
     await until(() => again.last<Told>(ROOM.ember, 'bed')?.bed?.left === 0, 'the flower to be out');
     await finish(again, BEDS.quest);
-    again.stand(430, -640 + 2.95);
+    again.stand(bedX, bedZ + 2.95);
     // Whatever the luck of the cast, it is the one who comes to a Wickbell.
     for (let i = 0; i < 6; i++) {
       expect(await cast(again, north, 0)).toBe('wickbell-pool');
@@ -150,7 +151,7 @@ describe('the beds of Cinderbloom', () => {
     }
     // For anybody else it is only the pool.
     const bob = await pages.join('beds-bob');
-    bob.stand(430, -640 + 2.95);
+    bob.stand(bedX, bedZ + 2.95);
     expect(await cast(bob, north, 0)).toBe(BEDS.habitat);
 
     // Landed, the flower is over, in the room and in the database at once.

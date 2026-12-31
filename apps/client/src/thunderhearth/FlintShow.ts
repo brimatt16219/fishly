@@ -1,6 +1,7 @@
 import type { SeaPlace } from '@fishly/content';
 import { FLINT_SHAPE, FLINT_SPOTS } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
+import { seenThrough } from '../behind/Loose';
 import type { Sparks } from '../effects/Sparks';
 import type { IsleEvents, IsleShow, IslesFrame } from '../isles/IslesShow';
 import { Steam } from '../isles/Steam';
@@ -90,6 +91,7 @@ export class FlintShow implements IsleShow {
     const lava = new THREE.Mesh(runShape(), runningLava());
     lava.position.set(at.x + px, 0, at.z + pz);
     this.cloud.mesh.position.set(at.x + px, CLOUD, at.z + pz);
+    seenThrough(this.cloud.mesh);
     this.bolt = new THREE.Mesh(
       strokeShape(),
       new THREE.MeshBasicNodeMaterial({
