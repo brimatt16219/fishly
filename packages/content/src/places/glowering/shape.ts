@@ -61,14 +61,12 @@ export const LOCK_ROCK: Outline = moved('overlock', [
 ]);
 /** Their fronts towards the sea, with an opening for the landing of each. */
 const FRONTS: readonly Corner[][] = [
-  ...barrier(
-    moved('candlemouth', candleLand.slice(3, after(candleLand, 14, 12) + 1)),
-    [{ x: -46, z: 84.2, width: 2.7, depth: 3 }],
-  ),
-  ...barrier(
-    moved('overlock', lockLand.slice(3, after(lockLand, 25, 7) + 1)),
-    [{ x: 82, z: 11.2, width: 2.7, depth: 3 }],
-  ),
+  ...barrier(moved('candlemouth', candleLand.slice(3, after(candleLand, 14, 12) + 1)), [
+    { x: -46, z: 84.2, width: 2.7, depth: 3 },
+  ]),
+  ...barrier(moved('overlock', lockLand.slice(3, after(lockLand, 25, 7) + 1)), [
+    { x: 82, z: 11.2, width: 2.7, depth: 3 },
+  ]),
 ];
 const OLD_ROCK: readonly Outline[] = [CANDLE_ROCK, LOCK_ROCK];
 const OLD_LAND = [moved('candlemouth', candleLand), moved('overlock', lockLand)];

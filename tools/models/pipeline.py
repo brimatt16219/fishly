@@ -315,6 +315,7 @@ MODULES = (
     "place_longwhile_folk",
     "place_longwhile_gear",
     "place_thunderhearth",
+    "place_glowering",
     "place_thunderhearth_things",
     "place_thunderhearth_folk",
     "place_thunderhearth_gear",
@@ -322,6 +323,7 @@ MODULES = (
     "inside_the_hush",
     "inside_longwhile",
     "inside_thunderhearth",
+    "inside_glowering",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

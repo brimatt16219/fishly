@@ -48,6 +48,8 @@ export {
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
 export { GLASSWRACK_AT, KILN_AT, WRACK_GROUND } from '../places/glasswrack.ts';
+export { GLOWERING_AT, onGlowering } from '../places/glowering/at.ts';
+export { SHAPE as GLOWERING_SHAPE } from '../places/glowering/shape.ts';
 export { GRACEFALL_AT, LEVEL as GRACEFALL_LEVEL } from '../places/gracefall/at.ts';
 export { SHAPE as GRACEFALL_SHAPE } from '../places/gracefall/shape.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
@@ -88,8 +90,6 @@ export {
   UNMOVED_POOL,
 } from '../places/theUnmoved.ts';
 export { UPBEAT_AT, UPBEAT_SHAPE, UPBEAT_UP } from '../places/theUpbeat.ts';
-export { GLOWERING_AT, onGlowering } from '../places/glowering/at.ts';
-export { SHAPE as GLOWERING_SHAPE } from '../places/glowering/shape.ts';
 export { FLINT_SPOTS, onThunderhearth, THUNDERHEARTH_AT } from '../places/thunderhearth/at.ts';
 export { SHAPE as FLINT_SHAPE } from '../places/thunderhearth/shape.ts';
 export {

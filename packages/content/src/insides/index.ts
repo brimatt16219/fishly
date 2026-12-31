@@ -15,6 +15,7 @@ import { FROST_INSIDES } from './frostInsides.ts';
 import { GEODE_INSIDE } from './geode.ts';
 import { GLASS_ENGINE } from './glassEngine.ts';
 import { GLASS_WORKS } from './glassWorks.ts';
+import { GLOWERING_INSIDE } from './gloweringInsides.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
@@ -101,6 +102,7 @@ export const INSIDES: readonly Inside[] = [
   THE_HUSH,
   LONGWHILE_INSIDE,
   THUNDERHEARTH_INSIDE,
+  GLOWERING_INSIDE,
   ...QUAY_SHOPS,
 ];
 
