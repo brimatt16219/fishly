@@ -102,6 +102,7 @@ export const PINS = [
   { x: -25, z: -5, y: LEVEL.brow, kind: 1, high: 8.5 },
   { x: 8, z: -20, y: LEVEL.bench, kind: 0, high: 11 },
   { x: -70, z: -42, y: LEVEL.ridge, kind: 1, high: 8.5 },
+  { x: 8, z: 66, y: LEVEL.bench, kind: 1, high: 8.5 },
 ] as const;
 /** Small mouths in the ground that breathe steam: x, z and which of the three. */
 export const VENTS = [
@@ -132,6 +133,12 @@ export const HOUSES = [
 export const FLINT_SPOTS = {
   ash: LEVEL.ash,
   pins: PINS,
+  /** What else a stroke comes down on: the needle in the sea, the ship on the beach and the great splash. */
+  struck: [
+    { x: 55.7, z: 98, y: 17 },
+    { x: -63, z: 69.6, y: 9 },
+    { x: SPLASH.x, z: SPLASH.z, y: LEVEL.dune + 9 },
+  ],
   vents: VENTS,
   houses: HOUSES,
   hearth: HEARTH,

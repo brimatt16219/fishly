@@ -455,28 +455,29 @@ const GRACE_DAY: PlaceLook = {
 };
 /** Thunderhearth: under the storm of Old Flint it is never quite day. A violet afternoon, lit from below. */
 const FLINT_DAY: PlaceLook = {
-  light: 0.86,
-  ambient: 1.02,
-  saturation: 1.1,
-  tint: [1, 0.95, 1.06],
+  light: 0.98,
+  ambient: 1.12,
+  saturation: 1.12,
+  tint: [1.04, 0.98, 1.02],
   sun: hex(0xffc8a0),
-  sunShare: 0.5,
-  sky: hex(0x8f80b8),
-  skyShare: 0.55,
+  sunShare: 0.4,
+  sky: hex(0xb0a0c8),
+  skyShare: 0.4,
   shafts: 0.25,
   mist: 0.12,
   mistTop: 1.4,
   mistColor: hex(0xa694b8),
   glow: hex(0xd49ab0),
   glowShare: 0.4,
-  lanterns: 0.6,
+  lanterns: 0.25,
   houses: 0,
   bell: 0,
 };
 const FLINT_DUSK: PlaceLook = {
   ...FLINT_DAY,
-  light: 0.88,
+  light: 0.9,
   ambient: 1.08,
+  skyShare: 0.5,
   tint: [1.05, 0.93, 1.02],
   sun: hex(0xff9468),
   sky: hex(0x7c5a9c),
@@ -487,6 +488,8 @@ const FLINT_DUSK: PlaceLook = {
 };
 const FLINT_NIGHT: PlaceLook = {
   ...FLINT_DAY,
+  sunShare: 0.5,
+  skyShare: 0.55,
   light: 0.92,
   ambient: 1.18,
   tint: [1, 0.95, 1.08],

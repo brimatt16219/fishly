@@ -5,9 +5,9 @@ import type { Sparks } from '../effects/Sparks';
 import type { IsleEvents, IsleShow, IslesFrame } from '../isles/IslesShow';
 import { Steam } from '../isles/Steam';
 import { PALETTE } from '../models/palette';
-import { boltShape } from '../stormcrown/bolt';
 import { runningLava } from '../water/Lava';
 import { StormCloud } from './StormCloud';
+import { strokeShape } from './stroke';
 
 /** The rim of the crater over the sea, and the underside of the storm over that. */
 const RIM = 68;
@@ -17,7 +17,12 @@ const EVERY = [9, 17] as const;
 /** Seconds that a stroke is seen, and that the cloud stays lit after it. */
 const BOLT = 0.42;
 const AFTER = 0.9;
-/** A stroke goes to a mast that is this near the player, that often. Any other goes to the crater. */
+/** What a stroke comes down on besides the crater: the masts first, then what was struck before. */
+const TARGETS = [
+  ...FLINT_SPOTS.pins.map(({ x, z, y, high }) => ({ x, z, y: y + high })),
+  ...FLINT_SPOTS.struck,
+];
+/** It goes to one of them that is this near the player, that often. Any other goes to the crater. */
 const NEARBY = 78;
 const TO_MAST = 0.7;
 /** Seconds that the glass on the roofs and on a mast keeps something of a stroke. */
@@ -49,8 +54,10 @@ interface Keeper {
   y: number;
   z: number;
   size: number;
-  /** The mast it is on; the glass on the roofs has none, and keeps something of every stroke. */
-  pin?: number;
+  /** Of `TARGETS`, the one it is on; the glass on the roofs has none, and keeps something of every stroke. */
+  on?: number;
+  /** Lies flat on the ground, where the stroke has gone in. */
+  isFlat?: true;
 }
 
 /** What Old Flint does by itself: lava down its side, the storm on its head, and embers over the lake. */
@@ -66,7 +73,7 @@ export class FlintShow implements IsleShow {
   private readonly smokes: readonly { x: number; y: number; z: number; size: number }[];
   private next = 4;
   private struck = -100;
-  private pin: number | undefined;
+  private on: number | undefined;
   private shown = -1;
   private due = 0;
   private puffs = 0;
@@ -84,7 +91,7 @@ export class FlintShow implements IsleShow {
     lava.position.set(at.x + px, 0, at.z + pz);
     this.cloud.mesh.position.set(at.x + px, CLOUD, at.z + pz);
     this.bolt = new THREE.Mesh(
-      boltShape(),
+      strokeShape(),
       new THREE.MeshBasicNodeMaterial({
         color: PALETTE.sparkWhite,
         side: THREE.DoubleSide,
@@ -95,12 +102,14 @@ export class FlintShow implements IsleShow {
     const { ash, pins, vents, houses, hearth } = FLINT_SPOTS;
     const roofs = houses.map(([x, z, turn, which]) => ({ x, z, turn, hut: HUTS[which] }));
     this.keepers = [
-      ...pins.map((one, pin) => ({
-        x: one.x,
-        y: one.y + one.high + 0.5,
-        z: one.z,
-        size: 0.5,
-        pin,
+      ...TARGETS.map(({ x, y, z }, on) => ({ x, y: y + 0.5, z, size: 0.5, on })),
+      ...pins.map(({ x, y, z }, on) => ({
+        x,
+        y: y + 0.05,
+        z,
+        size: 1.9,
+        on,
+        isFlat: true as const,
       })),
       ...roofs.map(({ x, z, turn, hut }) => {
         const way = (turn * Math.PI) / 180 + hut.rod;
@@ -145,17 +154,19 @@ export class FlintShow implements IsleShow {
     this.struck = seconds;
     this.next = seconds + EVERY[0] + Math.random() * (EVERY[1] - EVERY[0]);
     const { x: ox, z: oz } = this.at;
-    const near = FLINT_SPOTS.pins
-      .map((one, i) => ({ i, away: Math.hypot(ox + one.x - player.x, oz + one.z - player.z) }))
+    const near = TARGETS.map((one, i) => ({
+      i,
+      away: Math.hypot(ox + one.x - player.x, oz + one.z - player.z),
+    }))
       .filter(({ away }) => away < NEARBY)
       .sort((a, b) => a.away - b.away)[0];
-    this.pin = near && Math.random() < TO_MAST ? near.i : undefined;
-    const mast = this.pin === undefined ? undefined : FLINT_SPOTS.pins[this.pin];
+    this.on = near && Math.random() < TO_MAST ? near.i : undefined;
+    const mast = this.on === undefined ? undefined : TARGETS[this.on];
     const [px = 0, pz = 0] = FLINT_SHAPE.peak;
-    const [x, y, z] = mast ? [mast.x, mast.y + mast.high, mast.z] : [px, RIM, pz];
+    const [x, y, z] = mast ? [mast.x, mast.y, mast.z] : [px, RIM, pz];
     this.bolt.position.set(ox + x, y, oz + z);
-    // The shape is 24 metres high, and ends in the cloud.
-    this.bolt.scale.set(2.4, (CLOUD + 4 - y) / 24, 2.4);
+    // It ends in the cloud.
+    this.bolt.scale.y = CLOUD + 4 - y;
     this.bolt.rotation.y = Math.random() * 6.3;
     const away = Math.hypot(ox + x - player.x, oz + z - player.z);
     this.events.thunder?.(Math.max(0.05, 0.32 - away / 400));
@@ -176,10 +187,12 @@ export class FlintShow implements IsleShow {
     if (step === this.shown) return;
     this.shown = step;
     this.glow.visible = step > 0;
-    this.keepers.forEach(({ x, y, z, size, pin }, i) => {
-      const isLit = pin === undefined || pin === this.pin;
+    this.keepers.forEach(({ x, y, z, size, on, isFlat }, i) => {
+      const isLit = on === undefined || on === this.on;
       const now = isLit ? size * (0.5 + step * 0.14) : 0;
-      this.matrix.makeScale(now, now * 1.25, now).setPosition(this.at.x + x, y, this.at.z + z);
+      this.matrix
+        .makeScale(now, isFlat ? now * 0.06 : now * 1.25, now)
+        .setPosition(this.at.x + x, y, this.at.z + z);
       this.glow.setMatrixAt(i, this.matrix);
     });
     this.glow.instanceMatrix.needsUpdate = true;

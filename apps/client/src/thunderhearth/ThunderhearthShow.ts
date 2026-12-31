@@ -16,8 +16,8 @@ import type { Sparks } from '../effects/Sparks';
 import type { LineUse } from '../lines/LineShow';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
-import { boltShape } from '../stormcrown/bolt';
 import { SEEN_FAR } from '../view/seen';
+import { strokeShape } from './stroke';
 
 const THINGS = 'islet-thunderhearth';
 /** From this near what moves is drawn, and what happens there is said. */
@@ -117,13 +117,13 @@ export class ThunderhearthShow {
     this.leaf.position.set(x + splash.x, splash.y, z + splash.z + 4.86 * splash.size);
     this.leaf.scale.setScalar(splash.size);
     this.bolt = new THREE.Mesh(
-      boltShape(),
+      strokeShape(),
       new THREE.MeshBasicNodeMaterial({
         ...{ color: PALETTE.sparkWhite, side: THREE.DoubleSide, fog: false },
       }),
     );
     this.bolt.position.set(x + mast.x, mast.y + STANDS + 17.6, z + mast.z);
-    this.bolt.scale.set(2.6, 2.2, 2.6);
+    this.bolt.scale.set(1.3, 56, 1.3);
     this.bolt.visible = false;
     this.group.add(this.rod, this.leaf, this.bolt);
   }

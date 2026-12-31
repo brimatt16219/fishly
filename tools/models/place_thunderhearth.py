@@ -334,10 +334,18 @@ def columns(m, part, key, seed):
     """An edge of basalt columns, broken off at every height, in two rows and now and then a third."""
     top, foot, corners = HIGH[key]
     line, ways = edge_of(corners, 1.5)
-    mine, high, faces = drawn(part, line, ways, top), top - foot, Faces()
+    mine, high, faces, glow = drawn(part, line, ways, top), top - foot, Faces(), Faces()
     for i, ((x, z), (nx, nz)) in enumerate(zip(line, ways)):
         if not mine[i]:
             continue
+        # Now and then the breath of the mountain shows in a joint, for the night.
+        if (i + seed) % 8 == 3 and not near_stair(x, z, 1.6):
+            sx, sz = -nz, nx
+            for k in range(3):
+                y0, y1 = foot + high * k / 3 * 0.8 + 0.1, foot + high * (k + 1) / 3 * 0.8
+                s0, s1, w = 0.75 + 0.2 * (dice(i, k, 31) - 0.5), 0.75 + 0.2 * (dice(i, k + 1, 31) - 0.5), 0.12 - 0.03 * k
+                p = lambda s, y: (x + nx * 1.12 + sx * s, y, z + nz * 1.12 + sz * s)
+                glow.add(("lavaGold", "lavaOrange", "lavaRed")[k], [p(s0 - w, y0), p(s0 + w, y0), p(s1 + w * 0.7, y1), p(s1 - w * 0.7, y1)], (nx, 0.3, nz))
         step = 0.0 if near_stair(x, z, 0.4) else 0.1 + 0.1 * dice(i, seed)
         hexagon(faces, x + nx * 0.1, z + nz * 0.1, 0.98, top + step, foot - 0.6, dice(i, seed, 2), STONE[int(dice(i, seed, 3) * 3)], (nx, nz))
         for row, far in ((1, 1.25), (2, 2.4)):
@@ -347,6 +355,7 @@ def columns(m, part, key, seed):
             share = (0.3 + 0.55 * dice(i // 2, seed, 7)) if row == 1 else 0.1 + 0.25 * dice(i, seed, 8)
             hexagon(faces, px, pz, 0.8, foot + high * share, foot - 0.6, dice(i, seed, 9), STONE[int(dice(i, seed, 10 + row) * 3)], (nx, nz))
     faces.put(m)
+    glow.put(m, "flame")
 
 
 def wall(m, part, key, seed):
