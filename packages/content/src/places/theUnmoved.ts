@@ -9,11 +9,14 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { DECK, LAWN, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT, UP } from './gracefall/at.ts';
 import shape from './theUnmoved.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const UNMOVED_AT = { x: -230, z: -520 } as const;
+export const UNMOVED_AT = OLD_AT.unmoved;
+/** How high its walks lie: it is a garden among the gardens of Gracefall now. */
+export const UNMOVED_Y = Math.round((LAWN + UP.unmoved) * 100) / 100;
 export const UNMOVED_SHAPE = shape;
 
 const square = (box: { x: readonly number[]; z: readonly number[] }): Corner[] => {

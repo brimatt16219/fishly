@@ -3,7 +3,6 @@ import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
-import { DULLSTONE } from './dullstone.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HUSH } from './hush.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
@@ -13,14 +12,11 @@ import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
-import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { THE_TOE } from './theToe.ts';
-import { THE_UNMOVED } from './theUnmoved.ts';
 import { TOLL_ROCK } from './tollRock.ts';
-import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
 import { UPTURNED_GLASS } from './upturnedGlass.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
@@ -42,16 +38,12 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   QUARTERHOLM,
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,
-  SEVEN_ALONE,
-  DULLSTONE,
   UPTURNED_GLASS,
-  TURNTURTLE,
   HUSH,
   MOON_BASIN,
   TOLL_ROCK,
   THE_TOE,
   THE_DANGLES,
-  THE_UNMOVED,
   CANDLEMOUTH,
   OVERLOCK,
   PLUGHOLE,

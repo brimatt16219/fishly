@@ -48,6 +48,8 @@ export {
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
+export { GRACEFALL_AT, LEVEL as GRACEFALL_LEVEL } from '../places/gracefall/at.ts';
+export { SHAPE as GRACEFALL_SHAPE } from '../places/gracefall/shape.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
 export { HIGHLORN_AT, LEVEL as HIGHLORN_LEVEL } from '../places/highlorn/at.ts';
 export { SHAPE as HIGHLORN_SHAPE, TARN_WATER } from '../places/highlorn/shape.ts';

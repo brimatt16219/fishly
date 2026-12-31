@@ -30,6 +30,7 @@ import {
   stepReel,
   type Tell,
   type TrialEnd,
+  type TwoShadows,
 } from '@fishly/shared';
 import { beforeStep, type MomentEvent, momentEvents } from './momentEvents.ts';
 
@@ -84,6 +85,8 @@ export interface FishingEvents {
   nibble: () => void;
   /** `rarity` from Rare up, as the bite told it. */
   bite: (tell: Tell, rarity?: RarityId) => void;
+  /** Two shadows are under the bobber, and one of them is to have the bait; or no longer. */
+  two?: (both: TwoShadows | undefined) => void;
   /** The fight has begun. */
   hooked: () => void;
   /** Bring the line back with nothing on it. */
@@ -171,6 +174,8 @@ export class FishingLoop {
   charge = 0;
   /** The hint the bite gave, from the bite until the line is back. */
   tell: Tell | undefined;
+  /** The two shadows under the bobber, while one may say which is to have the bait. */
+  two: TwoShadows | undefined;
   /** How rare the fish is, for as long, if the bite said so. */
   told: RarityId | undefined;
   /** Seconds in which a fish that got away may be taken up again, on a line that is spliced. */
@@ -239,6 +244,13 @@ export class FishingLoop {
 
   /** The second button went down: with a rod that has a beat or a charge it counts, and with any other it is nothing. */
   beat(): void {
+    if (this.stage === 'waiting' && this.two) {
+      const chosen = this.two.chosen === 0 ? 1 : 0;
+      this.two = { ...this.two, chosen };
+      this.send({ type: 'choose', which: chosen });
+      this.events.two?.(this.two);
+      return;
+    }
     if (this.stage === 'fighting' && this.reel && hasSecond(this.reel.setup)) {
       this.reel.beaten = true;
     }
@@ -366,6 +378,11 @@ export class FishingLoop {
           this.events.note(message.reason);
           this.bringBack();
         }
+        break;
+      case 'two':
+        if (this.stage !== 'waiting' && this.stage !== 'flying') break;
+        this.two = { tells: message.tells, chosen: 0 };
+        this.events.two?.(this.two);
         break;
       case 'nibble':
         if (this.stage === 'waiting') this.events.nibble();
@@ -567,5 +584,9 @@ export class FishingLoop {
   private enter(stage: FishingStage): void {
     this.stage = stage;
     this.sinceStage = 0;
+    if (stage !== 'waiting' && this.two) {
+      this.two = undefined;
+      this.events.two?.(undefined);
+    }
   }
 }

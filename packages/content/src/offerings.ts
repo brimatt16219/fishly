@@ -1,5 +1,6 @@
 import { onCrookgable } from './places/crookgable/at.ts';
 import { SKYLIGHT } from './places/crookgable/slates.ts';
+import { COAT_DOOR, LEVEL as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { onHollowkeel } from './places/hollowkeel/at.ts';
 import { HOLD_LOCKER } from './places/hollowkeel/ship.ts';
 
@@ -27,6 +28,24 @@ export interface Offering {
 }
 
 export const OFFERINGS: readonly Offering[] = [
+  // A door with five hooks, each with a number. It lets in whoever has been at the ball.
+  {
+    id: 'coat-door',
+    ...onGracefall(COAT_DOOR.x, COAT_DOOR.z + 1.6),
+    y: GRACE.garden,
+    reach: 1.9,
+    door: { ...onGracefall(COAT_DOOR.x, COAT_DOOR.z), turn: 0 },
+    fish: ['curtsey-minnow', 'dance-card', 'chandelier-koi', 'footman-pike', 'the-last-guest'],
+    stays: 60,
+    words: {
+      near: 'The Cloakroom. Five hooks with numbers, and a card: "One of each guest, please."',
+      key: 'Hang up a fish',
+      none: 'You carry no guest of this palace that is still missing.',
+      laid: 'It hangs quite still, as one does at a cloakroom. A number turns over.',
+      open: 'All five are here. The bolt goes back, and the coats can be fetched for a minute.',
+      shut: 'The door shuts on the coats. They have waited before.',
+    },
+  },
   // The locker of the hold. A hand of old wood lies on its door, palm up, and shuts finger by finger.
   {
     id: 'hold-locker',

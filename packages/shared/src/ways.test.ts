@@ -1,4 +1,14 @@
-import { BROAD_STAIRS, DISTRICTS, placeNamed, SEA, TOWNSFOLK } from '@fishly/content';
+import {
+  BROAD_STAIRS,
+  DISTRICTS,
+  HIDDEN_PLACES,
+  LOOKS,
+  OFFERINGS,
+  placeNamed,
+  SEA,
+  SHOPS,
+  TOWNSFOLK,
+} from '@fishly/content';
 import { SEA_MAP } from '@fishly/content/lanternquay';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +28,7 @@ const FINISHED = [
   'rosewater',
   'burnishaw',
   'highlorn',
+  'gracefall',
 ];
 const walk = new WalkMap(SEA_MAP);
 const island = (id: string) => {
@@ -62,5 +73,36 @@ describe('the ways of the finished islands', () => {
       const where = `${end.name} at ${end.x - place.x}, ${end.z - place.z}`;
       expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);
     }
+  });
+
+  it('lead to everybody and everything of Gracefall, and leave its stairs and bridges free', () => {
+    const { place, isOn, ways } = island('gracefall');
+    const ends = endsOf(SEA_MAP, place);
+    expect(ends.length).toBeGreaterThan(12);
+    for (const end of ends) {
+      const where = `${end.name} at ${end.x - place.x}, ${end.z - place.z}`;
+      expect(freeBefore(walk, end), where).toBeGreaterThan(2.3);
+    }
+    const met = [
+      'hobart-trace',
+      'mags-trowel',
+      'linnet-shears',
+      'isolde-varnish',
+      'auberon-sconce',
+    ];
+    const spots = [
+      ...TOWNSFOLK.people.filter(({ id }) => met.includes(id)),
+      ...HIDDEN_PLACES.filter((one) => one.island === 'gracefall'),
+      ...OFFERINGS.filter(isOn),
+      ...[...SHOPS.merchants, ...SHOPS.rodShops, ...LOOKS.wardrobes].filter(isOn),
+    ].map((one) => ({ id: 'a counter', reach: 1.9, ...one }));
+    expect(spots.length).toBeGreaterThan(11);
+    const narrow = spots.flatMap((one) => {
+      const way = ways.to(one, one.reach);
+      return way && way.wide >= 1.9
+        ? []
+        : [`${one.id} at ${one.x}, ${one.z}: ${way?.wide.toFixed(1) ?? 'no way'}`];
+    });
+    expect(narrow).toEqual([]);
   });
 });

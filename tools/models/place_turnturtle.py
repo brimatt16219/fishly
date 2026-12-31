@@ -16,6 +16,7 @@ import os
 
 from inside_caves import BARK, BARK_TOP, BUD, great_root, smooth, stern_lamp, boat_bung, great_rope, rudder_iron, tube
 from kit import grow, model
+from overgrown import GREENS, ROSES, Faces, dice, flower
 from townsfolk import FRONT, HIP, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 _MAP = os.path.join(
@@ -101,7 +102,7 @@ LETTERS = {
 @here("isle-turtle-hull", sits="free")
 def hull(m, v):
     """Her planks, bottom up: a hill of eight broad steps to a side, with grass on the crown and barnacles at the hem."""
-    woods = ("barrel", "plankDark", "wreckHullTop", "plankDark", "barrel", "bootLeather", "plankDark", "wreckHullTop")
+    woods = ("stormPlank", "fenWood", "stormPlankDark", "stormPlank", "fenRootTop", "stormPlankDark", "stormPlank", "fenWood")
     for side in (-1, 1):
         for i in range(STRAKES):
             if i == STRAKES - 1 and side == 1:
@@ -118,20 +119,20 @@ def hull(m, v):
                 x = x0 + (x1 - x0) * k / count
                 y, z = skin(x, 1.0)
                 rings.append([(x, y - 0.12, side * (z - 0.3)), (x, y - 0.12, side * (z + 0.12)), (x, y + 0.14, side * (z + 0.12)), (x, y + 0.14, side * (z - 0.3))])
-            m.loft(rings).paint("woodPale")
+            m.loft(rings).paint("stormPlankPale")
     # Her keel, a ridge to sit on.
     rings = []
     for k in range(12):
         x = BREAK + 0.6 + (HALF - BREAK - 1.2) * k / 11
         y, _ = skin(x, 0)
         rings.append([(x, y - 0.2, -0.26), (x, y - 0.2, 0.26), (x, y + 0.24, 0.2), (x, y + 0.24, -0.2)])
-    m.loft(rings).paint("wreckHull")
+    m.loft(rings).paint("stormPlankDark")
     # The stern: as steep as a wall, and a name on it that stands on its head.
     face = []
     for k in range(-8, 9):
         y, z = skin(HALF, abs(k) / 8)
         face.append((y, math.copysign(z, k)))
-    m.loft([[(HALF - 0.35, y - 0.02, z) for y, z in face], [(HALF - 0.05, y - 0.02, z) for y, z in face]]).paint("barrel")
+    m.loft([[(HALF - 0.35, y - 0.02, z) for y, z in face], [(HALF - 0.05, y - 0.02, z) for y, z in face]]).paint("stormPlankDark")
     text, dot = "HOME BY DARK", 0.21
     wide = (len(text) * 4 - 1) * dot
     for n, letter in enumerate(text):
@@ -158,6 +159,20 @@ def hull(m, v):
             px, pz = x + r * 1.25 * math.cos(a) * m.between(0.85, 1.12), u * beam(x) + r * math.sin(a) * m.between(0.85, 1.12)
             ring.append((px, min(0.99, abs(pz) / beam(px)), pz))
         m.loft([[(px, skin(px, s)[0] + lift, pz) for px, s, pz in ring] for lift in (-0.1, 0.19)]).paint(colour)
+    # The roses of the palace have found her too: over her crown, and down the side that is looked at.
+    faces = Faces()
+    for k in range(30):
+        x, u = -18 + 36 * dice(k, 1), 0.02 + 0.7 * dice(k, 2) ** 1.6
+        side = 1 if k % 4 else -1
+        if u > 0.62 and NOTCH[0] - 2 < x < NOTCH[1] + 2:
+            continue
+        y, z = skin(x, u, 0.1)
+        size = 0.4 + 0.4 * dice(k, 3)
+        m.rock(size, 0.22, 0).at(x, y - size * 0.5, side * z).paint(GREENS[k % 3])
+        for q in range(4):
+            b = q * 1.7 + k
+            flower(faces, x + size * 0.8 * math.sin(b), y + size * 0.5, side * z + size * 0.8 * math.cos(b), 0.17, ROSES[(k // 3) % 7 if q else (k + 2) % 7], (0.1, 1, 0.5 * side))
+    faces.put(m)
     for k in range(26):
         x, side = m.between(BREAK + 1, HALF - 1), m.pick((-1, 1))
         u = m.between(0.82, 0.96)
@@ -326,8 +341,8 @@ def root(m, v):
 @here("turtle-head", sits="water")
 def turtle_head(m, v):
     """A rock off the bow with a crack in it that looks for all the world like an eye that is shut."""
-    m.rock(2.6, 0.1, 2).scale(1.1, 0.95, 0.86).at(0, -0.5, 0).paint("barrel")
-    m.rock(1.9, 0.12, 2).scale(1.1, 0.7, 0.9).at(-1.7, -0.4, 0.1).paint("plankDark")
+    m.rock(2.6, 0.1, 2).scale(1.1, 0.95, 0.86).at(0, -0.5, 0).paint("fenWood")
+    m.rock(1.9, 0.12, 2).scale(1.1, 0.7, 0.9).at(-1.7, -0.4, 0.1).paint("stormPlank")
     for side in (-1, 1):
         with m.group() as lid:
             m.box(0.9, 0.13, 0.1).tilt(z=-8).paint("eye")
@@ -341,9 +356,9 @@ def turtle_head(m, v):
 @here("turtle-foot", sits="water")
 def turtle_foot(m, v):
     """A flat rock, half under, with three knuckles. Nobody has ever seen it move."""
-    m.rock(2.0, 0.12, 2).scale(0.8, 0.42, 1.35).at(0, -0.3, 0).paint("barrel")
+    m.rock(2.0, 0.12, 2).scale(0.8, 0.42, 1.35).at(0, -0.3, 0).paint("fenWood")
     for x in (-0.8, 0, 0.8):
-        m.rock(0.5, 0.12).scale(0.9, 0.7, 1.3).at(x, -0.1, 2.1 - abs(x) * 0.4).paint("plankDark")
+        m.rock(0.5, 0.12).scale(0.9, 0.7, 1.3).at(x, -0.1, 2.1 - abs(x) * 0.4).paint("stormPlank")
 
 
 @here("turtle-piece", 5)

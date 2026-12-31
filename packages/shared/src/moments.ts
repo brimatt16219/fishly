@@ -28,7 +28,17 @@ export type MomentStep =
       far: number;
     }
   | { kind: 'lamps'; count: number; each: number; brings: number; stops: number }
-  | { kind: 'slam'; holds: number; rests: number; brings: number; stops: number }
+  | { kind: 'slam'; holds: number; rests: number; brings: number; stops: number; of?: 'brick' }
+  | { kind: 'stabs'; holds: number; count: number; apart: number; brings: number; stops: number }
+  | {
+      kind: 'decoy';
+      holds: number;
+      strays: number;
+      swims: number;
+      fools: number;
+      brings: number;
+      costs: number;
+    }
   | { kind: 'hand'; holds: number; brings: number; stops: number }
   | { kind: 'grapnel'; holds: number; brings: number; stops: number }
   | { kind: 'drapes'; holds: number; brings: number; stops: number; of?: 'day' }
@@ -164,6 +174,26 @@ export function momentSteps(
           rests: steps(one.rests),
           brings,
           stops: steps(one.stops),
+          ...(one.of && { of: one.of }),
+        };
+      case 'stabs':
+        return {
+          kind: 'stabs',
+          holds: steps(one.holds),
+          count: one.count,
+          apart: steps(one.apart),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'decoy':
+        return {
+          kind: 'decoy',
+          holds: steps(one.holds),
+          strays: one.strays,
+          swims: SWIMS / rate,
+          fools: steps(one.fools),
+          brings,
+          costs: fill * rate * one.costs,
         };
       case 'drapes':
         return {
@@ -393,6 +423,8 @@ export const readyOf = (
     | 'whirl'
     | 'shots'
     | 'breaks'
+    | 'stabs'
+    | 'decoy'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
@@ -481,6 +513,16 @@ export function steamLeft(
 export const isFull = ({ left }: Of<'steam'>, { done }: Pick<MomentKept, 'done'>): boolean =>
   left === 0 && done === 0;
 
+/** Whether a blade is lunging now, and how many times it has in this bout. */
+export const lungesOf = (
+  { holds }: Of<'stabs'>,
+  { held, count }: Pick<MomentKept, 'held' | 'count'>,
+): number | undefined => (held >= holds ? count : undefined);
+
+/** How near the dark fish is to having fooled whoever is after it, 0 to 1. */
+export const fooledBy = ({ fools }: Of<'decoy'>, { count }: Pick<MomentKept, 'count'>): number =>
+  Math.min(1, count / fools);
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
@@ -563,7 +605,11 @@ export function playMoments(
     own.at = now.step;
     given.brings += worthOf(moment, own);
     // Taps add up to one good wring.
-    const stops = 'stops' in moment && (moment.kind !== 'taps' || tapsIn(moment, own) === 0);
+    const isLast =
+      moment.kind === 'taps'
+        ? tapsIn(moment, own) === 0
+        : moment.kind !== 'stabs' || own.count === 0;
+    const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
   const wave = moments.find((one) => one.kind === 'wave');
@@ -579,12 +625,14 @@ export function playMoments(
 }
 
 /** What it brings at this very moment. */
-function worthOf(moment: MomentStep, { count }: MomentKept): number {
+function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   if (moment.kind === 'ring' || moment.kind === 'bounce') return moment.brings * count;
   // Letting go brings nothing by itself: what follows does.
   if (moment.kind === 'steam') return 0;
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
+  // Fooled on this step, or not.
+  if (moment.kind === 'decoy') return near === at ? -moment.costs : moment.brings;
   return moment.brings;
 }
 
@@ -616,7 +664,11 @@ function sways(step: number, period: number): number {
 }
 
 /** The second fish goes round the first: now ahead and now behind, close by and then far off. */
-function swim({ strays, swims }: Of<'pair'>, own: MomentKept, { step, place }: MomentNow): void {
+function swim(
+  { strays, swims }: Of<'pair' | 'decoy'>,
+  own: MomentKept,
+  { step, place }: MomentNow,
+): void {
   const far = strays * (0.6 + 0.4 * sways(step, 690));
   const goal = inTrack(place + far * sways(step + 95, 380));
   const off = goal - own.spot;
@@ -625,6 +677,9 @@ function swim({ strays, swims }: Of<'pair'>, own: MomentKept, { step, place }: M
 
 /** The share of its time in one place in which a piece is still coming down. */
 const SETTLES = 0.16;
+
+/** How fast being fooled wears off, as a share of how fast it comes. */
+const SEES = 0.5;
 
 /** How far a small storm starts back when it has thundered, as a share of the track. */
 const STARTS = 0.3;
@@ -810,6 +865,38 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.held = 0;
       own.done++;
       // It starts at its own thunder, to the farther side.
+      own.spot = inTrack(place < 0.5 ? place + STARTS : place - STARTS);
+      return true;
+    }
+    case 'stabs': {
+      if (own.held < moment.holds) {
+        if (holds && ++own.held === moment.holds) own.near = step;
+        return false;
+      }
+      if (step < own.near + (own.count + 1) * moment.apart) return false;
+      own.count++;
+      if (own.count === moment.count) {
+        own.count = 0;
+        own.held = 0;
+        own.done++;
+      }
+      return holds;
+    }
+    case 'decoy': {
+      swim(moment, own, now);
+      if (inTheAir || !helped) return false;
+      const isOver = Math.abs(own.spot - bar) <= half;
+      if (!isOver) {
+        own.count = Math.max(0, own.count - SEES);
+        if (!holds || ++own.held < moment.holds) return false;
+        own.held = 0;
+        own.done++;
+        return true;
+      }
+      if (++own.count < moment.fools) return false;
+      own.count = 0;
+      own.held = 0;
+      own.near = step;
       own.spot = inTrack(place < 0.5 ? place + STARTS : place - STARTS);
       return true;
     }

@@ -8,16 +8,15 @@ packages/content/src/places/highlorn. The houses, shrines and everything small a
 
 import math
 
-import bmesh
-
 from big_ground import box_has
 from big_shape import cut
-from kit import Part, grow, model, to_blender
+from kit import grow, model
 from near_kit import outline, shapes
-from shape_highlorn import cloud_height
+from overgrown import dice, mesh_of
 from place_frostspire import blotches, flat, inside
 from place_old_daylight import floor
 from place_swelter import smooth, way
+from shape_highlorn import cloud_height
 
 SHAPE = shapes("highlorn")
 LEVEL = SHAPE["levels"]
@@ -28,12 +27,6 @@ CLOSED = {key: outline(SHAPE[key]) for key in ("crown", "needle", "needleFoot", 
 
 def ground(name):
     return model("isle-highlorn-" + name, "islet-highlorn-" + name, sits="water")
-
-
-def dice(x, z, k=0):
-    """A number from 0 to 1 that belongs to a spot, so that two parts agree where they meet."""
-    n = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
-    return n - math.floor(n)
 
 
 def spots_on(line, closed, every=2.3):
@@ -70,19 +63,6 @@ BEDS = ("rockDark", "stormSlateLight", "rock", "stormSlateTop", "rock", "rockLig
 def stone(x, y, z):
     """The grey of the bed of stone that a spot lies in. All of them dip a little towards the south."""
     return BEDS[max(0, min(len(BEDS) - 1, int((y + 2 + 0.05 * z - 0.03 * x + 3) // BED)))]
-
-
-def mesh_of(m, colours):
-    """Faces gathered by their colour, each colour one piece of the model."""
-    for colour, faces in colours.items():
-        bm = bmesh.new()
-        for corners in faces:
-            verts = [bm.verts.new(to_blender(*p)) for p in corners]
-            bm.faces.new(verts)
-        # As they are given: `_add` would turn loose faces about, each as it likes, and the page draws no backs.
-        part = Part(m, bm)
-        m.parts.append(part)
-        part.paint(colour)
 
 
 def crag(m, line, body, top, foot, box, flare=0.4, closed=False, lip=SNOW, rows=None, wet=False):

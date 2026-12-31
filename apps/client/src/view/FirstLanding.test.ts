@@ -195,6 +195,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   rosewater: 24,
   // The great arch, and the lake on the Crown.
   highlorn: 46,
+  // The tree under the dome, which stands on the terrace.
+  gracefall: 18,
   // The lamps on the arm of Grand Patience.
   burnishaw: 40,
   // The sun in the crown of the Perch.

@@ -241,6 +241,17 @@ type MapPool = NonNullable<IslandMap['pools']>[number];
 const everyDay = ({ ways = [] }: IslandMap): string[] =>
   ways.filter(({ open }) => open.some(({ by }) => by === 'plain')).map(({ id }) => id);
 
+/** Hedges that stand for a while, such as those of a maze that is laid anew each day. */
+interface Laid {
+  boxes: Cells<Box>;
+  /** Their middles, so that nobody goes through one between two reports of where they are. */
+  lines: Cells<Segment>;
+  all: Segment[];
+}
+
+/** So many lots of hedges are kept at once. The oldest goes first. */
+const MOST_LAID = 4;
+
 /** Everything about a map that is the same whichever of its ways are open. */
 interface Ground {
   land: Piece[];
@@ -329,6 +340,16 @@ function groundOf(map: IslandMap): Ground {
   };
 }
 
+/** What was laid on a map, by its ground: maps with other ways open share it. */
+const laidOn = new WeakMap<Ground, Map<string, Laid>>();
+
+/** Puts something into a small store, and the oldest out of it if there are too many. */
+function keepLast<T>(store: Map<string, T>, name: string, thing: T): void {
+  store.delete(name);
+  store.set(name, thing);
+  for (const old of [...store.keys()].slice(0, -MOST_LAID)) store.delete(old);
+}
+
 export class WalkMap {
   readonly map: IslandMap;
   private readonly ground: Ground;
@@ -339,10 +360,19 @@ export class WalkMap {
   /** The ways open on this map, and the maps made from it with others open. */
   private readonly opened: ReadonlySet<string>;
   private readonly made: Map<string, WalkMap>;
+  /** What is laid on this map besides, and the maps made from it with something laid. */
+  private readonly laid: Laid | undefined;
+  private readonly over = new Map<string, WalkMap>();
 
   /** `from` is another map of the same place, to take over but for the ways that are open. */
-  constructor(map: IslandMap, open: readonly string[] = everyDay(map), from?: WalkMap) {
+  constructor(
+    map: IslandMap,
+    open: readonly string[] = everyDay(map),
+    from?: WalkMap,
+    laid?: Laid,
+  ) {
     this.map = map;
+    this.laid = laid;
     this.opened = new Set(open);
     this.made = from?.made ?? new Map([[[...this.opened].sort().join(' '), this]]);
     const ways = map.ways ?? [];
@@ -370,6 +400,44 @@ export class WalkMap {
       this.made.set(key, map);
     }
     return map;
+  }
+
+  /**
+   * The same map with these things standing on it besides, by a name for the lot of them. Only
+   * walking goes by them, as with a way. The last few lots are kept.
+   */
+  laidWith(name: string, things: () => readonly Placement[]): WalkMap {
+    const known = this.over.get(name);
+    if (known) return known;
+    // The lot itself is the same whichever ways are open.
+    const lots = laidOn.get(this.ground) ?? new Map<string, Laid>();
+    laidOn.set(this.ground, lots);
+    const laid = lots.get(name) ?? this.lay(things());
+    keepLast(lots, name, laid);
+    const map = new WalkMap(this.map, [...this.opened], this, laid);
+    keepLast(this.over, name, map);
+    return map;
+  }
+
+  private lay(things: readonly Placement[]): Laid {
+    const boxes = new Cells<Box>();
+    const lines = new Cells<Segment>();
+    const all: Segment[] = [];
+    for (const spot of things) {
+      const box = boxOf(spot, footprintOf(this.map, spot), this.map.blocking[spot.model] ?? 1);
+      const { x, z, cos, sin, scale, minX, maxX, radius } = box;
+      const bounds: Bounds = [x - radius, z - radius, x + radius, z + radius];
+      boxes.add(box, bounds, LOOK);
+      const line: Segment = {
+        ax: x + minX * scale * cos,
+        az: z - minX * scale * sin,
+        bx: x + maxX * scale * cos,
+        bz: z - maxX * scale * sin,
+      };
+      lines.add(line, bounds);
+      all.push(line);
+    }
+    return { boxes, lines, all };
   }
 
   /** The pieces of land a spot could be on, or within `reach` metres of. */
@@ -451,7 +519,8 @@ export class WalkMap {
     }
     const room = BODY - slack;
     const { obstacles, walls } = this.ground;
-    if (obstacles.at(x, z).some((box) => inBox(box, x, z, room))) return false;
+    const blocks = (box: Box): boolean => inBox(box, x, z, room);
+    if (obstacles.at(x, z).some(blocks) || this.laid?.boxes.at(x, z).some(blocks)) return false;
     const most = room * room;
     const touches = (wall: Segment): boolean => distanceSquared(wall, x, z) < most;
     return !walls.at(x, z).some(touches) && !this.barred.some(touches);
@@ -484,8 +553,11 @@ export class WalkMap {
       Math.max(fromX, toX),
       Math.max(fromZ, toZ),
     ];
+    const { laid } = this;
     return (
-      (walls.some(over, goesThrough) ?? allWalls.some(goesThrough)) || this.barred.some(goesThrough)
+      (walls.some(over, goesThrough) ?? allWalls.some(goesThrough)) ||
+      this.barred.some(goesThrough) ||
+      (laid !== undefined && (laid.lines.some(over, goesThrough) ?? laid.all.some(goesThrough)))
     );
   }
 

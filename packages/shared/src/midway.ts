@@ -171,6 +171,10 @@ export type MidwayMessage =
   | { type: 'tubs'; taken: number[] }
   /** How the garden of the Unmoved stands, for whoever is there: twice a second, and what has just come of it. */
   | { type: 'unmoved'; garden: GardenState; events?: (GardenEvent | 'late')[] }
+  /** The day of the maze that is this player's: when it changes, and as they come near (`maze.ts`). */
+  | { type: 'maze'; day: number }
+  /** On which plinths the Listeners of Gracefall stand, by their numbers: when one has gone, and as one comes near. */
+  | { type: 'listeners'; stands: number[] }
   /**
    * The lightning of Copperwood, for whoever is there: as they come, before each strike and
    * at it. `struck`: the tree of the last strike, by its number. `next`: the one that hums

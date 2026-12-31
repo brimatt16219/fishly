@@ -333,8 +333,8 @@ export class TurtleShow {
       this.group.add(piece);
     });
     this.layGrounds();
-    const pool = ISLETS.find(({ id }) => id === TURTLE.place)?.pools?.find(
-      (one) => one.comesAndGoes,
+    const pool = ISLETS.flatMap(({ pools = [] }) => pools).find(
+      ({ habitat }) => habitat === 'fish-well',
     );
     if (pool) {
       const steps = buildPools([pool], []);

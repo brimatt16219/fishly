@@ -305,6 +305,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   // Two of them do not add up: the longest counts.
   const stands = Math.max(0, ...all.map((gives) => gives.stands ?? 0));
   const swaps = Math.max(0, ...all.map((gives) => gives.swaps ?? 0));
+  const brick = all.find((gives) => gives.brick)?.brick;
   const spares = Math.max(0, ...all.map((gives) => gives.spares ?? 0));
   const ends = all.find((gives) => gives.ends)?.ends;
   const breathes = all.find((gives) => gives.breathes)?.breathes;
@@ -430,6 +431,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       strike: strike?.amount ?? 0,
       ...(stands > 0 && { stands }),
       ...(swaps > 0 && { swaps }),
+      ...(brick && { brick }),
       ...(spares > 0 && { spares }),
       ...(ends && { ends }),
       ...(breathes && { breathes }),

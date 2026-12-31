@@ -145,8 +145,17 @@ function roadShapes(road: readonly Corner[], fill: number): Shape[] {
 
 const isSame = (a: readonly Corner[], b: readonly Corner[]): boolean =>
   a.length === b.length && a.every(([x, z], i) => x === b[i]?.[0] && z === b[i]?.[1]);
-/** The ground of a part of a big island: the model that is its shore, and what else is beside it. */
-const groundModel = ({ shore = [] }: MapPart): string => shore[0]?.model ?? '';
+/** What a part of a big island is made of: the first of its models of ground that has a colour there, for an old place beside it may have its own. */
+function groundOf(
+  { shore = [] }: MapPart,
+  at: Parameters<typeof groundColour>[1],
+): number | undefined {
+  for (const { model } of shore) {
+    const found = groundColour(model, at);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
 
 const heightsOf = ({ terraces = [] }: MapPart): number[] => terraces.map(({ y }) => y);
 
@@ -162,7 +171,7 @@ function ownLand(parts: readonly MapPart[]): (Shape & { name?: string })[] {
       const named = landColour([`:${name}`]);
       const fill =
         (level || named === landColour([])) &&
-        groundColour(groundModel(part), level ? { y: level.y } : { not: heightsOf(part) });
+        groundOf(part, level ? { y: level.y } : { not: heightsOf(part) });
       return {
         y: level?.y ?? 0,
         shape: { ...outlined(outline, fill || named), name: `${part.id}:${name}` },
@@ -173,7 +182,7 @@ function ownLand(parts: readonly MapPart[]): (Shape & { name?: string })[] {
     (part.terraces ?? [])
       .filter(({ outline }) => !Object.values(part.land).some((land) => isSame(land, outline)))
       .map(({ y, outline }) => {
-        const fill = groundColour(groundModel(part), { y }) ?? colour('boulder');
+        const fill = groundOf(part, { y }) ?? colour('boulder');
         return { y, shape: outlined(outline, fill, y > A_WALL ? INK : undefined) };
       }),
   );

@@ -58,6 +58,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'rosewater', name: 'Rosewater', x: -10, z: -566, radius: 110, levels: [20, 100] },
   { id: 'burnishaw', name: 'Burnishaw', x: 340, z: 580, radius: 118, levels: [45, 110] },
   { id: 'highlorn', name: 'Highlorn', x: 477, z: -114, radius: 89, levels: [15, 90] },
+  { id: 'gracefall', name: 'Gracefall', x: -290, z: -582, radius: 108, levels: [80, 130] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
@@ -71,7 +72,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   // The new kinds of places, the early ones nearest home.
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
-  { id: 'the-unmoved', name: 'The Unmoved', x: -230, z: -520, radius: 32, levels: [100, 140] },
   { id: 'brushwork-cove', name: 'Brushwork Cove', x: -500, z: 400, radius: 30, levels: [55, 90] },
   {
     id: 'upturned-glass',
@@ -107,31 +107,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 110,
     levels: [185, 260],
   },
-  {
-    id: 'seven-alone',
-    name: 'Seven Alone',
-    x: 376,
-    z: -272,
-    radius: 38,
-    levels: [12, 30],
-  },
-  {
-    id: 'dullstone',
-    name: 'Dullstone',
-    x: -360,
-    z: -615,
-    radius: 24,
-    levels: [105, 150],
-  },
-  // The plan of the whole world (`docs/research/m5-world.md`).
-  {
-    id: 'turnturtle',
-    name: 'Turnturtle',
-    x: -390,
-    z: 320,
-    radius: 34,
-    levels: [20, 300],
-  },
   // Where the four festival places lie, one at a time, each in its season. Each
   // gets an id of its own when it is built: 'little-muffling', 'seconds',
   // 'shut-till-june' and 'whos-there'. Between them a post stands here.
@@ -142,7 +117,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-600, 120],
   [240, -650],
   [-410, -50],
-  [-170, -670],
+  [370, -285],
   [-560, -260],
   [650, 270],
   [-390, 480],

@@ -236,7 +236,7 @@ export function stepCount(
     case 'find':
       return {
         have: task.spots.filter(({ id }) => record.found.includes(id)).length,
-        need: task.spots.length,
+        need: task.enough ?? task.spots.length,
       };
     case 'snatch':
       return { have: Math.min(record.found.length, task.count), need: task.count };
@@ -437,7 +437,7 @@ function taskAfter(
         return { count, found: again };
       }
       const now = [...found, event.spot];
-      return now.length >= task.spots.length ? 'done' : { count, found: now };
+      return now.length >= (task.enough ?? task.spots.length) ? 'done' : { count, found: now };
     }
     case 'visit':
       if (event.type !== 'at') return undefined;

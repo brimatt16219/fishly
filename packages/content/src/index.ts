@@ -29,6 +29,7 @@ import { FORT_FISH } from './fish/fortPretend.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
+import { GRACEFALL_FISH } from './fish/gracefall.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
@@ -325,6 +326,13 @@ export { LEDGE_RULES } from './godsdeepRooms.ts';
 export { ROPE_ROUND } from './godsdeepRound.ts';
 export type * from './godsdeepTypes.ts';
 export { GRAB } from './grab.ts';
+export {
+  LISTENERS,
+  type ListenerRules,
+  type MazeRules,
+  type MazeSide,
+  TURNABOUT,
+} from './gracefall.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -860,6 +868,7 @@ export const FISH: readonly FishSpecies[] = [
   ...ROSEWATER_FISH,
   ...BURNISHAW_FISH,
   ...HIGHLORN_FISH,
+  ...GRACEFALL_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

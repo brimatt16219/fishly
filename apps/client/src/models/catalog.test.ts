@@ -56,6 +56,10 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-rosewater-hall': 3500,
   // Highlorn: two hanging bridges of ten and sixteen metres, and what is drawn many times at once.
   'islet-highlorn': 1150,
+  // Gracefall: stairs as wide as a street, chandeliers, roses in heaps, and statues that one looks at for long.
+  'islet-gracefall': 950,
+  // A cupola on six pillars, once in the sea before Seven Alone.
+  'islet-seven-alone': 850,
   // Burnishaw: its houses, halls and works, a few shapes drawn many times at once,
   'islet-burnishaw': 2500,
   // the great crane's foot, the clock and the Glass Engine, of which there is one each,
@@ -77,6 +81,10 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
 const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   // The great arch of Highlorn, 40 m high with steps all over its crest: it is ground.
   'highlorn-arch': 1600,
+  // The dome of Gracefall, 78 m high in two pieces of which there is one each, the tree through it, and its great stairs.
+  'grace-dome': 9400,
+  'grace-tree': 12600,
+  'grace-stair': 1400,
   // Each is a whole wall of a small room, with a hundred things on it.
   'peg-hats': 2100,
   'peg-rails': 1950,
@@ -261,6 +269,11 @@ describe('the model files', () => {
             // kettle as wide as a square, whose feet lie on its rim and not on the ground.
             expect(lowY).toBeGreaterThanOrEqual(model.sits === 'water' ? -6.6 : -3);
             expect(highY).toBeLessThanOrEqual(11);
+          } else if (/^(isle-gracefall|isle-the-unmoved|grace)(-|$)/.test(model.name)) {
+            // A palace on a terrace, under a dome that is seen from far out at sea; and what hangs from its ceilings.
+            const isGreat = model.name === 'grace-dome' || model.name === 'grace-tree';
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(isGreat ? 75 : 12);
           } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
             // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
             // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.
@@ -371,6 +384,11 @@ describe('the model files', () => {
             // A pike as long as the raft he comes after.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(3);
+            }
+          } else if (model.name === 'gracefall-coat-door-leaf') {
+            // A door as high as a coat needs it, hung at its lower corner.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(2.4);
             }
           } else if (model.name === 'gable-skylight-leaf') {
             // A window two metres wide, hung at its upper edge.

@@ -1,6 +1,6 @@
 /**
- * Seven Alone (task 5.73.1): seven round rocks of sand in a ring, one palm and
- * one castaway to each, ten metres of water between them. Its outlines are in
+ * Seven Alone (tasks 5.73.1 and 5.140): what still looks out of the sea of a palace's water garden,
+ * seven round islets of stone in a ring, one castaway to each, ten metres of water between them. Its outlines are in
  * `sevenAlone.json`, which Blender reads too (tools/models/place_seven_alone.py).
  *
  * Nobody here knows of anybody else, or says so. A letter goes from rock to
@@ -13,11 +13,12 @@ import type { Dye } from '../maps/dyes.ts';
 import { postWall } from '../maps/edges.ts';
 import { DECK, placements, type Row, SAND } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './gracefall/at.ts';
 import shape from './sevenAlone.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const SEVEN_AT = { x: 376, z: -272 } as const;
+export const SEVEN_AT = OLD_AT.seven;
 /** The quest that the post belongs to: each letter in its net is one step of it, and each answer the next. */
 export const SEVEN_QUEST = 'to-whom-it-may-concern';
 /** The seven rocks, the landing first and then round towards +x: the way the post goes. */
@@ -126,7 +127,7 @@ const LAMPS: readonly Row[] = [
 const THINGS: readonly Row[] = [
   // 1: Wilfred, who writes. What he laid out in stones for passing ships, after some thought.
   ...rows(0, [
-    { model: 'shore-palm', out: 1.2, on: 2.6, turn: 20, variant: 1 },
+    { model: 'folly-green', out: 1.2, on: 2.6, turn: 20 },
     { model: 'seven-lean-to', out: -0.6, on: 3.0, turn: 250 },
     { model: 'seven-perhaps', out: -1.3, on: -2.2, turn: 45 },
     { model: 'bit-crate', out: -1.5, on: 1.6, turn: 20, variant: 1 },
@@ -134,7 +135,7 @@ const THINGS: readonly Row[] = [
   ]),
   // 2: Constance, who sings.
   ...rows(1, [
-    { model: 'shore-palm', out: 2.3, on: -0.8, turn: 80, variant: 1 },
+    { model: 'folly-green', out: 2.3, on: -0.8, turn: 80, variant: 2 },
     { model: 'seven-lean-to', out: 1.8, on: 1.7, turn: 200, variant: 1 },
     { model: 'bit-basket', out: 0.4, on: 2.7, turn: 10, variant: 1 },
     { model: 'bit-washing', out: -0.4, on: -2.6, turn: 60, variant: 1 },
@@ -142,24 +143,24 @@ const THINGS: readonly Row[] = [
   ]),
   // 3: Jorum, who hears her.
   ...rows(2, [
-    { model: 'shore-palm', out: 2.4, on: 1.1, turn: 40, variant: 1 },
+    { model: 'folly-green', out: 2.4, on: 1.1, turn: 40 },
     { model: 'bit-keg', out: 1.6, on: -1.7, turn: 20, variant: 1 },
     { model: 'bit-keg', out: 2.3, on: -0.9, turn: 70 },
     { model: 'bit-horn', out: 0.6, on: -2.5, turn: 40 },
     { model: 'driftwood', out: -1.6, on: 2.7, turn: 30 },
-    { model: 'shore-grass', out: 0.8, on: 3.0, variant: 1 },
+    { model: 'grace-meadow', out: 0.8, on: 3.0, variant: 1 },
   ]),
   // 4: Dilys, who has laid for two.
   ...rows(3, [
-    { model: 'shore-palm', out: 2.4, on: -0.6, turn: 10, variant: 1 },
+    { model: 'folly-green', out: 2.4, on: -0.6, turn: 10, variant: 1 },
     { model: 'bit-table', out: 0.7, on: 1.3, turn: 45 },
     { model: 'bit-chair', out: 1.7, on: 1.9, turn: 225 },
     { model: 'bit-chair', out: -0.4, on: 1.9, turn: 90, variant: 1 },
-    { model: 'shore-agave', out: 1.4, on: -2.6 },
+    { model: 'grace-roses', out: 1.4, on: -2.6 },
   ]),
   // 5: Captain Booth, in command. What he would sooner not mention is behind the leaves.
   ...rows(4, [
-    { model: 'shore-palm', out: 0.7, on: 2.8, turn: 60, variant: 1 },
+    { model: 'folly-green', out: 0.7, on: 2.8, turn: 60 },
     { model: 'rig-wheel', out: -0.9, on: -1.4, turn: 45 },
     { model: 'bit-flag', out: 0.7, on: -3.1, turn: 45 },
     { model: 'seven-screen', out: 3.3, on: -1.3, turn: 25 },
@@ -169,14 +170,14 @@ const THINGS: readonly Row[] = [
   ]),
   // 6: Nib, who is hiding.
   ...rows(5, [
-    { model: 'shore-palm', out: 1.5, on: 0.2, variant: 1 },
+    { model: 'folly-green', out: 1.5, on: 0.2, variant: 1 },
     { model: 'seven-fort', out: 0.2, on: -2.2, turn: 45 },
     { model: 'bit-bucket', out: -1.4, on: -1.9 },
     { model: 'toy-boat', out: -2.2, on: 1.2, turn: 50 },
   ]),
   // 7: The professor, who has looked into it.
   ...rows(6, [
-    { model: 'shore-palm', out: 2.3, on: 1.3, turn: 30, variant: 1 },
+    { model: 'folly-green', out: 2.3, on: 1.3, turn: 30, variant: 2 },
     { model: 'bit-spyglass', out: -0.8, on: -1.7, turn: 70 },
     { model: 'bit-board', out: 1.5, on: -0.9, turn: 45, variant: 1 },
     { model: 'bit-books', out: 0.4, on: 2.6, turn: 80, variant: 1 },
@@ -190,6 +191,14 @@ const WATER: readonly Corner[] = Array.from({ length: 24 }, (_, i) => {
   const a = (i / 24) * Math.PI * 2;
   return [round(Math.sin(a) * 36.5), round(Math.cos(a) * 36.5)] as const;
 });
+
+const DROWNED = [
+  [76, 27, 1],
+  [128, 27, 0],
+  [180, 24, 2],
+  [232, 27, 1],
+  [283, 26, 0],
+] as const;
 
 /** Behind the captain's screen: a sound boat with seven seats, and where one looks at it from. */
 const BOAT = onRock(4, 6.5, 0.2);
@@ -215,6 +224,18 @@ export const SEVEN_ALONE: PlaceData = {
     ...SEVEN_NETS.map(({ x, z }, index): Row => ['seven-net', x, 0, z, 45, index]),
     ['seven-boat', BOAT.x, 0, BOAT.z, 115],
     ['buoy', 9, 0, 33],
+    // Pavilions of the same garden, outside the ring, with the sea halfway up their pillars.
+    ...DROWNED.map(([angle, far, variant]): Row => {
+      const a = (angle * Math.PI) / 180;
+      return [
+        'folly-drowned',
+        round(Math.sin(a) * far),
+        0,
+        round(Math.cos(a) * far),
+        angle + 180,
+        variant,
+      ];
+    }),
   ],
   land: shape.land as unknown as Readonly<Record<string, readonly Corner[]>>,
   // Round the table of the supper. For whoever has no raft there it is only a spot in the sea.

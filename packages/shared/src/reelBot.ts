@@ -62,6 +62,11 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
       const off = kept.spot - fish;
       if (Math.abs(off) < setup.barWidth * 0.85) return off / 2;
     }
+    // Off a dark fish that is not real, as far as the real one lets it, once it has been on it for a while.
+    if (moment.kind === 'decoy' && kept && kept.count > moment.fools * 0.3) {
+      const off = kept.spot - fish;
+      if (Math.abs(off) < setup.barWidth) return (off > 0 ? -1 : 1) * setup.barWidth * 0.16;
+    }
     // To a piece of the rod that lies there, or to the mark that something flies at.
     const mark =
       kept && moment.kind === 'breaks' && kept.count > 0

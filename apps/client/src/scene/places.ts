@@ -24,6 +24,7 @@ import * as THREE from 'three/webgpu';
 import { housesOf, type Shape } from '../behind/group';
 import type { HouseParts } from '../behind/Houses';
 import { BEHIND } from '../behind/mode';
+import { domeShell, SHELL } from '../gracefall/shell';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placed, Placement, Span } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
@@ -67,6 +68,9 @@ const FLAT: ReadonlySet<string> = new Set([
   'cobbles',
   'district-paving',
   'yard-floor',
+  // Blades and small flowers, whose shadows are thinner than a pixel.
+  'grace-meadow',
+  'grace-grass',
 ]);
 /** Roofs on posts, with nothing under them but whoever walks in. */
 const OPEN_ROOFS: ReadonlySet<string> = new Set(['yard-roof']);
@@ -423,7 +427,22 @@ export function* buildPlace(
   shore.group.traverse((part) => {
     part.castShadow = false;
   });
-  const cliffs = yield* models.placeSlowly(place.cliffs);
+  const isShell = ({ model, variant }: Placement): boolean =>
+    model === SHELL.model && variant === SHELL.variant;
+  const cliffs = yield* models.placeSlowly(
+    place.cliffs.filter((one) => !isShell(one)),
+    place.cliffs.some(isShell),
+  );
+  // The great dome of Gracefall opens as a whole, by a rule of its own.
+  if (place.cliffs.some(isShell)) {
+    const shell = yield* models.placeSlowly(place.cliffs.filter(isShell), true);
+    shell.group.name = SHELL.model;
+    shell.group.traverse((part) => {
+      if (part instanceof THREE.Mesh && part.name === 'solid') part.material = domeShell.material;
+    });
+    group.add(shell.group);
+    domeShell.stands = shell.group;
+  }
   const lawn = yield* models.placeSlowly(place.lawn);
   const walkways = yield* models.placeSlowly(place.walkways);
   group.add(shore.group, cliffs.group, lawn.group, walkways.group);

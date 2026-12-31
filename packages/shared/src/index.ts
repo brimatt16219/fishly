@@ -737,6 +737,7 @@ export {
   whyNotSold,
   wordOfNight,
 } from './market.ts';
+export * from './maze.ts';
 export {
   type CaughtFish,
   CLOSE_HELD,
@@ -764,9 +765,11 @@ export {
   blowsOf,
   dodgeOn,
   fallOn,
+  fooledBy,
   isDrowsy,
   isFull,
   lampsLit,
+  lungesOf,
   type MomentKept,
   type MomentStep,
   type MomentsKept,
@@ -1216,6 +1219,7 @@ export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export * from './trial.ts';
 export * from './trialRule.ts';
 export * from './turtle.ts';
+export { TWO_GONE, type TwoShadows, twoInOne, twoOutOf } from './twoShadows.ts';
 export * from './undertow.ts';
 export * from './unlanded.ts';
 export * from './unmoved.ts';

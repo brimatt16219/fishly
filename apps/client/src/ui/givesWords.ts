@@ -97,8 +97,20 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'slam':
       return [
-        `${moment.holds} s on a fish without a slip, and a great lid slams down`,
+        `${moment.holds} s on a fish without a slip, and a great ${moment.of === 'brick' ? 'stone comes' : 'lid slams'} down`,
         `The blow is ${worth}, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'stabs':
+      return [
+        `After ${moment.holds} s on a fish the point lunges ${moment.count} times, quick as you like`,
+        `Each that finds the fish on your bar is ${worth}`,
+        `The last one pins it for ${moment.stops} s`,
+      ];
+    case 'decoy':
+      return [
+        'A dark fish swims round the light one, and is not real',
+        `${moment.holds} s on the light one, clear of the dark one: ${worth}`,
+        `${moment.fools} s over the dark one, and you lose ${moment.costs} s of the catch`,
       ];
     case 'hand':
       return [`${moment.holds} s on a fish, and a hand snatches it: ${worth}`];
@@ -242,6 +254,15 @@ const WORDS: Words = {
   swaps: (seconds) => [
     `Let go, and the bar stays there for ${seconds} s`,
     'Each press takes it the other way than the last',
+  ],
+  brick: ({ wide, slow }) => [
+    `The bar is ${percent(wide - 1)} wider`,
+    `And as slow as a building stone: ${percent(1 - slow)} slower to start and to stop`,
+  ],
+  asks: (seconds) => [
+    `Two shadows come up ${seconds} s before the bite`,
+    'The second key says which of them is to have the bait',
+    'You see how big each is and how it moves. What it is, you find out',
   ],
   spares: (seconds) => [`The first slip of a fight costs nothing for ${seconds} s`],
   breathes: ({ wide, narrows }) => [
