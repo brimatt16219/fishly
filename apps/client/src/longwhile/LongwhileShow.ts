@@ -16,6 +16,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { LongwhileEffect } from '../audio/longwhileRecipes';
+import { seenThrough } from '../behind/Loose';
 import { MovingBack } from '../burnishaw/HarbourShow';
 import type { Sparks } from '../effects/Sparks';
 import type { LineUse } from '../lines/LineShow';
@@ -317,6 +318,7 @@ export class LongwhileShow {
     }
     this.pendulum.add(models.spawn('while-pendulum'));
     this.pendulum.position.set(rules.middle.x, this.options.court + HANGS, rules.middle.z);
+    seenThrough(this.pendulum);
   };
 
   private readonly buildThings = (): void => {

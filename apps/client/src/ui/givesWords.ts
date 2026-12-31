@@ -486,7 +486,7 @@ const WORDS: Words = {
     `Beside its other half: ${givesWords(whole).join(', ')}`,
   ],
   parcels: ({ every, coins }) => [
-    `After ${every} catches a parcel comes down on the shore near by. Walk over for it`,
+    `After ${every} catches a parcel comes down on the shore. Walk over for it`,
     `Coins (${coins.least} to ${coins.most}) and bait. It waits for a few minutes`,
     'It counts towards the finds of the hour',
   ],

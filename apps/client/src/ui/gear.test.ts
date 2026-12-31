@@ -245,7 +245,7 @@ describe('gear on the page', () => {
       'Winter, in the snow: Control +5, Calm +9. From 62% of the catch on you go on tiptoe, over ice. The fish hears nothing, and stands still while you hold it',
       'Every 4.6 s a parcel drops near the fish',
       'Catch it with the bar, and it is worth 1.8 s on it',
-      'After 9 catches a parcel comes down on the shore near by. Walk over for it',
+      'After 9 catches a parcel comes down on the shore. Walk over for it',
       'Coins (260 to 700) and bait. It waits for a few minutes',
       'It counts towards the finds of the hour',
       'Fish come heavier',

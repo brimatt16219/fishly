@@ -93,6 +93,9 @@ export class Moving {
       this.hall.add(one);
     }
 
+    seenThrough(this.clock);
+    seenThrough(this.hall);
+
     for (const { x, y, z, turn, size, variant } of moves.cogs) {
       const root = new THREE.Group();
       root.add(models.spawn('while-cog', variant));
