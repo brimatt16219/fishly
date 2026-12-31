@@ -1,12 +1,10 @@
 import { BRUSHWORK_COVE } from './brushworkCove.ts';
-import { CANDLEMOUTH } from './candlemouth.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { HUSH } from './hush.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { MOON_BASIN } from './moonBasin.ts';
 import { OPEN_PALM } from './openPalm.ts';
-import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { THE_TOE } from './theToe.ts';
@@ -29,8 +27,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   TOLL_ROCK,
   THE_TOE,
   THE_DANGLES,
-  CANDLEMOUTH,
-  OVERLOCK,
   PLUGHOLE,
   LODESTONE_ROCK,
   BRUSHWORK_COVE,

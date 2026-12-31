@@ -8,11 +8,12 @@
 import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './glowering/at.ts';
 import shape from './overlock.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const OVERLOCK_AT = { x: 672, z: -120 } as const;
+export const OVERLOCK_AT = OLD_AT.overlock;
 /** The tub down in the sea, and the foot of the stair, round the middle of the place. */
 export const OVERLOCK_TUB = shape.tub;
 export const OVERLOCK_STAIR = shape.stair;

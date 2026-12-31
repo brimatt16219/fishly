@@ -1,5 +1,6 @@
 import { SPOTS as BURN, onBurnishaw } from './places/burnishaw/at.ts';
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
+import { SPOTS as GLOWER, onGlowering } from './places/glowering/at.ts';
 import { SPOTS as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
@@ -782,6 +783,72 @@ export const DISTRICTS: readonly District[] = [
     note: 'Where the great rod sends what it catches. The fish stand on end.',
     ...onThunderhearth(84, -44),
     radius: 13,
+  },
+  {
+    id: 'candlemouth',
+    of: 'glowering',
+    name: 'Candlemouth',
+    note: 'A cliff that drips. One sails in.',
+    ...onGlowering(GLOWER.candlemouth.x, GLOWER.candlemouth.z),
+    radius: 28,
+    trap: [-12, 24],
+  },
+  {
+    id: 'overlock',
+    of: 'glowering',
+    name: 'The Overlock',
+    note: 'A lake on a shelf, and a lift for boats.',
+    ...onGlowering(GLOWER.overlock.x, GLOWER.overlock.z),
+    radius: 28,
+    trap: [14, 24],
+  },
+  {
+    id: 'the-pilot-light',
+    of: 'glowering',
+    name: 'The Pilot Light',
+    note: 'One crystal, as tall as a tower. Nobody has ever found out who left it on.',
+    ...onGlowering(8, 14),
+    radius: 30,
+  },
+  {
+    id: 'underledge',
+    of: 'glowering',
+    name: 'Underledge',
+    note: 'A village that has never bought a lamp.',
+    ...onGlowering(12, 70),
+    radius: 24,
+  },
+  {
+    id: 'the-prickles',
+    of: 'glowering',
+    name: 'The Prickles',
+    note: 'Crystals come up here like thistles. Walk round, not through.',
+    ...onGlowering(-72, 14),
+    radius: 26,
+  },
+  {
+    id: 'the-brow',
+    of: 'glowering',
+    name: 'The Brow',
+    note: 'The top of the cliffs. One looks the great crystal in the eye, more or less.',
+    ...onGlowering(4, -34),
+    radius: 24,
+  },
+  {
+    id: 'the-weeps',
+    of: 'glowering',
+    name: 'The Weeps',
+    note: 'Water goes down three steps to the sea, and makes a great deal of it.',
+    ...onGlowering(68, -58),
+    radius: 24,
+  },
+  {
+    id: 'the-long-lip',
+    of: 'glowering',
+    name: 'The Long Lip',
+    note: 'A finger of rock beside the way in. The arch has one foot on it.',
+    ...onGlowering(66, 48),
+    radius: 20,
   },
 ];
 

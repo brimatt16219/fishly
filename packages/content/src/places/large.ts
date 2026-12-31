@@ -2,6 +2,7 @@ import { BURNISHAW } from './burnishaw/index.ts';
 import { SUNKEN_CHOIR } from './choir/index.ts';
 import { CROOKGABLE } from './crookgable/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
+import { GLOWERING } from './glowering/index.ts';
 import { GODSDEEP_TOWN } from './godsdeep/index.ts';
 import { GRACEFALL } from './gracefall/index.ts';
 import { HIGHLORN } from './highlorn/index.ts';
@@ -44,6 +45,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   GRACEFALL,
   LONGWHILE,
   THUNDERHEARTH,
+  GLOWERING,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

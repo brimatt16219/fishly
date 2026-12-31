@@ -88,6 +88,8 @@ export {
   UNMOVED_POOL,
 } from '../places/theUnmoved.ts';
 export { UPBEAT_AT, UPBEAT_SHAPE, UPBEAT_UP } from '../places/theUpbeat.ts';
+export { GLOWERING_AT, onGlowering } from '../places/glowering/at.ts';
+export { SHAPE as GLOWERING_SHAPE } from '../places/glowering/shape.ts';
 export { FLINT_SPOTS, onThunderhearth, THUNDERHEARTH_AT } from '../places/thunderhearth/at.ts';
 export { SHAPE as FLINT_SHAPE } from '../places/thunderhearth/shape.ts';
 export {

@@ -413,6 +413,8 @@ export const AREAS: readonly Area[] = [
       { id: 'last-minute', name: 'The Last Minute', baseXp: 30 },
       { id: 'stone-canal', name: 'The Long Water', baseXp: 30 },
       { id: 'lantern-pool', name: 'The Pool of the Lantern', baseXp: 32 },
+      { id: 'lightwell', name: 'The Lightwell', baseXp: 32 },
+      { id: 'weeps', name: 'The Weeps', baseXp: 32 },
       { id: 'still-waters', name: 'The Still Waters', baseXp: 34 },
       { id: 'ballroom-rain', name: 'Rain in the Ballroom', baseXp: 36 },
       { id: 'turnabout-pool', name: 'The Middle of the Hedges', baseXp: 38 },
