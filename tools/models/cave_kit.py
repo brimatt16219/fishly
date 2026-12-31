@@ -36,6 +36,12 @@ def lit(family):
     return name, name + "Near"
 
 
+#: How far a rock hides what is behind it, for every metre of its height: the camera looks down by 32 degrees.
+BEHIND = 1.6
+#: As the page has it: a side is left out that looks no more than this towards the camera.
+SIDE_ON = -0.1
+
+
 class Cave:
     def __init__(self, name):
         shape = CAVES[name]
@@ -85,25 +91,33 @@ class Cave:
         return False
 
 
-def patch(faces, free, y, x, z, size, colour, seed, squash=1.0, count=12):
-    """A field of another colour with a ragged edge, as far as the same ground goes."""
+def patch(faces, free, y, x, z, size, colour, seed, squash=1.0, count=12, crumbs=1.0):
+    """
+    A field of another colour, as far as the same ground goes: whole in its middle, and towards its edge
+    in plates that lie farther and farther apart, as light comes through on uneven rock.
+    """
     spot = lambda a, r: (x + math.sin(a) * r, z + math.cos(a) * r * squash)
+    core = size * (0.62 if size > 1.5 else 0.8)
     far = []
     for i in range(count):
-        a = i / count * math.tau
-        want, reach = size * (0.72 + 0.4 * dice(i, seed, 71) + 0.14 * math.sin(a * 3 + seed)), 0.4
-        while reach < want and free(*spot(a, reach)):
+        want, reach = core * (0.82 + 0.3 * dice(i, seed, 71) + 0.1 * math.sin(i / count * math.tau * 2 + seed)), 0.4
+        while reach < want and free(*spot(i / count * math.tau, reach)):
             reach += 0.4
         far.append(max(0.2, min(want, reach - 0.3)))
     for i in range(count):
         p, q = spot(i / count * math.tau, far[i]), spot((i - 1) / count * math.tau, far[i - 1])
         faces.add(colour, [(x, y, z), (p[0], y, p[1]), (q[0], y, q[1])], (0, 1, 0))
-        # A crumb of it beyond the edge.
-        if dice(i, seed, 72) > 0.5:
-            a, r, w = (i + dice(i, seed, 73) - 0.5) / count * math.tau, far[i] + 0.4 + 0.8 * dice(i, seed, 74), 0.16 + 0.2 * dice(i, seed, 75)
-            cx, cz = spot(a, r)
-            if all(free(cx + u, cz + v) for u, v in ((w, 0), (-w, 0), (0, w), (0, -w))):
-                faces.add(colour, [(cx - w, y, cz), (cx, y, cz + w * 0.7), (cx + w * 1.2, y, cz + w * 0.1), (cx, y, cz - w * 0.8)], (0, 1, 0))
+    for ring, (r, w) in enumerate(((0.66, 0.62), (0.84, 0.5), (1.02, 0.36), (1.2, 0.22))):
+        many = round(size * (3.6 - 0.5 * ring) * crumbs)
+        for i in range(many):
+            if dice(i, ring, seed + 72) < 0.12 + 0.16 * ring:
+                continue
+            a = (i + 0.8 * dice(i, ring, seed + 73)) / many * math.tau + ring
+            cx, cz = spot(a, size * (r + 0.12 * (dice(i, ring, seed + 74) - 0.5)))
+            half, turn = w * min(1.2, 0.5 + size * 0.14) * (0.7 + 0.6 * dice(i, ring, seed + 75)), dice(i, ring, seed + 76) * math.tau
+            plate_ = [(cx + half * q * math.sin(turn + u), y, cz + half * q * math.cos(turn + u)) for u, q in ((0, 1.15), (1.35, 0.85), (2.5, 1.1), (3.75, 0.9), (5.0, 1.05))]
+            if all(free(px, pz) for px, _, pz in plate_):
+                faces.add(colour, plate_, (0, 1, 0))
 
 
 def _face(m, cave, style, corners, top, foot_at, seed, skip, deep=False):
@@ -171,6 +185,37 @@ def _basin(m, cave, style, shore, family, inward=1):
     glow.put(m, "flame")
 
 
+def _abyss(m, style, corners, family, seed):
+    """A drop that one crosses on beams: black a little way down, and a long way below it small and scattered the light of the last cave."""
+    points, ways = edge_of(corners, 1.8)
+    n, faces, glow = len(points), Faces(), Faces()
+    cx, cz = sum(p[0] for p in points) / n, sum(p[1] for p in points) / n
+    rows = ((0, 0), (0.9, -1.0), (0.3, -2.6), (1.5, -5), (0.8, -8.5), (1.8, -14))
+    shades = (style["rock"][1], style["rock"][0], "glVoid", "glVoid", "glVoid")
+    out = lambda i, k: (points[i][0] + ways[i][0] * (rows[k][0] + 0.9 * dice(i, k, seed)) * (k > 0), rows[k][1] + 0.9 * (dice(i, k, seed + 1) - 0.5) * (k > 0), points[i][1] + ways[i][1] * (rows[k][0] + 0.9 * dice(i, k, seed)) * (k > 0))
+    for i in range(n):
+        j = (i + 1) % n
+        for k in range(5):
+            colour = style["rock"][0] if k == 2 and dice(i, seed, 9) > 0.6 else shades[k]
+            faces.add(colour, [out(i, k), out(j, k), out(j, k + 1), out(i, k + 1)], (-ways[i][0], 0.3, -ways[i][1]))
+        x, z = points[i][0] + ways[i][0] * 0.5, points[i][1] + ways[i][1] * 0.5
+        m.rock(0.36 + 0.4 * dice(i, seed, 3), 0.28, 1).scale(1.3, 0.9, 1).turn(i * 53).at(x, -0.05, z).paint(style["rock"][1 + i % 2])
+    faces.add("glVoid", [out(i, 5) for i in range(n)], (0, 1, 0))
+    faces.put(m)
+    wide, deep = (max(abs(p[e] - c) for p in points) for e, c in ((0, cx), (1, cz)))
+    free = lambda x, z: inside(corners, x, z)
+    lit_ = Faces()
+    # Its lake, far off, in broken pieces, and what stands round it no larger than sparks.
+    for q, (fx, fz, size) in enumerate(((-0.35, 0.1, 3.4), (0.12, -0.2, 4.6), (0.5, 0.25, 2.8), (-0.1, 0.45, 2.2), (0.62, -0.3, 1.8), (-0.66, -0.2, 2))):
+        patch(lit_, free, -13.7 + 0.03 * q, cx + fx * wide, cz + fz * deep, size, lit(family)[0], seed + q, 0.6, 18, 2.2)
+        patch(lit_, free, -13.6 + 0.03 * q, cx + fx * wide, cz + fz * deep, size * 0.45, FAMILIES[family][0], seed + q + 9, 0.6, 14, 1.5)
+        for i in range(7):
+            a, r = i * 2.399, size * 1.2 * math.sqrt((i + 0.5) / 7)
+            crystal(glow, (cx + fx * wide + r * math.sin(a), -13.8, cz + fz * deep + r * 0.6 * math.cos(a)), ((dice(i, q, 4) - 0.5) * 0.5, 1, 0), 0.9 + 1.1 * dice(i, q, 6), 0.16, (family, "violet", "teal")[i % 3], i + q * 7, 4)
+    lit_.put(m, "flame")
+    glow.put(m, "flame")
+
+
 def _hole(m, style, corners, family, seed):
     """A shaft: dark on the way down, and far below the light of another cave."""
     points, ways = edge_of(corners, 1.8)
@@ -219,7 +264,7 @@ def _brink(m, cave, style, seed):
         if i not in ends and dice(i, seed, 5) > 0.18 and not cave.by_stair(*points[i], 0.4):
             size = 0.55 + 0.75 * dice(i, seed, 6)
             x, z = points[i][0] + ways[i][0] * (0.35 + 0.4 * size), points[i][1] + ways[i][1] * (0.35 + 0.4 * size)
-            m.rock(size, 0.3, 1).scale(1.4, 0.8 + 0.5 * dice(i, seed, 7), 1).turn(i * 61).at(x, max(a, b) - 0.2, z).paint(style["rock"][int(dice(i, seed, 8) * 2.4)])
+            m.rock(size, 0.3, 1).scale(1.4, 0.8 + 0.5 * dice(i, seed, 7), 1).turn(i * 61).at(x, max(a, b) - 0.2, z).paint(style["rock"][1 + int(dice(i, seed, 8) * 1.6)])
     faces.put(m)
 
 
@@ -351,21 +396,32 @@ def _walls(cave, style, seed):
         y = t * high * (1 if k < 5 else 0.72 + 0.4 * dice(x, z, 90)) + ((dice(x, z, k + 20) - 0.5) * 1.3 if 0 < k < 7 else 0)
         return (x - way[0] * by, y, z - way[1] * by)
 
-    def lowered(x, z, way):
-        """
-        How much of its height the rock keeps at a corner. Where the cave goes on behind it, as beside
-        a way on, it would stand before that like a board: there it is only as high as hides nothing.
-        """
-        far = 2.2
-        while far < high * 1.5:
-            for a in (-0.7, 0, 0.7):
-                dx, dz = -way[0] * math.cos(a) + way[1] * math.sin(a), -way[1] * math.cos(a) - way[0] * math.sin(a)
-                if inside(shell, x + dx * far, z + dz * far):
-                    return max(1.6, far * 0.6) / high
-            far += 0.7
-        return 1
+    def deep_in(x, z):
+        """Whether a spot is floor that one wants to see, and not only its rim."""
+        return all(inside(shell, x + u, z + v) for u, v in ((1.1, 0), (-1.1, 0), (0, 1.1), (0, -1.1)))
 
-    keeps = [lowered(*shell[i], normal[i]) for i in range(n)]
+    def lowered(x, z, way, groups):
+        """
+        How much of its height the rock keeps at a corner. The page leaves out the sides that turn their
+        back on the camera; of the others, whichever way the camera stands, none may be so high that it
+        hides more than a strip of floor behind it, as it would beside a way on or in a corner that comes forward.
+        """
+        most = high
+        for q in range(16):
+            yaw = q / 16 * math.tau
+            look = (math.sin(yaw), math.cos(yaw))
+            if way[0] * look[0] + way[1] * look[1] < -0.35 or all(math.cos(one / 8 * math.tau - yaw) <= SIDE_ON for one in groups):
+                continue
+            hidden, far = 0, 0.5
+            while far < most * BEHIND:
+                hidden += 0.5 if deep_in(x - look[0] * far, z - look[1] * far) else 0
+                if hidden > 2:
+                    most = max(1.7, far / BEHIND)
+                    break
+                far += 0.5
+        return most / high
+
+    keeps = [lowered(*shell[i], normal[i], {way_of(*edges[i - 1][2]), way_of(*edges[i][2])}) for i in range(n)]
     # And it comes down to that by degrees: nowhere does one splinter of it stand by itself.
     keeps = [min(keeps[k] + math.dist(shell[i], shell[k]) * 0.75 / high for k in range(n)) for i in range(n)]
 
@@ -392,11 +448,15 @@ def _walls(cave, style, seed):
                     continue
                 for (x0, z0, w0, l0), (x1, z1, w1, l1) in zip(line_, line_[1:]):
                     for k in range(7):
-                        a, b, c, d = ((px, base + py * low, pz) for (px, py, pz), low in ((spot(x0, z0, w0, k), l0), (spot(x1, z1, w1, k), l1), (spot(x1, z1, w1, k + 1), l1), (spot(x0, z0, w0, k + 1), l0)))
+                        # What is kept low does not lean out as far as what goes up into the dark.
+                        a, b, c, d = ((ox + (px - ox) * min(1, low * 1.5), base + py * low, oz + (pz - oz) * min(1, low * 1.5)) for (px, py, pz), low, ox, oz in ((spot(x0, z0, w0, k), l0, x0, z0), (spot(x1, z1, w1, k), l1, x1, z1), (spot(x1, z1, w1, k + 1), l1, x1, z1), (spot(x0, z0, w0, k + 1), l0, x0, z0)))
                         pick = dice(x0, k, seed)
                         share = levels[k] * min(l0, l1)
                         rocks = style["rock"]
                         colour = "glVoid" if share > 0.8 or (share > 0.6 and pick < 0.6) else rocks[0] if share > 0.45 or pick < 0.3 else style["glint"] if pick > 0.86 and share < 0.35 else rocks[2] if pick > 0.66 and share < 0.3 else rocks[1]
+                        if min(l0, l1) < 0.75:
+                            # What stands low stands before the picture: it has the light of the cave on its rim.
+                            colour = lit(style["families"][0])[0] if k == 6 and pick > 0.62 else rocks[2] if k > 4 or pick > 0.6 else rocks[1]
                         faces.add(colour, [a, b, c, d], (nx, 0.1, nz))
                 near = near or min(one[3] for one in line_) < 0.7
                 family = style["families"][int(dice(i, seed, 13) * len(style["families"]))]
@@ -491,7 +551,7 @@ def dig(name, style, lights=(), seed=7):
             if n:
                 floor(m, outline, y).paint(style["ground"])
         # Its colours: broad fields first, then where the light lies, and small ones over all.
-        faces = Faces()
+        faces, roots = Faces(), Faces()
         xs, zs = [p[0] for p in cave.shell], [p[1] for p in cave.shell]
         for i in range(style.get("many", 46)):
             x, z = min(xs) + (max(xs) - min(xs)) * dice(i, seed, 1), min(zs) + (max(zs) - min(zs)) * dice(i, seed, 2)
@@ -502,9 +562,16 @@ def dig(name, style, lights=(), seed=7):
             y = cave.at(x, z)
             y = 0 if y is None else y
             free = lambda px, pz: (cave.at(px, pz) or 0) == y and inside(cave.shell, px, pz)
-            patch(faces, free, y + 0.018 + 0.001 * (i % 5), x, z, far, lit(family)[0], i + 40, 0.9, 18)
-            patch(faces, free, y + 0.026 + 0.001 * (i % 5), x, z, far * 0.5, lit(family)[1], i + 80, 0.9, 14)
+            patch(faces, free, y + 0.018 + 0.001 * (i % 5), x, z, far, lit(family)[0], i + 40, 0.9, 16)
+            patch(faces, free, y + 0.026 + 0.001 * (i % 5), x, z, far * 0.5, lit(family)[1], i + 80, 0.9, 12)
+            # And what it comes from: small crystals in the middle of it, where nobody walks.
+            for q in range(5):
+                a, off = q * 2.399 + i, 0.4 + 0.5 * math.sqrt(q)
+                px, pz = x + off * math.sin(a), z + off * math.cos(a)
+                if free(px, pz) and not cave.by_way(px, pz, 1.7) and not cave.by_stair(px, pz, 2) and not cave.by_mouth(px, pz):
+                    crystal(roots, (px, y - 0.06, pz), (0.5 * math.sin(a), 1, 0.5 * math.cos(a)), 0.5 + 0.7 * dice(q, i, 77), 0.13 + 0.05 * dice(q, i, 78), family, q + i * 7, 5)
         faces.put(m)
+        roots.put(m, "flame")
         _paths(m, cave, style)
         for n, (y, outline) in enumerate(cave.raised):
             inner = lambda x, z: any(q >= y and o is not outline and inside(o, x, z) for q, o in cave.raised)
@@ -514,7 +581,7 @@ def dig(name, style, lights=(), seed=7):
         for isle in cave.isles:
             _basin(m, cave, style, isle, style["water"], -1)
         for n, one in enumerate(cave.holes):
-            _hole(m, style, one, style["below"], seed + n)
+            (_abyss if style.get("beam") else _hole)(m, style, one, style["below"], seed + n)
         _brink(m, cave, style, seed)
         for one in cave.shape["mouths"]:
             _mouth(m, cave, one, style)

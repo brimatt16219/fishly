@@ -389,6 +389,131 @@ def points_cubes(m, v):
     m.stands(*((1.5, 1.5), (3, 2.6), (5.6, 4.6), (1.6, 1.4), (3, 2.4))[v])
 
 
+@glowing("points-great", 3)
+def points_great(m, v):
+    """A die as big as a house that the rock has not let go of: only two of its sides are out. It looks along +z."""
+    glow = Faces()
+    for i, (x, y, z, size) in enumerate((((0, 0.6, -1.4, 3.9), (3.9, 0, 1.0, 1.7), (-3.4, 0, 1.3, 1.2), (1.6, 5.6, -0.6, 1.5)), ((0, 0.4, -1.2, 3.1), (-3.0, 0, 0.9, 1.8), (0.6, 4.6, -1, 1.7), (2.8, 0, 1.4, 0.9)), ((0, 0.2, -1, 2.5), (2.7, 2.6, -1.2, 2.0), (-2.4, 0, 0.9, 1.1), (-1.8, 3.6, -1.2, 1.2)))[v]):
+        cube(glow, x, y, z, size, ("amber", "amber", "coral", "teal")[(i + v) % 4 if i else 0], i * 3 + v * 11 + 1)
+    glow.put(m, "flame")
+    for i in range(6):
+        m.rock(0.8 + 0.7 * dice(i, v), 0.3, 1).turn(i * 61).at((i - 2.5) * 1.9, -0.2, 1.8 + 0.9 * dice(i, v, 2)).paint(("glWarm", "glWarmDark", "glWarmLight")[i % 3])
+    m.light(0, 2.4, 4)
+    m.stands((8.6, 7.4, 7)[v], 5)
+
+
+@glowing("points-turntable")
+def turntable(m, v):
+    """What turns a cart round: a wheel of planks sunk in the floor, with a pair of rails across it and a bar to push."""
+    faces, glow = Faces(), Faces()
+    ring = lambda r, y, k=20: [(r * math.sin(i / k * math.tau), y, r * math.cos(i / k * math.tau)) for i in range(k)]
+    rim, pit = ring(3.1, 0.035), ring(2.8, 0.04)
+    for i in range(20):
+        faces.add("glRail" if i % 5 else "glWarmLight", [rim[i], rim[(i + 1) % 20], pit[(i + 1) % 20], pit[i]], (0, 1, 0))
+    for i in range(9):
+        x = (i - 4) * 0.62
+        w = math.sqrt(max(0.1, 2.76 ** 2 - x * x))
+        faces.add("glSleeper" if i % 2 else "glWarmDark", [(x - 0.29, 0.05, -w), (x + 0.29, 0.05, -w), (x + 0.29, 0.05, w), (x - 0.29, 0.05, w)], (0, 1, 0))
+    for s in (-0.6, 0.6):
+        faces.add("glRail", [(-2.7, 0.12, s - 0.06), (2.7, 0.12, s - 0.06), (2.7, 0.12, s + 0.06), (-2.7, 0.12, s + 0.06)], (0, 1, 0))
+        faces.add("glSleeper", [(-2.7, 0.12, s + 0.06), (2.7, 0.12, s + 0.06), (2.7, 0.05, s + 0.06), (-2.7, 0.05, s + 0.06)], (0, 0, 1))
+    for i in range(8):
+        a = (i + 0.5) / 8 * math.tau
+        plate(glow, (2.95 * math.sin(a), 0.05, 2.95 * math.cos(a)), (0, 1, 0), 0.13, "teal" if i % 4 == 0 else "amber", i, 0.02, 5)
+    faces.put(m)
+    glow.put(m, "flame")
+    m.stands()
+
+
+@glowing("points-tipper", 4)
+def tipper(m, v):
+    """A tub on wheels, full to over the brim with what glows: amber, teal, coral. The fourth was tipped out."""
+    faces, glow = Faces(), Faces()
+    family, tipped = ("amber", "teal", "coral", "amber")[v], v == 3
+    lean = 0.95 if tipped else 0.0
+    turned = lambda x, y, z: (x * math.cos(lean) + y * math.sin(lean) + 0.5 * tipped, 0.42 + y * math.cos(lean) - x * math.sin(lean) + 0.5 * tipped, z)
+    low, top = [(-0.5, 0.1, -0.95), (0.5, 0.1, -0.95), (0.5, 0.1, 0.95), (-0.5, 0.1, 0.95)], [(-0.95, 1.1, -1.3), (0.95, 1.1, -1.3), (0.95, 1.1, 1.3), (-0.95, 1.1, 1.3)]
+    for i, out in enumerate(((0, 0.1, -1), (1, 0.1, 0), (0, 0.1, 1), (-1, 0.1, 0))):
+        j = (i + 1) % 4
+        way = (out[0] * math.cos(lean) + out[1] * math.sin(lean), -out[0] * math.sin(lean) + 0.1, out[2])
+        faces.add(("glRail", "glWarmLight", "glRail", "glWarmDark")[i], [turned(*low[i]), turned(*low[j]), turned(*top[j]), turned(*top[i])], way)
+        for s, colour in ((1.0, "glSleeper"),):
+            a, b = turned(*top[i]), turned(*top[j])
+            faces.add(colour, [a, b, (b[0], b[1] + 0.1, b[2]), (a[0], a[1] + 0.1, a[2])], way)
+    faces.add("glSleeper", [turned(*p) for p in top], (math.sin(lean), math.cos(lean), 0))
+    faces.put(m)
+    m.box(1.3, 0.16, 2.3).at(0, 0.36, 0).paint("glSleeper")
+    for x in (-0.6, 0.6):
+        for z in (-0.75, 0.75):
+            m.cylinder(0.27, 0.12, 8).tilt(0, 90).at(x, 0.27, z).paint("glWarmDark")
+    for i in range(13 if tipped else 9):
+        a, r = i * 2.399, math.sqrt(i / 9)
+        if tipped:
+            cube(glow, 1.9 + 0.8 * r * math.sin(a), 0, 1.0 * r * math.cos(a), 0.17 + 0.13 * dice(i, v), family, i)
+        else:
+            cube(glow, 0.62 * r * math.sin(a), 1.42 - 0.12 * i / 4 + 0.1, 0.95 * r * math.cos(a), 0.2 + 0.15 * dice(i, v), family, i + v)
+    glow.put(m, "flame")
+    m.light(0, 2, 0.4)
+    m.stands(*((1.9, 2.6), (1.9, 2.6), (1.9, 2.6), (2.6, 2.6))[v])
+
+
+@glowing("points-box")
+def signal_box(m, v):
+    """The signal box: a hut on four legs with a window all round, from where somebody once saw every cart. Its lamp is a die."""
+    for x in (-1.5, 1.5):
+        for z in (-1.2, 1.2):
+            m.box(0.26, 2.3, 0.26).at(x, 0, z).paint("glSleeper")
+    m.box(3.7, 0.2, 3.1).at(0, 2.2, 0).paint("glWarmLight")
+    m.box(3.4, 0.9, 2.8).at(0, 2.4, 0).paint("glWarm")
+    for x in (-1.62, -0.55, 0.55, 1.62):
+        m.box(0.16, 1.1, 2.84).at(x, 3.3, 0).paint("glSleeper")
+    for z in (-1.32, 0, 1.32):
+        m.box(3.44, 1.1, 0.16).at(0, 3.3, z).paint("glSleeper")
+    m.box(4.0, 0.22, 3.4).at(0, 4.4, 0).paint("glRail")
+    m.box(2.8, 0.3, 2.2).at(0, 4.6, 0).paint("glWarmLight")
+    # Its ladder, and a board with two arms, one up and one down.
+    for s in (-0.3, 0.3):
+        m.box(0.08, 2.5, 0.08).tilt(18, 0).at(s - 0.6, 0, 2.3).paint("glRail")
+    for i in range(6):
+        m.box(0.6, 0.07, 0.07).at(-0.6, 0.3 + 0.36 * i, 2.2 - 0.12 * i).paint("glRail")
+    m.box(0.16, 3.4, 0.16).at(1.5, 4.4, -1.2).paint("glSleeper")
+    glow = Faces()
+    for x, z, w, d in ((0, 1.44, 3.1, 0), (0, -1.44, 3.1, 0), (1.74, 0, 0, 2.5), (-1.74, 0, 0, 2.5)):
+        out = (0, 0, z) if w else (x, 0, 0)
+        x, z = x * 0.98, z * 0.98
+        glow.add("glowAmberPale", [(x - w / 2, 3.32, z - d / 2), (x + w / 2, 3.32, z + d / 2), (x + w / 2, 4.38, z + d / 2), (x - w / 2, 4.38, z - d / 2)], out)
+    for y, family, turn in ((7.0, "lime", 0.5), (6.1, "coral", -0.5)):
+        for s in (-1, 1):
+            glow.add(FAMILIES[family][1], [(1.5, y, -1.2 + s * 0.1), (1.5, y + 0.26, -1.2 + s * 0.1), (0.2, y + 0.26 + turn * 0.7, -1.2 + s * 0.1), (0.2, y + turn * 0.7, -1.2 + s * 0.1)], (0, 0, s))
+    cube(glow, 0, 4.9, 0, 0.34, "teal", 4)
+    glow.put(m, "flame")
+    m.light(0, 3.6, 2)
+    m.stands(3.4, 2.8)
+
+
+@glowing("points-lamps", 2)
+def lamps(m, v):
+    """Lamps on a wire over the rails: two posts, and between them small crystals that hang at every height. One goes through along z."""
+    long = (4.0, 5.4)[v]
+    glow, wire = Faces(), Faces()
+    for s in (-1, 1):
+        m.box(0.24, 4.7, 0.24).at(s * long, -0.1, 0).paint("glSleeper")
+        m.box(0.7, 0.14, 0.14).at(s * (long - 0.3), 4.4, 0).paint("glRail")
+        m.rock(0.5, 0.3, 1).scale(1.2, 0.6, 1).at(s * long, -0.1, 0.1).paint("glWarmLight")
+    n = (8, 10)[v]
+    spot = lambda t: ((t * 2 - 1) * long, 4.55 - 0.95 * math.sin(math.pi * t))
+    for i in range(n):
+        (x0, y0), (x1, y1) = spot(i / n), spot((i + 1) / n)
+        for s in (-1, 1):
+            wire.add("glRail", [(x0, y0, 0), (x1, y1, 0), (x1, y1 + 0.06, 0), (x0, y0 + 0.06, 0)], (0, 0, s))
+        if i:
+            crystal(glow, (x0, y0 + 0.02, 0), (0, -1, 0), 0.5 + 0.2 * (i % 2), 0.15, ("amber", "amber", "teal")[(i + v) % 3], i, 6, 0.45)
+    wire.put(m)
+    glow.put(m, "flame")
+    m.light(0, 3.2, 0.3)
+    m.stands()
+
+
 @glowing("points-lever", 2)
 def lever(m, v):
     """The points of the cart: a lever as high as a person, with a crystal in its head that shows which way it lies."""
@@ -577,10 +702,8 @@ def book(m, v):
         a, k = i * 1.3 + v, dice(i, v)
         r = wide * 0.34 * (1 - t)
         plate(glow, (r * math.sin(a) * 0.7, 0.16 + i * (0.34 + 0.05 * form), r * math.cos(a) * 0.5), ((k - 0.5) * 0.35, 1, (dice(i, v, 1) - 0.5) * 0.35), wide * (0.72 - 0.42 * t) * (0.85 + 0.3 * k), family if i % 4 != 2 else "lime", i + v * 7, 0.1, 7)
-    for s in (-1, 1):
-        # The last one stands open on top of them.
-        y = 0.2 + count * (0.34 + 0.05 * form)
-        plate(glow, (s * 0.3 * wide, y + 0.24 * wide, 0), (-s, 0.55, 0.1), wide * 0.36, family, v + s, 0.05, 6)
+    # The last one lies on top a little askew, as if somebody meant to come back to it.
+    plate(glow, (0.1 * wide, 0.2 + count * (0.34 + 0.05 * form), 0), (0.32, 1, 0.12 * (-1) ** v), wide * 0.42, family, v + 5, 0.07, 6)
     glow.put(m, "flame")
     if form:
         m.light(0, 1.6, 1.2)

@@ -122,10 +122,13 @@ def cube(faces, x, y, z, size, family, seed=0):
             spots = [corner(p, q, s) if n is way else corner(s, p, q) if n is u else corner(p, s, q) for p, q in square]
             out = tuple(c * s for c in n)
             faces.add(tone(out, family, -0.5), spots, out)
-            # A smaller square set in each side.
+            # Such crystals grow at their edges first: each side goes down in steps, one frame inside another.
             mid = [sum(p[k] for p in spots) / 4 for k in range(3)]
-            inner = [tuple(mid[k] + (p[k] - mid[k]) * 0.62 + out[k] * 0.015 for k in range(3)) for p in spots]
-            faces.add(tone(out, family, 0.05), inner, out)
+            colours = FAMILIES[family]
+            for step in range(1, 5 if size > 1 else 3):
+                share, off = 1 - step * (0.2 if size > 1 else 0.3), (dice(seed, step, 33) - 0.5) * 0.08
+                inner = [tuple(mid[k] + (p[k] - mid[k]) * (share + off) + out[k] * 0.012 * step for k in range(3)) for p in spots]
+                faces.add(colours[(0, 1, 0, 2)[step - 1] if tone(out, family) != colours[2] else (1, 2, 1, 0)[step - 1]], inner, out)
 
 
 def cap(faces, x, y, z, high, wide, family, seed=0, sides=8, stalk="glSlateLight"):
