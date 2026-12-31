@@ -82,7 +82,7 @@ export const DUSKQUILL: LargePlaceData = {
     name: 'Duskquill',
     note: 'A school of magic in a castle on a cliff. Mind the stairs. They have somewhere to be.',
     ...DUSKQUILL_AT,
-    radius: 118,
+    radius: 123,
   },
   area: 'far-isles',
   dock: DOCK,

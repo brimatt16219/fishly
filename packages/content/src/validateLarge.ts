@@ -1,4 +1,3 @@
-import { DISTRICTS } from './districts.ts';
 import { Entry, repeated } from './entry.ts';
 import type { LargePlaceData, PlacePart } from './places/types.ts';
 
@@ -34,13 +33,7 @@ export function checkLargePlaces(places: readonly LargePlaceData[], problems: st
       const corners = [...Object.values(land), ...pools.map(({ outline }) => outline)].flat();
       const past = corners.find(([x, z]) => away(part, x, z) > 0.05);
       if (past) entry.fail(`its ground reaches out of it, to ${past[0]}, ${past[1]}.`);
-      // An old place at the edge has a circle of its own that the sea keeps clear.
-      const isKept = ([x, z]: readonly [number, number]): boolean =>
-        DISTRICTS.some(
-          (one) =>
-            one.of === sea.id && Math.hypot(sea.x + x - one.x, sea.z + z - one.z) <= one.radius,
-        );
-      if (corners.some((at) => Math.hypot(at[0], at[1]) > sea.radius && !isKept(at))) {
+      if (corners.some(([x, z]) => Math.hypot(x, z) > sea.radius)) {
         entry.fail('its ground reaches past the radius of the place.');
       }
     });

@@ -2675,7 +2675,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // An exercise book, and the pen that will not stop.
   'eternal-student-rod': {
     rim: 'R',
-    track: 'N',
+    track: 'K',
     rest: 'J',
     fill: 'w',
     grain: 'M',
@@ -2718,7 +2718,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // Three lamps, and one of them means it.
   'one-of-three-rod': {
-    rim: 'U',
+    rim: 'u',
     track: 'X',
     rest: 'D',
     fill: 'y',

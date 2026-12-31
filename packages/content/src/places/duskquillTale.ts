@@ -160,6 +160,10 @@ export const DUSKQUILL_FOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { weather: ['fog'] },
+        line: 'That outside is not mine. Mostly. If it smells of ginger, it is mine.',
+      },
+      {
         when: { done: THREE },
         greet: 'Two of them lie!',
         line: 'I have been thinking about it. The third one only never said anything. That is not the same as honest.',
@@ -181,6 +185,10 @@ export const DUSKQUILL_FOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { time: ['day'] },
+        line: 'By day they are all still up there. They only do not feel looked at.',
+      },
+      {
         when: { time: ['night'] },
         greet: 'Shh. It is on.',
         line: 'Down there they have lamps, so as not to see all this. I do not understand people.',
@@ -201,6 +209,10 @@ export const DUSKQUILL_FOLK: readonly Townsperson[] = [
       'If a book is warm, somebody has just read it. If it is wet, put it back and tell nobody.',
     ],
     says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        line: 'Rain. Everybody brings their books back when it rains. Wet. (He opens a very large drawer of blotting paper.)',
+      },
       {
         when: { done: RIDDLE },
         line: 'You have found something that is in none of my books. (He is quiet for a while.) How wide was the shelf?',

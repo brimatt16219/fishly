@@ -129,8 +129,8 @@ export const STRAYS: StrayRules = {
       way: [
         // Round Duskquill by the north.
         [396, 330],
-        [424, 176],
-        [560, 140],
+        [440, 190],
+        [560, 146],
         [679, 170],
         [774, -10],
         [860, -110],
@@ -140,9 +140,9 @@ export const STRAYS: StrayRules = {
         [480, -238],
         [323, -203],
         [262, -60],
-        [470, 20],
-        [410, 230],
-        [396, 290],
+        [474, 20],
+        [430, 210],
+        [404, 290],
       ],
       from: 700,
       fish: ['hat-thief', 'weathervane-pike'],

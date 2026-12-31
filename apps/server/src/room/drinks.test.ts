@@ -110,6 +110,7 @@ describe('a small spell of the castle school', () => {
     const page = await game.join('speller');
     const { school } = page.server as unknown as { school: School };
     expect(await ask(page, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'lesson' });
+    await until(() => page.seat.bag.coins === 50, 'their save');
     school.force(page.seat, [lesson]);
     await ask(page, { drink: spell.id }, 'drank');
     expect(page.seat.bag.coins).toBe(50);

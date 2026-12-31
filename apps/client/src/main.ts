@@ -9040,6 +9040,7 @@ async function start(): Promise<void> {
       pets: petShow,
       petPanel,
       altar: altarDesk,
+      school,
       grotto,
       insides,
       cups,

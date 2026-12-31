@@ -69,14 +69,22 @@ const dockAt = (id: keyof typeof JETTIES, name: string): PlaceData['dock'] => {
     sells: false,
     ferry: true,
     moorings: [
-      { ...offJetty(jetty, -4.5, 4.4), turn: jetty.turn, length: 6.3, beam: 2.4 },
+      { ...offJetty(jetty, -4.5, 7.4), turn: jetty.turn, length: 6.3, beam: 2.4 },
       { ...offJetty(jetty, 0, 10.95), turn: jetty.turn - 90, length: 15, beam: 4.7 },
     ],
   };
 };
+const lendingRocks = kept('lending-rocks', LENDING_ROCKS);
+/** The large boats lie the other way round there: with the bow to the land they would not get out. */
+const lendingDock: PlaceData['dock'] = {
+  ...lendingRocks,
+  moorings: lendingRocks.moorings.map((one) =>
+    one.length > 10 ? { ...one, turn: one.turn + 180 } : one,
+  ),
+};
 export const OLD_DOCKS = [
   kept('skyglass-flats', SKYGLASS_FLATS),
-  kept('lending-rocks', LENDING_ROCKS),
+  lendingDock,
   dockAt('brushwork-cove', 'Brushwork Cove'),
   dockAt('lodestone-rock', 'Lodestone Rock'),
 ];

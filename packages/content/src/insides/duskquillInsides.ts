@@ -913,7 +913,7 @@ export const DUSKQUILL_INSIDE: Inside = {
         ...castleDoor,
         reach: 2.6,
         label: 'Into the castle',
-        stand: { x: castleDoor.x, z: castleDoor.z + 3, facing: 0 },
+        stand: { x: castleDoor.x, z: castleDoor.z + 2.4, facing: 0 },
       },
       b: side(STAIRWELL, 4, 16.4, 180, 'Out of the castle'),
     },
@@ -1002,7 +1002,7 @@ export const DUSKQUILL_INSIDE: Inside = {
       kind: 'door',
       a: {
         ...wingDoor,
-        reach: 2,
+        reach: 2.3,
         label: 'Into the Lost Wing',
         stand: { x: wingDoor.x + 2, z: wingDoor.z, facing: 90 },
       },

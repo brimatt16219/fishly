@@ -809,7 +809,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'Still water that mirrors the sky. See the fish, then cast.',
     ...onDuskquill(DUSK['skyglass-flats'].x, DUSK['skyglass-flats'].z),
     radius: 37,
-    trap: [14, 40],
+    trap: [30, 32],
   },
   {
     id: 'lodestone-rock',

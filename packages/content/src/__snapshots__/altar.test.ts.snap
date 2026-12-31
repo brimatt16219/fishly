@@ -54,5 +54,13 @@ exports[`the enchants > give what they gave 1`] = `
   "limpet: {"reel":{"drain":0.7},"stats":{"lure":6}}",
   "caught-napping: {"nap":2,"stats":{"lure":6}}",
   "loose-thread: {"parts":1.5,"stats":{"lure":6}}",
+  "foregone-conclusion: {"strike":{"chance":1,"seconds":0.8},"stats":{"lure":24}}",
+  "purple-prose: {"coats":3,"stats":{"lure":18}}",
+  "gilt-edge: {"stats":{"luck":45,"lure":18},"shiny":3,"blessed":3}",
+  "happy-ending: {"stats":{"lure":28,"control":22,"calm":30}}",
+  "two-volumes: {"second":0.24,"stats":{"lure":14}}",
+  "capital-letters: {"heavier":2.2,"giants":3,"stats":{"lure":12}}",
+  "speed-reading: {"stats":{"lure":36,"luck":18}}",
+  "once-upon-a-time: {"xp":1.4,"stats":{"lure":26,"luck":10}}",
 ]
 `;
