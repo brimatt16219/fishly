@@ -1,5 +1,6 @@
 import { at } from './maps/quayPlaces.ts';
 import { MOTHWICK_AT } from './places/mothwickWood.ts';
+import { onQuarterholm } from './places/quarterholm.ts';
 
 /**
  * Rods that stand somewhere in the world, seen long before one can have them (task 5.46).
@@ -39,7 +40,7 @@ export const ROD_STANDS: readonly RodStand[] = [
     on: 'rod-rest-fork',
   },
   // Leaning on the Odd Gate of Quarterholm.
-  { rod: 'contrary-rod', x: -468.6, z: -485.3, turn: 0, lean: 14 },
+  { rod: 'contrary-rod', ...onQuarterholm(1.4, -7.3), turn: 0, lean: 14 },
   // In the Bellows, where Phyllida Rales pokes the fire.
   { rod: 'held-breath-rod', x: -5.5, z: 2015.3, turn: 10, lean: 13, on: 'rod-rest-stand' },
   // On the wall of Stormcrown, where the waves are counted.

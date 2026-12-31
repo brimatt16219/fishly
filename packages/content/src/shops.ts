@@ -21,6 +21,7 @@ import { wreckAngle } from './places/lashings/ships.ts';
 import { onLegs } from './places/longLegs.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { AMABELS_CRUMBS, EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
+import { onQuarterholm } from './places/quarterholm.ts';
 import { ROSE_COUNTER, ROSE_STAND } from './places/rosewaterTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
@@ -70,7 +71,7 @@ export const SHOPS: ShopRules = {
     // Una's stall on the floor of Long Legs.
     { area: 'lanternquay', ...onLegs(3.6, 5.9), reach: 1.7 },
     // Tobit's crates, at the edge of the ice on Quarterholm.
-    { area: 'lanternquay', x: -481, z: -482.3, reach: 1.7 },
+    { area: 'lanternquay', ...onQuarterholm(-11, -4.3), reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
     // Before Dorcas's scale on Kitehook Bluff.

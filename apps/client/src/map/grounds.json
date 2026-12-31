@@ -296,6 +296,25 @@
     [0.55, "5a6675", 1016],
     [0.89, "8794a2", 602]
   ],
+  "isle-longwhile-autumn": [[0.5, "efe6d2", 1152], [0.95, "8dc676", 657]],
+  "isle-longwhile-east": [[0.5, "efe6d2", 3831], [0.93, "8dc676", 4749]],
+  "isle-longwhile-north": [[0.5, "efe6d2", 4588], [0.93, "8dc676", 6008]],
+  "isle-longwhile-south": [[0.5, "efe6d2", 3507], [0.93, "8dc676", 4966]],
+  "isle-longwhile-spring": [[0.5, "efe6d2", 1157], [0.9, "8dc676", 977], [3, "8dc676", 717]],
+  "isle-longwhile-summer": [[0.5, "efe6d2", 1478], [0.95, "8dc676", 273]],
+  "isle-longwhile-tower": [
+    [0.32, "5fb9bd", 642],
+    [0.5, "efe6d2", 6714],
+    [0.85, "8dc676", 7159],
+    [0.97, "c6b49c", 3162]
+  ],
+  "isle-longwhile-west": [[0.5, "efe6d2", 3570], [0.93, "8dc676", 4709]],
+  "isle-longwhile-winter": [
+    [0.5, "efe6d2", 2124],
+    [0.78, "8fd8cf", 702],
+    [0.9, "8dc676", 1804],
+    [5, "8dc676", 1150]
+  ],
   "isle-low-hold": [[0.3, "0a0e18", 13315], [0.46, "8a5f3a", 59]],
   "isle-moon-basin": [[0.1, "6a659c", 1405], [0.88, "3a2a6c", 519], [1.1, "a9bcc8", 44]],
   "isle-ninepenny-line": [[0.55, "a3705a", 420], [0.93, "efe6d3", 436]],

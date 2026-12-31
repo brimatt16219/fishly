@@ -95,7 +95,7 @@ export const GRAB: GrabRules = {
     { id: 'drizzle', name: 'Drizzle End', island: 'drizzle-end', x: -269, z: 139.1 },
     { id: 'kettle', name: 'Kettle Rock', island: 'kettle-rock', x: 75, z: -275.5 },
     { id: 'kitehook', name: 'Kitehook Bluff', island: 'kitehook-bluff', x: 547.6, z: -104.4 },
-    { id: 'quarterholm', name: 'Quarterholm', island: 'quarterholm', x: -450.4, z: -486.6 },
+    { id: 'quarterholm', name: 'Longwhile', island: 'longwhile', x: -420, z: -470 },
     { id: 'west', name: 'open water, west of Lashings', x: -860, z: 370 },
     { id: 'north', name: 'open water, north of Lashings', x: -560, z: 170 },
     { id: 'middle', name: 'open water, half the way home', x: -330, z: 240 },

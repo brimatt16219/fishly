@@ -15,15 +15,17 @@ from big_shape import _PLACES, rough, write
 
 S = 34
 BOXES = {
-    "south": (-S, S, S, 108),
-    "tower": (-S, -S, S, S),
-    "summer": (S, S, 108, 108),
-    "autumn": (-108, S, -S, 108),
-    "east": (S, -S, 108, S),
-    "west": (-108, -S, -S, S),
-    "winter": (-108, -108, -S, -S),
-    "north": (-S, -108, S, -S),
-    "spring": (S, -108, 108, -S),
+    # The western pan of the hourglass lies whole in the part of summer.
+    "south": [-42, 42, 39, 108],
+    "tower": [-42, -42, 42, 42],
+    "summer": [39, 42, 108, 108],
+    "autumn": [-108, 42, -42, 108],
+    "east": [42, -42, 108, 42],
+    # The Long Ice lies whole in its part, and so do the four ponds.
+    "west": [-108, -28, -42, 42],
+    "winter": [-108, -108, -42, -28],
+    "north": [-42, -108, 42, -42],
+    "spring": [42, -108, 108, -42],
 }
 LEVELS = {"sand": 0.5, "lawn": 0.95, "ice": 0.78, "knoll": 3.0, "fell": 5.0}
 SPOTS = {"stopclock": (80, -50), "upturned-glass": (62, 60), "weighhouse": (-60, 64), "quarterholm": (0, 0)}
@@ -34,7 +36,7 @@ WIDER = 1.7
 # --- What is built: the middle of the head, half the width, how far down, and from what to what ---
 STAIRS = {
     "fell": {"x": -24, "z": -61, "half": 2.2, "long": 8, "from": 5.0, "to": 0.95},
-    "knoll": {"x": 34, "z": -65, "half": 2.2, "long": 5, "from": 3.0, "to": 0.95},
+    "knoll": {"x": 34, "z": -65, "half": 2.2, "long": 7, "from": 3.0, "to": 0.95},
 }
 BRIDGES = {"stopclock": {"from": (54, -50), "to": (72.2, -50), "half": 1.6, "high": (0.95, 0.6)}}
 #: The tower: the middle of a leg, half of its foot, how high the arches, the faces and the top are.
@@ -83,7 +85,7 @@ WAYS = {
     "west": [(-14, 0), (-58, 0), (-88, 0)],
     "round": [*ROUND, ROUND[0]],
     "fell": [(-26, -47.4), (-24, -53), (-24, -61), (-26, -68), (-38, -75)],
-    "knoll": [(29, -50), (34, -58), (34, -65), (37, -72)],
+    "knoll": [(29, -50), (34, -57), (34, -65), (37, -72)],
     "stopclock": [(50, -29), (51, -42), (54, -50)],
     "glass": [(0, 74), (16, 73.4), (28, 70.4), (36.4, 68.4)],
     "bulb": [(29, 50), (30.4, 60), (28, 70.4)],

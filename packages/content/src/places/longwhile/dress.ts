@@ -56,7 +56,7 @@ export const LAMPS: readonly Row[] = [
   ]),
   ['while-lamp', -21, LAWN, -58.6],
   ['while-lamp', -29.6, FELL_TOP, -69],
-  ['while-lamp', 37, LAWN, -60.4],
+  ['while-lamp', 38.8, LAWN, -58.6],
   ['while-lamp', 45.4, KNOLL_TOP, -71.4],
   ['while-lamp', -53.4, LAWN, -29],
   ['while-lamp', -19, LAWN, 72.6],
@@ -156,7 +156,7 @@ const strewn = (
       scale,
     ],
   );
-const TREES = strewn(LAWN_GROUND, LAWN, [['while-tree', 4]], 62, 21, [0.85, 1.3], HILLS, 2.6);
+const TREES = strewn(LAWN_GROUND, LAWN, [['while-tree', 4]], 104, 21, [0.85, 1.4], HILLS, 1.6);
 const KNOLL_TREES = strewn(
   KNOLL,
   KNOLL_TOP,
@@ -195,7 +195,7 @@ const low = (area: Outline, y: number, count: number, seed: number, avoid: reado
   );
 export const STREWN: readonly Row[] = [
   ...GROWN,
-  ...low(LAWN_GROUND, LAWN, 250, 24, HILLS),
+  ...low(LAWN_GROUND, LAWN, 420, 24, HILLS),
   ...low(KNOLL, KNOLL_TOP, 14, 25, [clear(40.6, -77, 7, 6)]),
   ...low(FELL, FELL_TOP, 26, 26, [clear(-40.6, -77, 4)]),
 ];

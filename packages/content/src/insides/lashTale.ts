@@ -2,6 +2,7 @@ import { at } from '../maps/quayPlaces.ts';
 import { aboard } from '../places/crews/steps.ts';
 import { onShip } from '../places/lashings/at.ts';
 import { wreckAngle } from '../places/lashings/ships.ts';
+import { onQuarterholm } from '../places/quarterholm.ts';
 import type { Say } from '../talkTypes.ts';
 import type { HiddenPlace, Quest, QuestSpot, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
@@ -414,9 +415,8 @@ const DEBTS: readonly QuestSpot[] = [
   },
   {
     id: 'debt-wheel',
-    x: -469.6,
+    ...onQuarterholm(1.2, 4.4),
     y: 0.95,
-    z: -461.6,
     turn: 40,
     leaves: 'debt-wheel',
     tells: [

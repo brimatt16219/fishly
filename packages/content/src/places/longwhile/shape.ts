@@ -32,7 +32,9 @@ export const FELL = line(shape.fell);
 export const KNOLL = line(shape.knoll);
 export const LAKE = line(shape.lake);
 const piecesOf = (part: PartId, kind: 'sand' | 'lawn' | 'fell' | 'knoll'): Outline[] => {
-  const pieces = shape.parts[part][kind] as Readonly<Record<string, readonly (readonly number[])[]>>;
+  const pieces = shape.parts[part][kind] as Readonly<
+    Record<string, readonly (readonly number[])[]>
+  >;
   return Object.values(pieces).map(line);
 };
 export const landsOf = (part: PartId): Record<string, Outline> => {
@@ -50,7 +52,7 @@ export const terracesOf = (part: PartId): NonNullable<GroundData['terraces']> =>
 
 const { fell, knoll } = shape.stairs;
 export const STAIRS: readonly Row[] = [fell, knoll].map(
-  (one, i): Row => ['while-stair', one.x, one.from, one.z, 0, i],
+  (one, i): Row => ['while-stair', one.x, one.to, one.z, 0, i],
 );
 const { from, to, half } = shape.bridges.stopclock;
 const [fromX = 0, fromZ = 0] = from;

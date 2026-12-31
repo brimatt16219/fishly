@@ -282,7 +282,17 @@
   "islet-gracefall-dull": "islet-gracefall-dull.glb",
   "islet-gracefall-gallery": "islet-gracefall-gallery.glb",
   "islet-gracefall-dome": "islet-gracefall-dome.glb",
-  "islet-gracefall": "islet-gracefall.glb"
+  "islet-gracefall": "islet-gracefall.glb",
+  "islet-longwhile-south": "islet-longwhile-south.glb",
+  "islet-longwhile-tower": "islet-longwhile-tower.glb",
+  "islet-longwhile-summer": "islet-longwhile-summer.glb",
+  "islet-longwhile-autumn": "islet-longwhile-autumn.glb",
+  "islet-longwhile-east": "islet-longwhile-east.glb",
+  "islet-longwhile-west": "islet-longwhile-west.glb",
+  "islet-longwhile-north": "islet-longwhile-north.glb",
+  "islet-longwhile-winter": "islet-longwhile-winter.glb",
+  "islet-longwhile-spring": "islet-longwhile-spring.glb",
+  "islet-longwhile": "islet-longwhile.glb"
  },
  "models": [
   {
@@ -210551,6 +210561,1589 @@
       -0.66,
       0.38,
       0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-south",
+   "group": "islet-longwhile-south",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-south__0",
+     "triangles": 5535,
+     "min": [
+      -59.4,
+      -6.5,
+      24.6
+     ],
+     "max": [
+      56.4,
+      1.37,
+      105.4
+     ],
+     "lights": [],
+     "feet": [
+      -59.4,
+      24.6,
+      56.4,
+      105.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-tower",
+   "group": "islet-longwhile-tower",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-tower__0",
+     "triangles": 10695,
+     "min": [
+      -59.605,
+      -6.5,
+      -59.4
+     ],
+     "max": [
+      59.4,
+      1.37,
+      59.4
+     ],
+     "lights": [],
+     "feet": [
+      -59.605,
+      -59.4,
+      59.4,
+      59.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-summer",
+   "group": "islet-longwhile-summer",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-summer__0",
+     "triangles": 894,
+     "min": [
+      21.54,
+      -6.5,
+      24.6
+     ],
+     "max": [
+      111.592,
+      1.364,
+      109.396
+     ],
+     "lights": [],
+     "feet": [
+      21.54,
+      24.6,
+      111.592,
+      109.396
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-autumn",
+   "group": "islet-longwhile-autumn",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-autumn__0",
+     "triangles": 992,
+     "min": [
+      -119.004,
+      -6.5,
+      24.324
+     ],
+     "max": [
+      -24.502,
+      1.368,
+      110.56
+     ],
+     "lights": [],
+     "feet": [
+      -119.004,
+      24.324,
+      -24.502,
+      110.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-east",
+   "group": "islet-longwhile-east",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-east__0",
+     "triangles": 4891,
+     "min": [
+      24.6,
+      -6.5,
+      -59.4
+     ],
+     "max": [
+      116.471,
+      1.37,
+      59.4
+     ],
+     "lights": [],
+     "feet": [
+      24.6,
+      -59.4,
+      116.471,
+      59.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-west",
+   "group": "islet-longwhile-west",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-west__0",
+     "triangles": 5092,
+     "min": [
+      -113.698,
+      -6.5,
+      -45.4
+     ],
+     "max": [
+      -24.6,
+      1.37,
+      59.4
+     ],
+     "lights": [],
+     "feet": [
+      -113.698,
+      -45.4,
+      -24.6,
+      59.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-north",
+   "group": "islet-longwhile-north",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-north__0",
+     "triangles": 5472,
+     "min": [
+      -59.4,
+      -6.5,
+      -117.027
+     ],
+     "max": [
+      59.4,
+      1.37,
+      -24.6
+     ],
+     "lights": [],
+     "feet": [
+      -59.4,
+      -117.027,
+      59.4,
+      -24.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-winter",
+   "group": "islet-longwhile-winter",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-winter__0",
+     "triangles": 3665,
+     "min": [
+      -114.484,
+      -6.5,
+      -115.607
+     ],
+     "max": [
+      -10.343,
+      5.038,
+      -10.6
+     ],
+     "lights": [],
+     "feet": [
+      -114.484,
+      -115.607,
+      -10.343,
+      -10.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-longwhile-spring",
+   "group": "islet-longwhile-spring",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-longwhile-spring__0",
+     "triangles": 2086,
+     "min": [
+      20.018,
+      -6.5,
+      -120.217
+     ],
+     "max": [
+      94.374,
+      3.038,
+      -24.6
+     ],
+     "lights": [],
+     "feet": [
+      20.018,
+      -120.217,
+      94.374,
+      -24.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-tower",
+   "group": "islet-longwhile-tower",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-tower__0",
+     "triangles": 17788,
+     "min": [
+      -11.005,
+      -0.3,
+      -11.108
+     ],
+     "max": [
+      10.93,
+      109.4,
+      10.93
+     ],
+     "lights": [],
+     "feet": [
+      -10.735,
+      -10.539,
+      10.725,
+      10.626
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-hand",
+   "group": "islet-longwhile-tower",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "while-hand__0",
+     "triangles": 188,
+     "min": [
+      -0.8,
+      -2.29,
+      -0.15
+     ],
+     "max": [
+      0.8,
+      4.3,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.72,
+      -0.15,
+      0.72,
+      0.15
+     ]
+    },
+    {
+     "node": "while-hand__1",
+     "triangles": 112,
+     "min": [
+      -0.72,
+      -2.29,
+      -0.15
+     ],
+     "max": [
+      0.72,
+      6.6,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.72,
+      -0.15,
+      0.72,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-pendulum",
+   "group": "islet-longwhile-tower",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "while-pendulum__0",
+     "triangles": 438,
+     "min": [
+      -1.72,
+      -15.0,
+      -0.4
+     ],
+     "max": [
+      1.72,
+      0.0,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -1.72,
+      -0.4,
+      1.72,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-tree",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-tree__0",
+     "triangles": 536,
+     "min": [
+      -2.657,
+      -0.02,
+      -2.185
+     ],
+     "max": [
+      2.485,
+      5.37,
+      2.15
+     ],
+     "lights": [],
+     "feet": [
+      -2.001,
+      -2.185,
+      1.653,
+      2.15
+     ]
+    },
+    {
+     "node": "while-tree__1",
+     "triangles": 486,
+     "min": [
+      -1.134,
+      -0.02,
+      -2.078
+     ],
+     "max": [
+      3.278,
+      4.548,
+      1.949
+     ],
+     "lights": [],
+     "feet": [
+      -1.134,
+      -2.078,
+      1.894,
+      1.949
+     ]
+    },
+    {
+     "node": "while-tree__2",
+     "triangles": 436,
+     "min": [
+      -1.849,
+      -0.02,
+      -1.323
+     ],
+     "max": [
+      1.536,
+      5.716,
+      1.675
+     ],
+     "lights": [],
+     "feet": [
+      -1.849,
+      -1.323,
+      1.536,
+      1.675
+     ]
+    },
+    {
+     "node": "while-tree__3",
+     "triangles": 506,
+     "min": [
+      -2.49,
+      -0.02,
+      -2.166
+     ],
+     "max": [
+      2.238,
+      4.476,
+      1.684
+     ],
+     "lights": [],
+     "feet": [
+      -1.743,
+      -2.166,
+      2.178,
+      1.684
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-bush",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-bush__0",
+     "triangles": 180,
+     "min": [
+      -0.946,
+      0.0,
+      -0.544
+     ],
+     "max": [
+      0.989,
+      0.873,
+      0.641
+     ],
+     "lights": [],
+     "feet": [
+      -0.946,
+      -0.544,
+      0.989,
+      0.641
+     ]
+    },
+    {
+     "node": "while-bush__1",
+     "triangles": 128,
+     "min": [
+      -0.789,
+      -0.0,
+      -0.724
+     ],
+     "max": [
+      0.746,
+      0.789,
+      0.654
+     ],
+     "lights": [],
+     "feet": [
+      -0.789,
+      -0.724,
+      0.746,
+      0.654
+     ]
+    },
+    {
+     "node": "while-bush__2",
+     "triangles": 244,
+     "min": [
+      -1.035,
+      -0.0,
+      -0.87
+     ],
+     "max": [
+      0.87,
+      1.043,
+      0.851
+     ],
+     "lights": [],
+     "feet": [
+      -1.035,
+      -0.87,
+      0.87,
+      0.851
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-meadow",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-meadow__0",
+     "triangles": 28,
+     "min": [
+      -0.329,
+      0.0,
+      -0.51
+     ],
+     "max": [
+      0.441,
+      0.669,
+      0.511
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "while-meadow__1",
+     "triangles": 30,
+     "min": [
+      -0.448,
+      0.0,
+      -0.701
+     ],
+     "max": [
+      0.628,
+      0.733,
+      0.781
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "while-meadow__2",
+     "triangles": 34,
+     "min": [
+      -0.548,
+      0.0,
+      -0.612
+     ],
+     "max": [
+      0.405,
+      0.809,
+      0.557
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "while-meadow__3",
+     "triangles": 36,
+     "min": [
+      -0.538,
+      0.0,
+      -0.808
+     ],
+     "max": [
+      0.751,
+      0.794,
+      0.774
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-drift",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-drift__0",
+     "triangles": 188,
+     "min": [
+      -0.933,
+      -0.015,
+      -0.952
+     ],
+     "max": [
+      1.186,
+      0.247,
+      0.745
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "while-drift__1",
+     "triangles": 136,
+     "min": [
+      -1.065,
+      -0.016,
+      -0.971
+     ],
+     "max": [
+      1.253,
+      0.244,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "while-drift__2",
+     "triangles": 240,
+     "min": [
+      -1.178,
+      -0.015,
+      -0.95
+     ],
+     "max": [
+      1.142,
+      0.249,
+      0.901
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-stone",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-stone__0",
+     "triangles": 294,
+     "min": [
+      -1.353,
+      -0.15,
+      -1.097
+     ],
+     "max": [
+      1.148,
+      3.668,
+      0.919
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__1",
+     "triangles": 306,
+     "min": [
+      -1.269,
+      -0.15,
+      -1.094
+     ],
+     "max": [
+      1.278,
+      3.725,
+      0.917
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__2",
+     "triangles": 318,
+     "min": [
+      -1.307,
+      -0.15,
+      -1.078
+     ],
+     "max": [
+      1.155,
+      3.717,
+      0.924
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__3",
+     "triangles": 330,
+     "min": [
+      -1.343,
+      -0.15,
+      -1.071
+     ],
+     "max": [
+      1.205,
+      3.242,
+      0.902
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__4",
+     "triangles": 342,
+     "min": [
+      -1.287,
+      -0.15,
+      -0.974
+     ],
+     "max": [
+      1.099,
+      3.494,
+      0.959
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__5",
+     "triangles": 354,
+     "min": [
+      -1.261,
+      -0.15,
+      -1.038
+     ],
+     "max": [
+      1.098,
+      3.574,
+      0.94
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__6",
+     "triangles": 366,
+     "min": [
+      -1.239,
+      -0.15,
+      -0.979
+     ],
+     "max": [
+      1.228,
+      3.811,
+      0.95
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__7",
+     "triangles": 378,
+     "min": [
+      -1.241,
+      -0.15,
+      -1.065
+     ],
+     "max": [
+      1.144,
+      3.464,
+      0.889
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__8",
+     "triangles": 390,
+     "min": [
+      -1.252,
+      -0.15,
+      -1.012
+     ],
+     "max": [
+      1.163,
+      3.567,
+      0.961
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__9",
+     "triangles": 402,
+     "min": [
+      -1.214,
+      -0.15,
+      -1.081
+     ],
+     "max": [
+      1.175,
+      3.676,
+      0.88
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__10",
+     "triangles": 414,
+     "min": [
+      -1.281,
+      -0.15,
+      -1.131
+     ],
+     "max": [
+      1.199,
+      3.421,
+      0.907
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    },
+    {
+     "node": "while-stone__11",
+     "triangles": 426,
+     "min": [
+      -1.273,
+      -0.15,
+      -1.087
+     ],
+     "max": [
+      1.271,
+      3.574,
+      0.923
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.5,
+      1.1,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-lamp",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-lamp__0",
+     "triangles": 298,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      3.62,
+      0.314
+     ],
+     "lights": [
+      [
+       0.0,
+       2.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-bench",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-bench__0",
+     "triangles": 216,
+     "min": [
+      -2.111,
+      0.0,
+      -1.122
+     ],
+     "max": [
+      2.111,
+      1.08,
+      0.481
+     ],
+     "lights": [],
+     "feet": [
+      -1.8,
+      -1.0,
+      1.8,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-lever",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-lever__0",
+     "triangles": 228,
+     "min": [
+      -1.304,
+      0.0,
+      -1.304
+     ],
+     "max": [
+      1.304,
+      1.54,
+      1.304
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -1.15,
+      1.15,
+      1.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-lever-arm",
+   "group": "islet-longwhile",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "while-lever-arm__0",
+     "triangles": 112,
+     "min": [
+      -0.2,
+      -0.129,
+      -0.17
+     ],
+     "max": [
+      0.2,
+      3.2,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.129,
+      0.2,
+      0.129
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-works-door",
+   "group": "islet-longwhile",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "while-works-door__0",
+     "triangles": 364,
+     "min": [
+      -0.997,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.997,
+      2.55,
+      0.8
+     ],
+     "lights": [
+      [
+       0.0,
+       2.0,
+       0.8
+      ]
+     ],
+     "feet": [
+      -0.95,
+      -0.3,
+      0.95,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-noon-door",
+   "group": "islet-longwhile",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "while-noon-door__0",
+     "triangles": 232,
+     "min": [
+      -0.89,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.89,
+      2.49,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.89,
+      -0.3,
+      0.89,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-noon-leaf",
+   "group": "islet-longwhile",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "while-noon-leaf__0",
+     "triangles": 96,
+     "min": [
+      -0.65,
+      0.0,
+      0.1
+     ],
+     "max": [
+      0.65,
+      2.25,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      0.1,
+      0.65,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-flower-clock",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-flower-clock__0",
+     "triangles": 1590,
+     "min": [
+      -6.224,
+      -0.05,
+      -6.224
+     ],
+     "max": [
+      6.224,
+      0.95,
+      6.224
+     ],
+     "lights": [],
+     "feet": [
+      -6.1,
+      -6.1,
+      6.1,
+      6.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-flower-hand",
+   "group": "islet-longwhile",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "while-flower-hand__0",
+     "triangles": 24,
+     "min": [
+      -0.34,
+      0.0,
+      -3.4
+     ],
+     "max": [
+      0.34,
+      0.32,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.34,
+      -3.4,
+      0.34,
+      0.7
+     ]
+    },
+    {
+     "node": "while-flower-hand__1",
+     "triangles": 24,
+     "min": [
+      -0.26,
+      0.0,
+      -5.0
+     ],
+     "max": [
+      0.26,
+      0.32,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.26,
+      -5.0,
+      0.26,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-water-clock",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-water-clock__0",
+     "triangles": 1138,
+     "min": [
+      -2.8,
+      -0.1,
+      -1.4
+     ],
+     "max": [
+      2.8,
+      5.6,
+      1.852
+     ],
+     "lights": [],
+     "feet": [
+      -2.5,
+      -1.15,
+      2.5,
+      1.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-ice-dial",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-ice-dial__0",
+     "triangles": 300,
+     "min": [
+      -3.252,
+      -0.106,
+      -3.359
+     ],
+     "max": [
+      3.096,
+      3.6,
+      3.453
+     ],
+     "lights": [],
+     "feet": [
+      -2.7,
+      -2.7,
+      2.7,
+      2.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-cuckoo-house",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-cuckoo-house__0",
+     "triangles": 1406,
+     "min": [
+      -3.961,
+      -0.1,
+      -3.25
+     ],
+     "max": [
+      3.961,
+      8.512,
+      3.6
+     ],
+     "lights": [
+      [
+       0.0,
+       2.6,
+       3.2
+      ]
+     ],
+     "feet": [
+      -3.2,
+      -2.7,
+      3.2,
+      2.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-barn",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-barn__0",
+     "triangles": 724,
+     "min": [
+      -4.1,
+      -0.1,
+      -3.2
+     ],
+     "max": [
+      4.1,
+      5.84,
+      4.205
+     ],
+     "lights": [
+      [
+       0.0,
+       2.3,
+       3.95
+      ]
+     ],
+     "feet": [
+      -3.85,
+      -2.85,
+      3.85,
+      2.85
+     ]
+    },
+    {
+     "node": "while-barn__1",
+     "triangles": 616,
+     "min": [
+      -3.3,
+      -0.1,
+      -3.0
+     ],
+     "max": [
+      3.3,
+      5.54,
+      3.0
+     ],
+     "lights": [
+      [
+       0.0,
+       2.3,
+       3.75
+      ]
+     ],
+     "feet": [
+      -3.05,
+      -2.65,
+      3.05,
+      2.65
+     ]
+    },
+    {
+     "node": "while-barn__2",
+     "triangles": 724,
+     "min": [
+      -3.7,
+      -0.1,
+      -3.0
+     ],
+     "max": [
+      3.7,
+      6.04,
+      3.0
+     ],
+     "lights": [
+      [
+       0.0,
+       2.3,
+       3.75
+      ]
+     ],
+     "feet": [
+      -3.45,
+      -2.65,
+      3.45,
+      2.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-stall",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-stall__0",
+     "triangles": 444,
+     "min": [
+      -2.0,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      2.0,
+      3.02,
+      1.18
+     ],
+     "lights": [],
+     "feet": [
+      -1.9,
+      -0.8,
+      1.9,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-sheaf",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-sheaf__0",
+     "triangles": 696,
+     "min": [
+      -0.543,
+      0.0,
+      -1.207
+     ],
+     "max": [
+      1.343,
+      1.587,
+      0.693
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "node": "while-sheaf__1",
+     "triangles": 232,
+     "min": [
+      -0.543,
+      0.0,
+      -0.543
+     ],
+     "max": [
+      0.543,
+      1.587,
+      0.543
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-mark",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-mark__0",
+     "triangles": 74,
+     "min": [
+      -0.776,
+      -0.012,
+      -0.07
+     ],
+     "max": [
+      0.784,
+      1.7,
+      0.603
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-stair",
+   "group": "islet-longwhile",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "while-stair__0",
+     "triangles": 732,
+     "min": [
+      -2.9,
+      -0.3,
+      -0.05
+     ],
+     "max": [
+      2.9,
+      4.63,
+      8.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.9,
+      -0.05,
+      2.9,
+      8.4
+     ]
+    },
+    {
+     "node": "while-stair__1",
+     "triangles": 464,
+     "min": [
+      -2.9,
+      -0.3,
+      -0.05
+     ],
+     "max": [
+      2.9,
+      2.63,
+      7.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.9,
+      -0.05,
+      2.9,
+      7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "while-bridge",
+   "group": "islet-longwhile",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "while-bridge__0",
+     "triangles": 696,
+     "min": [
+      -1.823,
+      -1.4,
+      -9.136
+     ],
+     "max": [
+      1.823,
+      2.25,
+      9.136
+     ],
+     "lights": [],
+     "feet": [
+      -1.819,
+      -9.1,
+      1.819,
+      9.1
      ]
     }
    ]
