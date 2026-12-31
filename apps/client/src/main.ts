@@ -8555,8 +8555,8 @@ async function start(): Promise<void> {
     } else line.reel(false);
   };
 
-  /** Two shadows are under the bobber, and the player has been told how to choose. */
-  let isChoosing = false;
+  /** The player has been told how to choose between two shadows. Once is enough: on a phone the line lies over them. */
+  let toldTwo = false;
   const loop = new FishingLoop(
     (message) => link.send(message),
     () => link.available,
@@ -8704,11 +8704,11 @@ async function start(): Promise<void> {
       },
       two: (both) => {
         rodMoments.show(link.id ?? '', 'two', both ? twoInOne(both) : TWO_GONE, true);
-        if (both && !isChoosing) {
+        if (both && !toldTwo) {
+          toldTwo = true;
           const how = touch.visible ? 'The button on the left' : 'E';
           say(`Two shadows. ${how} offers the bait to the other one.`, 4);
         }
-        isChoosing = both !== undefined;
       },
       half: (beside) => {
         if (beside === 'near') return;
