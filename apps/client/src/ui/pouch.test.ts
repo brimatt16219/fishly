@@ -22,7 +22,7 @@ describe('the pouch on the page', () => {
       for (const cell of icon.cells) expect(cell).toBeLessThan(GEAR_COLORS.length);
       const dark = darkIcon(id) ?? never(id);
       const shape = [dark.width, ...dark.cells].join(' ');
-      // The four relics are one kind of thing, and share a shape.
+      // The five relics are one kind of thing, and share a shape.
       if (!RELICS.some((one) => one.id === id)) expect(shapes.get(shape), id).toBeUndefined();
       shapes.set(shape, id);
     }

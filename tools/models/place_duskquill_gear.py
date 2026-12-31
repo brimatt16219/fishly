@@ -75,8 +75,8 @@ def as_i_recall(m, v):
                 m.loft([[(0, 0, d), (0.065, 0.03, d), (0.09, 0.11, d), (0, 0.15, d), (-0.08, 0.1, d), (-0.06, 0.03, d)] for d in (-0.008, 0.008)]).paint(("duskLeafTeal", "duskLeafTealLight", "duskTurfDeep")[i // 2 % 3])
             leaf.tilt(z=math.degrees(a) - 90).at(x, y, z)
     # The pale fish, and where it was.
-    for a, z, size, colour in ((0.7, 1.02, 1.0, "spiritPale"), (2.5, 0.86, 0.72, "ghostCloth"), (4.3, 0.72, 0.5, "cloudBlue")):
-        x, y = 0.19 * math.cos(a), 0.19 * math.sin(a)
+    for a, z, size, colour in ((1.2, 1.2, 1.55, "spiritPale"), (2.5, 0.88, 1.15, "ghostCloth"), (4.4, 0.64, 0.85, "cloudBlue")):
+        x, y = 0.22 * math.cos(a), 0.22 * math.sin(a)
         body = [(z + 0.15 * size, y), (z + 0.03 * size, y + 0.06 * size), (z - 0.1 * size, y + 0.012), (z - 0.18 * size, y + 0.065 * size), (z - 0.18 * size, y - 0.065 * size), (z - 0.1 * size, y - 0.012), (z + 0.03 * size, y - 0.06 * size)]
         plate(m, body, colour, 0.03, x).use("glow")
     # The hook that it hung on, and the tag.
@@ -156,8 +156,8 @@ def wishful_thinking(m, v):
         one.at(x, y, z)
     # The one at the tip, with its tail still behind it.
     with m.group() as tip:
-        m.loft([[(p * s, q * s, d) for p, q in star(0.13)] for d, s in ((-0.045, 0.3), (0, 1), (0.045, 0.3))]).paint("sunGold").use("lamp")
-        m.ball(0.04, 0).at(0, -0.04, 0.03).paint("sparkWhite").use("lamp")
+        m.loft([[(p * s, q * s, d) for p, q in star(0.096)] for d, s in ((-0.045, 0.3), (0, 1), (0.045, 0.3))]).paint("sunGold").use("lamp")
+        m.ball(0.032, 0).at(0, -0.03, 0.03).paint("sparkWhite").use("lamp")
     tip.at(0, 0, TIP - 0.05)
     for k in range(3):
         a = k / 3 * math.tau + 0.5
@@ -177,9 +177,9 @@ def spare_window(m, v):
     for i, (x, y, wide) in enumerate(((-0.2, 0.42, 0.24), (0.06, 0.4, 0.28), (0.26, 0.43, 0.18))):
         tint(m.box(wide, 0.16, 0.36).at(x, y, 0), ("duskStone", "duskStoneShade", "duskStonePale")[i])
     arch = [(-0.2, 0), (0.2, 0), (0.2, 0.34), (0.13, 0.5), (0, 0.62), (-0.13, 0.5), (-0.2, 0.34)]
-    m.loft([[(x * 1.25, 0.55 + y * 1.08, z) for x, y in arch] for z in (-0.12, 0.1)]).paint("duskStonePale")
+    m.loft([[(x * 1.25, 0.55 + y * 1.03, z) for x, y in arch] for z in (-0.12, 0.1)]).paint("duskStonePale")
     for z in (-0.13, 0.11):
-        m.loft([[(x, 0.59 + y, z + d) for x, y in arch] for d in (-0.012, 0.012)]).paint("windowLit").use("lamp")
+        m.loft([[(x, 0.58 + y * 0.96, z + d) for x, y in arch] for d in (-0.012, 0.012)]).paint("windowLit").use("lamp")
         m.box(0.03, 0.6, 0.04).at(0, 0.59, z).paint("duskSlateDark")
         m.box(0.38, 0.03, 0.04).at(0, 0.86, z).paint("duskSlateDark")
     # Whoever waves.
@@ -197,9 +197,9 @@ def inkpot_cap(m, v):
     tint(m.box(0.84, 0.05, 0.84).turn(45).at(0, 0.57, 0), "canvasBlue")
     m.lathe([(0.08, 0.62), (0.12, 0.65), (0.12, 0.74), (0.06, 0.79), (0.07, 0.83)], 9).at(0.0, 0, 0).paint("glassDeep")
     with m.group() as quill:
-        m.box(0.02, 0.5, 0.02).paint("porcelain")
-        m.loft([[(0.0, 0.14, z), (0.12, 0.3, z), (0.1, 0.52, z), (0.0, 0.66, z), (-0.07, 0.48, z), (-0.05, 0.24, z)] for z in (-0.012, 0.012)]).paint("cloudBlue")
-    quill.tilt(z=-22).at(0.02, 0.78, 0)
+        m.box(0.02, 0.32, 0.02).paint("porcelain")
+        m.loft([[(0.0, 0.08, z), (0.1, 0.2, z), (0.09, 0.34, z), (0.0, 0.45, z), (-0.06, 0.32, z), (-0.05, 0.15, z)] for z in (-0.012, 0.012)]).paint("cloudBlue")
+    quill.tilt(z=-32).at(0.02, 0.76, 0)
     trim(m.box(0.02, 0.02, 0.44).turn(45).at(0.17, 0.62, 0.17), "crownGold")
     m.box(0.03, 0.26, 0.03).at(0.34, 0.36, 0.34).paint("crownGold")
     m.ball(0.045).at(0.34, 0.28, 0.34).paint(GOLD)

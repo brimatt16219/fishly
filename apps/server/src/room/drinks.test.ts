@@ -106,11 +106,10 @@ describe('a small spell of the castle school', () => {
   const lesson = spell.spell;
 
   it('is for whoever passed its lesson, costs nothing, and has to rest', async () => {
-    await rich('speller', 'Speller', 50);
-    const page = await game.join('speller');
+    await rich('drinker-e', 'Speller', 50);
+    const page = await game.join('drinker-e');
     const { school } = page.server as unknown as { school: School };
     expect(await ask(page, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'lesson' });
-    await until(() => page.seat.bag.coins === 50, 'their save');
     school.force(page.seat, [lesson]);
     await ask(page, { drink: spell.id }, 'drank');
     expect(page.seat.bag.coins).toBe(50);
@@ -119,7 +118,7 @@ describe('a small spell of the castle school', () => {
     await page.seat.saving;
     await page.leave();
     // Leaving and coming back gains nothing.
-    const again = await game.join('speller');
+    const again = await game.join('drinker-e');
     (again.server as unknown as { school: School }).school.force(again.seat, [lesson]);
     expect(await ask(again, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'rests' });
     await again.leave();

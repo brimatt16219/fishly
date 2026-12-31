@@ -121,10 +121,10 @@ export const LAMPS: readonly Row[] = [
   ...LAMP_SPOTS.map(([x, z, which], i) => on('dusk-lamp', x, z, i * 47, which)),
   on('dusk-beacon', BEACON.x, BEACON.z),
   on('dusk-shop', SHOP.x, SHOP.z, SHOP.turn),
-  ...HOUSES.map(([x, z, turn, which]) => on('dusk-house', x, z, turn, which)),
 ];
 
 export const THINGS: readonly Row[] = [
+  ...HOUSES.map(([x, z, turn, which]) => on('dusk-house', x, z, turn, which)),
   ...BELLS,
   ['landing-bell', offJetty(JETTY, 3.2, -2.4).x, SAND, offJetty(JETTY, 3.2, -2.4).z, -20],
   // The outer court inside its wall.

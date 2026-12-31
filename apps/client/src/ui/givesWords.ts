@@ -163,7 +163,7 @@ function momentWords(moment: RodMoment): string[] {
     case 'lines':
       return [
         `Every ${moment.holds} s on a fish write one more line on a page`,
-        `With ${moment.count} lines it is full: ${worth}, and the fish stops for ${moment.stops} s`,
+        `${moment.count} lines fill it: ${worth}, and the fish stops for ${moment.stops} s`,
         `Off the fish for ${moment.slips} s, and the last line is wiped away`,
       ];
     case 'echo':
@@ -173,14 +173,14 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'three':
       return [
-        `Every ${moment.every} s three places light up. Two of them strike, and one is safe`,
-        `The fish knows which. Be there with it: ${worth}, and it stops for ${moment.stops} s`,
+        `Every ${moment.every} s three places light up. Two strike, and one is safe`,
+        `Hold the fish on that one: ${worth}, and it stops for ${moment.stops} s`,
         `On one of the others you lose ${moment.costs} s`,
       ];
     case 'stars':
       return [
-        `Every ${moment.holds} s on a fish a star falls beside it. Bar over it: ${worth}`,
-        `Star number ${moment.count} brings the rest: twice that, and the fish stops for ${moment.stops} s`,
+        `Every ${moment.holds} s on a fish a star falls. Bar over it: ${worth}`,
+        `Star ${moment.count} brings the rest: twice that, and the fish stops for ${moment.stops} s`,
       ];
     case 'eclipse':
       return [

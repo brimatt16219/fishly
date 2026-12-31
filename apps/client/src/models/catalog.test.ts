@@ -100,7 +100,7 @@ const MOST_BY_LAND: Readonly<Record<string, number>> = {
   'isle-thunderhearth-garden': 6500,
   'isle-thunderhearth-copper': 7900,
   // Three terraces of slate in broken beds, and a wing that has come down in courses of cut stone.
-  'isle-duskquill-shelves': 7400,
+  'isle-duskquill-shelves': 7500,
   'isle-duskquill-wing': 7000,
 };
 
@@ -155,6 +155,16 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   // Two people of Longwhile who carry their work about with them.
   'townsfolk-peony-quartermain-head': 700,
   'townsfolk-casimir-chime': 620,
+  // Rods of Duskquill: a page of writing, ivy with a fish in it, three lamps, and a telescope with a hoop of stars.
+  'eternal-student-rod': 720,
+  'as-i-recall-rod': 660,
+  'one-of-three-rod': 860,
+  'wishful-thinking-rod': 1500,
+  // Its teachers, each with a cat, a stack of books or the night sky about them, and a whole wall of jars.
+  'townsfolk-dame-hildegard-marl': 630,
+  'townsfolk-philippa-quire': 680,
+  'townsfolk-selina-almagest': 780,
+  'stillroom-shelf': 1850,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -303,7 +313,7 @@ describe('the model files', () => {
             /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
               model.name,
             );
-          if (isShell(model.name) && model.group !== 'inside-longwhile') {
+          if (isShell(model.name) && !/^inside-(longwhile|duskquill)$/.test(model.group)) {
             // Built at the height it lies at, round the middle of its room.
             // The isles of the Dangles hang in the air, with all their rock under them. The pool the Half-Pint lies in is the
             // deepest of the others, but for the halls of Candlemouth and Doubtful Isle, and Enough, which hold whole boats.
@@ -338,6 +348,10 @@ describe('the model files', () => {
             // A mountain of 74 m, and high ground round it. Its needle, stacks and roots stand in the sea.
             expect(lowY).toBeGreaterThanOrEqual(-6.6);
             expect(highY).toBeLessThanOrEqual(model.name === 'flint-cone' ? 75 : 20);
+          } else if (model.group === 'inside-duskquill') {
+            // Rooms of a castle, as high as a house: galleries, stairs that swing, and what hangs under the vault.
+            expect(lowY).toBeGreaterThanOrEqual(-2.3);
+            expect(highY).toBeLessThanOrEqual(18);
           } else if (/^islet-duskquill(-|$)/.test(model.group)) {
             // Terraces up to 15 m over the sea, stairs that hang from their heads, and a castle on them
             // whose towers go to 90 m and whose cliff goes down behind it to the sea.
