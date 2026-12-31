@@ -72,6 +72,18 @@ BROOK = [(48, -79.5), (51.5, -77.4), (54.6, -75.6), (57, -74), (60.6, -72), (63,
 ICEFALL = [(-49.6, -76), (-50.4, -70), (-52, -66.6), (-55.6, -61.6), (-59, -56.4)]
 #: The horns of the Fell, behind it: x, z, how large and which.
 PEAKS = [(-63.6, -77.4, 0.8, 1), (-57.6, -84.4, 1.15, 0), (-48, -90, 1.4, 1), (-37.4, -92, 1.05, 0), (-28, -91.4, 0.7, 1)]
+
+
+def saddles():
+    """The ridge that joins the horns: a low broad crag between every two, and one that runs out at each end. Its turn is along the chain."""
+    chain = [(-66.4, -71.6), *[(x, z) for x, z, _, _ in PEAKS], (-20.4, -91.6)]
+    sizes = [0.62, 0.95, 1.15, 1.15, 0.95, 0.62]
+    return [
+        [round((ax + bx) / 2, 2), round((az + bz) / 2, 2), size, round(math.degrees(math.atan2(az - bz, bx - ax)), 1)]
+        for (ax, az), (bx, bz), size in zip(chain, chain[1:], sizes)
+    ]
+
+
 #: Where trees stand together: the middle, how far out, and how many. The ground is darker under them.
 GROVES = [
     (22, 21, 4.5, 6), (18, 47, 6.7, 10), (46, 15, 5.6, 8), (16, 63, 5.6, 8), (43, 41, 4.5, 6), (72, 27, 3.4, 3), (85, 9.5, 3.8, 4), (62, 37, 4.9, 6), (88, 40.6, 3.1, 3), (72, 8, 2.9, 2),
@@ -173,6 +185,7 @@ if __name__ == "__main__":
         icefall=ICEFALL,
         groves=GROVES,
         peaks=PEAKS,
+        saddles=saddles(),
         spots=SPOTS,
         spread=SPREAD,
         stairs=STAIRS,

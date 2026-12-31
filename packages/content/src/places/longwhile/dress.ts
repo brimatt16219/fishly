@@ -134,6 +134,9 @@ export const THINGS: readonly Row[] = [
   ...SHAPE.peaks.map(
     ([x = 0, z = 0, size = 1, which = 0]): Row => ['while-peak', x, LAWN, z, x * 7, which, size],
   ),
+  ...SHAPE.saddles.map(
+    ([x = 0, z = 0, size = 1, turn = 0]): Row => ['while-saddle', x, LAWN, z, turn, 0, size],
+  ),
   // Cogs that have stopped, and faces of clocks laid into the ground.
   ...COGS.filter(([, , , , , , speed]) => speed === 0).map(
     ([x, y, z, turn, size, variant]): Row => ['while-cog', x, y, z, turn, variant, size],
@@ -377,5 +380,6 @@ export const LONGWHILE_BLOCKING: Readonly<Record<string, number>> = {
   'while-cog': 0.9,
   'while-two-tree': 0.3,
   'while-dune': 0.8,
-  'while-peak': 0.8,
+  'while-peak': 0.74,
+  'while-saddle': 0.74,
 };

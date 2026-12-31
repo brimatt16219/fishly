@@ -83,9 +83,10 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
 /** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
 const MOST_BY_LAND: Readonly<Record<string, number>> = {
   'isle-longwhile-tower': 12_400,
-  'isle-longwhile-west': 8200,
-  'isle-longwhile-east': 7000,
-  'isle-longwhile-winter': 6800,
+  'isle-longwhile-west': 9000,
+  'isle-longwhile-east': 7500,
+  'isle-longwhile-winter': 7700,
+  'isle-longwhile-spring': 6800,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */

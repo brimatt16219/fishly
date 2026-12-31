@@ -413,6 +413,40 @@ def hill(m, part, key, seed, turf="whileTurf", rocks=("rockLight", "rock", "whil
             x, z = out(i, 1.3 * steep)
             m.rock((0.5 + 0.5 * dice(i, seed, 6)) * (0.5 + steep / 2), 0.26, 1).turn(i * 50).at(x, foot - 0.05, z).paint((rocks[0], "whileBank", rocks[1])[i % 9 // 3])
     faces.put(m)
+    # What breaks the bands: a buttress that leans on the bank, or what grows over its edge and hangs down.
+    leaves = Faces()
+    at = 2 + int(dice(seed, 9) * 3)
+    while at < n:
+        i, far_on = at, dice(at, seed, 10)
+        at += 3 + int(dice(at, seed, 11) * 4)
+        x, z = out(i, 0.8 * steep)
+        if any(math.dist((x, z), (one["x"], one["z"])) < one["half"] + 2.6 for one in SHAPE["stairs"].values()) or ground_at(*out(i, 1.9)) != foot:
+            continue
+        (nx, nz), (sx, sz) = ways[i], (-ways[i][1], ways[i][0])
+        if far_on < 0.55:
+            wide, up = 0.9 + 0.9 * dice(i, seed, 12), high * (0.45 + 0.45 * dice(i, seed, 13))
+            rows = []
+            for t, k in ((0, 1.0), (0.45, 0.86), (0.5, 0.7), (0.92, 0.5), (1.0, 0.3)):
+                cx, cz = out(i, (0.85 - 0.6 * t) * steep)
+                rows.append([
+                    (cx + (sx * math.cos(a) * wide + nx * math.sin(a) * wide * 0.7) * k * g, foot - 0.1 + up * t, cz + (sz * math.cos(a) * wide + nz * math.sin(a) * wide * 0.7) * k * g)
+                    for a, g in ((q / 6 * math.tau, 0.8 + 0.4 * dice(q, i, seed)) for q in range(6))
+                ])
+            m.loft(rows).paint((rocks[0], rocks[1], "whileIce" if part == "winter" else rocks[2])[int(dice(i, seed, 14) * 3)])
+            m.rock(0.5 + 0.4 * dice(i, seed, 15), 0.26, 1).turn(i * 70).at(x + sx * wide + nx * 0.5, foot - 0.05, z + sz * wide + nz * 0.5).paint(rocks[1])
+        else:
+            for q in range(7):
+                s = (q - 3) * 0.42 + 0.2 * dice(q, i, 16)
+                long = high * (0.25 + 0.5 * dice(q, i, 17)) * (1 - abs(q - 3) * 0.12)
+                (px, pz), (ex, ez) = out(i, 0.1), out(i, 0.42 * steep + 0.22)
+                w = 0.2 + 0.1 * dice(q, i, 18)
+                colour = ("whileIce", "whileIcePale", "whileDrift")[q % 3] if part == "winter" else ("whileLeaf", "whileTurfDeep", "whileLeaf")[q % 3]
+                near = [(px + sx * (s + e), top + 0.06, pz + sz * (s + e)) for e in (-w, w)]
+                bend = [(ex + sx * (s + e), top - 0.12, ez + sz * (s + e)) for e in (w * 1.2, -w * 1.2)]
+                leaves.add(colour, [*near, *bend], (nx, 3, nz))
+                tip = (ex + nx * 0.16 + sx * s, top - long, ez + nz * 0.16 + sz * s)
+                leaves.add(colour, [bend[1], bend[0], tip], (nx, 0.3, nz))
+    leaves.put(m)
 
 
 def ground_at(x, z):

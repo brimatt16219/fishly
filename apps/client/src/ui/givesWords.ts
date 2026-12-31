@@ -492,14 +492,14 @@ const WORDS: Words = {
   ],
   seasons: (all) => [
     'Another rod in each season',
-    ...Object.entries(all).map(
-      ([season, { name, gives }]) =>
-        `${season[0]?.toUpperCase()}${season.slice(1)}, ${name.toLowerCase()}: ${givesWords(gives).join('. ')}`,
+    ...Object.entries(all).flatMap(([season, { gives }]) =>
+      givesWords(gives).map((line) => `${season[0]?.toUpperCase()}${season.slice(1)}: ${line}`),
     ),
   ],
-  wakes: ({ weather, gives }) => [
-    `Awake in ${WEATHER_WORDS[weather]}, also one that was wished for: ${givesWords(gives).join(', ')}`,
-  ],
+  wakes: ({ weather, gives }) =>
+    givesWords(gives).map(
+      (line, i) => `${i ? 'And then' : `In ${WEATHER_WORDS[weather]}, wished for or not`}: ${line}`,
+    ),
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };
 

@@ -1094,31 +1094,41 @@ def dune(m, v):
     m.stands(long * 1.6, wide * 1.5)
 
 
-@thing("while-peak", 2)
-def peak(m, v):
-    """One of the horns behind the Fell: a crag in steps, with the season on every ledge and ice in its clefts."""
-    n, high = 9, (15.0, 17.5)[v]
+def crag(m, high, long, deep, steps, lean, seed, n=11):
+    """A crag in steps, broad at the foot, with the season on every ledge and ice in its clefts. Each step is how high and how wide."""
     rows = []
-    for j, (t, k) in enumerate(((0, 1.0), (0.16, 0.92), (0.17, 0.78), (0.4, 0.66), (0.41, 0.52), (0.66, 0.4), (0.67, 0.27), (0.88, 0.14), (1.0, 0.02))):
-        lean = 1.5 * t * (1 if v else -1)
-        ring_ = []
+    for j, (t, k) in enumerate(steps):
+        row = []
         for i in range(n):
             a = i / n * math.tau
-            r = 5.2 * k * (0.78 + 0.44 * dice(i, v, 161)) * (1 + 0.1 * (dice(i, j, 162) - 0.5))
-            y = high * t + (0.9 * (dice(i, j // 2, 163) - 0.5) if 0 < j < 8 else 0) - 0.1 * (j == 0)
-            ring_.append((r * math.cos(a) + lean, y, r * math.sin(a) * 0.86))
-        rows.append(ring_)
+            r = k * (0.76 + 0.44 * dice(i, seed, 161)) * (1 + 0.16 * (dice(i, j // 2, 162) - 0.5))
+            y = high * t + (0.13 * high * t * (dice(i, j // 2, 163) - 0.5) if j < len(steps) - 1 else 0) - 0.1 * (j == 0)
+            row.append((r * long * math.cos(a) + lean * t, y, r * deep * math.sin(a)))
+        rows.append(row)
     faces = Faces()
     for j, (low, up) in enumerate(zip(rows, rows[1:])):
+        is_ledge = steps[j + 1][0] - steps[j][0] < 0.03
         for i in range(n):
             q, a = (i + 1) % n, (i + 0.5) / n * math.tau
-            is_ledge = j in (1, 3, 5)
-            if is_ledge or j == 7:
+            if is_ledge or j == len(steps) - 2:
                 colour = ("whileDrift", "whileTurfPale")[int(dice(i, j, 164) * 2)]
             else:
-                colour = ("rockLight", "rock", "ivoryShade", "whileIce", "rock", "rockLight", "whileDrift")[int(dice(i, j, 165) * 7)]
+                colour = ("rockLight", "rock", "ivoryShade", "whileIce", "rock", "rockLight", "whileDrift")[int(dice(i, j, 165 + seed) * 7)]
             faces.add(colour, [low[i], low[q], up[q], up[i]], (math.cos(a), 6 if is_ledge else 0.3, math.sin(a)))
     faces.put(m)
+
+
+@thing("while-peak", 2)
+def peak(m, v):
+    """One of the horns behind the Fell, on broad feet and shoulders."""
+    steps = ((0, 1.0), (0.09, 0.9), (0.1, 0.8), (0.25, 0.68), (0.26, 0.57), (0.45, 0.46), (0.46, 0.36), (0.7, 0.23), (0.71, 0.17), (0.9, 0.08), (1.0, 0.015))
+    crag(m, (14.0, 16.5)[v], 7.2, 6.4, steps, (-1.7, 1.7)[v], v)
     for i in range(6):
         a = i / 6 * math.tau
-        m.rock(0.9 + 0.6 * dice(i, v, 166), 0.26, 1).turn(i * 50).at(5.0 * math.cos(a), -0.1, 4.3 * math.sin(a)).paint(("rockLight", "whileDrift", "rock")[i % 3])
+        m.rock(0.9 + 0.6 * dice(i, v, 166), 0.26, 1).turn(i * 50).at(6.6 * math.cos(a), -0.1, 5.8 * math.sin(a)).paint(("rockLight", "whileDrift", "rock")[i % 3])
+
+
+@thing("while-saddle")
+def saddle(m, v):
+    """What joins two horns to one ridge: low, long and uneven. Its length is along x."""
+    crag(m, 7.4, 7.0, 4.4, ((0, 1.0), (0.2, 0.9), (0.21, 0.78), (0.52, 0.64), (0.53, 0.52), (0.84, 0.36), (1.0, 0.14)), 0.5, 5, 12)
