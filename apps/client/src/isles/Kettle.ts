@@ -3,12 +3,12 @@ import { KETTLE } from '@fishly/content/lanternquay';
 import { type KettleState, kettleAt } from '@fishly/shared';
 import { floor, mx_noise_float, positionWorld, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { seenThrough } from '../behind/Loose';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { ToonMaterial } from '../render/toon';
 import type { IsleEvents, IsleShow, IslesFrame } from './IslesShow';
 import { Steam } from './Steam';
-import { Veil } from './veil';
 
 /** Where the steam leaves the spout, from the middle of the place, and which way it blows. */
 const SPOUT = {
@@ -44,7 +44,6 @@ export class Kettle implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   /** Thins the handle out in front of whoever walks behind it. */
-  private readonly veil = new Veil(1.3);
   private readonly steam = new Steam(170, 0xf4f7f4);
   private readonly boil = uniform(0);
   private readonly seconds = uniform(0);
@@ -79,14 +78,13 @@ export class Kettle implements IsleShow {
     this.foam.position.set(this.middle.x, KETTLE.water + 0.035, this.middle.z);
     this.foam.raycast = () => {};
     const handle = models.spawn('kettle-handle');
-    this.veil.cover(handle);
+    seenThrough(handle);
     handle.position.set(this.middle.x, HANDLE.y, this.middle.z);
     handle.rotation.y = HANDLE.turn;
     this.group.add(handle, this.foam, this.steam.mesh);
   }
 
-  update({ delta, seconds, hour, player, camera }: IslesFrame): void {
-    this.veil.round(player, camera);
+  update({ delta, seconds, hour, player }: IslesFrame): void {
     const now = kettleAt(ISLES, hour);
     const aim = now.state === 'boils' ? 1 : 0;
     const step = delta / TURNS;

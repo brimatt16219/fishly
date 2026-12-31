@@ -76,7 +76,7 @@ export interface Islet {
   roads?: readonly (readonly Corner[])[];
   /** Outlines round it where there is no water, whatever else lies about. */
   dry?: IslandMap['stillWaters'];
-  /** What stands on it gives way to a player behind it or under it (`apps/client/src/render/giveWay.ts`). */
+  /** Its leaves are brushed aside by whoever walks through them (`apps/client/src/render/brush.ts`). */
   givesWay?: true;
   /** Where light falls on it that is not a lamp's, as from its water. */
   shines?: readonly { x: number; y: number; z: number; color: number }[];

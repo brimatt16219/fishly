@@ -50,6 +50,7 @@ pnpm release    Push main to live: the test copy's version goes to players. Only
 - Rerun `pnpm choosy` after changing a rod, the reel or `bite.wary`: no column "as it is" may pass 100%.
 - Rerun `pnpm reel` after changing the reel or fight numbers or a fish's tempo or stamina. Its players are stand-ins: they show which fish are harder than which, not how the reel feels.
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
+- What hides the player turns see-through (`apps/client/src/behind`). `fishly.behind.isHidden` (and `.player.isHidden`, `.bobber.isHidden`), `.houses.through` and `.took` (milliseconds of the last look) say what it makes of a spot. Behind something: `{ at: { x: -49.8, z: -541.2 } }` in Rosewater, `{ at: { x: -105, z: 422.7 } }` in Crookgable, `{ at: { x: 352.5, z: 491 } }` behind the glass hall of Burnishaw.
 - Add `?light` in development to draw only 12 frames a second (`?light=20` for 20): for looking at things while others use the computer too. Never judge motion, the reel or frame times with it.
 - Add `?quality=low`, `medium` or `high` to start at a quality level for that visit. A level chosen with the keys or on the Settings screen is kept in the browser and beats the automatic choice until `0` is pressed or Auto chosen. The other settings are kept in the browser under `fishly.settings`.
 - Thumb controls show on a phone or tablet. Add `?touch` to the address to show them on a computer, where the mouse works them. With them comes a Demo button that stands in for the keyboard.

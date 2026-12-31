@@ -263,7 +263,11 @@ export class PixelPipeline {
 
     const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
 
-    this.scenePass = new FixedSizePass(THREE.PassNode.COLOR, scene, camera, nearest);
+    // Whoever stands behind a house that is seen through is marked, for it not to be laid over them (`behind/glass.ts`).
+    this.scenePass = new FixedSizePass(THREE.PassNode.COLOR, scene, camera, {
+      ...nearest,
+      stencilBuffer: true,
+    });
     this.scenePass.setMRT(
       blended(mrt({ output, normal: directions, glow: unlit }), 'normal', 'glow'),
     );
@@ -424,7 +428,12 @@ export class PixelPipeline {
       await this.make(thing, () => {
         renderer.setRenderTarget(scenePass.renderTarget);
         renderer.setMRT(scenePass.getMRT());
-        return renderer.compileAsync(thing, this.camera, this.scene);
+        // It asks the renderer whether there are marks, and not the picture it makes the shader for.
+        // A shader made without them would draw glass over whoever stands behind it.
+        renderer.stencil = true;
+        const done = renderer.compileAsync(thing, this.camera, this.scene);
+        renderer.stencil = false;
+        return done;
       });
       if (this.reflections) await this.make(thing, () => this.reflection.prepare(thing));
     } catch {

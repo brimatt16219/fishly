@@ -1,6 +1,7 @@
 import { INSIDE_ROOMS, OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
 import { WALL_WAYS } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
+import type { HouseParts } from '../behind/Houses';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { Thicket } from '../models/Thicket';
@@ -151,6 +152,8 @@ export class SeaScene {
   readonly ground: THREE.Object3D[] = [];
   readonly decks: THREE.Object3D[] = [];
   readonly cells: Cell[] = [];
+  /** The houses that stand, by the place they stand on, for whatever fades them (`behind/Houses.ts`). */
+  readonly houses = new Map<string, readonly HouseParts[]>();
   /** Told of plants as they are put into the world, to thin them for the quality level. */
   onPlants: (plants: readonly THREE.InstancedMesh[]) => void = () => {};
   /** The longest step of building a place while sailing, in milliseconds, for measuring. */
@@ -383,6 +386,7 @@ export class SeaScene {
 
   private putUp(id: string, place: BuiltPlace, isNow: boolean): void {
     this.built.set(id, place);
+    if (place.houses.length > 0) this.houses.set(id, place.houses);
     this.grown.delete(id);
     if (!isNow) {
       for (const shape of [...place.group.children, ...place.plants]) {
@@ -399,6 +403,7 @@ export class SeaScene {
     const place = this.built.get(id);
     if (!place) return;
     this.built.delete(id);
+    this.houses.delete(id);
     this.hidden = this.hidden.filter((one) => one.id !== id);
     this.scene.remove(place.group, ...place.plants);
     this.thicket.clear(id);

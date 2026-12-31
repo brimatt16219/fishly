@@ -238,8 +238,8 @@ Size of work: S up to half a day, M one or two days, L more. "Done" things were 
 | Steam, `isles/Steam.ts` | Solid balls that shrink in 4 steps | **Done** |
 | Boiling water, `isles/Kettle.ts` | Hard cells of foam | Keep |
 | Light under Lashings, `lashings/light.ts` | Added in flat rings | **Keep**, and share it |
-| Hung ship, `lashings/LashShow.ts`; cloud and fingers, `isles/veil.ts` | A clean round | **Done**, with giving way |
-| Leaves and roofs giving way, `render/giveWay.ts`, `swelter/*` | A clean round, one ring of dots, no dark line | **Done**; a great roof opens from its middle |
+| Hung ship, `lashings/LashShow.ts`; cloud and fingers, `isles/Cloud.ts`, `isles/Hand.ts` | See-through as a whole, in flat steps | **Done** (`behind/Loose.ts`) |
+| Leaves, roofs and houses before the player, `behind/*` | See-through as a whole, in flat steps, with the player clear of it | **Done**, 31 December 2026 |
 | Boat walls cut away, `boats/cutaway.ts` | Left out whole | Keep |
 | Sparks, `effects/Sparks.ts`; motes of gear, `effects/auras` | Solid, dots at the end | Keep |
 | Auras of fish, `aura` | Painted pixels, blended; pool in 2 rings | **Keep** |

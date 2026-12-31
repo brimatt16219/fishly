@@ -3072,7 +3072,7 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 
 **What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
-**What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
+**What hides a player turns see-through** (decided 2026-12-31; built, for the owner's judgement). A house that covers two thirds of the player from the camera fades as a whole, in four flat steps, with all that hangs on it; it is solid again once less than two fifths is covered. At most two houses do so at once, those that hide the most. Trees, great roofs, the shell of the dome, a hung ship and a cloud do it too, more faintly, and do not count among the two. The hedges of the Turnabout stay solid. The character, their rod, the line and the bobber are drawn clear of it in their own colours, and a hidden bobber is found again in the same way. Plants within a step are brushed aside.
 
 ### Old Daylight
 

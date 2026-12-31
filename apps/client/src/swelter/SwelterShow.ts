@@ -4,11 +4,11 @@ import { type HazardRequest, type PourRequest, type RainNow, rainAt } from '@fis
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { SwelterEffect } from '../audio/swelterRecipes';
+import { seenThrough } from '../behind/Loose';
 import type { Sparks } from '../effects/Sparks';
 import { Steam } from '../isles/Steam';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
-import { GreatRoof, givesWay } from '../render/giveWay';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { TrapUse } from '../traps/TrapDesk';
@@ -184,7 +184,6 @@ const inWords = (hours: number): string => {
  */
 export class SwelterShow {
   readonly group = new THREE.Group();
-  readonly roof: GreatRoof;
   /** Lamps that are no model's: the open flowers of the Night Bed. */
   readonly lamps: THREE.Vector3[] = [];
   /** What the rain does now. */
@@ -218,14 +217,10 @@ export class SwelterShow {
     private readonly events: SwelterEvents,
   ) {
     this.group.name = 'swelter';
-    this.roof = new GreatRoof(new ToonMaterial({ vertexColors: true }), SWELTER.leaf);
     const falls = fallMaterial(this.runs as unknown as FloatNode);
-    // Whoever stands behind the water is seen all the same.
-    falls.maskNode = givesWay();
     this.temple = new THREE.Mesh(fallShape(templeFalls()), falls);
     this.temple.receiveShadow = true;
     const drops = fallMaterial(this.drips as unknown as FloatNode);
-    drops.maskNode = givesWay();
     this.rim = new THREE.Mesh(rimShape(), drops);
     const { say, playAt, self, pour, pick } = events;
     this.jugs = new JugShow(models, sparks, { say, playAt, self, ask: pour });
@@ -315,7 +310,6 @@ export class SwelterShow {
       return;
     }
     if (this.built === 'no') this.build();
-    this.roof.update(delta, player, frame.camera);
     this.flood.level = this.level;
     // The bowl holds a little back: it runs over some seconds after the rain has begun, and to the last drop.
     this.runs.value = Math.round(Math.max(0, (this.level - 0.12) / 0.88) * 12) / 12;
@@ -340,16 +334,15 @@ export class SwelterShow {
     const { leaf, clock, flowers } = SWELTER;
     const blade = this.models.spawn('great-leaf');
     blade.traverse((part) => {
-      if (part instanceof THREE.Mesh) {
-        part.material = this.roof.material;
-        part.raycast = () => {};
-      }
+      part.raycast = () => {};
     });
     blade.position.set(leaf.x, leaf.y, leaf.z);
     this.float = this.models.spawn('drip-float');
     this.float.rotation.y = (24 * Math.PI) / 180;
     this.float.position.set(clock.x, clock.y + clock.from, clock.z);
     this.group.add(blade, this.float);
+    // Whoever is under the leaf is seen all the same, and whoever stands behind the water.
+    for (const thing of [blade, this.temple, this.rim]) seenThrough(thing);
     for (let bank = 0; bank < BANKS; bank++) {
       const here = flowers
         .filter((_, i) => i % BANKS === bank)
