@@ -2203,12 +2203,12 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 **Built, the four of Longwhile** (task 5.141; the four kinds decided, names, levels, ways and numbers proposed), measured in the same way, where Slowfrost brings 22,920 and A Fine Point 25,160:
 
-| Rod                              | Level | Lure / luck / Control / Calm / kg | Coins an hour | Its way                            |
-| -------------------------------- | ----- | --------------------------------- | ------------- | ---------------------------------- |
-| Dark at Noon, showpiece          | 128   | 90 / 320 / 32 / 34 / 150,000      | 26,590        | 2,600,000 coins in the Spare Hour  |
-| All Year Round, shop             | 73    | 66 / 170 / 27 / 27 / 30,000       | 15,040        | 340,000 coins at Barley Latterday's |
-| In That Order, tale              | 104   | 84 / 252 / 32 / 33 / 72,000       | 18,570        | The Hour Nobody Had                |
-| Left With a Neighbour, the fourth | 92    | 80 / 232 / 31 / 31 / 50,000       | 16,060        | To Whoever Is In, an errand        |
+| Rod                               | Level | Lure / luck / Control / Calm / kg | Coins an hour | Its way                             |
+| --------------------------------- | ----- | --------------------------------- | ------------- | ----------------------------------- |
+| Dark at Noon, showpiece           | 128   | 90 / 320 / 32 / 34 / 150,000      | 26,590        | 2,600,000 coins in the Spare Hour   |
+| All Year Round, shop              | 73    | 66 / 170 / 27 / 27 / 30,000       | 15,040        | 340,000 coins at Barley Latterday's |
+| In That Order, tale               | 104   | 84 / 252 / 32 / 33 / 72,000       | 18,570        | The Hour Nobody Had                 |
+| Left With a Neighbour, the fourth | 92    | 80 / 232 / 31 / 31 / 50,000       | 16,060        | To Whoever Is In, an errand         |
 
 - **Dark at Noon** is a flat stone sundial until an eclipse, natural or wished for, opens it. Then Lure rises by 45, Control falls by 14, fish are heavier, the chance of a second fish is 15 points higher and 12% of catches wear its solar coat. The numbers above are an average over all weathers.
 - **All Year Round** is another rod in each season: more Lure and falling petals in spring, heavier fish in summer, more luck and a wave of leaves in autumn, more Calm and Control in winter.
