@@ -384,7 +384,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The still pools** show their fish as shadows, in three sizes and three ways of moving. A cast beside one is a cast for a fish of that size. The page is told the size and the way it moves, never the fish.
 - **The Cloakroom:** a niche with a sealed door in the terrace wall, west of the great stairs, where the guests' coats still hang. It takes one of each guest: a Curtsey Minnow, a Dance Card, a Chandelier Koi, a Footman Pike and the Last Guest. Then it stands open for a minute, for everybody. A room of its own was left out: Dullstone's geode is the inside of this island.
 - **Who is there:** Hobart Trace, who calls the carriages once the ball is over; Mags Trowel, who takes the palace away brick by brick, each with a number, and buys fish against an honest stone; Linnet Shears, who asks the hedges in; Isolde Varnish, who mends forty-one portraits in the rain; Auberon Sconce, who lights the ballroom every night until his list is done.
-- **The tale, Regrets Only** (level 108, seven steps): the last ball never ended, since one invitation was never answered, and Auberon would not put out the lights before the list was done. It goes by all four old places and ends under the dome, where one learns what the card really asked: *regrets only*. Whoever says nothing, comes. Two hundred and eleven wrote for nothing, and the last guest is the player.
+- **The tale, Regrets Only** (level 108, seven steps): the last ball never ended, since one invitation was never answered, and Auberon would not put out the lights before the list was done. It goes by all four old places and ends under the dome, where one learns what the card really asked: _regrets only_. Whoever says nothing, comes. Two hundred and eleven wrote for nothing, and the last guest is the player.
 - **The secret, Nobody Stood Here:** seven of the ten lines under the Listeners, then a night of standing still among them on the lawn. Its prize is a wreath of ivy.
 - **The errand, One Too Many** (level 96): a forty-second face among forty-one portraits, which is a small dark fish that would like to be somebody.
 - **To wear and for the house:** the wreath, a powdered wig, a brick hod and the train of a gown; a small chandelier, a portrait of nobody and an urn of roses.
@@ -2145,12 +2145,12 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 **Built, the four of Gracefall** (task 5.140; the four kinds decided, names, levels, ways and numbers proposed), measured in the same way, where Weather Permitting brings 17,180, the Slowfrost Rod of level 126 18,800 and Day Job 19,750:
 
-| Rod                      | Level | Lure / luck / Control / Calm / kg | Coins an hour                             | Its way                                                              |
-| ------------------------ | ----- | --------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
-| A Fine Point, showpiece  | 118   | 88 / 285 / 33 / 33 / 120,000      | 19,880                                    | 1,900,000 coins in the Cloakroom, whose door asks for five fish       |
-| The Cornerstone, shop    | 84    | 66 / 214 / 4 / 34 / 58,000        | 12,420                                    | 460,000 coins at Mags Trowel's                                       |
-| Shall We, tale           | 108   | 74 / 232 / 33 / 34 / 66,000       | 15,520 for whoever takes the bigger one   | Regrets Only                                                         |
-| The Pretender, the fourth | 96   | 80 / 246 / 31 / 32 / 52,000       | 12,060 for the stand-in, more for people  | One Too Many, an errand of Isolde Varnish's                          |
+| Rod                       | Level | Lure / luck / Control / Calm / kg | Coins an hour                            | Its way                                                         |
+| ------------------------- | ----- | --------------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
+| A Fine Point, showpiece   | 118   | 88 / 285 / 33 / 33 / 120,000      | 19,880                                   | 1,900,000 coins in the Cloakroom, whose door asks for five fish |
+| The Cornerstone, shop     | 84    | 66 / 214 / 4 / 34 / 58,000        | 12,420                                   | 460,000 coins at Mags Trowel's                                  |
+| Shall We, tale            | 108   | 74 / 232 / 33 / 34 / 66,000       | 15,520 for whoever takes the bigger one  | Regrets Only                                                    |
+| The Pretender, the fourth | 96    | 80 / 246 / 31 / 32 / 52,000       | 12,060 for the stand-in, more for people | One Too Many, an errand of Isolde Varnish's                     |
 
 - **A Fine Point** is a duelling foil. After 2.6 seconds on the fish it lunges three times, 0.3 seconds apart. Each lunge that finds the fish on the bar brings 0.72 seconds, and the last one pins it for 1.2.
 - **The Cornerstone** has a bar 35% wider that starts and stops 38% slower. Its Control is only 4: with that of its level, the bar would be so wide that it lands nearly every fish by itself, and a test watches for it. Four seconds on the fish without a slip bring a dressed stone down on it: 2.4 seconds, and the fish stops for one.
