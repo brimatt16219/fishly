@@ -73,6 +73,7 @@ import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
 import { SIMMER_PUZZLES, SIMMER_QUESTS } from './places/simmerdownTale.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
+import { THUNDERHEARTH_QUESTS } from './places/thunderhearthTale.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { UNMOVED_QUESTS } from './places/unmovedFolk.ts';
@@ -1215,6 +1216,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...HIGHLORN_QUESTS,
   ...GRACEFALL_QUESTS,
   ...LONGWHILE_QUESTS,
+  ...THUNDERHEARTH_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

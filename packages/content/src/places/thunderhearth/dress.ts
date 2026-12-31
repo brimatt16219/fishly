@@ -383,6 +383,6 @@ export const THUNDERHEARTH_BLOCKING: Readonly<Record<string, number>> = {
   'flint-bench': 0.9,
   'flint-organ': 0.8,
   'flint-stack': 0.8,
-  'flint-mast': 0,
-  'flint-splash': 0,
+  'flint-mast': 0.1,
+  'flint-splash': 0.1,
 };

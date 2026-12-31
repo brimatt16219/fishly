@@ -88,7 +88,7 @@ export const THUNDERHEARTH: LargePlaceData = {
   sea: {
     id: 'thunderhearth',
     name: 'Thunderhearth',
-    note: 'A mountain that the lightning never tires of. It is warm underfoot, and all of it is in flower.',
+    note: 'A mountain that the lightning never tires of. It is warm underfoot, and in flower.',
     ...THUNDERHEARTH_AT,
     radius: 115,
   },

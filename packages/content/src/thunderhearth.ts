@@ -1,4 +1,3 @@
-import { inRoom } from './insides/index.ts';
 import {
   MAST,
   onThunderhearth,
@@ -96,7 +95,3 @@ export const THUNDERHEARTH_RULES: ThunderhearthRules = {
     organ: { ...onThunderhearth(4, -84), every: 26, heard: 46 },
   },
 };
-
-export const RINGING_ROOM = 'the-ringing-room';
-/** The middle of the room under the splash, on the map of the sea. */
-export const ringingRoomAt = (x: number, z: number): Spot => inRoom(RINGING_ROOM, x, z);

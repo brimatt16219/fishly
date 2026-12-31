@@ -516,6 +516,45 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
       entry.fail(`${name} brings too much.`);
     return;
   }
+  if (moment.kind === 'strikes') {
+    entry.range(`${name}.holds`, moment.holds, 0.5, 5);
+    entry.whole(`${name}.count`, moment.count, 2, 5);
+    entry.range(`${name}.slips`, moment.slips, 0.2, 2);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    // One, two and so on up to all of them, and then again.
+    if (moment.seconds * (moment.count + 1) > moment.holds * 2 * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'bombs') {
+    entry.range(`${name}.fuse`, moment.fuse, 0.5, 3);
+    entry.range(`${name}.rests`, moment.rests, 0.5, 6);
+    entry.range(`${name}.reach`, moment.reach, 0.05, 0.2);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds > (moment.fuse + moment.rests) * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'middle') {
+    entry.range(`${name}.from`, moment.from, 0.2, 0.6);
+    entry.range(`${name}.to`, moment.to, moment.from, 1);
+    entry.range(`${name}.grows`, moment.grows, 2, 20);
+    if (moment.seconds > MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'kicks') {
+    entry.range(`${name}.every`, moment.every, 2, 8);
+    entry.range(`${name}.darts`, moment.darts, 0.25, 1);
+    entry.range(`${name}.stays`, moment.stays, 0.3, 2);
+    entry.range(`${name}.far`, moment.far, 0.08, 0.3);
+    if (moment.darts * 2 + moment.stays > moment.every * 0.8) {
+      entry.fail(`${name} has no time to come back.`);
+    }
+    if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
   if (moment.kind === 'eclipse') {
     entry.range(`${name}.holds`, moment.holds, 2, 10);
     entry.range(`${name}.lasts`, moment.lasts, 1, 6);

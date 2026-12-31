@@ -101,6 +101,11 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'pretender-rod': [any(120), row(14), by(['night'], 45)],
   'shall-we-rod': [by(['dusk'], 45), rare(24), giants(6)],
   'fine-point-rod': [row(16), rare(8, 'epic'), clean(80)],
+  // ---- Thunderhearth
+  'stand-back-rod': [lava(35), any(115), giants(3)],
+  'happy-medium-rod': [clean(60), lava(30), rare(18)],
+  'touch-and-go-rod': [row(14), clean(65), rare(6, 'epic')],
+  'twice-in-one-place-rod': [under(['storm', 'rain'], 60), rare(10, 'epic'), giants(8)],
   // ---- Longwhile
   'all-year-round-rod': [any(115), by(['dawn'], 25), kilos(3_000)],
   'left-with-a-neighbour-rod': [any(125), clean(45), rare(20)],

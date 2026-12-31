@@ -334,6 +334,11 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const blowing = steam > 0 ? tank : undefined;
   const moments = all
     .flatMap((gives) => gives.moments ?? [])
+    // Lightning that comes quicker in a storm takes the place of the other.
+    .filter(
+      ({ kind }, i, every) =>
+        kind !== 'strikes' || !every.slice(i + 1).some((later) => later.kind === kind),
+    )
     .flatMap((moment): RodMoment[] => {
       if (moment.kind !== 'steam') return [moment];
       if (steam > 0) return [{ ...moment, left: Math.min(moment.lasts, steam) }];

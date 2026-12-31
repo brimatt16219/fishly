@@ -225,6 +225,34 @@ export const WARES: readonly WareStand[] = [
         wares: [rod('some-assembly-rod', -1.1, -0.9), bait('glow-grub', 1.2, -0.9, 'bit-jar')],
       }),
     ),
+  // On Thunderhearth: beside the stall of Garnet Bellweather, and by the water of the Ringing Room.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('stand-back-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('stand-back-rod', 1.1, -0.9), bait('glow-grub', 1.5, 0.9, 'bit-jar')],
+      }),
+    ),
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('twice-in-one-place-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [
+          rod('twice-in-one-place-rod', 1.2, -0.9),
+          bait('thunder-shrimp', 0.6, 0.9, 'bit-jar'),
+        ],
+      }),
+    ),
   // On Longwhile: beside the stall of Barley Latterday, and on the grass of the Spare Hour.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('all-year-round-rod'))

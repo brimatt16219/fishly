@@ -214,6 +214,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'thunderhearth',
+    line: 'It has been struck before, and it means to be struck again',
+    seconds: 6.4,
+    // In over the arches of the black beach, up past the crater, and down to the great rod.
+    stops: [
+      [-70, 10, 78],
+      [-20, 44, 26],
+      [48, 30, -46],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,

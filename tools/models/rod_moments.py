@@ -1078,3 +1078,37 @@ def chute(m, v):
         a = math.tau * (i + 0.5) / 4
         m.loft([[(math.sin(a) * r + d, y, math.cos(a) * r) for d in (-0.02, 0.02)] + [(math.sin(a) * r, y, math.cos(a) * r + 0.03)] for r, y in ((0.03, 0.2), (0.82, 1.34))]).paint("sparkWhite")
     m.box(0.3, 0.02, 0.2).tilt(x=52).at(0, 1.58, 0.66).paint("canvasRed")
+
+
+@moment("tempest")
+def tempest(m, v):
+    """The storm of Twice in One Place, 3.4 m across: layers of dark violet with a glow between them, and copper rings that hold it together."""
+    for x, y, z, r, colour in (
+        (-1.0, 0.36, 0.0, 0.56, "stormSlateDeep"), (-0.35, 0.3, 0.34, 0.66, "slateViolet"), (0.45, 0.32, -0.2, 0.7, "stormSlateDeep"), (1.12, 0.34, 0.1, 0.5, "slateViolet"),
+        (-0.62, 0.92, -0.1, 0.56, "finViolet"), (0.2, 1.05, 0.1, 0.66, "slateViolet"), (0.86, 0.86, 0.0, 0.44, "finViolet"), (0.0, 1.62, 0.0, 0.4, "snowViolet"),
+    ):
+        m.ball(r).roughen(0.08).scale(1.1, 0.74, 1).at(x, y - r * 0.6, z).paint(colour)
+    m.lathe([(1.1, 0.28), (1.46, 0.36), (1.1, 0.44)], 12).paint("paneViolet").use("glow")
+    m.lathe([(0.66, 0.96), (0.9, 1.02), (0.66, 1.08)], 10).paint("snowViolet").use("glow")
+    for r, y, tilt in ((1.6, 0.12, 8), (1.1, 1.24, -10)):
+        m.lathe([(r, 0), (r + 0.07, 0.04), (r, 0.08)], 14).tilt(z=tilt).at(0, y, 0).paint("wetCopper")
+
+
+@moment("fork", 2)
+def fork(m, v):
+    """One fork of its lightning, 3 m high, its foot on the water and its face towards +z."""
+    line = ([(0.1, 3.0), (-0.3, 2.0), (0.04, 2.0), (-0.3, 1.0), (0.02, 1.0), (-0.1, 0.0), (0.4, 1.24), (0.12, 1.24), (0.46, 2.2), (0.16, 2.2), (0.44, 3.0)],
+            [(-0.3, 3.0), (0.1, 1.9), (-0.16, 1.9), (0.28, 0.8), (0.02, 0.8), (0.16, 0.0), (-0.24, 0.98), (0.0, 0.98), (-0.44, 2.06), (-0.16, 2.06), (-0.6, 3.0)])[v]
+    m.loft([[(x, y, z) for x, y in line] for z in (-0.05, 0.05)]).paint("sparkWhite").use("lamp")
+    m.box(0.06, 0.7, 0.06).tilt(z=-42 if v == 0 else 42).at(0.36 if v == 0 else -0.2, 0.9, 0).paint("paneViolet").use("lamp")
+
+
+@moment("bomb")
+def bomb(m, v):
+    """A round black bomb, 0.9 m high, with a red band, a fuse and a spark, afloat with a third of it under water."""
+    m.ball(0.42).at(0, 0.0, 0).paint("voidBlack")
+    m.lathe([(0.41, 0.02), (0.445, 0.1), (0.41, 0.18)], 12).at(0, 0.02, 0).paint("canvasRed")
+    m.cylinder(0.15, 0.14, 8).at(0, 0.38, 0).paint("iron")
+    m.box(0.05, 0.3, 0.05).tilt(z=-28).at(0.02, 0.5, 0).paint("boxWoodLight")
+    m.ball(0.11, 0).at(0.17, 0.76, 0).paint("sunGold").use("lamp")
+    m.ball(0.07).at(-0.16, 0.2, 0.36).paint("sparkWhite")

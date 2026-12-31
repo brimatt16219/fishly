@@ -27,6 +27,11 @@ import { ROSE_COUNTER, ROSE_STAND } from './places/rosewaterTale.ts';
 import { CLOGGS_COUNTER } from './places/simmerdownTale.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
+import {
+  RINGING_STAND,
+  THUNDERHEARTH_COUNTER,
+  THUNDERHEARTH_STAND,
+} from './places/thunderhearthTale.ts';
 import type { Rod, RodShop, ShopRules } from './types.ts';
 import { MARKET } from './undersold.ts';
 
@@ -54,6 +59,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
     // Mags Trowel's honest stone, under the garden wall at the Carriage Steps of Gracefall.
     { area: 'lanternquay', ...GRACEFALL_COUNTER, reach: 1.9, person: 'mags-trowel' },
+    // Garnet Bellweather's scales, before her stall in Emberwick on Thunderhearth.
+    { area: 'lanternquay', ...THUNDERHEARTH_COUNTER, reach: 1.9, person: 'garnet-bellweather' },
     // Barley Latterday's scales, before the stall on the Threshing Floor of Longwhile.
     { area: 'lanternquay', ...LONGWHILE_COUNTER, reach: 1.9, person: 'barley-latterday' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
@@ -180,6 +187,26 @@ export const SHOPS: ShopRules = {
       name: 'Round stones',
       wares: 'midway-isles',
       rods: ['stones-throw-rod'],
+      bags: false,
+    },
+    // Beside Garnet Bellweather's stall in Emberwick on Thunderhearth.
+    {
+      area: 'lanternquay',
+      ...THUNDERHEARTH_STAND,
+      reach: 1.8,
+      name: 'Not for indoors',
+      wares: 'far-isles',
+      rods: ['stand-back-rod'],
+      bags: false,
+    },
+    // In the Ringing Room, which opens for whoever plays the tune of the mountain.
+    {
+      area: 'lanternquay',
+      ...RINGING_STAND,
+      reach: 1.8,
+      name: 'Left ringing',
+      wares: 'far-isles',
+      rods: ['twice-in-one-place-rod'],
       bags: false,
     },
     // Beside Barley Latterday's stall on the Threshing Floor of Longwhile.

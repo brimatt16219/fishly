@@ -448,6 +448,90 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['plus', 'dot'], inks: [[0xf2c14e, 0xffe49a]] },
   },
+  'stand-back-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['ember', 'dot'],
+        inks: [[0xf08a3c, 0xffe49a]],
+        count: 3,
+        from: 0.9,
+        to: 1,
+        reach: 8,
+        seconds: 2.4,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['ember', 'star'], inks: [[0xf08a3c, 0xffe49a]] },
+  },
+  'happy-medium-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot'],
+        inks: [[0xffd84a, WHITE]],
+        count: 2,
+        from: 0.5,
+        to: 0.5,
+        reach: 9,
+        seconds: 4.4,
+        tilt: 0.5,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xffd84a, WHITE]] },
+  },
+  'touch-and-go-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['plus', 'dot'],
+        inks: [
+          [0x9cf0d8, WHITE],
+          [0xff9cc0, WHITE],
+        ],
+        count: 3,
+        from: 0.3,
+        to: 1,
+        reach: 6,
+        seconds: 1.6,
+      },
+    ],
+    throws: { shapes: ['crystal', 'plus'], inks: [[0x9cf0d8, WHITE]] },
+  },
+  'twice-in-one-place-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['streak', 'dot', 'streak'],
+        inks: [
+          [0xc8b0ff, WHITE],
+          [0x7c50d0, 0xc8b0ff],
+        ],
+        count: 6,
+        from: 0.5,
+        to: 0.9,
+        reach: 14,
+        seconds: 3.6,
+        tilt: 0.5,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'plus'],
+        inks: [[0x7c50d0, 0xe0d0ff]],
+        count: 4,
+        from: 0.2,
+        to: 1,
+        reach: 11,
+        seconds: 3,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['streak', 'star'], inks: [[0xc8b0ff, WHITE]] },
+  },
   'all-year-round-rod': {
     power: 1,
     layers: [

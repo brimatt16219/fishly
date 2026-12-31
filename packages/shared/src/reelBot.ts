@@ -1,5 +1,15 @@
 import type { FishPath } from './fishPath.ts';
-import { ballOn, dodgeOn, fallOn, isFull, noteAfter, noteAt, parryOn, signsOn } from './moments.ts';
+import {
+  ballOn,
+  bombReady,
+  dodgeOn,
+  fallOn,
+  isFull,
+  noteAfter,
+  noteAt,
+  parryOn,
+  signsOn,
+} from './moments.ts';
 import {
   fishNext,
   hasSecond,
@@ -96,6 +106,15 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
 const fires = (state: ReelState, setup: ReelSetup, reactionSteps: number): boolean =>
   setup.moments?.some((moment, i) => {
     const kept = state.moments?.each[i];
+    // A bomb as soon as there is one, and with the fish on the bar.
+    if (moment.kind === 'bombs') {
+      return (
+        kept !== undefined &&
+        state.inside &&
+        state.step > reactionSteps * 2 &&
+        bombReady(moment, kept, state.step - reactionSteps) >= 1
+      );
+    }
     return (
       (moment.kind === 'charge' || (moment.kind === 'shots' && (kept?.done ?? 0) < moment.most)) &&
       kept !== undefined &&

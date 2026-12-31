@@ -11,7 +11,8 @@ export const THUNDERHEARTH_SECRETS: Readonly<Record<string, FishSecret>> = {
   hearthling: {
     habitats: hearth,
     share: 1,
-    prefers: { bait: ['lugworm', 'glow-grub'] },
+    prefers: { time: ['day', 'dawn'], bait: ['lugworm', 'glow-grub'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.5, stamina: 0.36 },
   },
   'slow-burner': {

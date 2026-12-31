@@ -466,6 +466,13 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
   cogtooth: 'You let it go, and somewhere above you a very large wheel went on by one tooth.',
   minuteling: 'That makes sixty. You have had an hour out of that lake, and it has not noticed.',
   frostdial: 'You turned it round, only once, to see. The needle of your compass went with it.',
+  hearthling: 'You have warm hands now, it says. From a hearthling that is not said lightly.',
+  'second-strike': 'It has come to the same place again. It asks you not to tell anybody.',
+  'glass-harp': 'You held it to your ear before you let it go. It had learnt a sixth note.',
+  'slow-burner':
+    'You waited longer than it did. That has not happened to it since the mountain was small.',
+  fulgurite:
+    'A letter, from the sky, with fins. You have read it so often that it signs with your name.',
   'turncoat-trout':
     'It put on its best for you: all four at once. It looked dreadful. You said so, kindly.',
   'the-thirteenth-stroke':

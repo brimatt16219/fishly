@@ -24,6 +24,10 @@ import {
  * - `tiptoe`: 0, the fish hears nothing any more. 1, on ice.
  * - `signs`: 0, they lie there; 1, 2 and so on, that one was touched in its turn; 9, all of them; 8, they are dark again.
  * - `eclipse`: 0, the moon comes near; 1, it is dark; 2, it is over.
+ * - `strikes`: 0, it grumbles; 1, 2 and so on, it strikes with so many forks.
+ * - `bombs`: 0, one is laid; 1, it goes off under the fish; 2, beside it.
+ * - `middle`: 0, it is as large as it gets; 1, it no longer is.
+ * - `kicks`: 0 and 1, the fish flinches, to be off to the left or to the right; 2, it was held through it.
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
@@ -128,6 +132,21 @@ function eventOf(
       if (after.near === step) return 0;
       if (after.count > before.count) return after.count;
       return after.count < before.count ? OUT_OF_ORDER : undefined;
+    case 'strikes':
+      if (struck) return after.count;
+      return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
+        ? 0
+        : undefined;
+    case 'bombs':
+      if (struck) return 1;
+      if (after.near === step) return 0;
+      return step === before.near + moment.fuse ? 2 : undefined;
+    case 'middle':
+      if (struck) return 0;
+      return before.count > after.count ? 1 : undefined;
+    case 'kicks':
+      if (struck) return 2;
+      return after.near === step ? (after.spot > 0 ? 1 : 0) : undefined;
     case 'eclipse':
       if (struck) return 1;
       if (step > 0 && darkLeft(moment, after, step) === 0 && darkLeft(moment, after, step - 1) > 0)

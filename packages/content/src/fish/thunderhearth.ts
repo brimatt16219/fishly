@@ -14,7 +14,7 @@ export const THUNDERHEARTH_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     later: true,
     rarity: 'uncommon',
-    hint: 'It lives where it is warm, and thinks that this is what warm means.',
+    hint: 'It thinks that this is what warm means.',
     fact: 'Fresh lava is about ten times as hot as a boiled egg.',
     weight: { min: 0.1, max: 1.4 },
     pricePerKg: 20,
@@ -43,8 +43,8 @@ export const THUNDERHEARTH_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     later: true,
     rarity: 'rare',
-    hint: 'It never comes to the same place twice, unless it is asked very loudly.',
-    fact: 'Lightning strikes a tall tower twenty times a year and more, and always for the first time.',
+    hint: 'It only comes where it has just been very loud.',
+    fact: 'Lightning strikes a tall tower twenty times a year and more.',
     weight: { min: 1.2, max: 7 },
     pricePerKg: 26,
     look: {
@@ -78,7 +78,7 @@ export const THUNDERHEARTH_FISH: readonly FishSpecies[] = [
     later: true,
     rarity: 'epic',
     hint: 'It is in there. One has only to know how it goes.',
-    fact: 'A wet finger round the rim makes a glass sing. The fuller the glass, the lower the note.',
+    fact: 'A wet finger makes a glass sing. The fuller it is, the lower the note.',
     weight: { min: 2, max: 11 },
     pricePerKg: 44,
     look: {
@@ -137,7 +137,7 @@ export const THUNDERHEARTH_FISH: readonly FishSpecies[] = [
     later: true,
     rarity: 'legendary',
     hint: 'What the sky wrote to the mountain, and the mountain kept.',
-    fact: 'Where lightning goes into sand it leaves a root of glass. The longest that was dug up is five metres.',
+    fact: 'Lightning leaves roots of glass in sand. The longest dug up is five metres.',
     weight: { min: 14, max: 78 },
     pricePerKg: 21,
     look: {

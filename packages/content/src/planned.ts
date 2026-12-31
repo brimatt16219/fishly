@@ -63,8 +63,8 @@ export const PLANNED: readonly PlannedPlace[] = [
   {
     id: 'thunderhearth',
     name: 'Thunderhearth',
-    x: 740,
-    z: -400,
+    x: 753,
+    z: -352,
     radius: 115,
     levels: [40, 130],
   },

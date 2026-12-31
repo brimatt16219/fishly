@@ -4,7 +4,7 @@ import { offJetty } from '../simmerdown/at.ts';
 import shape from '../thunderhearth.json' with { type: 'json' };
 
 /** The middle of Thunderhearth in the sea, between the lake of lava and the mountain. */
-export const THUNDERHEARTH_AT = { x: 740, z: -400 } as const;
+export const THUNDERHEARTH_AT = { x: 753, z: -352 } as const;
 
 const round = (metres: number): number => Math.round(metres * 100) / 100;
 /** A spot of Thunderhearth in the sea, from the island's own middle. */

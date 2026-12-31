@@ -72,6 +72,7 @@ import { SEVEN_FOLK } from './places/sevenFolk.ts';
 import { SHRINE_Y } from './places/simmerdown/at.ts';
 import { SIMMER_FOLK } from './places/simmerdownTale.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
+import { THUNDERHEARTH_FOLK } from './places/thunderhearthTale.ts';
 import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { UNMOVED_FOLK } from './places/unmovedFolk.ts';
@@ -1278,6 +1279,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...HIGHLORN_FOLK,
   ...GRACEFALL_FOLK,
   ...LONGWHILE_FOLK,
+  ...THUNDERHEARTH_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

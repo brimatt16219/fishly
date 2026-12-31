@@ -339,6 +339,57 @@ export interface EclipseMoment {
   seconds: number;
 }
 
+/**
+ * Lightning that comes again: each time the fish was held for `holds` seconds it strikes, every time
+ * with one fork more, up to `count` of them, and each fork is worth so many `seconds`. The last stops
+ * the fish, and it begins anew with one. Off the fish for `slips` seconds, and it does too.
+ */
+export interface StrikeMoment {
+  kind: 'strikes';
+  holds: number;
+  count: number;
+  slips: number;
+  seconds: number;
+  stops: number;
+}
+/**
+ * A bomb: the second key lays it where the bar is, and `fuse` seconds later it goes off. Is the fish
+ * within `reach` of it by then, that is worth so many `seconds`, and it stops. Then the next one is
+ * there after `rests` seconds. One that hits nothing costs nothing.
+ */
+export interface BombMoment {
+  kind: 'bombs';
+  fuse: number;
+  rests: number;
+  reach: number;
+  seconds: number;
+  stops: number;
+}
+/**
+ * Only the middle of the bar counts: `from` of its width at first, growing to `to` of it in `grows`
+ * seconds with the fish in there, where each second counts for so many `seconds` more. Beside it, the
+ * fish is held and nothing is won, and the middle shrinks.
+ */
+export interface MiddleMoment {
+  kind: 'middle';
+  from: number;
+  to: number;
+  grows: number;
+  seconds: number;
+}
+/**
+ * The fish kicks: every so many seconds it darts aside by `far` within `darts` seconds, stays there for
+ * `stays`, and comes back. Whoever still has it by then has won so many `seconds`.
+ */
+export interface KickMoment {
+  kind: 'kicks';
+  every: number;
+  darts: number;
+  stays: number;
+  far: number;
+  seconds: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -364,7 +415,11 @@ export type RodMoment =
   | StabMoment
   | DecoyMoment
   | SignMoment
-  | EclipseMoment;
+  | EclipseMoment
+  | StrikeMoment
+  | BombMoment
+  | MiddleMoment
+  | KickMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink

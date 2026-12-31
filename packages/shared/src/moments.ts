@@ -88,6 +88,33 @@ export type MomentStep =
     }
   /** What it brings is what each step on the fish adds while it is dark. */
   | { kind: 'eclipse'; holds: number; lasts: number; brings: number }
+  /** What each fork brings. */
+  | {
+      kind: 'strikes';
+      holds: number;
+      count: number;
+      slips: number;
+      brings: number;
+      stops: number;
+    }
+  | { kind: 'bombs'; fuse: number; rests: number; reach: number; brings: number; stops: number }
+  /** `grows` is a share a step; `costs` what a step beside the middle would have brought. */
+  | {
+      kind: 'middle';
+      from: number;
+      to: number;
+      grows: number;
+      brings: number;
+      costs: number;
+    }
+  | {
+      kind: 'kicks';
+      every: number;
+      darts: number;
+      stays: number;
+      far: number;
+      brings: number;
+    }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
@@ -194,6 +221,42 @@ export function momentSteps(
           brings,
           stops: steps(one.stops),
           ...(one.of && { of: one.of }),
+        };
+      case 'strikes':
+        return {
+          kind: 'strikes',
+          holds: steps(one.holds),
+          count: one.count,
+          slips: steps(one.slips),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'bombs':
+        return {
+          kind: 'bombs',
+          fuse: steps(one.fuse),
+          rests: steps(one.rests),
+          reach: one.reach,
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'middle':
+        return {
+          kind: 'middle',
+          from: one.from,
+          to: one.to,
+          grows: 1 / Math.max(1, one.grows * rate),
+          brings: fill * one.seconds,
+          costs: fill,
+        };
+      case 'kicks':
+        return {
+          kind: 'kicks',
+          every: steps(one.every),
+          darts: steps(one.darts),
+          stays: steps(one.stays),
+          far: one.far,
+          brings,
         };
       case 'stabs':
         return {
@@ -462,6 +525,7 @@ export const readyOf = (
     | 'stabs'
     | 'decoy'
     | 'eclipse'
+    | 'strikes'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
@@ -591,11 +655,49 @@ export function darkLeft(
   return age >= 0 && age < lasts ? 1 - age / lasts : 0;
 }
 
+/** The bomb that lies on the track on a step: where, and what is left of its fuse, 1 to 0. */
+export function bombOn(
+  { fuse }: Of<'bombs'>,
+  { near, spot }: Pick<MomentKept, 'near' | 'spot'>,
+  step: number,
+): { at: number; left: number } | undefined {
+  const age = step - near;
+  return age >= 0 && age < fuse ? { at: spot, left: 1 - age / fuse } : undefined;
+}
+/** How near the next bomb is, 0 to 1: at 1 the second key lays it. */
+export function bombReady(
+  { fuse, rests }: Of<'bombs'>,
+  { near }: Pick<MomentKept, 'near'>,
+  step: number,
+): number {
+  if (near === NEVER) return 1;
+  return Math.min(1, Math.max(0, (step - near - fuse) / Math.max(1, rests)));
+}
+
+/** How much of the bar counts of a rod that only listens to its middle, as a share of its width. */
+export const middleOf = ({ from, to }: Of<'middle'>, { held }: Pick<MomentKept, 'held'>): number =>
+  from + (to - from) * held;
+
+/** The share of the time between two kicks in which one sees that the fish is about to. */
+const FLINCHES = 0.14;
+/** A kick on a step: which way it goes, and whether the fish only flinches yet, is off, or on its way back. */
+export function kickOn(
+  { every, darts, stays }: Of<'kicks'>,
+  { spot }: Pick<MomentKept, 'spot'>,
+  step: number,
+): { way: 1 | -1; phase: 'flinches' | 'gone' | 'back' } | undefined {
+  if (step < every) return undefined;
+  const age = (step % every) - Math.round(every * FLINCHES);
+  const way = spot > 0 ? 1 : -1;
+  if (age < 0) return { way, phase: 'flinches' };
+  return { way, phase: age < darts + stays ? 'gone' : 'back' };
+}
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
 
-const PRESSED = ['charge', 'tune', 'shots', 'ring', 'parry'] as const;
+const PRESSED = ['charge', 'tune', 'shots', 'ring', 'parry', 'bombs'] as const;
 /** Whether a press of the second button is of any use on a rod with these. */
 export const takesPress = (moments: readonly MomentStep[] | undefined): boolean =>
   moments?.some(
@@ -672,6 +774,7 @@ export function playMoments(
     if (moment.kind === 'eclipse' && darkLeft(moment, own, now.step) > 0) {
       if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
     }
+    if (moment.kind === 'middle') given.brings += minds(moment, own, now);
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += worthOf(moment, own);
@@ -679,7 +782,9 @@ export function playMoments(
     const isLast =
       moment.kind === 'taps'
         ? tapsIn(moment, own) === 0
-        : moment.kind !== 'stabs' || own.count === 0;
+        : moment.kind === 'strikes'
+          ? own.count === moment.count
+          : moment.kind !== 'stabs' || own.count === 0;
     const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
@@ -688,6 +793,9 @@ export function playMoments(
   const whirl = moments.findIndex((one) => one.kind === 'whirl');
   const [turning, eye] = [moments[whirl], kept.each[whirl]];
   if (turning?.kind === 'whirl' && eye) draw(turning, eye, kept, now);
+  const kicks = moments.findIndex((one) => one.kind === 'kicks');
+  const [kicking, kicked] = [moments[kicks], kept.each[kicks]];
+  if (kicking?.kind === 'kicks' && kicked) kick(kicking, kicked, kept, now);
   // Every other step the fish waits, which is half its speed.
   if (given.stops === 0 && now.step < kept.burnsUntil && now.step % 2 === 1 && !now.inTheAir) {
     given.stops = 1;
@@ -697,14 +805,27 @@ export function playMoments(
 
 /** What it brings at this very moment. */
 function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
-  if (moment.kind === 'ring' || moment.kind === 'bounce') return moment.brings * count;
+  if (moment.kind === 'ring' || moment.kind === 'bounce' || moment.kind === 'strikes') {
+    return moment.brings * count;
+  }
   // Letting go brings nothing by itself: what follows does.
-  if (moment.kind === 'steam' || moment.kind === 'eclipse') return 0;
+  if (moment.kind === 'steam' || moment.kind === 'eclipse' || moment.kind === 'middle') return 0;
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
   // Fooled on this step, or not.
   if (moment.kind === 'decoy') return near === at ? -moment.costs : moment.brings;
   return moment.brings;
+}
+
+/** What a step brings on a bar of which only the middle counts, and what becomes of that middle. */
+function minds(moment: Of<'middle'>, own: MomentKept, now: MomentNow): number {
+  if (now.inTheAir || !now.helped) return 0;
+  if (Math.abs(now.place - now.bar) <= now.half * middleOf(moment, own)) {
+    own.held = Math.min(1, own.held + moment.grows);
+    return moment.brings;
+  }
+  own.held = Math.max(0, own.held - moment.grows);
+  return now.inside ? -moment.costs : 0;
 }
 
 /** How much of its time a fish that is all but asleep stands. */
@@ -1012,6 +1133,55 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.near = step;
       own.done++;
       return true;
+    case 'strikes':
+      if (!holds) {
+        if (step - own.near > moment.slips) {
+          own.held = 0;
+          own.count = 0;
+        }
+        return false;
+      }
+      own.near = step;
+      if (++own.held < moment.holds) return false;
+      own.held = 0;
+      own.count = (own.count % moment.count) + 1;
+      own.done++;
+      return true;
+    case 'bombs':
+      if (step === own.near + moment.fuse) {
+        if (inTheAir || !helped || Math.abs(place - own.spot) > moment.reach) return false;
+        own.done++;
+        return true;
+      }
+      if (now.pressed && helped && bombReady(moment, own, step) >= 1) {
+        own.near = step;
+        own.spot = bar;
+      }
+      return false;
+    // It is minded in `minds`; here is only when it has grown as far as it will.
+    case 'middle': {
+      const isGrown = own.held >= 1;
+      if (isGrown === own.count > 0) return false;
+      own.count = isGrown ? 1 : 0;
+      if (!isGrown) return false;
+      own.done++;
+      return true;
+    }
+    case 'kicks': {
+      if (step < moment.every) return false;
+      const age = step % moment.every;
+      if (age === 0) {
+        const path = place - all.shift;
+        const side = spread(step / moment.every) < 0.5 ? -1 : 1;
+        const away = path + side * moment.far;
+        own.spot = (away === inTrack(away) ? side : -side) * moment.far;
+        own.near = step;
+      }
+      const ends = Math.round(moment.every * FLINCHES) + moment.darts + moment.stays;
+      if (age !== ends || !holds) return false;
+      own.done++;
+      return true;
+    }
     case 'steam':
       if (!now.pressed || !isFull(moment, own)) return false;
       own.done = 1;
@@ -1073,6 +1243,15 @@ function carry(wave: Of<'wave'>, kept: MomentsKept, { inside }: MomentNow): void
   }
   const back = wave.carries / Math.max(1, wave.crosses * LET_GO);
   kept.shift = kept.shift > back ? kept.shift - back : kept.shift < -back ? kept.shift + back : 0;
+}
+
+/** The fish goes aside with a kick, and back to its own path after. */
+function kick(kicks: Of<'kicks'>, own: MomentKept, kept: MomentsKept, now: MomentNow): void {
+  if (now.inTheAir) return;
+  const isGone = kickOn(kicks, own, now.step)?.phase === 'gone';
+  const most = kicks.far / Math.max(1, kicks.darts);
+  const off = (isGone ? own.spot : 0) - kept.shift;
+  kept.shift += Math.min(most, Math.max(-most, off));
 }
 
 /** The share of its time in which a whirlpool has drawn the fish in, from as far as it can reach. */

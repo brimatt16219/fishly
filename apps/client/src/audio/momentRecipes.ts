@@ -72,7 +72,14 @@ export type MomentEffect =
   | 'momentOrder'
   | 'momentMoon'
   | 'momentEclipse'
-  | 'momentPost';
+  | 'momentPost'
+  | 'momentFork'
+  | 'momentFuse'
+  | 'momentBang'
+  | 'momentDud'
+  | 'momentMiddle'
+  | 'momentKick'
+  | 'momentHeld';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -748,6 +755,54 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         peak: 0.05,
         decay: 0.4,
       });
+    },
+    // A crack that has more edges with every fork, and what rolls after it.
+    momentFork: (kit, out, when, { note = 1 }) => {
+      for (let i = 0; i < note; i++) {
+        const at = when + i * 0.05;
+        hiss(kit, out, at, { filter: 'highpass', from: 3600, to: 1100, peak: 0.1, decay: 0.08 });
+        tone(kit, out, at, {
+          wave: 'triangle',
+          from: [988, 1175, 1480, 1976][i] ?? 988,
+          to: 330,
+          peak: 0.05,
+          decay: 0.18,
+        });
+      }
+      return hiss(kit, out, when + 0.06, {
+        filter: 'lowpass',
+        from: 260 + note * 90,
+        to: 60,
+        peak: 0.16 + note * 0.05,
+        decay: 0.7 + note * 0.15,
+      });
+    },
+    momentFuse: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 220, to: 130, peak: 0.12, decay: 0.12 });
+      return hiss(kit, out, when + 0.08, {
+        filter: 'highpass',
+        from: 4200,
+        to: 6000,
+        peak: 0.045,
+        attack: 0.1,
+        decay: 0.9,
+      });
+    },
+    momentBang: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1900, to: 90, peak: 0.34, decay: 0.6 });
+      return tone(kit, out, when, { wave: 'sine', from: 110, to: 34, peak: 0.36, decay: 0.5 });
+    },
+    momentDud: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'lowpass', from: 600, to: 120, peak: 0.12, decay: 0.3 }),
+    momentMiddle: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 523, peak: 0.1, decay: 0.7 });
+      return tone(kit, out, when + 0.08, { wave: 'triangle', from: 784, peak: 0.1, decay: 0.9 });
+    },
+    momentKick: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'square', from: 196, to: 392, peak: 0.05, decay: 0.12 }),
+    momentHeld: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 1319, peak: 0.08, decay: 0.5 });
+      return tone(kit, out, when + 0.06, { wave: 'sine', from: 1976, peak: 0.06, decay: 0.7 });
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

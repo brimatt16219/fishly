@@ -3577,7 +3577,7 @@ async function start(): Promise<void> {
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     const next = nextWay(reel.state, reel.setup);
     const lies = onTrack(reel.state, reel.setup);
-    const moments = momentPicture(reel.state, reel.setup);
+    const moments = momentPicture(reel.state, reel.setup, reel.fish);
     return {
       ...(beat && { beat }),
       ...(pips && { pips }),

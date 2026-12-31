@@ -739,7 +739,7 @@ export const DISTRICTS: readonly District[] = [
     id: 'old-flint',
     of: 'thunderhearth',
     name: 'Old Flint',
-    note: 'The sky has been striking it for as long as anybody has counted, and it has never once caught.',
+    note: 'The sky has struck it for as long as anybody has counted, and it has never caught.',
     ...onThunderhearth(-46, -10),
     radius: 26,
   },

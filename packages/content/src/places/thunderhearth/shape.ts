@@ -184,12 +184,22 @@ export const ROOTS: Outline = [
   [98, 24],
   [98, 0],
 ];
-const middleOf = (outline: Outline): Corner => [
-  outline.reduce((sum, [x]) => sum + x, 0) / outline.length,
-  outline.reduce((sum, [, z]) => sum + z, 0) / outline.length,
-];
-const POOLS: NonNullable<GroundData['pools']> = [
-  ...LAVA.map((outline) => ({ habitat: OLD_FIRE, y: LEVEL.lava, outline })),
-];
-export const poolsOf = (part: PartId): NonNullable<GroundData['pools']> =>
-  POOLS.filter(({ outline }) => within(boxOf(part), ...middleOf(outline)));
+/** What of an outline lies on one side of a line: `axis` 0 is x, `side` 1 all that is more than `at`. */
+const cut = (outline: Outline, axis: 0 | 1, at: number, side: 1 | -1): Corner[] =>
+  outline.flatMap((a, i): Corner[] => {
+    const b = outline[(i + 1) % outline.length] ?? a;
+    const [da, db] = [(a[axis] - at) * side, (b[axis] - at) * side];
+    const kept: Corner[] = da >= 0 ? [[a[0], a[1]]] : [];
+    if (da * db >= 0) return kept;
+    const t = da / (da - db);
+    return [...kept, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]];
+  });
+/** The lava of one part of the island: the lake and its river go through several. */
+export const poolsOf = (part: PartId): NonNullable<GroundData['pools']> => {
+  const [minX, minZ, maxX, maxZ] = boxOf(part);
+  return LAVA.map((all) =>
+    cut(cut(cut(cut(all, 0, minX, 1), 0, maxX, -1), 1, minZ, 1), 1, maxZ, -1),
+  )
+    .filter((outline) => outline.length > 2)
+    .map((outline) => ({ habitat: OLD_FIRE, y: LEVEL.lava, outline }));
+};

@@ -74,6 +74,8 @@ const SMOKE = ramp('cloudWhite', 'cloudWhite', 'ghostCloth', 'iron');
 const FOAM = ramp('sparkWhite', 'sparkAqua', 'stormShallow');
 const LIGHTS = ramp('sparkWhite', 'lantern', 'windowLit', 'paintRed');
 const GHOST = ramp('sparkWhite', 'spiritPale', 'reedGlow', 'steamGreen');
+const GLASS_GREEN = ramp('sparkWhite', 'glassPale', 'glassGreen', 'emberRose');
+const PURPLE = ramp('sparkWhite', 'snowViolet', 'paneViolet', 'nightViolet');
 const STEAM = ramp('sparkWhite', 'cloudWhite', 'cloudWhite', 'ghostCloth');
 const SUNNY = ramp('sparkWhite', 'sunGold', 'lantern', 'emberMid');
 const HUSK = ramp('sparkWhite', 'reedGlow', 'steamGreen', 'iron');
@@ -105,6 +107,8 @@ const DRAPES = { waits: 5, wide: 1.9, stays: 1.7 };
 const GLASS = { over: 0.75, stays: 5.5 };
 const STONE = { flies: 1.5, high: 2.6, out: 1.5, sinks: 0.5 };
 const STORM = { waits: 6, over: 3.3, strikes: 0.34, stays: 1.5 };
+const TEMPEST = { over: 3.5, stays: 4, strikes: 0.36 };
+const BOMB = { lies: 1.6, out: 0.7 };
 const ANSWER = { stays: 3.2, over: 1.5 };
 const HALF = { stays: 8, over: 2.9 };
 const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
@@ -277,6 +281,27 @@ export class MomentShow {
       case 'signs':
         this.signals(who, n, here, isOwn);
         break;
+      case 'strikes':
+        this.forks(who, n, here, isOwn);
+        break;
+      case 'bombs':
+        this.bomb(who, n, here, isOwn);
+        break;
+      case 'middle':
+        this.sound(n === 0 ? 'momentMiddle' : 'momentKnock', here, isOwn);
+        if (n > 0) break;
+        this.flash(here, SUNNY, 12);
+        this.options.ripple(here.bobber.x, here.bobber.z);
+        this.spray(here.bobber.x, here.bobber.y + 0.3, here.bobber.z, 18, SUNNY, {
+          up: 1.8,
+          out: 1.8,
+        });
+        break;
+      case 'kicks':
+        this.sound(n === 2 ? 'momentHeld' : 'momentKick', here, isOwn);
+        if (n === 2) this.flash(here, GLASS_GREEN, 12);
+        else this.options.splash(here.bobber.x, here.bobber.z, 14, 1.8);
+        break;
       case 'eclipse':
         this.eclipse(who, n, here, isOwn);
         break;
@@ -395,6 +420,83 @@ export class MomentShow {
         this.mote(live.object, FIRE);
       }
     });
+  }
+
+  /** A dark violet storm that stays over the bobber, and strikes it with a fork more each time. */
+  private forks(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hangs = this.live.find(
+      (one) => one.who === who && one.kind === 'strikes' && one.object.userData.isCloud,
+    );
+    if (hangs) hangs.lasts = hangs.age + TEMPEST.stays;
+    else {
+      this.add(who, 'strikes', 'moment-tempest', 0, TEMPEST.stays, at, (live) => {
+        live.object.userData.isCloud = true;
+        const { bobber } = live.at;
+        const come = out(live.age / 0.7);
+        const goes = share((live.lasts - live.age) / 0.5);
+        const over = this.level(bobber) + TEMPEST.over + Math.sin(this.seconds * 1.3) * 0.12;
+        live.object.position.set(bobber.x, over + (1 - come) * 1.6, bobber.z);
+        this.faces(live.object);
+        live.object.scale.setScalar(Math.max(0.01, come * goes));
+      });
+    }
+    this.sound(n === 0 ? 'momentGrumble' : 'momentFork', at, isOwn, { note: n });
+    if (n === 0) return;
+    const { x, y, z } = at.bobber;
+    this.options.splash(x, z, 10 + n * 6, 1.4 + n * 0.3);
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, 8 + n * 6, PURPLE, { up: 2.4, out: 1.4 + n * 0.4 });
+    if (n >= 3 && isOwn) this.options.shake(n >= 4 ? 2 : 1, 0.16);
+    const right = this.options.right();
+    for (let i = 0; i < n; i++) {
+      // They stand in a fan with their feet round the bobber, and fade: nothing here flickers.
+      const off = (i - (n - 1) / 2) * 0.62;
+      this.add(who, 'strikes', 'moment-fork', i % 2, TEMPEST.strikes + i * 0.05, at, (live) => {
+        const { bobber } = live.at;
+        live.object.position.set(
+          bobber.x + right.x * off,
+          this.level(bobber),
+          bobber.z + right.z * off,
+        );
+        this.faces(live.object);
+        const t = live.age / live.lasts;
+        live.object.scale.set(Math.max(0.01, 1 - t * 0.85), TEMPEST.over / 3, 1);
+      });
+    }
+  }
+
+  /** Something round and black with a fuse, that bobs beside the bobber and then does not. */
+  private bomb(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const { x, y, z } = at.bobber;
+    if (n === 0) {
+      this.sound('momentFuse', at, isOwn);
+      this.add(who, 'bombs', 'moment-bomb', 0, BOMB.lies, at, (live, delta) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const drop = out(live.age / 0.25);
+        const beat = 1 + Math.max(0, live.age - 0.5) * 0.25 * Math.sin(live.age * 22);
+        live.object.position.set(
+          bobber.x + right.x * BOMB.out,
+          this.level(bobber) + (1 - drop) * 2.4 + Math.sin(live.age * 5) * 0.06,
+          bobber.z + right.z * BOMB.out,
+        );
+        this.faces(live.object);
+        live.object.scale.setScalar(beat);
+        if (random() < delta * 30 * this.options.sparks.share) this.mote(live.object, FIRE);
+      });
+      return;
+    }
+    for (const one of this.live.filter((live) => live.who === who && live.kind === 'bombs')) {
+      this.drop(one);
+    }
+    const isHit = n === 1;
+    this.sound(isHit ? 'momentBang' : 'momentDud', at, isOwn);
+    this.smoke(x, y + 0.4, z, isHit ? 9 : 4);
+    this.options.ripple(x, z);
+    if (!isHit) return;
+    this.options.splash(x, z, 30, 2.8);
+    this.spray(x, y + 0.4, z, 26, FIRE, { up: 3, out: 2.6 });
+    if (isOwn) this.options.shake(2, 0.18);
   }
 
   /** The post: a parcel comes down on a sheet of paper, and is blown past to the shore. */
