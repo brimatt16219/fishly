@@ -433,6 +433,43 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **Fish:** Cogtooth in the oil of the Works, Minuteling and Frostdial, the Turncoat Trout that bites only while the seasons are turned, and the Thirteenth Stroke, legendary, in the hour that is not there.
 - **The tale,** The Hour Nobody Had, from level 104: whose hour is it that the tower strikes at noon? Errands: Right Twice a Day and To Whoever Is In. Three hidden places.
 
+#### Thunderhearth, the island of fire and lightning (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** wild and beautiful, awe and not danger: a volcanic storm land of black sand, lava, burning flowers, trees of glass and of copper under a purple storm; a huge volcano that lightning strikes again and again, with glowing flowers round it; a copper rod raised in the storm, whose strike charges the water; a lake of lava with fish of its own for heat-proof rods; glass trees that ring, and a tune that opens a hidden place; a raft of stone down the river of lava to the sea; the four rods of the table in "Rods with a moment". The name and everything else here is **proposed**. Built in task 5.142.
+
+```
+   N            THE ORGAN 12 m            COPPERWOOD 5 m
+          (columns of basalt, 3 steps)   ( six great trees )
+      back way    .-----.               (  /|\ great rod 9 m )~ Struck
+     .-----------'  1|2|3 '---.          '------==----------'    Cove
+    /      .-""""""-.          \              ||
+   |     .'          '.         \        GLASSWOOD
+ W |    (  OLD FLINT   )  step   |   ( ringing trees, the splash )   E
+   |     '.  70 m    .' ,--------.    kiln, bowl      Lettice
+   | brow 17 '-.  .-'===( LAVA    )
+   | ridge 13   shoulder( LAKE    )--.
+   |  bench 5   9       '--------' \\ '----- bridge
+ CINDERBLOOM                        \\ GORGE   \
+ (walled garden,      road            || \\     '--------.
+  terraces of fire)   |      gorge -==bridge==- \\  SLAGWATER CUT
+   '--- arches ---- EMBERWICK         ||   wedge '( crust, the grin )
+        black beach   | landing       rafts           S
+```
+
+- **Where:** round (740, -400), radius 108. It is the free water in the middle of the four old places, 45 m from Emberjaw and from Lodestone Rock. **Levels:** 40 to 130 by its old places; what is new on it is for levels 65 to 130.
+- **Old Flint,** the volcano, is 74 m high. Its broad south-west flank is climbed in four steps, at 5, 9, 13 and 17 metres, to a lookout over the lake. Lava falls from a notch in the crater down the side that the first camera sees. The mountain is called so because the sky strikes it like flint and steel.
+- **The storm** hangs over the peak alone, purple and slow, by day too. A bolt strikes the crater at most every nine seconds, thin and drawn, and lights the mountain and never the whole picture. Whoever has switched flashing and shaking off sees it stand still and fade.
+- **Fire and glass everywhere, danger nowhere.** Lava stops a player as a wall does. Nothing here hurts.
+- **Seven districts:** Emberwick, the village by the landing, with the shop; the gorge with its two bridges and the raft; Slagwater Cut, behind which one arm of the river sets; the Glasswood round Glasswrack; Copperwood on its plateau; the Organ, columns of basalt in three steps; Cinderbloom, whose garden has grown out into terraces of burning flowers. Under the west flank lies a black beach with arches.
+- **The great rod:** a mast of copper on the headland of Copperwood, down until somebody winds it up. The next strike goes into it and runs down into Struck Cove, whose water is charged for four minutes, for everybody: better fish bite there, inside the cap of 2 times on luck. Then it rests for five minutes. The room decides all of it.
+- **The lake of lava** has fish of its own. A heat-proof rod casts into it, and so does the Tongs, which Garnet Bellweather lends for coins by the half-hour.
+- **Glass trees that ring:** seven great ones in the Glasswood, each with its note. Old Flint hums a tune of five notes; whoever rings it back opens the Ringing Room, inside the great splash of glass, for a minute and for everybody near.
+- **The raft:** pumice floats, on lava too. A slab of it goes from the lower bridge down the arm to the sea, where it hisses and stops at the landing.
+- **Fish:** four of the lava lake and the charged cove, and one that is very rare and bites only while both are awake.
+- **People:** Garnet Bellweather keeps the shop at Emberwick and lends the Tongs; Barnaby Rodd winds the great rod; Philippa Tyne has the raft; Aldous Strike has counted every bolt since he was nine, and gives the tale. Crispin Scaldwell, Lettice Gaffer, Fennimore Tilth, Ottoline Pitch and Humphrey Stook are still there.
+- **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
+- **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
