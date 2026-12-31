@@ -7,6 +7,7 @@ import { onLongwhile, SPOTS as WHILE } from './places/longwhile/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
 import { onRosewater, SPOTS as ROSE } from './places/rosewater/at.ts';
 import { onSimmerdown, SPOTS as SIMMER } from './places/simmerdown/at.ts';
+import { SPOTS as FLINT, onThunderhearth } from './places/thunderhearth/at.ts';
 import type { District, SeaPlace, SeaRules } from './types.ts';
 
 /**
@@ -688,6 +689,98 @@ export const DISTRICTS: readonly District[] = [
     name: 'The Flower Clock',
     note: 'Twelve beds, and each opens at its hour. The poppies are never on time.',
     ...onLongwhile(71, 14),
+    radius: 13,
+  },
+  {
+    id: 'slagwater-cut',
+    of: 'thunderhearth',
+    name: 'Slagwater Cut',
+    note: 'Lava on one side of the path and sea on the other. Mind which cracks glow.',
+    ...onThunderhearth(FLINT['slagwater-cut'].x, FLINT['slagwater-cut'].z),
+    radius: 28,
+    trap: [-12, 19],
+  },
+  {
+    id: 'glasswrack',
+    of: 'thunderhearth',
+    name: 'Glasswrack',
+    note: 'Lightning left trees of glass here. Blow a bobber of your own at the kiln.',
+    ...onThunderhearth(FLINT.glasswrack.x, FLINT.glasswrack.z),
+    radius: 14,
+    trap: [23, 14],
+  },
+  {
+    id: 'cinderbloom-beds',
+    of: 'thunderhearth',
+    name: 'Cinderbloom Beds',
+    note: 'A garden in warm ash. Plant a scale, come back later, and see who visits.',
+    ...onThunderhearth(FLINT['cinderbloom-beds'].x, FLINT['cinderbloom-beds'].z),
+    radius: 17,
+    trap: [-29, 12],
+  },
+  {
+    id: 'copperwood',
+    of: 'thunderhearth',
+    name: 'Copperwood',
+    note: 'Lightning goes from tree to tree here. Work out which is next.',
+    ...onThunderhearth(FLINT.copperwood.x, FLINT.copperwood.z),
+    radius: 26,
+    trap: [45, -8],
+  },
+  {
+    id: 'emberwick',
+    of: 'thunderhearth',
+    name: 'Emberwick',
+    note: 'Six round houses and a stall. The floors are heated, whether one likes it or not.',
+    ...onThunderhearth(-22, 66),
+    radius: 20,
+  },
+  {
+    id: 'old-flint',
+    of: 'thunderhearth',
+    name: 'Old Flint',
+    note: 'The sky has been striking it for as long as anybody has counted, and it has never once caught.',
+    ...onThunderhearth(-46, -10),
+    radius: 26,
+  },
+  {
+    id: 'the-hearth',
+    of: 'thunderhearth',
+    name: 'The Hearth',
+    note: 'A lake of lava, and quite deep. Water rods have gone in, and none has come out.',
+    ...onThunderhearth(8, 8),
+    radius: 16,
+  },
+  {
+    id: 'the-gorge',
+    of: 'thunderhearth',
+    name: 'The Gorge',
+    note: 'A river of fire below, two bridges above, and a raft for those who trust pumice.',
+    ...onThunderhearth(20, 54),
+    radius: 18,
+  },
+  {
+    id: 'the-glasswood',
+    of: 'thunderhearth',
+    name: 'The Glasswood',
+    note: 'Every tree in it has one note. The mountain hums the rest.',
+    ...onThunderhearth(66, -20),
+    radius: 18,
+  },
+  {
+    id: 'the-organ',
+    of: 'thunderhearth',
+    name: 'The Organ',
+    note: 'Columns of basalt in ranks. When the mountain breathes out, one hears which hymn it is.',
+    ...onThunderhearth(0, -82),
+    radius: 20,
+  },
+  {
+    id: 'struck-cove-shore',
+    of: 'thunderhearth',
+    name: 'Struck Cove',
+    note: 'Where the great rod sends what it catches. The fish stand on end.',
+    ...onThunderhearth(84, -44),
     radius: 13,
   },
 ];

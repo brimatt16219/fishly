@@ -12,11 +12,10 @@ import math
 from mathutils import Vector
 
 from kit import grow, model
-from near_kit import outline, ring, sea_floor, shapes
+from near_kit import outline, shapes
 
 _SHAPE = shapes("glasswrack")
 GROUP = "islet-glasswrack"
-SAND = 0.5
 # The lip of the bowl and the water in it, over the sand it stands on.
 LIP, WATER = 0.44, 0.3
 BOWL = _SHAPE["bowl"]
@@ -75,40 +74,6 @@ def splash(m, reach, colour="glassGreen", spikes=7, low=0.05):
         corners.append((r * math.cos(a), r * math.sin(a)))
     m.land(corners, low, -0.2, 0.08).paint("glassDeep")
     m.land(grow(corners, -reach * 0.2), low + 0.03, -0.1, 0.02).paint(colour)
-
-
-@glass("isle-glasswrack", sits="water")
-def isle_glasswrack(m, v):
-    sand = m.uneven(outline(_SHAPE["land"]["sand"]), 2.0, 0.22)
-    m.land(sand, SAND, -1.1, 1.6).paint("blackSand")
-    m.land(grow(sand, 0.6), 0.12, -1.2, 1.3).paint("blackSandDark")
-    # Ripples the wind has left, and pale dunes.
-    for x, z, across, deep, turn in (
-        (-8.2, 5.4, 2.6, 1.2, 0.5), (3.4, 6.6, 3.0, 1.1, 0.4), (-8.8, -4.4, 2.4, 1.6, -0.4), (2.0, -9.4, 3.6, 1.4, 0.2),
-        (8.2, -5.6, 2.8, 1.8, -0.6), (0.9, 2.2, 1.5, 2.6, 0.5),
-    ):
-        dune = [
-            (x + across * px * math.cos(turn) - deep * pz * math.sin(turn), z + across * px * math.sin(turn) + deep * pz * math.cos(turn))
-            for px, pz in m.uneven(ring(1, 9), 9, 0.14)
-        ]
-        m.land(dune, SAND + 0.025, SAND - 0.1, 0.1).paint("blackSandLight")
-    for x, z, long, turn in (
-        (-6.4, 6.2, 2.2, 20), (-7.0, 5.4, 2.6, 24), (-7.6, 4.6, 1.8, 18), (1.9, 5.2, 2.2, -12), (2.6, 5.9, 2.8, -8), (3.6, 6.7, 2.0, -14),
-        (0.6, -8.8, 2.6, 6), (1.6, -9.7, 2.2, 10), (7.4, -4.6, 2.0, 30), (8.4, -5.4, 2.4, 34), (-9.2, -3.4, 1.8, -20), (-8.8, -4.8, 2.2, -24),
-    ):
-        m.box(long, 0.05, 0.1).at(x, SAND + 0.005, z).turn(turn).paint("blackSandDark")
-    # Beads of glass everywhere, where drops of it fell.
-    for _ in range(46):
-        a, r = m.between(0, math.tau), 11.2 * math.sqrt(m.between(0.02, 1))
-        x, z = r * math.cos(a), r * math.sin(a) - 1
-        if abs(x) > 10.4 or z > 8.6 or z < -10.6 or (x > 5.6 and z > 0):
-            continue
-        m.pyramid(0.14, 0.12, 0.14).at(x, SAND, z).turn(m.between(0, 90)).paint(m.pick(("glassPale", "glassGreen", "glassWhite")))
-    # The bay between the two horns has a floor of melted sand, green down to where it ends.
-    sea_floor(m, sand, 1.8, 5, "blackSandLight", "dropRock")
-    bay = [(11.6, 0.6), (8.4, 1.4), (6.3, 3.6), (6.8, 6.6), (9.4, 8.2), (12.6, 6.4), (13.6, 2.8)]
-    m.land(m.uneven(bay, 2.4, 0.3), -0.42, -1.4, 0.8).paint("glassDeep")
-    m.land(m.uneven(grow(bay, -1.1), 2.4, 0.3), -0.36, -1.0, 0.4).paint("glassGreen")
 
 
 @glass("strike-bowl")

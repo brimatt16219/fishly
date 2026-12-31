@@ -3,96 +3,20 @@ Copperwood (task 5.23): a wood of green copper trees with glass fruit, and six g
 among them, each with a pool before it. The page lights the fruit and the pools, and draws the
 lightning (`smallPlaces/CopperShow.ts`).
 
-Where the trees and pools are is game data in packages/content/src/places/copperwood.json,
-round the place's own middle; what else stands there is in copperwood.ts beside it.
+It stands on the plateau of Thunderhearth: its ground is in `place_thunderhearth.py`, and where
+everything stands is in packages/content/src/places/copperwood.ts.
 """
 
-import json
 import math
-import os
 
-from insides import slab
-from kit import grow, model
+from kit import model
 from townsfolk import FRONT, arm, beard, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
-_MAP = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "copperwood.json",
-)
-with open(_MAP, encoding="utf-8") as _file:
-    SHAPE = json.load(_file)
-
 GROUP = "islet-copperwood"
-LAWN = 0.95
 
 
 def here(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
-
-
-@here("isle-copperwood", sits="water")
-def isle_copperwood(m, v):
-    """Red earth under turf the green of old roofs, paths of bare copper scale from the landing to each great tree, and six pools."""
-    land = [tuple(c) for c in SHAPE["land"]]
-    pools = [[tuple(c) for c in tree["pool"]] for tree in SHAPE["trees"]]
-    m.land(m.uneven(grow(land, 4), 7, 0.8), -1.6, -6, 6).paint("seabedDeep")
-    m.land(m.uneven(grow(land, 1.5), 5, 0.4), -0.2, -2.6, 1.6).paint("rustStoneDark")
-    slab(m, grow(land, 0.4), LAWN - 0.35, 1.6, [grow(p, 0.2) for p in pools]).paint("rustStone")
-    slab(m, land, LAWN, 0.4, [grow(p, 0.1) for p in pools]).paint("stormMossLight")
-    for pool in pools:
-        slab(m, grow(pool, 0.34), LAWN + 0.05, 0.12, [pool]).paint("wetCopper")
-        slab(m, grow(pool, 0.12), LAWN + 0.09, 0.08, [grow(pool, -0.06)]).paint("verdigris")
-        slab(m, grow(pool, 0.2), LAWN - 0.8, 0.2).paint("glassDeep")
-        slab(m, grow(pool, -0.8), LAWN - 0.78, 0.1).paint("choirWeed")
-        slab(m, grow(pool, -1.6), LAWN - 0.76, 0.1).paint("deepWater")
-
-    def path(ax, az, bx, bz):
-        """Scale that came off the bark, trodden flat, in uneven plates."""
-        long = math.hypot(bx - ax, bz - az)
-        for i in range(int(long / 1.05)):
-            t = (i + 0.5) * 1.05 / long
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            # A pool lies in the way of some: the path stops short of it and goes on behind.
-            if any(math.hypot(x - sum(p[0] for p in q) / len(q), z - sum(p[1] for p in q) / len(q)) < 3.9 for q in pools):
-                continue
-            m.box(m.between(1.1, 1.7), 0.05, m.between(0.7, 0.95)).turn(m.between(0, 180)).at(
-                x + m.between(-0.25, 0.25), LAWN, z + m.between(-0.2, 0.2)
-            ).paint(m.pick(("rustStoneTop", "rustStone", "wetCopper")))
-
-    # Lichen, in wide flat patches.
-    for i in range(12):
-        a, q = i * 2.1 + 0.4, 9 + (i * 5) % 14
-        x, z = q * math.sin(a), q * math.cos(a)
-        if any(math.hypot(x - sum(p[0] for p in o) / len(o), z - sum(p[1] for p in o) / len(o)) < 7.2 for o in pools):
-            continue
-        m.cylinder(m.between(1.6, 2.8), 0.03, 8).scale(1.3, 1, 1).at(x, LAWN, z).paint("stormMoss")
-    path(0, 25, 0, 2)
-    for tree in SHAPE["trees"]:
-        x, z = tree["x"], tree["z"]
-        way = math.hypot(x, z)
-        path(x / way * 3.6, z / way * 3.6, x * 0.94, z * 0.94)
-        m.cylinder(1.5, 0.05, 11).at(x, LAWN, z).paint("rustStoneTop")
-    # Coils of root, tufts, and stones round the foot.
-    for i in range(46):
-        a = i * 2.399
-        q = 4 + 20 * ((i * 0.618) % 1)
-        x, z = q * math.sin(a), q * math.cos(a)
-        if any(math.hypot(x - t["x"], z - t["z"] - 4.7) < 4.4 for t in SHAPE["trees"]):
-            continue
-        if i % 3:
-            m.box(0.5, 0.06, 0.4).turn(m.between(0, 90)).at(x, LAWN, z).paint("stormMoss")
-        else:
-            m.pyramid(0.16, 0.34, 0.16).at(x, LAWN, z).paint("verdigris")
-            m.pyramid(0.14, 0.24, 0.14).at(x + 0.16, LAWN, z + 0.1).paint("copperGreen")
-    for (ax, az), (bx, bz) in zip(land, land[1:] + land[:1]):
-        for t in (0.3, 0.8):
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            if z > 22 and abs(x) < 5:
-                continue
-            m.rock(m.between(0.7, 1.3), 0.2).at(x * 1.04, -0.4, z * 1.04).paint(m.pick(("rustStone", "rustStoneDark", "rustStoneTop")))
-
-
-# --- Trees -----------------------------------------------------------------------------
 
 
 def _limb(m, x, y, z, long, turn, lean, thick, colour):

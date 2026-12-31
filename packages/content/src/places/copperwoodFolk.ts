@@ -1,6 +1,5 @@
-import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
-import { COPPERWOOD_AT, COPPERWOOD_SHAPE } from './copperwood.ts';
+import { COPPER_GROUND, COPPERWOOD_AT, COPPERWOOD_SHAPE } from './copperwood.ts';
 
 /**
  * Who is in Copperwood: a piano tuner who came to tune one tree, and a careful man who sits
@@ -21,7 +20,7 @@ export const COPPERWOOD_FOLK: readonly Townsperson[] = [
     name: 'Ottoline Pitch',
     role: 'Piano tuner',
     ...at(1.6, 2.6),
-    y: LAWN,
+    y: COPPER_GROUND,
     turn: 10,
     reach: 2.3,
     greeting: 'Shh. Hear that? A shade flat.',
@@ -52,7 +51,7 @@ export const COPPERWOOD_FOLK: readonly Townsperson[] = [
     name: 'Humphrey Stook',
     role: 'Very careful',
     ...at(-3.2, -2.6),
-    y: LAWN,
+    y: COPPER_GROUND,
     turn: 40,
     reach: 2.3,
     greeting: 'Mind your head. And the rest.',
@@ -199,7 +198,7 @@ export const COPPERWOOD_HIDDEN: readonly HiddenPlace[] = [
     hint: 'One tree in Copperwood is only a stump, and hums anyway.',
     label: 'Lay a hand on the stump',
     ...at(1.4, -5),
-    y: LAWN,
+    y: COPPER_GROUND,
     reach: 1.5,
     lines: [
       'It hums under your hand, very low, and it is perfectly in tune.',
@@ -215,7 +214,7 @@ export const COPPERWOOD_HIDDEN: readonly HiddenPlace[] = [
     hint: 'A careful man in Copperwood keeps an enemy behind him.',
     label: 'Look behind the shelter',
     ...at(-6.2, -4.9),
-    y: LAWN,
+    y: COPPER_GROUND,
     reach: 1.5,
     lines: [
       'A rubber gull on a stick. It has been set down so that it looks the other way.',

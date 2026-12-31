@@ -32,7 +32,7 @@ export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { BRUSHWORK_AT, BRUSHWORK_COVE } from '../places/brushworkCove.ts';
 export { BURNISHAW_AT, LEVEL as BURNISHAW_LEVEL } from '../places/burnishaw/at.ts';
 export { COGS, ENGINE_HALL, JETS, STACKS, STRINGS, VALVE } from '../places/burnishaw/dress.ts';
-export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
+export { BEDS_GROUND, CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export { EVENING_AT } from '../places/crookgable/at.ts';
 export {
@@ -47,7 +47,7 @@ export {
   EBB_TUB_Y,
   EBB_TUBS,
 } from '../places/ebbStreet.ts';
-export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
+export { GLASSWRACK_AT, KILN_AT, WRACK_GROUND } from '../places/glasswrack.ts';
 export { GRACEFALL_AT, LEVEL as GRACEFALL_LEVEL } from '../places/gracefall/at.ts';
 export { SHAPE as GRACEFALL_SHAPE } from '../places/gracefall/shape.ts';
 export { HALF_AT, HALF_SPOTS } from '../places/halfMadeIsland.ts';
@@ -88,6 +88,8 @@ export {
   UNMOVED_POOL,
 } from '../places/theUnmoved.ts';
 export { UPBEAT_AT, UPBEAT_SHAPE, UPBEAT_UP } from '../places/theUpbeat.ts';
+export { onThunderhearth, THUNDERHEARTH_AT } from '../places/thunderhearth/at.ts';
+export { SHAPE as FLINT_SHAPE } from '../places/thunderhearth/shape.ts';
 export {
   CAP_REST,
   STEM_DOOR,

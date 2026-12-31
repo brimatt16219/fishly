@@ -1,9 +1,6 @@
 import { BRUSHWORK_COVE } from './brushworkCove.ts';
 import { CANDLEMOUTH } from './candlemouth.ts';
-import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
-import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
-import { GLASSWRACK } from './glasswrack.ts';
 import { HUSH } from './hush.ts';
 import { LENDING_ROCKS } from './lendingRocks.ts';
 import { LODESTONE_ROCK } from './lodestoneRock.ts';
@@ -12,7 +9,6 @@ import { OPEN_PALM } from './openPalm.ts';
 import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
-import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { THE_TOE } from './theToe.ts';
 import { TOLL_ROCK } from './tollRock.ts';
 import type { PlaceData } from './types.ts';
@@ -28,9 +24,6 @@ import type { PlaceData } from './types.ts';
 export const SMALL_PLACES: readonly PlaceData[] = [
   OPEN_PALM,
   SKYGLASS_FLATS,
-  SLAGWATER_CUT,
-  GLASSWRACK,
-  CINDERBLOOM_BEDS,
   HUSH,
   MOON_BASIN,
   TOLL_ROCK,
@@ -39,7 +32,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   CANDLEMOUTH,
   OVERLOCK,
   PLUGHOLE,
-  COPPERWOOD_PLACE,
   LODESTONE_ROCK,
   BRUSHWORK_COVE,
   LENDING_ROCKS,

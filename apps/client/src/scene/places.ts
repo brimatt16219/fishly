@@ -76,6 +76,8 @@ const FLAT: ReadonlySet<string> = new Set([
 const OVERHEAD = [
   'isle-arch-span',
   'while-tower',
+  'flint-cone',
+  'flint-arch',
   'while-gate',
   'while-pendulum-hall',
   'while-covered-bridge',

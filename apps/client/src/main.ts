@@ -2402,6 +2402,8 @@ async function start(): Promise<void> {
           ripple: (x, z) => ripple(x, z),
           playAt: (effect, x, z, note, size) => sound.playAt(effect, x, z, { note, size }),
           say: (words) => say(words),
+          thunder: (near) => sound.thunder(near),
+          calm: () => settings.lessFlashing,
           tremble: () => {
             if (!settings.lessFlashing) feel.shake(1, 0.4);
           },

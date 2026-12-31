@@ -17,21 +17,24 @@ LEVELS = {
 }
 BOXES = {
     "south": [-44, 40, 40, 108],
-    "middle": [-22, -26, 40, 40],
+    "middle": [-22, -30, 40, 40],
     "cut": [40, 8, 108, 108],
-    "glass": [40, -40, 108, 8],
-    "copper": [22, -108, 108, -40],
-    "pipes": [-32, -108, 22, -26],
+    "glass": [40, -30, 108, 8],
+    "copper": [22, -108, 108, -30],
+    "pipes": [-22, -108, 22, -30],
     "flint": [-66, -66, -22, 40],
-    "back": [-108, -108, -32, -66],
+    "back": [-108, -108, -22, -66],
     "garden": [-108, -66, -66, 40],
     "arches": [-108, 40, -44, 108],
 }
 #: The middle of the mountain, and its cone: how high, how far out, and how deep the ridges on it are.
 PEAK = (-32.0, -34.0)
+#: Where the great rod stands, and the great splash of glass.
+MAST = (65.6, -69)
+SPLASH = (71, -17.4)
 CONE = [(0.6, 41.0, 0.6), (4.6, 38.2, 0.7), (8.8, 33.8, 0.9), (13.0, 29.6, 1.0), (17.2, 26.0, 1.2), (24, 21.6, 1.5), (34, 17.2, 1.7), (46, 13.4, 1.6), (58, 10.6, 1.2), (68, 8.8, 0.8), (74, 7.9, 0.4)]
 #: Where the old places lie now.
-SPOTS = {"slagwater-cut": (62, 60), "glasswrack": (82, -8), "cinderbloom-beds": (-76, 21), "copperwood": (47, -62)}
+SPOTS = {"slagwater-cut": (62, 60), "glasswrack": (81, 4), "cinderbloom-beds": (-76, 21), "copperwood": (47, -62)}
 
 #: `turn`: which way it goes down, in degrees from +z over +x. x and z are the middle of its head.
 STAIRS = {
@@ -114,7 +117,7 @@ def cut(x, z, by=0.0):
 
 #: The coast goes round behind the Cut, whose own rock is the shore there.
 BEHIND = [cut(-26, 1), cut(-25, -9), cut(-18, -15.6), cut(-9, -18.8), cut(1, -19.6), cut(11, -18.2), cut(20.6, -13.4), cut(26.8, -5.4), cut(27, 1)]
-KEEP = [(0, 92, 14), (23, 90, 12), *[(x, z, 7) for x, z in BEHIND], (101, -8, 5), (-100, 20, 5)]
+KEEP = [(0, 92, 14), (23, 90, 12), *[(x, z, 7) for x, z in BEHIND], (101, 4, 6), (-101, 20, 6), (87, -62, 6)]
 SAND = rough(
     [(-20, 91), (-8, 93), (4, 93), (15, 92), (28, 91.6), (38, 89), *BEHIND, (90, 37), (96, 27), (100, 15), (102, 2), (101.4, -10), (98, -22), (91, -32), (82, -38), (78, -45), (83, -53), (87, -62), (82, -73), (72, -82), (58, -90), (42, -96), (24, -98), (8, -100), (-10, -100), (-26, -97), (-42, -95), (-56, -91), (-69, -84), (-81, -73), (-91, -60), (-98, -44), (-101, -28), (-102, -10), (-102.6, 6), (-102, 22), (-98, 38), (-91, 52), (-83, 62), (-74, 70), (-62, 77), (-48, 83), (-34, 88)],
     51, 5, 1.0, KEEP,
@@ -193,6 +196,40 @@ def cone_at(a, y):
     return CONE[-1][1]
 
 
+def dice(x, z, k=0):
+    """The same number from 0 to 1 for the same spot, as in `near_kit.py`, which needs Blender."""
+    s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
+    return s - math.floor(s)
+
+
+#: Where the lava comes over the rim, in degrees from +z over +x, and how the run of it wanders on its way down.
+NOTCH = 45.0
+SIDES = 72
+RISES = (0.6, 2.6, 4.6, 6.7, 8.8, 11, 13, 15, 17.2, 20, 24, 29, 34, 40, 46, 52, 58, 63, 68, 71.5, 74)
+
+
+def drift(y):
+    return 5.5 * math.sin(y * 0.085) * min(1, y / 14) * (1 - y / 100)
+
+
+def on_cone(i, y, lift=0.0):
+    """One corner of the mountain: a spot in its own round, so that a run of lava can lie on the same corners."""
+    turn = (i % SIDES) / SIDES * 360
+    a = math.radians(turn + drift(y))
+    far = abs((turn - NOTCH + 180) % 360 - 180)
+    r = cone_at(a, y)
+    # A bed for the lava, between two banks that it built itself.
+    r += -1.1 if far < 6 else 0.9 if far < 16 else (dice(i % SIDES, y, 5) - 0.5) * min(1.5, r * 0.07)
+    high = y - (8.0 * max(0.0, 1 - far / 24) * max(0.0, (y - 60) / 14))
+    return ((r + lift) * math.sin(a), high, (r + lift) * math.cos(a))
+
+
+def run_of_lava():
+    """Where the lava lies on the mountain, from the notch down to the lake: a left, a middle and a right spot for each height."""
+    middle = round(NOTCH / 360 * SIDES)
+    return [[on_cone(middle + side, y, 0.55) for side in (-1, 0, 1)] for y in reversed(RISES[:-1])]
+
+
 def foot_of_cone():
     """Where the rock of the cone comes out of whatever ground lies there, for the wall that stops a player."""
     out = []
@@ -210,7 +247,7 @@ def foot_of_cone():
 
 
 #: Six great copper trees, each with the pool before it, which lies 4.7 m to the south.
-TREES = [(70, -57.6, 71), (37.6, -59.6, 163), (31.6, -73.4, 255), (41, -84.4, 357), (46, -72.6, 89), (62.4, -52.6, 181)]
+TREES = [(70, -57.6, 71), (37.6, -59.6, 163), (31.6, -73.4, 255), (41, -84.4, 357), (47.4, -79, 89), (62.4, -52.6, 181)]
 
 
 def pools_of_trees():
@@ -235,11 +272,11 @@ WAYS = {
     "wedge": [(30.2, 62), (32.4, 66), (32.2, 73.6), (32.2, 80), (36, 83), cut(-22, 3)],
     "east": [(32.2, 27), (42, 22), (50, 13), (57, 13), (66, 13)],
     "cut": [(66, 13), (76, 20), (81, 32), cut(24, 3)],
-    "glass": [(66, 13), (78, 4), (84, -4), (92, -8)],
-    "wood": [(78, 4), (62, 0), (52, -6), (51, -14), (60, -14), (68, -15)],
-    "copper": [(51, -14), (52, -26), (52, -36), (52, -43.4), (50, -50), (47, -58), (52, -60), (58, -57.6), (58, -65), (61, -69)],
-    "wood-west": [(47, -58), (42, -66), (38, -72)],
-    "bay": [(52, -36), (62, -37), (68, -38)],
+    "glass": [(66, 13), (76, 14.6), (88, 13.6), (96, 9), (101, 4)],
+    "wood": [(66, 13), (65, 3), (58, -4), (52, -8), (51, -14), (60, -14), (66, -13), (71, -10)],
+    "copper": [(51, -14), (52, -26), (52, -36), (52, -43.4), (52, -50), (56, -55), (58, -58), (58, -65), (61, -67)],
+    "wood-west": [(52, -50), (48, -55), (44, -60), (38.5, -66), (37, -74)],
+    "bay": [(52, -36), (62, -36.6), (74, -38), (79, -44), (82, -56), (85, -62)],
     "north": [(51, -14), (38, -12), (27, -22), (24, -38), (18, -52), (8, -60), (2, -61), (2, -68), (2, -72)],
     "pipes": [(2, -72), (12, -73), (19, -76), (19, -82), (12.6, -82), (8, -80), (-2, -80), (-10, -82), (-12.4, -87), (-5.6, -87), (0, -87)],
     "back": [(2, -61), (-10, -66), (-26, -83), (-44, -84), (-62, -75), (-76, -62), (-86, -46), (-93, -26), (-94, -6), (-93, 8), (-94, 26), (-88, 40), (-76, 51)],
@@ -265,8 +302,11 @@ if __name__ == "__main__":
         spots=SPOTS,
         stairs=STAIRS,
         bridges=BRIDGES,
+        mast=MAST,
+        splash=SPLASH,
         lake=LAKE,
         lava=LAVA,
+        run=[[[round(n, 2) for n in spot] for spot in row] for row in run_of_lava()],
         rafts=RAFTS,
         trees=pools_of_trees(),
         ways=WAYS,

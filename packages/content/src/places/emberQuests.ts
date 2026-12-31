@@ -1,8 +1,8 @@
 import { emberjaw } from '../caldera.ts';
-import { ROCK, SAND } from '../maps/rows.ts';
+import { SAND } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
-import { CINDERBLOOM_AT, OWN_BED_AT } from './cinderbloomBeds.ts';
-import { GLASSWRACK_AT } from './glasswrack.ts';
+import { BEDS_GROUND, CINDERBLOOM_AT, OWN_BED_AT } from './cinderbloomBeds.ts';
+import { GLASSWRACK_AT, WRACK_GROUND } from './glasswrack.ts';
 import { BLUFF, KITEHOOK_AT } from './kitehookBluff.ts';
 
 const round = (metres: number): number => Math.round(metres * 100) / 100;
@@ -78,19 +78,19 @@ export const EMBER_QUESTS: readonly Quest[] = [
             {
               id: 'near',
               ...at(CINDERBLOOM_AT, OWN_BED_AT.x - 0.5, OWN_BED_AT.z + 0.45),
-              y: ROCK + 0.14,
+              y: BEDS_GROUND + 0.14,
               turn: 20,
             },
             {
               id: 'middle',
               ...at(CINDERBLOOM_AT, OWN_BED_AT.x + 0.1, OWN_BED_AT.z - 0.1),
-              y: ROCK + 0.14,
+              y: BEDS_GROUND + 0.14,
               turn: 140,
             },
             {
               id: 'far',
               ...at(CINDERBLOOM_AT, OWN_BED_AT.x + 0.55, OWN_BED_AT.z - 0.55),
-              y: ROCK + 0.14,
+              y: BEDS_GROUND + 0.14,
               turn: 260,
             },
           ],
@@ -281,7 +281,7 @@ export const EMBER_HIDDEN: readonly HiddenPlace[] = [
     hint: 'Not all the glass there came down out of the sky.',
     label: 'Read what is in it',
     ...at(GLASSWRACK_AT, -7.6, -8.4),
-    y: SAND,
+    y: WRACK_GROUND,
     reach: 1.8,
     lines: [
       'A strip of sailcloth, very neat: "Struck at noon. Struck again at five past. I begin to think it is me."',
@@ -296,7 +296,7 @@ export const EMBER_HIDDEN: readonly HiddenPlace[] = [
     hint: 'One flower in that garden is the wrong colour.',
     label: 'Look behind the vines',
     ...at(CINDERBLOOM_AT, -1.6, -7.4),
-    y: ROCK,
+    y: BEDS_GROUND,
     reach: 1.7,
     lines: [
       'A hollow in the wall, and one small blue flower, quite cold. Somebody has watered it every day.',

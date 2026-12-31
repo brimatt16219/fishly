@@ -293,7 +293,19 @@
   "islet-longwhile-winter": "islet-longwhile-winter.glb",
   "islet-longwhile-spring": "islet-longwhile-spring.glb",
   "islet-longwhile": "islet-longwhile.glb",
-  "inside-longwhile": "inside-longwhile.glb"
+  "inside-longwhile": "inside-longwhile.glb",
+  "islet-thunderhearth-south": "islet-thunderhearth-south.glb",
+  "islet-thunderhearth-middle": "islet-thunderhearth-middle.glb",
+  "islet-thunderhearth-cut": "islet-thunderhearth-cut.glb",
+  "islet-thunderhearth-glass": "islet-thunderhearth-glass.glb",
+  "islet-thunderhearth-pipes": "islet-thunderhearth-pipes.glb",
+  "islet-thunderhearth-flint": "islet-thunderhearth-flint.glb",
+  "islet-thunderhearth-back": "islet-thunderhearth-back.glb",
+  "islet-thunderhearth-garden": "islet-thunderhearth-garden.glb",
+  "islet-thunderhearth-arches": "islet-thunderhearth-arches.glb",
+  "islet-thunderhearth-copper": "islet-thunderhearth-copper.glb",
+  "islet-thunderhearth-cone": "islet-thunderhearth-cone.glb",
+  "islet-thunderhearth": "islet-thunderhearth.glb"
  },
  "models": [
   {
@@ -44603,34 +44615,6 @@
    ]
   },
   {
-   "name": "isle-glasswrack",
-   "group": "islet-glasswrack",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-glasswrack__0",
-     "triangles": 1276,
-     "min": [
-      -28.349,
-      -6.5,
-      -28.169
-     ],
-     "max": [
-      28.924,
-      0.62,
-      25.446
-     ],
-     "lights": [],
-     "feet": [
-      -28.349,
-      -28.169,
-      28.924,
-      25.446
-     ]
-    }
-   ]
-  },
-  {
    "name": "strike-bowl",
    "group": "islet-glasswrack",
    "sits": "ground",
@@ -45205,34 +45189,6 @@
       -0.24,
       0.185,
       0.245
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-cinderbloom-beds",
-   "group": "islet-cinderbloom-beds",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-cinderbloom-beds__0",
-     "triangles": 1568,
-     "min": [
-      -27.989,
-      -6.5,
-      -27.564
-     ],
-     "max": [
-      28.132,
-      0.74,
-      28.013
-     ],
-     "lights": [],
-     "feet": [
-      -27.989,
-      -27.564,
-      28.132,
-      28.013
      ]
     }
    ]
@@ -108628,34 +108584,6 @@
       -1.7,
       1.7,
       1.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-copperwood",
-   "group": "islet-copperwood",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-copperwood__0",
-     "triangles": 5108,
-     "min": [
-      -35.654,
-      -6.0,
-      -36.924
-     ],
-     "max": [
-      35.957,
-      1.686,
-      36.435
-     ],
-     "lights": [],
-     "feet": [
-      -35.654,
-      -36.924,
-      35.957,
-      36.435
      ]
     }
    ]
@@ -215716,6 +215644,1613 @@
       -4.427,
       7.25,
       4.763
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-south",
+   "group": "islet-thunderhearth-south",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-south__0",
+     "triangles": 5731,
+     "min": [
+      -61.4,
+      -6.5,
+      22.6
+     ],
+     "max": [
+      57.4,
+      4.799,
+      110.4
+     ],
+     "lights": [],
+     "feet": [
+      -61.4,
+      22.6,
+      57.4,
+      110.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-middle",
+   "group": "islet-thunderhearth-middle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-middle__0",
+     "triangles": 6436,
+     "min": [
+      -39.4,
+      -6.5,
+      -47.4
+     ],
+     "max": [
+      57.4,
+      17.25,
+      57.4
+     ],
+     "lights": [],
+     "feet": [
+      -39.4,
+      -47.4,
+      57.4,
+      57.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-cut",
+   "group": "islet-thunderhearth-cut",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-cut__0",
+     "triangles": 2508,
+     "min": [
+      22.269,
+      -6.5,
+      -9.4
+     ],
+     "max": [
+      123.781,
+      4.798,
+      118.81
+     ],
+     "lights": [],
+     "feet": [
+      22.269,
+      -9.4,
+      123.781,
+      118.81
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-glass",
+   "group": "islet-thunderhearth-glass",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-glass__0",
+     "triangles": 1863,
+     "min": [
+      22.6,
+      -6.5,
+      -47.4
+     ],
+     "max": [
+      119.445,
+      4.791,
+      25.4
+     ],
+     "lights": [],
+     "feet": [
+      22.6,
+      -47.4,
+      119.445,
+      25.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-pipes",
+   "group": "islet-thunderhearth-pipes",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-pipes__0",
+     "triangles": 5738,
+     "min": [
+      -39.4,
+      -6.5,
+      -118.174
+     ],
+     "max": [
+      39.4,
+      12,
+      -12.6
+     ],
+     "lights": [],
+     "feet": [
+      -39.4,
+      -118.174,
+      39.4,
+      -12.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-flint",
+   "group": "islet-thunderhearth-flint",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-flint__0",
+     "triangles": 4928,
+     "min": [
+      -83.4,
+      -6.5,
+      -83.4
+     ],
+     "max": [
+      -4.6,
+      17.252,
+      57.4
+     ],
+     "lights": [],
+     "feet": [
+      -83.4,
+      -83.4,
+      -4.6,
+      57.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-back",
+   "group": "islet-thunderhearth-back",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-back__0",
+     "triangles": 1582,
+     "min": [
+      -118.232,
+      -6.5,
+      -121.323
+     ],
+     "max": [
+      -4.6,
+      4.791,
+      -48.502
+     ],
+     "lights": [],
+     "feet": [
+      -118.232,
+      -121.323,
+      -4.6,
+      -48.502
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-garden",
+   "group": "islet-thunderhearth-garden",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-garden__0",
+     "triangles": 4966,
+     "min": [
+      -121.093,
+      -6.5,
+      -83.4
+     ],
+     "max": [
+      -48.6,
+      13.052,
+      57.4
+     ],
+     "lights": [],
+     "feet": [
+      -121.093,
+      -83.4,
+      -48.6,
+      57.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-arches",
+   "group": "islet-thunderhearth-arches",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-arches__0",
+     "triangles": 1863,
+     "min": [
+      -127.245,
+      -6.5,
+      22.545
+     ],
+     "max": [
+      -26.584,
+      2.36,
+      115.661
+     ],
+     "lights": [],
+     "feet": [
+      -127.245,
+      22.545,
+      -26.584,
+      115.661
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-thunderhearth-copper",
+   "group": "islet-thunderhearth-copper",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-thunderhearth-copper__0",
+     "triangles": 6791,
+     "min": [
+      4.6,
+      -6.5,
+      -120.668
+     ],
+     "max": [
+      122.812,
+      9.052,
+      -12.563
+     ],
+     "lights": [],
+     "feet": [
+      4.6,
+      -120.668,
+      122.812,
+      -12.563
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-cone",
+   "group": "islet-thunderhearth-cone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-cone__0",
+     "triangles": 3856,
+     "min": [
+      -41.504,
+      0.6,
+      -41.716
+     ],
+     "max": [
+      41.016,
+      74,
+      41.81
+     ],
+     "lights": [],
+     "feet": [
+      -40,
+      -40,
+      40,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-stair",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-stair__0",
+     "triangles": 376,
+     "min": [
+      -3.131,
+      -0.4,
+      -0.098
+     ],
+     "max": [
+      3.131,
+      3.8,
+      6.474
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__1",
+     "triangles": 432,
+     "min": [
+      -3.126,
+      -0.4,
+      -0.072
+     ],
+     "max": [
+      3.126,
+      4.439,
+      7.618
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__2",
+     "triangles": 432,
+     "min": [
+      -3.128,
+      -0.4,
+      -0.027
+     ],
+     "max": [
+      3.128,
+      4.636,
+      7.637
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__3",
+     "triangles": 432,
+     "min": [
+      -3.112,
+      -0.4,
+      -0.071
+     ],
+     "max": [
+      3.112,
+      4.601,
+      7.639
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__4",
+     "triangles": 60,
+     "min": [
+      -2.84,
+      -0.3,
+      -0.05
+     ],
+     "max": [
+      2.84,
+      1.2,
+      3.21
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__5",
+     "triangles": 72,
+     "min": [
+      -2.84,
+      -0.3,
+      -0.05
+     ],
+     "max": [
+      2.84,
+      1.5,
+      3.41
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__6",
+     "triangles": 376,
+     "min": [
+      -3.1,
+      -0.4,
+      -0.1
+     ],
+     "max": [
+      3.1,
+      4.022,
+      6.49
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__7",
+     "triangles": 376,
+     "min": [
+      -3.123,
+      -0.4,
+      -0.086
+     ],
+     "max": [
+      3.123,
+      4.018,
+      6.453
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__8",
+     "triangles": 376,
+     "min": [
+      -2.818,
+      -0.4,
+      -0.099
+     ],
+     "max": [
+      2.818,
+      3.912,
+      6.498
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__9",
+     "triangles": 388,
+     "min": [
+      -3.102,
+      -0.4,
+      -0.068
+     ],
+     "max": [
+      3.102,
+      4.268,
+      6.875
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__10",
+     "triangles": 400,
+     "min": [
+      -3.107,
+      -0.4,
+      -0.054
+     ],
+     "max": [
+      3.107,
+      4.458,
+      7.034
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__11",
+     "triangles": 376,
+     "min": [
+      -3.092,
+      -0.4,
+      -0.071
+     ],
+     "max": [
+      3.092,
+      4.055,
+      6.455
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__12",
+     "triangles": 388,
+     "min": [
+      -2.928,
+      -0.4,
+      -0.067
+     ],
+     "max": [
+      2.928,
+      4.144,
+      6.441
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__13",
+     "triangles": 388,
+     "min": [
+      -2.913,
+      -0.4,
+      -0.036
+     ],
+     "max": [
+      2.913,
+      4.076,
+      6.465
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-stair__14",
+     "triangles": 244,
+     "min": [
+      -3.105,
+      -0.4,
+      -0.035
+     ],
+     "max": [
+      3.105,
+      2.7,
+      4.625
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-bridge",
+   "group": "islet-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-bridge__0",
+     "triangles": 396,
+     "min": [
+      -2.422,
+      -2.65,
+      -6
+     ],
+     "max": [
+      2.422,
+      0.99,
+      6
+     ],
+     "lights": [],
+     "feet": [
+      -2.422,
+      -6,
+      2.422,
+      6
+     ]
+    },
+    {
+     "node": "flint-bridge__1",
+     "triangles": 396,
+     "min": [
+      -2.422,
+      -2.65,
+      -6
+     ],
+     "max": [
+      2.422,
+      0.99,
+      6
+     ],
+     "lights": [],
+     "feet": [
+      -2.422,
+      -6,
+      2.422,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-arch",
+   "group": "islet-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-arch__0",
+     "triangles": 528,
+     "min": [
+      -9.252,
+      -1.2,
+      -2.679
+     ],
+     "max": [
+      8.839,
+      10.562,
+      3.192
+     ],
+     "lights": [],
+     "feet": [
+      -8.898,
+      -2.679,
+      8.839,
+      3.192
+     ]
+    },
+    {
+     "node": "flint-arch__1",
+     "triangles": 528,
+     "min": [
+      -7.402,
+      -1.2,
+      -3.578
+     ],
+     "max": [
+      6.993,
+      7.832,
+      2.277
+     ],
+     "lights": [],
+     "feet": [
+      -7.402,
+      -3.578,
+      6.993,
+      2.277
+     ]
+    },
+    {
+     "node": "flint-arch__2",
+     "triangles": 528,
+     "min": [
+      -7.622,
+      -1.2,
+      -3.135
+     ],
+     "max": [
+      8.154,
+      12.626,
+      2.789
+     ],
+     "lights": [],
+     "feet": [
+      -7.622,
+      -3.135,
+      8.05,
+      2.789
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-organ",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-organ__0",
+     "triangles": 1288,
+     "min": [
+      -12.118,
+      -0.3,
+      -2.208
+     ],
+     "max": [
+      12.103,
+      17.794,
+      3.837
+     ],
+     "lights": [],
+     "feet": [
+      -11.5,
+      -2,
+      11.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-splash",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-splash__0",
+     "triangles": 2108,
+     "min": [
+      -9.007,
+      -0.2,
+      -9.043
+     ],
+     "max": [
+      9.786,
+      17.408,
+      8.856
+     ],
+     "lights": [],
+     "feet": [
+      -4.5,
+      -4.5,
+      4.5,
+      4.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-mast",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-mast__0",
+     "triangles": 560,
+     "min": [
+      -3.188,
+      -0.2,
+      -3.054
+     ],
+     "max": [
+      3.083,
+      7.6,
+      3.84
+     ],
+     "lights": [],
+     "feet": [
+      -1.8,
+      -1.8,
+      1.8,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-great-rod",
+   "group": "islet-thunderhearth",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "flint-great-rod__0",
+     "triangles": 610,
+     "min": [
+      -1.515,
+      0,
+      -1.315
+     ],
+     "max": [
+      1.513,
+      17.9,
+      1.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.713,
+      -0.75,
+      0.713,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-horn",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-horn__0",
+     "triangles": 307,
+     "min": [
+      -3.972,
+      -0.2,
+      -3.912
+     ],
+     "max": [
+      4.072,
+      7.32,
+      4.129
+     ],
+     "lights": [],
+     "feet": [
+      -3.972,
+      -3.912,
+      4.072,
+      4.129
+     ]
+    },
+    {
+     "node": "flint-horn__1",
+     "triangles": 307,
+     "min": [
+      -3.425,
+      -0.2,
+      -3.338
+     ],
+     "max": [
+      2.91,
+      5.02,
+      3.791
+     ],
+     "lights": [],
+     "feet": [
+      -3.425,
+      -3.338,
+      2.91,
+      3.791
+     ]
+    },
+    {
+     "node": "flint-horn__2",
+     "triangles": 307,
+     "min": [
+      -4.632,
+      -0.2,
+      -4.648
+     ],
+     "max": [
+      4.245,
+      10.32,
+      4.582
+     ],
+     "lights": [],
+     "feet": [
+      -4.632,
+      -4.648,
+      4.245,
+      4.582
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-stack",
+   "group": "islet-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-stack__0",
+     "triangles": 339,
+     "min": [
+      -2.821,
+      -1.6,
+      -2.556
+     ],
+     "max": [
+      2.885,
+      3.98,
+      3.127
+     ],
+     "lights": [],
+     "feet": [
+      -2.821,
+      -2.556,
+      2.885,
+      3.127
+     ]
+    },
+    {
+     "node": "flint-stack__1",
+     "triangles": 533,
+     "min": [
+      -3.269,
+      -1.6,
+      -3.452
+     ],
+     "max": [
+      3.552,
+      6.307,
+      3.872
+     ],
+     "lights": [],
+     "feet": [
+      -3.269,
+      -3.452,
+      3.552,
+      3.872
+     ]
+    },
+    {
+     "node": "flint-stack__2",
+     "triangles": 226,
+     "min": [
+      -2.015,
+      -1.6,
+      -2.566
+     ],
+     "max": [
+      1.994,
+      1.714,
+      2.464
+     ],
+     "lights": [],
+     "feet": [
+      -2.015,
+      -2.566,
+      1.994,
+      2.464
+     ]
+    },
+    {
+     "node": "flint-stack__3",
+     "triangles": 727,
+     "min": [
+      -4.131,
+      -1.6,
+      -4.422
+     ],
+     "max": [
+      3.56,
+      4.522,
+      3.903
+     ],
+     "lights": [],
+     "feet": [
+      -4.131,
+      -4.422,
+      3.56,
+      3.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-tree",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-tree__0",
+     "triangles": 416,
+     "min": [
+      -2.814,
+      0,
+      -1.975
+     ],
+     "max": [
+      2.661,
+      4.712,
+      2.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "flint-tree__1",
+     "triangles": 350,
+     "min": [
+      -1.038,
+      0,
+      -1.818
+     ],
+     "max": [
+      3.902,
+      3.801,
+      1.353
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "flint-tree__2",
+     "triangles": 350,
+     "min": [
+      -2.081,
+      0,
+      -1.288
+     ],
+     "max": [
+      2.233,
+      5.833,
+      1.349
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "flint-tree__3",
+     "triangles": 284,
+     "min": [
+      -1.77,
+      0,
+      -1.769
+     ],
+     "max": [
+      1.914,
+      3.285,
+      1.482
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-bloom",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-bloom__0",
+     "triangles": 35,
+     "min": [
+      -0.314,
+      0,
+      -0.489
+     ],
+     "max": [
+      0.538,
+      1.411,
+      0.621
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-bloom__1",
+     "triangles": 48,
+     "min": [
+      -0.529,
+      0,
+      -0.793
+     ],
+     "max": [
+      0.717,
+      1.092,
+      0.799
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-bloom__2",
+     "triangles": 60,
+     "min": [
+      -0.683,
+      0,
+      -0.84
+     ],
+     "max": [
+      0.575,
+      0.959,
+      0.753
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-bloom__3",
+     "triangles": 42,
+     "min": [
+      -0.857,
+      -0.006,
+      -0.883
+     ],
+     "max": [
+      1,
+      2.15,
+      0.964
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-bloom__4",
+     "triangles": 84,
+     "min": [
+      -0.802,
+      0,
+      -0.793
+     ],
+     "max": [
+      0.89,
+      0.397,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-tuft",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-tuft__0",
+     "triangles": 22,
+     "min": [
+      -0.654,
+      0,
+      -0.654
+     ],
+     "max": [
+      0.646,
+      0.73,
+      0.452
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-tuft__1",
+     "triangles": 92,
+     "min": [
+      -0.894,
+      -0.04,
+      -0.528
+     ],
+     "max": [
+      1.04,
+      0.564,
+      0.757
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "flint-tuft__2",
+     "triangles": 18,
+     "min": [
+      -0.633,
+      0,
+      -0.67
+     ],
+     "max": [
+      0.611,
+      0.71,
+      0.553
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-boulder",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-boulder__0",
+     "triangles": 84,
+     "min": [
+      -0.738,
+      -0.05,
+      -0.647
+     ],
+     "max": [
+      1.17,
+      1.051,
+      0.659
+     ],
+     "lights": [],
+     "feet": [
+      -0.738,
+      -0.647,
+      1.17,
+      0.659
+     ]
+    },
+    {
+     "node": "flint-boulder__1",
+     "triangles": 84,
+     "min": [
+      -1.296,
+      -0.05,
+      -1.049
+     ],
+     "max": [
+      1.931,
+      1.596,
+      1.175
+     ],
+     "lights": [],
+     "feet": [
+      -1.296,
+      -1.049,
+      1.931,
+      1.175
+     ]
+    },
+    {
+     "node": "flint-boulder__2",
+     "triangles": 96,
+     "min": [
+      -1.985,
+      -0.05,
+      -1.34
+     ],
+     "max": [
+      2.798,
+      2.377,
+      1.409
+     ],
+     "lights": [],
+     "feet": [
+      -1.985,
+      -1.34,
+      2.798,
+      1.409
+     ]
+    },
+    {
+     "node": "flint-boulder__3",
+     "triangles": 84,
+     "min": [
+      -0.547,
+      -0.05,
+      -0.505
+     ],
+     "max": [
+      0.818,
+      0.723,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.547,
+      -0.505,
+      0.818,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-lamp",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-lamp__0",
+     "triangles": 150,
+     "min": [
+      -0.284,
+      -0.1,
+      -0.32
+     ],
+     "max": [
+      0.498,
+      3.12,
+      0.403
+     ],
+     "lights": [
+      [
+       0,
+       2.5,
+       0
+      ]
+     ],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-house",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-house__0",
+     "triangles": 480,
+     "min": [
+      -3.127,
+      -0.2,
+      -3.2
+     ],
+     "max": [
+      3.127,
+      4.68,
+      3.2
+     ],
+     "lights": [],
+     "feet": [
+      -2.8,
+      -2.8,
+      2.8,
+      2.8
+     ]
+    },
+    {
+     "node": "flint-house__1",
+     "triangles": 480,
+     "min": [
+      -2.73,
+      -0.2,
+      -2.8
+     ],
+     "max": [
+      2.717,
+      5.08,
+      2.8
+     ],
+     "lights": [],
+     "feet": [
+      -2.4,
+      -2.4,
+      2.4,
+      2.4
+     ]
+    },
+    {
+     "node": "flint-house__2",
+     "triangles": 480,
+     "min": [
+      -3.724,
+      -0.2,
+      -3.8
+     ],
+     "max": [
+      3.713,
+      4.78,
+      3.8
+     ],
+     "lights": [],
+     "feet": [
+      -3.4,
+      -3.4,
+      3.4,
+      3.4
+     ]
+    },
+    {
+     "node": "flint-house__3",
+     "triangles": 480,
+     "min": [
+      -2.426,
+      -0.2,
+      -2.5
+     ],
+     "max": [
+      2.427,
+      4.48,
+      2.5
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -2.1,
+      2.1,
+      2.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-stall",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-stall__0",
+     "triangles": 364,
+     "min": [
+      -2.1,
+      0,
+      -1.35
+     ],
+     "max": [
+      2.1,
+      3.18,
+      1.38
+     ],
+     "lights": [
+      [
+       1.2,
+       1.7,
+       0.6
+      ]
+     ],
+     "feet": [
+      -1.95,
+      -1.3,
+      1.95,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-bench",
+   "group": "islet-thunderhearth",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flint-bench__0",
+     "triangles": 56,
+     "min": [
+      -1.15,
+      -0.1,
+      -0.436
+     ],
+     "max": [
+      1.15,
+      1.121,
+      0.33
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -0.35,
+      1.15,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flint-raft",
+   "group": "islet-thunderhearth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flint-raft__0",
+     "triangles": 242,
+     "min": [
+      -1.736,
+      -0.35,
+      -2.361
+     ],
+     "max": [
+      1.616,
+      3,
+      2.387
+     ],
+     "lights": [
+      [
+       0,
+       2.7,
+       -1.75
+      ]
+     ],
+     "feet": [
+      -1.736,
+      -2.361,
+      1.616,
+      2.387
      ]
     }
    ]

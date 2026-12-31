@@ -1,7 +1,6 @@
-import { ROCK, SAND } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
-import { CINDERBLOOM_AT } from './cinderbloomBeds.ts';
-import { GLASSWRACK_AT } from './glasswrack.ts';
+import { BEDS_GROUND, CINDERBLOOM_AT } from './cinderbloomBeds.ts';
+import { GLASSWRACK_AT, WRACK_GROUND } from './glasswrack.ts';
 import { BLUFF, KITEHOOK_AT } from './kitehookBluff.ts';
 
 /** Somebody at a spot round a place's own middle. */
@@ -23,7 +22,7 @@ export const EMBER_FOLK: readonly Townsperson[] = [
     id: 'lettice',
     name: 'Lettice Gaffer',
     role: 'Glassblower',
-    y: SAND,
+    y: WRACK_GROUND,
     turn: 45,
     reach: 2.2,
     greeting: 'Mind your feet. It is sharp.',
@@ -61,7 +60,7 @@ export const EMBER_FOLK: readonly Townsperson[] = [
     id: 'fennimore',
     name: 'Fennimore Tilth',
     role: 'Gardener',
-    y: ROCK,
+    y: BEDS_GROUND,
     turn: 45,
     reach: 2.2,
     greeting: 'Slowly, slowly. They hear you.',

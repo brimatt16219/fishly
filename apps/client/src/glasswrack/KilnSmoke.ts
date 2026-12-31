@@ -1,5 +1,5 @@
 import type { SeaPlace } from '@fishly/content';
-import { KILN_AT } from '@fishly/content/lanternquay';
+import { KILN_AT, WRACK_GROUND } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { Sparks } from '../effects/Sparks';
 import type { IsleShow, IslesFrame } from '../isles/IslesShow';
@@ -41,7 +41,7 @@ export class KilnSmoke implements IsleShow {
     for (this.due += PUFFS * delta; this.due >= 1; this.due--) {
       this.steam.add({
         x: this.at.x + KILN_AT.x + CHIMNEY.x,
-        y: CHIMNEY.y,
+        y: WRACK_GROUND - 0.5 + CHIMNEY.y,
         z: this.at.z + KILN_AT.z + CHIMNEY.z,
         vx: 0.35 + Math.random() * 0.15,
         vy: 0.75 + Math.random() * 0.2,

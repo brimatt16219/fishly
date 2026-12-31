@@ -4,6 +4,7 @@ import footprintsData from '../maps/footprints.json' with { type: 'json' };
 import { DECK, insideOutline, placements, type Row, scatter } from '../maps/rows.ts';
 import type { Corner, Footprints } from '../types.ts';
 import shape from './slagwaterCut.json' with { type: 'json' };
+import { OLD_AT } from './thunderhearth/at.ts';
 import type { PlaceData } from './types.ts';
 
 type Outline = readonly Corner[];
@@ -19,7 +20,7 @@ type Outline = readonly Corner[];
  * +z towards the sea, and turned by 45 degrees. Its outlines and its cracks are
  * in `slagwaterCut.json`, which Blender reads too (tools/models/place_slagwater_cut.py).
  */
-export const CUT_AT = { x: 340, z: -440 } as const;
+export const CUT_AT = OLD_AT.cut;
 /** The tops of the path and of the crust, and how high the lava stands under it. */
 export const CUT = { path: 1.1, crust: 0.82, lava: 0.6 } as const;
 

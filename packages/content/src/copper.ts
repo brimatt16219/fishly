@@ -1,5 +1,9 @@
-import { LAWN } from './maps/rows.ts';
-import { COPPER_POOL_Y, COPPERWOOD_AT, COPPERWOOD_SHAPE } from './places/copperwood.ts';
+import {
+  COPPER_GROUND,
+  COPPER_POOL_Y,
+  COPPERWOOD_AT,
+  COPPERWOOD_SHAPE,
+} from './places/copperwood.ts';
 import type { AreaId, Corner } from './types.ts';
 
 /** One of the six great trees, with the pool before it, in the sea's metres. */
@@ -62,13 +66,14 @@ export const COPPERWOOD: CopperRules = {
   // Eighteen strikes a day, 80 seconds apart: three rounds.
   clock: { every: 4 / 3, wakes: 1, hums: 0.16 },
   trees: COPPERWOOD_SHAPE.trees.map(({ x, z, pool }) => {
-    const corners = pool as unknown as readonly Corner[];
+    const corners = pool;
     return {
       ...at(x, z),
-      y: LAWN,
+      y: COPPER_GROUND,
       pool: {
         ...at(x, z + 4.7),
-        y: COPPER_POOL_Y,
+        y: COPPER_GROUND,
+        COPPER_POOL_Y,
         outline: corners.map(([px, pz]): Corner => [COPPERWOOD_AT.x + px, COPPERWOOD_AT.z + pz]),
       },
     };

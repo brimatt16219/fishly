@@ -16,6 +16,7 @@ import { ROSEWATER } from './rosewater/index.ts';
 import { SIMMERDOWN } from './simmerdown/index.ts';
 import { STORMCROWN } from './stormcrown/index.ts';
 import { SWELTER_PLACE } from './swelter/index.ts';
+import { THUNDERHEARTH } from './thunderhearth/index.ts';
 import type { LargePlaceData } from './types.ts';
 
 declare global {
@@ -42,6 +43,7 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   HIGHLORN,
   GRACEFALL,
   LONGWHILE,
+  THUNDERHEARTH,
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,

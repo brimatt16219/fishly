@@ -11,7 +11,7 @@ own bed is put there by the page (apps/client/src/cinderbloom).
 import math
 
 from kit import grow, model
-from near_kit import outline, ring, sea_floor, shapes
+from near_kit import ring, shapes
 
 _SHAPE = shapes("cinderbloomBeds")
 GROUP = "islet-cinderbloom-beds"
@@ -40,36 +40,6 @@ def block(m, turn, half, near, far, low, high, colour, lean=0.0):
             [spot(turn - half, near + lean, high), spot(turn + half, near + lean, high), spot(turn + half, far - lean, high), spot(turn - half, far - lean, high)],
         ]
     ).paint(colour)
-
-
-@garden("isle-cinderbloom-beds", sits="water")
-def isle_cinderbloom_beds(m, v):
-    ash = m.uneven(outline(_SHAPE["land"]["ash"]), 2.4, 0.18)
-    m.land(ash, ASH, -1.1, 1.4).paint("ashWarm")
-    m.land(grow(ash, 0.5), 0.14, -1.2, 1.2).paint("ashDark")
-    m.land(ring(RADIUS + 0.1, 28), ASH + 0.02, 0.1).paint("ashLight")
-    # The walk round the pool and out to the gate, raked, with stepping slabs.
-    m.land(ring(3.95, 24), ASH + 0.035, 0.1).paint("ashWarm")
-    for i in range(26):
-        a = i / 26 * 360
-        x, z = around(a, 3.3 + 0.12 * (i % 2))
-        m.box(0.62, 0.06, 0.5).at(x, ASH + 0.02, z).turn(a + m.between(-8, 8)).paint("gardenWallTop" if i % 3 else "gardenWall")
-    for i in range(8):
-        x, z = around(GATE["turn"] * (1 - i * 0.02), 4.3 + i * 0.92)
-        m.box(0.95, 0.06, 0.62).at(x + m.between(-0.08, 0.08), ASH + 0.02, z).turn(GATE["turn"] + m.between(-9, 9)).paint(
-            "gardenWallTop" if i % 2 else "gardenWall"
-        )
-    # Drifts of ash outside the wall, and a warm crack or two that never quite closed.
-    for turn, r, across, deep in ((40, 10.2, 1.5, 0.8), (100, 10.0, 1.9, 0.9), (205, 10.1, 2.2, 0.8), (290, 10.2, 1.8, 0.9)):
-        x, z = around(turn, r)
-        a = math.radians(turn)
-        drift = [(x + px * across * math.cos(a) + pz * deep * math.sin(a), z - px * across * math.sin(a) + pz * deep * math.cos(a)) for px, pz in m.uneven(ring(1, 9), 9, 0.14)]
-        m.land(drift, ASH + 0.14, ASH - 0.1, 0.35).paint("ashLight")
-    for turn, r in ((66, 10.4), (74, 9.9), (228, 10.6), (236, 10.0), (322, 10.2), (330, 9.8)):
-        x, z = around(turn, r)
-        m.box(0.8, 0.03, 0.1).at(x, ASH, z).turn(turn * 3).paint("coralOrange").use("flame")
-        m.box(1.0, 0.02, 0.22).at(x, ASH, z).turn(turn * 3).paint("ashDark")
-    sea_floor(m, ash, 1.6, 5, "ashDark", "dropRock")
 
 
 @garden("ash-wall", 4)

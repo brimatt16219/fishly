@@ -1,4 +1,5 @@
 import type { SeaPlace } from '@fishly/content';
+import { BEDS_GROUND } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { Sparks } from '../effects/Sparks';
 import type { IsleShow, IslesFrame } from '../isles/IslesShow';
@@ -32,7 +33,7 @@ export class GardenEmbers implements IsleShow {
       const out = FROM + Math.random() * (TO - FROM);
       this.sparks.add({
         x: this.at.x + Math.sin(angle) * out,
-        y: 1.1 + Math.random() * 0.4,
+        y: BEDS_GROUND + 0.5 + Math.random() * 0.4,
         z: this.at.z + Math.cos(angle) * out,
         vx: 0.12 + Math.random() * 0.15,
         vy: 0.35 + Math.random() * 0.35,
