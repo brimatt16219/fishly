@@ -13,7 +13,7 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { brushed, giveWay } from '../render/giveWay';
+import { brushed } from '../render/brush';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { LampLevel } from '../sky/lamps';
@@ -114,6 +114,15 @@ export interface Placed {
   group: THREE.Group;
   /** Where the copies' lamps shine from, in the order the copies were given. */
   lights: THREE.Vector3[];
+  /** For each of the things asked for in `apart`: which triangles are its own. */
+  spans: Map<Placement, Span[]>;
+}
+
+/** What one thing has of a joined shape: from which corner of its list on, and how many. */
+export interface Span {
+  mesh: THREE.Mesh;
+  start: number;
+  count: number;
 }
 
 /** Surfaces that give light, which no shadow falls on or comes from. */
@@ -153,18 +162,14 @@ const BASE = 'base';
 type Materials = Record<Slot, THREE.Material> & {
   /** Leaves, and glowing tips, for copies that have been joined together. */
   leavesTogether: THREE.Material;
+  /** The same leaves, brushed aside by whoever walks through them (`render/brush.ts`): for places where things stand close. */
+  leavesBrushed: THREE.Material;
   glowTogether: THREE.Material;
 };
 
-/**
- * Every kind of surface there is. With `gives`, whatever is before the player
- * or over them gives way to them, and leaves are brushed aside
- * (`render/giveWay.ts`): for places where things stand close and high.
- */
-function createMaterials(wind: Wind, lampLevel: LampLevel, gives = false): Materials {
-  const way = <M extends THREE.NodeMaterial>(material: M): M =>
-    gives ? giveWay(material) : material;
-  const solid = way(new ToonMaterial({ vertexColors: true }));
+/** Every kind of surface there is. */
+function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
+  const solid = new ToonMaterial({ vertexColors: true });
 
   // Leaves lean with the gusts, further the higher up they are, so a crown
   // rocks on its trunk without changing shape. Every leaf of a tree has to
@@ -176,7 +181,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, gives = false): Mater
     return positionLocal.add(vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)));
   };
   const leafMaterial = (place: Place, height: Height): ToonMaterial => {
-    const material = way(new ToonMaterial({ vertexColors: true }));
+    const material = new ToonMaterial({ vertexColors: true });
     material.positionNode = swaying(place, height);
     return material;
   };
@@ -185,16 +190,15 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, gives = false): Mater
   // the world, so each one carries the spot where its own tree stands.
   const base = attribute(BASE, 'vec3');
   const leavesTogether = leafMaterial(base.xz, positionLocal.y.sub(base.y));
-  if (gives) {
-    leavesTogether.positionNode = swaying(base.xz, positionLocal.y.sub(base.y)).add(
-      brushed(base, positionLocal.y.sub(base.y)),
-    );
-  }
+  const leavesBrushed = new ToonMaterial({ vertexColors: true });
+  leavesBrushed.positionNode = swaying(base.xz, positionLocal.y.sub(base.y)).add(
+    brushed(base, positionLocal.y.sub(base.y)),
+  );
 
   // The tips of glowing plants breathe slowly, each stand in its own time, in
   // three steps of light. By day they only show their colour.
   const glowMaterial = (place: Place, height: Height): THREE.MeshBasicNodeMaterial => {
-    const material = way(new THREE.MeshBasicNodeMaterial());
+    const material = new THREE.MeshBasicNodeMaterial();
     material.positionNode = swaying(place, height);
     const breath = sin(wind.seconds.mul(BREATH).add(place.x.mul(0.9)).add(place.y.mul(1.7)));
     const strength = floor(breath.mul(0.5).add(0.5).mul(2.99)).mul(0.14).add(0.72);
@@ -217,7 +221,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, gives = false): Mater
   flame.colorNode = lit;
   glows(flame, lit.mul(lampLevel.mul(0.7).add(0.3)));
 
-  const window = way(new ToonMaterial({ vertexColors: true }));
+  const window = new ToonMaterial({ vertexColors: true });
   const windowLight = color(PALETTE.windowLit).mul(lampLevel);
   // Glass is dark, and all of it lights up. Paper on the wall of a room is pale, and keeps its colour.
   const paper = step(0.3, vertexColor().r).mul(step(0.18, vertexColor().b));
@@ -241,6 +245,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel, gives = false): Mater
     hair: solid,
     crown: solid,
     leavesTogether,
+    leavesBrushed,
     glowTogether,
   };
 }
@@ -254,6 +259,8 @@ export interface Piece {
 interface Part {
   geometry: THREE.BufferGeometry;
   matrix: THREE.Matrix4;
+  /** Whose it is, if that is asked for. */
+  of?: Placement;
   dye?: Dye;
   tint?: number;
 }
@@ -339,8 +346,6 @@ export class ModelLibrary {
   private readonly pieces = new Map<string, Piece[]>();
   private readonly entries = new Map<string, ModelEntry>();
   private readonly materials: Materials;
-  /** The same for what gives way to a player. */
-  private readonly giving: Materials;
   private readonly loader = new GLTFLoader();
   /** The groups whose files are here, and those sent for. */
   private readonly held = new Set<string>();
@@ -353,7 +358,6 @@ export class ModelLibrary {
     lampLevel: LampLevel,
   ) {
     this.materials = createMaterials(wind, lampLevel);
-    this.giving = createMaterials(wind, lampLevel, true);
     for (const entry of catalog.models) this.entries.set(entry.name, entry);
   }
 
@@ -460,12 +464,17 @@ export class ModelLibrary {
   }
 
   /**
-   * The same, a little at a time, for building while the game is drawn. What
-   * `gives` leaves out whatever of it stands before a player or over them.
+   * The same, a little at a time, for building while the game is drawn. With
+   * `brushes`, its leaves are brushed aside by whoever walks through them. The
+   * things in `apart` can be told from the rest afterwards, by their spans.
    */
-  *placeSlowly(placements: readonly Placement[], gives = false): Generator<void, Placed> {
-    const materials = gives ? this.giving : this.materials;
+  *placeSlowly(
+    placements: readonly Placement[],
+    brushes = false,
+    apart?: ReadonlySet<Placement>,
+  ): Generator<void, Placed> {
     const parts = new Map<Slot, Part[]>();
+    const spans = new Map<Placement, Span[]>();
     const lights: THREE.Vector3[] = [];
     const position = new THREE.Vector3();
     const turn = new THREE.Quaternion();
@@ -486,6 +495,7 @@ export class ModelLibrary {
         list.push({
           geometry,
           matrix,
+          ...(apart?.has(spot) && { of: spot }),
           ...(spot.dye && { dye: spot.dye }),
           ...(tint !== undefined && { tint }),
         });
@@ -502,14 +512,24 @@ export class ModelLibrary {
       if (!list) continue;
       // What sways has to know which of the copies it belongs to.
       const sways = slot === 'leaves' || slot === 'glow';
-      const together = slot === 'glow' ? 'glowTogether' : 'leavesTogether';
-      const mesh = new THREE.Mesh(yield* join(list, sways), materials[sways ? together : slot]);
+      const leaves = brushes ? 'leavesBrushed' : 'leavesTogether';
+      const together = slot === 'glow' ? 'glowTogether' : leaves;
+      const mesh = new THREE.Mesh(
+        yield* join(list, sways),
+        this.materials[sways ? together : slot],
+      );
       mesh.name = slot;
       mesh.castShadow = !SHINES.has(slot);
       mesh.receiveShadow = !SHINES.has(slot);
       group.add(mesh);
+      let start = 0;
+      for (const { geometry, of } of list) {
+        const count = geometry.index?.count ?? geometry.getAttribute('position').count;
+        if (of) spans.set(of, [...(spans.get(of) ?? []), { mesh, start, count }]);
+        start += count;
+      }
     }
-    return { group, lights };
+    return { group, lights, spans };
   }
 
   /**
@@ -532,7 +552,7 @@ export class ModelLibrary {
       const steps = join(parts, false);
       let step = steps.next();
       while (!step.done) step = steps.next();
-      const material = this.giving[glows ? 'glowTogether' : 'leavesTogether'];
+      const material = this.materials[glows ? 'glowTogether' : 'leavesBrushed'];
       return [{ geometry: step.value, material, glows }];
     });
   }

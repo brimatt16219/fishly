@@ -2,10 +2,10 @@ import { ISLES, type SeaPlace } from '@fishly/content';
 import { FINGERS, PALM } from '@fishly/content/lanternquay';
 import { handAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { seenThrough } from '../behind/Loose';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { IsleEvents, IsleShow, IslesFrame } from './IslesShow';
-import { Veil } from './veil';
 
 /** The lengths of a finger, from joint to joint, as `stone-finger` is built. */
 const LENGTHS = [3.4, 3.0, 2.4] as const;
@@ -38,7 +38,6 @@ const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 export class Hand implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
-  private readonly veil = new Veil(2);
   private readonly fingers: { joints: THREE.Group[]; kind: keyof typeof BENDS; order: number }[];
   private share = -1;
   private wasMoving: boolean | undefined;
@@ -64,7 +63,6 @@ export class Hand implements IsleShow {
         const joint = new THREE.Group();
         joint.position.z = i === 0 ? 0 : (LENGTHS[i - 1] ?? 0);
         const stone = models.spawn('stone-finger', i);
-        this.veil.cover(stone);
         joint.add(stone);
         held.add(joint);
         held = joint;
@@ -72,17 +70,16 @@ export class Hand implements IsleShow {
       });
       if (id === RINGED.id) {
         const ring = models.spawn('stone-ring');
-        this.veil.cover(ring);
         ring.position.z = RINGED.along;
         joints[0]?.add(ring);
       }
       this.group.add(root);
+      seenThrough(root);
       return { joints, kind: id === 'thumb' ? 'thumb' : 'finger', order };
     });
   }
 
-  update({ seconds, hour, player, camera }: IslesFrame): void {
-    this.veil.round(player, camera);
+  update({ seconds, hour, player }: IslesFrame): void {
     const now = handAt(ISLES, hour);
     const share = Math.round(now * ISLES.hand.takes * 60 * STEPS) / (ISLES.hand.takes * 60 * STEPS);
     if (share !== this.share) {
