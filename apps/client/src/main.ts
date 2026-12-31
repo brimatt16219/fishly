@@ -10393,8 +10393,8 @@ async function start(): Promise<void> {
       pipeline.reflection.level = above ?? skyglass.level;
       // From up there the sea is far below, and what is mirrored is not mirrored in it.
       water.setMirrors(above === undefined);
-      const mirrors = skyglass.near || above !== undefined;
-      // A mirror is worth the drawing of what little stands round it on a phone as well.
+      // A mirror is worth the drawing of what little stands round it on a phone as well. A whole palace is not.
+      const mirrors = skyglass.near || tarn?.near === true;
       if (quality === 'medium' && mirrors !== pipeline.reflections && !sky.indoors) {
         pipeline.reflections = mirrors;
       }

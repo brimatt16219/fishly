@@ -753,3 +753,17 @@ Taken 2026-12-30 in the same way (`fishly.measure(24, 8)`, five turns, high qual
 | The brink, at 20:36             | 3.56   | 3.93, 4.50               | 237,000   | 144   |
 
 No spot is dearer than the old quay. From the brink and the arch, where one sees farthest, most of the picture is sea.
+
+### Gracefall beside Lanternquay (task 5.140)
+
+Taken 2026-12-31 in the same way (`fishly.measure(24, 8)`, five turns, WebGPU, clear weather, 11:00), at 1280 by 800, with everybody and the maze in it.
+
+| Place                         | Middle, high | The old quay in that run | Triangles | Draws |
+| ----------------------------- | ------------ | ------------------------ | --------- | ----- |
+| Gracefall, by the long pool   | 4.35         | 4.85, 4.82               | 284,000   | 167   |
+| Gracefall, the rose court     | 4.53, 4.67   | 4.85, 4.82, 5.11         | 358,000   | 174   |
+| Gracefall, the edge of the floor | 4.59, 4.49 | 4.31, 4.49, 4.68       | 402,000   | 206   |
+| Gracefall, on the terrace     | 4.49         | 4.31, 4.49, 4.68         | 447,000   | 210   |
+| Gracefall, before the gallery | 4.58         | 4.31, 4.49, 4.68         | 365,000   | 191   |
+
+It is level with the old quay. Two things brought it there: grass and small flowers are drawn once, with no shadow and no mirrored picture (409,000 triangles by the long pool before, 284,000 after), and a fifth of the meadow is gone. At medium quality the still waters mirror nothing: with it the terrace took 4.6 ms, where the quay takes 2.9.
