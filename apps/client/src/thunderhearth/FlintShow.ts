@@ -107,7 +107,7 @@ export class FlintShow implements IsleShow {
         x,
         y: y + 0.05,
         z,
-        size: 1.9,
+        size: 1.2,
         on,
         isFlat: true as const,
       })),

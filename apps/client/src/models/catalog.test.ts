@@ -79,6 +79,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-longwhile': 2700,
   // Old Punctual, 108 m high with a clock on every side, seen from far out at sea.
   'islet-longwhile-tower': 17_800,
+  // Thunderhearth: what storm, fire and glass have left there, a few shapes drawn many times at once.
+  'islet-thunderhearth': 1100,
 };
 /** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
 const MOST_BY_LAND: Readonly<Record<string, number>> = {
@@ -87,6 +89,12 @@ const MOST_BY_LAND: Readonly<Record<string, number>> = {
   'isle-longwhile-east': 7500,
   'isle-longwhile-winter': 7700,
   'isle-longwhile-spring': 6800,
+  'isle-thunderhearth-south': 7200,
+  'isle-thunderhearth-middle': 8300,
+  'isle-thunderhearth-pipes': 6900,
+  'isle-thunderhearth-flint': 7000,
+  'isle-thunderhearth-garden': 6500,
+  'isle-thunderhearth-copper': 7900,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
@@ -124,6 +132,14 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'in-that-order-rod': 950,
   'dark-at-noon-rod': 900,
   'moment-leafwave': 620,
+  // Old Flint, 74 m high, and the three great things that lightning has made round it, one of each.
+  'flint-cone': 4100,
+  'flint-organ': 1400,
+  'flint-splash': 2300,
+  'flint-wreck': 2400,
+  // Two rods of Thunderhearth with a hoop or a storm on them.
+  'happy-medium-rod': 1300,
+  'twice-in-one-place-rod': 1250,
   // Two people of Longwhile who carry their work about with them.
   'townsfolk-peony-quartermain-head': 700,
   'townsfolk-casimir-chime': 620,
@@ -306,6 +322,10 @@ describe('the model files', () => {
             expect(highY).toBeLessThanOrEqual(
               model.name === 'while-tower' ? 110 : isWithin ? 22 : 18,
             );
+          } else if (/^islet-thunderhearth(-|$)/.test(model.group)) {
+            // A mountain of 74 m, and high ground round it. Its needle, stacks and roots stand in the sea.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(model.name === 'flint-cone' ? 75 : 20);
           } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
             // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
             // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.
