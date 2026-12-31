@@ -160,6 +160,28 @@ function momentWords(moment: RodMoment): string[] {
         `Every ${moment.every} s the fish kicks and is off to one side`,
         `Hold it through that: ${worth}`,
       ];
+    case 'lines':
+      return [
+        `Every ${moment.holds} s on a fish write one more line on a page`,
+        `With ${moment.count} lines it is full: ${worth}, and the fish stops for ${moment.stops} s`,
+        `Off the fish for ${moment.slips} s, and the last line is wiped away`,
+      ];
+    case 'echo':
+      return [
+        `A pale fish swims where the real one was ${moment.lags} s ago`,
+        `With your bar over both, every second counts ${(1 + moment.seconds).toFixed(1)} times`,
+      ];
+    case 'three':
+      return [
+        `Every ${moment.every} s three places light up. Two of them strike, and one is safe`,
+        `The fish knows which. Be there with it: ${worth}, and it stops for ${moment.stops} s`,
+        `On one of the others you lose ${moment.costs} s`,
+      ];
+    case 'stars':
+      return [
+        `Every ${moment.holds} s on a fish a star falls beside it. Bar over it: ${worth}`,
+        `Star number ${moment.count} brings the rest: twice that, and the fish stops for ${moment.stops} s`,
+      ];
     case 'eclipse':
       return [
         `${moment.holds} s on a fish, and the moon goes before the sun`,
@@ -352,6 +374,10 @@ const WORDS: Words = {
     ...(stronger > 1 ? [`Bait works ${percent(stronger - 1)} better`] : []),
   ],
   parts: (times) => [`Parts ${often(times)}`],
+  relics: (times) => [`Relics ${often(times)}`],
+  recalls: ({ chance }) => [
+    `${percent(chance)} of the time a rare fish you have caught there before comes back`,
+  ],
   outOfHours: (times) => [`Fish out of their hour or season bite ${percent(times - 1)} more often`],
   shoal: (times) => [`In a shoal, fish bite in ${percent(times)} of the time`],
   beat: ({ once, sleeps }) =>

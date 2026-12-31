@@ -146,6 +146,10 @@ export interface Gear {
   baitKept: number;
   baitStronger: number;
   parts: number;
+  /** Times as often a relic. */
+  relics: number;
+  /** The chance that a fish of these rarities, caught before, comes in place of a Common one. */
+  recalls: GearGives['recalls'];
   /** Times as many Tiny ones, and as many of the fish that somebody asked for. */
   tinies: number;
   asked: number;
@@ -192,6 +196,7 @@ export const MOST_GEAR = {
   giants: 4,
   second: 0.25,
   parts: 3,
+  relics: 2,
   stir: 2,
   start: 0.4,
   nap: 4,
@@ -407,6 +412,11 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     knock: times(all, (gives) => gives.knock),
     baitKept: 1 - (1 - baitKept(loadout)) * times(all, (gives) => 1 - (gives.bait?.kept ?? 0)),
     baitStronger: stronger,
+    relics: Math.min(
+      MOST_GEAR.relics,
+      times(all, (gives) => gives.relics),
+    ),
+    recalls: all.find((gives) => gives.recalls)?.recalls,
     parts: Math.min(
       MOST_GEAR.parts,
       times(all, (gives) => gives.parts),

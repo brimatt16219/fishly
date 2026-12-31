@@ -225,6 +225,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'duskquill',
+    line: 'There is a light on in every window, and one of them is waiting for somebody',
+    seconds: 6.6,
+    // In over the lane and the court, up the terraces, and round the tallest tower.
+    stops: [
+      [0, 10, 86],
+      [-6, 26, 30],
+      [-22, 62, -44],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,

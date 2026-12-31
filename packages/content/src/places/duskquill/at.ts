@@ -73,6 +73,9 @@ export const CASTLE_DOOR = {
   y: LEVEL.third,
 } as const;
 
+/** Where the west range breaks off: from the upper terrace into what is left of the lost wing. */
+export const WING_DOOR = { x: -57, z: -20.8 } as const;
+
 /** The outer court: its gatehouse over the way in, and what stands inside the wall. */
 export const GATEHOUSE = { x: -6, z: 56 } as const;
 export const STABLE = { x: -31.6, z: 44.4 } as const;

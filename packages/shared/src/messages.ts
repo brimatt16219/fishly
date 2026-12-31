@@ -340,6 +340,11 @@ export const ROOM = {
   longwhile: 'longwhile',
   /** Browser to room: a ThunderhearthRequest, on the island of fire and lightning. Room to browser: a ThunderhearthMessage (`thunderhearth.ts`). */
   thunderhearth: 'thunderhearth',
+  /**
+   * Both ways: a SchoolRequest from the browser, and a DuskquillMessage or a SchoolMessage from
+   * the room, about the castle school (`duskquill.ts`, `school.ts`).
+   */
+  duskquill: 'duskquill',
   /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
   lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
@@ -532,6 +537,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   turned?: number;
   /** The great rod of Thunderhearth has just been struck, or with false lies down again. */
   charged?: boolean;
+  /** Both flights of the Stairwell of Duskquill lie the first way (0) or the second (1), since just now. */
+  stairs?: 0 | 1;
+  /** These lessons of Duskquill are passed for this player, until they leave. */
+  lessons?: string[];
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */

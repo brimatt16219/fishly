@@ -709,6 +709,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       rod: () => canvasOf(40, 40, 2),
       wakesIn: () => 0,
       keeperName: 'Enid Marrow',
+      lessons: () => ({ low: true, high: isFull }),
     }),
   );
   altar.update(bag);
@@ -1254,7 +1255,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       name: 'altar-came',
       open: () => {
         altar.openStone();
-        altar.came(RODS[3]?.id ?? '', Object.values(bag.enchants)[0]?.first ?? '', null);
+        altar.came(RODS[3]?.id ?? '', Object.values(bag.enchants)[0]?.first ?? '', []);
       },
     },
     { name: 'altar-keeper', open: () => altar.openKeeper() },

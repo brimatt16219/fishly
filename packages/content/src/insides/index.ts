@@ -7,6 +7,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
 import { CROOKGABLE_INSIDE } from './crookgableInsides.ts';
 import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
+import { DUSKQUILL_INSIDE } from './duskquillInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { ENOUGH_AT, ENOUGH_INSIDE } from './enoughInside.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
@@ -101,6 +102,7 @@ export const INSIDES: readonly Inside[] = [
   THE_HUSH,
   LONGWHILE_INSIDE,
   THUNDERHEARTH_INSIDE,
+  DUSKQUILL_INSIDE,
   ...QUAY_SHOPS,
 ];
 

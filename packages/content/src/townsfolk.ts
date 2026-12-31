@@ -46,6 +46,7 @@ import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { BRUSHWORK_FOLK } from './places/brushworkFolk.ts';
 import { BURNISHAW_FOLK } from './places/burnishawTale.ts';
 import { COPPERWOOD_FOLK } from './places/copperwoodFolk.ts';
+import { DUSKQUILL_FOLK } from './places/duskquillTale.ts';
 import { EBB_FOLK } from './places/ebbFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
 import { ENOUGH_FOLK } from './places/enoughFolk.ts';
@@ -1280,6 +1281,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...GRACEFALL_FOLK,
   ...LONGWHILE_FOLK,
   ...THUNDERHEARTH_FOLK,
+  ...DUSKQUILL_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

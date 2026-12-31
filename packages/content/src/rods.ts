@@ -15,6 +15,7 @@ import { CUTTING_ROD } from './lovedFish.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
 import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { BURNISHAW_RODS } from './places/burnishawTale.ts';
+import { DUSKQUILL_RODS } from './places/duskquillTale.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
 import { GRACEFALL_RODS } from './places/gracefallTale.ts';
 import { HIGHLORN_RODS } from './places/highlornTale.ts';
@@ -338,6 +339,7 @@ export const RODS: readonly Rod[] = [
   ...GRACEFALL_RODS,
   ...LONGWHILE_RODS,
   ...THUNDERHEARTH_RODS,
+  ...DUSKQUILL_RODS,
   ...ORROWEN_RODS,
   ...WEATHERBACK_RODS,
   ...CLAMORNE_RODS,

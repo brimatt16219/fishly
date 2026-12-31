@@ -5,8 +5,10 @@ import {
   altarSlot,
   drawEnchant,
   drawnAfter,
+  lostFor,
   type RodEnchants,
   stillIn,
+  wornAfter,
 } from '@fishly/shared';
 import type { Draw } from '../db/PlayerStore.ts';
 
@@ -65,31 +67,36 @@ export class Altar {
   }
 
   /**
-   * What a relic brings for a rod, from a seed made for this one draw. `instead` is what
-   * the player was shown would go. Nothing changes until `wear`.
+   * What a relic brings for a rod, from a seed made for this one draw. `shown` is what
+   * the player was told would go. Nothing changes until `wear`.
    */
   draw(
     relicId: string,
     rodId: string,
-    instead: string | null,
+    shown: { instead: string | null; also?: string },
     seed: number,
   ): { ok: true; drawn: Drawn } | { ok: false; problem: AltarProblem } {
     const { relics, enchants } = this.content;
     const relic = relics.find(({ id }) => id === relicId);
     if (!relic) return { ok: false, problem: 'unknown' };
     const slot = altarSlot(relic.pool);
-    const worn = this.rods.get(rodId)?.[slot];
-    if ((worn ?? null) !== instead) return { ok: false, problem: 'changed' };
+    const wears = this.rods.get(rodId);
+    const worn = wears?.[slot];
+    const { instead, also } = lostFor(enchants, relic.pool, wears);
+    if (instead !== shown.instead || also !== (shown.also ?? null)) {
+      return { ok: false, problem: 'changed' };
+    }
     const enchant = drawEnchant(stillIn(enchants, relic.pool, this.drawnIds, worn), seed);
     const { drawn, fresh } = drawnAfter(enchants, enchant, this.drawnIds, worn);
     const pool = enchants.filter((one) => one.pool === relic.pool).map(({ id }) => id);
-    const draw = { relicId, rodId, slot, enchantId: enchant.id, instead, again: fresh ? pool : [] };
+    const again = fresh ? pool : [];
+    const draw = { relicId, rodId, slot, enchantId: enchant.id, instead, also, again };
     return { ok: true, drawn: { draw, after: drawn } };
   }
 
   /** The rod wears it, and what it wore is gone. */
-  wear({ draw: { rodId, slot, enchantId }, after }: Drawn): void {
-    this.rods.set(rodId, { ...this.rods.get(rodId), [slot]: enchantId });
+  wear({ draw: { rodId, slot, enchantId, also }, after }: Drawn): void {
+    this.rods.set(rodId, wornAfter(this.rods.get(rodId), slot, enchantId, also));
     this.drawnIds = after;
   }
 

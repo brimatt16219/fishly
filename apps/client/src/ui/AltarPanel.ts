@@ -10,6 +10,7 @@ import {
   ALTAR_PROBLEMS,
   enchantLines,
   enchantOf,
+  goesFor,
   POOL_WORDS,
   stillToCome,
   warningLines,
@@ -30,6 +31,8 @@ export interface AltarPanelOptions {
   /** Minutes until the stone wakes, 0 while it is awake. */
   wakesIn: () => number;
   keeperName: string;
+  /** What the table of the castle takes from them already, while they stand at it. */
+  lessons: () => { low: boolean; high: boolean };
 }
 
 /** Relics bought at once. */
@@ -42,7 +45,7 @@ type Page =
   | { at: 'give'; relic: Relic }
   /** The relic is sinking. */
   | { at: 'listening' }
-  | { at: 'came'; rodId: string; enchantId: string; instead: string | null }
+  | { at: 'came'; rodId: string; enchantId: string; gone: readonly string[] }
   | { at: 'keeper' };
 
 /**
@@ -54,6 +57,8 @@ export class AltarPanel extends ListPanel {
   private hadAlready: ReadonlySet<string> = new Set();
   private shown: Page = { at: 'stone' };
   private line = 0;
+  /** Whether it is the table of the castle that one stands at, which never sleeps. */
+  private isTable = false;
 
   constructor(private readonly options: AltarPanelOptions) {
     super('altar');
@@ -68,7 +73,8 @@ export class AltarPanel extends ListPanel {
     return this.bag?.coins ?? 0;
   }
 
-  openStone(): void {
+  openStone(at: 'stone' | 'table' = 'stone'): void {
+    this.isTable = at === 'table';
     this.shown = { at: 'stone' };
     this.show();
   }
@@ -90,8 +96,8 @@ export class AltarPanel extends ListPanel {
   }
 
   /** What a relic brought, once it has sunk. */
-  came(rodId: string, enchantId: string, instead: string | null): void {
-    this.turnTo({ at: 'came', rodId, enchantId, instead });
+  came(rodId: string, enchantId: string, gone: readonly string[]): void {
+    this.turnTo({ at: 'came', rodId, enchantId, gone });
   }
 
   refused(problem: AltarProblem): void {
@@ -133,17 +139,25 @@ export class AltarPanel extends ListPanel {
       case 'keeper':
         return this.drawKeeper(bag);
       default:
-        return { title: 'The stone listens', body: [this.text('Hush...')], foot: [] };
+        return {
+          title: this.isTable ? 'The table writes' : 'The stone listens',
+          body: [this.text('Hush...')],
+          foot: [],
+        };
     }
   }
 
   // ---------------------------------------------------------------- the stone
 
   private drawStone(bag: BagView): ListPage {
-    const wakes = this.options.wakesIn();
+    const wakes = this.isTable ? 0 : this.options.wakesIn();
     return {
-      title: 'Altar',
-      line: wakes > 0 ? `Asleep. Wakes at dusk, in ${wakes}${KEPT_SPACE}min` : 'Awake until dawn',
+      title: this.isTable ? 'Enchanting table' : 'Altar',
+      line: this.isTable
+        ? 'Open by day and by night'
+        : wakes > 0
+          ? `Asleep. Wakes at dusk, in ${wakes}${KEPT_SPACE}min`
+          : 'Awake until dawn',
       body: [this.rodRow(), ...RELICS.map((relic) => this.relicRow(relic, bag, wakes > 0))],
       packed: true,
       hint: 'To give one to another rod, take that rod in hand.',
@@ -152,7 +166,8 @@ export class AltarPanel extends ListPanel {
 
   private rodRow(): Row {
     const lines = wornLines(this.worn);
-    const second = this.worn.second === undefined && this.options.level() >= 100;
+    const isFull = enchantOf(this.worn.first)?.pool === 'unwritten';
+    const second = !isFull && this.worn.second === undefined && this.options.level() >= 100;
     return {
       key: 'rod',
       picture: this.options.rod(this.options.rodInUse()),
@@ -161,6 +176,7 @@ export class AltarPanel extends ListPanel {
       details: [
         ...(lines.length > 0 ? lines : ['Wears no enchant']),
         ...(second ? ['A Star Relic opens its second slot'] : []),
+        ...(isFull ? ['It fills both slots'] : []),
       ],
     };
   }
@@ -169,8 +185,9 @@ export class AltarPanel extends ListPanel {
     const held = bag.pouch[relic.id] ?? 0;
     const { id, name } = relic;
     const picture = this.iconPicture(gearIcon(id));
-    if (this.options.level() < relic.level) {
-      const details = [`The altar takes it from level ${relic.level}`];
+    const why = this.whyLocked(relic);
+    if (why) {
+      const details = [why];
       const thing = { kind: 'relic', id } as const;
       return { key: id, picture, name, thing, count: `x${held}`, details, locked: true };
     }
@@ -190,6 +207,19 @@ export class AltarPanel extends ListPanel {
       details: [`${left} of ${all} still to come`, `One of the ${POOL_WORDS[relic.pool]}`],
       packs: [give, see],
     };
+  }
+
+  /** What stands before giving a relic here, besides having one. */
+  private whyLocked(relic: Relic): string | undefined {
+    if (this.options.level() < relic.level) {
+      return `${this.isTable ? 'The table' : 'The altar'} takes it from level ${relic.level}`;
+    }
+    if (!this.isTable) {
+      return relic.onlyAtTable ? 'Only the table at Duskquill Castle takes it' : undefined;
+    }
+    const { low, high } = this.options.lessons();
+    if (relic.onlyAtTable && !high) return 'First comes the lesson in higher enchanting';
+    return relic.onlyAtTable || low ? undefined : 'First comes the lesson in enchanting';
   }
 
   /** Every enchant a relic may bring, those still to come first. */
@@ -219,10 +249,10 @@ export class AltarPanel extends ListPanel {
 
   /** Asked before every relic: it is spent, and what the rod wears is gone for good. */
   private drawGive(relic: Relic): ListPage {
-    const slot = altarSlot(relic.pool);
-    const instead = enchantOf(this.worn[slot]);
+    const { instead, also, lost } = goesFor(relic.id, this.worn);
     const left = stillToCome(relic.id, this.hadAlready, this.worn);
-    const [what = '', ...lost] = warningLines(relic.id, this.rodName, left, instead);
+    const by = this.isTable ? 'table' : 'stone';
+    const [what = '', ...warned] = warningLines(relic.id, this.rodName, left, lost, by);
     const give = this.goButton('Give it', () => {
       const rodId = this.options.rodInUse();
       this.turnTo({ at: 'listening' });
@@ -230,36 +260,41 @@ export class AltarPanel extends ListPanel {
         type: 'draw',
         relicId: relic.id,
         rodId,
-        instead: this.worn[slot] ?? null,
+        instead,
+        ...(also !== null && { also }),
       });
     });
     return {
       title: `Give a ${relic.name}?`,
       body: [
         this.text(what),
-        ...(instead ? [{ name: instead.name, details: enchantLines(instead) }] : []),
-        ...lost.map((line) => this.text(line, 'warning')),
+        ...lost.map((one) => ({ name: one.name, details: enchantLines(one) })),
+        ...warned.map((line) => this.text(line, 'warning')),
       ],
       foot: [this.button('Not now', () => this.turnTo({ at: 'stone' })), give],
     };
   }
 
-  private drawCame({ rodId, enchantId, instead }: Extract<Page, { at: 'came' }>): ListPage {
+  private drawCame({ rodId, enchantId, gone }: Extract<Page, { at: 'came' }>): ListPage {
     const enchant = enchantOf(enchantId);
     const rod = RODS.find(({ id }) => id === rodId)?.name ?? 'rod';
-    const gone = enchantOf(instead ?? undefined);
+    const lost = gone.flatMap((id) => enchantOf(id) ?? []);
     return {
       title: enchant?.name ?? '...',
-      line: 'So the stone whispers',
+      line: this.isTable ? 'So it is written' : 'So the stone whispers',
       body: [
         ...(enchant ? enchantLines(enchant).map((line) => this.text(line)) : []),
         this.text(`Your ${rod} wears it now.`, 'label'),
-        ...(gone ? [this.text(`${gone.name} is gone.`, 'label')] : []),
+        ...lost.map(({ name }) => this.text(`${name} is gone.`, 'label')),
         ...(enchant?.gives.reel || enchant?.gives.strike
           ? [this.text('It helps a hand that works the reel. It will not do the work.', 'label')]
           : []),
       ],
-      foot: [this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
+      foot: [
+        this.button(this.isTable ? 'Back to the table' : 'Back to the stone', () =>
+          this.turnTo({ at: 'stone' }),
+        ),
+      ],
     };
   }
 

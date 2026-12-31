@@ -28,6 +28,10 @@ import {
  * - `bombs`: 0, one is laid; 1, it goes off under the fish; 2, beside it.
  * - `middle`: 0, it is as large as it gets; 1, it no longer is.
  * - `kicks`: 0 and 1, the fish flinches, to be off to the left or to the right; 2, it was held through it.
+ * - `lines`: 1, 2 and so on, so many lines are on the page; 0, one was wiped away; 9, it is full.
+ * - `echo`: 0, the bar has the fish and what is remembered of it.
+ * - `three`: 0, three places light up; 1, they strike and the bar was on the safe one; 2, on another; 3, on none.
+ * - `stars`: 0, one falls; 1, 2 and so on, so many were had; 9, the last of them, and the others with it.
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
@@ -59,6 +63,8 @@ export const PINNED = 9;
 /** All signs in their order, and signs that have gone out. */
 export const IN_ORDER = 9;
 export const OUT_OF_ORDER = 8;
+/** A page that is full, and the last star of a row. */
+export const WHOLE = 9;
 /** The fish is asleep. */
 export const ASLEEP = 12;
 /** Steps off the fish after which its going on tiptoe is told of again. */
@@ -147,6 +153,22 @@ function eventOf(
     case 'kicks':
       if (struck) return 2;
       return after.near === step ? (after.spot > 0 ? 1 : 0) : undefined;
+    case 'lines':
+      if (struck) return WHOLE;
+      return after.count === before.count
+        ? undefined
+        : after.count > before.count
+          ? after.count
+          : 0;
+    case 'echo':
+      return struck ? 0 : undefined;
+    case 'three':
+      if (struck) return after.count;
+      if (after.near !== before.near) return 0;
+      return step === after.near + moment.warns ? 3 : undefined;
+    case 'stars':
+      if (struck) return after.count === moment.count ? WHOLE : after.count;
+      return after.near === step ? 0 : undefined;
     case 'eclipse':
       if (struck) return 1;
       if (step > 0 && darkLeft(moment, after, step) === 0 && darkLeft(moment, after, step - 1) > 0)

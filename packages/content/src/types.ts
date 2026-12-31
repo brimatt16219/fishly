@@ -28,6 +28,7 @@ import type { DraughtsRules } from './draughts.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { DriftRules } from './driftTypes.ts';
 import type { Drink } from './drinks.ts';
+import type { DuskquillRules } from './duskquill.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { EnoughRules, GoldOdds } from './enoughTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
@@ -1579,6 +1580,8 @@ export interface Content {
   longwhile: LongwhileRules;
   /** Thunderhearth, the island of fire and lightning. */
   thunderhearth: ThunderhearthRules;
+  /** The castle school of Duskquill. */
+  duskquill: DuskquillRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */

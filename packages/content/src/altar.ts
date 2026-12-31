@@ -36,6 +36,15 @@ export const RELICS: readonly Relic[] = [
     level: 100,
     drop: { every: 10_000, level: 100 },
   },
+  {
+    id: 'unwritten-relic',
+    name: 'Unwritten Relic',
+    description: 'A blank page, folded into a fish. It is waiting for you to begin.',
+    pool: 'unwritten',
+    level: 120,
+    drop: { every: 10_000, level: 120 },
+    onlyAtTable: true,
+  },
 ];
 
 /** Bought once from the keeper, and every trip down is paid for. */

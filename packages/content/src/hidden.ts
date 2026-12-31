@@ -51,6 +51,7 @@ import { BRUSHWORK_HIDDEN } from './places/brushworkFolk.ts';
 import { BURNISHAW_HIDDEN } from './places/burnishawTale.ts';
 import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
+import { DUSKQUILL_HIDDEN } from './places/duskquillTale.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { ENOUGH_HIDDEN, ENOUGH_TITLES } from './places/enoughFolk.ts';
@@ -220,6 +221,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...GRACEFALL_HIDDEN,
   ...LONGWHILE_HIDDEN,
   ...THUNDERHEARTH_HIDDEN,
+  ...DUSKQUILL_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

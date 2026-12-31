@@ -42,12 +42,12 @@ export interface DropRoll {
  * What comes up beside one fish landed on the line. Each part and relic that can is
  * rolled by itself, from its own stream, so a new one changes none of the others.
  * `since` says how many rolls the player has gone without it; at three times the
- * average it is certain. `partTimes` is what the gear adds: it never touches relics,
- * and the certain one comes no later for it.
+ * average it is certain. `partTimes` and `relicTimes` are what the gear adds, to parts and to
+ * relics, and the certain one comes no later and no sooner for it.
  */
 export function rollDrops(
   { parts, relics, stock }: StockContent,
-  at: { fishId: string; area: AreaId; level: number; partTimes?: number },
+  at: { fishId: string; area: AreaId; level: number; partTimes?: number; relicTimes?: number },
   since: ReadonlyMap<string, number>,
   seed: number,
 ): DropRoll[] {
@@ -65,7 +65,7 @@ export function rollDrops(
       return here ? [{ id, every: from.every, times: at.partTimes ?? 1 }] : [];
     }),
     ...relics.flatMap(({ id, drop }) =>
-      at.level < (drop.level ?? 0) ? [] : [{ id, every: drop.every, times: 1 }],
+      at.level < (drop.level ?? 0) ? [] : [{ id, every: drop.every, times: at.relicTimes ?? 1 }],
     ),
   ];
   return eligible.map(({ id, every, times }) => {

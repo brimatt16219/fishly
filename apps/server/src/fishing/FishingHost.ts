@@ -715,10 +715,13 @@ export class FishingHost {
     };
     const asked = this.options.asked?.() ?? [];
     const again = this.comesAgain(gear, water, seed);
+    const recalled = this.recalls(gear, water, seed);
     const conditions = {
       ...conditionsOf({ water, worn, gear }),
       asked,
-      ...(again && { comes: [again, ...(water.comes ?? [])] }),
+      ...((again || recalled) && {
+        comes: [again ?? [], recalled ?? [], water.comes ?? []].flat(),
+      }),
     };
     const other = this.otherWater(gear, water, spot, seed);
     const back = told && this.toldAgain(told);
@@ -869,6 +872,26 @@ export class FishingHost {
     const lives = content.secrets[returns.fishId]?.habitats.includes(habitat);
     if (!fish || fish.area !== area || !lives || isWonder(fish.rarity)) return;
     return { fishId: fish.id, chance: 1 };
+  }
+
+  /** One that this player has caught before and that lives here, if the rod remembers it: it may come for a Common one. */
+  private recalls({ recalls }: Gear, water: Water, seed: number): Coming | undefined {
+    const { hunt, told, lone, area, habitat } = water;
+    if (!recalls || hunt || told || lone) return;
+    const { content } = this.options;
+    const known = content.fish.filter(({ id, area: page, rarity }) => {
+      const secret = content.secrets[id];
+      return (
+        page === area &&
+        this.caught.has(id) &&
+        recalls.of.includes(rarity) &&
+        secret?.only === undefined &&
+        secret?.habitats.includes(habitat) &&
+        !content.once.fish.some(({ fish }) => fish === id)
+      );
+    });
+    const fish = known[Math.floor(stream(seed, 'recalls')() * known.length)];
+    return fish && { fishId: fish.id, chance: recalls.chance };
   }
 
   /** The water as a bait has it that calls what is great: now and then a great shape turns to the hook. */
@@ -1332,7 +1355,13 @@ export class FishingHost {
       second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
     if (own) this.run = streakAfter(this.run, clean, worn);
     const { area, habitat, time, weather } = water;
-    const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
+    const at = {
+      fishId: fish.fishId,
+      area,
+      level: levelBefore,
+      partTimes: gear.parts,
+      relicTimes: gear.relics,
+    };
     const drops = since && !water.told && !isAnimal ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
     const gold =

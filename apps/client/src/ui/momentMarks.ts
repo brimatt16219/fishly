@@ -19,8 +19,10 @@ import {
   ringOn,
   signsOn,
   sleepyOf,
+  starOn,
   steamLeft,
   tapsIn,
+  threeOn,
   waveOn,
   whirlOn,
 } from '@fishly/shared';
@@ -63,6 +65,19 @@ export interface MomentPicture {
   middle?: { at: number; wide: number; isIn: boolean; isGrown: boolean };
   /** The fish is about to kick, or has: to which side. */
   kick?: { way: 1 | -1; isGone: boolean };
+  /** A page: how many lines are on it, of how many, and how near the next is. */
+  lines?: { done: number; of: number; share: number };
+  /** Where the fish was a moment ago, and whether the bar has both. */
+  echo?: { at: number; isBoth: boolean };
+  /** Three lit places, which of them is safe, and how near the stroke is. */
+  three?: { at: readonly number[]; safe: number; near: number };
+  /** Stars: how near the next is, how many were had of how many, and the one that falls or lies there. */
+  stars?: {
+    share: number;
+    count: number;
+    of: number;
+    star?: { at: number; high: number; left: number };
+  };
   /** The second fish, how near the pocket it is, and whether it is in there. */
   second?: { at: number; share: number; isIn: boolean };
   /** A dark fish that is not real: where it is, how near it is to having fooled one, and how long the light one was held. */
@@ -128,7 +143,11 @@ export interface MomentPicture {
       | 'strikes'
       | 'bombs'
       | 'middle'
-      | 'kicks';
+      | 'kicks'
+      | 'lines'
+      | 'echo'
+      | 'three'
+      | 'stars';
   };
 }
 
@@ -310,6 +329,36 @@ export function momentPicture(
       }
       return;
     }
+    if (moment.kind === 'lines') {
+      const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
+      picture.lines = { done: own.count, of: moment.count, share };
+      return;
+    }
+    if (moment.kind === 'echo') {
+      picture.echo = { at: Math.round(own.spot * 200) / 200, isBoth: own.count > 0 };
+      return;
+    }
+    if (moment.kind === 'three') {
+      const lit = threeOn(moment, own, step);
+      if (lit) picture.three = { ...lit, near: Math.floor(lit.near * FINE) / FINE };
+      return;
+    }
+    if (moment.kind === 'stars') {
+      const star = starOn(moment, own, step);
+      picture.stars = {
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+        count: own.count,
+        of: moment.count,
+        ...(star && {
+          star: {
+            at: Math.round(star.at * 200) / 200,
+            high: Math.ceil(star.high * 12) / 12,
+            left: Math.ceil(star.left * 12) / 12,
+          },
+        }),
+      };
+      return;
+    }
     if (moment.kind === 'stabs') {
       const lunges = lungesOf(moment, own);
       const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
@@ -451,6 +500,9 @@ const SIGNAL = ['...#...', '..###..', '.#####.', '.#####.', '.#####.', '.#####.'
 /** One fork of lightning, and a bomb with its fuse. */
 const FORK = ['..##.', '.##..', '.###.', '..##.', '.##..', '.#...', '#....'];
 const BOMB = ['....#', '...#.', '.###.', '#####', '#####', '#####', '.###.'];
+/** A place that is safe, and a line of writing. */
+const RING = ['.###.', '#...#', '#...#', '#...#', '.###.'];
+const CROSS = ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'];
 /** Which way a fish is about to go. */
 const CHEVRON = ['#..', '##.', '###', '##.', '#..'];
 const MOON = ['.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.'];
@@ -576,7 +628,20 @@ function drawWhirl(
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
-  { wave, lamps, second, isHit, taps, ready, whirl, steam, decoy, middle }: MomentPicture,
+  {
+    wave,
+    lamps,
+    second,
+    isHit,
+    taps,
+    ready,
+    whirl,
+    steam,
+    decoy,
+    middle,
+    three,
+    echo,
+  }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
@@ -654,6 +719,23 @@ export function drawMomentsUnder(
       fill(sprite, x, top, Math.round(decoy.fooled * 9), 1, ORANGE);
     }
   }
+  if (three) {
+    // Two fill up from the top until they strike. The third only has a ring in it.
+    three.at.forEach((at, i) => {
+      const wide = 13;
+      const x = left + Math.round(at * room) - 6;
+      const isSafe = i === three.safe;
+      fill(sprite, x, top, wide, tall, SHADE);
+      if (!isSafe) fill(sprite, x, top, wide, Math.round(three.near * tall), ORANGE);
+      for (const end of [x, x + wide - 1]) fill(sprite, end, top, 1, tall, isSafe ? CREAM : ORANGE);
+      const y = top + Math.floor((tall - 5) / 2);
+      put(sprite, isSafe ? RING : CROSS, isSafe ? CREAM : DARK, [x + 4, y]);
+    });
+  }
+  if (echo) {
+    const x = Math.min(left + room - 9, Math.max(left, left + Math.round(echo.at * room) - 4));
+    put(sprite, HOLLOW, echo.isBoth ? GOLD : LIFT, [x, top + Math.floor((tall - 5) / 2)]);
+  }
   if (middle) {
     // Gold on the bar, with a bright edge where it ends.
     const wide = Math.max(3, Math.round(middle.wide * room));
@@ -702,6 +784,8 @@ export function drawMomentsOver(
     strikes,
     bomb,
     kick,
+    lines,
+    stars,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -774,6 +858,8 @@ export function drawMomentsOver(
   if (eclipse) drawEclipse(sprite, eclipse, lies, fish);
   if (strikes) drawStrikes(sprite, strikes, lies, fish);
   if (bomb) drawBomb(sprite, bomb, lies, fish);
+  if (lines) drawLines(sprite, lines, lies, fish);
+  if (stars) drawStars(sprite, stars, lies, fish);
   if (kick) {
     // Two chevrons before its nose, or behind it once it is off.
     const colour = kick.isGone ? CREAM : ORANGE;
@@ -902,6 +988,52 @@ function drawStrikes(
     const isLit = i < next && share >= 0.4;
     edged(sprite, FORK, isLit ? GOLD : LIFT, [from + i * 6, Math.max(1, top - 7)]);
   }
+}
+
+/** A small page over the fish, with a line on it for each that is written. */
+function drawLines(
+  sprite: Sprite,
+  { done, of, share }: NonNullable<MomentPicture['lines']>,
+  lies: Track,
+  fish: Box,
+): void {
+  const { left, top, room } = lies;
+  drawGauge(sprite, share, lies);
+  const wide = 13;
+  const long = of * 2 + 1;
+  const middle = fish.left + Math.floor(fish.width / 2);
+  const x = Math.min(left + room - wide, Math.max(left, middle - 6));
+  const y = Math.max(1, top - long - 1);
+  fill(sprite, x - 1, y - 1, wide + 2, long + 2, DARK);
+  fill(sprite, x, y, wide, long, CREAM);
+  for (let i = 0; i < of; i++) {
+    const words = i < done ? 9 - (i % 2) * 2 : i === done ? Math.round(share * 8) : 0;
+    if (words > 0) fill(sprite, x + 2, y + 1 + i * 2, words, 1, i < done ? DARK : ORANGE);
+  }
+}
+
+/** The stars that were had, over the fish, and the one that comes down on the track with what is left of its time. */
+function drawStars(
+  sprite: Sprite,
+  { share, count, of, star }: NonNullable<MomentPicture['stars']>,
+  lies: Track,
+  fish: Box,
+): void {
+  const { left, top, room, tall } = lies;
+  drawGauge(sprite, share, lies);
+  const wide = of * 6 - 1;
+  const middle = fish.left + Math.floor(fish.width / 2);
+  const from = Math.min(left + room - wide, Math.max(left, middle - Math.floor(wide / 2)));
+  for (let i = 0; i < of; i++) {
+    edged(sprite, STAR, i < count % of ? GOLD : LIFT, [from + i * 6, Math.max(1, top - 6)]);
+  }
+  if (!star) return;
+  const x = Math.min(left + room - 5, Math.max(left, left + Math.round(star.at * room) - 2));
+  const down = top + tall - 6;
+  const y = Math.max(1, down - Math.round(star.high * (down - 1)));
+  edged(sprite, STAR, GOLD, [x, y]);
+  if (star.high === 0)
+    fill(sprite, x, top + tall - 1, Math.max(1, Math.round(star.left * 5)), 1, CREAM);
 }
 
 /** The bomb where it lies, with its fuse burning down, or the next one over the fish once it is there. */
