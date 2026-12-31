@@ -258,6 +258,8 @@ interface Ground {
   /** By the squares it reaches into, as all that follows. */
   landIn: Cells<Piece>;
   pools: Outlines<MapPool>;
+  /** The middles of holes in ice, and how near a throw has to come to slip in. */
+  holes: readonly { x: number; z: number; slips: number }[];
   /** Those of them that are lava. */
   lava: Outlines<MapPool>;
   terraces: Outlines<{ y: number; outline: readonly Corner[] }>;
@@ -329,6 +331,12 @@ function groundOf(map: IslandMap): Ground {
     landIn,
     pools: new Outlines(pools),
     lava: new Outlines(pools.filter(({ liquid }) => liquid === 'lava')),
+    holes: pools.flatMap(({ outline, slips }) => {
+      if (!slips) return [];
+      const middle = (axis: 0 | 1) =>
+        outline.reduce((sum, corner) => sum + corner[axis], 0) / outline.length;
+      return [{ x: middle(0), z: middle(1), slips }];
+    }),
     terraces: new Outlines(map.terraces ?? []),
     waters: new Outlines(map.waters),
     stillWaters: new Outlines(map.stillWaters.map((outline) => ({ outline }))),
@@ -734,6 +742,8 @@ export class WalkMap {
    */
   runsOn(from: { x: number; z: number }, to: { x: number; z: number }): { x: number; z: number } {
     const long = Math.hypot(to.x - from.x, to.z - from.z);
+    const hole = this.holeOnTheWay(from, to, long);
+    if (hole) return hole;
     const top = this.terraceAt(from.x, from.z);
     if (long === 0 || this.poolAt(to.x, to.z) || this.terraceAt(to.x, to.z) >= top) return to;
     const [aheadX, aheadZ] = [(to.x - from.x) / long, (to.z - from.z) / long];
@@ -748,6 +758,26 @@ export class WalkMap {
       if (pool?.below) return pool.y < top ? at : to;
     }
     return to;
+  }
+
+  /** The first hole in the ice that a throw goes over or comes down beside. */
+  private holeOnTheWay(
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+    long: number,
+  ): { x: number; z: number } | undefined {
+    if (long === 0) return undefined;
+    const [aheadX, aheadZ] = [(to.x - from.x) / long, (to.z - from.z) / long];
+    let first: { x: number; z: number } | undefined;
+    let least = Number.POSITIVE_INFINITY;
+    for (const { x, z, slips } of this.ground.holes) {
+      const [byX, byZ] = [x - from.x, z - from.z];
+      const along = byX * aheadX + byZ * aheadZ;
+      if (along <= 0 || along > long + slips || along >= least) continue;
+      if (Math.abs(byX * aheadZ - byZ * aheadX) > slips) continue;
+      [first, least] = [{ x, z }, along];
+    }
+    return first;
   }
 
   /**

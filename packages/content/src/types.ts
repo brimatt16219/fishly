@@ -1871,6 +1871,8 @@ export interface IslandMap {
     dreamt?: true;
     /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
     below?: true;
+    /** A hole in the ice, hard to hit: a throw that goes by its middle this near, in metres, slips in (`WalkMap.runsOn`). */
+    slips?: number;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];

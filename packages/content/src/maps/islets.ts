@@ -101,6 +101,8 @@ export interface Pool {
   cloud?: true;
   /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
   below?: true;
+  /** A hole in the ice: a throw that goes by its middle this near slips in (`WalkMap.runsOn`). */
+  slips?: number;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;

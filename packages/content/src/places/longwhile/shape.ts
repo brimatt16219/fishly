@@ -291,6 +291,7 @@ const POOLS: NonNullable<GroundData['pools']> = [
     y: LEVEL.ice - 0.06,
     outline,
     comesAndGoes: true as const,
+    slips: 1.5,
   })),
 ];
 export const poolsOf = (part: PartId): NonNullable<GroundData['pools']> =>
