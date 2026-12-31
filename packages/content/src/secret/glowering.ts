@@ -34,8 +34,11 @@ export const GLOWERING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'cart-chaser': {
     habitats: [
       'lightwell',
+      'weeps',
       'nave-well',
       'points-water',
+      'curtain-water',
+      'parlour-water',
       'siding-water',
       'egg-water',
       'lit-shallows',

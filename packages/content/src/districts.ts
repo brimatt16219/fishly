@@ -807,7 +807,7 @@ export const DISTRICTS: readonly District[] = [
     of: 'glowering',
     name: 'The Pilot Light',
     note: 'One crystal, as tall as a tower. Nobody has ever found out who left it on.',
-    ...onGlowering(8, 14),
+    ...onGlowering(8, 3),
     radius: 30,
   },
   {
