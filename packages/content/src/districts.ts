@@ -698,7 +698,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'Lava on one side of the path and sea on the other. Mind which cracks glow.',
     ...onThunderhearth(FLINT['slagwater-cut'].x, FLINT['slagwater-cut'].z),
     radius: 28,
-    trap: [-12, 19],
+    trap: [-12, 27],
   },
   {
     id: 'glasswrack',
@@ -716,7 +716,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'A garden in warm ash. Plant a scale, come back later, and see who visits.',
     ...onThunderhearth(FLINT['cinderbloom-beds'].x, FLINT['cinderbloom-beds'].z),
     radius: 17,
-    trap: [-29, 12],
+    trap: [-17, 41],
   },
   {
     id: 'copperwood',
@@ -725,7 +725,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'Lightning goes from tree to tree here. Work out which is next.',
     ...onThunderhearth(FLINT.copperwood.x, FLINT.copperwood.z),
     radius: 26,
-    trap: [45, -8],
+    trap: [42, -6],
   },
   {
     id: 'emberwick',
@@ -748,7 +748,7 @@ export const DISTRICTS: readonly District[] = [
     of: 'thunderhearth',
     name: 'The Hearth',
     note: 'A lake of lava, and quite deep. Water rods have gone in, and none has come out.',
-    ...onThunderhearth(8, 8),
+    ...onThunderhearth(0, 12),
     radius: 16,
   },
   {

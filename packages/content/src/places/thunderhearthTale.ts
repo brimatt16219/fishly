@@ -181,7 +181,7 @@ const ANSWER: Quest = {
         spots: [
           { id: 'letter-short', ...onThunderhearth(-86, 57), y: SAND },
           { id: 'letter-long', ...onThunderhearth(-74, 71), y: SAND },
-          { id: 'letter-last', ...onThunderhearth(-60, 82), y: SAND },
+          { id: 'letter-last', ...onThunderhearth(-61, 77), y: SAND },
         ],
         reads: [
           'A short one, hardly a hand long, thin as a twig and hollow. It is still a little warm.',

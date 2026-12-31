@@ -1099,10 +1099,10 @@ def tempest(m, v):
 
 @moment("fork", 2)
 def fork(m, v):
-    """One fork of its lightning, 3 m high, its foot on the water and its face towards +z."""
+    """One fork of its lightning, 2.6 m high, its foot on the water and its face towards +z."""
     line = ([(0.1, 3.0), (-0.3, 2.0), (0.04, 2.0), (-0.3, 1.0), (0.02, 1.0), (-0.1, 0.0), (0.4, 1.24), (0.12, 1.24), (0.46, 2.2), (0.16, 2.2), (0.44, 3.0)],
             [(-0.3, 3.0), (0.1, 1.9), (-0.16, 1.9), (0.28, 0.8), (0.02, 0.8), (0.16, 0.0), (-0.24, 0.98), (0.0, 0.98), (-0.44, 2.06), (-0.16, 2.06), (-0.6, 3.0)])[v]
-    m.loft([[(x, y, z) for x, y in line] for z in (-0.05, 0.05)]).paint("sparkWhite").use("lamp")
+    m.loft([[(x, y * 0.86, z) for x, y in line] for z in (-0.05, 0.05)]).paint("sparkWhite").use("lamp")
     m.box(0.06, 0.7, 0.06).tilt(z=-42 if v == 0 else 42).at(0.36 if v == 0 else -0.2, 0.9, 0).paint("paneViolet").use("lamp")
 
 

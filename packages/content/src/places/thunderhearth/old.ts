@@ -68,8 +68,8 @@ export const GLASS = {
   afloat: [
     ['glass-roots', 107, 0, -7, 0, 0],
     ['glass-roots', 104.6, 0, -16, 80, 1],
-    ['glass-roots', 109, 0, 13.6, 30, 1],
-    ['glass-roots', 111, 0, -1, 200, 0],
+    ['glass-roots', 97, 0, -20, 30, 1],
+    ['glass-roots', 101, 0, -24, 200, 0],
     ['glass-roots', 103, 0, 20.4, 120, 0],
   ] as Row[],
 };

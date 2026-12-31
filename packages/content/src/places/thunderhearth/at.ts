@@ -135,7 +135,7 @@ export const FLINT_SPOTS = {
   pins: PINS,
   /** What else a stroke comes down on: the needle in the sea, the ship on the beach and the great splash. */
   struck: [
-    { x: 55.7, z: 98, y: 17 },
+    { x: 43.7, z: 103, y: 17 },
     { x: -63, z: 69.6, y: 9 },
     { x: SPLASH.x, z: SPLASH.z, y: LEVEL.dune + 9 },
   ],

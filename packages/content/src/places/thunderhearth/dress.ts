@@ -148,7 +148,7 @@ export const THINGS: readonly Row[] = [
 ];
 
 const STACKS: readonly (readonly [number, number, number, number])[] = [
-  [46, 100, 0, 0.9],
+  [33, 106, 0, 0.9],
   [-22, 100, 2, 1.1],
   [-38, 97, 0, 0.9],
   [97, 44, 0, 1],
@@ -172,7 +172,7 @@ const STACKS: readonly (readonly [number, number, number, number])[] = [
 /** Columns that stand in the sea round the island. */
 export const AFLOAT: readonly Row[] = [
   // The needle in the south-east: a stack that was struck until its upper half was glass.
-  ['flint-needle', 54, 0, 98, 200],
+  ['flint-needle', 42, 0, 103, 200],
   ...STACKS.map(([x, z, which, size], i): Row => ['flint-stack', x, 0, z, i * 67, which, size]),
 ];
 

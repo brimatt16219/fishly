@@ -107,13 +107,13 @@ def touch_and_go(m, v):
     colours = ("glassDeep", "glassGreen", "glassPale", "emberRose", "glassWhite")
     for i, ((z0, y0), (z1, y1)) in enumerate(zip(points, points[1:])):
         r0, r1 = 0.05 - i * 0.008, 0.044 - i * 0.008
-        length(m, r0, r1, z0, z1 + 0.01, colours[i], 4, 0, y0, 0, y1).use("glow" if i in (2, 4) else "solid")
-    for i, ((z, y), long, up, colour) in enumerate((((0.5, 0.05), 0.34, 1, "glassPale"), ((0.6, 0.0), 0.2, -1, "paneRose"), ((0.98, 0.04), 0.3, 1, "emberRose"), ((1.07, -0.02), 0.2, -1, "glassWhite"), ((0.8, 0.06), 0.14, 1, "glassGreen"))):
-        stick(m, (z, y), (z + long * 0.8, y + up * long * 0.6), colour, 0.026, 0.004, 4)
+        length(m, r0, r1, z0, min(z1 + 0.01, TIP), colours[i], 4, 0, y0, 0, y1).use("glow" if i in (2, 4) else "solid")
+    for i, ((z, y), long, up, colour) in enumerate((((0.5, 0.05), 0.5, 1, "glassPale"), ((0.6, 0.0), 0.34, -1, "paneRose"), ((0.98, 0.04), 0.46, 1, "emberRose"), ((1.07, -0.02), 0.34, -1, "glassWhite"), ((0.8, 0.06), 0.14, 1, "glassGreen"))):
+        stick(m, (z, y), (z + long * 0.8, y + up * long * 0.6), colour, 0.054, 0.008, 4)
     # Splinters that have come loose and hang where they were.
     for i, (z, y, r) in enumerate(((0.72, 0.24, 0.035), (0.9, -0.14, 0.03), (1.2, 0.18, 0.028), (1.3, -0.1, 0.022))):
         plate(m, [(z - r * 1.6, y), (z, y + r), (z + r * 1.8, y + r * 0.3), (z + r * 0.2, y - r)], ("glassPale", "emberRose", "glassWhite", "glassPale")[i], 0.014, (i % 2 - 0.5) * 0.08).use("glow")
-    m.ball(0.035).at(0, -0.04, TIP - 0.01).paint("glassWhite").use("glow")
+    m.ball(0.035).at(0, -0.02, TIP - 0.035).paint("glassWhite").use("glow")
     # The trigger, in a guard as thin as a hair.
     bent(m, [(0.16, -0.05), (0.2, -0.16), (0.32, -0.16), (0.36, 0.0)], "crownGold", 0.012, 0.012, 4)
     stick(m, (0.27, -0.03), (0.24, -0.12), GOLD, 0.014, 0.008, 4)
@@ -135,15 +135,15 @@ def twice(m, v):
         length(m, 0.05, r, z - 0.05, z, colour, 10).use("solid" if v == 0 else "glow")
         length(m, r, 0.05, z, z + 0.05, colour, 10).use("solid" if v == 0 else "glow")
         ring_on(m, z + 0.07, "verdigris", 0.06, 0.02)
-    c = 1.12
+    c = 0.98
     # The cloud, wound twice round.
     count = 17
     for i in range(count):
         t = i / (count - 1)
-        a, r = t * math.tau * 2.1 + 0.6, (0.17 + 0.07 * math.sin(t * math.pi)) * (1.25 if v else 1.0)
-        size = (0.075 + 0.06 * math.sin(t * math.pi)) * (1.12 if v else 1.0)
+        a, r = t * math.tau * 2.1 + 0.6, (0.15 + 0.05 * math.sin(t * math.pi)) * (1.25 if v else 1.0)
+        size = (0.06 + 0.045 * math.sin(t * math.pi)) * (1.12 if v else 1.0)
         colour = ("slateViolet", "stormSlateDeep", "finViolet", "slateViolet", "snowViolet")[i % 5]
-        m.ball(size).scale(1.05, 0.85, 1.2).at(r * math.cos(a), 0.02 + r * math.sin(a) - size * 0.85, c - 0.36 + 0.62 * t).paint(colour)
+        m.ball(size).scale(1.05, 0.85, 1.2).at(r * math.cos(a), 0.02 + r * math.sin(a) - size * 0.85, c - 0.34 + 0.84 * t).paint(colour)
     # Forks that go into it and come out again.
     forks = 5 if v == 0 else 8
     for k in range(forks):
@@ -157,7 +157,7 @@ def twice(m, v):
     for k in range(4):
         a = k / 4 * math.tau + math.pi / 4
         tube(m, (0, 0, 1.36), (0.12 * math.cos(a), 0.12 * math.sin(a), 1.5), 0.02, 0.006, "crownGoldLight", 3)
-    length(m, 0.034, 0.004, 1.34, TIP + 0.1, "crownGoldLight" if v == 0 else "sparkWhite", 6).use("solid" if v == 0 else "glow")
+    length(m, 0.034, 0.004, 1.34, TIP, "crownGoldLight" if v == 0 else "sparkWhite", 6).use("solid" if v == 0 else "glow")
     if v == 1:
         for k in range(16):
             a, b = k / 16 * math.tau, (k + 1) / 16 * math.tau
@@ -211,10 +211,10 @@ def pointed_hat(m, v):
     for k in range(8):
         a = (k + 0.5) / 8 * math.tau
         m.ball(0.024).at(0.45 * math.sin(a), 0.335, 0.45 * math.cos(a)).paint("crownGold")
-    m.cylinder(0.024, 0.52, 6).at(0, 0.77, 0).paint("crownGold")
-    for y, r, colour in ((0.88, 0.09, "glassGreen"), (1.03, 0.07, "glassPale")):
+    m.cylinder(0.024, 0.29, 6).at(0, 0.77, 0).paint("crownGold")
+    for y, r, colour in ((0.86, 0.09, "glassGreen"), (0.97, 0.07, "glassPale")):
         m.lathe([(0.025, y - 0.04), (r, y), (0.025, y + 0.04)], 9).paint(colour)
-    m.cone(0.045, 0.16, 6).at(0, 1.26, 0).paint("sparkWhite").use("glow")
+    m.cone(0.045, 0.16, 6).at(0, 1.03, 0).paint("sparkWhite").use("glow")
     for i in range(7):
         m.box(0.03, 0.055, 0.03).turn(45 * (i % 2)).at(0.42, 0.28 - i * 0.06, -0.2).paint("wetCopperDark")
 

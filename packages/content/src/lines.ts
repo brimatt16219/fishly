@@ -282,7 +282,7 @@ export const PUMICE_RUN: LineRules = {
     beam: 3.4,
     deck: [[-1.3, -1.7, 1.3, 1.7, 0.5]],
   }),
-  speed: 1.5,
+  speed: 1,
   waits: 8,
   gap: 7,
   board: { ...hearth(RAFTS_AT.board.x, RAFTS_AT.board.z), reach: 2.6 },

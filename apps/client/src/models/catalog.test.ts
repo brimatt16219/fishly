@@ -137,7 +137,10 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'flint-organ': 1400,
   'flint-splash': 2300,
   'flint-wreck': 2400,
-  // Two rods of Thunderhearth with a hoop or a storm on them.
+  // Rods of Thunderhearth with a bundle, a hoop or a storm on them, a jar with one in it, and the storm itself.
+  'stand-back-rod': 900,
+  'back-stormjar': 680,
+  'moment-tempest': 830,
   'happy-medium-rod': 1300,
   'twice-in-one-place-rod': 1250,
   // Two people of Longwhile who carry their work about with them.
@@ -491,7 +494,10 @@ describe('the model files', () => {
                         ? -2
                         : ofTitan
                           ? -1.4
-                          : -1;
+                          : // Drops of glass on threads, hung over the Ringing Pool.
+                            model.name === 'ringing-drops'
+                            ? -3
+                            : -1;
             expect(lowY).toBeGreaterThanOrEqual(least);
             expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : ofGiant ? 11 : 10);
           } else if (model.sits === 'air') {

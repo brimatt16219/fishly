@@ -63,6 +63,8 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   weighhouse: { x: -545, z: -367 },
   quarterholm: { x: -545, z: -367 },
   'upturned-glass': { x: -545, z: -367 },
+  // From the landing below Emberwick.
+  thunderhearth: { x: 753, z: -352 + 86 },
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },
