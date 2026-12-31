@@ -37,6 +37,15 @@ export const POOL_WORDS: Readonly<Record<EnchantPool, string>> = {
   unwritten: 'unwritten enchants, which fill both slots',
 };
 
+/** The same on one line of a row, which is some 24 letters wide. */
+export const POOL_SHORT: Readonly<Record<EnchantPool, string>> = {
+  plain: 'Plain enchants',
+  strong: 'Strong enchants',
+  bargain: 'Each has its price',
+  second: 'For the second slot',
+  unwritten: 'Fills both slots',
+};
+
 export const enchantOf = (id: string | undefined): Enchant | undefined =>
   id === undefined ? undefined : ENCHANTS.find((one) => one.id === id);
 

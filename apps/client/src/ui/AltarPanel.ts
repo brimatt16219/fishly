@@ -11,7 +11,7 @@ import {
   enchantLines,
   enchantOf,
   goesFor,
-  POOL_WORDS,
+  POOL_SHORT,
   stillToCome,
   warningLines,
   wornLines,
@@ -175,7 +175,7 @@ export class AltarPanel extends ListPanel {
       thing: { kind: 'rod', id: this.options.rodInUse() },
       details: [
         ...(lines.length > 0 ? lines : ['Wears no enchant']),
-        ...(second ? ['A Star Relic opens its second slot'] : []),
+        ...(second ? ['2nd slot: a Star Relic'] : []),
         ...(isFull ? ['It fills both slots'] : []),
       ],
     };
@@ -204,7 +204,7 @@ export class AltarPanel extends ListPanel {
       name,
       thing: { kind: 'relic', id },
       count: `x${held.toLocaleString('en-GB')}`,
-      details: [`${left} of ${all} still to come`, `One of the ${POOL_WORDS[relic.pool]}`],
+      details: [`${left} of ${all} to come`, POOL_SHORT[relic.pool]],
       packs: [give, see],
     };
   }
@@ -212,14 +212,14 @@ export class AltarPanel extends ListPanel {
   /** What stands before giving a relic here, besides having one. */
   private whyLocked(relic: Relic): string | undefined {
     if (this.options.level() < relic.level) {
-      return `${this.isTable ? 'The table' : 'The altar'} takes it from level ${relic.level}`;
+      return `From level ${relic.level}`;
     }
     if (!this.isTable) {
-      return relic.onlyAtTable ? 'Only the table at Duskquill Castle takes it' : undefined;
+      return relic.onlyAtTable ? 'Only at Duskquill Castle' : undefined;
     }
     const { low, high } = this.options.lessons();
-    if (relic.onlyAtTable && !high) return 'First comes the lesson in higher enchanting';
-    return relic.onlyAtTable || low ? undefined : 'First comes the lesson in enchanting';
+    if (relic.onlyAtTable && !high) return 'Pass Higher Enchanting';
+    return relic.onlyAtTable || low ? undefined : 'Pass Enchanting first';
   }
 
   /** Every enchant a relic may bring, those still to come first. */
@@ -327,7 +327,7 @@ export class AltarPanel extends ListPanel {
         name,
         thing: { kind: 'relic', id },
         count,
-        details: [`You have ${bag.pouch[id] ?? 0}`, `One of the ${POOL_WORDS[relic.pool]}`],
+        details: [`You have ${bag.pouch[id] ?? 0}`, POOL_SHORT[relic.pool]],
         packs: PACKS.map((many) =>
           this.buyButton(`Buy ${many}`, `${many} ${name}`, sold.price * many, () =>
             this.options.request({ type: 'buy', relicId: id, count: many }),

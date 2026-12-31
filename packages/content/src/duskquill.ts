@@ -106,7 +106,7 @@ const SCHOOL: SchoolRules = {
     {
       id: 'signs',
       name: 'Enchanting',
-      words: 'Look at the sign. Then draw it from memory, point by point, the way it was drawn.',
+      words: 'Look at the sign. Then draw it from memory, in the same order.',
       person: 'philippa-quire',
       at: { room: SCRIPTORIUM, x: 5, z: -3.4, reach: 1.7 },
       needs: taught(2),
@@ -116,8 +116,7 @@ const SCHOOL: SchoolRules = {
     {
       id: 'kettle',
       name: 'Potions',
-      words:
-        'Hold it on the fire, and let go before it is right. It goes on for a moment by itself.',
+      words: 'Hold it on the fire. Let go early: it goes on heating by itself.',
       person: 'bartholomew-scald',
       at: { room: STILLROOM, x: 0, z: -3.4, reach: 1.7 },
       needs: taught(3),

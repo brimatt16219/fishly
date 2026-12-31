@@ -305,7 +305,10 @@ export class SchoolPanel extends ListPanel {
     const ratio = window.devicePixelRatio;
     const isPair = task.by === 'sky';
     const room = Math.min(this.scroller.clientWidth || BOARD * 2, WIDEST) * ratio;
-    const scale = Math.max(1, Math.floor(room / (BOARD * (isPair ? 1.55 : 1.2)))) / ratio;
+    // The whole board has to be in sight at once: nobody can scroll while drawing on it.
+    const height = (this.scroller.clientHeight || WIDEST) * ratio;
+    const most = Math.min(room / (BOARD * (isPair ? 1.55 : 1.2)), height / BOARD);
+    const scale = Math.max(1, Math.floor(most)) / ratio;
     showBoard(this.canvas, this.drawing(task), scale);
     if (task.by === 'sky') {
       const small = Math.max(1, Math.floor((scale * ratio) / 2)) / ratio;
