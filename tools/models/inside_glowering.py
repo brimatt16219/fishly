@@ -185,7 +185,7 @@ def curtain(m, v):
     for i in range(count // 3):
         x, z = fold((i + 0.5) / (count // 3))
         m.rock(0.5 + 0.3 * dice(i, v, 8), 0.3, 1).turn(i * 60).at(x + 0.3 * (-1) ** i, -0.15, z + 0.4 * (-1) ** i).paint(("glRock", "glRockDark", "glRockLight")[i % 3])
-    m.light(0, 2.5, 1.5)
+    m.light(0, 2.5, 1.5 if v != 2 else 1.3)
     m.stands(long * 0.9, 2.4)
 
 
@@ -398,7 +398,7 @@ def points_great(m, v):
     glow.put(m, "flame")
     for i in range(6):
         m.rock(0.8 + 0.7 * dice(i, v), 0.3, 1).turn(i * 61).at((i - 2.5) * 1.9, -0.2, 1.8 + 0.9 * dice(i, v, 2)).paint(("glWarm", "glWarmDark", "glWarmLight")[i % 3])
-    m.light(0, 2.4, 4)
+    m.light(0, 2.4, 4 if v == 0 else 3.6)
     m.stands((8.6, 7.4, 7)[v], 5)
 
 
@@ -759,7 +759,7 @@ def opal(m, v):
     cluster(glow, 3, 0, 2.2, "amber", 4, 5, 1.6, 0.24, 0.9, 0.6, "coral")
     cluster(glow, -3.2, 0, 1.8, "magenta", 5, 5, 1.4, 0.22, 0.9, 0.6, "coral")
     glow.put(m, "flame")
-    m.light(0, 2.6, 3.6)
+    m.light(0, 2.6, 2.9)
     m.light(-3.4, 2, 1.4)
     m.stands(6.6, 5.4)
 
@@ -857,7 +857,7 @@ def stump(m, v):
         crystal(glow, (-2.8, 0.55, 0), (1, 0.05, 0.12), 5.6, 0.8, FROST[2], 25, 6, 0.1)
     cluster(glow, 0.3, 0, 0.8, "ice", v + 40, 6, 1.4, 0.2, 0.9, 1.0, "amber")
     glow.put(m, "flame")
-    m.light(0, 2, 1.4)
+    m.light(0, 2 if v != 2 else 1.4, 1.4)
     m.stands(*((2.4, 2.4), (2.2, 2.2), (5.6, 1.8))[v])
 
 

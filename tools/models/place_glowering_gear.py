@@ -29,7 +29,7 @@ def not_that_way(m, v):
     """
     shaft(m, 0.056, 0.026, ["glRockLight", "glRock", "glRockLight"])
     glow = Faces()
-    top, low, z0, z1 = -0.05, -0.48, 0.9, 1.5
+    top, low, z0, z1 = -0.05, -0.36, 0.9, 1.5
     m.box(0.07, 0.07, z1 - z0 + 0.12).at(0, top - 0.03, (z0 + z1) / 2).paint("wetCopper")
     for z in (z0, z1):
         m.box(0.08, top - low + 0.02, 0.07).at(0, low, z).paint("wetCopper")
@@ -39,18 +39,18 @@ def not_that_way(m, v):
     for i in range(4):
         z = z0 + 0.12 + i * 0.12
         if v == 0:
-            along(glow, ((0, top - 0.04, z), (0, low - 0.16, z)), 0.036, "teal", i)
+            along(glow, ((0, top - 0.04, z), (0, low - 0.12, z)), 0.036, "teal", i)
         else:
             m.box(0.03, 0.05, 0.03).at(0, top - 0.08, z).paint("iron")
     if v == 0:
-        for y in (-0.2, -0.34):
+        for y in (-0.16, -0.26):
             m.box(0.05, 0.035, z1 - z0).at(0, y, (z0 + z1) / 2).paint("iron")
     # The wheel that lets it down, and its rope along the shaft.
     m.cylinder(0.11, 0.05, 9).tilt(z=90).at(0.1, 0.06, 0.62).paint("glSleeper")
     for i in range(4):
         m.box(0.03, 0.26, 0.035).tilt(x=i * 45).at(0.115, 0.06, 0.62).paint("wetCopper")
     stick(m, (0.66, 0.15), (z0, 0.05), "rope", 0.014, 0.014, 3, 0.07, 0.0)
-    crystal(glow, (0, 0.0, TIP - 0.12), (0, 0.4, 1), 0.2, 0.045, "teal", 7, 5)
+    crystal(glow, (0, 0.0, TIP - 0.12), (0, 0.4, 1), 0.125, 0.04, "teal", 7, 5)
     glow.put(m, "flame")
     grip(m, "glSleeper", 0.064)
     for z in (-0.2, 0.08):
@@ -61,22 +61,22 @@ def not_that_way(m, v):
 @rod("on-second-thoughts-rod")
 def second_thoughts(m, v):
     """A shaft that sets off one way, thinks better of it and goes the other; a signpost with two arms that disagree, and the lever of some points for a handle."""
-    path = [(0.12, 0), (0.42, 0.02), (0.68, 0.17), (0.92, 0.24), (1.14, 0.13), (1.36, -0.1), (1.6, -0.12), (TIP, 0)]
+    path = [(0.12, 0), (0.42, 0.02), (0.68, 0.17), (0.92, 0.24), (1.14, 0.13), (1.36, -0.1), (1.6, -0.12), (TIP - 0.011, 0)]
     bent(m, path, ["glSleeper", "plankDark"], 0.06, 0.03, 6)
     glow = Faces()
     # The way it did not go: a stump at every corner, lit where it was cut.
     for (z, y), (dz, dy) in (((0.92, 0.24), (0.2, 0.12)), ((1.36, -0.1), (0.18, -0.13))):
         stick(m, (z, y), (z + dz, y + dy), "glSleeper", 0.04, 0.032, 5)
         along(glow, ((0, y + dy * 0.9, z + dz * 0.9), (0, y + dy * 1.7, z + dz * 1.7)), 0.04, "amber", 2)
-    stick(m, (0.62, 0.12), (0.62, 0.52), "wetCopper", 0.025, 0.02, 5)
-    for y, way, colour in ((0.44, 1, "glowAmber"), (0.31, -1, "glowRose")):
+    stick(m, (0.62, 0.12), (0.62, 0.4), "wetCopper", 0.025, 0.02, 5)
+    for y, way, colour in ((0.35, 1, "glowAmber"), (0.23, -1, "glowRose")):
         z = 0.62
         plate(m, [(z - way * 0.06, y + 0.05), (z + way * 0.24, y + 0.05), (z + way * 0.33, y), (z + way * 0.24, y - 0.05), (z - way * 0.06, y - 0.05)], colour, 0.035)
-    crystal(glow, (0, 0.5, 0.62), (0, 1, 0), 0.15, 0.04, "amber", 5, 5)
+    crystal(glow, (0, 0.38, 0.62), (0, 1, 0), 0.11, 0.04, "amber", 5, 5)
     glow.put(m, "flame")
     grip(m, "bootLeather", 0.062)
     # The lever of the points: a loop of iron at the butt.
-    bent(m, [(-0.28, 0.0), (-0.42, 0.06), (-0.52, -0.02), (-0.44, -0.12), (-0.28, -0.05)], "iron", 0.028, 0.028, 5)
+    bent(m, [(-0.28, 0.0), (-0.38, 0.06), (-0.46, -0.02), (-0.4, -0.12), (-0.28, -0.05)], "iron", 0.028, 0.028, 5)
     ring_on(m, 0.1, "wetCopper", 0.075, 0.05)
     reel(m, "wetCopperDark", "glowAmber", 0.11, 0.28, -0.15)
 
@@ -125,13 +125,14 @@ def up_all_night(m, v):
     """
     shaft(m, 0.058, 0.026, ["glDeep", "glDeepLight", "glDeep"])
     glow = Faces()
-    n, z0, z1 = 15, 0.5, 1.78
+    n, z0, z1 = 15, 0.5, 1.74
     fold = lambda i: 0.055 * math.sin(i * 1.25)
-    drop = lambda i: 0.2 + 0.36 * math.sin(math.pi * (i + 1.5) / (n + 3)) ** 0.8 + 0.07 * math.sin(i * 1.9)
+    # It hangs under the first half of the shaft and stands on the second, as a curtain does that turns over in the wind.
+    drop = lambda i: 0.42 * math.cos(math.pi * i / n) + 0.05 * math.sin(i * 2.3)
     bands = ((0, 0.2, ("violet", 0)), (0.2, 0.45, ("violet", 1)), (0.45, 0.7, ("ice", 1)), (0.7, 0.9, ("dawn", 1)), (0.9, 1.0, ("dawn", 2)))
     for i in range(n):
         for t0, t1, (family, k) in bands:
-            p = lambda e, t: (fold(e) * (0.4 + t), -0.03 - drop(e) * t, z0 + (z1 - z0) * e / n)
+            p = lambda e, t: (fold(e) * (0.4 + t), -drop(e) * t, z0 + (z1 - z0) * e / n)
             colour = FAMILIES[family][max(0, k - (1 if i % 3 == 1 and k else 0))]
             for s in (-1, 1):
                 glow.add(colour, [p(i, t0), p(i + 1, t0), p(i + 1, t1), p(i, t1)], (s, 0, 0))
@@ -140,10 +141,10 @@ def up_all_night(m, v):
         r = 0.058 - 0.032 * i / 9
         crystal(glow, (math.cos(a) * r * 0.8, abs(math.sin(a)) * r * 0.8, z), (math.cos(a), abs(math.sin(a)), 0.2), 0.06, 0.018, "ice", i, 4)
     # Its tip: one clear point with five small ones round it.
-    crystal(glow, (0, 0, TIP - 0.14), (0, 0.15, 1), 0.36, 0.06, "ice", 3, 6)
+    crystal(glow, (0, 0, TIP - 0.2), (0, 0.1, 1), 0.2, 0.05, "ice", 3, 6)
     for i in range(5):
         a = i / 5 * math.tau
-        crystal(glow, (0.03 * math.cos(a), 0.03 * math.sin(a), TIP - 0.12), (math.cos(a) * 0.7, math.sin(a) * 0.7, 1), 0.18, 0.03, ("violet", "dawn")[i % 2], i, 5)
+        crystal(glow, (0.03 * math.cos(a), 0.03 * math.sin(a), TIP - 0.24), (math.cos(a) * 0.7, math.sin(a) * 0.7, 1), 0.14, 0.03, ("violet", "dawn")[i % 2], i, 5)
     glow.put(m, "flame")
     for part in crescent(m, 0.36, 0.14, 0.13, "crownGoldLight", 0.05, 0.42, 120, 8, 20):
         part.use("glow")

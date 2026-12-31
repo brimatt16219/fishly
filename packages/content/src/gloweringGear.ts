@@ -93,9 +93,9 @@ export const GLOWERING_RODS: readonly Rod[] = [
     soldIn: 'far-isles',
     price: 3_400_000,
     level: 146,
-    stats: { lure: 94, luck: 332, control: 34, calm: 34, strength: 200_000 },
+    stats: { lure: 90, luck: 340, control: 34, calm: 34, strength: 200_000 },
     gives: {
-      heavier: 2.3,
+      heavier: 2.2,
       second: 0.2,
       moments: [
         {
