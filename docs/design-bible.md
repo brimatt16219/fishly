@@ -425,6 +425,7 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The Long Ice:** a lake that is walked on. With a saw one cuts a hole at one of five marks and has it for five minutes. While another season lies there the lake is a shallow to wade through, and the holes stand open.
 - **The hour that is not there:** at noon the tower strikes twelve, and then once more. For a minute, which is an hour of the game, a door stands in the leg toward spring. Behind it is everything for which nobody had the time. One may stay as long as one likes and always goes out again.
 - **High ground in every quarter,** walked up by broad stairs. Winter is a fell in two steps, with horns of rock over it, a frozen fall and arches of ice. Spring goes down to the bay in two terraces, with a brook and small falls. Summer is a high meadow with a cliff, dunes and a lagoon. Autumn is a ridge that a gorge cuts in two, with a roofed bridge. The tower stands on a round court with steps to its four roads. Turning the seasons changes none of it.
+- **Holes in the ice are small,** so a throw towards one slips over the ice and into it.
 - **Something great to each,** in the tower's cream stone, midnight blue and gold: a frozen carousel of fish on the crown of the fell; a clock of eight bowls that fill, tip and pour; a sundial 11 m high, whose real shadow falls on the right hour; a hall of pendulums, no two of one length.
 - **The gates of time:** over each road stands an arch that wears one season on one side and the next on the other, with a clock in it.
 - **Time lies about:** cogs half sunk in grass and ice, a few of them turning, clock faces in the paving, and pieces of the island that hang in the air round the tower.
@@ -2199,6 +2200,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **The Cornerstone** has a bar 35% wider that starts and stops 38% slower. Its Control is only 4: with that of its level, the bar would be so wide that it lands nearly every fish by itself, and a test watches for it. Four seconds on the fish without a slip bring a dressed stone down on it: 2.4 seconds, and the fish stops for one.
 - **Shall We** brings up two shadows five seconds before the bite. The second button says which of them is to have the bait. The page is told what any bite tells, how big and how it moves, and never which fish. Whoever pulls in the line after looking waits longer for the next bite, so nobody looks at pair after pair for nothing.
 - **The Pretender** has a dark fish swimming round the light one. 1.4 seconds on the light one and clear of the dark one bring 1.4 more; 1.1 seconds over the dark one cost 0.7 and it goes off to the other side. It swims the same dance on every cast, so it tells nothing.
+
+**Built, the four of Longwhile** (task 5.141; the four kinds decided, names, levels, ways and numbers proposed), measured in the same way, where Slowfrost brings 22,920 and A Fine Point 25,160:
+
+| Rod                              | Level | Lure / luck / Control / Calm / kg | Coins an hour | Its way                            |
+| -------------------------------- | ----- | --------------------------------- | ------------- | ---------------------------------- |
+| Dark at Noon, showpiece          | 128   | 90 / 320 / 32 / 34 / 150,000      | 26,590        | 2,600,000 coins in the Spare Hour  |
+| All Year Round, shop             | 73    | 66 / 170 / 27 / 27 / 30,000       | 15,040        | 340,000 coins at Barley Latterday's |
+| In That Order, tale              | 104   | 84 / 252 / 32 / 33 / 72,000       | 18,570        | The Hour Nobody Had                |
+| Left With a Neighbour, the fourth | 92    | 80 / 232 / 31 / 31 / 50,000       | 16,060        | To Whoever Is In, an errand        |
+
+- **Dark at Noon** is a flat stone sundial until an eclipse, natural or wished for, opens it. Then Lure rises by 45, Control falls by 14, fish are heavier, the chance of a second fish is 15 points higher and 12% of catches wear its solar coat. The numbers above are an average over all weathers.
+- **All Year Round** is another rod in each season: more Lure and falling petals in spring, heavier fish in summer, more luck and a wave of leaves in autumn, more Calm and Control in winter.
+- **In That Order** has three lamps on the track, to be touched in their order: 2.2 seconds of progress, and the fish stops for 1.2.
+- **Left With a Neighbour** drops parcels on the track, 1.8 seconds each. After every ninth catch a real one, with 260 to 700 coins, lands on the shore near by for four minutes.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
