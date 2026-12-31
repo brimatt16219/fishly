@@ -10,7 +10,7 @@ import { JAW } from './maps/emberjawCaldera.ts';
 import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
 import { byRibs, LEVEL as REACH } from './places/frostspireReach/at.ts';
-import { QUARTERHOLM_AT } from './places/quarterholm.ts';
+import { onQuarterholm } from './places/quarterholm.ts';
 import { KETTLE, KETTLE_ROCK_AT } from './places/simmerdown/at.ts';
 import { SEA } from './sea.ts';
 import { PRONG_DEED } from './stormTale.ts';
@@ -621,7 +621,7 @@ export const DEEDS: readonly Quest[] = [
           by: 'find',
           label: 'Quench the rod',
           reach: 2.4,
-          spots: [{ id: 'freezes', x: QUARTERHOLM_AT.x - 9.4, y: LAWN, z: QUARTERHOLM_AT.z - 7.2 }],
+          spots: [{ id: 'freezes', ...onQuarterholm(-9.4, -6.2), y: LAWN }],
           reads: [
             'A crack runs out over the ice as far as the summer, and comes back. Ninety-nine. You say it aloud, politely.',
             '"Shut the season behind you," says Tobit Candlemas. There is a hole in his ice, the exact shape of a rod.',

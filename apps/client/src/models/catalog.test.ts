@@ -75,6 +75,18 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-burnishaw-yard': 2000,
   // The Compromise of Hollowkeel: one ship as long as a street, in a few great pieces.
   'islet-hollowkeel-ship': 1500,
+  // Longwhile: what each quarter has built to the time, of which there is one each, and four gates.
+  'islet-longwhile': 2700,
+  // Old Punctual, 108 m high with a clock on every side, seen from far out at sea.
+  'islet-longwhile-tower': 17_800,
+};
+/** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
+const MOST_BY_LAND: Readonly<Record<string, number>> = {
+  'isle-longwhile-tower': 12_400,
+  'isle-longwhile-west': 9000,
+  'isle-longwhile-east': 7500,
+  'isle-longwhile-winter': 7700,
+  'isle-longwhile-spring': 6800,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
@@ -105,6 +117,16 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'gable-tavern': 2400,
   // and the landmark, nine houses in one model as high as a lighthouse, of which there is one.
   'gable-tall-story': 7100,
+  // The great face of Old Punctual from within, as wide as its room.
+  'dial-face': 1700,
+  // Rods with a season, a sun or a sky full of signs on them: one in the hand, and never many at once.
+  'all-year-round-rod': 1200,
+  'in-that-order-rod': 950,
+  'dark-at-noon-rod': 900,
+  'moment-leafwave': 620,
+  // Two people of Longwhile who carry their work about with them.
+  'townsfolk-peony-quartermain-head': 700,
+  'townsfolk-casimir-chime': 620,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -215,7 +237,7 @@ describe('the model files', () => {
           expect(triangles).toBe(version.triangles);
           expect(triangles).toBeLessThanOrEqual(
             model.name.startsWith('isle-') || isShell(model.name)
-              ? MOST_TRIANGLES_OF_LAND
+              ? (MOST_BY_LAND[model.name] ?? MOST_TRIANGLES_OF_LAND)
               : model.group.startsWith('inside-')
                 ? (MOST_BY_MODEL[model.name] ?? MOST_TRIANGLES_INDOORS)
                 : (MOST_BY_MODEL[model.name] ?? MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
@@ -253,7 +275,7 @@ describe('the model files', () => {
             /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
               model.name,
             );
-          if (isShell(model.name)) {
+          if (isShell(model.name) && model.group !== 'inside-longwhile') {
             // Built at the height it lies at, round the middle of its room.
             // The isles of the Dangles hang in the air, with all their rock under them. The pool the Half-Pint lies in is the
             // deepest of the others, but for the halls of Candlemouth and Doubtful Isle, and Enough, which hold whole boats.
@@ -274,6 +296,16 @@ describe('the model files', () => {
             const isGreat = model.name === 'grace-dome' || model.name === 'grace-tree';
             expect(lowY).toBeGreaterThanOrEqual(-6.6);
             expect(highY).toBeLessThanOrEqual(isGreat ? 75 : 12);
+          } else if (/^(islet|inside)-longwhile(-|$)/.test(model.group)) {
+            // High ground in every quarter, a tower of 108 m, and the horns behind the Fell. Its cogs are
+            // half in the ground, its pendulums hang, and its clocks from within have the island under them.
+            const isWithin = model.group === 'inside-longwhile';
+            expect(lowY).toBeGreaterThanOrEqual(
+              model.name === 'while-pendulum' ? -15 : isWithin ? -14 : -6.6,
+            );
+            expect(highY).toBeLessThanOrEqual(
+              model.name === 'while-tower' ? 110 : isWithin ? 22 : 18,
+            );
           } else if (/^(isle-highlorn|lorn)-/.test(model.name)) {
             // A mountain in terraces, so that most of its parts begin far above the sea, and a sea of clouds
             // against it that reaches from there down to the water. Stones and cairns are bedded in the snow.

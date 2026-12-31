@@ -463,6 +463,13 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
   'fleece-dace': 'You let it go, and could not say which cloud it was. It knew that you would not.',
   'updraught-ray': 'You held still for so long that it rested on your line. Neither of you moved.',
   'cold-front': 'You felt it turn before the wind did. It has begun to nod to you, from far off.',
+  cogtooth: 'You let it go, and somewhere above you a very large wheel went on by one tooth.',
+  minuteling: 'That makes sixty. You have had an hour out of that lake, and it has not noticed.',
+  frostdial: 'You turned it round, only once, to see. The needle of your compass went with it.',
+  'turncoat-trout':
+    'It put on its best for you: all four at once. It looked dreadful. You said so, kindly.',
+  'the-thirteenth-stroke':
+    'You did not count this time. You only listened. It stayed a little longer.',
   'curtsey-minnow':
     'It went down a little lower for you than for the others. You have been noticed.',
   'dance-card': 'There was one line free on it, at the very end. It has your name there now.',

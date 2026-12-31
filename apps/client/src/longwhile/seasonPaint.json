@@ -1,0 +1,92 @@
+{
+  "whileTurf": {
+    "summer": "meadow",
+    "autumn": "autumnTurf",
+    "winter": "snow"
+  },
+  "whileTurfDeep": {
+    "summer": "meadowDark",
+    "autumn": "autumnTurfDeep",
+    "winter": "snowShade"
+  },
+  "whileTurfPale": {
+    "summer": "meadowGold",
+    "autumn": "autumnTurfPale",
+    "winter": "snowBright"
+  },
+  "whileSand": {
+    "summer": "sand",
+    "autumn": "autumnShore",
+    "winter": "iceSheet"
+  },
+  "whileSandDeep": {
+    "summer": "lagoonSand",
+    "autumn": "leafLitter",
+    "winter": "snowShade"
+  },
+  "whilePath": {
+    "summer": "summerPath",
+    "autumn": "autumnPath",
+    "winter": "marbleLight"
+  },
+  "whilePathEdge": {
+    "summer": "summerPathEdge",
+    "autumn": "autumnPathEdge",
+    "winter": "snowBright"
+  },
+  "whileLeaf": {
+    "summer": "leaves",
+    "autumn": "autumnRusset",
+    "winter": "snow"
+  },
+  "whileLeafDeep": {
+    "summer": "hallLeaf",
+    "autumn": "autumnWine",
+    "winter": "frostLeaf"
+  },
+  "whileLeafPale": {
+    "summer": "leavesLight",
+    "autumn": "autumnFaded",
+    "winter": "snowBright"
+  },
+  "whileBloom": {
+    "summer": "paintWhite",
+    "autumn": "autumnFaded",
+    "winter": "snowBright"
+  },
+  "whileBloomTwo": {
+    "summer": "sunGold",
+    "autumn": "maple",
+    "winter": "iceBlue"
+  },
+  "whileDrift": {
+    "summer": "wheat",
+    "autumn": "autumnLitter",
+    "winter": "snowBright"
+  },
+  "whileIce": {
+    "summer": "poolTurquoise",
+    "autumn": "autumnIce",
+    "winter": "iceSheet"
+  },
+  "whileIcePale": {
+    "summer": "poolMint",
+    "autumn": "fenMossSun",
+    "winter": "snowBright"
+  },
+  "whileBed": {
+    "summer": "poolTurquoise",
+    "autumn": "emberMid",
+    "winter": "iceDeep"
+  },
+  "whileBedDeep": {
+    "summer": "poolDeep",
+    "autumn": "bogWood",
+    "winter": "iceBlack"
+  },
+  "whileBank": {
+    "summer": "rockLight",
+    "autumn": "leafLitterDark",
+    "winter": "iceBlue"
+  }
+}

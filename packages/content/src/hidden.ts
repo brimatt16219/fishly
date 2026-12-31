@@ -64,6 +64,7 @@ import { HIGHLORN_HIDDEN } from './places/highlornTale.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { LENDING_HIDDEN, LENDING_TITLES } from './places/lendingFolk.ts';
 import { LODESTONE_HIDDEN } from './places/lodestoneFolk.ts';
+import { LONGWHILE_HIDDEN } from './places/longwhileTale.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
@@ -216,6 +217,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...BURNISHAW_HIDDEN,
   ...HIGHLORN_HIDDEN,
   ...GRACEFALL_HIDDEN,
+  ...LONGWHILE_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

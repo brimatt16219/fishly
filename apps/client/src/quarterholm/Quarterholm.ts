@@ -1,6 +1,6 @@
-import { QUARTERS, SEA, type Season, WEATHER } from '@fishly/content';
+import { QUARTERS, type Season, WEATHER } from '@fishly/content';
 import { BASIN, VANE } from '@fishly/content/lanternquay';
-import { placeSky, type YearMessage } from '@fishly/shared';
+import type { YearMessage } from '@fishly/shared';
 import { vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { QuarterEffect } from '../audio/quarterholmRecipes';
@@ -8,7 +8,7 @@ import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
 import { glows } from '../render/glow';
-import { LIES, MIDDLE, SEEN_WITHIN } from './seasons';
+import { LIES, MIDDLE, SEEN_WITHIN, seasonHere } from './seasons';
 
 /** The stones of the lid in the order of their model's versions. The same again, lit, come after them. */
 const STONES = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -29,6 +29,8 @@ const PER_SEASON = LIGHTS / STONES.length;
 const LIGHTS_OUT = 2.57;
 /** With this many seconds left the player is told. */
 const NEARLY = 30;
+/** So far out a line between two seasons gives its note. */
+const STEPS_WITHIN = 100;
 /** Within this of the middle a player hears of the lid. */
 const TOLD_WITHIN = 26;
 /** Seconds between two sparks that go round over the open basin, and between two notes of the lines. */
@@ -193,7 +195,7 @@ export class Quarterholm {
 
   private build(): Quarterholm['built'] {
     const { models } = this.options;
-    if (!models.holds(`islet-${QUARTERS.place}`)) return undefined;
+    if (!models.holds('islet-quarterholm')) return undefined;
     const stones = STONES.map((season, version) => {
       const holder = new THREE.Group();
       const angle = LIES[season];
@@ -266,7 +268,7 @@ export class Quarterholm {
 
   /** A line gives a note as it is stepped over: each season its own, so that a walk round is a tune. */
   private stepOver(seconds: number, player: THREE.Vector3, away: number): void {
-    const here = away < 25 ? placeSky(SEA, player.x, player.z).season : undefined;
+    const here = away < STEPS_WITHIN ? seasonHere(player.x, player.z) : undefined;
     const before = this.stood;
     this.stood = here;
     if (!here || !before || here === before || seconds < this.notedAt + NOTE_REST) return;

@@ -66,6 +66,8 @@ export interface Opens {
   slab?: true;
   /** The bed of the Plughole, while somebody has the plug out (`undertow.ts`). */
   plug?: true;
+  /** The thirteenth door of Longwhile: for an hour of the game after noon (`longwhile.ts`). */
+  thirteenth?: true;
   /** This book of the Lending Rocks out in their name (`lending.ts`). Until then its door is not there at all. */
   book?: BookId;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */

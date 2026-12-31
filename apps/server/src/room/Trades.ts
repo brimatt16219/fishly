@@ -217,6 +217,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   draughts: false,
   line: false,
   harbour: false,
+  // And neither does what is done on Longwhile: `Longwhile.ts` lets nobody who trades take hold of anything.
+  longwhile: false,
   lock: false,
 };
 

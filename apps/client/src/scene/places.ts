@@ -24,6 +24,7 @@ import * as THREE from 'three/webgpu';
 import { housesOf, type Shape } from '../behind/group';
 import type { HouseParts } from '../behind/Houses';
 import { forget, seenThrough } from '../behind/Loose';
+import { seasonPaint } from '../longwhile/SeasonPaint';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placed, Placement, Span } from '../models/ModelLibrary';
 import { isGrowth, type Thicket } from '../models/Thicket';
@@ -72,8 +73,17 @@ const FLAT: ReadonlySet<string> = new Set([
   'grace-grass',
 ]);
 /** Land that one walks under: the shell of the great dome of Gracefall, whose ribs are its second variant, and the arches in the sea off Highlorn. */
+const OVERHEAD = [
+  'isle-arch-span',
+  'while-tower',
+  'while-gate',
+  'while-pendulum-hall',
+  'while-covered-bridge',
+  'while-ice-arch',
+  'while-great-bowls',
+];
 const isOverhead = ({ model, variant }: Placement): boolean =>
-  (model === 'grace-dome' && variant === 0) || model === 'isle-arch-span';
+  (model === 'grace-dome' && variant === 0) || OVERHEAD.includes(model);
 
 /** What has more leaves than this share of it is a tree, and no house with ivy on it. */
 const LEAFY = 0.4;
@@ -100,6 +110,8 @@ export interface PlaceParts {
   grassAbove?: number;
   /** The colours of the grass at a spot, if it has its own, or nothing where none grows. */
   tuftsAt?: (x: number, z: number) => readonly number[] | undefined;
+  /** It is painted for spring, and wears the season of each quarter (`longwhile/SeasonPaint.ts`). */
+  dresses?: true;
   /** The side of a patch of grass that is drawn or left out as one, if less than a cell (`CELL`), in metres. */
   grassPatch?: number;
   /** Reeds grow along this waterline. */
@@ -202,7 +214,7 @@ const partsOf = (islet: Islet): PlaceParts => ({
   ...(islet.shines && { shines: islet.shines }),
   ...(islet.givesWay && { givesWay: true }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
-  ...(islet.id === QUARTERS.place && { tuftsAt }),
+  ...(islet.part?.of === QUARTERS.place && { tuftsAt, dresses: true }),
 });
 
 /** Every place in the sea that can be drawn, home first. */
@@ -524,6 +536,7 @@ export function* buildPlace(
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;
   }
+  if (place.dresses) yield* seasonPaint.dress(group);
   const land = [shore.group, cliffs.group, lawn.group];
   const plants =
     grown ??
@@ -534,6 +547,7 @@ export function* buildPlace(
       models,
       wind,
     ));
+  if (place.dresses) seasonPaint.dressPlants(plants);
   const houses = grouped.map(({ counts, things }) => ({
     counts,
     things: things.flatMap((thing) => {

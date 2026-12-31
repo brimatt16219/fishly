@@ -26,7 +26,7 @@ describe('the seasons as they are seen', () => {
       expect(look.saturation).toBeCloseTo(SEASON_LOOKS[season].saturation);
     }
     // Out at sea it is the real one's, itself.
-    expect(washed(0, 60)).toBe(SEASON_LOOKS.spring);
+    expect(washed(0, 220)).toBe(SEASON_LOOKS.spring);
   });
 
   it('never jump as a player walks over a line, or sails in', () => {

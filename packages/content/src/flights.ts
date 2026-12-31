@@ -203,6 +203,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'longwhile',
+    line: 'A year, all at once, and a day left over',
+    seconds: 6,
+    // In over summer and the round way, past winter, and up before the great hands.
+    stops: [
+      [44, 14, 56],
+      [-40, 16, -30],
+      [4, 40, 34],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -245,16 +256,6 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 0, -4],
     ],
   },
-  {
-    place: 'quarterholm',
-    line: 'A year, and a day left over',
-    seconds: 4.5,
-    stops: [
-      [12, 1.5, 5],
-      [-8, 1.5, -8],
-      [0, 1.5, 0],
-    ],
-  },
   // Round the rock with the rails, and down to the platform.
   // Up the ropes, and over the edge of the shelf.
   {
@@ -291,17 +292,6 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   // Once round the rock, which is the same on every side, and in at the crack.
-  // Over the blue in the neck, and along the half that shows best that it is sand.
-  {
-    place: 'upturned-glass',
-    line: 'Mind the time',
-    seconds: 4.6,
-    stops: [
-      [16, 7, 11],
-      [2, 3, 2],
-      [-13, 4.5, 6],
-    ],
-  },
   // In over the copper crowns, past two of the great trees, and down to the bench.
   {
     place: 'copperwood',
@@ -335,8 +325,6 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 2, 2],
     ],
   },
-  { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
-  { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 
   // Round the Caldera.
   {

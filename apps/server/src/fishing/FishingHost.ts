@@ -1566,13 +1566,15 @@ export class FishingHost {
 
   /** What the gear in use comes to in a water, at an hour, under a sky. */
   gearIn(
-    at: Pick<Water, 'area' | 'time' | 'weather'> & { season?: Season },
+    at: Pick<Water, 'area' | 'time' | 'weather'> & Partial<Pick<Water, 'season' | 'borrowed'>>,
     worn = this.worn(),
   ): Gear {
     const sky = weatherKind(this.options.content.weather, at.weather);
     const { area, time, season } = at;
     const cold = isCold(area, season);
-    return gearOf(worn, { area, time, sky, cold, streak: this.run });
+    // A garden with a season of its own is that season to a rod that goes by them.
+    const lies = at.borrowed?.season ?? season;
+    return gearOf(worn, { area, time, sky, cold, streak: this.run, ...(lies && { season: lies }) });
   }
 
   /** The same with nothing on the hook, for the line on a boss. */

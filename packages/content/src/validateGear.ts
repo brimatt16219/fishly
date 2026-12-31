@@ -180,6 +180,9 @@ function checkAbility(
     hearth,
     moments,
     forms,
+    parcels,
+    seasons,
+    wakes,
     hand,
     copies,
     gifts,
@@ -377,7 +380,30 @@ function checkAbility(
       checkGives(entry, gives, content);
     }
   }
-  const seen = allMoments({ ...(moments && { moments }), ...(forms && { forms }) });
+  if (parcels) {
+    entry.whole('gives.parcels.every', parcels.every, 5, 20);
+    entry.range('gives.parcels.stays', parcels.stays, 60, 600);
+    entry.whole('gives.parcels.coins.least', parcels.coins.least, 1, parcels.coins.most);
+    entry.whole('gives.parcels.coins.most', parcels.coins.most, 1, 3_000);
+    if (finds || tank || copies || gifts) entry.fail('counts its catches for more than one thing.');
+  }
+  for (const { name, gives: own } of Object.values(seasons ?? {})) {
+    entry.text('gives.seasons.name', name, LONGEST_NAME);
+    for (const by of Object.values(own.stats ?? {})) {
+      if (by < 0) entry.fail(`has a season that harms it: ${name}.`);
+    }
+    if (own.moments?.length !== 1) entry.fail(`has nothing to show in one season: ${name}.`);
+  }
+  if (wakes) {
+    checkGives(entry, wakes.gives, content);
+    // It sleeps for nearly all of its days, and then it may be more than any other for a while.
+    entry.range('gives.wakes.heavier', wakes.gives.heavier ?? 1, 1, 1.6);
+  }
+  const seen = allMoments({
+    ...(moments && { moments }),
+    ...(forms && { forms }),
+    ...(seasons && { seasons }),
+  });
   for (const [i, moment] of seen.entries()) checkMoment(entry, moment, `gives.moments.${i}`);
   if (new Set(seen.map(({ kind }) => kind)).size !== seen.length) {
     entry.fail('has two moments of one kind.');
@@ -475,6 +501,25 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
     const round = moment.holds + moment.count * moment.apart;
     if (moment.seconds * moment.count > round * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'signs') {
+    entry.whole(`${name}.count`, moment.count, 3, 3);
+    entry.range(`${name}.apart`, moment.apart, 0.1, 0.25);
+    entry.range(`${name}.rests`, moment.rests, 1, 8);
+    entry.range(`${name}.stays`, moment.stays, 3, 12);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    // Nobody touches three of them in less than a second and a half.
+    if (moment.seconds > (moment.rests + 1.5) * MOST_BROUGHT)
+      entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'eclipse') {
+    entry.range(`${name}.holds`, moment.holds, 2, 10);
+    entry.range(`${name}.lasts`, moment.lasts, 1, 6);
+    if (moment.seconds * moment.lasts > (moment.holds + moment.lasts) * MOST_BROUGHT) {
       entry.fail(`${name} brings too much.`);
     }
     return;

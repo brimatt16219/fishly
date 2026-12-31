@@ -1,4 +1,5 @@
 import {
+  type AreaId,
   type Boat,
   type HarbourLift,
   type HarbourRules,
@@ -33,17 +34,17 @@ const DRIFTS = 9;
 
 type Spot = { x: number; z: number };
 
-/** A carriage or the floor of a lift, as something that carries whoever is on it. */
-class HarbourBack extends Carrier {
+/** A carriage, the floor of a lift or a platform, as something that carries whoever is on it. */
+export class MovingBack extends Carrier {
   private readonly pose: () => Pose;
 
-  constructor(rules: HarbourRules, id: string, body: Boat, pose: () => Pose) {
+  constructor(area: AreaId, id: string, body: Boat, pose: () => Pose) {
     super({
       id,
       name: body.name,
       note: body.description,
       radius: 4,
-      area: rules.area,
+      area,
       body,
       girths: [],
       climb: -1,
@@ -126,13 +127,13 @@ export class Harbour {
     this.backs = [
       ...Array.from({ length: train.trains * train.carriages }, (_, i) => {
         const [one, carriage] = [Math.floor(i / train.carriages), i % train.carriages];
-        return new HarbourBack(rules, carriageId(one, carriage), train.body, () =>
+        return new MovingBack(rules.area, carriageId(one, carriage), train.body, () =>
           railway.pose(railway.carriage(railway.train(host.clock(), one).s, carriage)),
         );
       }),
       ...lifts.each.map(
         ({ id, x, z, facing }) =>
-          new HarbourBack(rules, liftId(id), lifts.body, () => ({ x, z, facing })),
+          new MovingBack(rules.area, liftId(id), lifts.body, () => ({ x, z, facing })),
       ),
     ];
   }

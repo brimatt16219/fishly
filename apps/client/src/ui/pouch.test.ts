@@ -98,6 +98,14 @@ describe('what gear gives, in words', () => {
       chest: 0.1,
       coins: { crate: { least: 90, most: 240 }, chest: { least: 1_100, most: 2_600 } },
     },
+    parcels: { every: 9, stays: 240, coins: { least: 260, most: 700 } },
+    seasons: {
+      spring: { name: 'In blossom', gives: { stats: { lure: 30 } } },
+      summer: { name: 'In full leaf', gives: { heavier: 1.2 } },
+      autumn: { name: 'In all colours', gives: { stats: { luck: 40 } } },
+      winter: { name: 'In the snow', gives: { stats: { calm: 8 } } },
+    },
+    wakes: { weather: 'eclipse', gives: { stats: { lure: 60 }, heavier: 1.3 } },
     tank: { every: 10, wait: 0.55, heavier: 1.2 },
     perfect: { stats: { lure: 26, luck: 74 }, heavier: 1.15 },
     half: {

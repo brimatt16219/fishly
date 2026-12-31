@@ -92,7 +92,7 @@ export interface ChartView {
 /** The names of the land at a spot, or none on water. */
 export type LandAt = (x: number, z: number) => readonly string[];
 /** The colour of the ground of a big island (`Grounds.ownColour`), or nothing for any other. */
-export type OwnColour = (names: readonly string[]) => number | undefined;
+export type OwnColour = (names: readonly string[], x: number, z: number) => number | undefined;
 
 /** The sea with every place in it and some water round them, in metres. */
 export function seaBounds(sea: SeaRules): { x: number; z: number; wide: number; high: number } {
@@ -233,12 +233,11 @@ export function placePicture(
   let some = false;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const names = landAt(
-        place.x + ((x - reach + 0.5) * metres) / times,
-        place.z + ((y - reach + 0.5) * metres) / times,
-      );
+      const spotX = place.x + ((x - reach + 0.5) * metres) / times;
+      const spotZ = place.z + ((y - reach + 0.5) * metres) / times;
+      const names = landAt(spotX, spotZ);
       if (names.length === 0) continue;
-      land[y * size + x] = own?.(names) ?? textured(landColour(names), x, y);
+      land[y * size + x] = own?.(names, spotX, spotZ) ?? textured(landColour(names), x, y);
       some = true;
     }
   }

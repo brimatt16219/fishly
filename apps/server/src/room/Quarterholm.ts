@@ -48,10 +48,16 @@ export class Quarterholm {
     water: { area: string; habitat: string },
     from: Spot,
     now: number,
+    /** By how many quarters the seasons have gone on, or had until just now (`Longwhile.ts`). */
+    shifts: readonly number[] = [0],
   ): YearMessage | undefined {
     const season = pondOf(this.rules, water);
     // Reaching over the line does not count.
-    if (!season || placeSky(this.sea, from.x, from.z).season !== season) return undefined;
+    const isThere = shifts.some(
+      (shift) =>
+        placeSky(this.sea, from.x, from.z, { hour: 0, weather: 'clear', shift }).season === season,
+    );
+    if (!season || !isThere) return undefined;
     const before = this.yearOf(id);
     const after = fishedSeason(this.rules, before, season, now);
     if (after === before) return undefined;

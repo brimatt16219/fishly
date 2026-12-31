@@ -139,6 +139,7 @@ export function pipsOf(
   if (gives.hand) return { kind: 'ship', lit: kept.turns, of: gives.hand.ship.clean };
   if (gives.copies) return { kind: 'page', lit: kept.turns, of: gives.copies.every };
   if (gives.gifts) return { kind: 'parcel', lit: kept.turns, of: gives.gifts.every };
+  if (gives.parcels) return { kind: 'parcel', lit: kept.turns, of: gives.parcels.every };
   if (gives.finds) return { kind: 'crate', lit: kept.turns, of: gives.finds.every };
   if (gives.tank) return { kind: 'steam', lit: kept.turns, of: gives.tank.every };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
@@ -284,6 +285,9 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
     words.push(
       `Clean at ${risk.times.join(' and ')}: ${now} of ${risk.most}${now > 0 ? `. ${stakes}` : ''}`,
     );
+  }
+  if (gives.parcels) {
+    words.push(`Catches until the post comes: ${Math.max(0, gives.parcels.every - kept.turns)}`);
   }
   if (gives.copies) {
     const { every } = gives.copies;

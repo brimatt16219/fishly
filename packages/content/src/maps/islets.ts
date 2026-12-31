@@ -45,7 +45,7 @@ export interface Islet {
   /** The model group its ground and buildings are in, loaded when a player comes near. */
   pack: string;
   /** For a part: the place it is of, and the ground it covers in the sea, from corner to corner. */
-  part?: { of: string; box: PlacePart['box'] };
+  part?: { of: string; box: PlacePart['box']; tall?: number };
   /** What is heard there now and then. */
   sounds?: readonly PlaceSound[];
   ground: readonly Placement[];
@@ -101,6 +101,8 @@ export interface Pool {
   cloud?: true;
   /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
   below?: true;
+  /** A hole in the ice: a throw that goes by its middle this near slips in (`WalkMap.runsOn`). */
+  slips?: number;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
@@ -205,7 +207,11 @@ const largePlace = ({ sea, area, parts, roads }: LargePlaceData): Islet[] =>
     return {
       ...bigIsland(groundOf(part, `${sea.id}/${part.id}`, area), sea),
       pack: `islet-${sea.id}-${part.id}`,
-      part: { of: sea.id, box: [minX + sea.x, minZ + sea.z, maxX + sea.x, maxZ + sea.z] },
+      part: {
+        of: sea.id,
+        box: [minX + sea.x, minZ + sea.z, maxX + sea.x, maxZ + sea.z],
+        ...(part.tall && { tall: part.tall }),
+      },
       // They run through all of its parts, and a map needs them once.
       ...(roads &&
         i === 0 && {

@@ -2577,4 +2577,97 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       art('g......A.....r./gg...AaA...rrr./g...AaaaA....r./bbbbbbbbbbbbbbb/.w.B.w.B.w.B.w.'),
     ],
   },
+
+  // ------------------------------------------------ Longwhile: what the hours are made of
+  // One twig, and all four on it: blossom, leaf, maple and frost.
+  'all-year-round-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'D',
+    fill: 'l',
+    grain: 't',
+    weave: WEAVE.slant,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..pp../.pPPp./..pp../..cc../.lcc../lLcc../.lcl../..clL./..ccl./..cc../.occ../oOcc../.oco../..coO./..cc../.icci./iWccWi/.icci.',
+    ),
+    crest: [
+      art(
+        '...p.......i.../..pWp..l..iWi../...p..lLl..i.../.o.c...c...c..o/oOoccccccccccoO/.o...c...c....o',
+      ),
+      art(
+        '...p.......i.../..pWp.....iWi../.o.p...l...i.../oOoc..lLl..c..o/.o.cccccccccooO/.....c...c....o',
+      ),
+    ],
+  },
+  // A red box, brown paper, and string.
+  'left-with-a-neighbour-rod': {
+    rim: 'b',
+    track: 'C',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.cloth,
+    mark: 'W',
+    fish: FISH.round,
+    cap: art(
+      '.rrrr./rRRRRr/rkkkkr/rRRRRr/rRwwRr/rRRRRr/.rrrr./..cc../..cc../.BBBB./BbwbbB/BwwwwB/BbwbbB/.BBBB./..cc..',
+    ),
+    crest: [
+      art(
+        '...g......BBB../...ggg...BbwbB./rrrrrrrr.BwwwB./rRRRRRRrrBbwbB./rkkkkkRrr.BBB../rRRRRRRrr..c...',
+      ),
+      art(
+        '........w.BBB../rrrrrrrrwBbwbB./rRRRRRRrrBwwwB./rkkkkkRrrBbwbB./rRRRRRRrr.BBB../ggg.g......c...',
+      ),
+    ],
+  },
+  // Three lamps, to be read from the left.
+  'in-that-order-rod': {
+    rim: 'A',
+    track: 'x',
+    rest: 'V',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.rungs,
+    mark: 'm',
+    fish: FISH.long,
+    cap: art(
+      '..GG../.BBBB./.gWWg./.gggg./.BBBB./..GG../.BBBB./.kkkk./.kkkk./.BBBB./..GG../.BBBB./.kkkk./.kkkk./.BBBB./..GG..',
+    ),
+    crest: [
+      art(
+        '..B....B....B../.BBB..BBB..BBB./.pWp..kkk..kkk./.ppp..kkk..kkk./.BBB..BBB..BBB./GGGGGGGGGGGGGGG/..w..w.w..www..',
+      ),
+      art(
+        '..B....B....B../.BBB..BBB..BBB./.pWp..gWg..kkk./.ppp..ggg..kkk./.BBB..BBB..BBB./GGGGGGGGGGGGGGG/..w..w.w..www..',
+      ),
+      art(
+        '..B....B....B../.BBB..BBB..BBB./.pWp..gWg..iWi./.ppp..ggg..iii./.BBB..BBB..BBB./GGGGGGGGGGGGGGG/..w..w.w..www..',
+      ),
+    ],
+  },
+  // The sun with something before it.
+  'dark-at-noon-rod': {
+    rim: 'o',
+    track: 'K',
+    rest: 'q',
+    fill: 'F',
+    grain: 't',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      '..t.../.ototo/.oyyo./oyKKyo/oKKKKo/oyKKyo/.oyyo./.o.t.o/..qq../.qVVq./.qVVq./..qq../..GG../.GddG./.GddG./..GG..',
+    ),
+    crest: [
+      art(
+        '......o.t.o..../...t.oyyyyo.t../....oyKKKKyo.../..ooyKKKKKKyoo./....yKKKKKKy.../..t.oyKKKKyo.../.....oyyyyo.t../...o..t.o......',
+      ),
+      art(
+        '....t..o..t..../.....oyyyyo.o../..o.oyKKKKyo.../....yKKKKKKyt../.ttoyKKKKKKyoo./....oyKKKKyo.../..o..oyyyyo..../....t..o..o....',
+      ),
+    ],
+  },
 };

@@ -59,6 +59,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'burnishaw', name: 'Burnishaw', x: 340, z: 580, radius: 118, levels: [45, 110] },
   { id: 'highlorn', name: 'Highlorn', x: 477, z: -114, radius: 89, levels: [15, 90] },
   { id: 'gracefall', name: 'Gracefall', x: -290, z: -582, radius: 108, levels: [80, 130] },
+  { id: 'longwhile', name: 'Longwhile', x: -545, z: -457, radius: 115, levels: [60, 130] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
@@ -73,14 +74,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
   { id: 'brushwork-cove', name: 'Brushwork Cove', x: -500, z: 400, radius: 30, levels: [55, 90] },
-  {
-    id: 'upturned-glass',
-    name: 'The Upturned Glass',
-    x: 640,
-    z: 420,
-    radius: 45,
-    levels: [70, 100],
-  },
   { id: 'overlock', name: 'The Overlock', x: 672, z: -120, radius: 45, levels: [80, 115] },
   // The second batch (`docs/research/m5-more-places.md`), the large ones first.
   {
@@ -172,7 +165,7 @@ export const SEA_MARKS: readonly Corner[] = [
   [-312, -40],
   [176, 248],
   [-260, 490],
-  [-560, -390],
+  [-610, -280],
   [240, 760],
   [960, -420],
   [-600, 860],

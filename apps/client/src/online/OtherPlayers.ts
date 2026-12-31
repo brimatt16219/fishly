@@ -33,7 +33,7 @@ import type { WorldAuras } from '../aura/WorldAuras';
 import { Hop } from '../boats/Hop';
 import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
-import { Character, type PartLibrary } from '../character/Character';
+import { Character, type PartLibrary, type RodSky } from '../character/Character';
 import { FishingLine, type Flown } from '../character/FishingLine';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 import { Following } from '../effects/auras/trails';
@@ -747,9 +747,9 @@ export class OtherPlayers {
     this.names.append(this.own.tag);
   }
 
-  /** The time of day, for rods that are another by night. */
-  setTime(time: TimeOfDay): void {
-    for (const { character } of this.others.values()) character.setTime(time);
+  /** The time of day, the season and the weather, for rods that are another in some of them. */
+  setSky(sky: RodSky): void {
+    for (const { character } of this.others.values()) character.setSky(sky);
   }
 
   /** Where the player's own feet are, for their own bubble. */

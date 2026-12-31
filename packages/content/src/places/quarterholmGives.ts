@@ -1,11 +1,8 @@
 import { LAWN, SAND } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
-import { QUARTERHOLM_AT } from './quarterholm.ts';
+import { MUD, onQuarterholm } from './quarterholm.ts';
 
-const at = (x: number, z: number) => ({
-  x: Math.round((QUARTERHOLM_AT.x + x) * 100) / 100,
-  z: Math.round((QUARTERHOLM_AT.z + z) * 100) / 100,
-});
+const at = onQuarterholm;
 const spot = (id: string, x: number, z: number) => ({ id, ...at(x, z), y: LAWN });
 const far = 'far-isles';
 
@@ -207,7 +204,7 @@ export const QUARTERHOLM_HIDDEN: readonly HiddenPlace[] = [
     name: 'The week of mud',
     hint: 'Between winter and spring there is a week nobody mentions.',
     label: 'Pull out the boot',
-    ...at(0.9, -19.9),
+    ...at(MUD.x - 0.1, MUD.z + 1.5),
     y: SAND,
     reach: 1.8,
     lines: [
@@ -216,6 +213,6 @@ export const QUARTERHOLM_HIDDEN: readonly HiddenPlace[] = [
       'You put the boot back. Somebody may yet come for it.',
     ],
     prize: { coins: 600, xp: 500, bait: { id: 'silver-minnow', count: 10 } },
-    leaves: { model: 'mud-boot', variant: 1, ...at(1.0, -21.0), y: SAND + 0.005, turn: 20 },
+    leaves: { model: 'mud-boot', variant: 1, ...at(MUD.x, MUD.z), y: SAND + 0.005, turn: 20 },
   },
 ];

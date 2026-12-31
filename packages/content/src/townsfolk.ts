@@ -59,6 +59,7 @@ import { HIGHLORN_FOLK } from './places/highlornTale.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
 import { LENDING_FOLK } from './places/lendingFolk.ts';
 import { LODESTONE_FOLK } from './places/lodestoneFolk.ts';
+import { LONGWHILE_FOLK } from './places/longwhileTale.ts';
 import { LOOKOUT_FOLK } from './places/lookout.ts';
 import { LOWERING_FOLK } from './places/loweringFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
@@ -1276,6 +1277,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...BURNISHAW_FOLK,
   ...HIGHLORN_FOLK,
   ...GRACEFALL_FOLK,
+  ...LONGWHILE_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

@@ -125,6 +125,7 @@ const ONLY_WORDS: Readonly<Record<FishOnly, string>> = {
   lamps: 'while the great lamps of Burnishaw are awake',
   fountains: 'while the fountains of Burnishaw are up',
   outflow: 'while the warm valve of Burnishaw is open',
+  turned: 'while the great lever of Longwhile has the seasons turned',
 };
 
 /** Words for a list of preferences: "dusk or night", or `any` for none. */

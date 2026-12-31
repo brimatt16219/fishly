@@ -389,6 +389,50 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The errand, One Too Many** (level 96): a forty-second face among forty-one portraits, which is a small dark fish that would like to be somebody.
 - **To wear and for the house:** the wreath, a powdered wig, a brick hod and the train of a gown; a small chandelier, a portrait of nobody and an urn of roses.
 
+#### Longwhile, the island of hours (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** dreamy, quiet and magical; four seasons at once, a quarter each; an enormous clock tower where they meet, whose hands show the game's real time; a great lever that makes the quarters change places for a few minutes for everybody, with other fish; the inside of the tower with cogs and moving platforms up to the hands; fishing through a hole cut in the ice; the hour that is not there, a thirteenth stroke once a game day that opens a hidden place for a minute; the four rods of the table in "Rods with a moment". The name and everything else here is **proposed**. Built in task 5.141.
+
+```
+   N        THE FELL 11 m        |        THE KNOLL 6 m
+          (firs, ice dial)       |mud    (the Cuckoo House)
+        [gap: Rest of Winter]    |boot       cherries        .-.
+    .---------------.     XI    XII    I                 ==(Stop )
+   (  THE LONG ICE   )           |          II  lambs      (clock)
+    '--- o -- o ----'            |      ( blossom pond )    '-'
+  WINTER    ( ice hole )  X      |gate               III  SPRING
+          Tobit          .-------+-------.
+   IX -------- W road ---|  OLD PUNCTUAL |--- E road ------ III
+  AUTUMN                 |  108 m, over  |                SUMMER
+      ( water clock )    |  the Odd Day  |    ( flower clock )
+              VIII       '-------+-------'      IV
+     .-.     ( leaffall tarn )   |     ( midsummer pool )
+   ( The   )      VII   Hesper   |       V   .------------------.
+   ( Weigh )                     VI   wheat (  UPTURNED GLASS    )
+   ( house )    barns: shops     |     hives (  sand, on its side )
+     '-'      THE THRESHING FLOOR|            '------==---------'      S
+                             landing
+```
+
+- **Where:** round (-540, -460), radius 108. Quarterholm lay 72 m off, and it is the only free water there that is wide enough: Gracefall is 62 m away to the south-east, Toll Rock 121 m to the north-west. The Weighhouse comes up from the south-west; Stopclock and the Upturned Glass come from the far side of the sea.
+- **Levels:** 30 to 100 by its old places. What is new on it is for levels 60 to 130.
+- **It is a clock seen from above.** Four straight roads run from the tower to the shore, on the old kerb stones that part the seasons, and a round road goes by twelve hour stones, each cut with its number. So the map is a dial, and nobody can get lost: every stone says which way the tower is.
+- **Old Punctual,** the tower, is 108 m high, a third more than the dome of Gracefall. It stands on four legs over the basin of the Odd Day, with a pendulum of 14 m swinging above the lid. Its four faces are 15 m across and show the hour of the game to the minute; at night they are moons. It opens as a whole where it hides the player, as the dome does.
+- **The four quarters** lie as they did on Quarterholm: summer nearest the first camera, spring to the right, autumn to the left and winter behind. Each has its ground, its trees, its light and what drifts in its air, and each keeps the time in its own way: a sundial, a clock of water, a cuckoo that lives in a house, a dial of ice.
+- **The quarter lever,** by the south leg of the tower. A pull rings a warning for 12 seconds; then the seasons go round by one quarter for four minutes, for everybody, and come back. After that it rests for four minutes. Colours, snow, leaves, light and air go round, and with them whose fish bite in which pond. Nothing that is walked on changes. A line that is out keeps the water that it was cast in, and so does every trap. While they are turned, one fish more bites, which nobody meets otherwise. A real season or a festival changes nothing here.
+- **The old places:** Quarterholm is the island itself: its basin, its hare, its gate and its week of mud stay in the middle and on the north road, and its four ponds lie each in the middle of a quarter. The Weighhouse weighs the harvest in autumn. The Upturned Glass lies in the dunes of summer. Stopclock, over a bridge in the bay of spring, is the tower that stood here before: it lay down. Each keeps its people, fish, quests, hidden things, insides and a landing.
+- **The Works,** inside the tower: four floors of cogs, joined by platforms that go by the clock alone, as the lifts of Burnishaw do, so page and room have the same place for them. Whoever leaves the game on one stands on the floor they came from. At the top is the balcony before the great hands. On the floor of the Works lies the oil bath, with fish of its own.
+- **The Long Ice:** a lake that is walked on. With a saw one cuts a hole at one of five marks and has it for five minutes. While another season lies there the lake is a shallow to wade through, and the holes stand open.
+- **The hour that is not there:** at noon the tower strikes twelve, and then once more. For a minute, which is an hour of the game, a door stands in the leg toward spring. Behind it is everything for which nobody had the time. One may stay as long as one likes and always goes out again.
+- **High ground in every quarter,** walked up by broad stairs. Winter is a fell in two steps, with horns of rock over it, a frozen fall and arches of ice. Spring goes down to the bay in two terraces, with a brook and small falls. Summer is a high meadow with a cliff, dunes and a lagoon. Autumn is a ridge that a gorge cuts in two, with a roofed bridge. The tower stands on a round court with steps to its four roads. Turning the seasons changes none of it.
+- **Holes in the ice are small,** so a throw towards one slips over the ice and into it.
+- **Something great to each,** in the tower's cream stone, midnight blue and gold: a frozen carousel of fish on the crown of the fell; a clock of eight bowls that fill, tip and pour; a sundial 11 m high, whose real shadow falls on the right hour; a hall of pendulums, no two of one length.
+- **The gates of time:** over each road stands an arch that wears one season on one side and the next on the other, with a clock in it.
+- **Time lies about:** cogs half sunk in grass and ice, a few of them turning, clock faces in the paving, and pieces of the island that hang in the air round the tower.
+- **People:** Casimir Chime winds the tower and gives the tale; Hortense Halfpast keeps the lever; Barley Latterday brings in a harvest that is never done, and sells rods, looks and things for the house; Nils Floe has the saw at the ice; Mortimer Nook is a postman; Peony Quartermain tends the sundial. All who lived in the four old places are still there.
+- **Fish:** Cogtooth in the oil of the Works, Minuteling and Frostdial, the Turncoat Trout that bites only while the seasons are turned, and the Thirteenth Stroke, legendary, in the hour that is not there.
+- **The tale,** The Hour Nobody Had, from level 104: whose hour is it that the tower strikes at noon? Errands: Right Twice a Day and To Whoever Is In. Three hidden places.
+
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
 - **A short story opening.** Old Bascombe rows a new player in at dawn. The first fish is caught from his boat; selling, the bag, the book and saving for a rod follow ashore.
@@ -2156,6 +2200,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **The Cornerstone** has a bar 35% wider that starts and stops 38% slower. Its Control is only 4: with that of its level, the bar would be so wide that it lands nearly every fish by itself, and a test watches for it. Four seconds on the fish without a slip bring a dressed stone down on it: 2.4 seconds, and the fish stops for one.
 - **Shall We** brings up two shadows five seconds before the bite. The second button says which of them is to have the bait. The page is told what any bite tells, how big and how it moves, and never which fish. Whoever pulls in the line after looking waits longer for the next bite, so nobody looks at pair after pair for nothing.
 - **The Pretender** has a dark fish swimming round the light one. 1.4 seconds on the light one and clear of the dark one bring 1.4 more; 1.1 seconds over the dark one cost 0.7 and it goes off to the other side. It swims the same dance on every cast, so it tells nothing.
+
+**Built, the four of Longwhile** (task 5.141; the four kinds decided, names, levels, ways and numbers proposed), measured in the same way, where Slowfrost brings 22,920 and A Fine Point 25,160:
+
+| Rod                               | Level | Lure / luck / Control / Calm / kg | Coins an hour | Its way                             |
+| --------------------------------- | ----- | --------------------------------- | ------------- | ----------------------------------- |
+| Dark at Noon, showpiece           | 128   | 90 / 320 / 32 / 34 / 150,000      | 26,590        | 2,600,000 coins in the Spare Hour   |
+| All Year Round, shop              | 73    | 66 / 170 / 27 / 27 / 30,000       | 15,040        | 340,000 coins at Barley Latterday's |
+| In That Order, tale               | 104   | 84 / 252 / 32 / 33 / 72,000       | 18,570        | The Hour Nobody Had                 |
+| Left With a Neighbour, the fourth | 92    | 80 / 232 / 31 / 31 / 50,000       | 16,060        | To Whoever Is In, an errand         |
+
+- **Dark at Noon** is a flat stone sundial until an eclipse, natural or wished for, opens it. Then Lure rises by 45, Control falls by 14, fish are heavier, the chance of a second fish is 15 points higher and 12% of catches wear its solar coat. The numbers above are an average over all weathers.
+- **All Year Round** is another rod in each season: more Lure and falling petals in spring, heavier fish in summer, more luck and a wave of leaves in autumn, more Calm and Control in winter.
+- **In That Order** has three lamps on the track, to be touched in their order: 2.2 seconds of progress, and the fish stops for 1.2.
+- **Left With a Neighbour** drops parcels on the track, 1.8 seconds each. After every ninth catch a real one, with 260 to 700 coins, lands on the shore near by for four minutes.
 
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.

@@ -73,6 +73,7 @@ import {
   LINES,
   LONG_BEAM_QUEST,
   LONG_WAY_DOWN,
+  LONGWHILE_RULES,
   LOOKS,
   MARKET,
   MASTER_LINES,
@@ -153,6 +154,8 @@ import {
   HIGHLORN_SHAPE,
   JETS,
   KITEHOOK_AT,
+  LONGWHILE_CLOCKS,
+  LONGWHILE_LEVEL,
   STACKS,
   STRINGS,
   VALVE,
@@ -258,6 +261,7 @@ import {
   type TrapView,
   TWO_GONE,
   tankDistance,
+  thirteenthAt,
   timeOfDay,
   toSea,
   twoInOne,
@@ -404,6 +408,7 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop, type Reel } from './fishing/FishingLoop';
 import { catchLines, catchStamp, formatWeight, standingLine } from './fishing/format';
+import { ParcelShow } from './fishing/ParcelShow';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
@@ -451,6 +456,8 @@ import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { LateDesk } from './late/LateDesk';
 import { LineShow } from './lines/LineShow';
 import { LockShow } from './lines/LockShow';
+import { LongwhileShow } from './longwhile/LongwhileShow';
+import { seasonPaint } from './longwhile/SeasonPaint';
 import { atDoor } from './map/atDoor';
 import { MapSide } from './map/MapSide';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
@@ -486,7 +493,7 @@ import {
   type QualityLevel,
 } from './quality/quality';
 import { Quarterholm } from './quarterholm/Quarterholm';
-import { washAt } from './quarterholm/seasons';
+import { turnSeasons, washAt } from './quarterholm/seasons';
 import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
 import {
@@ -1299,6 +1306,24 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (harbour) scene.add(harbour.group);
+  /** The clocks, the lever, the ice and the Works of Longwhile. */
+  const longwhile = world
+    ? new LongwhileShow({
+        ...LONGWHILE_CLOCKS,
+        rules: LONGWHILE_RULES,
+        lawn: LONGWHILE_LEVEL.lawn,
+        court: LONGWHILE_LEVEL.court,
+        ice: LONGWHILE_LEVEL.ice,
+        models,
+        sparks,
+        ask: (request) => link.askLongwhile(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z, note) =>
+          sound.playAt(effect, x, z, note === undefined ? {} : { note }),
+        stopFishing: () => loop.walk(),
+      })
+    : undefined;
+  if (longwhile) scene.add(longwhile.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -1350,7 +1375,13 @@ async function start(): Promise<void> {
     // Those that carry players and no boats come after those that boats are tied to.
     [
       ...[...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
-      ...[...(lineShow?.backs ?? []), ...(harbour?.backs ?? []), ...(punts?.hulls ?? []), opening],
+      ...[
+        ...(lineShow?.backs ?? []),
+        ...(harbour?.backs ?? []),
+        ...(longwhile?.backs ?? []),
+        ...(punts?.hulls ?? []),
+        opening,
+      ],
     ],
   );
   scene.add(boats.group);
@@ -2255,6 +2286,7 @@ async function start(): Promise<void> {
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
+          thirteenth: thirteenthAt(LONGWHILE_RULES.thirteenth, sky.hour) === 'open',
           slab: small?.glass.isUp === true,
           plug: small?.undertow.isPlugOut === true,
           book: small?.lending.out,
@@ -3601,8 +3633,17 @@ async function start(): Promise<void> {
     stopFishing: () => loop.walk(),
   });
   if (world) scene.add(lockers.group);
+  const parcelShow = new ParcelShow({
+    models,
+    sparks,
+    heightAt: (x, z) =>
+      footing?.heightAt(x, player.position.y, z) ?? footing?.heightAt(x, 3, z) ?? player.position.y,
+    landed: (x, z) => sound.playAt('plankDown', x, z),
+  });
+  scene.add(parcelShow.group);
   const rodDesk = new RodDesk({
     storms: (all) => lyingStorms.set(all),
+    parcels: (all) => parcelShow.set(all),
     did: ({ by, moment, n }) => {
       // What came up with a catch waits for the card of it.
       if (by === link.id && (moment === 'gift' || moment === 'find')) {
@@ -3824,9 +3865,11 @@ async function start(): Promise<void> {
         child !== candle?.group &&
         child !== lineShow?.group &&
         child !== harbour?.group &&
+        child !== longwhile?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
+        child !== parcelShow.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
         child !== hunts?.group &&
@@ -6479,6 +6522,12 @@ async function start(): Promise<void> {
       return;
     }
     const { from, x, z, held } = message;
+    if (message.post && held) {
+      sound.play('haul');
+      const bait = baitWords(held);
+      say(`A parcel, left for you: ${held.coins} coins${bait ? ` and ${bait}` : ''}.`);
+      return;
+    }
     if (from === 'chest') {
       chestHolds = held;
       chestParts = message.stock ?? {};
@@ -7457,6 +7506,10 @@ async function start(): Promise<void> {
       const ride = harbour.use(aboard.ownerId);
       return ride && { ...ride, places: [], away: 0 };
     }
+    if (aboard && longwhile?.carries(aboard.ownerId)) {
+      const ride = longwhile.use(aboard.ownerId);
+      return ride && { ...ride, places: [], away: 0 };
+    }
     if (lockShow?.holds(aboard?.ownerId) || opening.carries(aboard?.ownerId)) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
@@ -7586,8 +7639,10 @@ async function start(): Promise<void> {
     footing?.topAt(x, z) ??
     SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
-  const landAt = (x: number, z: number): void => {
-    hopTo.set(x, landHeight(x, z), z);
+  const landAt = (x: number, z: number, isLevel = false): void => {
+    // Off a platform of the Works: onto the floor it stopped at, and not onto the one below that.
+    const level = isLevel ? footing?.heightAt(x, player.position.y, z) : undefined;
+    hopTo.set(x, level ?? landHeight(x, z), z);
   };
   /** Until this page second whoever was on a deck waits in the dark for the room to have them back. */
   let adriftUntil: number | undefined;
@@ -7608,6 +7663,7 @@ async function start(): Promise<void> {
     passers.forget();
     driftingLight.clear();
     seaFinds.clear();
+    parcelShow.clear();
     buoys.clear();
     trapDesk.left();
     shore.left();
@@ -7621,6 +7677,7 @@ async function start(): Promise<void> {
     candle?.clear();
     lineShow?.clear();
     harbour?.clear();
+    longwhile?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7825,6 +7882,7 @@ async function start(): Promise<void> {
     passers: (message) => passers.hear(message),
     candle: (message) => candle?.hear(message),
     harbour: (message) => harbour?.hear(message),
+    longwhile: (message) => longwhile?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -7983,7 +8041,7 @@ async function start(): Promise<void> {
       }
       if (move.aboard) return;
       if (was) {
-        landAt(move.x, move.z);
+        landAt(move.x, move.z, longwhile?.carries(was));
         const mist = mistAt(crewMists, move)?.mist;
         if (mist && !hasLight(mist)) say(mist.guest);
       } else {
@@ -9255,7 +9313,7 @@ async function start(): Promise<void> {
       // The next press of anything calls the bird up, and none is a cast.
     } else if (lineShow?.chase?.isOn) {
       if (!actionWasHeld && (actionHeld || tapped)) say(LONG_WAY_DOWN.chase?.words.line ?? '');
-    } else if (harbour?.carries(crew.aboard?.ownerId)) {
+    } else if (harbour?.carries(crew.aboard?.ownerId) || longwhile?.carries(crew.aboard?.ownerId)) {
       if (!actionWasHeld && (actionHeld || tapped)) say('Not from up here. Get off first.');
     } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
@@ -9455,8 +9513,17 @@ async function start(): Promise<void> {
     rodBend += (bendTo - rodBend) * Math.min(1, delta * 10);
     character.setRodBend(Math.round(rodBend * 100) / 100);
     // A rod may be another by night, in every hand.
-    character.setTime(timeOfDay(sky.hour));
-    others.setTime(timeOfDay(sky.hour));
+    // And in another season, or while its own weather lasts.
+    const skyHere = placeSky(SEA, player.position.x, player.position.z, {
+      ...{ hour: sky.hour, weather: weatherSeen(), shift: longwhile?.shift ?? 0 },
+    });
+    const skyForRods = {
+      time: timeOfDay(sky.hour),
+      season: skyHere.season ?? seasonSeen(),
+      weather: skyHere.weather ?? weatherSeen(),
+    };
+    character.setSky(skyForRods);
+    others.setSky(skyForRods);
 
     // The cast meter, the mark at the bite and the reel bar.
     if (loop.stage === 'bite') {
@@ -9586,6 +9653,7 @@ async function start(): Promise<void> {
       rig.face(looksFrom ?? back ?? rig.yawAngle);
     }
     harbour?.walk(crew.aboard?.ownerId);
+    longwhile?.walk(crew.aboard?.ownerId);
     for (const one of lineShow?.backs ?? []) {
       if (!one.told) continue;
       if (carriedBy?.id === one.id) line.carry(one.takes);
@@ -9687,6 +9755,9 @@ async function start(): Promise<void> {
     }
     lockShow?.update(performance.now() / 1000, player.position);
     harbour?.update(delta, seconds, player.position);
+    longwhile?.update(delta, sky.hour, player.position);
+    turnSeasons(longwhile?.shift ?? 0, delta);
+    seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
     // The way in is looked at, not worked: what is of no use yet comes with the shore.
     document.body.classList.toggle('rowed-in', opening.isOn);
@@ -9722,6 +9793,7 @@ async function start(): Promise<void> {
           daylight?.under(ownerId) ||
           lineShow?.carries(ownerId) ||
           harbour?.carries(ownerId) ||
+          longwhile?.carries(ownerId) ||
           punts?.carries(ownerId) ||
           lockShow?.holds(ownerId);
         const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
@@ -9950,6 +10022,7 @@ async function start(): Promise<void> {
     const overhead = placeSky(SEA, player.position.x, player.position.z, {
       hour: sky.hour,
       weather: weatherSeen(),
+      shift: longwhile?.shift ?? 0,
     });
     // While the Weatherback is up, the storm over the Isles is out with it.
     const isStilled = overhead.weather === 'storm' && (bossShow?.ray.stills ?? 0) > 0.5;
@@ -10724,6 +10797,7 @@ async function start(): Promise<void> {
           : undefined
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
           harbour?.boardUse(player.position.x, player.position.z) ??
+          longwhile?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
@@ -11200,6 +11274,7 @@ async function start(): Promise<void> {
     rodMoments.update(drawnDelta);
     lockers.update(drawnDelta, player.position);
     rodDesk.update();
+    parcelShow.update();
     lyingStorms.update(drawnDelta);
     gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
     movePictures(seconds, settings.lessFlashing);

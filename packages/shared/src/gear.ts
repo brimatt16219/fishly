@@ -11,6 +11,7 @@ import type {
   Season,
   StatChange,
   TimeOfDay,
+  Weather,
   WeatherKind,
 } from '@fishly/content';
 import { COLD } from '@fishly/content';
@@ -67,6 +68,8 @@ export function givesNow(
   dream?: number,
   beside?: Beside,
   perfect?: true,
+  season?: Season,
+  weather?: Weather,
 ): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
   const { cup } = gives;
@@ -80,6 +83,8 @@ export function givesNow(
     ...(dream === undefined ? [] : [gives.dreams?.[dream]?.gives ?? {}]),
     ...(gives.half && beside ? [gives.half[beside]] : []),
     ...(gives.perfect && perfect ? [gives.perfect] : []),
+    ...(gives.seasons && season ? [gives.seasons[season].gives] : []),
+    ...(gives.wakes && gives.wakes.weather === weather ? [gives.wakes.gives] : []),
   ];
 }
 
@@ -109,6 +114,8 @@ export type Moment = Pick<LandedIn, 'area' | 'time'> & {
   sky: WeatherKind;
   /** It is cold there, as a warm rod sees it (`isCold`). */
   cold?: boolean;
+  /** The season of the water, for a rod that is another in each. */
+  season?: Season;
   /** Clean catches in a row before this cast. */
   streak: number;
 };
@@ -252,7 +259,18 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   }));
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
     gives
-      ? givesNow(gives, bait, kept?.meals, at.cold, at.time, worn.dream, worn.beside, worn.perfect)
+      ? givesNow(
+          gives,
+          bait,
+          kept?.meals,
+          at.cold,
+          at.time,
+          worn.dream,
+          worn.beside,
+          worn.perfect,
+          at.season,
+          at.sky.id,
+        )
       : [],
   );
   for (const { pieces } of [...all]) {

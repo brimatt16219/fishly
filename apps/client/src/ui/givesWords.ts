@@ -70,15 +70,22 @@ const WEATHER_WORDS: Record<Weather, string> = {
   stars: 'falling stars',
 };
 
+const FALLS = {
+  dumpling: 'a dumpling',
+  crumb: 'a crumb of light',
+  petal: 'a blossom',
+  parcel: 'a parcel',
+} as const;
+
 /** What can be seen of a rod in a fight, and what the player does for it. */
 function momentWords(moment: RodMoment): string[] {
   const worth = 'seconds' in moment ? `worth ${moment.seconds} s on it` : '';
   switch (moment.kind) {
     case 'wave':
       return [
-        `Every ${moment.every} s a wave crosses the track, from each side in turn`,
+        `Every ${moment.every} s ${moment.of ? 'a gust of leaves' : 'a wave'} crosses the track, from each side in turn`,
         `Hold the fish as it passes: ${worth}`,
-        'Off your bar, the wave carries the fish towards it',
+        `Off your bar, the ${moment.of ? 'gust' : 'wave'} carries the fish towards it`,
       ];
     case 'charge':
       return [
@@ -87,7 +94,7 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'falls':
       return [
-        `Every ${moment.every} s ${moment.of === 'crumb' ? 'a crumb of light' : 'a dumpling'} drops near the fish`,
+        `Every ${moment.every} s ${FALLS[moment.of ?? 'dumpling']} drops near the fish`,
         `Catch it with the bar, and it is ${worth}`,
       ];
     case 'lamps':
@@ -121,8 +128,19 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'tiptoe':
       return [
-        `From ${percent(moment.from)} of the catch on you go on tiptoe`,
+        `From ${percent(moment.from)} of the catch on you go on tiptoe${moment.of ? ', over ice' : ''}`,
         'The fish hears nothing, and stands still while you hold it',
+      ];
+    case 'signs':
+      return [
+        `Every ${moment.rests} s ${moment.count} lamps light up, with one, two and three marks`,
+        `Touch them in that order: ${worth}. The fish stops for ${moment.stops} s`,
+        'One out of its turn, and they all go dark. It costs no more than that',
+      ];
+    case 'eclipse':
+      return [
+        `${moment.holds} s on a fish, and the moon goes before the sun`,
+        `For ${moment.lasts} s every second on it counts ${(1 + moment.seconds).toFixed(1)} times`,
       ];
     case 'pair':
       return [
@@ -467,6 +485,21 @@ const WORDS: Words = {
     `Within ${radius} m of anybody fishing: ${givesWords(near).join(', ')}`,
     `Beside its other half: ${givesWords(whole).join(', ')}`,
   ],
+  parcels: ({ every, coins }) => [
+    `After ${every} catches a parcel comes down on the shore. Walk over for it`,
+    `Coins (${coins.least} to ${coins.most}) and bait. It waits for a few minutes`,
+    'It counts towards the finds of the hour',
+  ],
+  seasons: (all) => [
+    'Another rod in each season',
+    ...Object.entries(all).flatMap(([season, { gives }]) =>
+      givesWords(gives).map((line) => `${season[0]?.toUpperCase()}${season.slice(1)}: ${line}`),
+    ),
+  ],
+  wakes: ({ weather, gives }) =>
+    givesWords(gives).map(
+      (line, i) => `${i ? 'And then' : `In ${WEATHER_WORDS[weather]}, wished for or not`}: ${line}`,
+    ),
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };
 

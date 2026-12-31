@@ -1,3 +1,7 @@
+import type { Season } from '@fishly/content';
+import { LONGWHILE_AT } from '@fishly/content/lanternquay';
+import seasonPaint from '../longwhile/seasonPaint.json' with { type: 'json' };
+import { PALETTE, type Paint } from '../models/palette';
 import { CHART_COLORS } from '../ui/seaChart';
 import grounds from './grounds.json' with { type: 'json' };
 
@@ -43,11 +47,47 @@ const GROUND_COLORS = [
   ),
 ];
 
+/**
+ * Longwhile is painted for the spring, all of it (`longwhile/SeasonPaint.ts`). What its ground and its
+ * leaves are in the other three quarters, while nobody has pulled the lever: that is what a map shows.
+ */
+type InSeason = Record<Exclude<Season, 'spring'>, string>;
+const paintOf = (name: string): string =>
+  `#${PALETTE[name as Paint].toString(16).padStart(6, '0')}`;
+const GROUND_ROLES = ['whileTurf', 'whileSand', 'whileLeaf'] as const;
+const SEASONS_OF = new Map(
+  GROUND_ROLES.map((role) => {
+    const { summer, autumn, winter }: InSeason = seasonPaint[role];
+    const hexes = { summer: paintOf(summer), autumn: paintOf(autumn), winter: paintOf(winter) };
+    return [paintOf(role), { spring: paintOf(role), ...hexes }] as const;
+  }),
+);
+const SEASON_COLORS = [...new Set([...SEASONS_OF.values()].flatMap((one) => Object.values(one)))];
+
 export const MAP_COLORS: readonly string[] = [
   ...CHART_COLORS,
   ...Object.values(MORE),
   ...GROUND_COLORS,
+  ...SEASON_COLORS,
 ];
+
+/** The season of a spot of Longwhile on every map. */
+const mapSeason = (x: number, z: number): Season =>
+  z >= LONGWHILE_AT.z
+    ? x >= LONGWHILE_AT.x
+      ? 'summer'
+      : 'autumn'
+    : x >= LONGWHILE_AT.x
+      ? 'spring'
+      : 'winter';
+/** A colour of its ground at a spot, in the season there. Any other colour is as it was. */
+export function inSeason(fill: number, x: number, z: number): number {
+  const seasons = SEASONS_OF.get(MAP_COLORS[fill] ?? '');
+  return seasons ? MAP_COLORS.indexOf(seasons[mapSeason(x, z)]) : fill;
+}
+/** The colour of a crown there. */
+export const leafAt = (x: number, z: number): number =>
+  inSeason(MAP_COLORS.indexOf(paintOf('whileLeaf')), x, z);
 
 const names = Object.keys(MORE) as MoreColour[];
 /** The number of a colour. */

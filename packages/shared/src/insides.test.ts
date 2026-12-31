@@ -52,15 +52,17 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'the-dangles': { x: -840, z: -680 + 14 },
   godsdeep: { x: -985 + 4, z: 130 + 23 },
   'moon-basin': { x: 240, z: 930 + 18 },
-  weighhouse: { x: -470 + 0.9, z: 238 + 13 },
   // On Owlight now, from its long jetty.
   'windfall-orchard': { x: 321, z: 195 },
-  quarterholm: { x: -470 + 1.6, z: -478 + 21.9 },
   // Both on Rosewater now, from their own landings.
   'the-lowering': { x: -10 + 54, z: -566 - 60 + 28 },
   dullstone: { x: -360, z: -615 + 15.6 },
   'ebb-street': { x: -10 + 72, z: -566 + 12 + 25.2 },
-  'upturned-glass': { x: 640, z: 420 + 17.3 },
+  // All of Longwhile now, from its jetty in the south.
+  longwhile: { x: -545, z: -367 },
+  weighhouse: { x: -545, z: -367 },
+  quarterholm: { x: -545, z: -367 },
+  'upturned-glass': { x: -545, z: -367 },
   overlock: { x: 672 + 8, z: -120 + 13 },
   plughole: { x: -640 + 4, z: 600 + 13 },
   'lending-rocks': { x: 560, z: 200 + 13 },

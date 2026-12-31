@@ -49,6 +49,7 @@ import { LENDING_FISH } from './fish/lendingRocks.ts';
 import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
+import { LONGWHILE_FISH } from './fish/longwhile.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
@@ -411,6 +412,7 @@ export {
   type LineRules,
 } from './lineTypes.ts';
 export { LODESTONE, type LodeIron, type LodeRules } from './lodestone.ts';
+export * from './longwhile.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
 export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton.ts';
@@ -479,7 +481,9 @@ export { CREW_RULES } from './places/crews/crews.ts';
 export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
+export { onLongwhile } from './places/longwhile/at.ts';
 export { SHAPE as OLD_DAYLIGHT_SHAPE } from './places/oldDaylight/shape.ts';
+export { onQuarterholm } from './places/quarterholm.ts';
 export { BROAD_STAIRS } from './places/rosewater/old.ts';
 export {
   type IsleDisc,
@@ -869,6 +873,7 @@ export const FISH: readonly FishSpecies[] = [
   ...BURNISHAW_FISH,
   ...HIGHLORN_FISH,
   ...GRACEFALL_FISH,
+  ...LONGWHILE_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

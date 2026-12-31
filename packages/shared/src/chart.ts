@@ -58,8 +58,11 @@ export function placeSky(
   sea: SeaRules,
   x: number,
   z: number,
-  /** The hour and the real weather, for a place where it rains by the clock. */
-  now?: { hour: number; weather: Weather },
+  /**
+   * The hour and the real weather, for a place where it rains by the clock, and by how many
+   * quarters the seasons of Longwhile have gone on (`longwhile.ts`).
+   */
+  now?: { hour: number; weather: Weather; shift?: number },
 ): { weather?: Weather; season?: Season } {
   // A corner of an island may have a sky of its own.
   const place = [...sea.districts, ...sea.places].find(
@@ -75,7 +78,7 @@ export function placeSky(
   else if (place && season) {
     // The quarter it is in: to the +z side first, and on by way of +x.
     const turn = Math.atan2(x - place.x, z - place.z) / (Math.PI / 2) - turned / 90;
-    here = season[((Math.round(turn) % 4) + 4) % 4];
+    here = season[(((Math.round(turn) + (now?.shift ?? 0)) % 4) + 4) % 4];
   }
   // A storm is more than rain, and is left as it is.
   const rains = place?.sky?.rains;

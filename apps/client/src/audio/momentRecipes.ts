@@ -63,7 +63,16 @@ export type MomentEffect =
   | 'momentTrue'
   | 'momentFooled'
   | 'momentTwo'
-  | 'momentTurned';
+  | 'momentTurned'
+  | 'momentPetal'
+  | 'momentGust'
+  | 'momentIce'
+  | 'momentSigns'
+  | 'momentSign'
+  | 'momentOrder'
+  | 'momentMoon'
+  | 'momentEclipse'
+  | 'momentPost';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -654,6 +663,90 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         to: 440,
         peak: 0.1,
         decay: 0.3,
+      });
+    },
+    momentPetal: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 988, to: 784, peak: 0.06, decay: 0.5 });
+      return tone(kit, out, when + 0.09, { wave: 'sine', from: 1319, peak: 0.04, decay: 0.5 });
+    },
+    // A gust, and the dry rattle in it.
+    momentGust: (kit, out, when) => {
+      const end = hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 500,
+        to: 1300,
+        peak: 0.13,
+        attack: 0.35,
+        decay: 0.9,
+      });
+      for (let i = 0; i < 6; i++) {
+        hiss(kit, out, when + 0.2 + i * 0.13, {
+          filter: 'highpass',
+          from: 3200,
+          to: 2600,
+          peak: 0.035,
+          decay: 0.05,
+        });
+      }
+      return end;
+    },
+    // Ice that is walked on, and answers.
+    momentIce: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'bandpass', from: 2600, to: 1500, peak: 0.07, decay: 0.12 });
+      return tone(kit, out, when + 0.1, {
+        wave: 'sine',
+        from: 1480,
+        to: 620,
+        peak: 0.07,
+        decay: 0.7,
+      });
+    },
+    momentSigns: (kit, out, when) => {
+      for (const i of [0, 1, 2]) {
+        tone(kit, out, when + i * 0.09, { wave: 'square', from: 330, peak: 0.025, decay: 0.06 });
+      }
+      return when + 0.4;
+    },
+    momentSign: (kit, out, when, { note = 1 }) =>
+      tone(kit, out, when, {
+        wave: 'triangle',
+        from: [523, 659, 784][note - 1] ?? 523,
+        peak: 0.12,
+        decay: 0.45,
+      }),
+    momentOrder: (kit, out, when) => {
+      for (const [i, from] of [523, 659, 784, 1047].entries()) {
+        tone(kit, out, when + i * 0.07, { wave: 'triangle', from, peak: 0.11, decay: 0.6 });
+      }
+      return when + 1;
+    },
+    momentMoon: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'sine', from: 196, to: 147, peak: 0.12, decay: 1.1 }),
+    // The birds stop, and something very large hums.
+    momentEclipse: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 73, to: 65, peak: 0.26, decay: 1.8 });
+      tone(kit, out, when + 0.05, { wave: 'triangle', from: 220, peak: 0.08, decay: 1.6 });
+      tone(kit, out, when + 0.1, { wave: 'triangle', from: 330, peak: 0.06, decay: 1.6 });
+      return hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 200,
+        to: 2400,
+        peak: 0.09,
+        attack: 0.3,
+        decay: 1.2,
+      });
+    },
+    // A bicycle bell, twice, and the flap of paper.
+    momentPost: (kit, out, when) => {
+      for (const i of [0, 1, 3, 4]) {
+        tone(kit, out, when + i * 0.1, { wave: 'triangle', from: 1568, peak: 0.07, decay: 0.2 });
+      }
+      return hiss(kit, out, when + 0.5, {
+        filter: 'bandpass',
+        from: 1200,
+        to: 700,
+        peak: 0.05,
+        decay: 0.4,
       });
     },
     momentDream: (kit, out, when) => {

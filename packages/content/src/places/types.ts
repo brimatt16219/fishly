@@ -97,6 +97,11 @@ export interface PlacePart extends GroundData {
   /** Where all of it stands, from corner to corner: [lowest x, lowest z, highest x, highest z]. 60 to 100 m a side. */
   box: readonly [minX: number, minZ: number, maxX: number, maxZ: number];
   sounds?: readonly PlaceSound[];
+  /**
+   * Metres farther off than any other part at which it is there already: for something so tall
+   * that its top stands in the picture of somebody who is far behind it.
+   */
+  tall?: number;
 }
 
 /** A place too large to be drawn whole. Everything in it is round its own middle, in whichever part. */

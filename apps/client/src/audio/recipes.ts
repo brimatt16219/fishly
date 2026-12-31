@@ -18,6 +18,7 @@ import { type HighlornEffect, highlornRecipes } from './highlornRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
+import { type LongwhileEffect, longwhileRecipes } from './longwhileRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type MomentEffect, momentRecipes } from './momentRecipes';
 import { type PetEffect, petRecipes } from './petRecipes';
@@ -218,6 +219,7 @@ export type Effect =
   | HighlornEffect
   | WorksEffect
   | HarbourEffect
+  | LongwhileEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
@@ -808,6 +810,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...bobberRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
   ...harbourRecipes(tone, hiss),
+  ...longwhileRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

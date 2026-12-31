@@ -707,6 +707,7 @@ export {
 } from './loadout.ts';
 export * from './lock.ts';
 export * from './lodestone.ts';
+export * from './longwhile.ts';
 export {
   type CharacterLook,
   changedParts,
@@ -763,6 +764,7 @@ export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './
 export {
   ballOn,
   blowsOf,
+  darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
@@ -778,6 +780,7 @@ export {
   readyOf,
   ringOn,
   shotsLeft,
+  signsOn,
   sleepyOf,
   steamLeft,
   tapsIn,
@@ -1011,6 +1014,7 @@ export {
   keptShown,
   type LeftView,
   nothingKept,
+  type ParcelView,
   pieceNow,
   RODS_RECORD,
   type RodMessage,

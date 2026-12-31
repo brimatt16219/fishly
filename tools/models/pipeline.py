@@ -309,8 +309,14 @@ MODULES = (
     "place_highlorn_things",
     "place_gracefall",
     "place_gracefall_things",
+    "place_longwhile",
+    "place_longwhile_tower",
+    "place_longwhile_things",
+    "place_longwhile_folk",
+    "place_longwhile_gear",
     "inside_glass_engine",
     "inside_the_hush",
+    "inside_longwhile",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

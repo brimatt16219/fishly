@@ -3,6 +3,7 @@ import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
 import { SPOTS as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
+import { onLongwhile, SPOTS as WHILE } from './places/longwhile/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
 import { onRosewater, SPOTS as ROSE } from './places/rosewater/at.ts';
 import { onSimmerdown, SPOTS as SIMMER } from './places/simmerdown/at.ts';
@@ -612,6 +613,82 @@ export const DISTRICTS: readonly District[] = [
     note: 'Where the guests got down. There is still a carpet, in places.',
     ...onGracefall(-4, 58),
     radius: 17,
+  },
+  {
+    id: 'quarterholm',
+    of: 'longwhile',
+    name: 'Quarterholm',
+    note: 'Four seasons side by side, all year. Fish round all of them, and a day is left over.',
+    ...onLongwhile(WHILE.quarterholm.x, WHILE.quarterholm.z),
+    radius: 26,
+    trap: [0, 98],
+  },
+  {
+    id: 'stopclock',
+    of: 'longwhile',
+    name: 'Stopclock',
+    note: 'A clock that lay down in the sea. Set its hands, and it is that hour here.',
+    ...onLongwhile(WHILE.stopclock.x, WHILE.stopclock.z),
+    radius: 16,
+    trap: [0, -24],
+  },
+  {
+    id: 'upturned-glass',
+    of: 'longwhile',
+    name: 'The Upturned Glass',
+    note: 'An hourglass on its side. The sand in it still runs, and something swims in it.',
+    ...onLongwhile(WHILE['upturned-glass'].x, WHILE['upturned-glass'].z),
+    radius: 30,
+    trap: [8, 21],
+  },
+  {
+    id: 'weighhouse',
+    of: 'longwhile',
+    name: 'The Weighhouse',
+    note: 'Lay in fish until the scales hang level, and a pool opens.',
+    ...onLongwhile(WHILE.weighhouse.x, WHILE.weighhouse.z),
+    radius: 16,
+    trap: [6, 20],
+  },
+  {
+    id: 'the-long-ice',
+    of: 'longwhile',
+    name: 'The Long Ice',
+    note: 'A lake that one can walk on. Whatever is under it hears every step.',
+    ...onLongwhile(-66, -44),
+    radius: 18,
+  },
+  {
+    id: 'the-fell',
+    of: 'longwhile',
+    name: 'The Fell',
+    note: 'The top of winter. There is a sundial up there, made of ice, and it is slow.',
+    ...onLongwhile(-34, -75),
+    radius: 21,
+  },
+  {
+    id: 'the-cuckoos',
+    of: 'longwhile',
+    name: "The Cuckoo's",
+    note: 'A house with a small door over the large one. Somebody comes out of it, on the hour.',
+    ...onLongwhile(39, -76),
+    radius: 17,
+  },
+  {
+    id: 'the-threshing-floor',
+    of: 'longwhile',
+    name: 'The Threshing Floor',
+    note: 'Three barns, a fish stall and the last of the harvest. It is always the last of it.',
+    ...onLongwhile(-28, 68),
+    radius: 15,
+  },
+  {
+    id: 'the-flower-clock',
+    of: 'longwhile',
+    name: 'The Flower Clock',
+    note: 'Twelve beds, and each opens at its hour. The poppies are never on time.',
+    ...onLongwhile(71, 14),
+    radius: 13,
   },
 ];
 

@@ -57,6 +57,9 @@ export { LAMP_HEIGHT } from '../places/hollowkeel/light.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
+export { LEVEL as LONGWHILE_LEVEL, LONGWHILE_AT } from '../places/longwhile/at.ts';
+export { LONGWHILE_CLOCKS } from '../places/longwhile/clocks.ts';
+export { SHAPE as LONGWHILE_SHAPE } from '../places/longwhile/shape.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOON_PAN } from '../places/moonBasin.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
@@ -261,7 +264,17 @@ export const SEA_MAP: IslandMap = {
   ],
   pools: ISLETS.flatMap(({ pools = [] }) =>
     pools.map(
-      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt, below }) => ({
+      ({
+        y,
+        outline,
+        habitat = 'pools',
+        area = 'coral-steps',
+        liquid,
+        drains,
+        dreamt,
+        below,
+        slips,
+      }) => ({
         habitat,
         area,
         y,
@@ -270,6 +283,7 @@ export const SEA_MAP: IslandMap = {
         ...(drains && { drains }),
         ...(dreamt && { dreamt }),
         ...(below && { below }),
+        ...(slips && { slips }),
       }),
     ),
   ),

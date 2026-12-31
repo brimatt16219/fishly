@@ -20,6 +20,8 @@ export interface WaveMoment {
   seconds: number;
   /** How far it carries a fish that is off the bar towards it, as a share of the track. */
   carries: number;
+  /** What it is, if not water: a gust with leaves in it. The rule is the same. */
+  of?: 'leaves';
 }
 
 /** It fills while the fish is held. Full, a press of the second button fires it. */
@@ -44,7 +46,7 @@ export interface FallMoment {
   near: number;
   far: number;
   /** What it is, if not a dumpling. The rule is the same. */
-  of?: 'crumb';
+  of?: 'crumb' | 'petal' | 'parcel';
 }
 
 /** Things that come down on the bar itself: whoever has it under one as it lands loses some of the catch. */
@@ -65,6 +67,8 @@ export interface DodgeMoment {
 export interface TiptoeMoment {
   kind: 'tiptoe';
   from: number;
+  /** What holds it, if not silence: it is frozen in. The rule is the same. */
+  of?: 'ice';
 }
 
 /**
@@ -307,6 +311,34 @@ export interface DecoyMoment {
   costs: number;
 }
 
+/**
+ * Signs on the track, one, two and three, that want to be touched in their order with the middle of
+ * the bar. A later one before its turn, and all of them go dark and begin again. The last of them in
+ * its turn brings `seconds` and stops the fish. After `stays` they are gone, and others come after `rests`.
+ */
+export interface SignMoment {
+  kind: 'signs';
+  count: number;
+  /** How far they lie from one another, as a share of the track. */
+  apart: number;
+  rests: number;
+  stays: number;
+  seconds: number;
+  stops: number;
+}
+
+/**
+ * A moon that goes before the sun for as long as the fish is held, and back again while it is not.
+ * After `holds` seconds it is dark, with a ring of fire, for as long as it `lasts`: every second on
+ * the fish then brings so many `seconds` more.
+ */
+export interface EclipseMoment {
+  kind: 'eclipse';
+  holds: number;
+  lasts: number;
+  seconds: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -330,15 +362,27 @@ export type RodMoment =
   | BounceMoment
   | BoltMoment
   | StabMoment
-  | DecoyMoment;
+  | DecoyMoment
+  | SignMoment
+  | EclipseMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink
- * that came with a catch, a copy of a neighbour's fish, two halves of a pair side by side, the
+ * that came with a catch, a parcel that lands on the shore, a copy of a neighbour's fish, two halves of a pair side by side, the
  * bell that answers a perfect cast, and two shadows of which one is to have the bait.
  */
 export type RodSight =
-  RodMomentKind | 'ship' | 'dream' | 'drink' | 'copy' | 'half' | 'gift' | 'find' | 'answer' | 'two';
+  | RodMomentKind
+  | 'ship'
+  | 'parcel'
+  | 'dream'
+  | 'drink'
+  | 'copy'
+  | 'half'
+  | 'gift'
+  | 'find'
+  | 'answer'
+  | 'two';
 
 /**
  * It fishes for itself, with the `hand` that goes round the bobber. After a fight in which that

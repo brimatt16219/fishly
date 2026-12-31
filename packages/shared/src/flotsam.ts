@@ -41,6 +41,8 @@ export type FindsMessage =
       x: number;
       z: number;
       held?: Findings;
+      /** It came by post, onto the shore. */
+      post?: true;
       stock?: Record<string, number>;
       /** The key to the Low Hold lay under it. */
       key?: true;

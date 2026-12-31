@@ -1,4 +1,5 @@
-import type { Corner, SeaPlace } from '@fishly/content';
+import { type Corner, QUARTERS, type SeaPlace } from '@fishly/content';
+import { LONGWHILE_AT } from '@fishly/content/lanternquay';
 import { isOfStone } from '../audio/surface';
 import type { ModelEntry, Placement } from '../models/ModelLibrary';
 import { blank, type Sprite } from '../ui/pixelArt';
@@ -17,7 +18,7 @@ import {
   UNKNOWN_RIM,
   WAVE,
 } from '../ui/seaChart';
-import { colour, groundColour } from './colours';
+import { colour, groundColour, inSeason, leafAt } from './colours';
 import { farFrom, fillRound, fillShape, lineRound } from './raster';
 import { onMapOf } from './things';
 import { type MapView, turnedSpot, turnOf } from './view';
@@ -157,6 +158,8 @@ function groundOf(
   return undefined;
 }
 
+/** The turf of an island that has it on one level lies so high, and is no terrace. */
+const LAWN_AT = 0.95;
 const heightsOf = ({ terraces = [] }: MapPart): number[] => terraces.map(({ y }) => y);
 
 /**
@@ -169,11 +172,15 @@ function ownLand(parts: readonly MapPart[]): (Shape & { name?: string })[] {
     Object.entries(part.land).map(([name, outline]) => {
       const level = part.terraces?.find((one) => isSame(one.outline, outline));
       const named = landColour([`:${name}`]);
+      const high = level?.y ?? (name === 'lawn' ? LAWN_AT : undefined);
       const fill =
-        (level || named === landColour([])) &&
-        groundOf(part, level ? { y: level.y } : { not: heightsOf(part) });
+        (high !== undefined || named === landColour([])) &&
+        (high === undefined
+          ? (groundOf(part, { not: [...heightsOf(part), LAWN_AT] }) ??
+            groundOf(part, { not: heightsOf(part) }))
+          : groundOf(part, { y: high }));
       return {
-        y: level?.y ?? 0,
+        y: high ?? 0,
         shape: { ...outlined(outline, fill || named), name: `${part.id}:${name}` },
       };
     }),
@@ -202,11 +209,47 @@ function cornersOf(
   return [at(lowX, lowZ), at(highX, lowZ), at(highX, highZ), at(lowX, highZ)];
 }
 
+/** The piece of an outline on one side of a line through a spot, along x or z. */
+function halfOf(corners: readonly Corner[], axis: 0 | 1, at: number, side: 1 | -1): Corner[] {
+  const over = (corner: Corner): number => (corner[axis] - at) * side;
+  return corners.flatMap((corner, i): Corner[] => {
+    const next = corners[(i + 1) % corners.length] ?? corner;
+    const [a, b] = [over(corner), over(next)];
+    const kept: Corner[] = a >= 0 ? [corner] : [];
+    if (a * b >= 0) return kept;
+    const share = a / (a - b);
+    const cut: Corner = [
+      corner[0] + (next[0] - corner[0]) * share,
+      corner[1] + (next[1] - corner[1]) * share,
+    ];
+    return [...kept, cut];
+  });
+}
+
+/** An outline of Longwhile in its four quarters, each in the colour of its season. */
+function inQuarters<T extends Shape>(shape: T): T[] {
+  const corners: Corner[] = [];
+  for (let i = 0; i < shape.points.length; i += 2) {
+    corners.push([shape.points[i] ?? 0, shape.points[i + 1] ?? 0]);
+  }
+  const sides = [1, -1] as const;
+  return sides.flatMap((x) =>
+    sides.flatMap((z) => {
+      const piece = halfOf(halfOf(corners, 0, LONGWHILE_AT.x, x), 1, LONGWHILE_AT.z, z);
+      if (piece.length < 3) return [];
+      const fill = inSeason(shape.colour, LONGWHILE_AT.x + x, LONGWHILE_AT.z + z);
+      return [{ ...shape, ...outlined(piece, fill, shape.rim) }];
+    }),
+  );
+}
+
 /** All of a place that a map shows, from the parts it is made of. */
 export function placeShapes(place: SeaPlace, parts: readonly MapPart[], entryOf: EntryOf): Drawn {
   const roads = parts.flatMap((part) => part.roads ?? []);
   const isOwn = parts.some((part) => part.roads);
-  const own = isOwn ? ownLand(parts) : [];
+  const isYear = place.id === QUARTERS.place;
+  const whole = isOwn ? ownLand(parts) : [];
+  const own = isYear ? whole.flatMap(inQuarters) : whole;
   const named = isOwn ? [] : parts.flatMap((part) => Object.entries(part.land));
   const land = named
     .filter(([, outline]) => outline.length > 2)
@@ -250,7 +293,16 @@ export function placeShapes(place: SeaPlace, parts: readonly MapPart[], entryOf:
       const radius = ((box[2] - box[0] + box[3] - box[1]) / 4) * (spot.scale ?? 1);
       const { x, z } = spot;
       const points = Float64Array.of(x, z);
-      rounds.push({ points, colour: shown.colour, rim, radius, x, z, reach: radius });
+
+      rounds.push({
+        points,
+        colour: isYear ? leafAt(x, z) : shown.colour,
+        rim,
+        radius,
+        x,
+        z,
+        reach: radius,
+      });
     } else if (kind === 'path') paths.push(outlined(cornersOf(spot, box), shown.colour));
     else boxes.push(outlined(cornersOf(spot, box), shown.colour, rim));
   }
@@ -291,7 +343,7 @@ export class Grounds {
   }
 
   /** The colour of a spot of a big island by the names of the outlines it is in, for the sea chart. */
-  readonly ownColour = (names: readonly string[]): number | undefined => {
+  readonly ownColour = (names: readonly string[], x: number, z: number): number | undefined => {
     this.byName ??= new Map(
       this.parts
         .filter(({ roads }) => roads)
@@ -299,7 +351,9 @@ export class Grounds {
         .flatMap(({ name, colour: fill }) => (name ? [[name, fill] as const] : [])),
     );
     const last = [...names].reverse().find((name) => this.byName?.has(name));
-    return last === undefined ? undefined : this.byName.get(last);
+    const fill = last === undefined ? undefined : this.byName.get(last);
+    const isYear = fill !== undefined && last?.startsWith(`${QUARTERS.place}/`);
+    return isYear ? inSeason(fill, x, z) : fill;
   };
 
   private partsOf(place: string): MapPart[] {

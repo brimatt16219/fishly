@@ -1,7 +1,7 @@
 import type { AreaId, Season } from './types.ts';
 
 /**
- * Quarterholm (task 4.7): the four ponds, one to a season, and the basin where
+ * The four ponds of Quarterholm (task 4.7), in the quarters of Longwhile, one to a season, and the basin where
  * the lines between them cross. Four quarters of a year are 364 days. The one
  * left over is kept in the basin, under a lid of four stones, and whoever
  * lands a fish in each season, in the order of the year, may fish in it.
@@ -24,7 +24,7 @@ export interface QuarterRules {
 }
 
 export const QUARTERS: QuarterRules = {
-  place: 'quarterholm',
+  place: 'longwhile',
   area: 'far-isles',
   order: ['spring', 'summer', 'autumn', 'winter'],
   ponds: {
