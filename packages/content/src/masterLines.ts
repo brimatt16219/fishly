@@ -535,6 +535,10 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
   awningfin: 'It has waived the fee. It has never waived anything.',
   'journeyman-salmon': 'It has worked a day in yours. The bill was very fair.',
   'fair-weather-friend': 'It came on a fine day, for you, and brought its own rain.',
+  // ---- Glowering
+  dimlet: 'You put out the lamp to see it better. It had meant to say so.',
+  'moss-tickler': 'It has felt all round you by now, and thinks that you are a good wall.',
+  'cart-chaser': 'You let it win. It has asked for another go.',
   // ---- The high days
   'who-goes-there': 'You answered. It had not got anything ready after that.',
   'settling-smelt': 'It lies there, and then it sighs, and then it is quite settled.',

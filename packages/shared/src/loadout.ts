@@ -221,6 +221,7 @@ export function earnProgress(
       return out(deeds.lost ?? 0, earn.fish);
     // Handed over by the workbench, the stalls and the week, never by the book.
     case 'made':
+    case 'grown':
     case 'blown':
     case 'swap':
     case 'stars':

@@ -161,7 +161,8 @@ export class Lines {
 
   /** Where on land a player belongs who is on one: the landing that they set out from. */
   outside(seat: Seat): { x: number; z: number } | undefined {
-    return this.rideOf(seat)?.line.rules.off;
+    const rules = this.rideOf(seat)?.line.rules;
+    return rules?.out ?? rules?.off;
   }
 
   greet(seat: Seat): void {
@@ -196,7 +197,7 @@ export class Lines {
     switch (request.type) {
       case 'off':
         if (seat.host.busy) return 'fishing';
-        this.putOff(seat, line, line.rules.off, false);
+        this.putOff(seat, line, line.track.leg(run.leg)?.off ?? line.rules.off, false);
         return undefined;
       case 'brake':
         if (!request.on) letGo(run, this.host.now());
@@ -345,8 +346,9 @@ export class Lines {
     const { turned, arrived } = stepRun(track, run, [...runs.values()], now, seconds, fishing);
     if (arrived) {
       runs.delete(run.car);
+      const { arrives = rules.arrives } = track.leg(run.leg) ?? {};
       riders.forEach((seat, i) => {
-        this.putOff(seat, line, rules.arrives[i] ?? rules.off, true);
+        this.putOff(seat, line, arrives[i] ?? rules.off, true);
       });
       return;
     }

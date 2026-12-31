@@ -46,6 +46,7 @@ import {
   GIVEN_UP,
   GLASS_POOL,
   GLIDER_STYLES,
+  GLOWERING_RULES,
   GODSDEEP,
   GOOD_NIGHTS,
   GUESTS,
@@ -415,6 +416,7 @@ import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
 import { GLIDER_PICTURE } from './glide/GlidePanel';
 import { GlideShow } from './glide/GlideShow';
+import { GloweringShow } from './glowering/GloweringShow';
 import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
@@ -1342,6 +1344,26 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (hearth) scene.add(hearth.group);
+  /** The chains of light, one's own crystal and what lives in the caverns under Glowering. */
+  const glowering = world
+    ? new GloweringShow({
+        rules: GLOWERING_RULES,
+        models,
+        sparks,
+        isCalm: () => settings.lessFlashing,
+        floorAt: (x, z) => footing?.topAt(x, z) ?? 0,
+        isWater: (x, z) => walk?.poolAt(x, z) !== undefined && walk.waterAt(x, z) !== undefined,
+        isFree: (x, z) => walk?.fits(x, z, 0.2) === true,
+        ring: (x, z) => ripplePool(x, z),
+        ask: (request) => link.askGlowering(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z, note) =>
+          sound.playAt(effect, x, z, note === undefined ? {} : { note }),
+        hasFound: (id) => questLog.places.includes(id),
+        stopFishing: () => loop.walk(),
+      })
+    : undefined;
+  if (glowering) scene.add(glowering.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -2306,6 +2328,7 @@ async function start(): Promise<void> {
           moonless: late.isMoonless,
           thirteenth: thirteenthAt(LONGWHILE_RULES.thirteenth, sky.hour) === 'open',
           tune: hearth?.isOpen === true,
+          chains: glowering?.open ?? [],
           slab: small?.glass.isUp === true,
           plug: small?.undertow.isPlugOut === true,
           book: small?.lending.out,
@@ -3888,6 +3911,7 @@ async function start(): Promise<void> {
         child !== harbour?.group &&
         child !== longwhile?.group &&
         child !== hearth?.group &&
+        child !== glowering?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -7701,6 +7725,7 @@ async function start(): Promise<void> {
     harbour?.clear();
     longwhile?.clear();
     hearth?.clear();
+    glowering?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7907,6 +7932,7 @@ async function start(): Promise<void> {
     harbour: (message) => harbour?.hear(message),
     longwhile: (message) => longwhile?.hear(message),
     thunderhearth: (message) => hearth?.hear(message),
+    glowering: (message) => glowering?.hear(message),
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -9784,6 +9810,7 @@ async function start(): Promise<void> {
     harbour?.update(delta, seconds, player.position);
     longwhile?.update(delta, sky.hour, player.position);
     hearth?.update(delta, player.position);
+    glowering?.update(delta, seconds, player.position, rig.yawAngle);
     turnSeasons(longwhile?.shift ?? 0, delta);
     seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
@@ -10827,6 +10854,7 @@ async function start(): Promise<void> {
           harbour?.boardUse(player.position.x, player.position.z) ??
           longwhile?.boardUse(player.position.x, player.position.z) ??
           hearth?.boardUse(player.position.x, player.position.z) ??
+          glowering?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??

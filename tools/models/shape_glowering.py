@@ -14,15 +14,15 @@ from big_shape import rough, write
 
 LEVELS = {"strand": 0.5, "ledge": 0.9, "low": 5.6, "mid": 11.2, "high": 17.4, "top": 23.6}
 BOXES = {
-    "landing": [-14, 44, 54, 106],
-    "grotto": [-24, -20, 54, 44],
-    "candle": [-110, 30, -14, 106],
-    "prow": [54, 14, 112, 106],
-    "lock": [54, -40, 116, 14],
+    "landing": [-20, 44, 34, 106],
+    "grotto": [-20, -20, 34, 44],
+    "candle": [-110, 30, -20, 106],
+    "prow": [34, 14, 112, 106],
+    "lock": [34, -40, 116, 14],
     "weeps": [34, -106, 116, -40],
-    "brow": [-24, -106, 34, -20],
-    "prickles": [-110, -36, -24, 30],
-    "shelf": [-110, -106, -24, -36],
+    "brow": [-20, -106, 34, -20],
+    "prickles": [-110, -36, -20, 30],
+    "shelf": [-110, -106, -20, -36],
 }
 #: Where the two old places lie now, and where the crystal stands.
 SPOTS = {"candlemouth": (-54, 72), "overlock": (74, -4)}

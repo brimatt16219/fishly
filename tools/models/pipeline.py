@@ -324,7 +324,11 @@ MODULES = (
     "inside_longwhile",
     "inside_thunderhearth",
     "inside_glowering",
+    "place_glowering_things",
+    "place_glowering_dress",
+    "place_glowering_folk",
     "rod_moments",
+    "place_glowering_gear",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -442,6 +442,7 @@ import { Swallow } from './Swallow.ts';
 import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
 import { Thunderhearth } from './Thunderhearth.ts';
+import { Glowering } from './Glowering.ts';
 import { Together } from './Together.ts';
 import { Toys } from './Toys.ts';
 import { Trades } from './Trades.ts';
@@ -1026,6 +1027,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
     },
   );
+  /** Under Glowering: which crystals shine, which doors their light opens, and what each player grows there. */
+  private readonly glowering = new Glowering(this.around, islandSettings.content.glowering, {
+    clock: () => harbourClock(Date.now()),
+    wall: () => Date.now(),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+    grew: (seat, kind, paint, record) => {
+      if (seat.hall.isFull) return false;
+      const piece = seat.hall.addPiece(kind, paint);
+      this.write(seat, async (store, who) => {
+        await store.setQuest(who, record, { counted: true });
+        await store.buyPiece(who, piece, 0);
+      });
+      this.tellHall(seat, { type: 'bought', kind: 'piece', id: piece.id });
+      return true;
+    },
+  });
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
     now: seconds,
@@ -1039,6 +1056,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.placeAboard(seat);
       this.showPlace(seat);
       this.sight(seat, place);
+      this.glowering.entered(seat, this.insides.at(seat.placed.x, seat.placed.z));
     },
     carried: (seat) => this.placeAboard(seat),
     snatched: (seat, hook) => this.quest(seat, { type: 'snatched', hook }),
@@ -2071,6 +2089,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.longwhile.receive(seat, message);
     });
+    this.onMessage(ROOM.glowering, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.glowering.receive(seat, message);
+    });
     this.onMessage(ROOM.thunderhearth, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.thunderhearth.receive(seat, message);
@@ -2860,6 +2882,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
+    this.glowering.arrived(seat, saved?.quests);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -3499,6 +3522,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
+    this.glowering.greet(seat);
     this.tricks.greet(seat);
     this.offerings.greet(seat);
     this.shore.greet(seat);
@@ -3604,6 +3628,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.harbour.left(seat);
       this.longwhile.left(seat);
       this.thunderhearth.left(seat);
+      this.glowering.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
       this.offerings.left(seat);
@@ -4254,6 +4279,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           return;
         }
         if (side === 'a') this.caves.through(seat, door.id);
+        this.glowering.entered(seat, to.room);
         seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
         seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
         seat.firm = { x: to.x, z: to.z };
@@ -4280,6 +4306,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         plug: this.undertow.isOut,
         thirteenth: this.longwhile.isThirteenth,
         tune: this.thunderhearth.isOpen,
+        chains: this.glowering.open,
         book: this.lending.out(seat),
       }),
       (door) => this.dangles.bars(door),
@@ -8787,6 +8814,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       listeners,
       turned,
       charged,
+      glow,
       copper,
       forts,
       bones16,
@@ -8879,6 +8907,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof turned === 'number') this.longwhile.force(turned % 4);
     if (typeof charged === 'boolean') this.thunderhearth.force(charged);
+    if (typeof glow === 'object' && glow !== null) this.glowering.force(glow);
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.
     if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');

@@ -88,7 +88,7 @@ export const GLOWERING: LargePlaceData = {
     name: 'Glowering',
     note: 'Cliffs in a bad mood. It is lovely once one is in.',
     ...GLOWERING_AT,
-    radius: 115,
+    radius: 117,
   },
   area: 'far-isles',
   dock: DOCK,

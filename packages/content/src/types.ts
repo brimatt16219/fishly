@@ -50,6 +50,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GlideRules } from './gliders.ts';
+import type { GloweringRules } from './glowering.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GrabOdds, GrabRules } from './grabTypes.ts';
 import type { GuestRules } from './guests.ts';
@@ -726,6 +727,8 @@ export type Earn =
   | { by: 'rods'; rods: number; level: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
+  /** Grown in the Unpicked Garden (`glowering.ts`), as often as one likes. Nothing gives it by itself. */
+  | { by: 'grown' }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
   | { by: 'post'; thing: string }
   /** So many points earned for guilds, over all months. */
@@ -1579,6 +1582,8 @@ export interface Content {
   longwhile: LongwhileRules;
   /** Thunderhearth, the island of fire and lightning. */
   thunderhearth: ThunderhearthRules;
+  /** Glowering, the high cliffs with their caverns. */
+  glowering: GloweringRules;
   /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
   fleeting: FleetingRules;
   /** What all seas build together. */

@@ -54,6 +54,7 @@ import { FAR_FOLK } from './places/farFolk.ts';
 import { FLEETING_FOLK } from './places/fleetingFolk.ts';
 import { FORT_FOLK } from './places/fortFolk.ts';
 import { GLASS_FOLK } from './places/glassFolk.ts';
+import { GLOWERING_FOLK } from './places/gloweringTale.ts';
 import { GRACEFALL_FOLK } from './places/gracefallTale.ts';
 import { HIGHLORN_FOLK } from './places/highlornTale.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
@@ -1280,6 +1281,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...GRACEFALL_FOLK,
   ...LONGWHILE_FOLK,
   ...THUNDERHEARTH_FOLK,
+  ...GLOWERING_FOLK,
   ...QUARTERHOLM_FOLK,
   ...LASHINGS_FOLK,
   ...OTHER_FOLK,

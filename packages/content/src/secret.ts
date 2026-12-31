@@ -49,6 +49,7 @@ import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GLIDES } from './gliders.ts';
+import { GLOWERING_RULES } from './glowering.ts';
 import { GODSDEEP } from './godsdeep.ts';
 import { LEDGE_RULES } from './godsdeepRooms.ts';
 import { ROPE_ROUND } from './godsdeepRound.ts';
@@ -132,6 +133,7 @@ import { FORT_SECRETS } from './secret/fortPretend.ts';
 import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
+import { GLOWERING_SECRETS } from './secret/glowering.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GRAB_ODDS } from './secret/grab.ts';
 import { GRACEFALL_SECRETS } from './secret/gracefall.ts';
@@ -387,6 +389,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...GRACEFALL_SECRETS,
   ...LONGWHILE_SECRETS,
   ...THUNDERHEARTH_SECRETS,
+  ...GLOWERING_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
@@ -472,6 +475,7 @@ export const CONTENT: Content = {
   harbour: HARBOUR,
   longwhile: LONGWHILE_RULES,
   thunderhearth: THUNDERHEARTH_RULES,
+  glowering: GLOWERING_RULES,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

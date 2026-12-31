@@ -360,6 +360,9 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: byHours(earn.points / 100) };
       case 'made':
         return madeAt(kind, id);
+      // Under the high cliffs, for whoever comes back on five days.
+      case 'grown':
+        return share('far-isles', 0.6);
       case 'rarity':
       case 'guild':
         return { level: 1 };

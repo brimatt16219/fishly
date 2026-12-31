@@ -28,6 +28,11 @@ export function checkLines(content: Content, problems: string[]): void {
     const twice = repeated(line.legs.map(({ id }) => id));
     if (twice !== undefined) entry.fail(`two of its legs are called ${show(twice)}.`);
     if (line.legs.at(-1)?.next.length !== 0) entry.fail('its last leg goes on.');
+    for (const { id, next, arrives = line.arrives } of line.legs) {
+      if (next.length === 0 && arrives.length < line.body.places) {
+        entry.fail(`somebody has nowhere to be at the end of ${id}.`);
+      }
+    }
     // What is ahead lies later in the list, so nobody goes round for ever.
     line.legs.forEach(({ id, next, sides, room, path }, i) => {
       for (const to of next) {

@@ -48,7 +48,7 @@ const PROBLEMS: Readonly<Record<Exclude<LineProblem, 'none'>, string>> = {
 
 /** What a button says, and does. */
 /** Those that go by water, or on something that runs as it does. */
-const FLOATS: ReadonlySet<string> = new Set(['long-way-down', 'pumice-run']);
+const FLOATS: ReadonlySet<string> = new Set(['long-way-down', 'pumice-run', 'glow-raft']);
 
 export interface LineUse {
   label: string;
@@ -204,7 +204,8 @@ export class LineShow {
       case 'off': {
         this.had.clear();
         const words = this.words(message.line);
-        say((message.arrived ? words?.arrives : words?.left) ?? '', 6);
+        const ends = this.own?.track.leg(this.own.along.leg)?.ends;
+        say((message.arrived ? (ends ?? words?.arrives) : words?.left) ?? '', 6);
         break;
       }
       case 'snatched': {
@@ -341,14 +342,19 @@ export class LineShow {
 
   /** The line that goes through the room a spot is in, if one does. */
   private lineOf({ x, z }: { x: number; z: number }): LineRules | undefined {
-    const room = insideAt(INSIDE_ROOMS, x, z)?.room.id;
-    if (room === undefined) return undefined;
+    const at = insideAt(INSIDE_ROOMS, x, z);
+    const room = at?.room.id;
+    // One that has doors too is walked through like any other.
+    if (!at || at.inside.doors.some(({ a, b }) => a.room === room || b.room === room)) {
+      return undefined;
+    }
     return this.options.rules.find(({ legs }) => legs.some((leg) => leg.room === room));
   }
 
   /** Where on land somebody is who is being carried through a room: at the landing they set out from. */
   outside(at: { x: number; z: number }): { x: number; z: number } | undefined {
-    return this.lineOf(at)?.off;
+    const line = this.lineOf(at);
+    return line?.out ?? line?.off;
   }
 
   /** Where one gets on for a spot that a line goes through, for whoever is not on it. */

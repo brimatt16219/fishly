@@ -11,6 +11,7 @@ import { type DanglesEffect, danglesRecipes } from './danglesRecipes';
 import { type DaylightEffect, daylightRecipes } from './daylightRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type FightEffect, fightRecipes } from './fightRecipes';
+import { type GloweringEffect, gloweringRecipes } from './gloweringRecipes';
 import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
 import { type HalfPintEffect, halfPintRecipes } from './halfPintRecipes';
 import { type HarbourEffect, harbourRecipes } from './harbourRecipes';
@@ -222,6 +223,7 @@ export type Effect =
   | HarbourEffect
   | LongwhileEffect
   | ThunderhearthEffect
+  | GloweringEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
@@ -814,6 +816,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...harbourRecipes(tone, hiss),
   ...longwhileRecipes(tone, hiss),
   ...thunderhearthRecipes(tone, hiss),
+  ...gloweringRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

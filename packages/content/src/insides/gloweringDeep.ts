@@ -1,6 +1,7 @@
 import type { InsideRoom, RoomLook, RoomPool } from '../insideTypes.ts';
 import type { Row } from '../maps/rows.ts';
 import { type CaveShape, cave, standing } from './caves.ts';
+import { BEAMS_CHAIN, CRYSTAL_BED, GARDEN_CHAIN } from './gloweringChains.ts';
 import shapes from './gloweringInsides.json' with { type: 'json' };
 import { type Growth, growth, LIGHTS, type Light, TONES, type Tone } from './growth.ts';
 
@@ -82,6 +83,12 @@ const hung = (
   model: string,
   ...spots: readonly (readonly [number, number, number, number, number])[]
 ): Row[] => spots.map(([x, y, z, turn, variant]): Row => [model, x, y, z, turn, variant]);
+
+/** The stones of a chain of light, dull as they are until somebody touches them, and where it begins. */
+const stonesOf = ({ source, stones }: typeof GARDEN_CHAIN, family: 0 | 1) => [
+  put('glow-source', ...source, 2, 0, family),
+  ...stones.map(([x, z, , form], i) => put('glow-stone', x, z, 1.8, i * 72, form)),
+];
 
 /** Quiet and dark: one great light, and the sound of water. */
 const wetCurtain = deep('glow-curtain', 311, {
@@ -204,6 +211,9 @@ const garden = deep('glow-garden', 317, {
         [20, 21.4, 5],
       ] as const
     ).map(([x, z, form], i) => put('garden-bloom', x, z, 0.8, i * 71, form)),
+    ...stonesOf(GARDEN_CHAIN, 0),
+    put('crystal-bed', ...CRYSTAL_BED, 6),
+    put('garden-slide', ...GARDEN_CHAIN.door, 3),
   ],
   hangs: threads('lime', [-25, 14, -26], [8, 15, -24], [30, 15, -19], [-36, 12, -16]),
   crossed: [
@@ -215,8 +225,14 @@ const garden = deep('glow-garden', 317, {
     [29.6, 5.6, 0, 1],
   ],
   // The beds where players' own crystals grow stay free.
-  keep: [[16, 8, 8]],
-  blocking: { 'garden-tree': 0.8, 'garden-bloom': 0.6 },
+  keep: [[...CRYSTAL_BED, 8]],
+  blocking: {
+    'garden-tree': 0.8,
+    'garden-bloom': 0.6,
+    'glow-stone': 0.8,
+    'glow-source': 0.9,
+    'crystal-bed': 0.95,
+  },
 });
 
 const points = deep('glow-points', 331, {
@@ -731,6 +747,7 @@ const beams = deep('glow-beams', 379, {
     put('beams-stump', 23, 27, 2, 200, 1),
     put('beams-stump', -29, 9.4, 1.6, 100, 1, 0.8),
     put('beams-stump', -8, -18.4, 1.4, 45, 1, 0.8),
+    ...stonesOf(BEAMS_CHAIN, 1),
   ],
   hangs: [
     ...hung(
@@ -748,7 +765,7 @@ const beams = deep('glow-beams', 379, {
   crossed: [[-14, 21, 105, 'ice']],
   // The landing of the raft, and the chain of light to the door.
   keep: [[28.6, 17, 2.4]],
-  blocking: { 'beams-stump': 0.7 },
+  blocking: { 'beams-stump': 0.7, 'glow-stone': 0.8, 'glow-source': 0.9 },
 });
 
 /** The caverns between the Nave and the Last Light, from the top down. */

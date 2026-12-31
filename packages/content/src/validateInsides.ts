@@ -3,6 +3,7 @@ import { Entry, repeated, show } from './entry.ts';
 import {
   DOOR_KINDS,
   type DoorSide,
+  type InsideDoor,
   type InsideRoom,
   type Opens,
   type RoomLook,
@@ -74,6 +75,11 @@ export function checkInsides(content: Content, problems: string[]): void {
       for (const { room } of content.halfPint.halls) out.add(room);
     // Whoever is carried along a line gets off wherever they are.
     if (inside.noWayOut === 'line') for (const { id } of inside.rooms) out.add(id);
+    // So does whoever is on one in a room that has doors beside.
+    for (const { id, room } of content.lines.flatMap(({ legs }) => legs)) {
+      if (id && room !== undefined && !inside.doors.some((one) => leadsTo(one, room)))
+        out.add(room);
+    }
     for (let grew = true; grew; ) {
       grew = false;
       for (const { a, b, oneWay, opens } of inside.doors) {
@@ -94,6 +100,8 @@ export function checkInsides(content: Content, problems: string[]): void {
   checkHomes(content, problems);
   checkDreams(content, problems);
 }
+
+const leadsTo = ({ a, b }: InsideDoor, room: string): boolean => a.room === room || b.room === room;
 
 /** What the giant of Emberjaw dreams of (`dreams.ts`). */
 function checkDreams({ dreams, areas, quests, insides }: Content, problems: string[]): void {
@@ -182,6 +190,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !warm &&
     !opens.thirteenth &&
     !opens.tune &&
+    !opens.chain &&
     !wave &&
     !song &&
     !moonless &&

@@ -129,8 +129,10 @@ export const DRIFT_WAY: readonly Corner[] = [
   [-1150, -580],
   [-1120, -400],
   [-960, -240],
-  [-800, -80],
-  [-640, 60],
+  // South of Glowering, and of whatever is moored there.
+  [-850, -90],
+  [-770, 60],
+  [-650, 115],
   [-480, 140],
   [-345, 262],
   [-262, 332],

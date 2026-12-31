@@ -65,7 +65,13 @@ export type LineMessage =
   | { type: 'raced'; first: true; coins: number; xp: number; wins: number }
   | { type: 'refused'; problem: LineProblem };
 
-const LINES: readonly LineId[] = ['ninepenny-line', 'long-way-down', 'pumice-run'];
+const LINES: readonly LineId[] = [
+  'ninepenny-line',
+  'long-way-down',
+  'pumice-run',
+  'glow-cart',
+  'glow-raft',
+];
 
 /** A request from a browser, or nothing if it is not one. */
 export function readLineRequest(value: unknown): LineRequest | undefined {

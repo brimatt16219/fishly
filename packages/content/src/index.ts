@@ -28,6 +28,7 @@ import { FLEETING_FISH } from './fish/fleeting.ts';
 import { FORT_FISH } from './fish/fortPretend.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
+import { GLOWERING_FISH } from './fish/glowering.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GRACEFALL_FISH } from './fish/gracefall.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
@@ -323,6 +324,7 @@ export {
   type GlidePoint,
   type GlideRules,
 } from './gliders.ts';
+export * from './glowering.ts';
 export { GODSDEEP } from './godsdeep.ts';
 export { LEDGE_RULES } from './godsdeepRooms.ts';
 export { ROPE_ROUND } from './godsdeepRound.ts';
@@ -403,7 +405,7 @@ export * from './lendingTypes.ts';
 export { POST } from './letters.ts';
 export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
-export { LINES, LONG_WAY_DOWN, NINEPENNY_LINE, PUMICE_RUN } from './lines.ts';
+export { GLOW_CART, GLOW_RAFT, LINES, LONG_WAY_DOWN, NINEPENNY_LINE, PUMICE_RUN } from './lines.ts';
 export {
   type ChaseRules,
   LINE_IDS,
@@ -877,6 +879,7 @@ export const FISH: readonly FishSpecies[] = [
   ...GRACEFALL_FISH,
   ...LONGWHILE_FISH,
   ...THUNDERHEARTH_FISH,
+  ...GLOWERING_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

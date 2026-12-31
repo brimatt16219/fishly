@@ -1,5 +1,6 @@
 import type { Song } from './choirTypes.ts';
 import type { CrewId } from './crewTypes.ts';
+import type { ChainId } from './glowering.ts';
 import type { HazardGround, HazardKind } from './hazardTypes.ts';
 import type { BookId } from './lendingTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
@@ -70,6 +71,8 @@ export interface Opens {
   thirteenth?: true;
   /** The great splash of Thunderhearth, while the tune that somebody rang stands in it (`thunderhearth.ts`). */
   tune?: true;
+  /** A door under Glowering, while the light of this chain stands at it (`glowering.ts`). */
+  chain?: ChainId;
   /** This book of the Lending Rocks out in their name (`lending.ts`). Until then its door is not there at all. */
   book?: BookId;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */

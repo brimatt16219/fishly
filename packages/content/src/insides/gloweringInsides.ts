@@ -171,7 +171,7 @@ const lastLight: InsideRoom = cave(LAST_LIGHT, lastShape, {
   look: {
     rules: 0x5cf0b0,
     breaks: 0xb08cff,
-    wears: 'the upper half of every curtain, and the root where it comes through the roof',
+    wears: 'the upper half of every curtain, and the root',
     light: { color: 0xd0f4ff, strength: 1.4 },
     soft: { above: 0x7cd8d0, below: 0x4a3c90, strength: 1.75 },
     lamps: 0x8cffd0,
@@ -200,6 +200,7 @@ const lastLight: InsideRoom = cave(LAST_LIGHT, lastShape, {
   ],
   things: [
     last.at('last-root', 1, -1.4),
+    last.at('last-cage', 38.6, 8, -90),
     ...(
       [
         [-11, -34.4, 2, 3],
@@ -320,6 +321,14 @@ const outside = (x: number, z: number, facing: number, label: string): DoorSide 
     },
   };
 };
+/** A side of a door that is no mouth in the rock: a hole in the floor, or the foot of a ladder. */
+const spotIn = (
+  room: CaveId,
+  x: number,
+  z: number,
+  label: string,
+  [sx, sz, facing]: readonly [number, number, number],
+): DoorSide => ({ room, x, z, reach: 1.8, label, stand: { x: sx, z: sz, facing } });
 const way = (id: string, a: DoorSide, b: DoorSide, kind: DoorKind = 'door'): InsideDoor => ({
   id,
   kind,
@@ -415,10 +424,46 @@ export const GLOWERING_INSIDE: Inside = {
       mouthOf('glow-shallows', 3, 'Down to the Beams'),
       mouthOf('glow-beams', 0, 'Up to the Shallows'),
     ),
-    way(
-      'beams-last',
-      mouthOf('glow-beams', 1, 'To the last light'),
-      mouthOf(LAST_LIGHT, 0, 'To the Beams'),
-    ),
+    {
+      ...way(
+        'beams-last',
+        mouthOf('glow-beams', 1, 'To the last light'),
+        mouthOf(LAST_LIGHT, 0, 'To the Beams'),
+      ),
+      opens: { chain: 'last-door' },
+      shut: 'The rock is shut, and one can see that it is a door. It waits for light.',
+    },
+    // Short cuts. The slide goes down only; the ladder and the lift are let go from below, once and for good.
+    {
+      ...way(
+        'garden-slide',
+        spotIn('glow-garden', -30, -19.5, 'Slide down', [-27, -18.4, 90]),
+        spotIn('glow-parlour', -23, -22.6, 'Up the slide', [-21, -19.6, 60]),
+        'slide',
+      ),
+      oneWay: true,
+      opens: { chain: 'garden-slide' },
+      shut: 'Petals as hard as glass have closed over it. They would open for light.',
+    },
+    {
+      ...way(
+        'shallows-ladder',
+        outside(-30, 85.6, 0, 'Down the ladder'),
+        spotIn('glow-shallows', -38, 17, 'Up the ladder', [-34.4, 17.4, 90]),
+        'ladder',
+      ),
+      opens: { found: 'let-down-ladder' },
+      shut: 'A hatch, with a ladder rolled up under it. Somebody has to let it down from below.',
+    },
+    {
+      ...way(
+        'last-lift',
+        outside(-7.5, 47.4, 0, 'Down to the last light'),
+        mouthOf(LAST_LIGHT, 1, 'Up to the landing'),
+        'lift',
+      ),
+      opens: { found: 'last-lift-sent' },
+      shut: 'A cage on a chain, and the brake is on at the other end. That is a long way down.',
+    },
   ],
 };

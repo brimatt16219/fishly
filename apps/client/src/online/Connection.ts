@@ -70,6 +70,8 @@ import {
   type FrostRequest,
   type GlideMessage,
   type GlideRequest,
+  type GloweringMessage,
+  type GloweringRequest,
   type GrabMessage,
   type GrabRequest,
   type GuideMessage,
@@ -511,6 +513,8 @@ export interface RoomEvents {
   /** Of the trains, the bridge and the machines of Burnishaw. */
   harbour(message: HarbourMessage): void;
   longwhile(message: LongwhileMessage): void;
+  /** The chains of light under Glowering, and a crystal of one's own. */
+  glowering(message: GloweringMessage): void;
   /** The great rod, the trees that ring and the tongs of Thunderhearth. */
   thunderhearth(message: ThunderhearthMessage): void;
   /** The cars and rafts that carry players, and the lift of the Overlock. */
@@ -715,6 +719,11 @@ export class Connection implements FishingLink {
   /** Gets on or off a car or raft, or does something on it. */
   askLine(request: LineRequest): void {
     if (this.available) this.room?.send(ROOM.line, request);
+  }
+
+  /** Touches a crystal under Glowering, or sees to one's own there. */
+  askGlowering(request: GloweringRequest): void {
+    if (this.available) this.room?.send(ROOM.glowering, request);
   }
 
   /** Raises the great rod of Thunderhearth, rings the tree one stands by, or borrows the tongs. */
@@ -1212,6 +1221,7 @@ export class Connection implements FishingLink {
     on(ROOM.candle, (message: CandleMessage) => this.events.candle(message));
     on(ROOM.harbour, (message: HarbourMessage) => this.events.harbour(message));
     on(ROOM.longwhile, (message: LongwhileMessage) => this.events.longwhile(message));
+    on(ROOM.glowering, (message: GloweringMessage) => this.events.glowering(message));
     on(ROOM.thunderhearth, (message: ThunderhearthMessage) => this.events.thunderhearth(message));
     on(ROOM.line, (message: LineMessage) => this.events.line(message));
     on(ROOM.lock, (message: LockMessage) => this.events.lock(message));

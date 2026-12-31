@@ -30,6 +30,22 @@ TOPS = {
     "mid": ("glTurf", ("glTurfDark", "glTurfLight", "glRock", "glTurfPale")), "low": ("glTurfDark", ("glTurf", "glRock", "glTurfLight", "glTurf")),
     "weep-mid": ("glTurfLight", ("glTurf", "glTurfPale", "glSlateLight")), "weep-low": ("glTurf", ("glTurfLight", "glTurfDark", "glSlateLight")),
 }
+#: And what else lies on the ground of a quarter, in wide patches under those.
+QUARTERS = {
+    "landing": ("glSlate", "glRock", "glTurf"), "grotto": ("glSlate", "glTurf", "glRock"), "candle": ("glWarmLight", "glSlate", "glTurf"),
+    "prow": ("glTurf", "glRock", "glTurfPale"), "brow": ("glSlateLight", "glTurf", "glRockLight"), "prickles": ("glSlateLight", "glLitRose", "glTurf"),
+    "lock": ("glSlateLight", "glTurf", "glRock"), "weeps": ("glLitTeal", "glTurfDark", "glTurfPale"), "shelf": ("glTurfPale", "glPath", "glTurfLight"),
+}
+#: What each way is made of: its colours, how wide a piece is, how far one lies from the next, and what share of them is gone.
+MADE = {
+    "slabs": (("glPathPale", "glPath", "glPathPale"), 0.75, 1.45, 0.08), "worn": (("glTurfPale", "glPath", "glTurfPale"), 1.0, 0.8, 0.0),
+    "gravel": (("glShingleLight", "glShingle", "glSand"), 0.9, 0.75, 0.05), "steps": (("glSlateLight", "glRockPale", "glPath"), 0.5, 1.25, 0.0),
+    "shells": (("glSandLight", "glPathPale", "glSand"), 0.34, 0.8, 0.3),
+}
+WAYS = {
+    "landing": "slabs", "village": "slabs", "ring-west": "steps", "ring-east": "steps", "beach": "shells", "candle": "gravel", "low": "worn", "prickles": "gravel", "cove": "worn",
+    "mid": "worn", "shelf": "worn", "high": "worn", "back": "gravel", "brow": "slabs", "brow-back": "worn", "weeps": "steps", "weeps-low": "steps", "weeps-east": "worn", "lock": "gravel",
+}
 #: The light in the cracks, by quarter.
 LIGHTS = {"grotto": ("violet", "ice", "teal"), "landing": ("teal", "ice"), "candle": ("amber", "coral"), "prow": ("teal", "ice"), "brow": ("violet", "magenta", "ice"), "prickles": ("rose", "coral", "violet"), "lock": ("ice", "teal"), "weeps": ("teal", "ice"), "shelf": ("dawn", "violet")}
 
@@ -62,7 +78,7 @@ def near_way(x, z, by):
     return False
 
 
-def fields(m, land, y, colours, count, sizes, seed):
+def fields(m, land, y, colours, count, sizes, seed, lift=0.004):
     """Fields of another tone with a ragged edge."""
     xs, zs, faces, made = [p[0] for p in land], [p[1] for p in land], Faces(), 0
     for n in range(count * 6):
@@ -79,7 +95,7 @@ def fields(m, land, y, colours, count, sizes, seed):
             far.append(max(0.2, min(want, reach - 0.45)))
         for i in range(11):
             p, q = spot(i / 11 * math.tau, far[i]), spot((i - 1) / 11 * math.tau, far[i - 1])
-            up = y + 0.004 + 0.003 * (made % 5)
+            up = y + 0.006 + lift + 0.003 * (made % 5)
             faces.add(colours[made % len(colours)], [(x, up, z), (p[0], up, p[1]), (q[0], up, q[1])], (0, 1, 0))
         made += 1
     faces.put(m)
@@ -96,6 +112,16 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
     foot = [foot_at(x + nx * 1.2, z + nz * 1.2) for (x, z), (nx, nz) in zip(points, ways)]
     cleft = [math.sin(i * 0.73 + seed) * math.sin(i * 0.31 + seed * 2) for i in range(n)]
     shades = {}
+    # Slabs: in every course some edges side by side stand out as one, three or eight of them, and break at other spots than those above.
+    slabs = []
+    for k in range(10):
+        row, number, left = [], 0, 0
+        for i in range(n):
+            if left == 0:
+                number, left = number + 1, 2 + int(dice(number, k, seed + 40) * 6)
+            row.append(number)
+            left -= 1
+        slabs.append(row)
     for i in range(n):
         j = (i + 1) % n
         if foot[i] is None or foot[j] is None or not box_has(box, (points[i][0] + points[j][0]) / 2, (points[i][1] + points[j][1]) / 2):
@@ -103,24 +129,22 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
         low, high = min(foot[i], foot[j]), top - min(foot[i], foot[j])
         if high < 0.35:
             continue
-        rows = max(1, min(9, round(high / 2.0)))
+        rows = max(1, min(7, round(high / 2.7)))
 
         def spot(e, k):
             if k == 0:
                 return (points[e][0], top, points[e][1])
             t = k / rows
-            step = (0.25 + 0.75 * dice(e // 3, k, seed)) * min(1.5, high * 0.14) + 0.9 * max(0, cleft[e]) * min(1, high / 6) + t * min(1.7, high * 0.1)
-            y = top - high * t + (0 if k == rows else (dice(e // 2, k, seed + 3) - 0.5) * 0.8 * min(1, high / 5))
+            step = (0.1 + 0.9 * dice(slabs[k][e % n], k, seed)) * min(2.1, high * 0.17) + 0.9 * max(0, cleft[e]) * min(1, high / 6) + t * min(1.7, high * 0.1)
+            y = top - high * t + (0 if k == rows else (dice(slabs[k][e % n], k, seed + 3) - 0.5) * 1.5 * min(1, high / 5))
             return (points[e][0] + ways[e][0] * step, y - (0.1 if k == rows else 0), points[e][1] + ways[e][1] * step)
 
         for k in range(rows):
             t = k / rows
-            pick = dice(i // 2, k, seed + 5) + 0.16 * math.sin(k * 2.1 + seed)
-            colour = lip if k == 0 and dice(i, seed, 6) > 0.4 else colours[3] if pick > 0.95 - 0.12 * (1 - t) else colours[2] if pick > 0.62 + 0.2 * t else colours[0] if pick < 0.2 + 0.28 * t else colours[1]
+            # The higher it is over the sea the lighter, and a slab is of one shade.
+            level = (top - high * (t + 0.5 / rows) - SEA) / 25 * 3.1 + (dice(slabs[k][i], k, seed + 5) - 0.5) * 0.9 + 0.35
+            colour = lip if k == 0 and dice(slabs[k][i], seed, 6) > 0.45 else colours[max(0, min(3, int(level)))] if len(set(colours) & set(ROCK)) == 4 else colours[int(dice(slabs[k][i], k, seed + 5) * 4)]
             p, q, r, s = spot(i, k), spot(j, k), spot(j, k + 1), spot(i, k + 1)
-            # The tops of ledges catch the light.
-            if k and math.hypot(s[0] - p[0], s[2] - p[2]) * -1 > 0.2:
-                colour = colours[2]
             faces.add(colour, [p, q, r, s], (ways[i][0], 0.35, ways[i][1]))
         shades[i] = low
         x, z = points[i]
@@ -147,16 +171,18 @@ def cliff(m, part, corners, top, foot_at, seed, every=2.3, colours=ROCK, lip="gl
 
 def paths(m, part):
     faces = Faces()
-    for n, points in enumerate(SHAPE["ways"].values()):
-        for i, (x, z) in enumerate(smooth([tuple(p) for p in points], 1.3)):
+    for n, (name, points) in enumerate(SHAPE["ways"].items()):
+        colours, wide, every, gone = MADE[WAYS[name]]
+        for i, (x, z) in enumerate(smooth([tuple(p) for p in points], every)):
             y = ground_at(x, z)
-            if y is None or not box_has(SHAPE["boxes"][part], x, z) or dice(i, n, 81) < 0.1 or near_stair(x, z, -0.3):
+            if y is None or not box_has(SHAPE["boxes"][part], x, z) or dice(i, n, 81) < gone or near_stair(x, z, -0.3):
                 continue
-            size = 0.62 + 0.45 * dice(i, n, 82)
-            px, pz = x + (dice(i, n, 83) - 0.5) * 1.1, z + (dice(i, n, 84) - 0.5) * 1.1
-            spots = [(px + size * (0.75 + 0.4 * dice(i, k, 85)) * math.sin(k / 6 * math.tau), pz + size * (0.75 + 0.4 * dice(i, k, 86)) * math.cos(k / 6 * math.tau)) for k in range(6)]
-            if all(ground_at(*p) == y for p in spots):
-                faces.add("glPathPale" if i % 3 else "glPath", [(a, y + 0.03 + 0.005 * (i % 3), b) for a, b in spots], (0, 1, 0))
+            for q in range(2 if wide < 0.7 else 1):
+                size, off = wide * (0.8 + 0.5 * dice(i, n, 82 + q)), 1.0 if wide > 0.7 else 1.7
+                px, pz = x + (dice(i, n, 83 + q * 7) - 0.5) * off, z + (dice(i, n, 84 + q * 7) - 0.5) * off
+                spots = [(px + size * (0.75 + 0.4 * dice(i, k, 85)) * math.sin(k / 6 * math.tau), pz + size * (0.75 + 0.4 * dice(i, k, 86)) * math.cos(k / 6 * math.tau)) for k in range(6)]
+                if all(ground_at(*p) == y for p in spots):
+                    faces.add(colours[int(dice(i // 2, n, 87 + q) * 3)], [(a, y + 0.03 + 0.004 * (i % 4), b) for a, b in spots], (0, 1, 0))
     faces.put(m)
 
 
@@ -216,11 +242,13 @@ def land(part):
             fields(m, one, Y["strand"], ("glShingleLight", "glSand", "glShingleDark", "glSandLight"), 10, (1.4, 3.2), seed)
         for one in pieces(part, "ash"):
             floor(m, one, Y["ledge"]).paint("glSlate" if part in ("grotto", "lock") else "glTurfDark")
+            fields(m, one, Y["ledge"], QUARTERS[part], 8, (4, 9), seed + 4, -0.002)
             fields(m, one, Y["ledge"], ("glRock", "glSlateLight", "glRockDark", "glTurfDark") if part in ("grotto", "lock") else ("glTurf", "glSlate", "glTurfLight", "glShingle"), 14, (1.4, 4), seed + 1)
         for key, (top, _) in HIGH.items():
             for one in pieces(part, key):
                 holes = [corners for y, corners in WEEPS if y == top and all(inside(one, *p) for p in corners)]
                 floor(m, one, top, holes).paint(TOPS[key][0])
+                fields(m, one, top, QUARTERS[part], 7, (5, 10), seed + 3, -0.002)
                 fields(m, one, top, TOPS[key][1], 16, (1.6, 4.6), seed + 2)
         lower = lambda y: lambda x, z: (lambda g: SEA if g is None else g if g < y - 0.3 else None)(ground_at(x, z))
         for n, (key, (top, corners)) in enumerate(HIGH.items()):
@@ -280,8 +308,8 @@ def arch(m, v):
         for i in range(sides):
             a = (i + 0.5) / sides * math.tau
             out = (-math.cos(t) * math.cos(a), math.sin(t) * math.cos(a), math.sin(a))
-            pick = dice(i, k // 2, 5)
-            colour = "glTurf" if out[1] > 0.8 and pick > 0.3 else ROCK[3] if pick > 0.88 else ROCK[2] if pick > 0.6 else ROCK[0] if pick < 0.24 else ROCK[1]
+            pick = dice((i + (k // 3) * 2) // 3, k // 3, 5)
+            colour = ("glTurf", "glTurfLight")[k // 2 % 2] if out[1] > 0.7 and pick > 0.2 else ROCK[max(0, min(3, int(2.7 * math.sin(t) + pick * 1.2 - 0.3 + out[1] * 0.4)))]
             faces.add(colour, [spot(k, i), spot(k, i + 1), spot(k + 1, i + 1), spot(k + 1, i)], out)
     for q in range(16):
         k = 3 + int(dice(q, 6) * 10)
