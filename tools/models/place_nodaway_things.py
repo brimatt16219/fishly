@@ -82,7 +82,7 @@ def drift(m, v):
     for i in range(n):
         j = (i + 1) % n
         out = (line[i][0], -0.5, line[i][1])
-        faces.add(("dreamTurf", "dreamTurfPale", "dreamTurf")[i % 3], [(0, 0.0, 0), at(0, i), at(0, j)], (0, 1, 0))
+        faces.add("dreamTurf", [(0, 0.0, 0), at(0, i), at(0, j)], (0, 1, 0))
         for k in range(4):
             colour = "dreamTurfDeep" if k == 0 else ("dreamRockPale", "dreamRockLight", "dreamRock", "dreamRock")[int(dice(i, k, v + 2) * 4)] if k < 3 else ("dreamRockDark", "dreamRock")[i % 2]
             faces.add(colour, [at(k, i), at(k, j), at(k + 1, j), at(k + 1, i)], out)
@@ -96,6 +96,9 @@ def drift(m, v):
             glow.add("dreamSeam", [p(mid, -s), p(mid, s), p(b, s * 1.6), p(b, -s * 1.6)], out)
     faces.put(m)
     glow.put(m, "flame")
+    for k in range(9):
+        a, far, size = k * 2.4 + v, r * 0.66 * math.sqrt((k + 0.4) / 9), r * (0.1 + 0.12 * dice(k, v, 7))
+        flat(m, [(far * math.sin(a) + p * size * (0.7 + 0.6 * dice(k, j, v)), far * math.cos(a) + q * size * (0.7 + 0.6 * dice(k, j, v))) for j, (p, q) in enumerate(ring(1, 7))], 0.02 + 0.004 * k).paint(("dreamTurfPale", "dreamTurfDeep", "dreamLilac", "dreamRose")[(k + v) % 4])
     # The grass hangs over the edge here and there.
     hang = Faces()
     for i in range(0, n, 2):

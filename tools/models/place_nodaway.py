@@ -296,9 +296,9 @@ for _name in SHAPE["boxes"]:
 
 
 #: Its craters: the direction from +z over +x and the height of the middle of each, in degrees, and how wide.
-PITS = ((40, 34, 21), (78, 12, 13), (8, 10, 15), (60, 62, 12), (112, 38, 17), (-24, 42, 16), (150, 14, 15), (200, 40, 20), (260, 20, 18), (300, 52, 14), (-50, 8, 12), (22, 64, 9), (92, 60, 8))
+PITS = ((42, 32, 19), (80, 8, 10), (6, 14, 12), (62, 62, 10), (116, 36, 15), (-26, 42, 14), (150, 12, 12), (200, 38, 18), (258, 18, 16), (300, 50, 13), (-52, 10, 10), (20, 62, 7), (100, 58, 7), (170, 62, 9), (228, 62, 8), (-82, 30, 7))
 #: Half its breadth and half its height, and how high its middle lies.
-WIDE, TALL, MIDDLE = 23.0, 26.0, 23.5
+WIDE, TALL, MIDDLE = 23.0, 30.0, 17.0
 
 
 def _dir(turn, up):
@@ -306,23 +306,49 @@ def _dir(turn, up):
     return (math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b))
 
 
-_PITS = [(_dir(turn, up), math.radians(wide)) for turn, up, wide in PITS]
+def skin(d, lift=0.0):
+    """Where the rock's face lies in a direction: an egg with a few broad lumps."""
+    a, flat_ = math.atan2(d[0], d[2]), math.hypot(d[0], d[2])
+    lump = 1 + flat_ * (0.06 * math.sin(a * 2 + 0.6) + 0.045 * math.sin(a * 3 - d[1] * 4) + 0.03 * math.sin(a * 5 + d[1] * 7))
+    return (WIDE * lump * d[0] + d[0] * lift, MIDDLE + TALL * lump * d[1] + d[1] * lift, WIDE * lump * d[2] + d[2] * lift)
 
 
 def on_rock(turn, up):
-    """A spot of its skin: an egg that is lumpy and has craters, and how deep in a crater the spot lies, from -1 on a rim to 1."""
+    """A spot of its face by its two angles, and whether it lies in a crater: 1 if so."""
     d = _dir(turn, up)
-    a, b = math.radians(turn), math.radians(up)
-    lump = 1 + 0.07 * math.sin(a * 2 + 0.6) * math.cos(b) + 0.05 * math.sin(a * 3 - b * 4) + 0.04 * math.sin(b * 5 + a)
-    pit = 0.0
-    for p, wide in _PITS:
-        off = math.acos(max(-1, min(1, sum(q * w for q, w in zip(p, d))))) / wide
-        if off < 0.82:
-            pit = max(pit, 1 - (off / 0.82) ** 2) if pit >= 0 else 1 - (off / 0.82) ** 2
-        elif off < 1.2 and pit <= 0:
-            pit = -1 + abs(off - 1) / 0.2
-    lump += -0.13 * pit if pit > 0 else -0.045 * pit
-    return (WIDE * lump * d[0], MIDDLE + TALL * lump * d[1], WIDE * lump * d[2]), pit
+    pit = any(math.acos(max(-1, min(1, sum(q * w for q, w in zip(_dir(t, u), d))))) < math.radians(wide) * 0.8 for t, u, wide in PITS)
+    return skin(d), 1.0 if pit else 0.0
+
+
+def _round(turn, up, off, count):
+    """Directions in a ring about one, `off` radians from it."""
+    d = _dir(turn, up)
+    u = (math.cos(math.radians(turn)), 0, -math.sin(math.radians(turn)))
+    w = (d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0])
+    return [tuple(c * math.cos(off) + (e * math.sin(t) + f * math.cos(t)) * math.sin(off) for c, e, f in zip(d, u, w)) for t in (i / count * math.tau for i in range(count))]
+
+
+def _wobbly(turn, up, off, count, seed):
+    """The same, not quite round."""
+    rings = [_round(turn, up, off * (1 + 0.13 * math.sin(i / count * math.tau * 2 + seed) + 0.1 * (dice(i, seed, 3) - 0.5)), count) for i in range(count)]
+    return [rings[i][i] for i in range(count)]
+
+
+def crater(faces, turn, up, wide, seed):
+    """A crater: a rim of pale stone that stands up from the rock, a wall within it that is light on one side, and a dark floor."""
+    far, n, d = math.radians(wide), max(12, round(wide * 1.2)), _dir(turn, up)
+    size = wide / 19
+    rings = []
+    for off, lift in ((1.26, -0.3), (1.02, 1.5 * size), (0.88, 1.3 * size), (0.7, 0.3), (0.0, 0.3)):
+        rings.append([skin(e, lift + (0.35 * size * (dice(i, seed, 2) - 0.5) if off == 1.02 else 0)) for i, e in enumerate(_wobbly(turn, up, far * off, n, seed))])
+    for i in range(n):
+        j = (i + 1) % n
+        out = _round(turn, up, 1.2, n)[i]
+        lit = math.cos((i + 0.5) / n * math.tau)
+        faces.add(("dreamRockLight", "dreamRock")[i % 3 == 0], [rings[0][i], rings[0][j], rings[1][j], rings[1][i]], out)
+        faces.add(("dreamRockPale", "dreamCloudShade")[dice(i, seed) > 0.72], [rings[1][i], rings[1][j], rings[2][j], rings[2][i]], d)
+        faces.add("dreamRockLight" if lit < -0.3 else "dreamRockDark", [rings[2][i], rings[2][j], rings[3][j], rings[3][i]], d)
+        faces.add("dreamRockDark" if lit < 0.25 else "dreamLilacDeep", [rings[3][i], rings[3][j], rings[4][0]], d)
 
 
 @model("nod-rock", "islet-nodaway-asteroid", sits="water")
@@ -332,28 +358,24 @@ def nod_rock(m, v):
     light that run over it from pit to pit. Its foot lies under the water of its crater.
     """
     faces, glow = Faces(), Faces()
-    sides, rows = 64, 34
-    ups = [-62 + 152 * k / rows for k in range(rows + 1)]
+    sides, rows = 36, 20
+    ups = [-50 + 140 * k / rows for k in range(rows + 1)]
     for k in range(rows):
         for i in range(sides):
             t0, t1 = i / sides * 360, (i + 1) / sides * 360
-            (a, pa), (b, _), (c, pc), (d, _) = on_rock(t0, ups[k]), on_rock(t1, ups[k]), on_rock(t1, ups[k + 1]), on_rock(t0, ups[k + 1])
+            a, b, c, d = (skin(_dir(t, u)) for t, u in ((t0, ups[k]), (t1, ups[k]), (t1, ups[k + 1]), (t0, ups[k + 1])))
             if max(p[1] for p in (a, b, c, d)) < -1.3:
                 continue
-            pit, pick = (pa + pc) / 2, dice(i // 2, k, 21)
-            if pit > 0.55:
-                colour = "dreamRockDark"
-            elif pit > 0.05:
-                colour = ("dreamRockDark", "dreamRock")[(i + k) % 2]
-            elif pit < -0.25:
-                colour = ("dreamRockPale", "dreamRockLight")[pick > 0.66]
-            else:
-                colour = ("dreamRock", "dreamRockLight", "dreamRock", "dreamLilacDeep", "dreamRock")[int(pick * 5)]
             mid = [(p + q) / 2 for p, q in zip(a, c)]
+            # Broad bands that wander, as in a stone that has been turned while it was soft.
+            g = math.sin(mid[1] * 0.3 + 1.6 * math.sin(math.radians(t0) * 2) + 0.9 * math.sin(math.radians(t0) * 5))
+            colour = "dreamRockLight" if g > 0.62 else "dreamLilacDeep" if g > 0.3 else "dreamRock" if g > -0.72 else "dreamRockDark"
             faces.add(colour, [a, b, c, d] if k < rows - 1 else [a, b, c], (mid[0], (mid[1] - MIDDLE) * 0.8, mid[2]))
+    for n, one in enumerate(PITS):
+        crater(faces, *one, n)
     faces.put(m)
     # The seams: from pit to pit, thin, and brighter where two of them meet.
-    for n, (p, q) in enumerate(((0, 1), (0, 2), (0, 3), (3, 4), (1, 4), (2, 5), (4, 6), (5, 9), (6, 7), (7, 8), (8, 9), (2, 10), (3, 11), (4, 12))):
+    for n, (p, q) in enumerate(((2, 0), (0, 4), (4, 7), (7, 9), (9, 5), (5, 2), (0, 11), (1, 4), (6, 7), (8, 9), (10, 5), (3, 13), (13, 14), (15, 9))):
         (t0, u0, _), (t1, u1, _) = PITS[p], PITS[q]
         t1 += 360 if t1 - t0 < -180 else -360 if t1 - t0 > 180 else 0
         spots = []
@@ -363,38 +385,33 @@ def nod_rock(m, v):
             spots.append((t0 + (t1 - t0) * s + bend * 0.6, u0 + (u1 - u0) * s + bend))
         for k, ((ta, ua), (tb, ub)) in enumerate(zip(spots, spots[1:])):
             (x0, y0, z0), pit = on_rock(ta, ua)
-            (x1, y1, z1), _ = on_rock(tb, ub)
+            (x1, y1, z1), also = on_rock(tb, ub)
             d = _dir(ta, ua)
             long = math.dist((x0, y0, z0), (x1, y1, z1)) or 1
             along = ((x1 - x0) / long, (y1 - y0) / long, (z1 - z0) / long)
             side = (along[1] * d[2] - along[2] * d[1], along[2] * d[0] - along[0] * d[2], along[0] * d[1] - along[1] * d[0])
-            w = 0.16 + 0.16 * dice(n, k, 6)
-            lift = 0.34
+            w = 0.26 + 0.2 * dice(n, k, 6)
+            lift = 1.5 if pit != also else 0.8 if pit else 0.5
             p_ = lambda x, y, z, s_: (x + d[0] * lift + side[0] * s_, y + d[1] * lift + side[1] * s_, z + d[2] * lift + side[2] * s_)
             glow.add("dreamSeamHot" if pit > 0.4 else "dreamSeam", [p_(x0, y0, z0, -w), p_(x0, y0, z0, w), p_(x1, y1, z1, w * 0.8), p_(x1, y1, z1, -w * 0.8)], d)
     glow.put(m, "flame")
-    # In the floor of the larger pits lies a pool of light, and crystals stand round it.
+    # Crystals have grown in some of them, close to one side and never in the middle.
     for n, (turn, up, wide) in enumerate(PITS):
-        (x, y, z), _ = on_rock(turn, up)
-        d = _dir(turn, up)
-        u = (math.cos(math.radians(turn)), 0, -math.sin(math.radians(turn)))
-        w = (d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0])
-        size = wide * 0.11
-        spots = [tuple(c + e * 0.3 + (f * math.sin(a) + g * math.cos(a)) * size for c, e, f, g in zip((x, y, z), d, u, w)) for a in (i / 8 * math.tau for i in range(8))]
-        disc = Faces()
-        for i in range(8):
-            disc.add("dreamSeamHot", [(x + d[0] * 0.3, y + d[1] * 0.3, z + d[2] * 0.3), spots[i], spots[(i + 1) % 8]], d)
-        disc.put(m, "flame")
-        for i in range(3):
-            a = i * 2.2 + n
-            root = tuple(c + (f * math.sin(a) + g * math.cos(a)) * size * 1.35 for c, f, g in zip((x, y, z), u, w))
-            tip = tuple(c + e * (1.4 + 1.3 * dice(n, i)) + (f * math.sin(a) + g * math.cos(a)) * 0.5 for c, e, f, g in zip(root, d, u, w))
+        if n % 3 == 1:
+            continue
+        for i in range(4):
+            e = _round(turn, up, math.radians(wide) * (0.5 + 0.1 * dice(n, i, 2)), 24)[(n * 5 + i * 2) % 24]
+            root = skin(e, 0.2)
+            u = (math.cos(math.radians(turn)), 0, -math.sin(math.radians(turn)))
+            w = (e[1] * u[2] - e[2] * u[1], e[2] * u[0] - e[0] * u[2], e[0] * u[1] - e[1] * u[0])
+            size = 0.6 + wide / 24
+            tip = tuple(c + f * size * (2.0 + 1.6 * dice(n, i)) for c, f in zip(root, e))
             shard = Faces()
-            base = [tuple(c + (f * math.sin(b) + g * math.cos(b)) * 0.36 for c, f, g in zip(root, u, w)) for b in (j / 4 * math.tau for j in range(4))]
+            base = [tuple(c + (f * math.sin(b) + g * math.cos(b)) * 0.5 * size for c, f, g in zip(root, u, w)) for b in (j / 4 * math.tau for j in range(4))]
             for j in range(4):
                 mid = tuple((p + q) / 2 - c for p, q, c in zip(base[j], base[(j + 1) % 4], root))
                 shard.add(("dreamWaterPale", "dreamMoonBlue", "dreamWater", "dreamMoonBlue")[j], [base[j], base[(j + 1) % 4], tip], mid)
-            shard.put(m)
+            shard.put(m, "glow")
     m.stands(40)
 
 
