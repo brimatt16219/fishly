@@ -364,7 +364,9 @@ const WORDS: Words = {
   ],
   shiny: (times) => [`Shiny ${often(times)}`],
   blessed: (times) => [`Blessed ${often(times)}`],
-  xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],
+  xp: (times) => [
+    `XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}${times >= 1.75 ? '. With enchants, double at most' : ''}`,
+  ],
   second: (chance) => [`${percent(chance)} of catches bring a second fish`],
   follows: (chance) => [`${percent(chance)} of clean catches bring a second fish`],
   again: (chance) => [`${percent(chance)} of catches come up twice, the same fish again`],

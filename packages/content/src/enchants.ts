@@ -419,8 +419,8 @@ export const ENCHANTS: readonly Enchant[] = [
     id: 'happy-ending',
     name: 'Happy Ending',
     pool: 'unwritten',
-    words: 'Lure +28, Control +22, Calm +30',
-    gives: { stats: { lure: 28, control: 22, calm: 30 } },
+    words: 'Lure +28, Control +12, Calm +20',
+    gives: { stats: { lure: 28, control: 12, calm: 20 } },
     effect: { kind: 'bubbles', colors: [0xffffff, 0xffc8d8, 0xe87c9c], rate: 1.4 },
   },
   {

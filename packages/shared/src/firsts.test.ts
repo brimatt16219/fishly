@@ -77,7 +77,7 @@ describe('the page of Firsts', () => {
       if (how.by === 'been') has(sea.places, how.place);
       if (how.by === 'person') has(townsfolk.people, how.person);
       if (how.by === 'stood') {
-        has(sea.places, how.place);
+        has([...sea.places, ...sea.districts], how.place);
         has(boats, how.boat);
         has(social.emotes, how.pose);
       }
@@ -118,6 +118,12 @@ describe('the page of Firsts', () => {
     expect(within({ from: 22, to: 4 }, 3.9)).toBe(true);
     expect(within({ from: 22, to: 4 }, 4)).toBe(false);
     expect(within({ from: 5, to: 6 }, 4.9)).toBe(false);
+  });
+
+  it('knows an old place that has become a part of a big island', () => {
+    const now = { ...NOW, hour: 23, place: 'duskquill' };
+    expect(isStood(named('two-skies'), now)).toBe(false);
+    expect(isStood(named('two-skies'), { ...now, district: 'skyglass-flats' })).toBe(true);
   });
 
   it('counts what one stands in', () => {

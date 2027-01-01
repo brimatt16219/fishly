@@ -2329,7 +2329,7 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 | One of Three, the fourth    | 106   | 82 / 254 / 33 / 33 / 76,000       | 14,600                | Two of Them Are Lying, an errand      |
 
 - **Wishful Thinking** brings a star down beside the fish for every 1.4 seconds that it is held. With the bar over the star, 0.65 seconds of progress are won. The third brings the rest: twice that, and the fish stops. It brings relics half as often again.
-- **Eternal Student** writes one more line on a page for every 0.9 seconds on the fish. Four fill it: 1.5 seconds won, and the fish stops. Off the fish for 0.8 seconds, the last line is wiped away. It pays in XP and not in coins.
+- **Eternal Student** writes one more line on a page for every 0.9 seconds on the fish. Four fill it: 1.5 seconds won, and the fish stops. Off the fish for 0.8 seconds, the last line is wiped away. It pays in XP and not in coins. A rod and its enchants together at most double the XP (proposed), so an XP enchant adds little to it; charms and the like come on top.
 - **As I Recall** has a pale fish swim where the real one was 0.8 seconds ago; with the bar over both, every second counts 1.45 times. In 12% of bites a Rare or Epic fish that its player has caught in this water before comes in place of a Common one.
 - **One of Three** lights three places on the track every 4.4 seconds. Two strike, and one is safe. The fish knows which: whoever goes there with it wins 2 seconds.
 - **What rods do at the reel is as bright by day as at night** (lightning, stars, sparks). Before, it took the dull colour of lamp glass by day.

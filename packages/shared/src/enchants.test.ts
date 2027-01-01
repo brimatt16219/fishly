@@ -33,8 +33,9 @@ describe('every enchant on every rod', () => {
   it('stays within what all gear may come to, two at a time', () => {
     for (const rod of rods) {
       for (const one of first) {
-        for (const other of second) {
-          const all = wearing(rod, one, other);
+        // One that fills both slots is worn alone.
+        for (const other of one.pool === 'unwritten' ? [undefined] : second) {
+          const all = wearing(rod, one, ...(other ? [other] : []));
           expect(all.stats.lure).toBeLessThanOrEqual(90);
           expect(all.stats.calm).toBeLessThanOrEqual(90);
           expect(all.stats.control).toBeGreaterThanOrEqual(-50);
@@ -82,7 +83,7 @@ describe('enchants at the reel', () => {
     'lands nothing rare by itself with %s',
     (_name, one) => {
       const FIGHTS = 20;
-      const all = wearing(steadiest, one, limpet);
+      const all = wearing(steadiest, one, ...(one.pool === 'unwritten' ? [] : [limpet]));
       const shares = rare
         .filter((species) => canHook(species, all.stats.strength))
         .flatMap(({ id }) =>

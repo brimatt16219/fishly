@@ -202,6 +202,8 @@ export const MOST_GEAR = {
   nap: 4,
   hold: 0.6,
 } as const;
+/** A rod and what it wears at most double the XP. Charms, pets and the like come on top, as they always did. */
+export const MOST_ROD_XP = 2;
 
 type Of = (gives: GearGives) => number | undefined;
 const times = (all: readonly GearGives[], of: Of): number =>
@@ -262,7 +264,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const pet = [...(worn.pet ? [worn.pet] : []), ...(worn.clothes ?? [])].map((gives) => ({
     gives,
   }));
-  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
+  const givenBy = ({ gives }: { gives?: GearGives | undefined }): GearGives[] =>
     gives
       ? givesNow(
           gives,
@@ -276,8 +278,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
           at.season,
           at.sky.id,
         )
-      : [],
-  );
+      : [];
+  const onRod = [rod, ...enchants].flatMap(givenBy);
+  const all = [...onRod, ...[...charms, ...(bait ? [bait] : []), ...pet].flatMap(givenBy)];
   for (const { pieces } of [...all]) {
     const now = pieces && pieceNow({ pieces }, kept);
     if (now) all.push(now.gives);
@@ -391,7 +394,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     ],
     shiny,
     blessed,
-    xp: times(all, (gives) => gives.xp),
+    xp:
+      times(all, (gives) => gives.xp) *
+      Math.min(1, MOST_ROD_XP / times(onRod, (gives) => gives.xp)),
     heavier: Math.min(
       MOST_GEAR.heavier,
       times(all, (gives) => gives.heavier) *

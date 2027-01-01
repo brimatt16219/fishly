@@ -294,7 +294,7 @@ describe('gear on the page', () => {
       'And then: Each fork is worth 0.24 s on it. With 4 the fish stops for 0.9 s',
       'And then: Off the fish for 0.7 s, and it begins with one again',
       'Fish come lighter',
-      'XP +90%',
+      'XP +90%. With enchants, double at most',
       'Every 0.9 s on a fish write one more line on a page',
       '4 lines fill it: worth 1.5 s on it, and the fish stops for 0.8 s',
       'Off the fish for 0.8 s, and the last line is wiped away',

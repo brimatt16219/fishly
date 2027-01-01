@@ -149,7 +149,7 @@ export const DUSKQUILL_FISH: readonly FishSpecies[] = [
     hint: 'First came the lake. Then the castle. This came before.',
     fact: 'A Greenland shark can live for at least 270 years, longer than any other fish.',
     weight: { min: 9_000, max: 26_000 },
-    pricePerKg: 0.3,
+    pricePerKg: 0.47,
     look: {
       length: 2.7,
       depth: 0.26,

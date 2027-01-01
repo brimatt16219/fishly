@@ -68,7 +68,7 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 115,
     levels: [40, 130],
   },
-  { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 118, levels: [35, 175] },
+  { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 123, levels: [35, 175] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
@@ -117,7 +117,7 @@ export const DOUBTFUL_SPOTS: readonly Corner[] = [
   [-410, -50],
   [370, -285],
   [-560, -260],
-  [650, 270],
+  [790, 400],
   [-390, 480],
   [225, -425],
 ];
