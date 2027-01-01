@@ -770,6 +770,32 @@ It is level with the old quay. Two things brought it there: grass and small flow
 
 At medium, beside the old quay in the same run: the quay 3.25 and 3.00, the ballroom 2.75 and 3.00, the terrace 3.49 and 3.00, the pool 3.00 and 2.75 ms.
 
+### Glowering beside Lanternquay (task 5.143)
+
+Taken 2026-12-31 at 1920 by 1080, WebGPU, 10:00, three medians in ms at each spot (`fishly.measure(40, 12)`), with nobody else's game open. The quay was measured again and again in the same run.
+
+| Place              | High             | Medium                                               |
+| ------------------ | ---------------- | ---------------------------------------------------- |
+| Old quay, all runs | 4.97 to 5.95     | 5.16 to 7.76, at the end 3.59 to 3.64                |
+| The landing        | 4.39, 3.90, 4.00 | 2.62, 2.29, 2.27                                     |
+| The Prickles       | 3.87, 3.95, 4.01 | not taken                                            |
+| The Brow           | 3.80, 3.95, 3.91 | 2.43, 2.39, 2.33                                     |
+| The Violet Nave    | 2.67, 2.45, 2.07 | 4.00, 3.77, 3.52                                     |
+| The Wet Curtain    | 2.13, 2.09, 2.06 | 2.27, 2.30, 2.23                                     |
+| The Garden         | 2.22, 2.25, 2.32 | 2.26, 2.32, 2.26                                     |
+| The Points         | 2.33, 2.30, 2.25 | 2.27, 2.17, 2.42                                     |
+| The Winding Well   | 2.06, 1.98, 2.06 | 2.00, 1.94, 2.01                                     |
+| Inside of an Egg   | not taken        | 2.01, 2.04, 2.12                                     |
+| The Breathe-In     | not taken        | 2.03, 1.81, 1.88                                     |
+| The Damp Parlour   | 2.13, 2.20, 2.06 | 2.20, 2.16, 2.12                                     |
+| The Lit Shallows   | 3.74, 2.67, 2.25 | 2.83, 3.40, 6.19; 3.82, 3.69, 2.17; 3.72, 3.39, 3.93 |
+| The Wrong Siding   | 2.06, 2.20, 1.97 | 2.14, 1.98, 2.10                                     |
+| The Dark Reach     | 2.23, 2.17, 2.23 | 2.10, 2.14, 2.13                                     |
+| The Crossed Beams  | 2.22, 2.04, 2.12 | 2.14, 2.33, 2.04                                     |
+| The Last Light     | 2.19, 2.17, 2.25 | 2.20, 2.16, 2.16                                     |
+
+The Shallows had once taken 7 to 9 ms at medium. In turns with the quay (6.84, 6.07, 5.16; 6.61, 5.88, 6.00; 7.76, 7.19, 6.52) they were cheaper than it each time but for one median, so that was other work on the computer. No place of the island costs more than the quay. No phone was measured.
+
 ### Thunderhearth beside Lanternquay (task 5.142)
 
 Taken 2026-12-31 at 1920 by 1080, WebGPU, 10:00, three medians at each spot (`fishly.measure(40, 12)`), with the last models. The computer had other work, and the quay itself went from 5.1 to 8.3 ms within one run, so single numbers say little here. Read each against the quay before and after.
