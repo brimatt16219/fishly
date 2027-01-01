@@ -279,3 +279,24 @@ export const hangPose = (t: number, bank: number): Partial<Pose> => ({
   legLKnee: 0.45,
   legRKnee: 0.55,
 });
+
+/** One long leap where little weighs much: nothing that is in the tray. */
+export const LEAP = 'leap';
+
+/** Arms out to the sides like somebody asleep in water, one knee up, and all of it slow. */
+export const leapPose = (t: number): Partial<Pose> => ({
+  tip: 0.16 + Math.sin(t * 0.9) * 0.1,
+  roll: Math.sin(t * 0.7) * 0.1,
+  headPitch: -0.24,
+  armLSwing: 0.5 + Math.sin(t * 1.4) * 0.2,
+  armRSwing: 0.5 - Math.sin(t * 1.4) * 0.2,
+  armLOut: 1.25 + Math.sin(t * 1.7) * 0.16,
+  armROut: 1.25 + Math.sin(t * 1.7 + 0.6) * 0.16,
+  armLElbow: 0.35,
+  armRElbow: 0.35,
+  legsOut: 0.08,
+  legLSwing: 0.85,
+  legLKnee: 1.15 + Math.sin(t * 1.2) * 0.12,
+  legRSwing: -0.35,
+  legRKnee: 0.5,
+});

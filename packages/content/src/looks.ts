@@ -11,12 +11,14 @@ import { inRoom } from './insides/index.ts';
 import { FITTING } from './insides/quayShops.ts';
 import { LONGWHILE_LOOKS } from './longwhileGear.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
+import { NODAWAY_LOOKS } from './nodawayGear.ts';
 import { OWL_LOOKS } from './owlightGear.ts';
 import { BURNISHAW_MIRROR } from './places/burnishawTale.ts';
 import { DUSKQUILL_MIRROR } from './places/duskquillTale.ts';
 import { GRACEFALL_MIRROR } from './places/gracefallTale.ts';
 import { HIGHLORN_MIRROR } from './places/highlornTale.ts';
 import { LONGWHILE_MIRROR } from './places/longwhileTale.ts';
+import { NODAWAY_MIRROR } from './places/nodawayTale.ts';
 import { EIDERDOWNS_MIRROR } from './places/owlightTale.ts';
 import { ROSE_MIRROR } from './places/rosewaterTale.ts';
 import { CLOGGS_MIRROR } from './places/simmerdownTale.ts';
@@ -290,6 +292,7 @@ export const LOOKS: LookCatalogue = {
       ...THUNDERHEARTH_LOOKS.hat,
       ...GLOWERING_LOOKS.hat,
       ...DUSKQUILL_LOOKS.hat,
+      ...NODAWAY_LOOKS.hat,
       ...UNLANDED_LOOKS.hat,
       {
         id: 'foldedtowel',
@@ -496,6 +499,7 @@ export const LOOKS: LookCatalogue = {
       ...THUNDERHEARTH_LOOKS.back,
       ...GLOWERING_LOOKS.back,
       ...DUSKQUILL_LOOKS.back,
+      ...NODAWAY_LOOKS.back,
       ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
@@ -698,6 +702,12 @@ export const LOOKS: LookCatalogue = {
       ...DUSKQUILL_MIRROR,
       of: 'letitia-bodkin',
       name: "Letitia Bodkin's, on Duskquill",
+    },
+    {
+      area: 'lanternquay',
+      ...NODAWAY_MIRROR,
+      of: 'ottoline-quilt',
+      name: "Ottoline Quilt's, on Nodaway",
     },
     {
       area: 'lanternquay',

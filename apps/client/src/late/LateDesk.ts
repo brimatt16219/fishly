@@ -8,14 +8,14 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { HumShow } from './HumShow';
 import { HushShow } from './HushShow';
 import { MoonShow } from './MoonShow';
 import { LATE_PROBLEMS, MoonPanel, TollPanel } from './panels';
 import { countdown, doorNow, isLateWater, moonlessNow, newLate } from './state';
-import { ToeShow } from './ToeShow';
 import { TollShow } from './TollShow';
 
-type LateSound = 'stoneTurn' | 'special' | 'capSinks';
+type LateSound = 'stoneTurn' | 'special' | 'capSinks' | 'cloudPuff';
 
 export interface LateDeskOptions {
   rules: LateRules;
@@ -47,6 +47,7 @@ export interface LateFrame {
   bites: boolean;
 }
 
+const COUNTED: Readonly<Record<number, string>> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
 /** From how near the doors' own line stands where the goal does. */
 const DOORS_NEAR = 26;
 /** From how near the Toe shakes the ground, at home. */
@@ -66,7 +67,7 @@ export class LateDesk {
   private readonly hushShow: HushShow;
   private readonly moonShow: MoonShow;
   private readonly tollShow: TollShow;
-  private readonly toeShow: ToeShow;
+  private readonly humShow: HumShow;
   private readonly player = new THREE.Vector3();
   private readonly rock: { x: number; z: number };
   private area = '';
@@ -88,13 +89,13 @@ export class LateDesk {
     this.hushShow = new HushShow(rules);
     this.moonShow = new MoonShow(rules, models, state, { say, ripple });
     this.tollShow = new TollShow(rules, models, state, (x, z) => playAt('stoneTurn', x, z));
-    this.toeShow = new ToeShow(rules, models, state, { splash, ripple });
+    this.humShow = new HumShow(rules, state, { splash, ripple });
     this.group.name = 'late-isles';
     this.group.add(
       this.hushShow.group,
       this.moonShow.group,
       this.tollShow.group,
-      this.toeShow.group,
+      this.humShow.group,
     );
   }
 
@@ -148,10 +149,26 @@ export class LateDesk {
       case 'stirred':
         this.stirred(message, now);
         break;
+      case 'through':
+        this.through(message);
+        break;
       case 'refused':
         if (this.toll.isOpen) this.toll.say(LATE_PROBLEMS[message.problem]);
         else say(LATE_PROBLEMS[message.problem], 4);
     }
+  }
+
+  private through({ to, count }: Extract<LateMessage, { type: 'through' }>): void {
+    const { rules, say, play } = this.options;
+    const { all } = rules.doors;
+    const door = all.find(({ id }) => id === to);
+    play(door ? 'cloudPuff' : 'special');
+    if (!door) {
+      say('The last door is not the first again. It is a cupboard, and lovely and warm.', 6);
+      return;
+    }
+    const counted = count > 1 ? ` That is ${COUNTED[count] ?? count} in a row.` : '';
+    say(`You come out ${door.name}.${counted}`, 5);
   }
 
   private stirred(message: Extract<LateMessage, { type: 'stirred' }>, now: number): void {
@@ -160,20 +177,23 @@ export class LateDesk {
     this.state.stirredUntil = now + message.left / 1000;
     this.state.restsUntil = now + message.rests / 1000;
     if (!message.fresh) return;
-    this.toeShow.curl(now);
+    this.humShow.knock(now);
     const isBy = Math.hypot(this.player.x - toe.x, this.player.z - toe.z) < TOE_NEAR;
     if (isBy || message.mine) {
       shake(3, 1.4);
       play('capSinks');
       say(
         message.mine
-          ? 'It curls. You are on the jetty, rather suddenly, and the water has gone odd.'
-          : 'Somebody has tickled it. The water has gone odd, for two minutes.',
+          ? 'It hums. You are back on the shore, set down very gently, and the water has gone odd.'
+          : 'Somebody has knocked. The rock hums, and the water has gone odd, for two minutes.',
         6,
       );
     } else if (this.area === toe.far.area) {
       shake(2, 1.2);
-      say('Something very large laughs in its sleep. The fish come up to see.', 6);
+      say(
+        'Far off something hums. Something very large turns over in its sleep, and the fish come up to see.',
+        6,
+      );
     }
   }
 
@@ -201,7 +221,16 @@ export class LateDesk {
     }
     const sole = within(toe.sole);
     if (sole !== undefined)
-      return { label: 'Tickle it', away: sole, use: () => ask({ type: 'tickle' }) };
+      return { label: 'Knock on the rock', away: sole, use: () => ask({ type: 'tickle' }) };
+    for (const door of rules.doors.all) {
+      const away = within(door);
+      if (away === undefined) continue;
+      return {
+        label: 'Through the door',
+        away,
+        use: () => ask({ type: 'through', door: door.id }),
+      };
+    }
     let nearest: { away: number; phase: number } | undefined;
     for (const hook of moon.hooks) {
       const away = within(hook);
@@ -236,7 +265,7 @@ export class LateDesk {
     this.hushShow.update({ seconds, player, bobber, bites });
     this.moonShow.update({ delta, seconds, player });
     this.tollShow.update(delta, seconds);
-    this.toeShow.update(seconds, player);
+    this.humShow.update(seconds, player);
 
     const down = doorNow(state, seconds);
     if (this.toll.isOpen && seconds - this.drawnAt >= 1) {

@@ -30,6 +30,7 @@ import { LONGWHILE_INSIDE } from './longwhileInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
 import { NINEPENNY_INSIDE } from './ninepennyInsides.ts';
+import { NODAWAY_INSIDES } from './nodawayInsides.ts';
 import { OVERLOCK_INSIDE } from './overlockInsides.ts';
 import { PLUGHOLE_INSIDE } from './plugholeInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
@@ -105,6 +106,7 @@ export const INSIDES: readonly Inside[] = [
   THUNDERHEARTH_INSIDE,
   GLOWERING_INSIDE,
   DUSKQUILL_INSIDE,
+  ...NODAWAY_INSIDES,
   ...QUAY_SHOPS,
 ];
 

@@ -443,6 +443,27 @@
   "isle-low-hold": [[0.3, "0a0e18", 13315], [0.46, "8a5f3a", 59]],
   "isle-moon-basin": [[0.1, "6a659c", 1405], [0.88, "3a2a6c", 519], [1.1, "a9bcc8", 44]],
   "isle-ninepenny-line": [[0.55, "a3705a", 420], [0.93, "efe6d3", 436]],
+  "isle-nodaway-back": [
+    [0.5, "e6d2de", 1226],
+    [0.95, "a9dcc0", 1010],
+    [6, "fbeefb", 328],
+    [9.4, "fbeefb", 156]
+  ],
+  "isle-nodaway-bay": [[0.44, "e6d2de", 2494], [0.95, "a9dcc0", 3072], [3.2, "a9dcc0", 797]],
+  "isle-nodaway-hush": [[0.5, "e6d2de", 2334], [0.95, "a9dcc0", 1554]],
+  "isle-nodaway-meadow": [[0.5, "e6d2de", 2520], [0.95, "a9dcc0", 3246]],
+  "isle-nodaway-mid": [[0.5, "e6d2de", 2072], [0.95, "a9dcc0", 2992], [3.2, "a9dcc0", 559]],
+  "isle-nodaway-moon": [[0.5, "e6d2de", 2510], [0.95, "a9dcc0", 2369]],
+  "isle-nodaway-nod": [
+    [0.5, "e6d2de", 2457],
+    [0.95, "a9dcc0", 2713],
+    [6, "fbeefb", 1029],
+    [9.4, "fbeefb", 349]
+  ],
+  "isle-nodaway-rock": [[0.42, "e6d2de", 2053], [0.95, "a9dcc0", 2962], [6, "dcc6ee", 101]],
+  "isle-nodaway-south": [[0.5, "e6d2de", 4635], [0.95, "a9dcc0", 5594]],
+  "isle-nodaway-toll": [[0.5, "e6d2de", 1673], [0.95, "a9dcc0", 1562]],
+  "isle-nodaway-west": [[0.5, "e6d2de", 2341], [0.95, "a9dcc0", 2311]],
   "isle-old-daylight-bay": [[0.32, "b9adaa", 687], [0.88, "a3b85c", 1079], [1, "a7a39f", 6606]],
   "isle-old-daylight-camp": [[0.35, "b9adaa", 436], [0.92, "a7a39f", 7928], [1.04, "c6c1ba", 652]],
   "isle-old-daylight-ferns": [[0.32, "b9adaa", 1135], [0.88, "6f8a45", 1432], [1, "a7a39f", 11455]],
@@ -518,7 +539,6 @@
     [7.07, "6f8a45", 3477],
     [7.2, "e09a4e", 371]
   ],
-  "isle-pedlars-stack": [[0.1, "6f747e", 750], [0.5, "8a8f98", 405], [0.63, "a4a8ae", 52]],
   "isle-plughole": [
     [0.04, "4a6078", 1221],
     [0.2, "6f747e", 1313],
@@ -734,12 +754,6 @@
     [2.38, "e2cfb4", 410],
     [3.05, "e2cfb4", 1785],
     [3.4, "e2cfb4", 1212]
-  ],
-  "isle-the-toe": [
-    [0.15, "3f7a3a", 663],
-    [0.5, "a3b85c", 46],
-    [0.81, "68b257", 1023],
-    [0.95, "a3b85c", 440]
   ],
   "isle-the-unmoved": [
     [0.13, "323b48", 62],

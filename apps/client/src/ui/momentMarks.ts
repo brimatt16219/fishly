@@ -2,6 +2,7 @@ import {
   ballOn,
   bombOn,
   bombReady,
+  COLOURS,
   crossLeft,
   darkLeft,
   dodgeOn,
@@ -20,6 +21,7 @@ import {
   type ReelState,
   readyOf,
   ringOn,
+  seamOn,
   signsOn,
   sleepyOf,
   spellOn,
@@ -27,6 +29,7 @@ import {
   steamLeft,
   tapsIn,
   threeOn,
+  upsideOn,
   waveOn,
   whirlOn,
 } from '@fishly/shared';
@@ -102,9 +105,21 @@ export interface MomentPicture {
   lamps?: { lit: number; of: number };
   /** A whirlpool: where its eye is, how far it has turned, which picture of it, and how far it draws. */
   whirl?: { at: number; share: number; turn: number };
+  /** A hole: where it is, how far it has run, and which picture of it. */
+  hole?: { at: number; share: number; turn: number };
+  /** Everything is upside down, and how near it is to coming down again. */
+  upside?: number;
+  /** A seam that gapes with its stitches, and how many were sewn of how many. */
+  seams?: {
+    count: number;
+    of: number;
+    seam?: { stitches: readonly { at: number; isSewn: boolean }[]; left: number };
+  };
+  /** The seven colours: how many have come, and how near the next is. */
+  colours?: { count: number; share: number };
   /** How near a charge, a lid or a hand is, in steps of a share, and what it is. */
   ready?: {
-    kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'shots' | 'breaks';
+    kind: 'charge' | 'slam' | 'hand' | 'grapnel' | 'drapes' | 'whirl' | 'hole' | 'shots' | 'breaks';
     share: number;
     /** The curtains are those of the day, and open instead. */
     isDay?: true;
@@ -163,7 +178,11 @@ export interface MomentPicture {
       | 'lines'
       | 'echo'
       | 'three'
-      | 'stars';
+      | 'stars'
+      | 'hole'
+      | 'upside'
+      | 'seams'
+      | 'colours';
   };
 }
 
@@ -412,6 +431,35 @@ export function momentPicture(
       };
       return;
     }
+    if (moment.kind === 'upside') {
+      const over = upsideOn(moment, step);
+      if (over !== undefined) picture.upside = Math.floor(over * FINE) / FINE;
+      return;
+    }
+    if (moment.kind === 'seams') {
+      const seam = seamOn(moment, own, step);
+      picture.seams = {
+        count: own.count,
+        of: moment.count,
+        ...(seam && {
+          seam: {
+            stitches: seam.stitches.map(({ at, isSewn }) => ({
+              at: Math.round(at * 200) / 200,
+              isSewn,
+            })),
+            left: Math.ceil(seam.left * 12) / 12,
+          },
+        }),
+      };
+      return;
+    }
+    if (moment.kind === 'colours') {
+      picture.colours = {
+        count: own.count,
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+      };
+      return;
+    }
     if (moment.kind === 'stabs') {
       const lunges = lungesOf(moment, own);
       const share = Math.floor(readyOf(moment, own) * FINE) / FINE;
@@ -450,11 +498,11 @@ export function momentPicture(
       picture.piece = { at: own.spot, high: Math.ceil(high * 10) / 10, isGoing: lies > 0.75 };
       return;
     }
-    if (moment.kind === 'whirl') {
+    if (moment.kind === 'whirl' || moment.kind === 'hole') {
       const share = whirlOn(moment, own, step);
       if (share !== undefined && share < 1) {
         const turn = Math.floor((step / stepsPerSecond) * 10) % 4;
-        picture.whirl = { at: own.spot, share: Math.floor(share * FINE) / FINE, turn };
+        picture[moment.kind] = { at: own.spot, share: Math.floor(share * FINE) / FINE, turn };
         return;
       }
     }
@@ -580,6 +628,9 @@ const BROWS = ['#.......#', '##.....##', '.##...##.'];
 /** A place that is safe, and a line of writing. */
 const RING = ['.###.', '#...#', '#...#', '#...#', '.###.'];
 const CROSS = ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'];
+/** A hat on its crown, and a button with two holes. */
+const WRONG_HAT = ['#########', '.#######.', '..#####..', '..#####..', '..#####..'];
+const BUTTON = ['.###.', '#.#.#', '.###.'];
 /** Which way a fish is about to go. */
 const CHEVRON = ['#..', '##.', '###', '##.', '#..'];
 const MOON = ['.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.'];
@@ -702,6 +753,55 @@ function drawWhirl(
   fill(sprite, eye - 1, middle, 3, 1, DARK);
 }
 
+/** A hole with a ring of light about it. All along the track things lean towards it, and come nearer. */
+function drawHole(
+  sprite: Sprite,
+  { at, share, turn }: NonNullable<MomentPicture['hole']>,
+  { left, top, room, tall }: Track,
+): void {
+  const eye = left + Math.round(at * (room - 1));
+  const middle = top + Math.floor(tall / 2);
+  const wide = Math.round(Math.min(1, share * 6 + 0.3) * 60);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const away = 9 + i * 8 - turn * 2;
+      const x = eye + side * away;
+      if (away > wide || x < left + 2 || x >= left + room - 2) continue;
+      // Long near the hole and short far from it, high and low by turns.
+      const long = away < 20 ? 4 : 2;
+      const y = middle + (i % 2 === 0 ? -2 : 2);
+      fill(sprite, Math.max(left, x - 1), y - 1, long + 2, 3, DARK);
+      fill(sprite, x, y, long, 1, i % 3 === 0 ? CREAM : i % 3 === 1 ? VIOLET : GOLD);
+    }
+  }
+  const half = share < 0.9 ? 6 : 4;
+  const from = Math.min(left + room - half * 2 - 1, Math.max(left, eye - half));
+  fill(sprite, from + 1, top, half * 2 - 1, tall, GOLD);
+  fill(sprite, from, top + 2, half * 2 + 1, tall - 4, GOLD);
+  fill(sprite, from + 2, top + 1, half * 2 - 3, tall - 2, DARK);
+  fill(sprite, from + 1, top + 2, half * 2 - 1, tall - 4, DARK);
+}
+
+/** A seam along the track: a gap for each stitch that is missing, and a cross where it is sewn. */
+function drawSeam(
+  sprite: Sprite,
+  { stitches, left: time }: NonNullable<NonNullable<MomentPicture['seams']>['seam']>,
+  { left, top, room, tall }: Track,
+): void {
+  const places = stitches.map(({ at }) => left + Math.round(at * room));
+  const from = Math.max(left, (places[0] ?? left) - 5);
+  const to = Math.min(left + room, (places[places.length - 1] ?? left) + 6);
+  const y = top + Math.floor((tall - 5) / 2);
+  fill(sprite, from, y - 1, to - from, 7, DARK);
+  for (const edge of [y - 1, y + 5]) {
+    fill(sprite, from, edge, Math.round((to - from) * time), 1, PINK);
+  }
+  stitches.forEach(({ isSewn }, i) => {
+    const x = (places[i] ?? left) - 2;
+    put(sprite, isSewn ? CROSS : RING, isSewn ? GOLD : CREAM, [x, y]);
+  });
+}
+
 /** Over the bar and under the fish. */
 export function drawMomentsUnder(
   sprite: Sprite,
@@ -720,10 +820,21 @@ export function drawMomentsUnder(
     cross,
     three,
     echo,
+    hole,
+    seams,
+    upside,
   }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
+  if (hole) drawHole(sprite, hole, { left, top, room, tall });
+  if (upside !== undefined) {
+    // Turf hangs from above, with its blades down, and what is left of it runs along the edge.
+    fill(sprite, left, top, room, 2, DARK);
+    fill(sprite, left, top, Math.round(room * (1 - upside)), 1, GREEN);
+    for (let x = left + 2; x < left + room - 2; x += 5) fill(sprite, x, top + 1, 1, 2, GREEN);
+  }
+  if (seams?.seam) drawSeam(sprite, seams.seam, { left, top, room, tall });
   if (aurora) drawAurora(sprite, aurora, { left, top, room, tall });
   if (cross) {
     // The whole track is hot, for as long as there is an edge to it.
@@ -877,6 +988,9 @@ export function drawMomentsOver(
     kick,
     lines,
     stars,
+    upside,
+    seams,
+    colours,
   }: MomentPicture,
   lies: Track,
   fish: Box,
@@ -930,7 +1044,7 @@ export function drawMomentsOver(
       }
     }
   }
-  if (ready?.kind === 'whirl') drawGauge(sprite, ready.share, lies);
+  if (ready?.kind === 'whirl' || ready?.kind === 'hole') drawGauge(sprite, ready.share, lies);
   if (ready?.kind === 'shots') {
     drawGauge(sprite, ready.share, lies);
     // One of the small ones over the fish, nose down, once it may be fired.
@@ -962,6 +1076,19 @@ export function drawMomentsOver(
   if (bomb) drawBomb(sprite, bomb, lies, fish);
   if (lines) drawLines(sprite, lines, lies, fish);
   if (stars) drawStars(sprite, stars, lies, fish);
+  if (colours) drawColours(sprite, colours, lies);
+  if (upside !== undefined) {
+    // A hat over the fish, on its crown.
+    edged(sprite, WRONG_HAT, CREAM, [middle - 4, Math.max(1, top - 6)]);
+  }
+  if (seams) {
+    // A button for each that is sewn.
+    const from = Math.min(left + room - 15, Math.max(left, middle - 7));
+    for (let i = 0; i < seams.of; i++) {
+      const isSewn = i < seams.count;
+      edged(sprite, BUTTON, isSewn ? GOLD : LIFT, [from + i * 6, Math.max(1, top - 5)]);
+    }
+  }
   if (kick) {
     // Two chevrons before its nose, or behind it once it is off.
     const colour = kick.isGone ? CREAM : ORANGE;
@@ -1161,6 +1288,23 @@ function drawLines(
   for (let i = 0; i < of; i++) {
     const words = i < done ? 9 - (i % 2) * 2 : i === done ? Math.round(share * 8) : 0;
     if (words > 0) fill(sprite, x + 2, y + 1 + i * 2, words, 1, i < done ? DARK : ORANGE);
+  }
+}
+
+/** Seven fields along the upper edge, and the next of them fills. Each colour has its own height too. */
+function drawColours(
+  sprite: Sprite,
+  { count, share }: NonNullable<MomentPicture['colours']>,
+  { left, top, room }: Track,
+): void {
+  const inks = [PINK, ORANGE, GOLD, GREEN, BLUE, CREAM, VIOLET];
+  const wide = Math.floor(room / COLOURS);
+  fill(sprite, left, top, room, 3, DARK);
+  for (let i = 0; i < COLOURS; i++) {
+    const x = left + i * wide;
+    const ink = inks[i] ?? CREAM;
+    if (i < count) fill(sprite, x, top, wide - 1, 2, ink);
+    else if (i === count % COLOURS) fill(sprite, x, top, Math.round((wide - 1) * share), 1, ink);
   }
 }
 
@@ -1453,7 +1597,7 @@ function drawBurst(
       ? GREEN
       : by === 'charge'
         ? ORANGE
-        : by === 'grapnel' || by === 'taps' || by === 'whirl'
+        : by === 'grapnel' || by === 'taps' || by === 'whirl' || by === 'hole'
           ? BLUE
           : by === 'steam' || by === 'bolt'
             ? CREAM
@@ -1484,6 +1628,9 @@ function drawBurst(
   if (by === 'drapes') {
     // It is night, all along.
     for (let x = left + 6; x < left + room - 6; x += 18) edged(sprite, STAR, CREAM, [x, top + 1]);
+  }
+  if (by === 'seams') {
+    edged(sprite, BUTTON, CREAM, [fish.left + Math.floor(fish.width / 2) - 2, top - 2]);
   }
   if (by === 'breaks') {
     edged(sprite, HAMMER, GOLD, [fish.left + Math.floor(fish.width / 2) - 4, top - 2]);

@@ -67,6 +67,8 @@ export { SHAPE as LONGWHILE_SHAPE } from '../places/longwhile/shape.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOON_PAN } from '../places/moonBasin.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
+export * as NODAWAY_SPOTS from '../places/nodaway/at.ts';
+export { SHAPE as NODAWAY_SHAPE, STARS as NODAWAY_STARS } from '../places/nodaway/shape.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
 export { WOOD_AT, WOOD_MOUNDS } from '../places/overnightWood.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
@@ -83,7 +85,6 @@ export { FORTS_AT, KETTLE } from '../places/simmerdown/at.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { KEEPSTONE, LOWERING_AT, SNAP_HUT, THE_LOWERING } from '../places/theLowering.ts';
-export { TOE } from '../places/theToe.ts';
 export {
   THE_UNMOVED,
   UNMOVED_AT,

@@ -22,6 +22,8 @@ interface SmallLook {
   water: PlaceWater;
   /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
   lamps?: number;
+  /** How wide and bright its lamps' pools are, as a share of a lantern's: 1 unless it says. */
+  pool?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -184,9 +186,52 @@ const TOLL_DAY: PlaceLook = {
 const TOLL_DUSK: PlaceLook = { ...SEVEN_DUSK, light: 0.94, sky: hex(0x8a7c94) };
 const TOLL_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x2c3a50), glow: hex(0x38505c) };
 
-/** The Toe: a picnic's noon. */
-const TOE_DAY: PlaceLook = { ...SEVEN_DAY, light: 1.08, saturation: 1.12, sky: hex(0xbce8ec) };
-const TOE_DUSK: PlaceLook = { ...SEVEN_DUSK, sky: hex(0xd094a8), glow: hex(0xf8a4a0) };
+/** Nodaway: a dream. Rose and lilac light with mint in its shadows by day, and a night that is bright with stars. */
+const NODA_DAY: PlaceLook = {
+  light: 0.9,
+  ambient: 1,
+  saturation: 1.12,
+  tint: [0.99, 0.95, 1.05],
+  sun: hex(0xffdce4),
+  sunShare: 0.5,
+  sky: hex(0xa48ce8),
+  skyShare: 0.55,
+  shafts: 0.7,
+  mist: 0.14,
+  mistTop: 1.5,
+  mistColor: hex(0xf0dcf4),
+  glow: hex(0xf0c0e8),
+  glowShare: 0.45,
+  lanterns: 0.4,
+  houses: 0.5,
+  bell: 0,
+};
+const NODA_DUSK: PlaceLook = {
+  ...NODA_DAY,
+  light: 0.96,
+  tint: [1.05, 0.95, 1.06],
+  sun: hex(0xffb4a8),
+  sky: hex(0x9c7cd0),
+  mistColor: hex(0xe8a8c8),
+  glow: hex(0xff9cc0),
+  lanterns: 1,
+  houses: 1,
+};
+const NODA_NIGHT: PlaceLook = {
+  ...NODA_DAY,
+  light: 0.96,
+  ambient: 1.24,
+  saturation: 1.12,
+  tint: [0.98, 0.96, 1.12],
+  sun: hex(0xc4c0ff),
+  sky: hex(0x4c48a8),
+  mist: 0.2,
+  mistColor: hex(0x7c6cc0),
+  glow: hex(0x7868d0),
+  glowShare: 0.5,
+  lanterns: 1,
+  houses: 1,
+};
 
 /** Simmerdown: an afternoon late in the year, seen through steam, and lamps that are lit too early. */
 const SIMMER_DAY: PlaceLook = {
@@ -777,8 +822,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       // Nothing laps.
       lively: 0.04,
     },
-    from: 60,
-    whole: 24,
+    from: 34,
+    whole: 12,
   },
   'moon-basin': {
     day: MOON_DAY,
@@ -793,8 +838,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       limits: [0.7, 1.9, 3.4],
       lively: 0.4,
     },
-    from: 70,
-    whole: 34,
+    from: 34,
+    whole: 14,
   },
   'toll-rock': {
     day: TOLL_DAY,
@@ -809,24 +854,27 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       limits: [0.7, 1.9, 3.4],
       lively: 0.8,
     },
-    from: 70,
-    whole: 36,
+    from: 34,
+    whole: 14,
   },
-  'the-toe': {
-    day: TOE_DAY,
-    dusk: TOE_DUSK,
-    night: SEVEN_NIGHT,
+  nodaway: {
+    day: NODA_DAY,
+    dusk: NODA_DUSK,
+    night: NODA_NIGHT,
     water: {
-      shallow: 0xc8f4d8,
-      mid: 0x7cdcc8,
-      deep: 0x38acb8,
-      abyss: 0x246c98,
-      foam: 0xfffdf0,
+      shallow: 0xcdeee8,
+      mid: 0x8cc4e0,
+      deep: 0x6a80cc,
+      abyss: 0x4a4c9c,
+      foam: 0xfff4fc,
       limits: [0.7, 1.9, 3.4],
-      lively: 0.6,
+      lively: 0.28,
+      mirror: 0.6,
     },
-    from: 70,
-    whole: 36,
+    lamps: 0xf2cfae,
+    pool: 0.62,
+    from: 172,
+    whole: 110,
   },
   simmerdown: {
     day: SIMMER_DAY,
@@ -903,25 +951,42 @@ function lookAt(look: SmallLook, hour: number): PlaceLook {
 
 const PLACED = Object.entries(LOOKS).map(([id, look]) => {
   const { x = 0, z = 0 } = placeNamed(SEA, id) ?? {};
-  return { id, x, z, look };
+  return { id, x, z, look, isDistrict: SEA.districts.some((one) => one.id === id) };
 });
 
-/** The look and the water of the small place about a spot, and how much of it there is, 0 to 1. */
+/** How much there is of a place's look at a spot, 0 to 1. */
+function shareOf({ x: atX, z: atZ, look }: (typeof PLACED)[number], x: number, z: number): number {
+  const t = (look.from - Math.hypot(x - atX, z - atZ)) / (look.from - look.whole);
+  const held = Math.min(1, Math.max(0, t));
+  return held * held * (3 - 2 * held);
+}
+
+/**
+ * The look and the water of the small place about a spot, and how much of it there is, 0 to 1.
+ * A district's own look lies over that of its island, and goes over into it.
+ */
 export function smallPlace(
   hour: number,
   x: number,
   z: number,
-): { look: PlaceLook; share: number; water: PlaceWater; lamps?: number } | undefined {
-  for (const { x: atX, z: atZ, look } of PLACED) {
-    const far = Math.hypot(x - atX, z - atZ);
-    if (far >= look.from) continue;
-    const t = Math.min(1, (look.from - far) / (look.from - look.whole));
-    return {
-      look: lookAt(look, hour),
-      share: t * t * (3 - 2 * t),
-      water: look.water,
-      ...(look.lamps !== undefined && { lamps: look.lamps }),
-    };
-  }
-  return undefined;
+):
+  | { look: PlaceLook; share: number; water: PlaceWater; lamps?: number; pool?: number }
+  | undefined {
+  const near = PLACED.map((one) => ({ one, share: shareOf(one, x, z) })).filter(
+    ({ share }) => share > 0,
+  );
+  const island = near.find(({ one }) => !one.isDistrict);
+  const district = near.find(({ one }) => one.isDistrict);
+  const found = island ?? district;
+  if (!found) return undefined;
+  const own = lookAt(found.one.look, hour);
+  const over = island && district;
+  const { lamps, pool, water } = found.one.look;
+  return {
+    look: over ? blend(own, lookAt(over.one.look, hour), over.share) : own,
+    share: found.share,
+    water: over && over.share > 0.5 ? over.one.look.water : water,
+    ...(lamps !== undefined && { lamps }),
+    ...(pool !== undefined && { pool }),
+  };
 }

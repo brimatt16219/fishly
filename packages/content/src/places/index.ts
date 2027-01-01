@@ -1,10 +1,6 @@
 import { THE_DANGLES } from './dangles/index.ts';
-import { HUSH } from './hush.ts';
-import { MOON_BASIN } from './moonBasin.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { PLUGHOLE } from './plughole.ts';
-import { THE_TOE } from './theToe.ts';
-import { TOLL_ROCK } from './tollRock.ts';
 import type { PlaceData } from './types.ts';
 
 /**
@@ -15,12 +11,4 @@ import type { PlaceData } from './types.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [
-  OPEN_PALM,
-  HUSH,
-  MOON_BASIN,
-  TOLL_ROCK,
-  THE_TOE,
-  THE_DANGLES,
-  PLUGHOLE,
-];
+export const SMALL_PLACES: readonly PlaceData[] = [OPEN_PALM, THE_DANGLES, PLUGHOLE];

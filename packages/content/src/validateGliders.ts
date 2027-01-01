@@ -31,7 +31,12 @@ export function checkGliders(
         entry.fail(`${x}, ${z} is not over ${island.name}.`);
       }
     }
-    if (goesUp ? to[1] <= from[1] + 2 : to[1] >= from[1] - 2) {
+    // A leap may go up, down or level, but never without getting off the ground.
+    if ('kind' in course && course.kind === 'leap') {
+      if (Math.max(...through.map(([, y]) => y)) < Math.max(from[1], to[1]) + 1) {
+        entry.fail('it never leaves the ground.');
+      }
+    } else if (goesUp ? to[1] <= from[1] + 2 : to[1] >= from[1] - 2) {
       entry.fail(goesUp ? 'it does not go up.' : 'it does not go down.');
     }
   }

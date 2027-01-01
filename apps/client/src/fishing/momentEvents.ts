@@ -38,6 +38,10 @@ import {
  * - `echo`: 0, the bar has the fish and what is remembered of it.
  * - `three`: 0, three places light up; 1, they strike and the bar was on the safe one; 2, on another; 3, on none.
  * - `stars`: 0, one falls; 1, 2 and so on, so many were had; 9, the last of them, and the others with it.
+ * - `hole`: 0, it opens; 1, it shuts over the fish.
+ * - `upside`: 0, all of it turns over; 1, it comes down with the fish held; 2, without.
+ * - `seams`: 0, one bursts; 1, 2 and so on, so many are sewn; 9, the last of them, and the doll gets up.
+ * - `colours`: 1 to 7, that one has come.
  * - `pair`: 0, there is a second fish; 1, it is in the pocket.
  * - `lamps`: how many are lit; the last is the burst.
  * - `slam`, `hand`, `grapnel` and `drapes`: 0, it comes up; 1, it strikes, or is shut.
@@ -195,6 +199,17 @@ function eventOf(
     case 'stars':
       if (struck) return after.count === moment.count ? WHOLE : after.count;
       return after.near === step ? 0 : undefined;
+    case 'hole':
+      return struck ? 1 : after.near === step ? 0 : undefined;
+    case 'upside':
+      if (struck) return 1;
+      if (step < moment.every) return undefined;
+      return step % moment.every === 0 ? 0 : step % moment.every === moment.lasts ? 2 : undefined;
+    case 'seams':
+      if (struck) return after.count === moment.count ? WHOLE : after.count;
+      return after.near === step ? 0 : undefined;
+    case 'colours':
+      return struck ? after.count : undefined;
     case 'eclipse':
       if (struck) return 1;
       if (step > 0 && darkLeft(moment, after, step) === 0 && darkLeft(moment, after, step - 1) > 0)

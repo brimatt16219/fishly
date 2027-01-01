@@ -172,7 +172,8 @@ function ownLand(parts: readonly MapPart[]): (Shape & { name?: string })[] {
     Object.entries(part.land).map(([name, outline]) => {
       const level = part.terraces?.find((one) => isSame(one.outline, outline));
       const named = landColour([`:${name}`]);
-      const high = level?.y ?? (name === 'lawn' ? LAWN_AT : undefined);
+      const isLawn = name === 'lawn' || name.startsWith('lawn-');
+      const high = level?.y ?? (isLawn ? LAWN_AT : undefined);
       const fill =
         (high !== undefined || named === landColour([])) &&
         (high === undefined

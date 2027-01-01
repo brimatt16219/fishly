@@ -52,7 +52,9 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'sunken-choir': { x: -230, z: 805 },
   'the-dangles': { x: -840, z: -680 + 14 },
   godsdeep: { x: -985 + 4, z: 130 + 23 },
-  'moon-basin': { x: 240, z: 930 + 18 },
+  // All of Nodaway, from its jetty in the south.
+  nodaway: { x: 900, z: -700 + 84 },
+  'moon-basin': { x: 900, z: -700 + 84 },
   // On Owlight now, from its long jetty.
   'windfall-orchard': { x: 321, z: 195 },
   // Both on Rosewater now, from their own landings.

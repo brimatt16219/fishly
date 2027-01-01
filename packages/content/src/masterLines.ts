@@ -5,6 +5,9 @@
  * book tells that in its own time.
  */
 export const MASTER_LINES: Readonly<Record<string, string>> = {
+  // ---- Nodaway
+  'nearly-a-star': 'You have held fifty of them up to the sky. It is kind of you.',
+  'unfallen-perch': 'It came down with you every time. It says it was going to anyway.',
   // ---- Lanternquay
   'pier-darter': 'Fifty of them in, and it is still the same three posts.',
   'dock-sprat': 'You have met most of the cloud by now. It sends its regards.',

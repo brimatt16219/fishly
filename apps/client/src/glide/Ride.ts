@@ -38,6 +38,8 @@ export class Ride {
   private floorTo: number;
   private lookedAt = Number.NEGATIVE_INFINITY;
   isOver = false;
+  /** Nothing carries them but the little that they weigh. */
+  readonly isLeap: boolean;
 
   constructor(
     readonly path: GlidePath,
@@ -51,7 +53,8 @@ export class Ride {
     this.floorTo = this.floor;
     this.shadow.visible = true;
     world.group.add(this.shadow);
-    character.hangOn();
+    this.isLeap = carryOf(GLIDES, path.course.id)?.kind === 'leap';
+    character.hangOn(undefined, this.isLeap);
   }
 
   /** Moves them on, and says which way they face. */
@@ -96,7 +99,7 @@ export class Ride {
 
   /** The glider itself, as soon as its model is here. */
   private hang(): void {
-    if (this.wing) return;
+    if (this.wing || this.isLeap) return;
     const carry = carryOf(GLIDES, this.path.course.id);
     if (carry?.kind === 'wind') return;
     const name = carry ? 'lorn-hook' : `glider-${this.style}`;

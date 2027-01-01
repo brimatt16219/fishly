@@ -8,6 +8,7 @@ import {
   noteAfter,
   noteAt,
   parryOn,
+  seamOn,
   signsOn,
   spellOn,
   starOn,
@@ -106,7 +107,9 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
               ? signsOn(moment, kept, state.step)?.at[kept.count]
               : kept && moment.kind === 'stars'
                 ? starOn(moment, kept, state.step)?.at
-                : undefined;
+                : kept && moment.kind === 'seams'
+                  ? seamOn(moment, kept, state.step)?.stitches.find(({ isSewn }) => !isSewn)?.at
+                  : undefined;
     if (mark !== undefined) {
       const off = mark - fish;
       const most = setup.barWidth * 0.3;

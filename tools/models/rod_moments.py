@@ -22,6 +22,7 @@ door and fingers the one in the hold of Hollowkeel.
 import math
 
 from kit import model
+from overgrown import dice
 from place_glasswrack import tube
 
 
@@ -1163,3 +1164,72 @@ def wish(m, v):
     for off, long, colour in ((-0.14, 1.0, "crownGoldLight"), (0.02, 1.5, "sparkWhite"), (0.16, 0.8, "crownGoldLight")):
         a = (off - 0.05, 0.2 + off * 0.4)
         m.loft([[(a[0] - 0.05, a[1] - 0.03, z), (a[0] + 0.05, a[1] + 0.05, z), (a[0] - long * 0.5, a[1] + long * 0.86, z)] for z in (-0.02, 0.02)]).paint(colour).use("glow")
+
+
+@moment("hole", 2)
+def hole(m, v):
+    """The hole of Heavy Hint, 3 m across, flat on the sea and seen from above: black in the middle, with a ring of fire, and arms that wind into it. In the second it is a thread of light that shuts."""
+    if v == 1:
+        m.lathe([(0.1, 0.0), (0.3, 0.06), (0.1, 0.12)], 12).paint("sparkWhite").use("lamp")
+        m.lathe([(0.09, 0.0), (0.05, 1.4), (0.0, 2.55)], 7).paint("dreamSeamHot").use("lamp")
+        return
+    m.lathe([(0.0, 0.05), (0.74, 0.07), (0.82, 0.03)], 18).paint("nightDeep")
+    m.lathe([(0.76, 0.04), (0.86, 0.12), (0.96, 0.04)], 18).paint("dreamSeamHot").use("lamp")
+    for i in range(5):
+        for k in range(9):
+            a, b = (i / 5 * math.tau + t * 2.1 for t in (k / 9, (k + 1) / 9))
+            r0, r1 = (1.5 - 0.56 * t for t in (k / 9, (k + 1) / 9))
+            w = 0.03 + 0.1 * k / 9
+            m.loft([[(r * math.sin(t), y, r * math.cos(t)), ((r - w) * math.sin(t), y, (r - w) * math.cos(t)), ((r - w) * math.sin(t), y + 0.04, (r - w) * math.cos(t)), (r * math.sin(t), y + 0.04, r * math.cos(t))] for r, t, y in ((r0, a, 0.03), (r1, b, 0.04))]).paint(("dreamSeam", "dreamLilacDeep", "dreamRoseDeep")[i % 3]).use("glow")
+
+
+@moment("topsy", 3)
+def topsy(m, v):
+    """What floats up while This Way Up has it all turned over, each about 0.7 m: 0 a rock with its grass below, 1 a hat with the brim on top, 2 a fish on its back. Seen from +z."""
+    if v == 0:
+        m.rock(0.34, 0.2, 1).at(0, 0.14, 0).paint("dreamRock")
+        m.cylinder(0.3, 0.08, 9).at(0, 0.1, 0).paint("dreamTurfDeep")
+        for i in range(5):
+            m.cone(0.05, 0.16, 4).tilt(x=180).at((i - 2) * 0.1, 0.1, 0.08 * (i % 2)).paint("dreamTurf")
+    elif v == 1:
+        m.lathe([(0, 0), (0.2, 0.02), (0.24, 0.34)], 10).paint("dreamRockDark")
+        m.lathe([(0.245, 0.24), (0.255, 0.33)], 10).paint("coralRed")
+        m.lathe([(0.24, 0.34), (0.42, 0.36), (0.42, 0.4), (0.2, 0.4)], 12).paint("dreamRockDark")
+    else:
+        m.loft([[(x, 0.25 + y * s, z * s) for y, z in ((-0.18, 0), (0, 0.1), (0.18, 0), (0, -0.1))] for x, s in ((-0.24, 0.3), (0.05, 1), (0.24, 0.8), (0.38, 0.1))]).paint("emberMid")
+        m.loft([[(-0.22, 0.25, z), (-0.46, 0.06, z), (-0.4, 0.25, z), (-0.46, 0.44, z)] for z in (-0.02, 0.02)]).paint("dreamSeam")
+        m.ball(0.045).at(0.22, 0.2, 0.08).paint("sparkWhite")
+        m.ball(0.022).at(0.24, 0.19, 0.115).paint("inkIndigo")
+
+
+@moment("seam", 2)
+def seam(m, v):
+    """A seam in the sea that has burst, 2.2 m long and flat: 0 gaping, with the stuffing out, 1 sewn up with a thread that goes over and under."""
+    wide = 0.24 if v == 0 else 0.07
+    for s in (-1, 1):
+        m.loft([[(x, y, s * (wide * (1 - (x / 1.1) ** 2) + d)) for x in (-1.1, -0.55, 0, 0.55, 1.1)] for d, y in ((0.0, 0.05), (0.12, 0.05))]).paint("dreamRose").use("glow")
+        m.loft([[(x, y, s * (wide * (1 - (x / 1.1) ** 2) + d)) for x in (-1.1, -0.55, 0, 0.55, 1.1)] for d, y in ((0.0, 0.12), (0.12, 0.05))]).paint("dreamRoseDeep")
+    if v == 0:
+        for i in range(7):
+            m.ball(0.13 + 0.05 * dice(i, 3)).at((i - 3) * 0.24, 0.02 + 0.07 * (i % 2), 0).paint("dreamCloud")
+    else:
+        for i in range(6):
+            m.box(0.07, 0.07, 0.42).turn(24).at((i - 2.5) * 0.34, 0.08, 0).paint("canvasBlue").use("glow")
+
+
+@moment("doll")
+def rag_doll(m, v):
+    """Who comes of it when three seams are sewn: a rag doll 1.3 m high, seen from +z, one arm up."""
+    from place_nodaway_gear import doll
+
+    doll(m, 1.15)
+
+
+@moment("bow", 7)
+def bow(m, v):
+    """One colour of Some of Each, a half round that stands on the water and is seen from +z: the first is the widest, 4.4 m across, and each fits into the last."""
+    colour = ("coralRed", "emberMid", "sunGold", "dreamTurfDeep", "dreamWater", "canvasBlue", "dreamLilacDeep")[v]
+    far, near = 2.2 - v * 0.17, 2.2 - (v + 1) * 0.17 + 0.01
+    for k in range(14):
+        a, b = math.pi * k / 14, math.pi * (k + 1) / 14
+        m.loft([[(r * math.cos(t), r * math.sin(t), z) for r, t in ((far, a), (far, b), (near, b), (near, a))] for z in (-0.05, 0.05)]).paint(colour).use("glow")

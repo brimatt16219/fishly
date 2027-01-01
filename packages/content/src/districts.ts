@@ -6,6 +6,7 @@ import { SPOTS as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
 import { onLongwhile, SPOTS as WHILE } from './places/longwhile/at.ts';
+import { SPOTS as NODA, onNodaway } from './places/nodaway/at.ts';
 import { SPOTS as OWL, onOwlight } from './places/owlight/at.ts';
 import { onRosewater, SPOTS as ROSE } from './places/rosewater/at.ts';
 import { onSimmerdown, SPOTS as SIMMER } from './places/simmerdown/at.ts';
@@ -934,6 +935,74 @@ export const DISTRICTS: readonly District[] = [
     note: 'A beast came out of the sea and lay down. That was long ago, and the view is good.',
     ...onDuskquill(67, -30),
     radius: 16,
+  },
+  {
+    id: 'hush',
+    of: 'nodaway',
+    name: 'Hush',
+    note: 'No sound at all. Watch your bobber, and keep still.',
+    ...onNodaway(NODA.hush.x, NODA.hush.z),
+    radius: 20,
+    trap: [-11, 11],
+  },
+  {
+    id: 'moon-basin',
+    of: 'nodaway',
+    name: 'The Moon Basin',
+    note: "Tonight's moon is really in the water. Eight nights, eight moons.",
+    ...onNodaway(NODA['moon-basin'].x, NODA['moon-basin'].z),
+    radius: 20,
+    trap: [24, 8],
+  },
+  {
+    id: 'toll-rock',
+    of: 'nodaway',
+    name: 'The Toll Rock',
+    note: 'It names a fish. Pay it, and one of five doors goes down.',
+    ...onNodaway(NODA['toll-rock'].x, NODA['toll-rock'].z),
+    radius: 20,
+    trap: [41, 12],
+  },
+  {
+    id: 'the-toe',
+    of: 'nodaway',
+    name: 'The Soft Landing',
+    note: 'It came down from very far off, and set nothing on fire. Knock, and it hums.',
+    ...onNodaway(NODA['the-toe'].x, NODA['the-toe'].z),
+    radius: 34,
+    trap: [-26, 0],
+  },
+  {
+    id: 'forty-winks',
+    of: 'nodaway',
+    name: 'Forty Winks',
+    note: 'Houses on ropes. Untie nothing.',
+    ...onNodaway(0, 62),
+    radius: 28,
+  },
+  {
+    id: 'bay-of-stars',
+    of: 'nodaway',
+    name: 'The Bay of Stars',
+    note: 'The ground stops, and the sky goes on under it. There are fish in it.',
+    ...onNodaway(54, -8),
+    radius: 36,
+  },
+  {
+    id: 'the-nod',
+    of: 'nodaway',
+    name: 'The Nod',
+    note: 'A bed for somebody very large, made, with a view.',
+    ...onNodaway(6, -82),
+    radius: 24,
+  },
+  {
+    id: 'the-long-count',
+    of: 'nodaway',
+    name: 'The Long Count',
+    note: 'Sheep go over a wall. Nobody has got past forty.',
+    ...onNodaway(-88, -4),
+    radius: 22,
   },
 ];
 

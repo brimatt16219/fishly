@@ -2,6 +2,7 @@ import { LATE } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   biteHookAt,
+  doorRound,
   heardAt,
   isFleeting,
   isKeptWater,
@@ -12,8 +13,10 @@ import {
   moonsToCome,
   readLateRequest,
   readToll,
+  throughDoor,
   tollOf,
   turnsLateDay,
+  walkOn,
   writeToll,
 } from './late.ts';
 
@@ -146,5 +149,53 @@ describe('what a page may ask', () => {
     expect(readLateRequest({ type: 'toll', door: 'red', fish: ['a'] })).toBeUndefined();
     expect(readLateRequest({ type: 'hang', phase: 2.5 })).toBeUndefined();
     expect(readLateRequest('tickle')).toBeUndefined();
+  });
+});
+
+describe('the doors that stand alone', () => {
+  const ids = LATE.doors.all.map(({ id }) => id);
+
+  it('lead round through every one of them, whatever the day and whichever comes first', () => {
+    for (let day = -3; day < 30; day += 1) {
+      for (const first of ids) {
+        const seen = new Set<string>();
+        let at = first;
+        for (let step = 0; step < ids.length; step += 1) {
+          const next = throughDoor(LATE, day, at);
+          expect(next, `day ${day}, door ${at}`).toBeDefined();
+          at = next?.id ?? '';
+          seen.add(at);
+        }
+        expect(seen.size).toBe(ids.length);
+        expect(at).toBe(first);
+      }
+    }
+  });
+
+  it('lead somewhere else each night, and to the same spot for everybody all night', () => {
+    for (let day = -3; day < 60; day += 1) {
+      expect(doorRound(LATE, day)).toEqual(doorRound(LATE, day));
+      for (const id of ids) {
+        expect(throughDoor(LATE, day, id)?.id).not.toBe(throughDoor(LATE, day + 1, id)?.id);
+      }
+    }
+    expect(throughDoor(LATE, 1, 'no-such-door')).toBeUndefined();
+  });
+
+  it('count a walk until a rest or another day', () => {
+    const one = walkOn(LATE, undefined, 4, 1_000);
+    expect(one.count).toBe(1);
+    const two = walkOn(LATE, one, 4, 1_000 + LATE.doors.within * 1000);
+    expect(two.count).toBe(2);
+    expect(walkOn(LATE, two, 4, two.at + LATE.doors.within * 1000 + 1).count).toBe(1);
+    expect(walkOn(LATE, two, 5, two.at + 10).count).toBe(1);
+  });
+
+  it('are read from a page only with a word for the door', () => {
+    expect(readLateRequest({ type: 'through', door: 'nod' })).toEqual({
+      type: 'through',
+      door: 'nod',
+    });
+    expect(readLateRequest({ type: 'through', door: 4 })).toBeUndefined();
   });
 });

@@ -5,6 +5,9 @@ import { WalkMap } from './walk.ts';
 
 const paths = [...glidePaths(GLIDES).values()];
 /** With every way shut that something has to open. */
+const isLeap = ({ course }: (typeof paths)[number]): boolean =>
+  'kind' in course && course.kind === 'leap';
+const leaps = paths.filter(isLeap);
 const walk = new WalkMap(SEA_MAP);
 const terraces = (SEA_MAP.terraces ?? []).map(({ y, outline }) => ({ y, outline }));
 
@@ -28,7 +31,7 @@ describe('the ways down by glider', () => {
     expect(Math.hypot(end.x - to[0], end.z - to[2])).toBeLessThan(0.01);
     expect(end.y).toBeCloseTo(to[1], 3);
     // Never longer than somebody likes to look on.
-    expect(path.seconds).toBeGreaterThan('kind' in path.course ? 3 : 6);
+    expect(path.seconds).toBeGreaterThan(isLeap(path) ? 2.5 : 'kind' in path.course ? 3 : 6);
     expect(path.seconds).toBeLessThan(24);
   });
 
@@ -43,14 +46,14 @@ describe('the ways down by glider', () => {
   });
 
   it.each(paths)('stays over the ground until it is nearly down: $course.id', (path) => {
-    for (let t = 1.2; t <= path.seconds - 2; t += 0.2) {
+    for (let t = 1.2; t <= path.seconds - (isLeap(path) ? 1.2 : 2); t += 0.2) {
       const { x, y, z } = path.at(t);
-      expect(y - groundAt(x, z), `${t.toFixed(1)} s`).toBeGreaterThan(1);
+      expect(y - groundAt(x, z), `${t.toFixed(1)} s`).toBeGreaterThan(isLeap(path) ? 0.6 : 1);
     }
   });
 
   // A short cut down and never a way past anything: what can be glided to can be walked to.
-  it.each(paths)(
+  it.each(paths.filter((path) => !isLeap(path)))(
     'ends where one can walk to, with every way shut: $course.id',
     ({ course: { from, to } }) => {
       const [start, end] = [
@@ -63,6 +66,52 @@ describe('the ways down by glider', () => {
     },
     60_000,
   );
+
+  it('leads on from wherever a leap ends, and back to ground that one can walk to', () => {
+    const ground = { x: 900 + 16, z: -700 + 4 };
+    /** The leaps that can be taken from where one comes down: on the same rock, or on the land. */
+    const onFoot = (from: readonly number[], to: readonly number[]): boolean =>
+      walk.route(
+        { x: from[0] ?? 0, z: from[2] ?? 0 },
+        { x: to[0] ?? 0, z: to[2] ?? 0 },
+        0.5,
+        260,
+      ) !== undefined;
+    for (const { course } of leaps) {
+      for (const [x, , z] of [course.from, course.to])
+        expect(walk.fits(x, z), course.id).toBe(true);
+    }
+    // From the land every stone can be come to, and from each of them the land.
+    const out = new Set(leaps.filter(({ course }) => onFoot([ground.x, 0, ground.z], course.from)));
+    const back = new Set(leaps.filter(({ course }) => onFoot(course.to, [ground.x, 0, ground.z])));
+    expect(out.size).toBe(2);
+    expect(back.size).toBe(3);
+    for (let round = 0; round < leaps.length; round++) {
+      for (const one of leaps) {
+        for (const next of leaps) {
+          if (!onFoot(one.course.to, next.course.from)) continue;
+          if (out.has(one)) out.add(next);
+          if (back.has(next)) back.add(one);
+        }
+      }
+      if (out.size === leaps.length && back.size === leaps.length) break;
+    }
+    expect(out.size).toBe(leaps.length);
+    expect(back.size).toBe(leaps.length);
+  }, 90_000);
+
+  it('keeps the stones of two leaps, and the place where one comes down, clear of each other', () => {
+    for (const { course } of leaps) {
+      for (const { course: other } of leaps) {
+        const [x, , z] = other.from;
+        const ends = other === course ? [course.to] : [course.from, course.to];
+        for (const end of ends) {
+          const apart = Math.hypot(end[0] - x, end[2] - z);
+          expect(apart, `${course.id} and ${other.id}`).toBeGreaterThan(GLIDES.reach);
+        }
+      }
+    }
+  });
 
   it('knows how long somebody has been under way by where they are', () => {
     for (const path of paths) {

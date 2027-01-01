@@ -66,6 +66,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'toll-rock': 'dark',
   'frostspire-reach': 'cold',
   hush: 'cold',
+  nodaway: 'calm',
   'moon-basin': 'cold',
   glasswrack: 'cold',
 };

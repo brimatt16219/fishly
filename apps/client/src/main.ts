@@ -161,6 +161,8 @@ import {
   KITEHOOK_AT,
   LONGWHILE_CLOCKS,
   LONGWHILE_LEVEL,
+  NODAWAY_SPOTS,
+  NODAWAY_STARS,
   STACKS,
   STRINGS,
   VALVE,
@@ -476,6 +478,7 @@ import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { paintTint } from './models/tinted';
 import { NightSide } from './night/NightSide';
+import { HeartShow } from './nodaway/HeartShow';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
 import { devKey } from './online/devKey';
@@ -648,6 +651,7 @@ import { runDusk } from './water/DuskPools';
 import { coolLava, ringLava } from './water/Lava';
 import { carryPool, floatCloud, isLamp, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
+import { ringStars } from './water/Stars';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { SEASON_LOOKS, WEATHER_LOOKS } from './weather/looks';
@@ -681,6 +685,10 @@ const HEARD_FROM = 14;
 const GREAT_CARD_MS = 3800;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
+/** The sky under the edge in the Bay of Stars on Nodaway, which bears a float too. */
+const STAR_BAY = NODAWAY_STARS.map(
+  ([x, z]) => [x + NODAWAY_SPOTS.NODAWAY_AT.x, z + NODAWAY_SPOTS.NODAWAY_AT.z] as const,
+);
 /** The old cloud under the Cloudbrink of Highlorn, which bears a float. */
 const OLD_CLOUD = HIGHLORN_SHAPE.cloudWater.map(
   ([x = 0, z = 0]) => [x + HIGHLORN_AT.x, z + HIGHLORN_AT.z] as const,
@@ -1073,6 +1081,7 @@ async function start(): Promise<void> {
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
     else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, 2);
+    else if (isles?.nodaway && inside(STAR_BAY, x, z)) ringStars(x, z);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
     else if (tarn?.covers(x, z)) tarn.ring(x, z);
     else if (stillWaters?.covers(x, z)) stillWaters.ring(x, z);
@@ -1386,6 +1395,9 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (castle) scene.add(castle.group);
+  /** What hums in the middle of the rock that fell on Nodaway. */
+  const heart = world ? new HeartShow(models) : undefined;
+  if (heart) scene.add(heart.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -2488,6 +2500,7 @@ async function start(): Promise<void> {
     const many = Math.min(9, 2 + Math.round(count / 2));
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, many);
     else if (isles?.highlorn && inside(OLD_CLOUD, x, z)) isles.highlorn.puff(x, z, many);
+    else if (isles?.nodaway && inside(STAR_BAY, x, z)) isles.nodaway.sparkle(x, z, many);
     else return false;
     sound.playAt('cloudPuff', x, z);
     return true;
@@ -3942,6 +3955,7 @@ async function start(): Promise<void> {
         child !== hearth?.group &&
         child !== glowering?.group &&
         child !== castle?.group &&
+        child !== heart?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -9882,6 +9896,7 @@ async function start(): Promise<void> {
     hearth?.update(delta, player.position);
     glowering?.update(delta, seconds, player.position, rig.yawAngle);
     castle?.update(player.position);
+    heart?.update(seconds, player.position);
     turnSeasons(longwhile?.shift ?? 0, delta);
     seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);

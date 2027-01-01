@@ -150,7 +150,7 @@ export class Sky {
   /** The hour the light is made from in a place where no sky is seen, whatever the clock says. */
   heldHour: number | undefined;
   /** The look of the place the player is in, where it has one of its own, and how much of it, 0 to 1. */
-  place: { look: PlaceLook; share: number; lamps?: number } | undefined;
+  place: { look: PlaceLook; share: number; lamps?: number; pool?: number } | undefined;
 
   /** The player is in a room with no windows: the same lamplight at every hour. */
   indoors = false;
@@ -179,6 +179,7 @@ export class Sky {
     lantern: THREE.PointLight;
     centre: { value: THREE.Vector3 };
     color: { value: THREE.Color };
+    pool: { value: number };
   }[] = [];
 
   constructor(
@@ -205,10 +206,14 @@ export class Sky {
     const { place } = this;
     const placeLamps = place && place.share > LAMPS_ARE_ITS_OWN ? place.lamps : undefined;
     const usual = (this.indoors ? this.room?.lampColor : placeLamps) ?? LANTERN_COLOR;
-    for (const { lantern, centre, color } of this.centres) {
+    const pool = (!this.indoors && place && place.share > LAMPS_ARE_ITS_OWN && place.pool) || 1;
+    for (const { lantern, centre, color, pool: wide } of this.centres) {
+      wide.value = pool;
       centre.value.copy(lantern.position);
       const own = lantern.userData.color as number | undefined;
-      color.value.set(own ?? usual).multiplyScalar(own ? POOL_STRENGTH : LANTERN_STRENGTH);
+      color.value
+        .set(own ?? usual)
+        .multiplyScalar(own ? POOL_STRENGTH : LANTERN_STRENGTH * pool * pool);
     }
     if (!this.paused) {
       this.hour = wrapHour(
@@ -377,8 +382,9 @@ export class Sky {
     const centre = uniform(lantern.getWorldPosition(new THREE.Vector3())).setGroup(renderGroup);
     // Lights move from lantern to lantern as the player walks, so the rings follow.
     const color = uniform(new THREE.Color(LANTERN_COLOR)).setGroup(renderGroup);
-    this.centres.push({ lantern, centre, color });
-    const distance = length(positionWorld.sub(centre));
+    const pool = uniform(1).setGroup(renderGroup);
+    this.centres.push({ lantern, centre, color, pool });
+    const distance = length(positionWorld.sub(centre)).div(pool);
     const rings = step(distance, 3.3)
       .mul(0.5)
       .add(step(distance, 4.7).mul(0.3))

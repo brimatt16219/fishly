@@ -32,7 +32,7 @@ export function leanOf(rules: WeighhouseRules, laid: number, stone: number): num
 }
 
 /** From so many kilograms a fish is a giant, which nothing in a bag weighs up to. */
-const GIANT_FROM = 10_000;
+const GIANT_FROM = 9_000;
 const GREAT = new Set(
   FISH.filter(({ area, weight }) => area === GREAT_PAGE || weight.max >= GIANT_FROM).map(
     ({ id }) => id,

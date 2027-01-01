@@ -258,6 +258,31 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'landless-puddle',
+      name: 'Unlanded Puddle',
+      description:
+        'From Nodaway. It hangs over its saucer. There is room in it for one small fish.',
+      price: 24_000,
+      size: [0.9, 0.9],
+      paint: 8,
+    },
+    {
+      id: 'door-to-here',
+      name: 'Door to Here',
+      description: 'From Nodaway. It opens, and you go through, and there you are again.',
+      price: 30_000,
+      size: [1.2, 0.5],
+      paint: 4,
+    },
+    {
+      id: 'parked-sheep',
+      name: 'Sheep, Stopped',
+      description: "From Nodaway. Number twelve. She does not jump. One may put one's feet up.",
+      price: 28_000,
+      size: [1, 0.7],
+      paint: 4,
+    },
+    {
       id: 'sulky-cuckoo',
       name: 'Sulking Cuckoo',
       description: 'From Longwhile. It has been told what time it is, and disagrees.',

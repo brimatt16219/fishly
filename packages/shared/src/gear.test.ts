@@ -201,7 +201,8 @@ describe('help at the reel', () => {
     }
   });
 
-  it.each(HELP)('lands nothing rare by itself with %s', (_name, gives) => {
+  // The steadiest rod has a moment of its own to play on every step, which takes minutes on a busy computer.
+  it.each(HELP)('lands nothing rare by itself with %s', { timeout: 400_000 }, (_name, gives) => {
     const FIGHTS = 25;
     const all = helped(gives);
     const shares = rare

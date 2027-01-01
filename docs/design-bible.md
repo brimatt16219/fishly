@@ -470,6 +470,44 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
 - **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
 
+#### Nodaway, the late island (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** a beautiful dream, soft and weightless: drifting rocks, stars even by day, huge moons, water that hangs in the air. The landmark is a fallen asteroid, in the place of the Toe, which goes. Long floating jumps between the rocks; fishing over the edge into the starry sky; the hollow inside of the asteroid, where something still glows, with the island's best fishing; doors that stand alone and lead to another spot each night; the four rods of the table in "Rods with a moment". The name and everything else here is **proposed**. Built in task 5.144.
+
+```
+   N                .------ THE NOD 6 m -----.   TOLL ROCK
+        .----------'  (ledge, a bed's view)   '--( five doors )--.
+      /     .-"""-.         door 3   ||            '-------'      \
+     |    .'  ring '.              stair        . * .  * . .  *    |
+     |   ( THE SOFT  )                ||  BRINK *  (4) 13 m  .  * \
+ W   |   ( LANDING   )=causeway       ||   3 m  . .  (3)   *   .   | F
+ LONG COUNT '. 50 m .'                ||       *   (2)    BAY  *   | A   E
+ (sheep go    '---' crater water      ||       (1)  .  *  OF .     | R
+  over a wall)          HUNG WATER   stair      *  . (5) STARS * ./  RIM
+     |  door 5       ( a pond up in     \\     . * .   *    . *  /
+      \                the air )          '--------------------'
+   HUSH .-.                          door 2        MOON BASIN
+  ( white, )     FORTY WINKS                      ( dark hill, )
+  ( a tree )     (village, shop)   door 1         ( silver bowl)
+       '--'  '-------- landing ---------'  '-----------'
+                          S
+```
+
+- **Where:** round (900, -700), radius 116. The Toe lay at (960, -760), but a big island there would reach past the edge of the sea; this lies as far out as one can, and the old spot is still on its ground. **Levels:** 150 to 300 by its old places; what is new on it is for levels 200 to 300.
+- **The Soft Landing,** the asteroid, came down so gently that nobody woke. It is 48 m high, violet rock with seams of light, and a ring of its own crumbs still goes round it. It lies in a crater with water round its foot, and is the first thing one sees from far out at sea.
+- **What became of the Toe.** Its id, its water, its six fish, its find, its quest and its coat all stay, as the crater's. Where one tickled the Toe one now **knocks** on the asteroid: it hums, whoever knocked is set down gently on the causeway, the water round it is odd for two minutes, and in the Godsdeep the sleeper turns over and bites come sooner, as before. The Hampers still picnic there, and still say that it is a perfectly ordinary hill. Three fish whose names were about feet have others. Whoever had any of it has it still.
+- **The dream over the land:** drops and ribbons of water hang still in the air, small rocks with a tuft of grass drift at different heights, a small moon has set in the meadow, and a huge pale blue one lies low behind the village. Stars lie in the Bay of Stars by day too: that is the edge of the island, where the ground stops and the sky begins. None of it hangs in the line of a way.
+- **Far out at sea** a belt of small rocks goes round the whole island, and a ring of crumbs round the rock itself. In play the picture is some 40 m wide, so the belt is what a boat meets first, and the whole rock is never in one picture.
+- **Floating jumps.** At the edge of a rock lies a pale round stone. Whoever stands on it and presses floats in one long slow arc to the next: twelve of them, over the Bay and back, and one from the highest rock all the way down to the meadow. They are ways written from end to end, as Highlorn's winds and ropes are, and the room says where a player is. Nobody can fall. Nothing that is needed for an old place lies behind one.
+- **Over the edge:** from the Brink, the Far Rim and the rocks a line goes down among the stars, and fish swim in them.
+- **The Hollow,** inside the asteroid: one great room round a pool that shines. Over it hangs what still glows, which breathes, with stones that circle it. The island's best fishing, and its strongest rod in a cradle.
+- **Six doors** stand about the island, each alone in its frame. Each leads to another, and which one changes at noon with the moon: never the same one two nights running, and the whole round comes again after 24 nights. Whoever goes through six in a row, with no more than 60 seconds between them, comes out in **the secret,** the Airing Cupboard, where dreams are hung up to dry between two nights. From then on its own door on the Nod opens from outside as well.
+- **Hung water:** a pond that never came down. It is fished from beside it.
+- **The Long Count:** sheep go over a wall, one after another, slowly, and do not quite come down.
+- **People:** Barnaby Nodd keeps the island asleep and gives the tale; Ottoline Quilt has the shop at Forty Winks; Ambrose Tally counts; Fenella Updraft knows the rocks. Perpetua Mumm, Merrin Halfpenny, Honoria Hamper and the troll's face are still there.
+- **The tale,** Do Not Wake It (level 205, seven steps). Something is asleep in the rock, and has kicked its blanket off. An ear to the rock; quiet, a light and a supper from the old places; the four pieces of the blanket from the drifting rocks; Ottoline sews them; tucked in, and three clean catches in the Hollow without waking it. It pays Loose Ends, 14,000 coins and 21,000 XP. What sleeps there is never seen and never named.
+- **Five fish,** one very rare. **Four rods** as in the table.
+
 #### Glowering, the high cliffs with their caverns (theme decided 2026-12-31; the name and everything below "Decided" proposed)
 
 **Decided by the owner, 2026-12-31:** luminescent caverns "with glowing and bright crystals, with vibrant, luminescent colors"; and again: "i really want to put emphasis on deep, intricite caves with beautiful lumniscent and crystals". So the caves are the island and the outside is their shell: they go down at least four levels, the most beautiful one lies at the very bottom, they are a network and no row of rooms, and they hold many kinds of light. The landmark: one crystal as tall as a tower in the sea cave that one sails into. To use: chains of light that open doors, a cart on rails with switches, water that lights up at every step and cast, and a crystal of one's own that grows over several days. The candles of Candlemouth keep a quarter. Four rods as in the table of "Rods with a moment". The name and everything else here is **proposed**. Task 5.143.
@@ -2403,6 +2441,21 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **One of Three** lights three places on the track every 4.4 seconds. Two strike, and one is safe. The fish knows which: whoever goes there with it wins 2 seconds.
 - **What rods do at the reel is as bright by day as at night** (lightning, stars, sparks). Before, it took the dull colour of lamp glass by day.
 
+**Built, the four of Nodaway** (task 5.144; the four kinds decided, names, levels, ways and numbers proposed), by `pnpm places`, in Hush and then in the Moon Basin. In the same waters Not Today (235) brings 14,280 and 15,450, Rose Window 26,510 and 28,760, and Night Light (245) 29,960 and 32,490:
+
+| Rod                       | Level | Lure / luck / Control / Calm / kg | Coins an hour     | Its way                      |
+| ------------------------- | ----- | --------------------------------- | ----------------- | ---------------------------- |
+| Heavy Hint, showpiece     | 230   | 88 / 340 / 34 / 34 / 395,000      | 28,270 and 30,280 | 12,500,000 coins, the Hollow |
+| Some of Each, the rainbow | 215   | 86 / 286 / 32 / 32 / 340,000      | 19,440 and 21,140 | 3,700,000 coins              |
+| This Way Up, shop         | 208   | 84 / 272 / 31 / 32 / 300,000      | 14,920 and 16,340 | 2,900,000 coins, Forty Winks |
+| Loose Ends, tale          | 205   | 82 / 300 / 32 / 34 / 320,000      | 15,750 and 16,800 | Do Not Wake It, the tale     |
+
+- **Heavy Hint** opens a hole after 2.8 seconds on the fish. For 2.2 seconds it pulls the fish to it; then it swallows, which wins 1.8 seconds, and the fish stops. Fish weigh 2.3 times as much, and a quarter of them come up twice. So it lies between Rose Window (190) and Night Light (245): 4 to 13% over the first in these waters, and about level with it once everything is mastered.
+- **This Way Up** turns the reel, the fish and every hat over for a while, and pays a quarter more XP. The steering never turns over.
+- **Loose Ends** has seams burst beside the fish. Four stitches sew one up; the third makes a rag doll, which helps.
+- **Some of Each** wakes a colour for every 1.1 seconds on the fish, seven in all, each with a small bonus of its own.
+- **What its waters pay:** Heavy Hint brings 34,620 in the Bay of Stars, 15,470 from the hung water and 35,750 in the Hollow, the best on the island, beside 39,750 by the Upright Fleet.
+
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
 - **Gifts:** after six catches the next plain one, up to rare, goes to as many as four who fish within 25 m, by the bounds of Likewise: plain, no XP, book or record, never copied again, never a first catch or what an errand asks for, and nothing between two who have blocked each other. Nobody is given more than one in two minutes, whoever gives it, so at most 30 an hour or about 1,200 coins.
@@ -3551,6 +3604,8 @@ What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 th
 ### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe
 
 Proposed, and built as a first version (task 5.28). Four small places at sea for levels 200 to 300, one area in the book, each with one idea, its own fish and a reason to come back. They hold no rod and no bait. The room decides all of it.
+
+Since 2026-12-31 all four lie on one island, **Nodaway** (see there): Hush, the Moon Basin and the Toll Rock as its districts, and a fallen asteroid in the Toe's place, where one knocks and no longer tickles. What follows is otherwise as it was.
 
 - **Hush.** A white islet with one bare tree. Within its ring nothing is heard, so a bite is a white mark that hops over the bobber, with rings that go on for as long as it bites, and it waits 1.3 times as long: it plays the same with the sound off. Whoever keeps still for 20 seconds fishes the Dead Quiet, with other fish. Perpetua Mumm talks in cards.
 - **The Moon Basin.** A silver bowl on a dark hill, dry by day. From 18:00 to 6:00 there is water in it, and tonight's moon lies in the water: eight nights, eight moons, a fish to each. Another day begins at noon, and rooms that open together have the same moon. The board says in how many nights each comes, which is the visible guarantee: never more than eight nights, or 3.2 hours. On the night without a moon the round door is bare, and under it seven moons hang on hooks. One of them may be hung in the basin until the next noon, for oneself alone, so any moon can be had on that night.

@@ -59,6 +59,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { NINEPENNY_LINE_FISH } from './fish/ninepennyLine.ts';
+import { NODAWAY_FISH } from './fish/nodaway.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
 import { OLD_ISLANDS_FISH } from './fish/oldIslands.ts';
@@ -386,6 +387,7 @@ export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { LENDING_FLOOR } from './insides/lendingInsides.ts';
+export { HEART, HOLLOW } from './insides/nodawayInsides.ts';
 export { QUAY_SHOPS } from './insides/quayShops.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { SHUT_BEACH } from './insides/shutBeachInside.ts';
@@ -895,6 +897,7 @@ export const FISH: readonly FishSpecies[] = [
   ...THUNDERHEARTH_FISH,
   ...GLOWERING_FISH,
   ...DUSKQUILL_FISH,
+  ...NODAWAY_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

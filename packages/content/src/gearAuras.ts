@@ -677,6 +677,110 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['plus', 'dot'], inks: [[0xffcf6a, WHITE]] },
   },
+  // Buttons and ends of thread that wind about it.
+  'loose-ends-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['pair', 'dot', 'plus'],
+        inks: [
+          [0xf2a6c4, WHITE],
+          [0x8fdcf0, WHITE],
+          [0xffe49a, WHITE],
+        ],
+        count: 5,
+        from: 0.2,
+        to: 0.95,
+        reach: 8,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['plus', 'pair'], inks: [[0xf2a6c4, WHITE]] },
+  },
+  // Rain that has it the wrong way round.
+  'this-way-up-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['drop', 'petal', 'drop'],
+        inks: [
+          [0x8fdcf0, WHITE],
+          [0x9ad8c0, WHITE],
+        ],
+        count: 5,
+        from: 0.1,
+        to: 1,
+        reach: 13,
+        seconds: 2.8,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['drop'], inks: [[0x8fdcf0, WHITE]] },
+  },
+  'some-of-each-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['dot', 'plus', 'dot'],
+        inks: [
+          [0xe0555c, WHITE],
+          [0xf08a3c, WHITE],
+          [0xffd84a, WHITE],
+          [0x86d67c, WHITE],
+          [0x4cc8c2, WHITE],
+          [0x5a8ff0, WHITE],
+          [0xb494f4, WHITE],
+        ],
+        count: 7,
+        from: 0.1,
+        to: 1,
+        reach: 6,
+        seconds: 3.4,
+      },
+    ],
+    throws: {
+      shapes: ['plus', 'dot'],
+      inks: [
+        [0xe0555c, WHITE],
+        [0xffd84a, WHITE],
+        [0x4cc8c2, WHITE],
+      ],
+    },
+  },
+  // Whatever comes near it goes round it.
+  'heavy-hint-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot', 'streak', 'dot', 'star'],
+        inks: [
+          [0xffd877, WHITE],
+          [0xb89cff, WHITE],
+        ],
+        count: 7,
+        from: 0.84,
+        to: 0.96,
+        reach: 15,
+        seconds: 2.6,
+        tilt: 0.35,
+      },
+      {
+        motion: 'run',
+        shapes: ['dot', 'plus'],
+        inks: [[0xb89cff, 0xffe49a]],
+        count: 4,
+        from: 0.15,
+        to: 0.9,
+        reach: 5,
+        seconds: 2.2,
+      },
+    ],
+    throws: { shapes: ['star', 'dot'], inks: [[0xffd877, WHITE]] },
+  },
   'wishful-thinking-rod': {
     power: 3,
     layers: [

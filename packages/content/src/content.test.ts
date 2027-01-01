@@ -425,6 +425,7 @@ describe('bait, charms and bobbers', () => {
           'the-counterpane',
           'what-was-quiet',
           'the-long-overdue',
+          'the-passenger',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };

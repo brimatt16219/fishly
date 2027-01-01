@@ -84,6 +84,21 @@ const HUSK = ramp('sparkWhite', 'reedGlow', 'steamGreen', 'iron');
 const NIGHT = ramp('sparkWhite', 'spiritPale', 'ghostCloth', 'iron');
 const DOUGH = ramp('sparkWhite', 'porcelain', 'sunGold');
 
+const ROSES = ramp('sparkWhite', 'dreamSeamHot', 'dreamRose', 'dreamRoseDeep');
+const VOID = ramp('sparkWhite', 'dreamSeamHot', 'dreamSeam', 'dreamLilacDeep');
+/** What flies as each colour comes. */
+const EACH = (
+  [
+    'coralRed',
+    'emberMid',
+    'sunGold',
+    'dreamTurf',
+    'dreamWater',
+    'canvasBlue',
+    'dreamLilac',
+  ] as const
+).map((paint) => ramp('sparkWhite', paint, paint));
+
 const random = createRandom(613);
 const between = (least: number, most: number): number => least + random() * (most - least);
 const share = (value: number): number => Math.min(1, Math.max(0, value));
@@ -118,6 +133,11 @@ const PAGE = { over: 2.1, stays: 6 };
 const PALE = { stays: 1.5, round: 1.1 };
 const BEAMS = { apart: 1.7, warns: 2.2, strikes: 0.5 };
 const WISH = { falls: 1.1, from: 7, stays: 2.4, out: 1.2 };
+const HOLE = { stays: 2.2, size: 1.15, shuts: 0.25, pillar: 0.6 };
+const TOPSY = { count: 6, stays: 2.4, high: 2.3, drops: 0.35 };
+const SEAM = { stays: 3.2, sewn: 1.1, out: 1.5 };
+const DOLL = { stays: 2.6, out: 1.5, rises: 0.35 };
+const BOW = { stays: 7, whole: 2.6, rises: 0.45 };
 const ANSWER = { stays: 3.2, over: 1.5 };
 const HALF = { stays: 8, over: 2.9 };
 const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
@@ -338,6 +358,18 @@ export class MomentShow {
         break;
       case 'stars':
         this.wishes(who, n, here, isOwn);
+        break;
+      case 'hole':
+        this.hole(who, n, here, isOwn);
+        break;
+      case 'upside':
+        this.topsy(who, n, here, isOwn);
+        break;
+      case 'seams':
+        this.seam(who, n, here, isOwn);
+        break;
+      case 'colours':
+        this.bow(who, n, here, isOwn);
         break;
       case 'eclipse':
         this.eclipse(who, n, here, isOwn);
@@ -783,6 +815,167 @@ export class MomentShow {
       const off = 0.9 + i * 0.32;
       falls(Math.cos(angle) * off, Math.sin(angle) * off, i * 0.12, 0.5);
     }
+  }
+
+  /** The sea falls into a hole under the bobber, and light goes round it; then it shuts, and a thread of light stands there. */
+  private hole(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const mine = this.live.filter((one) => one.who === who && one.kind === 'hole');
+    for (const one of mine) this.drop(one);
+    const { x, y, z } = at.bobber;
+    if (n === 1) {
+      this.sound('momentGulp', at, isOwn);
+      this.flash(at, VOID, 20);
+      this.options.ripple(x, z);
+      this.options.splash(x, z, 20, 2.2);
+      this.spray(x, y + 0.3, z, 26, VOID, { up: 4, out: 1.6 });
+      if (isOwn) this.options.shake(2, 0.2);
+      this.add(who, 'hole', 'moment-hole', 1, HOLE.pillar, at, (live) => {
+        const { bobber } = live.at;
+        const t = live.age / live.lasts;
+        live.object.position.set(bobber.x, this.level(bobber) + 0.05, bobber.z);
+        const thin = Math.max(0.01, 1.4 * (1 - t));
+        live.object.scale.set(thin, Math.max(0.01, out(t * 3)), thin);
+      });
+      return;
+    }
+    this.sound('momentHole', at, isOwn);
+    this.options.ripple(x, z);
+    this.add(who, 'hole', 'moment-hole', 0, HOLE.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const opens = out(live.age / 0.5);
+      const shuts = share((live.lasts - live.age) / HOLE.shuts);
+      const wide = Math.max(0.01, HOLE.size * opens * shuts);
+      live.object.position.set(bobber.x, this.level(bobber) + 0.05, bobber.z);
+      live.object.rotation.y = live.age * (2.2 + live.age * 1.6);
+      live.object.scale.set(wide, 1, wide);
+      if (random() < delta * 34 * this.options.sparks.share) {
+        // It comes from far out and from above, and goes in.
+        const angle = between(0, Math.PI * 2);
+        const far = between(1.7, 3);
+        const high = between(0.2, 1.3);
+        const life = between(0.5, 0.75);
+        this.options.sparks.add({
+          x: bobber.x + Math.cos(angle) * far,
+          y: this.level(bobber) + high,
+          z: bobber.z + Math.sin(angle) * far,
+          vx: (-Math.cos(angle) * far) / life + Math.sin(angle) * 1.2,
+          vy: -high / life,
+          vz: (-Math.sin(angle) * far) / life - Math.cos(angle) * 1.2,
+          gravity: 0,
+          life,
+          ramp: VOID,
+          shapes: ['pair', 'dot', 'dot'],
+        });
+      }
+    });
+  }
+
+  /** Rocks, hats and fish come up out of the sea the wrong way round, hang there, and all fall back at once. */
+  private topsy(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const mine = this.live.filter((one) => one.who === who && one.kind === 'upside');
+    const { x, y, z } = at.bobber;
+    if (n > 0) {
+      for (const one of mine) one.lasts = Math.min(one.lasts, one.age + TOPSY.drops);
+      if (n === 1) {
+        this.sound('momentDown', at, isOwn);
+        this.options.splash(x, z, 24, 2.2);
+        this.options.ripple(x, z);
+        this.spray(x, y + 0.4, z, 16, SUNNY, { up: 2.4, out: 2 });
+        if (isOwn) this.options.shake(1, 0.14);
+      }
+      return;
+    }
+    for (const one of mine) this.drop(one);
+    this.sound('momentOver', at, isOwn);
+    this.options.ripple(x, z);
+    for (let i = 0; i < TOPSY.count; i++) {
+      const angle = (i / TOPSY.count) * Math.PI * 2 + 0.4;
+      const far = 1.5 + (i % 2) * 0.5;
+      const top = TOPSY.high * (0.5 + 0.5 * ((i * 0.38) % 1));
+      // A little longer than it may take, for a page that is told late.
+      this.add(who, 'upside', 'moment-topsy', i % 3, TOPSY.stays + 0.4, at, (live) => {
+        const { bobber } = live.at;
+        const up = out((live.age - i * 0.06) / 0.9);
+        const falls = share((live.lasts - live.age) / TOPSY.drops);
+        const sways = Math.sin(this.seconds * 1.7 + i) * 0.08;
+        live.object.position.set(
+          bobber.x + Math.cos(angle) * far,
+          this.level(bobber) + top * up * (1 - (1 - falls) ** 2) + sways * up,
+          bobber.z + Math.sin(angle) * far,
+        );
+        this.faces(live.object);
+        live.object.rotation.y += Math.sin(this.seconds * 0.8 + i * 2) * 0.5;
+        live.object.scale.setScalar(Math.max(0.01, Math.min(1, up * 3) * Math.min(1, falls * 3)));
+      });
+    }
+  }
+
+  /** The sea bursts along a seam and is sewn again, and out of the third gets up a doll. */
+  private seam(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    for (const one of this.live.filter((live) => live.who === who && live.kind === 'seams')) {
+      this.drop(one);
+    }
+    const isOpen = n === 0;
+    const isDoll = n === 9;
+    this.sound(isOpen ? 'momentRip' : isDoll ? 'momentDoll' : 'momentSewn', at, isOwn, { note: n });
+    const lasts = isOpen ? SEAM.stays : SEAM.sewn;
+    this.add(who, 'seams', 'moment-seam', isOpen ? 0 : 1, lasts, at, (live) => {
+      const { bobber } = live.at;
+      const right = this.options.right();
+      const opens = isOpen ? out(live.age / 0.25) : 1;
+      const goes = share((live.lasts - live.age) / 0.3);
+      // On the side of the bobber that is nearer to whoever looks, so that the line does not hide it.
+      live.object.position.set(
+        bobber.x + right.z * -SEAM.out * 0.6,
+        this.level(bobber) + 0.05,
+        bobber.z + right.x * SEAM.out * 0.6,
+      );
+      this.faces(live.object);
+      live.object.scale.set(Math.max(0.01, goes), 1, Math.max(0.01, opens * goes));
+    });
+    if (isOpen) return;
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    this.spray(x, y + 0.3, z, isDoll ? 24 : 10, ROSES, { up: 2.2, out: 1.6 });
+    if (!isDoll) return;
+    this.flash(at, ROSES, 14);
+    this.add(who, 'seams', 'moment-doll', 0, DOLL.stays, at, (live) => {
+      const { bobber } = live.at;
+      const right = this.options.right();
+      const up = out(live.age / DOLL.rises);
+      const goes = share((live.lasts - live.age) / 0.3);
+      // It hops from one foot to the other, and bows at the end by going down.
+      const hops = Math.abs(Math.sin(live.age * 7)) * 0.28;
+      live.object.position.set(
+        bobber.x + right.x * DOLL.out,
+        this.level(bobber) + (Math.min(up, goes) - 1) * 1.4 + hops,
+        bobber.z + right.z * DOLL.out,
+      );
+      this.faces(live.object);
+      live.object.rotation.z = Math.sin(live.age * 7) * 0.16;
+    });
+  }
+
+  /** One colour more stands over the bobber. With the seventh it is a whole bow, and shines. */
+  private bow(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const mine = this.live.filter((one) => one.who === who && one.kind === 'colours');
+    if (n === 1) for (const one of mine) this.drop(one);
+    else for (const one of mine) one.lasts = one.age + (n === 7 ? BOW.whole : BOW.stays);
+    this.sound('momentColour', at, isOwn, { note: n });
+    const colour = EACH[n - 1] ?? SUNNY;
+    const { x, y, z } = at.bobber;
+    this.add(who, 'colours', 'moment-bow', n - 1, n === 7 ? BOW.whole : BOW.stays, at, (live) => {
+      const { bobber } = live.at;
+      const up = out(live.age / BOW.rises);
+      const goes = share((live.lasts - live.age) / 0.4);
+      live.object.position.set(bobber.x, this.level(bobber) - 0.05, bobber.z);
+      this.faces(live.object);
+      live.object.scale.set(1, Math.max(0.01, up * goes), 1);
+    });
+    this.spray(x, y + 0.5, z, n === 7 ? 28 : 8, colour, { up: 2.4, out: n === 7 ? 2.6 : 1.2 });
+    if (n < 7) return;
+    this.flash(at, SUNNY, 16);
+    this.options.ripple(x, z);
   }
 
   /** The post: a parcel comes down on a sheet of paper, and is blown past to the shore. */

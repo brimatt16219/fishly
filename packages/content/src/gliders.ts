@@ -1,5 +1,6 @@
 import { byRope, byWind, type Ends, ROPES, WINDS } from './places/highlorn/carries.ts';
 import { KITEHOOK_AT } from './places/kitehookBluff.ts';
+import { LEAPS } from './places/nodaway/leaps.ts';
 import type { AreaId, LookStyle } from './types.ts';
 
 /**
@@ -33,9 +34,9 @@ export interface GlideCourse {
   pace: number;
 }
 
-/** What carries somebody without a glider: a column of wind, up, or a rope, down. */
+/** What carries somebody without a glider: a column of wind, up, a rope, down, or one long leap where little weighs much. */
 export interface CarryCourse extends GlideCourse {
-  kind: 'wind' | 'rope';
+  kind: 'wind' | 'rope' | 'leap';
 }
 
 export interface GlideRules {
@@ -67,6 +68,10 @@ const wind = (id: string, name: string, words: string, ends: Ends): CarryCourse 
 const rope = (id: string, name: string, words: string, ends: Ends): CarryCourse => ({
   ...{ id, name, words, kind: 'rope', area: 'midway-isles', pace: 9 },
   ...byRope(ends),
+});
+const leap = (id: keyof typeof LEAPS, name: string, words: string): CarryCourse => ({
+  ...{ id, name, words, kind: 'leap', area: 'late-isles', pace: 5 },
+  ...LEAPS[id],
 });
 
 export const GLIDES: GlideRules = {
@@ -202,6 +207,19 @@ export const GLIDES: GlideRules = {
     rope('lastrope', 'The Long Line', 'Over the sea, all the way to Kitehook.', ROPES.needle),
     rope('bellrope', 'The Bell Rope', 'Down to Stillsteps, past the chimneys.', ROPES.crown),
     rope('washrope', 'The Short Line', 'Down to Stillsteps, by the stream.', ROPES.brink),
+    leap('brinkone', 'The First Stone', 'Over the edge. Most of it is waiting.'),
+    leap('onebrink', 'Back to the Brink', 'To the near side, where things weigh more.'),
+    leap('onetwo', 'The Second Stone', 'To the next one up.'),
+    leap('twoone', 'To the First', 'Down one. There is no hurry.'),
+    leap('twothree', 'The Third Stone', 'Up, and a little to the left.'),
+    leap('threetwo', 'To the Second', 'Down one.'),
+    leap('threefour', 'The Top Stone', 'As high as they go.'),
+    leap('fourthree', 'To the Third', 'Down one. The long look is free.'),
+    leap('twofive', 'The Far Stone', 'Towards the Far Rim.'),
+    leap('fivetwo', 'To the Middle', 'Back to the one with all the ways.'),
+    leap('fiverim', 'The Far Rim', 'Down to where the ground goes on.'),
+    leap('rimfive', 'Out from the Rim', 'The same stars, from behind.'),
+    leap('fourdown', 'The Long Drop', 'All the way down, and it takes its time.'),
   ],
 };
 

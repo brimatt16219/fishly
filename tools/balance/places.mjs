@@ -856,9 +856,12 @@ export const PLACES = [
   },
   // One night of eight for each moon, and an evening's way there: they are fished alike here.
   { name: 'The Moon Basin', area: 'late-isles', levels: [225, 290], waters: moons },
+  { name: 'The Bay of Stars', area: 'late-isles', levels: [200, 300], waters: { 'star-deep': {} } },
+  { name: 'The hung water', area: 'late-isles', levels: [200, 300], waters: { 'hung-water': {} } },
+  { name: 'The Hollow', area: 'late-isles', levels: [200, 300], waters: { 'heart-water': {} } },
   // It curls for two minutes out of four.
   {
-    name: 'The Toe',
+    name: 'The Soft Landing',
     area: 'late-isles',
     levels: [250, 300],
     waters: { 'toe-water': { often: 0.5 }, 'toe-stirred': { often: 0.5, walk: 2 } },

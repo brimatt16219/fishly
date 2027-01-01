@@ -68,6 +68,7 @@ import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { LOWERING_QUESTS } from './places/loweringFolk.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
+import { NODAWAY_QUESTS } from './places/nodawayTale.ts';
 import { OWL_QUESTS } from './places/owlightTale.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { ROSE_QUESTS } from './places/rosewaterTale.ts';
@@ -1221,6 +1222,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...THUNDERHEARTH_QUESTS,
   ...GLOWERING_QUESTS,
   ...DUSKQUILL_QUESTS,
+  ...NODAWAY_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

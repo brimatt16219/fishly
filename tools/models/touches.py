@@ -112,7 +112,7 @@ def rain_glass(m, v):
     m.stands(1.2)
 
 
-@model("touch-windsock", "islet-the-toe")
+@model("touch-windsock", "islet-nodaway")
 def windsock(m, v):
     """What tells the wind on the Toe is, of course, a sock."""
     _pole(m, 6.6, 0.11, "woodPale", "crate")

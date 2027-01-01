@@ -31,11 +31,18 @@ export interface GlideSideWorld extends Omit<RideWorld, 'group'> {
   picture: (id: string) => Promise<ImageData | undefined>;
   ask: (request: GlideRequest) => void;
   say: (words: string) => void;
-  play: (effect: 'cast' | 'landed') => void;
+  play: (effect: 'cast' | 'landed' | 'cloudPuff') => void;
   announce: (heading: string, title: string, lines: string[]) => void;
   /** Shuts the other windows, and says whether this one may open. */
   makeWay: () => boolean;
 }
+
+/** What the button says at each of them. */
+const DOES = {
+  wind: 'Step into the wind',
+  rope: 'Slide down the rope',
+  leap: 'Leap',
+} as const;
 
 /**
  * Gliders on this page (`packages/content/src/gliders.ts`): the boards and mats, the window at a
@@ -110,7 +117,7 @@ export class GlideShow {
     else if (!this.ride) {
       this.panel.close();
       this.ride = new Ride(path, this.world.character, this.world.worn(), this.rides);
-      this.world.play('cast');
+      this.world.play(this.ride.isLeap ? 'cloudPuff' : 'cast');
     }
   }
 
@@ -147,7 +154,7 @@ export class GlideShow {
     const carry = carryOf(GLIDES, course.id);
     if (carry) {
       return {
-        label: carry.kind === 'wind' ? 'Step into the wind' : 'Slide down the rope',
+        label: DOES[carry.kind],
         away,
         use: () => this.world.ask({ type: 'fly', course: carry.id }),
       };

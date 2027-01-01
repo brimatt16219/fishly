@@ -1,4 +1,5 @@
-import type { AreaId, LateRules, MoonPhase, TollDoor } from '@fishly/content';
+import type { AreaId, LateRules, LoneDoor, MoonPhase, TollDoor } from '@fishly/content';
+import { stream } from './random.ts';
 
 /**
  * The four late small places by the clock (`packages/content/src/latePlaces.ts`): how quiet
@@ -103,6 +104,75 @@ export function readToll(found: readonly string[]): { door: string; until: numbe
 }
 export const writeToll = (door: string, until: number): string[] => [door, String(until)];
 
+// ---- the doors that stand alone
+
+/** After so many nights the doors lead round in the same orders again. */
+const ROUNDS = 24;
+
+/** Whether two rounds have a door that leads to the same one in both. */
+function isAlike(one: readonly string[], other: readonly string[]): boolean {
+  return one.some((id, at) => {
+    const there = other.indexOf(id);
+    return one[(at + 1) % one.length] === other[(there + 1) % other.length];
+  });
+}
+
+/**
+ * The order in which the lone doors lead on, on a day: round through all of them and back to the
+ * first, so that whoever goes on through the next comes by every one. No door leads two nights
+ * running to the same one.
+ */
+export function doorRound({ doors }: LateRules, day: number): string[] {
+  const ids = doors.all.map(({ id }) => id);
+  const random = stream(ids.length, 'lone-doors');
+  const rounds: string[][] = [];
+  const night = ((day % ROUNDS) + ROUNDS) % ROUNDS;
+  // Always built from the first on, so that every day has one answer, whoever asks.
+  for (let tries = 0; rounds.length < ROUNDS && tries < 20_000; tries += 1) {
+    const order = [...ids];
+    for (let at = order.length - 1; at > 0; at -= 1) {
+      const other = Math.floor(random() * (at + 1));
+      const [one, two] = [order[at], order[other]];
+      if (one === undefined || two === undefined) continue;
+      order[at] = two;
+      order[other] = one;
+    }
+    const last = rounds.at(-1);
+    if (last && isAlike(order, last)) continue;
+    const [first] = rounds;
+    if (first && rounds.length === ROUNDS - 1 && isAlike(order, first)) continue;
+    rounds.push(order);
+  }
+  return rounds[night] ?? ids;
+}
+
+/** The door that one comes out of, having gone in by another. */
+export function throughDoor(rules: LateRules, day: number, from: string): LoneDoor | undefined {
+  const round = doorRound(rules, day);
+  const at = round.indexOf(from);
+  if (at < 0) return undefined;
+  const to = round[(at + 1) % round.length];
+  return rules.doors.all.find(({ id }) => id === to);
+}
+
+/** A walk from door to door: how many they have gone through without a rest, and when last, in milliseconds. */
+export interface DoorWalk {
+  count: number;
+  at: number;
+  day: number;
+}
+
+/** The walk after one more door. It begins again after a rest, and with another day. */
+export function walkOn(
+  { doors }: LateRules,
+  walk: DoorWalk | undefined,
+  day: number,
+  now: number,
+): DoorWalk {
+  const isOn = walk !== undefined && walk.day === day && now - walk.at <= doors.within * 1000;
+  return { count: isOn ? walk.count + 1 : 1, at: now, day };
+}
+
 // ---- waters
 
 /** Whether a water of these places comes and goes, so that nobody is sent there by a list of the week. */
@@ -171,12 +241,14 @@ export function lateWater<W extends LateWater>(
 
 /**
  * From the browser: gives the rock a fish for a door, by its item's id; hangs one of the
- * seven moons in the basin; or tickles the Toe.
+ * seven moons in the basin; knocks on the rock (`tickle`, as it was the Toe's once); or goes
+ * through one of the doors that stand alone.
  */
 export type LateRequest =
   | { type: 'toll'; door: string; fish: string }
   | { type: 'hang'; phase: number }
-  | { type: 'tickle' };
+  | { type: 'tickle' }
+  | { type: 'through'; door: string };
 
 /**
  * `away`: not where it is done. `fish`: not the one it named, or none to give. `open`: a door
@@ -193,6 +265,8 @@ export type LateMessage =
   | { type: 'hung'; phase: number }
   /** The Toe was tickled: milliseconds that the water stays odd, and until it can be done again. */
   | { type: 'stirred'; left: number; rests: number; fresh?: true; mine?: true }
+  /** They went through a lone door and came out of this one, so many in a row; without `to`, in the cupboard. */
+  | { type: 'through'; to?: string; count: number }
   | { type: 'refused'; problem: LateProblem };
 
 const WORD = /^[A-Za-z0-9-]{1,64}$/;
@@ -202,6 +276,7 @@ export function readLateRequest(value: unknown): LateRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, door, fish, phase } = value as Record<string, unknown>;
   if (type === 'tickle') return { type };
+  if (type === 'through' && isWord(door)) return { type, door };
   if (type === 'toll' && isWord(door) && isWord(fish)) return { type, door, fish };
   if (type === 'hang' && Number.isInteger(phase) && Math.abs(phase as number) < 100) {
     return { type, phase: phase as number };
