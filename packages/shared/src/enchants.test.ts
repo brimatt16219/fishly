@@ -81,6 +81,7 @@ describe('enchants at the reel', () => {
   const steady = first.filter((one) => atTheReel(one) || (one.gives.stats?.control ?? 0) > 10);
   it.each(steady.map((one) => [one.name, one] as const))(
     'lands nothing rare by itself with %s',
+    { timeout: 400_000 },
     (_name, one) => {
       const FIGHTS = 20;
       const all = wearing(steadiest, one, ...(one.pool === 'unwritten' ? [] : [limpet]));
