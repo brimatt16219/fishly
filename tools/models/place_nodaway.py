@@ -259,8 +259,8 @@ def lay(m, part, many=26):
     for land in lawns:
         holes = [hole for hole in HOLES if all(inside(land, *p) for p in hole)]
         floor(m, land, LAWN, holes).paint("dreamTurf")
-        drifts(m, land, LAWN, wide, max(7, round(area_of(land) / 170)), (2.6, 5.6), [*hills, *HOLES])
-        drifts(m, land, LAWN + 0.013, small, max(6, round(area_of(land) / 150)), (0.8, 1.8), [*hills, *HOLES])
+        drifts(m, land, LAWN, wide, max(9, round(area_of(land) / 62)), (0.9, 2.3), [*hills, *HOLES], 2)
+        drifts(m, land, LAWN + 0.013, small, max(8, round(area_of(land) / 80)), (0.45, 1.1), [*hills, *HOLES], 2)
     skirt(m, part, SAND_LINE, ((0, SAND), (1.2, 0.1), (2.6, -1.2)), ("dreamSandShade", "seabed"), seed=1)
     skirt(m, part, LAWN_LINE, ((0, LAWN), (0.35, LAWN - 0.2), (0.6, SAND - 0.04)), ("dreamTurfPale", ("dreamLilac", "dreamLilacDeep")), 0.12, seed=2)
     for n, key in enumerate(reversed(HIGH)):
@@ -269,8 +269,8 @@ def lay(m, part, many=26):
         soft = key in ("nod", "view")
         for land in pieces(part, key):
             floor(m, land, top).paint("dreamCloud" if soft else "dreamTurf")
-            drifts(m, land, top, ("dreamRose", "dreamLilac", "dreamCloudShade") if soft else ("dreamLilac", "dreamTurfPale", "dreamTurfDeep"), 7, (1.6, 3.4), above)
-            drifts(m, land, top + 0.013, ("dreamPathPale", "dreamMoonBlue") if soft else ("dreamRockPale", "dreamTurfPale"), 7, (0.6, 1.3), above)
+            drifts(m, land, top, ("dreamRose", "dreamLilac", "dreamCloudShade") if soft else ("dreamLilac", "dreamTurfPale", "dreamTurfDeep"), 14, (0.9, 2.0), above, 2)
+            drifts(m, land, top + 0.013, ("dreamPathPale", "dreamMoonBlue") if soft else ("dreamRockPale", "dreamTurfPale"), 12, (0.45, 0.95), above, 2)
         EDGES[key](m, part, key, 61 + n)
     trodden(m, part)
     if part == "south":

@@ -505,6 +505,161 @@ def drop(m, v):
         flat(m, [(x * 0.5 - 0.2, z * 0.4 - 0.1) for x, z in spots], 0.115).paint("dreamWaterPale").use("glow")
 
 
+@thing("nod-ribbon", 3, sits="air")
+def ribbon(m, v):
+    """Water that was poured and has not landed: a wave, a ring that is not closed, and a slow S, each with drops at its ends."""
+    n, half = 16, 6
+    if v == 0:
+        path = [(-3.6 + 7.2 * t, 0.7 * math.sin(t * 9), 0.9 * math.sin(t * 5 + 0.6)) for t in (i / n for i in range(n + 1))]
+    elif v == 1:
+        path = [(2.1 * math.sin(a), 0.5 + 0.9 * math.sin(a * 0.5), 2.1 * math.cos(a)) for a in (0.5 + 5.0 * i / n for i in range(n + 1))]
+    else:
+        path = [(1.5 * math.sin(t * 6.4), -1.3 + 3.4 * t, 1.5 * math.cos(t * 6.4)) for t in (i / n for i in range(n + 1))]
+    faces, shine, rows = Faces(), Faces(), []
+    for i, (x, y, z) in enumerate(path):
+        a, b = path[max(0, i - 1)], path[min(n, i + 1)]
+        dx, dz = b[0] - a[0], b[2] - a[2]
+        far = math.hypot(dx, dz) or 1
+        fat = (0.1 + 0.34 * math.sin(math.pi * i / n) ** 0.7) * (0.82 + 0.36 * dice(i, v, 5))
+        rows.append([(x + dz / far * fat * 1.25 * math.cos(t), y + fat * 0.7 * math.sin(t), z - dx / far * fat * 1.25 * math.cos(t)) for t in (q / half * math.tau for q in range(half))])
+    for i in range(n):
+        mid = [sum(p[c] for p in rows[i]) / half for c in range(3)]
+        for q in range(half):
+            p = (q + 1) % half
+            face = [rows[i][q], rows[i][p], rows[i + 1][p], rows[i + 1][q]]
+            out = [sum(one[c] for one in face) / 4 - mid[c] for c in range(3)]
+            (shine if q == 1 and i % 5 else faces).add(("dreamWaterPale", "dreamCloud", "dreamWaterPale", "dreamWater", "dreamWater", "dreamWater")[q], face, out)
+    faces.put(m)
+    shine.put(m, "glow")
+    for (x, y, z), (px, py, pz) in ((path[0], path[1]), (path[-1], path[-2])):
+        for k, r in enumerate((0.17, 0.1)):
+            far = 2.2 + 1.9 * k
+            puff(m, x + (x - px) * far, y + (y - py) * far - 0.1 * k, z + (z - pz) * far, r, "dreamWater", 1, "glow")
+
+
+@thing("nod-islet", 5, sits="air")
+def islet(m, v):
+    """Small rocks that drift over the meadows with the turf they took along: with a tree, with flowers, a bare one, three in a row, and one that drips upwards."""
+    def rock(x0, y0, z0, r, seed):
+        n, faces, glow = 9, Faces(), Faces()
+        rows = ((1.0, 0.0), (1.06, -0.16), (0.8, -0.5), (0.36, -0.95))
+        at = lambda k, i: (x0 + math.sin(i % n / n * math.tau) * r * rows[k][0] * (0.84 + 0.3 * dice(i % n, seed)), y0 + rows[k][1] * r * (1 + 0.3 * (dice(i % n, k, seed) - 0.5) * (k > 1)), z0 + math.cos(i % n / n * math.tau) * r * rows[k][0] * (0.84 + 0.3 * dice(i % n, seed)))
+        tip = (x0 + 0.1 * r, y0 - 1.3 * r, z0 - 0.08 * r)
+        for i in range(n):
+            a = (i + 0.5) / n * math.tau
+            out = (math.sin(a), -0.35, math.cos(a))
+            faces.add("dreamTurfPale" if dice(i, seed, 2) > 0.7 else "dreamTurf", [(x0, y0 + 0.03, z0), at(0, i), at(0, i + 1)], (0, 1, 0))
+            for k in range(3):
+                colour = "dreamTurfDeep" if k == 0 else ("dreamRockLight", "dreamRock", "dreamRockPale")[int(dice(i, k, seed) * 3)]
+                faces.add(colour, [at(k, i), at(k, i + 1), at(k + 1, i + 1), at(k + 1, i)], out)
+            faces.add("dreamRock", [at(3, i), at(3, i + 1), tip], out)
+        faces.put(m)
+        for k in range(2):
+            a = 1.1 + k * 2.4 + seed
+            m.box(0.05 * r + 0.02, 0.4 * r, 0.05).tilt(x=-24).turn(math.degrees(a)).at(x0 + 0.86 * r * math.sin(a), y0 - 0.62 * r, z0 + 0.86 * r * math.cos(a)).paint("dreamSeam").use("flame")
+
+    def grass(x0, y0, z0, r, count, petals=None):
+        faces = Faces()
+        for k in range(count):
+            a, far = k * 2.4, r * (0.25 + 0.6 * dice(k, count))
+            x, z = x0 + far * math.sin(a), z0 + far * math.cos(a)
+            s, c = math.sin(a), math.cos(a)
+            faces.add(("dreamTurfDeep", "dreamTurfPale")[k % 2], [(x - 0.07 * c, y0, z + 0.07 * s), (x + 0.07 * c, y0, z - 0.07 * s), (x + 0.12 * s, y0 + 0.3 + 0.2 * dice(k, 7), z + 0.12 * c)], (s, 0.4, c))
+            if petals and k % 2 == 0:
+                flower(faces, x, y0 + 0.3, z, 0.11, petals[k // 2 % len(petals)])
+        faces.put(m, "leaves")
+
+    if v == 0:
+        rock(0, 0, 0, 1.9, 3)
+        tube(m, (0.2, 0, 0), (0.5, 1.7, 0), 0.13, 0.07, "dreamRockLight", 6)
+        for x, y, z, r in ((0.5, 2.0, 0, 0.8), (1.05, 1.85, 0.2, 0.5), (-0.1, 1.85, 0.25, 0.55), (0.55, 2.5, -0.1, 0.5)):
+            puff(m, x, y, z, r, "dreamPathPale" if y > 2.2 else "dreamRose", 0.72, "leaves")
+        grass(0, 0, 0, 1.6, 8)
+    elif v == 1:
+        rock(0, 0, 0, 1.45, 8)
+        grass(0, 0, 0, 1.3, 12, ("dreamSeam", "dreamMoonBlue", "dreamCloud"))
+    elif v == 2:
+        rock(0, 0, 0, 0.9, 12)
+        grass(0, 0, 0, 0.8, 5)
+        rock(1.5, 0.5, 0.4, 0.34, 4)
+    elif v == 3:
+        for k, r in enumerate((1.0, 0.66, 0.4)):
+            rock(-1.3 + k * 1.5, k * 0.8, 0.5 * math.sin(k * 2), r, 20 + k)
+            grass(-1.3 + k * 1.5, k * 0.8, 0.5 * math.sin(k * 2), r * 0.8, 5 - k)
+    else:
+        rock(0, 0, 0, 1.6, 31)
+        flat(m, [(x * 0.8 + 0.2, z * 0.7) for x, z in ring(1, 9)], 0.07).paint("dreamWater").use("glow")
+        flat(m, [(x * 0.4, z * 0.3 - 0.1) for x, z in ring(1, 7)], 0.09).paint("dreamWaterPale").use("glow")
+        for k, (y, r) in enumerate(((0.5, 0.2), (0.95, 0.15), (1.35, 0.1), (1.7, 0.07))):
+            puff(m, 0.2 + 0.1 * math.sin(k * 2), y, 0, r, "dreamWaterPale", 1.25, "glow")
+        grass(0, 0, 0, 1.4, 7, ("dreamRose",))
+
+
+@thing("nod-shade", 4)
+def shade(m, v):
+    """The shade here keeps the night in it: a small frayed patch with stars, for under whatever drifts; the last is stars alone, for under trees."""
+    reach = (1.5, 2.0, 1.1, 3.4)[v]
+    if v < 3:
+        faces = Faces()
+        for colour, part, up in (("dreamLilac", 1.0, 0.03), ("dreamLilacDeep", 0.68, 0.045)):
+            spots = [(reach * part * (0.7 + 0.45 * dice(i, v, up)) * math.sin(i / 13 * math.tau), reach * part * (0.7 + 0.45 * dice(i, v, up)) * math.cos(i / 13 * math.tau)) for i in range(13)]
+            for i in range(13):
+                (ax, az), (bx, bz) = spots[i], spots[(i + 1) % 13]
+                faces.add(colour, [(0, up, 0), (ax, up, az), (bx, up, bz)], (0, 1, 0))
+                if part == 1.0 and dice(i, v, 6) > 0.35:
+                    x, z, w = ax * 1.25, az * 1.25, 0.09 + 0.1 * dice(i, v, 8)
+                    faces.add(colour, [(x - w, up, z), (x, up, z + w), (x + w * 1.3, up, z), (x, up, z - w)], (0, 1, 0))
+        faces.put(m)
+    stars = Faces()
+    for k in range(9 if v == 3 else 6):
+        a, far = k * 2.4 + v, reach * (0.12 + 0.75 * math.sqrt((k + 0.4) / (9 if v == 3 else 6)))
+        x, z, r = far * math.sin(a), far * math.cos(a), (0.2, 0.1, 0.14)[k % 3]
+        for lean in (0, 1):
+            s, c = (r, r * 0.2) if lean else (r * 0.2, r)
+            stars.add("dreamSeamHot" if k % 3 else "dreamCloud", [(x - s, 0.06, z), (x, 0.06, z + c), (x + s, 0.06, z), (x, 0.06, z - c)], (0, 1, 0))
+    stars.put(m, "flame")
+
+
+@thing("nod-moonrise")
+def moonrise(m, v):
+    """A huge pale moon that set in the meadow, sank in a little, and was left there: soft grey seas, and turf folded up around it like a blanket."""
+    r, sunk = 8.6, 2.6
+    faces, sides, rows = Faces(), 22, 12
+    low = math.asin(-sunk / r) - 0.06
+    spot = lambda i, k: (r * math.cos(low + (math.pi / 2 - low) * k / rows) * math.sin(i / sides * math.tau), sunk + r * math.sin(low + (math.pi / 2 - low) * k / rows), r * math.cos(low + (math.pi / 2 - low) * k / rows) * math.cos(i / sides * math.tau))
+    seas = ((0.7, 0.5, 0.34), (2.0, 0.9, 0.26), (3.3, 0.35, 0.3), (4.6, 0.75, 0.36), (5.7, 0.3, 0.22), (1.3, 0.15, 0.2))
+    for k in range(rows):
+        for i in range(sides):
+            a, b, c, d = spot(i, k), spot(i + 1, k), spot(i + 1, k + 1), spot(i, k + 1)
+            face = [a, b, c, d] if k < rows - 1 else [a, b, (0, sunk + r, 0)]
+            mid = ((a[0] + b[0]) / 2, (a[1] + d[1]) / 2 - sunk, (a[2] + b[2]) / 2)
+            faces.add("dreamMoonBlue", face, mid)
+    # Its seas, laid on it: each a round of grey with a paler one inside, off its middle.
+    for n, (turn, up, wide) in enumerate(seas):
+        for colour, part, lift in (("dreamLilac", 1.0, 0.1), ("dreamCloudShade", 0.5, 0.16)):
+            mid = (math.cos(up) * math.sin(turn), math.sin(up), math.cos(up) * math.cos(turn))
+            side, rise = (math.cos(turn), 0, -math.sin(turn)), (-math.sin(up) * math.sin(turn), math.cos(up), -math.sin(up) * math.cos(turn))
+            line = []
+            for q in range(13):
+                a, w = q / 13 * math.tau, math.tan(wide * part * (0.82 + 0.3 * dice(q, n, part)))
+                off = [mid[c] + w * (math.cos(a) * side[c] + math.sin(a) * rise[c] + (1 - part) * 0.3 * side[c]) for c in range(3)]
+                long = math.sqrt(sum(c * c for c in off))
+                line.append(tuple(off[c] / long * (r + lift) + (sunk if c == 1 else 0) for c in range(3)))
+            top = tuple(mid[c] * (r + lift + 0.14) + (sunk if c == 1 else 0) for c in range(3))
+            for q in range(13):
+                if min(line[q][1], line[(q + 1) % 13][1]) > 0.5:
+                    faces.add(colour, [top, line[q], line[(q + 1) % 13]], mid)
+    faces.put(m, "glow")
+    foot = math.sqrt(r * r - sunk * sunk) - 0.3
+    fold = Faces()
+    for i in range(sides):
+        for (ra, ya, rb, yb, colour) in ((foot + 1.1, 0, foot + 0.55, 0.5, "dreamTurfDeep"), (foot + 0.55, 0.5, foot - 0.1, 0.62, "dreamTurfPale")):
+            at = lambda q, rad, y: (rad * (1 + 0.05 * dice(q % sides, 5)) * math.sin(q / sides * math.tau), y * (0.7 + 0.6 * dice(q % sides, 6)), rad * (1 + 0.05 * dice(q % sides, 5)) * math.cos(q / sides * math.tau))
+            fold.add(colour, [at(i, ra, ya), at(i + 1, ra, ya), at(i + 1, rb, yb), at(i, rb, yb)], (math.sin((i + 0.5) / sides * math.tau), 0.8, math.cos((i + 0.5) / sides * math.tau)))
+    fold.put(m)
+    m.stands()
+
+
 # --- What grows ---------------------------------------------------------------------------------------------
 
 

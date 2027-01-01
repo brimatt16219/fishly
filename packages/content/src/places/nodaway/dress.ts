@@ -50,52 +50,30 @@ const on = (
 const LAMP_SPOTS: readonly Corner[] = [
   // From the landing to Forty Winks, and north through the meadow.
   [-3, 86],
-  [3, 76],
-  [-8.6, 68],
   [8.6, 53],
   [-2.4, 44],
   [5.4, 33],
-  [-0.4, 20],
   [6.4, 7],
-  [-0.2, -7],
   [6.4, -22],
-  [0.6, -34],
   [8.4, -46],
-  [4, -58.6],
   // The Brink, and round the Bay.
   [16, -20],
-  [15, 8],
   [14, 29.6],
-  [24.4, 57],
-  [37, 62],
   [31.6, 38],
-  [48, 36.6],
   [66, 30],
-  [86, 30.4],
   [89, 4],
-  [95, -18],
   [88, -37.4],
-  [70, -49.6],
-  [30, -53.6],
   [44, -44.6],
   // The Nod.
-  [3, -72.6],
   [24, -74.6],
   [-9, -77],
   // West, by the Long Count and round behind the rock.
   [-17, 58],
-  [-36, 52],
   [-52, 46],
-  [-69, 33],
   [-79, 11],
-  [-91, -12],
   [-87, -32],
-  [-78, -51],
   [-61, -73],
-  [-38, -81],
-  [-18, -69],
   [-60, 14],
-  [-42, 4.6],
   [-25, 5.4],
 ];
 export const LAMPS: readonly Row[] = [
@@ -112,12 +90,58 @@ const DROPS: readonly (readonly [number, number, number, number])[] = [
   [-22, 4, 2.2, 0],
   [-36, 16, 3.2, 2],
   [-8, 25.6, 4.6, 0],
-  [-44, 22, 2, 1],
+  [-42, 12.6, 2, 1],
   [-50, 16, 3.8, 0],
-  [-34, 25, 5, 1],
+  [-30.6, 24, 5, 1],
   [9, 21, 3.4, 2],
   [10, 1, 2.4, 0],
 ];
+/** Ribbons of water over the meadows, away from every way: x, z, how high, how it is turned, and which of the three. */
+const RIBBONS: readonly (readonly [number, number, number, number, number])[] = [
+  [-56, -4, 3.4, 30, 0],
+  [30, 30, 3, 100, 1],
+  [-7, 28.6, 3.6, 60, 2],
+  [36, -71, 3.2, 20, 0],
+  [-68, 23, 3, 140, 2],
+  [44.6, 44.4, 3.2, 80, 0],
+  [-20, -5, 3, 10, 1],
+  [-88, 17, 3, 45, 2],
+  [-64, -54, 3, 70, 1],
+  [76, -43, 2.8, 95, 0],
+];
+/** Small rocks that took their turf along, over the meadows: x, z, how high, and which of the five. */
+const ISLETS: readonly (readonly [number, number, number, number])[] = [
+  [-64, -22, 5.2, 0],
+  [-50, -13, 3.6, 2],
+  [-70.6, -15.4, 3, 1],
+  [-14.6, -22, 4.6, 4],
+  [-24, -14, 3.2, 3],
+  [-13.6, -53, 4.2, 0],
+  [-70, -31, 3.4, 3],
+  [-8, -28.6, 3, 2],
+  [-45, -1, 3.6, 4],
+  [-20, -63, 3.2, 1],
+  [26, -72, 3, 2],
+  [-34, -70.6, 3.4, 4],
+  [-68, -44, 3, 1],
+  [44.6, -80, 3.2, 3],
+  [26, -42, 3, 2],
+  [-76, 8, 2.8, 2],
+  [-82, 28, 2.8, 1],
+  [84.6, 18, 2.6, 2],
+  [44, 66, 2.8, 1],
+  [-74, 36.6, 2.8, 4],
+  [11, 18, 3, 1],
+  [12, 0.4, 3.2, 2],
+  [-46, -70, 2.8, 2],
+  [72, 38, 2.6, 1],
+  [-82, -49, 2.8, 2],
+  [-36, 70, 2.8, 4],
+  [70, -67, 2.6, 2],
+  [-28, 41, 5.4, 3],
+];
+/** A moon that set in the meadow behind the village and stayed. */
+const MOONRISE = { x: -43, z: 29 };
 /** Small stars that hang over the island by day and by night: x, z, how high over the ground, and which of the three. */
 const STARS: readonly (readonly [number, number, number, number])[] = Array.from(
   { length: 84 },
@@ -136,6 +160,8 @@ const STARS: readonly (readonly [number, number, number, number])[] = Array.from
 /** What one walks under, and what stands so high that it is seen from far off. */
 export const HANGING: readonly Row[] = [
   ...MOONS.map(([x, y, z, which], i): Row => ['nod-moon', x, y, z, 45 + i * 4, which]),
+  ...RIBBONS.map(([x, z, up, turn, which]) => on('nod-ribbon', x, z, turn, which, 1, up)),
+  ...ISLETS.map(([x, z, up, which], i) => on('nod-islet', x, z, i * 67, which, 1, up)),
 ];
 /** The rocks over the Bay, which are walked on. */
 export const FLOATING: readonly Row[] = SHAPE.drifting.map(
@@ -151,6 +177,10 @@ export const THINGS: readonly Row[] = [
   ...DOORS.map(({ x, y, z, turn }, i): Row => ['nod-door', x, y, z, turn, i]),
   ['nod-rock-door', ROCK_DOOR.x, LAWN, ROCK_DOOR.z, ROCK_DOOR.turn],
   ['nod-pond', HUNG.x, LAWN, HUNG.z],
+  on('nod-moonrise', MOONRISE.x, MOONRISE.z),
+  ...ISLETS.map(([x, z, , which], i) =>
+    on('nod-shade', x, z, i * 50, which === 0 ? 1 : which === 2 ? 2 : 0),
+  ),
   ...DROPS.map(([x, z, up, which], i) => on('nod-drop', x, z, i * 50, which, 1, up)),
   ...STARS.map(([x, z, up, which], i) => on('nod-star', x, z, i * 70, which, 1, up)),
   // The Long Count.
@@ -318,9 +348,9 @@ const GROVES: readonly (readonly [number, number, number, number])[] = [
   [60, 38, 6, 3],
   [12, 42, 5, 4],
   [-14, 42, 6, 5],
-  [-32, 40, 7, 6],
+  [-30, 42, 5, 4],
   [-62, 34, 6, 5],
-  [-50, 24, 7, 6],
+  [-56, 25, 5, 4],
   [-68, 2, 5, 4],
   [-10, -3, 4, 3],
   [-94, 8, 5, 4],
@@ -451,14 +481,23 @@ const ALOFT = ROCKS.flatMap(({ outline }, i) => {
   const { x = 0, z = 0 } = SHAPE.drifting[i] ?? {};
   return strewn(outline, [['nod-bell', 4]], 5, 951 + i, [0.8, 1.1], 0.5, [clear(x, z, 2.2)], 0.2);
 });
+/** Stars in the shade of the groves, by day as well. */
+const SHADES = GROVES.filter(
+  ([x, z]) => !insideOutline(clear(MOONRISE.x, MOONRISE.z, 11), x, z),
+).map(([x, z], i) => on('nod-shade', x, z, i * 40, 3));
 export const STREWN: readonly Row[] = [
+  ...SHADES,
   ...TREES,
   ...UNDER,
   ...BEDS,
   ...WASHED,
   ...OPEN,
   ...ALOFT,
-].filter(([, x, , z]) => !insideOutline(clear(hush.x, hush.z, 11), x, z));
+].filter(
+  ([, x, , z]) =>
+    !insideOutline(clear(hush.x, hush.z, 11), x, z) &&
+    !insideOutline(clear(MOONRISE.x, MOONRISE.z, 10.4), x, z),
+);
 
 export const NODAWAY_BLOCKING: Readonly<Record<string, number>> = {
   'nod-lamp': 0.5,
@@ -475,6 +514,10 @@ export const NODAWAY_BLOCKING: Readonly<Record<string, number>> = {
   'nod-crystal': 0.7,
   'nod-hammock': 0.9,
   'nod-stack': 0.8,
+  'nod-moonrise': 0.95,
+  'nod-ribbon': 0,
+  'nod-islet': 0,
+  'nod-shade': 0,
   'nod-star': 0,
   'nod-drop': 0,
   'nod-drift': 0,

@@ -109,4 +109,6 @@ export const MOONS = [
   [107, 15, 60, 1],
   [89, 15, -88, 2],
   [-107, 12, -56, 3],
+  // Low behind the Nod, from where the camera first looks.
+  [-34, 9, -109, 0],
 ] as const;

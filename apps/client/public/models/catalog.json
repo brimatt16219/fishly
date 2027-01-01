@@ -229105,7 +229105,7 @@
    "variants": [
     {
      "node": "isle-nodaway-south__0",
-     "triangles": 2883,
+     "triangles": 5807,
      "min": [
       -53.4,
       -6.5,
@@ -229133,7 +229133,7 @@
    "variants": [
     {
      "node": "isle-nodaway-mid__0",
-     "triangles": 2160,
+     "triangles": 4178,
      "min": [
       -23.4,
       -6.5,
@@ -229161,7 +229161,7 @@
    "variants": [
     {
      "node": "isle-nodaway-rock__0",
-     "triangles": 3783,
+     "triangles": 7215,
      "min": [
       -93.4,
       -6.5,
@@ -229189,7 +229189,7 @@
    "variants": [
     {
      "node": "isle-nodaway-bay__0",
-     "triangles": 4617,
+     "triangles": 9071,
      "min": [
       4.6,
       -6.5,
@@ -229217,7 +229217,7 @@
    "variants": [
     {
      "node": "isle-nodaway-moon__0",
-     "triangles": 1852,
+     "triangles": 3510,
      "min": [
       18.6,
       -6.5,
@@ -229245,7 +229245,7 @@
    "variants": [
     {
      "node": "isle-nodaway-meadow__0",
-     "triangles": 1358,
+     "triangles": 3190,
      "min": [
       -93.4,
       -6.5,
@@ -229273,7 +229273,7 @@
    "variants": [
     {
      "node": "isle-nodaway-hush__0",
-     "triangles": 1412,
+     "triangles": 2170,
      "min": [
       -126.63,
       -6.5,
@@ -229301,7 +229301,7 @@
    "variants": [
     {
      "node": "isle-nodaway-nod__0",
-     "triangles": 4517,
+     "triangles": 6919,
      "min": [
       -23.4,
       -6.5,
@@ -229329,7 +229329,7 @@
    "variants": [
     {
      "node": "isle-nodaway-toll__0",
-     "triangles": 1730,
+     "triangles": 2864,
      "min": [
       18.6,
       -6.5,
@@ -229357,7 +229357,7 @@
    "variants": [
     {
      "node": "isle-nodaway-west__0",
-     "triangles": 1943,
+     "triangles": 3061,
      "min": [
       -120.4,
       -6.5,
@@ -229385,7 +229385,7 @@
    "variants": [
     {
      "node": "isle-nodaway-back__0",
-     "triangles": 2603,
+     "triangles": 3817,
      "min": [
       -107.362,
       -6.5,
@@ -230548,6 +230548,307 @@
       -0.656,
       0.954,
       0.671
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nod-ribbon",
+   "group": "islet-nodaway",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "nod-ribbon__0",
+     "triangles": 272,
+     "min": [
+      -5.534,
+      -1.631,
+      -1.329
+     ],
+     "max": [
+      5.534,
+      0.927,
+      1.377
+     ],
+     "lights": [],
+     "feet": [
+      -5.534,
+      -1.329,
+      5.534,
+      1.377
+     ]
+    },
+    {
+     "node": "nod-ribbon__1",
+     "triangles": 272,
+     "min": [
+      -2.47,
+      0.077,
+      -2.69
+     ],
+     "max": [
+      2.535,
+      1.697,
+      3.739
+     ],
+     "lights": [],
+     "feet": [
+      -2.47,
+      -2.69,
+      2.535,
+      3.739
+     ]
+    },
+    {
+     "node": "nod-ribbon__2",
+     "triangles": 272,
+     "min": [
+      -2.483,
+      -2.271,
+      -2.006
+     ],
+     "max": [
+      2.698,
+      3.071,
+      2.074
+     ],
+     "lights": [],
+     "feet": [
+      -2.483,
+      -2.006,
+      1.958,
+      2.074
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nod-islet",
+   "group": "islet-nodaway",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "nod-islet__0",
+     "triangles": 204,
+     "min": [
+      -1.825,
+      -2.47,
+      -2.104
+     ],
+     "max": [
+      1.938,
+      3.22,
+      1.855
+     ],
+     "lights": [],
+     "feet": [
+      -1.825,
+      -2.104,
+      1.938,
+      1.855
+     ]
+    },
+    {
+     "node": "nod-islet__1",
+     "triangles": 132,
+     "min": [
+      -1.668,
+      -1.885,
+      -1.243
+     ],
+     "max": [
+      1.364,
+      0.487,
+      1.445
+     ],
+     "lights": [],
+     "feet": [
+      -1.668,
+      -1.243,
+      1.364,
+      1.445
+     ]
+    },
+    {
+     "node": "nod-islet__2",
+     "triangles": 197,
+     "min": [
+      -0.803,
+      -1.17,
+      -0.829
+     ],
+     "max": [
+      1.855,
+      0.53,
+      0.938
+     ],
+     "lights": [],
+     "feet": [
+      -0.803,
+      -0.829,
+      1.855,
+      0.938
+     ]
+    },
+    {
+     "node": "nod-islet__3",
+     "triangles": 300,
+     "min": [
+      -2.309,
+      -1.3,
+      -1.07
+     ],
+     "max": [
+      2.098,
+      2.081,
+      1.192
+     ],
+     "lights": [],
+     "feet": [
+      -2.309,
+      -1.07,
+      2.0,
+      1.192
+     ]
+    },
+    {
+     "node": "nod-islet__4",
+     "triangles": 211,
+     "min": [
+      -1.609,
+      -2.08,
+      -1.612
+     ],
+     "max": [
+      1.74,
+      1.875,
+      1.607
+     ],
+     "lights": [],
+     "feet": [
+      -1.609,
+      -1.612,
+      1.74,
+      1.607
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nod-shade",
+   "group": "islet-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nod-shade__0",
+     "triangles": 62,
+     "min": [
+      -2.128,
+      0.03,
+      -1.476
+     ],
+     "max": [
+      1.768,
+      0.06,
+      1.395
+     ],
+     "lights": [],
+     "feet": [
+      -2.128,
+      -1.476,
+      1.768,
+      1.395
+     ]
+    },
+    {
+     "node": "nod-shade__1",
+     "triangles": 62,
+     "min": [
+      -2.468,
+      0.03,
+      -2.182
+     ],
+     "max": [
+      2.61,
+      0.06,
+      2.024
+     ],
+     "lights": [],
+     "feet": [
+      -2.468,
+      -2.182,
+      2.61,
+      2.024
+     ]
+    },
+    {
+     "node": "nod-shade__2",
+     "triangles": 64,
+     "min": [
+      -1.278,
+      0.03,
+      -1.196
+     ],
+     "max": [
+      1.193,
+      0.06,
+      1.418
+     ],
+     "lights": [],
+     "feet": [
+      -1.278,
+      -1.196,
+      1.193,
+      1.418
+     ]
+    },
+    {
+     "node": "nod-shade__3",
+     "triangles": 36,
+     "min": [
+      -2.74,
+      0.06,
+      -2.949
+     ],
+     "max": [
+      2.313,
+      0.06,
+      2.29
+     ],
+     "lights": [],
+     "feet": [
+      -2.74,
+      -2.949,
+      2.313,
+      2.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nod-moonrise",
+   "group": "islet-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nod-moonrise__0",
+     "triangles": 750,
+     "min": [
+      -9.146,
+      -0.487,
+      -9.235
+     ],
+     "max": [
+      9.209,
+      11.2,
+      9.023
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
      ]
     }
    ]

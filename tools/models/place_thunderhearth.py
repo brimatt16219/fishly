@@ -80,7 +80,7 @@ TONES = {
 SQUARE = (-17, 62, 6.6)
 
 
-def drifts(m, land, y, colours, count, sizes, avoid=()):
+def drifts(m, land, y, colours, count, sizes, avoid=(), crumbs=1):
     """Fields of another tone with a soft edge: a ragged middle, and round it crumbs that thin out."""
     xs, zs = [p[0] for p in land], [p[1] for p in land]
     faces = Faces()
@@ -105,7 +105,7 @@ def drifts(m, land, y, colours, count, sizes, avoid=()):
             a, b = i / 12 * math.tau, (i - 1) / 12 * math.tau
             p, q = spot(a, far[i]), spot(b, far[i - 1])
             faces.add(colour, [(x, up, z), (p[0], up, p[1]), (q[0], up, q[1])], (0, 1, 0))
-            for k in range(1):
+            for k in range(crumbs):
                 r = far[i] + 0.2 + 1.1 * dice(i, k, made)
                 t, w = a + 0.2 * (dice(i, k, 9) - 0.5), (0.3 - 0.1 * k) * (0.7 + 0.7 * dice(i, k, 8))
                 px, pz = spot(t, r)

@@ -12,6 +12,8 @@ const RING = [
   { count: 11, far: 31, y: 21, year: 260 },
   { count: 8, far: 27.5, y: 32, year: -330 },
 ] as const;
+/** The belt far out over the sea, round the whole island, which a boat meets first. */
+const BELT = { count: 26, far: 128, wide: 46, y: 7.5, high: 6, year: 900 } as const;
 /** The sheep of the Long Count: how many are on their way over the wall, and the seconds for one. */
 const FLOCK = { count: 4, each: 11, run: 7.5, high: 1.5 } as const;
 /** The shoal under the edge: how many, and how far they swim from the middle of their round. */
@@ -51,6 +53,7 @@ export class NodawayShow implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   private readonly crumbs: readonly { one: THREE.Group; ring: number; own: number }[];
+  private readonly belt: readonly { one: THREE.Group; own: number; far: number; y: number }[];
   private readonly sheep: readonly THREE.Group[];
   private readonly shoal: THREE.InstancedMesh;
   private readonly sparks: THREE.InstancedMesh;
@@ -86,6 +89,17 @@ export class NodawayShow implements IsleShow {
         return { one, ring, own: (i + ((i * 3) % 4) * 0.12) / count };
       }),
     );
+    this.belt = Array.from({ length: BELT.count }, (_, i) => {
+      const one = models.spawn(i % 4 === 0 ? 'nod-islet' : 'nod-crumb', i % 4 === 0 ? 2 : i % 3);
+      one.scale.setScalar(1.3 + ((i * 7) % 6) * 0.3);
+      const share = (i * 0.618) % 1;
+      return {
+        one,
+        own: i / BELT.count + 0.02 * share,
+        far: BELT.far + BELT.wide * share,
+        y: BELT.y + BELT.high * ((i * 0.37) % 1),
+      };
+    });
     this.sheep = Array.from({ length: FLOCK.count }, (_, i) => models.spawn('nod-sheep', i % 2));
     this.shoal = new THREE.InstancedMesh(
       fishShape(),
@@ -105,6 +119,7 @@ export class NodawayShow implements IsleShow {
       this.shoal,
       this.sparks,
       ...this.crumbs.map(({ one }) => one),
+      ...this.belt.map(({ one }) => one),
       ...this.sheep,
     );
   }
@@ -140,6 +155,16 @@ export class NodawayShow implements IsleShow {
       );
       one.rotation.set(seconds * 0.05 + own * 9, way * 3, own * 5);
     }
+    this.belt.forEach(({ one, own, far, y }, i) => {
+      const way = (seconds / BELT.year + own) * Math.PI * 2;
+      one.position.set(
+        this.at.x + Math.cos(way) * far,
+        y + Math.sin(seconds * 0.3 + i * 2) * 0.5,
+        this.at.z + Math.sin(way) * far,
+      );
+      // Those with turf on keep it up.
+      one.rotation.set(i % 4 ? seconds * 0.06 + i : 0, way * 2 + i, 0);
+    });
     this.runSheep(seconds);
     this.swim(seconds);
     this.twinkle(seconds);

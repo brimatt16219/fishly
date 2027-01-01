@@ -22,6 +22,8 @@ interface SmallLook {
   water: PlaceWater;
   /** The colour that its lamps throw on the ground, if it is not a lantern's own amber. */
   lamps?: number;
+  /** How wide and bright its lamps' pools are, as a share of a lantern's: 1 unless it says. */
+  pool?: number;
   /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
   from: number;
   whole: number;
@@ -803,6 +805,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       lively: 0.28,
       mirror: 0.6,
     },
+    lamps: 0xf2cfae,
+    pool: 0.62,
     from: 172,
     whole: 110,
   },
@@ -889,7 +893,9 @@ export function smallPlace(
   hour: number,
   x: number,
   z: number,
-): { look: PlaceLook; share: number; water: PlaceWater; lamps?: number } | undefined {
+):
+  | { look: PlaceLook; share: number; water: PlaceWater; lamps?: number; pool?: number }
+  | undefined {
   for (const { x: atX, z: atZ, look } of PLACED) {
     const far = Math.hypot(x - atX, z - atZ);
     if (far >= look.from) continue;
@@ -899,6 +905,7 @@ export function smallPlace(
       share: t * t * (3 - 2 * t),
       water: look.water,
       ...(look.lamps !== undefined && { lamps: look.lamps }),
+      ...(look.pool !== undefined && { pool: look.pool }),
     };
   }
   return undefined;
