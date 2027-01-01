@@ -952,7 +952,7 @@ export const DISTRICTS: readonly District[] = [
     note: "Tonight's moon is really in the water. Eight nights, eight moons.",
     ...onNodaway(NODA['moon-basin'].x, NODA['moon-basin'].z),
     radius: 20,
-    trap: [33, 30],
+    trap: [24, 8],
   },
   {
     id: 'toll-rock',
@@ -961,7 +961,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'It names a fish. Pay it, and one of five doors goes down.',
     ...onNodaway(NODA['toll-rock'].x, NODA['toll-rock'].z),
     radius: 20,
-    trap: [29, -34],
+    trap: [41, 12],
   },
   {
     id: 'the-toe',
