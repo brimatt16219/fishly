@@ -90,7 +90,7 @@ export const LATE_FOLK: readonly Townsperson[] = [
       'We come every summer. Such a nice warm hill. It was not here last summer. One forgets these things.',
       'It has little lights in it. Horace says that it fell out of the sky. Out of the SKY! Have an egg.',
       'Somebody has sewn the grass to it, all the way round. So it must belong here, you see.',
-      'If you knock on it, it hums, and the water is odd for two minutes. Some people fish in it. I hold on to the cups.',
+      'If you knock, it hums, and the water is odd for two minutes. Some people fish then. I hold on to the cups.',
     ],
     after: {
       quest: 'a-quite-ordinary-hill',
@@ -354,20 +354,14 @@ export const LATE_TITLES: readonly Title[] = [
 
 export const LATE_FLIGHTS: readonly Flight[] = [
   {
-    place: 'hush',
-    line: 'Nothing whatever to hear',
-    seconds: 3.6,
-    stops: [[HUSH_TREE.x, 2.4, HUSH_TREE.z]],
-  },
-  {
-    place: 'moon-basin',
-    line: 'It is really in there',
-    seconds: 4,
+    place: 'nodaway',
+    line: 'It came down softly, and nobody woke',
+    seconds: 6,
+    // In over the jetty and Forty Winks, up past the rock that fell, and out over the stars.
     stops: [
-      [-4, 3, -7],
-      [0, MOON_PAN.water, 0],
+      [0, 6, 84],
+      [-40, 30, -36],
+      [56, 6, -8],
     ],
   },
-  { place: 'toll-rock', line: 'It would like a word', seconds: 3.8, stops: [[-7, 2.4, -7]] },
-  { place: 'the-toe', line: 'A perfectly ordinary hill', seconds: 3.8, stops: [[14, 9, 2]] },
 ];

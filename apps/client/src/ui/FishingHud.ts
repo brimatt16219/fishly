@@ -206,9 +206,10 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   if (picture.onTrack) drawOnTrack(sprite, picture.onTrack, lies);
   if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
   const plain = isOn ? DARK : mark;
-  const isDrawn =
-    fight && drawFish(sprite, fight, lies, { share: picture.fish, ink: plain, rows: inks.fish });
-  const fish = shape(picture.inTheAir ? LANDING : inks.fish, picture.held ? CREAM : plain);
+  // On its back, while everything is.
+  const rows = picture.moments?.upside === undefined ? inks.fish : [...inks.fish].reverse();
+  const isDrawn = fight && drawFish(sprite, fight, lies, { share: picture.fish, ink: plain, rows });
+  const fish = shape(picture.inTheAir ? LANDING : rows, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
@@ -230,7 +231,7 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   if (picture.held) {
     // Pale and with a dark line round it, so that it shows on a pale bar as well. Not over it:
     // that row of the bar stays clear, however a rod dresses it.
-    const edge = shape(picture.inTheAir ? LANDING : inks.fish, DARK);
+    const edge = shape(picture.inTheAir ? LANDING : rows, DARK);
     for (const [x, y] of [
       [-1, 0],
       [1, 0],

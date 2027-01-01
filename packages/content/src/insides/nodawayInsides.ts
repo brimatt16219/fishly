@@ -46,7 +46,7 @@ const hollow: InsideRoom = {
     ['heart-crystal', -11.6, 1, -6.6, 20, 0],
     ['heart-crystal', 12.2, 1, -6.4, 200, 1],
     ['heart-crystal', -13.2, 1, 2.2, 90, 2],
-    ['heart-crystal', 13, 1, 2.8, 300, 0],
+    ['heart-cradle', 12.7, 1, 2.6, -90],
     ['heart-crystal', -9, 1, 8.6, 40, 1],
     ['heart-crystal', 8.4, 1, 8.8, 140, 2],
     ['heart-seat', -5.8, 1, 8.2, 150],
@@ -62,7 +62,7 @@ const hollow: InsideRoom = {
     ['heart-crumbs', 6.6, 6.4, -6.4, 70, 1],
     ['heart-crumbs', -8.4, 5.2, 3.4, 150, 1],
   ],
-  blocking: { 'heart-crystal': 0.7, 'heart-lamp': 0.35, 'heart-seat': 0.85 },
+  blocking: { 'heart-crystal': 0.7, 'heart-lamp': 0.35, 'heart-seat': 0.85, 'heart-cradle': 0.9 },
 };
 
 const airing: InsideRoom = {

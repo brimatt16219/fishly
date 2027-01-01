@@ -195,6 +195,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   rosewater: 24,
   // The great arch, and the lake on the Crown.
   highlorn: 46,
+  // The top of the rock that fell.
+  nodaway: 30,
   // The tallest tower of the castle.
   duskquill: 64,
   // The crater of Old Flint, 74 m high.

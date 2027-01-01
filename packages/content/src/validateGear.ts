@@ -603,6 +603,44 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     }
     return;
   }
+  if (moment.kind === 'hole') {
+    entry.range(`${name}.holds`, moment.holds, 1, 8);
+    entry.range(`${name}.lasts`, moment.lasts, 1, 5);
+    entry.range(`${name}.pulls`, moment.pulls, 0.05, 0.4);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    const brings = moment.seconds * moment.lasts + moment.gulp;
+    if (brings > (moment.holds + moment.lasts) * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'upside') {
+    entry.range(`${name}.every`, moment.every, 3, 12);
+    entry.range(`${name}.lasts`, moment.lasts, 1, moment.every * 0.7);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'seams') {
+    entry.range(`${name}.every`, moment.every, 2, 10);
+    entry.range(`${name}.stays`, moment.stays, 1, moment.every * 0.95);
+    entry.whole(`${name}.stitches`, moment.stitches, 3, 6);
+    entry.range(`${name}.apart`, moment.apart, 0.02, 0.08);
+    entry.whole(`${name}.count`, moment.count, 2, 5);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds * (moment.count + 1) > moment.every * moment.count * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'colours') {
+    entry.range(`${name}.holds`, moment.holds, 0.5, 4);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 1.5);
+    if (moment.seconds * 4 > moment.holds * 7 * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
   if (moment.kind === 'eclipse') {
     entry.range(`${name}.holds`, moment.holds, 2, 10);
     entry.range(`${name}.lasts`, moment.lasts, 1, 6);

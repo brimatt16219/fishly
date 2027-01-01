@@ -85,6 +85,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-duskquill': 1200,
   // Its castle, seen from far out at sea: nine great pieces, one of each, some 18,000 in all.
   'islet-duskquill-castle': 3400,
+  // Nodaway: houses with quilts for roofs, a stall, a wall to jump over, small moons, each drawn a few times.
+  'islet-nodaway': 950,
 };
 /** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
 const MOST_BY_LAND: Readonly<Record<string, number>> = {
@@ -102,6 +104,12 @@ const MOST_BY_LAND: Readonly<Record<string, number>> = {
   // Three terraces of slate in broken beds, and a wing that has come down in courses of cut stone.
   'isle-duskquill-shelves': 7500,
   'isle-duskquill-wing': 7000,
+  // The edge of Nodaway, where turf and rock hang over a sky, the crater of its rock, and the hill of the bed.
+  'isle-nodaway-bay': 9200,
+  'isle-nodaway-rock': 7300,
+  'isle-nodaway-nod': 7000,
+  // And the middle of that rock: a cave all of crystal, which is a room of its own.
+  'inside-the-hollow': 9800,
 };
 
 /** What stands once on Lanternquay and is looked at every day: the hats of the clothes shop, the inn, the boat on the stocks. */
@@ -165,6 +173,17 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'townsfolk-philippa-quire': 680,
   'townsfolk-selina-almagest': 780,
   'stillroom-shelf': 1850,
+  // The rock that fell on Nodaway, 48 m high, and a bed for somebody very large: one of each.
+  'nod-rock': 3600,
+  'nod-bed': 1300,
+  // Rods of Nodaway: a needle with patches and a doll, a whole rainbow, and a hole with rings of fire in a claw of rock.
+  'loose-ends-rod': 1450,
+  'this-way-up-rod': 700,
+  'some-of-each-rod': 1450,
+  'heavy-hint-rod': 1760,
+  'moment-hole': 720,
+  // A man all in wool.
+  'townsfolk-ambrose-tally': 830,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -348,6 +367,15 @@ describe('the model files', () => {
             // A mountain of 74 m, and high ground round it. Its needle, stacks and roots stand in the sea.
             expect(lowY).toBeGreaterThanOrEqual(-6.6);
             expect(highY).toBeLessThanOrEqual(model.name === 'flint-cone' ? 75 : 20);
+          } else if (/^(islet|inside)-nodaway$/.test(model.group) && !isShell(model.name)) {
+            // A dream: rocks, water and moons hang in the air by their middles, and what lies on a bed or a
+            // stone begins above it.
+            expect(lowY).toBeGreaterThanOrEqual(-9.1);
+            expect(highY).toBeLessThanOrEqual(12);
+          } else if (/^islet-nodaway-/.test(model.group)) {
+            // Its ground, in terraces, with a bay in it that has a sky for a floor, and the rock that fell, 49 m high.
+            expect(lowY).toBeGreaterThanOrEqual(-6.6);
+            expect(highY).toBeLessThanOrEqual(model.name === 'nod-rock' ? 49 : 12);
           } else if (model.group === 'inside-duskquill') {
             // Rooms of a castle, as high as a house: galleries, stairs that swing, and what hangs under the vault.
             expect(lowY).toBeGreaterThanOrEqual(-2.3);

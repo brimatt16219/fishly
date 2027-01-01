@@ -9,10 +9,10 @@ const sky = ['star-deep', 'heart-water'] as const;
 
 export const NODAWAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'nearly-a-star': {
-    habitats: ['star-deep', 'hung-water'],
+    habitats: ['star-deep', 'hung-water', 'heart-water'],
     share: 1,
-    prefers: { bait: ['glow-grub', 'paper-moth'] },
-    fight: { behaviours: ['leaper', 'drifter'], tempo: 0.42, stamina: 0.44 },
+    prefers: { bait: ['glow-grub'] },
+    fight: { behaviours: ['leaper', 'drifter'], tempo: 0.32, stamina: 0.34 },
   },
   'unfallen-perch': {
     habitats: ['hung-water'],

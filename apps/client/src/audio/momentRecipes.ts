@@ -89,7 +89,15 @@ export type MomentEffect =
   | 'momentWrong'
   | 'momentStar'
   | 'momentWish'
-  | 'momentShower';
+  | 'momentShower'
+  | 'momentHole'
+  | 'momentGulp'
+  | 'momentOver'
+  | 'momentDown'
+  | 'momentRip'
+  | 'momentSewn'
+  | 'momentDoll'
+  | 'momentColour';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -874,6 +882,67 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
         tone(kit, out, when + i * 0.06, { wave: 'sine', from, peak: 0.07, decay: 0.5 });
       });
       return tone(kit, out, when + 0.4, { wave: 'triangle', from: 784, peak: 0.1, decay: 1.1 });
+    },
+    // It hums below everything else, and goes lower.
+    momentHole: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 120, to: 700, peak: 0.12, decay: 1.9 });
+      tone(kit, out, when, { wave: 'sine', from: 147, to: 55, peak: 0.16, decay: 2 });
+      return tone(kit, out, when + 0.05, {
+        wave: 'triangle',
+        from: 220,
+        to: 82,
+        peak: 0.06,
+        decay: 1.8,
+      });
+    },
+    // All of it at once, a stillness, and a small bright sound a long way off.
+    momentGulp: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1800, to: 60, peak: 0.24, decay: 0.3 });
+      tone(kit, out, when, { wave: 'sine', from: 110, to: 36, peak: 0.24, decay: 0.45 });
+      tone(kit, out, when + 0.42, { wave: 'sine', from: 1175, peak: 0.08, decay: 0.9 });
+      return tone(kit, out, when + 0.5, { wave: 'sine', from: 1760, peak: 0.06, decay: 1.1 });
+    },
+    momentOver: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 262, to: 784, peak: 0.1, decay: 0.45 });
+      return tone(kit, out, when + 0.3, { wave: 'sine', from: 1047, peak: 0.05, decay: 0.5 });
+    },
+    momentDown: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 784, to: 196, peak: 0.1, decay: 0.3 });
+      [0.26, 0.36, 0.43].forEach((later, i) => {
+        hiss(kit, out, when + later, {
+          filter: 'lowpass',
+          from: 700 - i * 120,
+          to: 90,
+          peak: 0.14 - i * 0.03,
+          decay: 0.14,
+        });
+      });
+      return tone(kit, out, when + 0.5, { wave: 'triangle', from: 659, peak: 0.08, decay: 0.5 });
+    },
+    momentRip: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'bandpass', from: 900, to: 2600, peak: 0.1, decay: 0.28 }),
+    momentSewn: (kit, out, when, { note = 1 }) => {
+      const from = [587, 740, 880][note - 1] ?? 587;
+      hiss(kit, out, when, { filter: 'bandpass', from: 2600, peak: 0.05, decay: 0.08 });
+      return tone(kit, out, when + 0.05, { wave: 'triangle', from, peak: 0.1, decay: 0.4 });
+    },
+    // Four steps of a small tune, played on something with a key in its back.
+    momentDoll: (kit, out, when) => {
+      [880, 740, 880, 1175].forEach((from, i) => {
+        tone(kit, out, when + i * 0.11, { wave: 'triangle', from, peak: 0.1, decay: 0.3 });
+        tone(kit, out, when + i * 0.11, { wave: 'sine', from: from * 2, peak: 0.04, decay: 0.3 });
+      });
+      return tone(kit, out, when + 0.5, { wave: 'sine', from: 587, peak: 0.09, decay: 0.8 });
+    },
+    momentColour: (kit, out, when, { note = 1 }) => {
+      const from = [523, 587, 659, 784, 880, 1047, 1175][note - 1] ?? 523;
+      tone(kit, out, when, { wave: 'triangle', from, peak: 0.1, decay: 0.45 });
+      if (note < 7)
+        return tone(kit, out, when, { wave: 'sine', from: from * 2, peak: 0.04, decay: 0.5 });
+      [523, 659, 784].forEach((low, i) => {
+        tone(kit, out, when + 0.1 + i * 0.05, { wave: 'sine', from: low, peak: 0.07, decay: 0.9 });
+      });
+      return tone(kit, out, when + 0.26, { wave: 'sine', from: 1568, peak: 0.07, decay: 1.1 });
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

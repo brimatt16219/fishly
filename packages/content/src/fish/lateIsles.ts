@@ -677,7 +677,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     name: 'Crater Crab',
     area: 'late-isles',
     rarity: 'rare',
-    hint: 'It carries a hole about with it. The hole came with the rock.',
+    hint: 'It carries a hole about with it. It came with the rock.',
     fact: 'A crab tastes with its feet.',
     weight: { min: 3, max: 18 },
     pricePerKg: 21.8,

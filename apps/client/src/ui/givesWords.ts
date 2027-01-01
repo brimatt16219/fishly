@@ -182,6 +182,27 @@ function momentWords(moment: RodMoment): string[] {
         `Every ${moment.holds} s on a fish a star falls. Bar over it: ${worth}`,
         `Star ${moment.count} brings the rest: twice that, and the fish stops for ${moment.stops} s`,
       ];
+    case 'hole':
+      return [
+        `${moment.holds} s on a fish, and a hole opens that pulls it in for ${moment.lasts} s`,
+        `Every second on it counts ${(1 + moment.seconds).toFixed(1)} times meanwhile`,
+        `As it shuts on the fish it is worth ${moment.gulp} s on the fish, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'upside':
+      return [
+        `Every ${moment.every} s it all turns over for ${moment.lasts} s: rocks, hats and the fish. Your hand does not`,
+        `On the fish as it comes down: ${worth}, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'seams':
+      return [
+        `Every ${moment.every} s a seam bursts by the fish. Draw the middle of your bar along it: ${worth}`,
+        `With seam number ${moment.count} a rag doll gets up: twice that, and the fish stops for ${moment.stops} s`,
+      ];
+    case 'colours':
+      return [
+        `Every ${moment.holds} s on a fish brings one more of seven colours`,
+        `They take turns: ${worth}, or the fish stops for ${moment.stops} s. The seventh does both`,
+      ];
     case 'eclipse':
       return [
         `${moment.holds} s on a fish, and the moon goes before the sun`,

@@ -441,6 +441,57 @@ export interface StarsMoment {
   seconds: number;
   stops: number;
 }
+/**
+ * A hole in the water: after `holds` seconds on the fish it opens under the bar and stays there for
+ * `lasts`. It draws the fish in by up to `pulls` of the track, and each second on it counts for so many
+ * `seconds` more. Is the fish held as it shuts, it takes a `gulp` of so many seconds and stops the fish.
+ */
+export interface HoleMoment {
+  kind: 'hole';
+  holds: number;
+  lasts: number;
+  pulls: number;
+  seconds: number;
+  gulp: number;
+  stops: number;
+}
+/**
+ * Everything turns over, `every` so many seconds and for as long as it `lasts`, and the fish swims on
+ * its back. The hand does what it always does. Whoever has the fish as it all comes down again has won
+ * so many `seconds`, and the fish stops.
+ */
+export interface UpsideMoment {
+  kind: 'upside';
+  every: number;
+  lasts: number;
+  seconds: number;
+  stops: number;
+}
+/**
+ * A seam bursts near the fish `every` so many seconds and gapes for `stays`. The middle of the bar drawn
+ * along it sews its `stitches`, which lie `apart`. A whole seam is worth so many `seconds`; the last of
+ * `count` of them makes a doll: twice as much, and the fish stops. One left open costs nothing.
+ */
+export interface SeamMoment {
+  kind: 'seams';
+  every: number;
+  stays: number;
+  stitches: number;
+  apart: number;
+  count: number;
+  seconds: number;
+  stops: number;
+}
+/**
+ * Seven colours, one after another, each after `holds` seconds on the fish, and none is lost again. The
+ * first, third, fifth and last bring so many `seconds`; the second, fourth, sixth and last stop the fish.
+ */
+export interface ColourMoment {
+  kind: 'colours';
+  holds: number;
+  seconds: number;
+  stops: number;
+}
 
 export type RodMoment =
   | WaveMoment
@@ -475,7 +526,11 @@ export type RodMoment =
   | LinesMoment
   | EchoMoment
   | ThreeMoment
-  | StarsMoment;
+  | StarsMoment
+  | HoleMoment
+  | UpsideMoment
+  | SeamMoment
+  | ColourMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink

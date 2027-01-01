@@ -876,6 +876,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'No sound at all. Watch your bobber, and keep still.',
     ...onNodaway(NODA.hush.x, NODA.hush.z),
     radius: 20,
+    trap: [-11, 11],
   },
   {
     id: 'moon-basin',
@@ -884,6 +885,7 @@ export const DISTRICTS: readonly District[] = [
     note: "Tonight's moon is really in the water. Eight nights, eight moons.",
     ...onNodaway(NODA['moon-basin'].x, NODA['moon-basin'].z),
     radius: 20,
+    trap: [33, 30],
   },
   {
     id: 'toll-rock',
@@ -892,6 +894,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'It names a fish. Pay it, and one of five doors goes down.',
     ...onNodaway(NODA['toll-rock'].x, NODA['toll-rock'].z),
     radius: 20,
+    trap: [29, -34],
   },
   {
     id: 'the-toe',
@@ -900,6 +903,7 @@ export const DISTRICTS: readonly District[] = [
     note: 'It came down from very far off, and set nothing on fire. Knock, and it hums.',
     ...onNodaway(NODA['the-toe'].x, NODA['the-toe'].z),
     radius: 34,
+    trap: [-26, 0],
   },
   {
     id: 'forty-winks',

@@ -211,7 +211,9 @@ export class Sky {
       wide.value = pool;
       centre.value.copy(lantern.position);
       const own = lantern.userData.color as number | undefined;
-      color.value.set(own ?? usual).multiplyScalar(own ? POOL_STRENGTH : LANTERN_STRENGTH * pool * pool);
+      color.value
+        .set(own ?? usual)
+        .multiplyScalar(own ? POOL_STRENGTH : LANTERN_STRENGTH * pool * pool);
     }
     if (!this.paused) {
       this.hour = wrapHour(

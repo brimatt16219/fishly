@@ -70,6 +70,7 @@ import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
+import { NODAWAY_HIDDEN } from './places/nodawayTale.ts';
 import { OWL_HIDDEN } from './places/owlightTale.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { ROSE_HIDDEN } from './places/rosewaterTale.ts';
@@ -222,6 +223,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...LONGWHILE_HIDDEN,
   ...THUNDERHEARTH_HIDDEN,
   ...DUSKQUILL_HIDDEN,
+  ...NODAWAY_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
   ...LASH_HIDDEN,

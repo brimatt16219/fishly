@@ -21,6 +21,7 @@ import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onLegs } from './places/longLegs.ts';
 import { LONGWHILE_COUNTER, LONGWHILE_STAND, SPARE_STAND } from './places/longwhileTale.ts';
+import { HOLLOW_STAND, NODAWAY_COUNTER, NODAWAY_STAND } from './places/nodawayTale.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { AMABELS_CRUMBS, EIDERDOWNS_COUNTER } from './places/owlightTale.ts';
 import { onQuarterholm } from './places/quarterholm.ts';
@@ -64,6 +65,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...THUNDERHEARTH_COUNTER, reach: 1.9, person: 'garnet-bellweather' },
     // Letitia Bodkin's scales, before her shop in the lane of Duskquill.
     { area: 'lanternquay', ...DUSKQUILL_COUNTER, reach: 1.9, person: 'letitia-bodkin' },
+    // Ottoline Quilt's scales, before her stall in Forty Winks on Nodaway.
+    { area: 'lanternquay', ...NODAWAY_COUNTER, reach: 1.9, person: 'ottoline-quilt' },
     // Barley Latterday's scales, before the stall on the Threshing Floor of Longwhile.
     { area: 'lanternquay', ...LONGWHILE_COUNTER, reach: 1.9, person: 'barley-latterday' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
@@ -230,6 +233,26 @@ export const SHOPS: ShopRules = {
       name: 'On no plan',
       wares: 'far-isles',
       rods: ['wishful-thinking-rod'],
+      bags: false,
+    },
+    // Beside Ottoline Quilt's stall on the square of Forty Winks.
+    {
+      area: 'lanternquay',
+      ...NODAWAY_STAND,
+      reach: 1.8,
+      name: 'Hung as it hangs',
+      wares: 'far-isles',
+      rods: ['this-way-up-rod', 'some-of-each-rod'],
+      bags: false,
+    },
+    // By the water of the Hollow, in the rock that fell.
+    {
+      area: 'lanternquay',
+      ...HOLLOW_STAND,
+      reach: 1.8,
+      name: 'Leans towards you',
+      wares: 'far-isles',
+      rods: ['heavy-hint-rod'],
       bags: false,
     },
     // Beside Barley Latterday's stall on the Threshing Floor of Longwhile.

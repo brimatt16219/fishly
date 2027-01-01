@@ -30,6 +30,7 @@ const FINISHED = [
   'highlorn',
   'gracefall',
   'longwhile',
+  'nodaway',
 ];
 const walk = new WalkMap(SEA_MAP);
 const island = (id: string) => {
@@ -47,7 +48,8 @@ describe('the ways of the finished islands', () => {
     const { ways } = island(id);
     const narrow = DISTRICTS.filter(({ of }) => of === id).flatMap((one) => {
       // The middle of a district may be a water: then it is its shore that counts.
-      const way = ways.to(one, 12) ?? ways.to(one, 24);
+      // One leaps over the Bay of Stars, from rock to rock, so its shore is farther off.
+      const way = ways.to(one, 12) ?? ways.to(one, 24) ?? ways.to(one, 36);
       return way && way.wide >= 2 ? [] : [`${one.name}: ${way?.wide.toFixed(1) ?? 'no way'}`];
     });
     expect(narrow).toEqual([]);

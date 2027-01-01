@@ -770,6 +770,7 @@ export {
   blowsOf,
   bombOn,
   bombReady,
+  COLOURS,
   darkLeft,
   dodgeOn,
   fallOn,
@@ -787,6 +788,7 @@ export {
   parryOn,
   readyOf,
   ringOn,
+  seamOn,
   shotsLeft,
   signsOn,
   sleepyOf,
@@ -794,6 +796,7 @@ export {
   steamLeft,
   tapsIn,
   threeOn,
+  upsideOn,
   waveOn,
   whirlOn,
 } from './moments.ts';

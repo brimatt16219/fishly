@@ -16,6 +16,9 @@ const RIGHT = 1.15;
 /** Metres over the straight line from end to end, at the top, and how many more for each metre of way. */
 const ARCH = { least: 2.6, more: 0.13 } as const;
 
+/** And how many more for each metre that the one end lies over the other. */
+const STEEP = 0.12;
+
 interface Ground {
   x: number;
   z: number;
@@ -45,7 +48,11 @@ const leap = (a: Ground, b: Ground) => {
   ];
   const from = beside(a, a.r - INSIDE);
   const to = beside(b, INSIDE - b.r);
-  const arch = ARCH.least + ARCH.more * Math.hypot(to[0] - from[0], to[2] - from[2]);
+  // The top of a way that ends lower has to be over its beginning as well.
+  const arch =
+    ARCH.least +
+    ARCH.more * Math.hypot(to[0] - from[0], to[2] - from[2]) +
+    Math.abs(to[1] - from[1]) * STEEP;
   const inSea = ([x, y, z]: Spot): GlidePoint => [
     two(NODAWAY_AT.x + x),
     two(y),

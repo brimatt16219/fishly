@@ -475,6 +475,7 @@ import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { paintTint } from './models/tinted';
 import { NightSide } from './night/NightSide';
+import { HeartShow } from './nodaway/HeartShow';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
 import { devKey } from './online/devKey';
@@ -1370,6 +1371,9 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (castle) scene.add(castle.group);
+  /** What hums in the middle of the rock that fell on Nodaway. */
+  const heart = world ? new HeartShow(models) : undefined;
+  if (heart) scene.add(heart.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -3924,6 +3928,7 @@ async function start(): Promise<void> {
         child !== longwhile?.group &&
         child !== hearth?.group &&
         child !== castle?.group &&
+        child !== heart?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -9858,6 +9863,7 @@ async function start(): Promise<void> {
     longwhile?.update(delta, sky.hour, player.position);
     hearth?.update(delta, player.position);
     castle?.update(player.position);
+    heart?.update(seconds, player.position);
     turnSeasons(longwhile?.shift ?? 0, delta);
     seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);

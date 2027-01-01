@@ -278,6 +278,35 @@ export const WARES: readonly WareStand[] = [
         wares: [rod('wishful-thinking-rod', 0, -1.3), bait('glow-grub', 1.6, -0.9, 'bit-jar')],
       }),
     ),
+  // On Nodaway: beside the stall of Ottoline Quilt, and in the cradle of the Hollow.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('this-way-up-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [
+          rod('this-way-up-rod', -0.7, -1),
+          rod('some-of-each-rod', 0.7, -1),
+          bait('glow-grub', 1.6, -0.4, 'bit-jar'),
+        ],
+      }),
+    ),
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('heavy-hint-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('heavy-hint-rod', 1.5, 0, 10, -90), bait('glow-grub', 1.2, 1.4, 'bit-jar')],
+      }),
+    ),
   // On Longwhile: beside the stall of Barley Latterday, and on the grass of the Spare Hour.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('all-year-round-rod'))

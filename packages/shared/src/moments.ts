@@ -146,6 +146,28 @@ export type MomentStep =
       brings: number;
       stops: number;
     }
+  /** `brings` is what each step on the fish adds while it is open, and `gulps` what it takes as it shuts. */
+  | {
+      kind: 'hole';
+      holds: number;
+      turns: number;
+      pulls: number;
+      brings: number;
+      gulps: number;
+      stops: number;
+    }
+  | { kind: 'upside'; every: number; lasts: number; brings: number; stops: number }
+  | {
+      kind: 'seams';
+      every: number;
+      stays: number;
+      stitches: number;
+      apart: number;
+      count: number;
+      brings: number;
+      stops: number;
+    }
+  | { kind: 'colours'; holds: number; brings: number; stops: number }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
@@ -330,6 +352,37 @@ export function momentSteps(
           brings,
           stops: steps(one.stops),
         };
+      case 'hole':
+        return {
+          kind: 'hole',
+          holds: steps(one.holds),
+          turns: steps(one.lasts),
+          pulls: one.pulls,
+          brings: fill * one.seconds,
+          gulps: fill * rate * one.gulp,
+          stops: steps(one.stops),
+        };
+      case 'upside':
+        return {
+          kind: 'upside',
+          every: steps(one.every),
+          lasts: steps(one.lasts),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'seams':
+        return {
+          kind: 'seams',
+          every: steps(one.every),
+          stays: steps(one.stays),
+          stitches: one.stitches,
+          apart: one.apart,
+          count: one.count,
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'colours':
+        return { kind: 'colours', holds: steps(one.holds), brings, stops: steps(one.stops) };
       case 'stabs':
         return {
           kind: 'stabs',
@@ -600,13 +653,15 @@ export const readyOf = (
     | 'strikes'
     | 'lines'
     | 'stars'
+    | 'hole'
+    | 'colours'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
 
-/** How far a whirlpool has turned, 0 to 1, while one is open. Its eye is at `spot`. */
+/** How far a whirlpool has turned, or a hole has run, 0 to 1, while one is open. Its eye is at `spot`. */
 export function whirlOn(
-  { turns }: Of<'whirl'>,
+  { turns }: Of<'whirl' | 'hole'>,
   { near }: Pick<MomentKept, 'near'>,
   step: number,
 ): number | undefined {
@@ -796,6 +851,36 @@ export function starOn(
   };
 }
 
+/** Whether everything is upside down on a step, and how far through that it is, 0 to 1. */
+export function upsideOn({ every, lasts }: Of<'upside'>, step: number): number | undefined {
+  const age = step % every;
+  return step >= every && age < lasts ? age / lasts : undefined;
+}
+
+/** The seam that gapes on a step: where its stitches lie, which of them are sewn, and what is left of its time. */
+export function seamOn(
+  { stays, stitches, apart }: Of<'seams'>,
+  { near, spot, held }: Pick<MomentKept, 'near' | 'spot' | 'held'>,
+  step: number,
+): { stitches: { at: number; isSewn: boolean }[]; left: number } | undefined {
+  const age = step - near;
+  if (age < 0 || age >= stays) return undefined;
+  let sewn = held;
+  const all = Array.from({ length: stitches }, (_, k) => {
+    // `held` keeps them as the digits of a number: 1 for the first, 2 for the second, 4 for the third.
+    const isSewn = sewn % 2 === 1;
+    sewn = Math.floor(sewn / 2);
+    return { at: spot + (k - (stitches - 1) / 2) * apart, isSewn };
+  });
+  return { stitches: all, left: 1 - age / stays };
+}
+
+/** The colours there are. The last of them makes the bow whole. */
+export const COLOURS = 7;
+/** Whether the colour that has just come holds the fish, and whether it is worth something. */
+const colourStops = (n: number): boolean => n === COLOURS || n % 2 === 0;
+const colourBrings = (n: number): boolean => n % 2 === 1;
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
@@ -877,6 +962,9 @@ export function playMoments(
     if (moment.kind === 'eclipse' && darkLeft(moment, own, now.step) > 0) {
       if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
     }
+    if (moment.kind === 'hole' && (whirlOn(moment, own, now.step) ?? 1) < 1) {
+      if (now.inside && now.helped && !now.inTheAir) given.brings += moment.brings;
+    }
     if (moment.kind === 'middle') given.brings += minds(moment, own, now);
     if (moment.kind === 'echo' && follows(moment, own, now)) given.brings += moment.brings;
     if (!plays(moment, own, kept, now)) return;
@@ -886,19 +974,21 @@ export function playMoments(
     const isLast =
       moment.kind === 'taps'
         ? tapsIn(moment, own) === 0
-        : moment.kind === 'strikes' || moment.kind === 'stars'
+        : moment.kind === 'strikes' || moment.kind === 'stars' || moment.kind === 'seams'
           ? own.count === moment.count
-          : moment.kind === 'three'
-            ? own.count === SAFE
-            : moment.kind !== 'stabs' || own.count === 0;
+          : moment.kind === 'colours'
+            ? colourStops(own.count)
+            : moment.kind === 'three'
+              ? own.count === SAFE
+              : moment.kind !== 'stabs' || own.count === 0;
     const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
   const wave = moments.find((one) => one.kind === 'wave');
   if (wave) carry(wave, kept, now);
-  const whirl = moments.findIndex((one) => one.kind === 'whirl');
+  const whirl = moments.findIndex((one) => one.kind === 'whirl' || one.kind === 'hole');
   const [turning, eye] = [moments[whirl], kept.each[whirl]];
-  if (turning?.kind === 'whirl' && eye) draw(turning, eye, kept, now);
+  if ((turning?.kind === 'whirl' || turning?.kind === 'hole') && eye) draw(turning, eye, kept, now);
   const kicks = moments.findIndex((one) => one.kind === 'kicks');
   const [kicking, kicked] = [moments[kicks], kept.each[kicks]];
   if (kicking?.kind === 'kicks' && kicked) kick(kicking, kicked, kept, now);
@@ -923,7 +1013,11 @@ function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   if (moment.kind === 'echo') return 0;
   if (moment.kind === 'three') return count === SAFE ? moment.brings : -moment.costs;
   // The last of them brings the others with it.
-  if (moment.kind === 'stars') return moment.brings * (count === moment.count ? 2 : 1);
+  if (moment.kind === 'stars' || moment.kind === 'seams') {
+    return moment.brings * (count === moment.count ? 2 : 1);
+  }
+  if (moment.kind === 'hole') return moment.gulps;
+  if (moment.kind === 'colours') return colourBrings(count) ? moment.brings : 0;
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
   // Fooled on this step, or not.
@@ -1000,6 +1094,10 @@ const SEES = 0.5;
 /** How far a small storm starts back when it has thundered, as a share of the track. */
 const STARTS = 0.3;
 
+/** How near a stitch the middle of the bar has to come, and how far from the fish a seam may burst, in stitches. */
+const SEWS = 0.6;
+const BURSTS = 1.5;
+
 /** Whether one of them does what it does on this step. */
 function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: MomentNow): boolean {
   const { step, bar, half, place, inside, helped, inTheAir } = now;
@@ -1066,6 +1164,7 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.held = 0;
       own.done++;
       return true;
+    case 'hole':
     case 'whirl': {
       const share = whirlOn(moment, own, step);
       if (share !== undefined) {
@@ -1080,6 +1179,42 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.near = step;
       return false;
     }
+    case 'upside': {
+      // It all comes down on the step after the last.
+      if (step < moment.every || step % moment.every !== moment.lasts || !holds) return false;
+      own.done++;
+      return true;
+    }
+    case 'seams': {
+      if (step >= moment.every && step % moment.every === 0) {
+        const wide = ((moment.stitches - 1) / 2) * moment.apart + EDGE;
+        const aside = (spread(step / moment.every) - 0.5) * 2 * moment.apart * BURSTS;
+        own.spot = Math.min(1 - wide, Math.max(wide, place + aside));
+        own.near = step;
+        own.held = 0;
+      }
+      const seam = seamOn(moment, own, step);
+      if (!seam || !helped || inTheAir) return false;
+      let digit = 1;
+      for (const { at, isSewn } of seam.stitches) {
+        if (!isSewn && Math.abs(at - bar) <= moment.apart * SEWS) own.held += digit;
+        digit *= 2;
+      }
+      // All of them are sewn.
+      if (own.held < digit - 1) return false;
+      own.held = 0;
+      own.near = NEVER;
+      own.count = (own.count % moment.count) + 1;
+      own.done++;
+      return true;
+    }
+    case 'colours':
+      if (!holds || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.near = step;
+      own.count = (own.count % COLOURS) + 1;
+      own.done++;
+      return true;
     case 'shots':
       if (now.pressed && holds && own.held >= moment.holds && own.done < moment.most) {
         own.held = 0;
@@ -1459,7 +1594,12 @@ function shelter(
 const DRAWN = 0.35;
 
 /** Draws the marker to the eye of a whirlpool, however its path would go, and lets it back after. */
-function draw(whirl: Of<'whirl'>, own: MomentKept, kept: MomentsKept, now: MomentNow): void {
+function draw(
+  whirl: Of<'whirl' | 'hole'>,
+  own: MomentKept,
+  kept: MomentsKept,
+  now: MomentNow,
+): void {
   const { pulls, turns } = whirl;
   const share = whirlOn(whirl, own, now.step);
   const isOpen = share !== undefined && share < 1;

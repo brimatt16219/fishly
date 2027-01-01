@@ -2671,6 +2671,86 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
 
+  // ------------------------------------------------ Nodaway: cloth, hats, colours and a hole
+  // Patches, a double thread, and somebody with one button too many.
+  'loose-ends-rod': {
+    rim: 'P',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.cloth,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '.pppp./pPpPp./.pppp./.TttT./.tttt./.TttT./.yyyy./.yYyY./.yyyy./.pPpp./.pppP./.pPpp./pPpPp./.pppp.',
+    ),
+    crest: [
+      art(
+        '.....PPPPP...../....PhhhhhP..../....PhkhWhP..../.TT.PhhrhhP.TT./.ttTTyyyyyTTtt./....TyyryyT..../....TTTTTTT....',
+      ),
+      art(
+        '.....PPPPP...../....PhhhhhP..../.TT.PhkhWhP..../.tt.PhhrhhP.TT./..tTTyyyyyTTtt./....TyyryyT..../....TTTTTTT....',
+      ),
+    ],
+  },
+  // A hat that hangs the wrong way, and a fish that stands on its head in it.
+  'this-way-up-rod': {
+    rim: 'L',
+    track: 'X',
+    rest: 'D',
+    fill: 'F',
+    grain: 'y',
+    weave: WEAVE.slant,
+    mark: 'h',
+    fish: FISH.round,
+    cap: art('.LLLLL/..LlL./...L../...L../.ooooo/..ooo./...o../...L../...L../..LlL./.LlllL/.LLLLL'),
+    crest: [
+      art('.DDDDDDDDDDDDD./....LLLLLLL..../....ooooooo..../.....LLLLL...../.....LLLLL.....'),
+      art('.....LLLLL...../.....LLLLL...../....ooooooo..../....LLLLLLL..../.DDDDDDDDDDDDD.'),
+    ],
+  },
+  // All of them, and in their order.
+  'some-of-each-rod': {
+    rim: 'V',
+    track: 'x',
+    rest: 'q',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.rungs,
+    mark: 'm',
+    fish: FISH.finned,
+    cap: art(
+      '..rrr./.rrrrr/.ooooo/.ooooo/.ggggg/.ggggg/.lllll/.lllll/.TTTTT/.TTTTT/.vvvvv/.vvvvv/..VVV.',
+    ),
+    crest: [
+      art(
+        '....rrrrrrr..../..rrooooooorr../.roogggggggoor./roggglllllgggor/ogglllTTTlllggo/gllTTTvvvTTTllg/lTTvvv...vvvTTl',
+      ),
+    ],
+  },
+  // A hole with a bright edge, and everything in it goes round.
+  'heavy-hint-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'q',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.ripple,
+    mark: 'p',
+    fish: FISH.long,
+    cap: art(
+      '...g../..ghg./.gK.Kg/.hKKKh/.gKKKg/..ghg./...V../..VvV./..qVq./..VvV./..qVq./.GGGGG/..GGG.',
+    ),
+    crest: [
+      art(
+        '...v...ggg...../.....gghhhgg.../..ggghKKKKKhggg/ghhhhKKKKKKKhg./..gghhKKKKKhhgg/....gghhhhgg..v/......gggg.....',
+      ),
+      art(
+        '......gggg...v./...gghhhhgg..../gghhKKKKKhhgg../.ghKKKKKKKhhhhg/ggghKKKKKhggg../.v.gghhhgg...../.....ggg.......',
+      ),
+    ],
+  },
   // ------------------------------------------------ Duskquill: paper, glass and lamps that lie
   // An exercise book, and the pen that will not stop.
   'eternal-student-rod': {
