@@ -402,18 +402,18 @@ def wall(m, v):
 def sheep(m, v):
     """A sheep, towards +z: wool with a dark face, legs tucked for the jump or stretched out behind."""
     wool = "dreamCloud"
-    m.ball(0.62, 1).scale(0.86, 0.8, 1.16).at(0, 0.9, 0).paint(wool)
+    m.ball(0.62, 1).scale(0.86, 0.8, 1.16).at(0, 0.9, 0).paint(wool).use("glow")
     for x, y, z in ((0.3, 1.16, 0.24), (-0.3, 1.16, 0.2), (0, 1.26, -0.24), (0.34, 0.86, -0.4), (-0.34, 0.86, -0.4)):
-        m.ball(0.3, 1).at(x, y, z).paint(wool if x else "dreamCloudShade")
+        m.ball(0.3, 1).at(x, y, z).paint(wool if x else "dreamCloudShade").use("glow")
     m.box(0.36, 0.42, 0.44).at(0, 1.0, 0.78).paint("dreamRockDark")
-    m.ball(0.22, 1).at(0, 1.44, 0.72).paint(wool)
+    m.ball(0.22, 1).at(0, 1.44, 0.72).paint(wool).use("glow")
     for s in (-1, 1):
         m.box(0.26, 0.1, 0.14).tilt(z=s * -20).at(s * 0.28, 1.26, 0.72).paint("dreamRockDark")
         # Shut, every one of them.
         m.box(0.12, 0.04, 0.03).at(s * 0.1, 1.24, 1.01).paint("dreamCloud")
         for z, t in ((0.42, -50 if v == 0 else -70), (-0.42, 40 if v == 0 else 70)):
             m.box(0.13, 0.56, 0.13).tilt(x=180 + t).at(s * 0.24, 0.62, z).paint("dreamRockDark")
-    m.ball(0.16, 1).at(0, 1.02, -0.76).paint(wool)
+    m.ball(0.16, 1).at(0, 1.02, -0.76).paint(wool).use("glow")
 
 
 @thing("nod-tally")
