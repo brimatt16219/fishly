@@ -68,7 +68,7 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 115,
     levels: [40, 130],
   },
-  { id: 'glowering', name: 'Glowering', x: -618, z: -72, radius: 115, levels: [35, 150] },
+  { id: 'glowering', name: 'Glowering', x: -618, z: -72, radius: 117, levels: [35, 150] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
@@ -113,7 +113,7 @@ export const PLANNED: readonly PlannedPlace[] = [
 
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */
 export const DOUBTFUL_SPOTS: readonly Corner[] = [
-  [-600, 120],
+  [-510, 240],
   [240, -650],
   [-410, -50],
   [370, -285],

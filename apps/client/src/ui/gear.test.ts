@@ -305,7 +305,7 @@ describe('gear on the page', () => {
       'Touch a round one: worth 1 s on it. The fish stops for 0.5 s',
       'Touch a thorny one, and it costs 0.8 s. Let it go by',
       'Fish come heavier',
-      '20% of catches bring a second fish',
+      '24% of catches bring a second fish',
       'Every 1.6 s on it one more northern light hangs over the reel',
       'Each has every second count for 0.25 s more. A slip puts one out',
       'With all 3 the fish stops for 1 s, and none goes out for 4 s',

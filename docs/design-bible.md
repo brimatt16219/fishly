@@ -492,7 +492,8 @@ A city of warm, faded plaster and pale stone, always half under water, because i
                           S                                 (a lift from there up to the Pilot Light)
 ```
 
-- **Where:** round (-618, -72), radius 115, where Candlemouth lay. The Overlock came over from (672, -120). **Levels:** 35 to 115 by its old places; what is new is for 65 to 150.
+- **Where:** round (-618, -72), radius 117, where Candlemouth lay. The Overlock came over from (672, -120). **Levels:** 35 to 115 by its old places; what is new is for 65 to 150.
+- **Made way for it:** the Lantern Drift passes south of the island, and one spot of Doubtful Isle moved from -600, 120, which would now lie in that way, to -510, 240.
 - **Outside, the shell:** dark cliffs in the shape of a horseshoe, 24 m high with a crown of 50 m, round a sea cave whose roof came down long ago. One sails in under an arch. **The Pilot Light,** 46 m of crystal, stands in the water there. Quarters: the landing inside the cave, Underledge (a village that has never bought a lamp), the Prickles, the Brow with a hole that one looks down into the Nave by, the Weeps (water in three steps), the Long Lip with one foot of the arch, Candlemouth, The Overlock.
 - **Thirteen caverns under it,** beside the five halls of candles and the open lake. Each has its own family of colours, a crystal of its own shape, and its own water. The way into each wears the colour of where it leads.
 
@@ -2324,7 +2325,7 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 | Rod                        | Level | Lure / luck / Control / Calm / kg | Coins / XP an hour | Its way                           |
 | -------------------------- | ----- | --------------------------------- | ------------------ | --------------------------------- |
-| Up All Night, showpiece    | 146   | 90 / 340 / 34 / 34 / 200,000      | 29,110 / 27,520    | 3,400,000 coins in the Last Light |
+| Up All Night, showpiece    | 146   | 88 / 340 / 34 / 34 / 200,000      | 31,190 / 28,430    | 3,400,000 coins in the Last Light |
 | Not That Way, shop         | 68    | 72 / 178 / 28 / 29 / 24,000       | 15,570 / 19,240    | 290,000 coins at Wendeline Murk's |
 | For Better or Worse, tale  | 108   | 86 / 258 / 30 / 31 / 92,000       | 21,930 / 21,900    | For Better or Worse, the tale     |
 | On Second Thoughts, errand | 90    | 80 / 236 / 31 / 32 / 48,000       | 17,610 / 20,120    | On Second Thoughts, an errand     |
