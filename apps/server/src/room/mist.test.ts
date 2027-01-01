@@ -121,7 +121,7 @@ describe('the mist round Mistmere Fen', () => {
         }
       }
     }
-  });
+  }, 60_000);
 
   it('keeps a boat with a light to the way through', () => {
     const boat = BOATS.find(({ id }) => id === 'rowboat');

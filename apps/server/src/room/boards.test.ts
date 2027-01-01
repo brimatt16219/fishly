@@ -136,7 +136,8 @@ describe('the boards', () => {
     }
     expect(await ask(page, { type: 'guilds', board: 'rating', month: '2020-01' })).toBe('unknown');
     const everything = JSON.stringify([page.heard, page.server.state.toJSON()]);
-    expect(everything).not.toContain('98765');
+    // As a number of its own: the time of day in milliseconds may hold the same digits.
+    expect(everything).not.toMatch(/(?<!\d)98765(?!\d)/);
     expect(everything).not.toContain(founder);
   }, 20_000);
 });

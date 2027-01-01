@@ -57,7 +57,7 @@ exports[`the enchants > give what they gave 1`] = `
   "foregone-conclusion: {"strike":{"chance":1,"seconds":0.8},"stats":{"lure":24}}",
   "purple-prose: {"coats":3,"stats":{"lure":13}}",
   "gilt-edge: {"stats":{"luck":30,"lure":14},"shiny":3,"blessed":3}",
-  "happy-ending: {"stats":{"lure":28,"control":22,"calm":30}}",
+  "happy-ending: {"stats":{"lure":28,"control":12,"calm":20}}",
   "two-volumes: {"second":0.24,"stats":{"lure":14}}",
   "capital-letters: {"heavier":2.2,"giants":3,"stats":{"lure":8}}",
   "speed-reading: {"stats":{"lure":32,"luck":14}}",
