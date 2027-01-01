@@ -340,7 +340,7 @@ describe('gear on the page', () => {
       '7% of catches come up twice, the same fish again',
       'Relics 10% more often',
       'Every 1.1 s on a fish bring one more of seven colours',
-      'By turns worth 0.7 s on it, or the fish stops for 0.5 s. The last: both',
+      'By turns worth 0.7 s on it, or it stops for 0.5 s. The last: both',
       'Fish come heavier',
       '25% of catches bring a second fish',
       '25% of catches come up twice, the same fish again',

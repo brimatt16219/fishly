@@ -224,7 +224,7 @@ function momentWords(moment: RodMoment): string[] {
     case 'colours':
       return [
         `Every ${moment.holds} s on a fish bring one more of seven colours`,
-        `By turns ${worth}, or the fish stops for ${moment.stops} s. The last: both`,
+        `By turns ${worth}, or it stops for ${moment.stops} s. The last: both`,
       ];
     case 'eclipse':
       return [
