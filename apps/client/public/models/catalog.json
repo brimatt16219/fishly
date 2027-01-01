@@ -332,7 +332,8 @@
   "islet-nodaway-toll": "islet-nodaway-toll.glb",
   "islet-nodaway-west": "islet-nodaway-west.glb",
   "islet-nodaway-back": "islet-nodaway-back.glb",
-  "islet-nodaway-asteroid": "islet-nodaway-asteroid.glb"
+  "islet-nodaway-asteroid": "islet-nodaway-asteroid.glb",
+  "inside-nodaway": "inside-nodaway.glb"
  },
  "models": [
   {
@@ -231423,6 +231424,977 @@
       -1.987,
       2.344,
       2.543
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nod-cupboard",
+   "group": "islet-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nod-cupboard__0",
+     "triangles": 400,
+     "min": [
+      -1.2,
+      0.0,
+      -0.68
+     ],
+     "max": [
+      1.2,
+      5.32,
+      0.711
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.7,
+      1.2,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow__0",
+     "triangles": 9640,
+     "min": [
+      -16.385,
+      -0.2,
+      -15.387
+     ],
+     "max": [
+      16.387,
+      1.24,
+      14.188
+     ],
+     "lights": [],
+     "feet": [
+      -16.385,
+      -15.387,
+      16.387,
+      14.188
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-0",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-0__0",
+     "triangles": 606,
+     "min": [
+      -10.715,
+      1.0,
+      -15.485
+     ],
+     "max": [
+      10.694,
+      9.499,
+      -12.05
+     ],
+     "lights": [],
+     "feet": [
+      -10.715,
+      -15.485,
+      10.694,
+      -12.087
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-1",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-1__0",
+     "triangles": 172,
+     "min": [
+      -14.633,
+      1.0,
+      -12.633
+     ],
+     "max": [
+      -10.249,
+      9.351,
+      -8.249
+     ],
+     "lights": [],
+     "feet": [
+      -14.633,
+      -12.633,
+      -10.249,
+      -8.249
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-2",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-2__0",
+     "triangles": 364,
+     "min": [
+      -16.484,
+      1.0,
+      -8.663
+     ],
+     "max": [
+      -13.889,
+      9.447,
+      6.049
+     ],
+     "lights": [],
+     "feet": [
+      -16.484,
+      -8.663,
+      -13.889,
+      6.049
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-3",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-3__0",
+     "triangles": 364,
+     "min": [
+      -14.838,
+      1.0,
+      5.648
+     ],
+     "max": [
+      -2.836,
+      9.498,
+      14.283
+     ],
+     "lights": [],
+     "feet": [
+      -14.838,
+      5.648,
+      -2.836,
+      14.283
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-4",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-4__0",
+     "triangles": 172,
+     "min": [
+      -3.153,
+      1.0,
+      13.09
+     ],
+     "max": [
+      3.153,
+      9.46,
+      14.26
+     ],
+     "lights": [],
+     "feet": [
+      -3.153,
+      13.093,
+      3.153,
+      14.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-5",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-5__0",
+     "triangles": 354,
+     "min": [
+      2.836,
+      1.0,
+      6.249
+     ],
+     "max": [
+      14.033,
+      9.498,
+      14.283
+     ],
+     "lights": [],
+     "feet": [
+      2.836,
+      6.249,
+      14.033,
+      14.283
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-6",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-6__0",
+     "triangles": 364,
+     "min": [
+      13.486,
+      1.0,
+      -7.817
+     ],
+     "max": [
+      16.485,
+      9.498,
+      6.694
+     ],
+     "lights": [],
+     "feet": [
+      13.494,
+      -7.817,
+      16.485,
+      6.694
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-hollow-wall-7",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-hollow-wall-7__0",
+     "triangles": 182,
+     "min": [
+      10.252,
+      1.0,
+      -13.024
+     ],
+     "max": [
+      15.442,
+      9.426,
+      -7.447
+     ],
+     "lights": [],
+     "feet": [
+      10.252,
+      -13.024,
+      15.442,
+      -7.447
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-core",
+   "group": "inside-nodaway",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "heart-core__0",
+     "triangles": 396,
+     "min": [
+      -2.39,
+      -2.352,
+      -2.759
+     ],
+     "max": [
+      2.366,
+      2.823,
+      2.144
+     ],
+     "lights": [],
+     "feet": [
+      -2.39,
+      -2.759,
+      2.366,
+      2.144
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-stone",
+   "group": "inside-nodaway",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "heart-stone__0",
+     "triangles": 40,
+     "min": [
+      -0.336,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.314,
+      0.54,
+      0.336
+     ],
+     "lights": [],
+     "feet": [
+      -0.336,
+      -0.31,
+      0.314,
+      0.336
+     ]
+    },
+    {
+     "node": "heart-stone__1",
+     "triangles": 40,
+     "min": [
+      -0.202,
+      0.0,
+      -0.251
+     ],
+     "max": [
+      0.216,
+      0.36,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.202,
+      -0.251,
+      0.216,
+      0.245
+     ]
+    },
+    {
+     "node": "heart-stone__2",
+     "triangles": 40,
+     "min": [
+      -0.396,
+      0.0,
+      -0.455
+     ],
+     "max": [
+      0.488,
+      0.73,
+      0.393
+     ],
+     "lights": [],
+     "feet": [
+      -0.396,
+      -0.455,
+      0.488,
+      0.393
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-crown",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heart-crown__0",
+     "triangles": 1276,
+     "min": [
+      -9.928,
+      0.0,
+      -1.107
+     ],
+     "max": [
+      10.059,
+      8.267,
+      2.161
+     ],
+     "lights": [],
+     "feet": [
+      -9.0,
+      -1.0,
+      9.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-crystal",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heart-crystal__0",
+     "triangles": 288,
+     "min": [
+      -1.386,
+      0.0,
+      -1.57
+     ],
+     "max": [
+      1.301,
+      3.095,
+      1.505
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    },
+    {
+     "node": "heart-crystal__1",
+     "triangles": 244,
+     "min": [
+      -1.323,
+      0.0,
+      -1.479
+     ],
+     "max": [
+      1.493,
+      3.824,
+      1.479
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    },
+    {
+     "node": "heart-crystal__2",
+     "triangles": 332,
+     "min": [
+      -1.353,
+      0.0,
+      -1.474
+     ],
+     "max": [
+      1.557,
+      2.365,
+      1.475
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-lamp",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heart-lamp__0",
+     "triangles": 276,
+     "min": [
+      -0.416,
+      -0.013,
+      -0.406
+     ],
+     "max": [
+      0.416,
+      2.56,
+      0.406
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-seat",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heart-seat__0",
+     "triangles": 134,
+     "min": [
+      -1.017,
+      -0.0,
+      -0.531
+     ],
+     "max": [
+      1.21,
+      0.84,
+      0.573
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -0.5,
+      0.9,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-crumbs",
+   "group": "inside-nodaway",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "heart-crumbs__0",
+     "triangles": 256,
+     "min": [
+      -1.002,
+      -0.225,
+      -1.436
+     ],
+     "max": [
+      1.723,
+      0.74,
+      1.399
+     ],
+     "lights": [],
+     "feet": [
+      -1.002,
+      -1.436,
+      1.723,
+      1.399
+     ]
+    },
+    {
+     "node": "heart-crumbs__1",
+     "triangles": 180,
+     "min": [
+      -1.293,
+      -0.573,
+      -0.857
+     ],
+     "max": [
+      1.331,
+      0.607,
+      1.01
+     ],
+     "lights": [],
+     "feet": [
+      -1.293,
+      -0.857,
+      1.331,
+      1.01
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heart-door",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heart-door__0",
+     "triangles": 276,
+     "min": [
+      -1.751,
+      0.0,
+      -0.643
+     ],
+     "max": [
+      1.884,
+      4.129,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.751,
+      -0.568,
+      1.884,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-airing-cupboard",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-airing-cupboard__0",
+     "triangles": 664,
+     "min": [
+      -6.76,
+      0.37,
+      -4.96
+     ],
+     "max": [
+      6.76,
+      1.24,
+      5.16
+     ],
+     "lights": [],
+     "feet": [
+      -6.76,
+      -4.96,
+      6.76,
+      5.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-airing-cupboard-wall-0",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-airing-cupboard-wall-0__0",
+     "triangles": 1584,
+     "min": [
+      -6.553,
+      1.0,
+      -4.96
+     ],
+     "max": [
+      6.553,
+      6.0,
+      -4.04
+     ],
+     "lights": [],
+     "feet": [
+      -6.553,
+      -4.96,
+      6.553,
+      -4.485
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-airing-cupboard-wall-2",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-airing-cupboard-wall-2__0",
+     "triangles": 1176,
+     "min": [
+      -6.76,
+      1.0,
+      -4.753
+     ],
+     "max": [
+      -5.84,
+      6.0,
+      4.953
+     ],
+     "lights": [],
+     "feet": [
+      -6.76,
+      -4.753,
+      -6.285,
+      4.953
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-airing-cupboard-wall-4",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-airing-cupboard-wall-4__0",
+     "triangles": 1584,
+     "min": [
+      -6.553,
+      1.0,
+      4.24
+     ],
+     "max": [
+      6.553,
+      6.0,
+      5.16
+     ],
+     "lights": [],
+     "feet": [
+      -6.553,
+      4.685,
+      6.553,
+      5.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-airing-cupboard-wall-6",
+   "group": "inside-nodaway",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-airing-cupboard-wall-6__0",
+     "triangles": 1176,
+     "min": [
+      5.84,
+      1.0,
+      -4.753
+     ],
+     "max": [
+      6.76,
+      6.0,
+      4.953
+     ],
+     "lights": [],
+     "feet": [
+      6.285,
+      -4.753,
+      6.76,
+      4.953
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-line",
+   "group": "inside-nodaway",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "airing-line__0",
+     "triangles": 748,
+     "min": [
+      -5.725,
+      0.0,
+      -0.12
+     ],
+     "max": [
+      5.725,
+      3.94,
+      0.221
+     ],
+     "lights": [],
+     "feet": [
+      -5.69,
+      -0.088,
+      5.681,
+      0.088
+     ]
+    },
+    {
+     "node": "airing-line__1",
+     "triangles": 466,
+     "min": [
+      -4.325,
+      0.0,
+      -0.12
+     ],
+     "max": [
+      4.325,
+      3.44,
+      0.392
+     ],
+     "lights": [],
+     "feet": [
+      -4.29,
+      -0.107,
+      4.281,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-boiler",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "airing-boiler__0",
+     "triangles": 380,
+     "min": [
+      -0.995,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      0.995,
+      4.2,
+      1.06
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-shelf",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "airing-shelf__0",
+     "triangles": 996,
+     "min": [
+      -1.35,
+      0.0,
+      -0.29
+     ],
+     "max": [
+      1.35,
+      2.5,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -1.35,
+      -0.35,
+      1.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-basket",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "airing-basket__0",
+     "triangles": 272,
+     "min": [
+      -0.742,
+      0.0,
+      -0.78
+     ],
+     "max": [
+      0.742,
+      1.268,
+      0.78
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    },
+    {
+     "node": "airing-basket__1",
+     "triangles": 216,
+     "min": [
+      -0.742,
+      0.0,
+      -0.78
+     ],
+     "max": [
+      0.742,
+      0.908,
+      0.78
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-lamp",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "airing-lamp__0",
+     "triangles": 142,
+     "min": [
+      -0.42,
+      0.0,
+      -0.414
+     ],
+     "max": [
+      0.395,
+      2.5,
+      0.414
+     ],
+     "lights": [
+      [
+       0.0,
+       1.7,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "airing-door",
+   "group": "inside-nodaway",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "airing-door__0",
+     "triangles": 264,
+     "min": [
+      -1.1,
+      0.0,
+      -0.691
+     ],
+     "max": [
+      1.1,
+      3.06,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -1.07,
+      -0.691,
+      1.07,
+      0.1
      ]
     }
    ]

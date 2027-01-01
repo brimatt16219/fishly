@@ -1,8 +1,10 @@
 import { inRoom } from './insides/index.ts';
 import { MOON_HOOKS } from './insides/moonInside.ts';
+import { CUPBOARD_LANDS } from './insides/nodawayInsides.ts';
 import type { LateRules, MoonPhase } from './lateTypes.ts';
 import { HUSH_AT, lateSpot, MOON_AT, TOE_AT, TOLL_AT } from './places/lateAt.ts';
 import { MOON_BOARD, MOON_PAN } from './places/moonBasin.ts';
+import { DOORS as LONE_DOORS, onNodaway } from './places/nodaway/at.ts';
 import { TOE } from './places/theToe.ts';
 import { TOLL_DOORS, TOLL_FACE, TOLL_POOL, TOLL_SEAS, type TollDoorId } from './places/tollRock.ts';
 
@@ -40,6 +42,12 @@ const DOORS: Readonly<Record<TollDoorId, { name: string; behind: string; asks: s
     behind: 'The dark side of an ice floe.',
     asks: ['lantern-bream', 'bathplug', 'rafter-catfish', 'saltpin', 'lodger-blenny'],
   },
+};
+
+/** A spot so many metres before a door of Nodaway. */
+const before = ({ x, z, turn }: (typeof LONE_DOORS)[number], metres: number) => {
+  const angle = (turn * Math.PI) / 180;
+  return onNodaway(x + Math.sin(angle) * metres, z + Math.cos(angle) * metres);
 };
 
 /** The four old places of Nodaway (tasks 5.28 and 5.144), as `lateTypes.ts` explains them. */
@@ -109,5 +117,19 @@ export const LATE: LateRules = {
     rests: 240,
     lands: { ...lateSpot(TOE_AT, TOE.lands.x, TOE.lands.z), facing: -90 },
     far: { area: 'godsdeep', wait: 0.85 },
+  },
+  doors: {
+    all: LONE_DOORS.map((door) => ({
+      id: door.id,
+      name: door.name,
+      ...before(door, 0.5),
+      reach: 1.7,
+      lands: { ...before(door, 2.4), facing: door.turn },
+    })),
+    within: 60,
+    last: {
+      ...inRoom(CUPBOARD_LANDS.room, CUPBOARD_LANDS.x, CUPBOARD_LANDS.z),
+      facing: CUPBOARD_LANDS.facing,
+    },
   },
 };

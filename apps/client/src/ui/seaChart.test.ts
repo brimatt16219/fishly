@@ -121,9 +121,9 @@ describe('the sea chart', () => {
     expect(viewAt(SEA, { x: 99_999, z: 99_999 }, size)).toEqual(far);
   });
 
-  it('moves what stands on a small place outwards with it, and leaves the open sea', () => {
-    const place = placeNamed(SEA, 'toll-rock');
-    if (!place) throw new Error('No Toll Rock');
+  it('moves what stands on a place outwards with it, and leaves the open sea', () => {
+    const place = placeNamed(SEA, 'open-palm');
+    if (!place) throw new Error('No Open Palm');
     const middle = onChart(SEA, 8, place);
     const shore = onChart(SEA, 8, { x: place.x + place.radius, z: place.z });
     expect(shore.x - middle.x).toBeGreaterThan(place.radius / 8);

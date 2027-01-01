@@ -34,6 +34,22 @@ export interface TollDoor {
   asks: readonly string[];
 }
 
+/** A door of Nodaway that stands by itself in the grass, with nothing behind it. */
+export interface LoneDoor extends LateSpot {
+  id: string;
+  /** Where it stands, as in "You come out by Forty Winks". */
+  name: string;
+  /** Where somebody who comes out of it is set down. */
+  lands: LateLanding;
+}
+
+export interface LateLanding {
+  x: number;
+  z: number;
+  /** In degrees. */
+  facing: number;
+}
+
 /**
  * What the last four small places of the sea do (task 5.28): Hush, the Moon Basin, the Toll
  * Rock and the Toe. The room decides all of it (`packages/shared/src/late.ts`).
@@ -99,8 +115,16 @@ export interface LateRules {
     /** Seconds after which it can be tickled again, from the last time. */
     rests: number;
     /** Where the one who did it is set down. */
-    lands: { x: number; z: number; facing: number };
+    lands: LateLanding;
     /** At the other end of the sea, meanwhile: whose fish come up, and what is left of the wait for them. */
     far: { area: AreaId; wait: number };
+  };
+  /** Six doors, each of which leads to another of them, and every night to a different one. */
+  doors: {
+    all: readonly LoneDoor[];
+    /** Whoever goes on through the next within so many seconds is still on the same walk. */
+    within: number;
+    /** Where the walk through all of them ends. */
+    last: LateLanding;
   };
 }

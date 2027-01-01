@@ -15,7 +15,7 @@ import { LATE_PROBLEMS, MoonPanel, TollPanel } from './panels';
 import { countdown, doorNow, isLateWater, moonlessNow, newLate } from './state';
 import { TollShow } from './TollShow';
 
-type LateSound = 'stoneTurn' | 'special' | 'capSinks';
+type LateSound = 'stoneTurn' | 'special' | 'capSinks' | 'cloudPuff';
 
 export interface LateDeskOptions {
   rules: LateRules;
@@ -47,6 +47,7 @@ export interface LateFrame {
   bites: boolean;
 }
 
+const COUNTED: Readonly<Record<number, string>> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
 /** From how near the doors' own line stands where the goal does. */
 const DOORS_NEAR = 26;
 /** From how near the Toe shakes the ground, at home. */
@@ -148,10 +149,26 @@ export class LateDesk {
       case 'stirred':
         this.stirred(message, now);
         break;
+      case 'through':
+        this.through(message);
+        break;
       case 'refused':
         if (this.toll.isOpen) this.toll.say(LATE_PROBLEMS[message.problem]);
         else say(LATE_PROBLEMS[message.problem], 4);
     }
+  }
+
+  private through({ to, count }: Extract<LateMessage, { type: 'through' }>): void {
+    const { rules, say, play } = this.options;
+    const { all } = rules.doors;
+    const door = all.find(({ id }) => id === to);
+    play(door ? 'cloudPuff' : 'special');
+    if (!door) {
+      say('The last door is not the first again. It is a cupboard, and lovely and warm.', 6);
+      return;
+    }
+    const counted = count > 1 ? ` That is ${COUNTED[count] ?? count} in a row.` : '';
+    say(`You come out ${door.name}.${counted}`, 5);
   }
 
   private stirred(message: Extract<LateMessage, { type: 'stirred' }>, now: number): void {
@@ -205,6 +222,15 @@ export class LateDesk {
     const sole = within(toe.sole);
     if (sole !== undefined)
       return { label: 'Knock on the rock', away: sole, use: () => ask({ type: 'tickle' }) };
+    for (const door of rules.doors.all) {
+      const away = within(door);
+      if (away === undefined) continue;
+      return {
+        label: 'Through the door',
+        away,
+        use: () => ask({ type: 'through', door: door.id }),
+      };
+    }
     let nearest: { away: number; phase: number } | undefined;
     for (const hook of moon.hooks) {
       const away = within(hook);

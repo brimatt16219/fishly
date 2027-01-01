@@ -1398,7 +1398,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     still: ({ stillSince }) =>
       stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
     put: (seat, { x, z, facing }) => {
-      seat.host.pullIn('The hill moved.');
+      seat.host.pullIn('You are somewhere else now.');
       seat.placed = { x, z, facing: (facing * Math.PI) / 180, at: performance.now() };
       seat.firm = { x, z };
       this.showPlace(seat);

@@ -35,6 +35,15 @@ export function checkLate({ late, areas, fish, secrets, sea }: Content, problems
   if (toll.wait < 0.5 || toll.wait > 1) fail('the wait behind a door must be from 0.5 to 1.');
   if (toe.far.wait < 0.5 || toe.far.wait > 1) fail('the wait far off must be from 0.5 to 1.');
   if (toe.rests <= toe.lasts) fail('the Toe must rest for longer than it is stirred.');
+  const { doors } = late;
+  if (doors.all.length < 3) fail('a walk needs three doors or more.');
+  if (new Set(doors.all.map(({ id }) => id)).size !== doors.all.length) {
+    fail('two of its lone doors have one id.');
+  }
+  for (const { id, x, z, reach, lands } of doors.all) {
+    // Set down out of reach of its own button, or a second press would lead straight on.
+    if (Math.hypot(lands.x - x, lands.z - z) <= reach) fail(`${id} sets one down in itself.`);
+  }
   for (const { id, area, habitat, asks } of toll.doors) {
     if (!waters.has(`${area}/${habitat}`)) fail(`behind ${id} is no water.`);
     if (asks.length < 3 || new Set(asks).size !== asks.length)

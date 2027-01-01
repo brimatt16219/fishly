@@ -330,6 +330,7 @@ MODULES = (
     "inside_longwhile",
     "inside_thunderhearth",
     "inside_duskquill",
+    "inside_nodaway",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

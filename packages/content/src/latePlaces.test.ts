@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { HUNTS, LATE, SEA, STRAYS } from './index.ts';
+import { HUNTS, LATE, placeNamed, SEA, STRAYS } from './index.ts';
 import type { Corner } from './types.ts';
 
 const IDS = ['hush', 'moon-basin', 'toll-rock', 'the-toe'];
-const mine = SEA.places.filter(({ id }) => IDS.includes(id));
+/** The island that they stand on together since task 5.144. */
+const mine = SEA.places.filter(({ id }) => id === 'nodaway');
 
 /** How near a way comes to a spot, by its corners and all between them. */
 function nearest(corners: readonly Corner[], x: number, z: number): number {
@@ -18,9 +19,13 @@ function nearest(corners: readonly Corner[], x: number, z: number): number {
   return least;
 }
 
-describe('the late small places on the chart', () => {
+describe('the four late places on the chart', () => {
   it('all stand', () => {
-    expect(mine.map(({ id }) => id).sort()).toEqual([...IDS].sort());
+    expect(mine).toHaveLength(1);
+    for (const id of IDS) expect(placeNamed(SEA, id), id).toBeDefined();
+    for (const { place, x, z } of [LATE.hush, LATE.moon, LATE.toe]) {
+      expect(placeNamed(SEA, place)).toMatchObject({ x, z });
+    }
   });
 
   it('keep clear of every other place', () => {

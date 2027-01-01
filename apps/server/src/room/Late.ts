@@ -1,6 +1,7 @@
-import type { LateRules, LateSpot } from '@fishly/content';
+import type { LateLanding, LateRules, LateSpot } from '@fishly/content';
 import {
   type ClockChange,
+  type DoorWalk,
   isFleeting,
   isMoonless,
   type LateMessage,
@@ -14,8 +15,10 @@ import {
   readLateRequest,
   readToll,
   TOLL_RECORD,
+  throughDoor,
   tollOf,
   turnsLateDay,
+  walkOn,
   writeToll,
 } from '@fishly/shared';
 import type { Around } from './around.ts';
@@ -28,7 +31,7 @@ export interface LateWorld {
   hour(): number;
   /** Seconds that somebody has kept still. */
   still(seat: Seat): number;
-  put(seat: Seat, spot: LateRules['toe']['lands']): void;
+  put(seat: Seat, spot: LateLanding): void;
   /** Milliseconds since 1970. */
   now(): number;
 }
@@ -47,6 +50,8 @@ export class Late {
   private day: number;
   private readonly doors = new Map<string, { door: string; until: number }>();
   private readonly hung = new Map<string, number>();
+  /** Who is walking from one lone door to the next. */
+  private readonly walks = new Map<string, DoorWalk>();
   private tickled = Number.NEGATIVE_INFINITY;
 
   constructor(room: Around, world: LateWorld) {
@@ -70,6 +75,7 @@ export class Late {
   left({ id }: Seat): void {
     this.doors.delete(id);
     this.hung.delete(id);
+    this.walks.delete(id);
   }
 
   /** Tells a page all of it, on joining and after a dropped connection. */
@@ -133,7 +139,9 @@ export class Late {
         ? this.pay(seat, request.door, request.fish)
         : request.type === 'hang'
           ? this.hang(seat, request.phase)
-          : this.tickle(seat);
+          : request.type === 'through'
+            ? this.through(seat, request.door)
+            : this.tickle(seat);
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
 
@@ -170,6 +178,23 @@ export class Late {
     if (!this.isMoonless()) return 'moon';
     this.hung.set(seat.id, phase);
     this.tell(seat, { type: 'hung', phase });
+    return undefined;
+  }
+
+  /** Through a door that stands alone, and out of another; out of the last of them, into the cupboard. */
+  private through(seat: Seat, from: string): LateProblem | undefined {
+    const { doors } = this.rules;
+    const door = doors.all.find(({ id }) => id === from);
+    const to = door && throughDoor(this.rules, this.day, door.id);
+    if (!to) return 'away';
+    const kept = this.keeps(seat, door);
+    if (kept) return kept;
+    const walk = walkOn(this.rules, this.walks.get(seat.id), this.day, this.world.now());
+    const isAll = walk.count >= doors.all.length;
+    if (isAll) this.walks.delete(seat.id);
+    else this.walks.set(seat.id, walk);
+    this.world.put(seat, isAll ? doors.last : to.lands);
+    this.tell(seat, { type: 'through', count: walk.count, ...(!isAll && { to: to.id }) });
     return undefined;
   }
 

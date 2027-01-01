@@ -97,6 +97,8 @@ export const DOORS = [
   { id: 'count', name: 'at the Long Count', x: -91, z: -22, y: LEVEL.lawn, turn: 60 },
   { id: 'hush', name: 'above Hush', x: -58, z: 47, y: LEVEL.lawn, turn: 30 },
 ] as const;
+/** A cupboard that stands on the Nod by itself, and opens from the inside. */
+export const AIRING = { x: 18.6, z: -76.6, turn: 0 } as const;
 /** The wall that sheep go over, and which way they go. */
 export const COUNT = { x: -87, z: -2, turn: 90 } as const;
 /** The bed on the Nod, made, with nobody in it. */

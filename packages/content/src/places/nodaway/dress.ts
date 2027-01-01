@@ -4,6 +4,7 @@ import type { Corner, Footprints } from '../../types.ts';
 import { offJetty } from '../simmerdown/at.ts';
 import { clear } from '../swelter/shape.ts';
 import {
+  AIRING,
   BED,
   COUNT,
   DOORS,
@@ -193,6 +194,7 @@ export const THINGS: readonly Row[] = [
   // The Long Count.
   on('nod-wall', COUNT.x, COUNT.z, COUNT.turn),
   on('nod-tally', -80.6, -8, 60),
+  ['nod-cupboard', AIRING.x, heightAt(AIRING.x, AIRING.z) ?? LAWN, AIRING.z, AIRING.turn],
   // The Nod: a bed for somebody very large, made, and pillows that fell out of it.
   on('nod-bed', BED.x, BED.z, BED.turn),
   on('nod-pillow', 27, -79, 40, 0),
@@ -523,4 +525,5 @@ export const NODAWAY_BLOCKING: Readonly<Record<string, number>> = {
   'nod-hammock': 0.9,
   'nod-stack': 0.8,
   'nod-moonrise': 0.95,
+  'nod-cupboard': 0.95,
 };
