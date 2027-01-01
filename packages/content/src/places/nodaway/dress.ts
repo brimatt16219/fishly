@@ -302,7 +302,6 @@ const strewn = (
       ],
     );
 
-
 /** Groves with clearings between them: the middle, how far, and how many trees. */
 const GROVES: readonly (readonly [number, number, number, number])[] = [
   [-28, 64, 7, 5],

@@ -43,6 +43,8 @@ export interface GroundData {
     moves?: true;
     /** No water at all, but cloud, which its model draws whole. */
     cloud?: true;
+    /** It is its own lamp: the colour at its rim, over its depth, and of what moves on it. */
+    glow?: { rim: number; deep: number; light: number };
     /** Under a cliff: a throw over its edge that falls short runs on until it lies here (`WalkMap.runsOn`). */
     below?: true;
   }[];

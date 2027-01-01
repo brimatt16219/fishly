@@ -11,6 +11,7 @@ import { GracefallShow } from '../gracefall/GracefallShow';
 import { HighlornShow } from '../highlorn/HighlornShow';
 import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { NodawayShow } from '../nodaway/NodawayShow';
 import { Crust } from '../slagwater/Crust';
 import { FlintShow } from '../thunderhearth/FlintShow';
 import { SEEN_FAR } from '../view/seen';
@@ -81,6 +82,8 @@ export class IslesShow {
   readonly group = new THREE.Group();
   /** The sea of cloud under Kitehook Bluff, once it is made. */
   clouds: CloudSea | undefined;
+  /** Nodaway, for the stars in its Bay. */
+  nodaway: NodawayShow | undefined;
   /** Highlorn, for the old cloud under its brink. */
   highlorn: HighlornShow | undefined;
   private readonly waiting: { place: SeaPlace; make: () => IsleShow }[];
@@ -119,6 +122,10 @@ export class IslesShow {
       }),
       ...at('thunderhearth', (place) => new FlintShow(place, events, sparks)),
       ...at('duskquill', (place) => new DuskquillShow(models, place)),
+      ...at('nodaway', (place) => {
+        this.nodaway = new NodawayShow(models, place);
+        return this.nodaway;
+      }),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

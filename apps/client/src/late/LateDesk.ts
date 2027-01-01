@@ -8,11 +8,11 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { HumShow } from './HumShow';
 import { HushShow } from './HushShow';
 import { MoonShow } from './MoonShow';
 import { LATE_PROBLEMS, MoonPanel, TollPanel } from './panels';
 import { countdown, doorNow, isLateWater, moonlessNow, newLate } from './state';
-import { ToeShow } from './ToeShow';
 import { TollShow } from './TollShow';
 
 type LateSound = 'stoneTurn' | 'special' | 'capSinks';
@@ -66,7 +66,7 @@ export class LateDesk {
   private readonly hushShow: HushShow;
   private readonly moonShow: MoonShow;
   private readonly tollShow: TollShow;
-  private readonly toeShow: ToeShow;
+  private readonly humShow: HumShow;
   private readonly player = new THREE.Vector3();
   private readonly rock: { x: number; z: number };
   private area = '';
@@ -88,13 +88,13 @@ export class LateDesk {
     this.hushShow = new HushShow(rules);
     this.moonShow = new MoonShow(rules, models, state, { say, ripple });
     this.tollShow = new TollShow(rules, models, state, (x, z) => playAt('stoneTurn', x, z));
-    this.toeShow = new ToeShow(rules, models, state, { splash, ripple });
+    this.humShow = new HumShow(rules, state, { splash, ripple });
     this.group.name = 'late-isles';
     this.group.add(
       this.hushShow.group,
       this.moonShow.group,
       this.tollShow.group,
-      this.toeShow.group,
+      this.humShow.group,
     );
   }
 
@@ -160,7 +160,7 @@ export class LateDesk {
     this.state.stirredUntil = now + message.left / 1000;
     this.state.restsUntil = now + message.rests / 1000;
     if (!message.fresh) return;
-    this.toeShow.curl(now);
+    this.humShow.knock(now);
     const isBy = Math.hypot(this.player.x - toe.x, this.player.z - toe.z) < TOE_NEAR;
     if (isBy || message.mine) {
       shake(3, 1.4);
@@ -173,7 +173,10 @@ export class LateDesk {
       );
     } else if (this.area === toe.far.area) {
       shake(2, 1.2);
-      say('Far off something hums. Something very large turns over in its sleep, and the fish come up to see.', 6);
+      say(
+        'Far off something hums. Something very large turns over in its sleep, and the fish come up to see.',
+        6,
+      );
     }
   }
 
@@ -236,7 +239,7 @@ export class LateDesk {
     this.hushShow.update({ seconds, player, bobber, bites });
     this.moonShow.update({ delta, seconds, player });
     this.tollShow.update(delta, seconds);
-    this.toeShow.update(seconds, player);
+    this.humShow.update(seconds, player);
 
     const down = doorNow(state, seconds);
     if (this.toll.isOpen && seconds - this.drawnAt >= 1) {

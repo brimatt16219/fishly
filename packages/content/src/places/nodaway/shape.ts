@@ -174,8 +174,10 @@ export const STARS: readonly Corner[] = without(
   BAY,
   ROCKS.map(({ outline }) => outline),
 );
+/** It has the day's light in it, and keeps it at night. */
+const HUNG_GLOW = { rim: 0xd4f4fa, deep: 0x7fd0ea, light: 0xffffff } as const;
 export const POOLS: Partial<Record<PartId, NonNullable<GroundData['pools']>>> = {
   bay: [{ habitat: STAR_DEEP, y: LEVEL.stars, outline: STARS, cloud: true, below: true }],
   rock: [{ habitat: CRATER_WATER, y: LEVEL.crater, outline: without(CRATER, [ROCK]) }],
-  meadow: [{ habitat: HUNG_WATER, y: HUNG.y, outline: HUNG_POND, cloud: true }],
+  meadow: [{ habitat: HUNG_WATER, y: HUNG.y, outline: HUNG_POND, glow: HUNG_GLOW }],
 };

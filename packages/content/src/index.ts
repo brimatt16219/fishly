@@ -58,6 +58,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { NINEPENNY_LINE_FISH } from './fish/ninepennyLine.ts';
+import { NODAWAY_FISH } from './fish/nodaway.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
 import { OLD_ISLANDS_FISH } from './fish/oldIslands.ts';
@@ -891,6 +892,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LONGWHILE_FISH,
   ...THUNDERHEARTH_FISH,
   ...DUSKQUILL_FISH,
+  ...NODAWAY_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

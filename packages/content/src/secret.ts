@@ -163,6 +163,7 @@ import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
+import { NODAWAY_SECRETS } from './secret/nodaway.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
 import { OLD_DAYLIGHT_SECRETS } from './secret/oldDaylight.ts';
@@ -390,6 +391,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LONGWHILE_SECRETS,
   ...THUNDERHEARTH_SECRETS,
   ...DUSKQUILL_SECRETS,
+  ...NODAWAY_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
