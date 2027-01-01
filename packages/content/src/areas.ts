@@ -467,7 +467,7 @@ export const AREAS: readonly Area[] = [
       { id: 'high-air', name: 'High over the Cloud' },
     ],
   },
-  // The last small places, for levels 150 and on (`latePlaces.ts`). What is behind the doors of the
+  // Nodaway, for levels 150 and on, with the last of the old small places on it (`latePlaces.ts`). What is behind the doors of the
   // Toll Rock is other areas' water.
   {
     id: 'late-isles',
@@ -485,8 +485,8 @@ export const AREAS: readonly Area[] = [
       { id: 'moon-shrinking', name: 'The Shrinking Moon' },
       { id: 'moon-late-half', name: 'The Other Half' },
       { id: 'moon-rind', name: 'The Rind' },
-      { id: 'toe-water', name: 'By the Toe' },
-      { id: 'toe-stirred', name: 'After a Tickle' },
+      { id: 'toe-water', name: 'Crater Water' },
+      { id: 'toe-stirred', name: 'While It Hums' },
       { id: 'gilt-water', name: 'The Gold Water', baseXp: 43 },
       { id: 'plain-water', name: 'Only Water', baseXp: 43 },
     ],

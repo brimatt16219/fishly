@@ -3,7 +3,6 @@ import { LAWN } from './maps/rows.ts';
 import { HUSH_TREE } from './places/hush.ts';
 import { HUSH_AT, lateSpot, MOON_AT, TOE_AT, TOLL_AT } from './places/lateAt.ts';
 import { MOON_PAN } from './places/moonBasin.ts';
-import { TOE } from './places/theToe.ts';
 import type { Flight, HiddenPlace, Quest, Title, Townsperson } from './types.ts';
 
 /**
@@ -82,20 +81,20 @@ export const LATE_FOLK: readonly Townsperson[] = [
     name: 'Honoria Hamper',
     role: 'Picnics',
     area: 'lanternquay',
-    ...lateSpot(TOE_AT, 7, 7.4),
+    ...lateSpot(TOE_AT, 45.4, 9.4),
     y: LAWN,
-    turn: 200,
+    turn: 240,
     reach: 2.4,
-    greeting: 'Have a sandwich! Mind the hill.',
+    greeting: 'Have a sandwich! Mind the drop.',
     lines: [
-      'We come every summer. Such a nice warm hill. Nobody can say why it is warm. It is a warm hill, dear.',
-      'There is a white rock on top, quite smooth. Horace says it wants cutting. He never says what he means.',
-      'The sign says not to tickle it. I ask you! Who would tickle a hill?',
-      'If somebody does, the water is all odd for two minutes. Some people fish in it. I hold on to the cups.',
+      'We come every summer. Such a nice warm hill. It was not here last summer. One forgets these things.',
+      'It has little lights in it. Horace says that it fell out of the sky. Out of the SKY! Have an egg.',
+      'Somebody has sewn the grass to it, all the way round. So it must belong here, you see.',
+      'If you knock on it, it hums, and the water is odd for two minutes. Some people fish in it. I hold on to the cups.',
     ],
     after: {
       quest: 'a-quite-ordinary-hill',
-      line: 'I have written it in the visitors\' book. "Hill moved. Weather fair. Egg sandwiches very good."',
+      line: 'I have written it in the visitors\' book. "Hill hummed. Weather fair. Egg sandwiches very good."',
     },
     says: [
       {
@@ -225,30 +224,30 @@ export const LATE_QUESTS: readonly Quest[] = [
     soon: 'You look peaky. Eat something, and come and see us at level 250.',
     ask: [
       'Horace has lost his socks. He hung them over the side to wash, and now there is one here and one there.',
-      'And he says that the hill MOVED. I told him, hills do not. He says that it did so when he scratched it.',
-      'Do find a sock or two. And then go and scratch it, so that he can see that nothing happens.',
+      'And he says that the hill ANSWERED. I told him, hills do not. He says that it hummed, when he knocked on it.',
+      'Do find a sock or two. And then go and knock, so that he can see that nothing happens.',
     ],
     replies: [
       {
-        say: 'The sign says not to.',
-        answer: 'That will be about the grass, dear. It is always about the grass.',
+        say: 'What if somebody is at home?',
+        answer: 'In a HILL, dear? They would have put out a mat.',
       },
       {
-        say: 'Is it not a toe?',
-        answer: 'What an imagination you have! Horace, did you hear? A TOE.',
+        say: 'Is it not an asteroid?',
+        answer: 'What an imagination you have! Horace, did you hear? An ASTEROID.',
       },
     ],
     no: 'Quite right. You are on your holidays.',
     off: 'Take a sandwich with you!',
     steps: [
       {
-        goal: 'Catch Odd Socks by the Toe',
-        waiting: 'Anywhere round the hill. Stripy ones. He is not proud.',
+        goal: 'Catch Odd Socks in the crater',
+        waiting: 'Anywhere round the rock. Stripy ones. He is not proud.',
         task: { by: 'catch', count: 2, fish: 'odd-sock' },
       },
       {
-        goal: 'Tickle the hill, and catch something at once',
-        waiting: 'Just under the front of it, where it is softest. Then be quick with the rod.',
+        goal: 'Knock on the rock, and catch something at once',
+        waiting: 'Over the causeway, by the door. Then be quick with the rod.',
         task: { by: 'catch', count: 1, area: 'late-isles', habitat: 'toe-stirred' },
       },
       {
@@ -257,8 +256,8 @@ export const LATE_QUESTS: readonly Quest[] = [
           by: 'talk',
           person: 'honoria',
           lines: [
-            'Well! It did move. I had the teapot in my hand. Horace is unbearable now.',
-            'I dare say that it is a landslip. Upwards. One reads about such things. Here, for your trouble.',
+            'Well! It did hum. In tune, too. Horace is unbearable now.',
+            'I dare say that it is the drains. One reads about such things. Here, for your trouble.',
           ],
         },
       },
@@ -317,14 +316,14 @@ export const LATE_HIDDEN: readonly HiddenPlace[] = [
     id: 'who-sews-here',
     island: 'the-toe',
     name: 'A very long hem',
-    hint: 'At the back of the Toe the ground has been mended.',
+    hint: 'Round the asteroid the ground has been mended.',
     label: 'Look at the stitches',
-    ...lateSpot(TOE_AT, 3.4, -10),
+    ...lateSpot(TOE_AT, 31.4, -7),
     y: LAWN,
     reach: 2,
     lines: [
-      'The grass is sewn to more grass, with a thread as thick as a mooring rope. It is wool, all of it.',
-      'It does not end at the water. It goes on down, and west, and as far as you can see it never once wrinkles.',
+      'Where the rock came through, the grass is darned, with a thread as thick as a mooring rope. It is wool.',
+      'The stitches go all the way round, small and even. Whoever did it took care not to wake anybody.',
     ],
     prize: { coins: 10_000, xp: 11_000 },
   },
@@ -370,5 +369,5 @@ export const LATE_FLIGHTS: readonly Flight[] = [
     ],
   },
   { place: 'toll-rock', line: 'It would like a word', seconds: 3.8, stops: [[-7, 2.4, -7]] },
-  { place: 'the-toe', line: 'A perfectly ordinary hill', seconds: 3.8, stops: [[TOE.x, 3, TOE.z]] },
+  { place: 'the-toe', line: 'A perfectly ordinary hill', seconds: 3.8, stops: [[14, 9, 2]] },
 ];

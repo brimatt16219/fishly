@@ -318,6 +318,8 @@ MODULES = (
     "place_thunderhearth_things",
     "place_thunderhearth_folk",
     "place_thunderhearth_gear",
+    "place_nodaway",
+    "place_nodaway_things",
     "place_duskquill_gear",
     "place_duskquill_folk",
     "place_duskquill",

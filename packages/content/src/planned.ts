@@ -69,14 +69,11 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [40, 130],
   },
   { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 123, levels: [35, 175] },
+  { id: 'nodaway', name: 'Nodaway', x: 900, z: -700, radius: 115, levels: [150, 300] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
-  { id: 'toll-rock', name: 'The Toll Rock', x: -760, z: -330, radius: 24, levels: [150, 300] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },
-  { id: 'hush', name: 'Hush', x: -880, z: 470, radius: 20, levels: [200, 280] },
-  { id: 'moon-basin', name: 'The Moon Basin', x: 240, z: 930, radius: 22, levels: [225, 300] },
-  { id: 'the-toe', name: 'The Toe', x: 960, z: -760, radius: 22, levels: [250, 300] },
   // The new kinds of places, the early ones nearest home.
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'overlock', name: 'The Overlock', x: 672, z: -120, radius: 45, levels: [80, 115] },

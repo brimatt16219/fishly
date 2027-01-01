@@ -42,7 +42,7 @@ const DOORS: Readonly<Record<TollDoorId, { name: string; behind: string; asks: s
   },
 };
 
-/** The four late small places (task 5.28), as `lateTypes.ts` explains them. */
+/** The four old places of Nodaway (tasks 5.28 and 5.144), as `lateTypes.ts` explains them. */
 export const LATE: LateRules = {
   area: 'late-isles',
   turns: 12,
@@ -104,10 +104,10 @@ export const LATE: LateRules = {
     sole: { ...lateSpot(TOE_AT, TOE.sole.x, TOE.sole.z), reach: 1.9 },
     water: 'toe-water',
     stirred: 'toe-stirred',
-    reach: 24,
+    reach: 30,
     lasts: 120,
     rests: 240,
-    lands: { ...lateSpot(TOE_AT, 0, 14.6), facing: 180 },
+    lands: { ...lateSpot(TOE_AT, TOE.lands.x, TOE.lands.z), facing: -90 },
     far: { area: 'godsdeep', wait: 0.85 },
   },
 };

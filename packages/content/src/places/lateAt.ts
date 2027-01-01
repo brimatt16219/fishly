@@ -1,8 +1,11 @@
-/** Where the four late small places lie (`planned.ts`), for what stands on them and for their rules. */
-export const HUSH_AT = { x: -880, z: 470 } as const;
-export const MOON_AT = { x: 240, z: 930 } as const;
-export const TOLL_AT = { x: -760, z: -330 } as const;
-export const TOE_AT = { x: 960, z: -760 } as const;
+import { OLD_AT } from './nodaway/at.ts';
+
+/** Where the late old places lie, on Nodaway, for what stands on them and for their rules. */
+export const HUSH_AT = OLD_AT.hush;
+export const MOON_AT = OLD_AT.moon;
+export const TOLL_AT = OLD_AT.toll;
+/** The middle of the asteroid that took the place of the Toe. */
+export const TOE_AT = OLD_AT.toe;
 
 type At = { x: number; z: number };
 const to = (value: number): number => Math.round(value * 100) / 100;

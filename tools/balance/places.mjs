@@ -841,7 +841,7 @@ export const PLACES = [
   { name: 'The Moon Basin', area: 'late-isles', levels: [225, 290], waters: moons },
   // It curls for two minutes out of four.
   {
-    name: 'The Toe',
+    name: 'The Soft Landing',
     area: 'late-isles',
     levels: [250, 300],
     waters: { 'toe-water': { often: 0.5 }, 'toe-stirred': { often: 0.5, walk: 2 } },

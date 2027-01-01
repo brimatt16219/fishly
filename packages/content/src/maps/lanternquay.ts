@@ -81,7 +81,8 @@ export { FORTS_AT, KETTLE } from '../places/simmerdown/at.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { KEEPSTONE, LOWERING_AT, SNAP_HUT, THE_LOWERING } from '../places/theLowering.ts';
-export { TOE } from '../places/theToe.ts';
+export * as NODAWAY_SPOTS from '../places/nodaway/at.ts';
+export { SHAPE as NODAWAY_SHAPE, STARS as NODAWAY_STARS } from '../places/nodaway/shape.ts';
 export {
   THE_UNMOVED,
   UNMOVED_AT,

@@ -167,13 +167,13 @@ export class LateDesk {
       play('capSinks');
       say(
         message.mine
-          ? 'It curls. You are on the jetty, rather suddenly, and the water has gone odd.'
-          : 'Somebody has tickled it. The water has gone odd, for two minutes.',
+          ? 'It hums. You are back on the shore, set down very gently, and the water has gone odd.'
+          : 'Somebody has knocked. The rock hums, and the water has gone odd, for two minutes.',
         6,
       );
     } else if (this.area === toe.far.area) {
       shake(2, 1.2);
-      say('Something very large laughs in its sleep. The fish come up to see.', 6);
+      say('Far off something hums. Something very large turns over in its sleep, and the fish come up to see.', 6);
     }
   }
 
@@ -201,7 +201,7 @@ export class LateDesk {
     }
     const sole = within(toe.sole);
     if (sole !== undefined)
-      return { label: 'Tickle it', away: sole, use: () => ask({ type: 'tickle' }) };
+      return { label: 'Knock on the rock', away: sole, use: () => ask({ type: 'tickle' }) };
     let nearest: { away: number; phase: number } | undefined;
     for (const hook of moon.hooks) {
       const away = within(hook);

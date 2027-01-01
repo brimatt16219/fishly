@@ -1,9 +1,9 @@
 """
-The four late small places at sea (task 5.28): Hush, the Moon Basin, the Toll Rock and
-the Toe, with the three people on them. Outlines are in packages/content/src/places/
-(hush.json, moonBasin.json, tollRock.json, theToe.json), and what stands where is in the
+The four late small places at sea (task 5.28): Hush, the Moon Basin and the Toll
+Rock, with the three people of the late old places. They are districts of Nodaway now. Outlines are in packages/content/src/places/
+(hush.json, moonBasin.json, tollRock.json), and what stands where is in the
 file of the same name beside each. What moves there is drawn by the page
-(apps/client/src/smallPlaces): the moon in the basin, the doors of the Toll Rock, the Toe.
+(apps/client/src/smallPlaces): the moon in the basin, the doors of the Toll Rock.
 """
 
 import math
@@ -16,7 +16,7 @@ from townsfolk import FRONT, HEAD, arm, body, eyes, hair_cap, head_of, legs, sku
 
 LAWN = 0.95
 HUSH, MOON = shapes("hush"), shapes("moonBasin")
-TOLL, TOE = shapes("tollRock"), shapes("theToe")
+TOLL = shapes("tollRock")
 
 
 def at_edge(edge, angle):
@@ -391,57 +391,10 @@ def toll_bones(m, v):
     m.stands(1.3, 0.9)
 
 
-# --- The Toe ----------------------------------------------------------------------------------
+# --- The Hampers' picnic, which was by the Toe and is by the asteroid now ---------------------------
 
 
-def toe(name, variants=1, sits="ground"):
-    return model(name, "islet-the-toe", variants=variants, sits=sits)
-
-
-@toe("isle-the-toe", sits="water")
-def isle_the_toe(m, v):
-    """What people take for grass: a green blanket, in squares, with a fold round the hill."""
-    edge = outline(TOE["outer"])
-    sea_floor(m, edge)
-    m.land(m.uneven(grow(edge, 0.9), 5, 0.3), 0.15, -1.9, 1.5).paint("clothGreen")
-    m.land(edge, LAWN - 0.05, -0.6, 0.6).paint("springTurfDark")
-    size = 2.3
-    for i in range(-7, 8):
-        for j in range(-7, 8):
-            x, z = i * size, j * size
-            half = size / 2 - 0.05
-            if any(math.hypot(x + a * half, z + b * half) > at_edge(edge, math.atan2(z + b * half, x + a * half)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))):
-                continue
-            m.box(half * 2, 0.14, half * 2).at(x, LAWN - 0.14, z).paint(("springTurf", "meadow", "springPale", "meadow")[(i * 3 + j * 5) % 4])
-    # The fold that lies round the toe.
-    n = 16
-    band(m, [(-5 + x, -5 + z) for x, z in ring(3.9, n)], [(-5 + x, -5 + z) for x, z in ring(4.9, n)], LAWN + 0.42, 0.5, ("springPale", "meadow"))
-    band(m, [(-5 + x, -5 + z) for x, z in ring(4.9, n)], [(-5 + x, -5 + z) for x, z in ring(5.5, n)], LAWN + 0.18, 0.5, ("meadow", "springTurf"))
-
-
-@toe("the-toe", sits="free")
-def the_toe(m, v):
-    """The toe itself, from the last joint up, leaning a little to -z, with its nail to the back."""
-    rings = []
-    for y, r, back, long in ((0, 3.7, 0, 1), (1.5, 3.8, 0.05, 1), (2.7, 3.4, -0.1, 1), (3.6, 3.7, -0.3, 1.02), (4.8, 3.6, -0.6, 1), (5.8, 2.7, -0.9, 0.95), (6.4, 1.3, -1.1, 0.9)):
-        rings.append([(x * r, y, z * r * long + back) for x, z in ring(1, 12, 0.26)])
-    for k, (a, b) in enumerate(zip(rings, rings[1:])):
-        m.loft([a, b]).paint(("giantSkinShade", "giantSkin", "giantSkinShade", "giantSkin", "giantSkinLight", "giantSkinLight")[k])
-    # The nail, on the side of the sky.
-    m.loft([
-        [(-1.7, 4.3, 1.9), (1.7, 4.3, 1.9), (1.6, 4.4, 3.2), (-1.6, 4.4, 3.2)],
-        [(-1.6, 6.0, 0.4), (1.6, 6.0, 0.4), (1.5, 6.3, 1.5), (-1.5, 6.3, 1.5)],
-        [(-0.9, 6.9, -0.9), (0.9, 6.9, -0.9), (0.9, 7.1, -0.2), (-0.9, 7.1, -0.2)],
-    ]).paint("coralPink")
-    m.box(2.6, 0.2, 0.3).tilt(x=-20).at(0, 6.7, -0.6).paint("ivoryLight")
-    # The creases of the joint, and three hairs.
-    for y, z in ((2.5, 3.2), (2.9, 3.25)):
-        m.box(3.0, 0.12, 0.3).at(0, y, z - 0.05).paint("giantSkinShade")
-    for x, t in ((-0.7, 14), (0.1, -6), (0.8, -18)):
-        m.box(0.1, 1.0, 0.1).tilt(x=30, z=t).at(x, 3.3, 3.2).paint("giantHair")
-
-
-@toe("toe-picnic")
+@model("toe-picnic", "islet-nodaway")
 def toe_picnic(m, v):
     """A cloth with a basket on it, a teapot, and a plate of sandwiches."""
     for i in range(4):
@@ -457,32 +410,6 @@ def toe_picnic(m, v):
     for x, z in ((0.0, 0.5), (0.9, 0.4)):
         m.lathe([(0.06, 0.05), (0.1, 0.17)], 7).at(x, 0, z).paint("porcelain")
     m.stands(2.3, 1.7)
-
-
-@toe("toe-sign")
-def toe_sign(m, v):
-    """A board with a feather on it, and a very firm line through the feather."""
-    m.box(0.14, 1.5, 0.14).paint("post")
-    m.box(1.2, 0.8, 0.1).at(0, 0.8, 0.08).paint("paintWhite")
-    m.box(0.8, 0.07, 0.05).tilt(z=24).at(0, 1.18, 0.15).paint("canvasBlue")
-    for k in range(4):
-        m.box(0.07, 0.26 - 0.03 * k, 0.05).tilt(z=-20).at(-0.16 + k * 0.14, 1.0 + k * 0.06, 0.14).paint("lampSky")
-    m.box(1.1, 0.1, 0.05).tilt(z=-32).at(0, 1.18, 0.19).paint("paintRed")
-    m.stands(1.2, 0.3)
-
-
-@toe("toe-stitch", 2, sits="free")
-def toe_stitch(m, v):
-    """Where the grass has been mended: a row of stitches, or a patch that does not quite match."""
-    if v == 0:
-        m.box(2.6, 0.04, 0.14).paint("springTurfDark")
-        for k in range(5):
-            m.box(0.14, 0.1, 0.62).turn(16).at(-1.0 + k * 0.5, 0.02, 0).paint("canvasRed")
-    else:
-        m.box(1.9, 0.07, 1.6).paint("tentOrange")
-        for k in range(4):
-            for s in (-1, 1):
-                m.box(0.12, 0.09, 0.4).at(-0.7 + k * 0.46, 0.02, s * 0.8).paint("ivoryLight")
 
 
 # --- The three who live there -----------------------------------------------------------------

@@ -73,6 +73,8 @@ const FLAT: ReadonlySet<string> = new Set([
   'grace-grass',
   'dusk-bloom',
   'dusk-tuft',
+  'nod-tuft',
+  'nod-shell',
 ]);
 /** Land that one walks under: the shell of the great dome of Gracefall, whose ribs are its second variant, and the arches in the sea off Highlorn. */
 const OVERHEAD = [
@@ -80,6 +82,8 @@ const OVERHEAD = [
   'while-tower',
   'flint-cone',
   'flint-arch',
+  'nod-rock',
+  'nod-moon',
   'dusk-dome',
   'dusk-castle',
   'dusk-needle',

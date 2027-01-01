@@ -184,9 +184,52 @@ const TOLL_DAY: PlaceLook = {
 const TOLL_DUSK: PlaceLook = { ...SEVEN_DUSK, light: 0.94, sky: hex(0x8a7c94) };
 const TOLL_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x2c3a50), glow: hex(0x38505c) };
 
-/** The Toe: a picnic's noon. */
-const TOE_DAY: PlaceLook = { ...SEVEN_DAY, light: 1.08, saturation: 1.12, sky: hex(0xbce8ec) };
-const TOE_DUSK: PlaceLook = { ...SEVEN_DUSK, sky: hex(0xd094a8), glow: hex(0xf8a4a0) };
+/** Nodaway: a dream. Rose and lilac light with mint in its shadows by day, and a night that is bright with stars. */
+const NODA_DAY: PlaceLook = {
+  light: 1.04,
+  ambient: 1.14,
+  saturation: 1.1,
+  tint: [1.02, 0.98, 1.05],
+  sun: hex(0xffe4e0),
+  sunShare: 0.5,
+  sky: hex(0xc8b8f0),
+  skyShare: 0.45,
+  shafts: 0.7,
+  mist: 0.14,
+  mistTop: 1.5,
+  mistColor: hex(0xf0dcf4),
+  glow: hex(0xf0c0e8),
+  glowShare: 0.45,
+  lanterns: 0.4,
+  houses: 0.5,
+  bell: 0,
+};
+const NODA_DUSK: PlaceLook = {
+  ...NODA_DAY,
+  light: 0.96,
+  tint: [1.05, 0.95, 1.06],
+  sun: hex(0xffb4a8),
+  sky: hex(0x9c7cd0),
+  mistColor: hex(0xe8a8c8),
+  glow: hex(0xff9cc0),
+  lanterns: 1,
+  houses: 1,
+};
+const NODA_NIGHT: PlaceLook = {
+  ...NODA_DAY,
+  light: 0.96,
+  ambient: 1.24,
+  saturation: 1.12,
+  tint: [0.98, 0.96, 1.12],
+  sun: hex(0xc4c0ff),
+  sky: hex(0x4c48a8),
+  mist: 0.2,
+  mistColor: hex(0x7c6cc0),
+  glow: hex(0x7868d0),
+  glowShare: 0.5,
+  lanterns: 1,
+  houses: 1,
+};
 
 /** Simmerdown: an afternoon late in the year, seen through steam, and lamps that are lit too early. */
 const SIMMER_DAY: PlaceLook = {
@@ -746,21 +789,22 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     from: 70,
     whole: 36,
   },
-  'the-toe': {
-    day: TOE_DAY,
-    dusk: TOE_DUSK,
-    night: SEVEN_NIGHT,
+  nodaway: {
+    day: NODA_DAY,
+    dusk: NODA_DUSK,
+    night: NODA_NIGHT,
     water: {
-      shallow: 0xc8f4d8,
-      mid: 0x7cdcc8,
-      deep: 0x38acb8,
-      abyss: 0x246c98,
-      foam: 0xfffdf0,
+      shallow: 0xcdeee8,
+      mid: 0x8cc4e0,
+      deep: 0x6a80cc,
+      abyss: 0x4a4c9c,
+      foam: 0xfff4fc,
       limits: [0.7, 1.9, 3.4],
-      lively: 0.6,
+      lively: 0.28,
+      mirror: 0.6,
     },
-    from: 70,
-    whole: 36,
+    from: 172,
+    whole: 110,
   },
   simmerdown: {
     day: SIMMER_DAY,
