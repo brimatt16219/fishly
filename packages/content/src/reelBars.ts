@@ -2699,7 +2699,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     fill: 'p',
     grain: 'h',
     weave: WEAVE.ripple,
-    mark: 'h',
+    mark: 'w',
     fish: FISH.round,
     cap: art(
       '...r../..rr../..rpr./.rpr../.rppr./..rr../..RR../.RrrR./.RrrR./.RRRR./..RR../..RR../.RRRR./..RR..',
@@ -2743,7 +2743,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     fill: 't',
     grain: 'm',
     weave: WEAVE.slant,
-    mark: 'v',
+    mark: 'p',
     fish: FISH.long,
     cap: art(
       '...m../..mm../..mt../.mtt../.mtT../..tT../..tT../.vTT../.vvT../..vv../..vV../.kkkk./.ANNA./.kkkk.',
