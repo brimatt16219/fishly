@@ -2443,12 +2443,12 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 **Built, the four of Nodaway** (task 5.144; the four kinds decided, names, levels, ways and numbers proposed), by `pnpm places`, in Hush and then in the Moon Basin. In the same waters Not Today (235) brings 14,280 and 15,450, Rose Window 26,510 and 28,760, and Night Light (245) 29,960 and 32,490:
 
-| Rod                        | Level | Lure / luck / Control / Calm / kg | Coins an hour     | Its way                       |
-| -------------------------- | ----- | --------------------------------- | ----------------- | ----------------------------- |
-| Heavy Hint, showpiece      | 230   | 88 / 340 / 34 / 34 / 395,000      | 27,110 and 29,140 | 12,500,000 coins, the Hollow  |
-| Some of Each, the rainbow  | 215   | 86 / 286 / 32 / 32 / 340,000      | 19,440 and 21,140 | 3,700,000 coins               |
-| This Way Up, shop          | 208   | 84 / 272 / 31 / 32 / 300,000      | 14,920 and 16,340 | 2,900,000 coins, Forty Winks  |
-| Loose Ends, tale           | 205   | 82 / 300 / 32 / 34 / 320,000      | 15,750 and 16,800 | Do Not Wake It, the tale      |
+| Rod                       | Level | Lure / luck / Control / Calm / kg | Coins an hour     | Its way                      |
+| ------------------------- | ----- | --------------------------------- | ----------------- | ---------------------------- |
+| Heavy Hint, showpiece     | 230   | 88 / 340 / 34 / 34 / 395,000      | 27,110 and 29,140 | 12,500,000 coins, the Hollow |
+| Some of Each, the rainbow | 215   | 86 / 286 / 32 / 32 / 340,000      | 19,440 and 21,140 | 3,700,000 coins              |
+| This Way Up, shop         | 208   | 84 / 272 / 31 / 32 / 300,000      | 14,920 and 16,340 | 2,900,000 coins, Forty Winks |
+| Loose Ends, tale          | 205   | 82 / 300 / 32 / 34 / 320,000      | 15,750 and 16,800 | Do Not Wake It, the tale     |
 
 - **Heavy Hint** opens a hole after 2.8 seconds on the fish. For 2.2 seconds it pulls the fish to it; then it swallows, which wins 1.8 seconds, and the fish stops. Fish weigh twice as much, and a quarter of them come up twice.
 - **This Way Up** turns the reel, the fish and every hat over for a while, and pays a quarter more XP. The steering never turns over.
