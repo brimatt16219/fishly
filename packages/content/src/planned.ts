@@ -70,7 +70,7 @@ export const PLANNED: readonly PlannedPlace[] = [
   },
   { id: 'glowering', name: 'Glowering', x: -618, z: -72, radius: 117, levels: [35, 150] },
   { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 123, levels: [35, 175] },
-  { id: 'nodaway', name: 'Nodaway', x: 900, z: -700, radius: 115, levels: [150, 300] },
+  { id: 'nodaway', name: 'Nodaway', x: 900, z: -700, radius: 116, levels: [150, 300] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },

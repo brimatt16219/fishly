@@ -328,7 +328,7 @@ describe('gear on the page', () => {
       'Every 1.4 s on a fish a star falls. Bar over it: worth 0.65 s on it',
       'Star 3 brings the rest: twice that, and the fish stops for 0.9 s',
       'Fish come heavier',
-      'Every 4.2 s a seam bursts. Sew it with the middle of your bar: worth 1.2 s on it',
+      'Every 4.2 s a seam bursts. Middle of the bar on it: worth 1.2 s on it',
       'Seam 3 makes a doll: twice that, and the fish stops for 1.1 s',
       'XP +25%',
       'Every 5.5 s all but your hand turns over, for 2.4 s',

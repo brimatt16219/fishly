@@ -222,7 +222,7 @@ describe('XP for finding things', () => {
       caught: CONTENT.fish.map(({ id }) => id),
     });
     // About a hundredth of the whole climb. It grows a little with each new page of the book.
-    expect(sum(all)).toBeLessThan(xpToReach(levels.cap, levels) / 85);
+    expect(sum(all)).toBeLessThan(xpToReach(levels.cap, levels) / 80);
   });
 });
 

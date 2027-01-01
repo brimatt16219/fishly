@@ -91,7 +91,7 @@ export const NODAWAY: LargePlaceData = {
     name: 'Nodaway',
     note: 'Something large came down here, very softly. Nobody has woken up yet.',
     ...NODAWAY_AT,
-    radius: 115,
+    radius: 116,
   },
   area: 'late-isles',
   dock: DOCK,

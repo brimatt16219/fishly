@@ -218,7 +218,7 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'seams':
       return [
-        `Every ${moment.every} s a seam bursts. Sew it with the middle of your bar: ${worth}`,
+        `Every ${moment.every} s a seam bursts. Middle of the bar on it: ${worth}`,
         `Seam ${moment.count} makes a doll: twice that, and the fish stops for ${moment.stops} s`,
       ];
     case 'colours':
