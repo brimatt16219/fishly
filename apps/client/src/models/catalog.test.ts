@@ -94,7 +94,7 @@ const MOST_BY_LAND: Readonly<Record<string, number>> = {
   'inside-glow-well': 12_900,
   'inside-glow-breathe': 8600,
   'inside-glow-parlour': 16_700,
-  'inside-glow-shallows': 20_100,
+  'inside-glow-shallows': 20_200,
   'inside-glow-siding': 6100,
   'inside-glow-reach': 12_900,
   'inside-glow-beams': 19_900,

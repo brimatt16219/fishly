@@ -211,6 +211,7 @@ def cavern(rock, wall, mouths=(), raised=(), pools=(), voids=(), deep=11.0, **mo
     """
     room = area(*rock, *[opening(one, deep) for one in mouths])
     grown = room | {(c + dc, r + dr) for c, r in room for dc in (-1, 0, 1) for dr in (-1, 0, 1)}
+    within = {(c, r) for c, r in room if all((c + dc, r + dr) in room for dc in (-2, 0, 2) for dr in (-2, 0, 2))}
     taken, high = set(), {}
     for name, y, shapes in raised:
         mine = (area(*shapes) & grown) - taken
@@ -218,7 +219,8 @@ def cavern(rock, wall, mouths=(), raised=(), pools=(), voids=(), deep=11.0, **mo
         high[name] = {"y": y, "outline": traced(mine), "gaps": NONE}
     waters, lakes = {}, {}
     for name, shapes, isles in pools:
-        shore = traced(area(*shapes))
+        # Never out through the wall: a hole that crosses the edge of a floor cannot be cut into it.
+        shore = traced(area(*shapes) & within)
         islands = [traced(area(one)) for one in isles]
         waters[name] = {"y": -0.35, "outline": keyhole(shore, islands), "gaps": NONE}
         lakes[name] = {"shore": shore, "isles": islands}
@@ -311,7 +313,7 @@ SHALLOWS = cavern(
     [("lit", [oval(4, 4, 27, 15.5, 30, 0.06, 0.8), box(24, 2.5, 60, 9.5)], [oval(-4, 4, 5, 4.4, 12, 0.05), oval(10, 4, 4.6, 4.4, 12, 0.05), oval(10, 15, 4.6, 3, 12, 0.03)])],
     stairs=[stair(-24.5, -27, 9, 5, 90), stair(-36, 1, 9, 0, 0), stair(14, -19.5, 5, 0, 0, 1.7, 5.6)],
     bridges=[{"from": (-24.6, 4), "to": (-8.6, 4), "half": 1.6, "y": 0}, {"from": (0.6, 4), "to": (5.8, 4), "half": 1.6, "y": 0}, {"from": (10, 8), "to": (10, 12.4), "half": 1.6, "y": 0}],
-    raft=[(26, 12), (30, 8), (34, 5.4), (40, 4.4)],
+    raft=[(26, 12), (31, 8.4), (37, 6), (43, 6)],
     ways=[
         [(0, -36), (0, -27), (14, -24), (14, -19.5), (14, -12.6), (24, -14), (36, -14), (47, -14)], [(0, -27), (-14, -27), (-24.5, -27), (-31, -26), (-36, -16), (-46, -16)], [(-36, -16), (-36, 1), (-36, 14.4), (-28, 18), (-27, 8), (-25.4, 4), (-8.6, 4), (0.6, 4), (5.8, 4), (10, 8), (10, 12.4)],
         [(-28, 18), (-16, 23), (0, 23), (14, 23.6), (20, 27), (20, 36)], [(20, 27), (27, 18)], [(14, -12.6), (0, -15), (-14, -13), (-27, -4), (-27, 8)],
@@ -334,7 +336,7 @@ BEAMS = cavern(
     [("under", [oval(0, 0, 27.5, 15.4, 30, 0.05, 0.7)])],
     stairs=[stair(-34, -16, 5, 0, 0), stair(34, 3, 5, 0, 0, 1.7, 6.6), stair(19.5, 22, 5, 0, 90)],
     bridges=[{"from": (-3, 15.6), "to": (-3, 5.6), "half": 1.7, "y": 0}, {"from": (-27.4, 1), "to": (-8.6, 1), "half": 1.7, "y": 0}, {"from": (14.5, -16.4), "to": (14.5, 17.4), "half": 1.7, "y": 5}],
-    raft=[(41, 16), (38, 16.6), (35, 18)],
+    raft=[(43, 17), (38, 17), (35, 18)],
     ways=[
         [(-24, 35), (-24, 25), (-14, 21), (-3, 20), (-3, 15.6), (-3, 5.6), (-8.6, 1), (-27.4, 1), (-34, 1), (-34, -9), (-34, -16), (-26, -22), (-12, -22), (0, -24), (0, -38)], [(0, -24), (14.5, -21), (14.5, -16.4), (14.5, 17.4), (14.5, 22), (19.5, 22), (27, 22.4), (28, 14), (34, 10), (34, 3), (34, -8), (28, -20), (14.5, -21)],
         [(-34, 1), (-33, 12), (-24, 25)], [(-3, 20), (6, 21)],

@@ -359,7 +359,7 @@ export const GLOW_CART: LineRules = {
   gap: 6,
   board: { ...within('glow-points')(-9, 11), reach: 2.6 },
   off: within('glow-points')(-9, 12.6),
-  out: onGlowering(-24, 18.4),
+  out: onGlowering(-22, 19),
   arrives: fourAbout('glow-points', -9, 12.6),
   legs: [
     {
@@ -428,7 +428,7 @@ export const GLOW_RAFT: LineRules = {
   board: { ...within('glow-shallows')(26.4, 17), reach: 2.8 },
   off: within('glow-shallows')(26.4, 18),
   out: onGlowering(8, -11.6),
-  arrives: fourAbout('glow-beams', 28.6, 18),
+  arrives: fourAbout('glow-beams', 26, 17.4, 'z'),
   legs: [
     streamOf('lit-out', 'glow-shallows', ['dark-reach']),
     {
@@ -436,7 +436,7 @@ export const GLOW_RAFT: LineRules = {
       name: 'The Dark Reach',
       says: 'Those are not stars. Do not tell them, they have been practising.',
     },
-    { ...streamOf('beams-in', 'glow-beams', []), off: within('glow-beams')(28.6, 18) },
+    { ...streamOf('beams-in', 'glow-beams', []), off: within('glow-beams')(26, 17.4) },
   ],
   hooks: [],
   snatch: 0,

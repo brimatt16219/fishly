@@ -1,4 +1,4 @@
-import { GLOWERING_RULES, type LightChain, SEA_MAP } from '@fishly/content';
+import { GLOW_CART, GLOW_RAFT, GLOWERING_RULES, type LightChain, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import {
@@ -117,5 +117,22 @@ describe("a crystal of one's own", () => {
     expect(readGloweringRequest({ type: 'feed', colour: 'rose' })).toBeDefined();
     expect(readGloweringRequest({ type: 'feed' })).toBeUndefined();
     expect(readGloweringRequest({ type: 'open' })).toBeUndefined();
+  });
+});
+
+describe('the cart and the raft', () => {
+  it('are got into from free ground, and set everybody down on it', () => {
+    for (const { id, board, off, out, arrives, legs } of [GLOW_CART, GLOW_RAFT]) {
+      const spots = [
+        board,
+        off,
+        out,
+        ...(arrives ?? []),
+        ...legs.flatMap((leg) => [leg.off ?? off, ...(leg.arrives ?? [])]),
+      ];
+      for (const spot of spots) {
+        if (spot) expect(sea.fits(spot.x, spot.z), `${id} at ${spot.x}, ${spot.z}`).toBe(true);
+      }
+    }
   });
 });
