@@ -470,6 +470,43 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** Answer by Return: the sky has been writing to the mountain for as long as anybody has counted. The letters are glass. It goes by all four old places, and ends with somebody carrying the answer up.
 - **Four rods** as in the table: the showpiece throws lightning, more often in a storm; the shop's lays bombs on the track; the tale's is for experts; the fourth holds the golden middle.
 
+#### Nodaway, the late island (theme decided 2026-12-31; the name and everything below it proposed)
+
+**Decided by the owner, 2026-12-31:** a beautiful dream, soft and weightless: drifting rocks, stars even by day, huge moons, water that hangs in the air. The landmark is a fallen asteroid, in the place of the Toe, which goes. Long floating jumps between the rocks; fishing over the edge into the starry sky; the hollow inside of the asteroid, where something still glows, with the island's best fishing; doors that stand alone and lead to another spot each night; the four rods of the table in "Rods with a moment". The name and everything else here is **proposed**. Built in task 5.144.
+
+```
+   N                .------ THE NOD 6 m -----.   TOLL ROCK
+        .----------'  (ledge, a bed's view)   '--( five doors )--.
+      /     .-"""-.         door 3   ||            '-------'      \
+     |    .'  ring '.              stair        . * .  * . .  *    |
+     |   ( THE SOFT  )                ||  BRINK *  (4) 13 m  .  * \
+ W   |   ( LANDING   )=causeway       ||   3 m  . .  (3)   *   .   | F
+ LONG COUNT '. 50 m .'                ||       *   (2)    BAY  *   | A   E
+ (sheep go    '---' crater water      ||       (1)  .  *  OF .     | R
+  over a wall)          HUNG WATER   stair      *  . (5) STARS * ./  RIM
+     |  door 5       ( a pond up in     \\     . * .   *    . *  /
+      \                the air )          '--------------------'
+   HUSH .-.                          door 2        MOON BASIN
+  ( white, )     FORTY WINKS                      ( dark hill, )
+  ( a tree )     (village, shop)   door 1         ( silver bowl)
+       '--'  '-------- landing ---------'  '-----------'
+                          S
+```
+
+- **Where:** round (900, -700), radius 115. The Toe lay at (960, -760), but a big island there would reach past the edge of the sea; this lies as far out as one can, and the old spot is still on its ground. **Levels:** 150 to 300 by its old places; what is new on it is for levels 200 to 300.
+- **The Soft Landing,** the asteroid, came down so gently that nobody woke. It is 50 m high, violet rock with seams of light, and a ring of its own crumbs still goes round it. It lies in a crater with water round its foot, and is the first thing one sees from far out at sea.
+- **What became of the Toe.** Its id, its water, its six fish, its find, its quest and its coat all stay, as the crater's. Where one tickled the Toe one now **knocks** on the asteroid: it hums, whoever knocked is set down gently on the causeway, the water round it is odd for two minutes, and in the Godsdeep the sleeper turns over and bites come sooner, as before. The Hampers still picnic there, and still say that it is a perfectly ordinary hill. Three fish whose names were about feet have others. Whoever had any of it has it still.
+- **Stars by day** lie in the Bay of Stars, the edge of the island where the ground stops and the sky begins; they hang over the whole island as small lights, and four huge moons float over its shores.
+- **Floating jumps.** At the edge of a rock lies a pale round stone. Whoever stands on it and presses floats in one long slow arc to the next: twelve of them, over the Bay and back, and one from the highest rock all the way down to the meadow. They are ways written from end to end, as Highlorn's winds and ropes are, and the room says where a player is. Nobody can fall. Nothing that is needed for an old place lies behind one.
+- **Over the edge:** from the Brink, the Far Rim and the rocks a line goes down among the stars, and fish swim in them.
+- **The Hollow,** inside the asteroid: one great room round a pool that shines, with what still glows hanging over it. The island's best fishing.
+- **Six doors** stand about the island, each alone in its frame. Each leads to another, and which one changes at noon with the moon. They go round in one ring, so whoever keeps going in comes out of every one of them; what is behind the sixth time is **the secret**.
+- **Hung water:** a pond that never came down. It is fished from under, or from beside it.
+- **The Long Count:** sheep go over a wall, one after another, slowly, and do not quite come down.
+- **People:** Barnaby Nodd keeps the island asleep and gives the tale; Ottoline Quilt has the shop at Forty Winks; Ambrose Tally counts; Fenella Updraft knows the rocks. Perpetua Mumm, Merrin Halfpenny, Honoria Hamper and the troll's face are still there.
+- **The tale,** Do Not Wake It: by all four old places, over the rocks and into the Hollow.
+- **Five fish,** one very rare. **Four rods** as in the table.
+
 #### Duskquill, the castle school (theme decided 2026-12-31; the name and what is marked so proposed)
 
 **Decided by the owner, 2026-12-31,** in place of the library of giant books, which was built, seen and turned down:
