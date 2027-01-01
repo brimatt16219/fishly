@@ -253,6 +253,31 @@ export const WARES: readonly WareStand[] = [
         ],
       }),
     ),
+  // On Duskquill: beside the shop of Letitia Bodkin, and on the cradle of the Place Left Out.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('eternal-student-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('eternal-student-rod', 1.1, -0.9), bait('glow-grub', 1.5, 0.9, 'bit-jar')],
+      }),
+    ),
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('wishful-thinking-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('wishful-thinking-rod', 0, -1.3), bait('glow-grub', 1.6, -0.9, 'bit-jar')],
+      }),
+    ),
   // On Longwhile: beside the stall of Barley Latterday, and on the grass of the Spare Hour.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('all-year-round-rod'))

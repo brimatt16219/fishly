@@ -192,6 +192,8 @@ export interface Draw {
   enchantId: string;
   /** What the rod wore there. */
   instead: string | null;
+  /** What it wore in the other slot, where one that fills both comes or goes. */
+  also: string | null;
   /** The enchants that are in their pool again, when this draw began a new round. */
   again: readonly string[];
 }
@@ -1252,7 +1254,10 @@ export class PlayerStore {
    * what it had, all at once or not at all. Refuses it if the relic is not there, or if the
    * rod wears something else than the player was told would go.
    */
-  async draw(who: Who, { relicId, rodId, slot, enchantId, instead, again }: Draw): Promise<void> {
+  async draw(
+    who: Who,
+    { relicId, rodId, slot, enchantId, instead, also, again }: Draw,
+  ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
       await takeStock(tx, playerId, { [relicId]: 1 }, 'altar');
       if (again.length > 0) {
@@ -1262,6 +1267,14 @@ export class PlayerStore {
       }
       await tx.insert(altarDrawn).values({ playerId, enchantId }).onConflictDoNothing();
       const place = slot === 'second' ? 2 : 1;
+      const theirs = and(eq(rodEnchants.playerId, playerId), eq(rodEnchants.rodId, rodId));
+      if (also !== null) {
+        const gone = await tx
+          .delete(rodEnchants)
+          .where(and(theirs, eq(rodEnchants.slot, 3 - place), eq(rodEnchants.enchantId, also)))
+          .returning({ rodId: rodEnchants.rodId });
+        if (gone.length !== 1) throw new Refused('changed');
+      }
       const worn =
         instead === null
           ? await tx
@@ -1272,14 +1285,7 @@ export class PlayerStore {
           : await tx
               .update(rodEnchants)
               .set({ enchantId })
-              .where(
-                and(
-                  eq(rodEnchants.playerId, playerId),
-                  eq(rodEnchants.rodId, rodId),
-                  eq(rodEnchants.slot, place),
-                  eq(rodEnchants.enchantId, instead),
-                ),
-              )
+              .where(and(theirs, eq(rodEnchants.slot, place), eq(rodEnchants.enchantId, instead)))
               .returning({ rodId: rodEnchants.rodId });
       if (worn.length !== 1) throw new Refused('changed');
     });

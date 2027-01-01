@@ -160,6 +160,28 @@ function momentWords(moment: RodMoment): string[] {
         `Every ${moment.every} s the fish kicks and is off to one side`,
         `Hold it through that: ${worth}`,
       ];
+    case 'lines':
+      return [
+        `Every ${moment.holds} s on a fish write one more line on a page`,
+        `${moment.count} lines fill it: ${worth}, and the fish stops for ${moment.stops} s`,
+        `Off the fish for ${moment.slips} s, and the last line is wiped away`,
+      ];
+    case 'echo':
+      return [
+        `A pale fish swims where the real one was ${moment.lags} s ago`,
+        `With your bar over both, every second counts ${(1 + moment.seconds).toFixed(1)} times`,
+      ];
+    case 'three':
+      return [
+        `Every ${moment.every} s three places light up. Two strike, and one is safe`,
+        `Hold the fish on that one: ${worth}, and it stops for ${moment.stops} s`,
+        `On one of the others you lose ${moment.costs} s`,
+      ];
+    case 'stars':
+      return [
+        `Every ${moment.holds} s on a fish a star falls. Bar over it: ${worth}`,
+        `Star ${moment.count} brings the rest: twice that, and the fish stops for ${moment.stops} s`,
+      ];
     case 'eclipse':
       return [
         `${moment.holds} s on a fish, and the moon goes before the sun`,
@@ -342,7 +364,9 @@ const WORDS: Words = {
   ],
   shiny: (times) => [`Shiny ${often(times)}`],
   blessed: (times) => [`Blessed ${often(times)}`],
-  xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],
+  xp: (times) => [
+    `XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}${times >= 1.75 ? '. With enchants, double at most' : ''}`,
+  ],
   second: (chance) => [`${percent(chance)} of catches bring a second fish`],
   follows: (chance) => [`${percent(chance)} of clean catches bring a second fish`],
   again: (chance) => [`${percent(chance)} of catches come up twice, the same fish again`],
@@ -352,6 +376,10 @@ const WORDS: Words = {
     ...(stronger > 1 ? [`Bait works ${percent(stronger - 1)} better`] : []),
   ],
   parts: (times) => [`Parts ${often(times)}`],
+  relics: (times) => [`Relics ${often(times)}`],
+  recalls: ({ chance }) => [
+    `${percent(chance)} of the time a rare fish you have caught there before comes back`,
+  ],
   outOfHours: (times) => [`Fish out of their hour or season bite ${percent(times - 1)} more often`],
   shoal: (times) => [`In a shoal, fish bite in ${percent(times)} of the time`],
   beat: ({ once, sleeps }) =>

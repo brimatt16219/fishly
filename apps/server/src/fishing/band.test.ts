@@ -108,3 +108,32 @@ describe('the Dinner Gong', () => {
     expect(great({ charms: [] })).toBe(0);
   });
 });
+
+describe('what As I Recall remembers', () => {
+  const fish = CONTENT.fish.find(
+    ({ area, rarity, id }) =>
+      area === 'lanternquay' &&
+      rarity === 'rare' &&
+      CONTENT.secrets[id]?.habitats.includes('harbour') &&
+      CONTENT.secrets[id]?.only === undefined,
+  );
+  if (!fish) throw new Error('No fish');
+  const share = (rodId: string, known: string[], water: Partial<Water> = {}) => {
+    const book = known.map((fishId) => ({ fishId, catches: 1, bestGrams: 100 }));
+    const all = bites(600, { progress: { rodId, xp: 60_000_000, book }, owns: () => true }, water);
+    return all.filter((one) => one.fishId === fish.id).length / 600;
+  };
+
+  it('is a rare fish that was caught before, now and then, and none that was not', () => {
+    const usual = share('as-i-recall-rod', []);
+    const known = share('as-i-recall-rod', [fish.id]);
+    expect(known).toBeGreaterThan(usual + 0.02);
+    // It comes in place of a Common one, so never more often than its chance.
+    expect(known).toBeLessThan(usual + 0.15);
+  });
+
+  it('does not come into other waters, nor to other rods', () => {
+    expect(share('as-i-recall-rod', [fish.id], { area: 'coral-steps', habitat: 'lagoon' })).toBe(0);
+    expect(share('quayside-rod', [fish.id])).toBeCloseTo(share('quayside-rod', []), 5);
+  });
+});

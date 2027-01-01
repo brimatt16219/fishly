@@ -47,7 +47,7 @@ describe('the Cloakroom of a room', () => {
     const { cloakroom, seat, time, at, last } = room();
     cloakroom.ring(seat);
     expect(last()).toEqual({ type: 'refused', problem: 'pegs' });
-    cloakroom.hang(seat, a);
+    cloakroom.hang(seat, [a]);
     at.near = false;
     cloakroom.ring(seat);
     expect(last()).toEqual({ type: 'refused', problem: 'away' });
@@ -66,10 +66,10 @@ describe('the Cloakroom of a room', () => {
     const { cloakroom, seat, kept, last } = room([], [a, b]);
     // The rod still wears the other.
     expect(last()).toMatchObject({ hung: [a] });
-    cloakroom.hang(seat, null);
-    cloakroom.hang(seat, a);
+    cloakroom.hang(seat, [null]);
+    cloakroom.hang(seat, [a]);
     expect(kept).toHaveLength(0);
-    cloakroom.hang(seat, b);
+    cloakroom.hang(seat, [b]);
     expect(kept.at(-1)?.record.found).toEqual([a, b]);
     expect(kept.at(-1)?.more).toBeUndefined();
   });

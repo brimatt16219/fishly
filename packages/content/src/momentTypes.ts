@@ -390,6 +390,58 @@ export interface KickMoment {
   seconds: number;
 }
 
+/**
+ * A page that writes itself: every `holds` seconds on the fish put another line on it, and with
+ * `count` of them it is full, which is worth so many `seconds`, and the fish stops. Off the fish for
+ * `slips` seconds, and the last line is wiped away.
+ */
+export interface LinesMoment {
+  kind: 'lines';
+  holds: number;
+  count: number;
+  slips: number;
+  seconds: number;
+  stops: number;
+}
+/**
+ * What it remembers: a pale fish swims along the track where the real one was about `lags` seconds ago.
+ * With the bar over both of them each second counts for so many `seconds` more.
+ */
+export interface EchoMoment {
+  kind: 'echo';
+  lags: number;
+  seconds: number;
+}
+/**
+ * Three places on the track light up, `every` so many seconds, and `warns` seconds later two of them
+ * strike. The third is safe, and the fish knows which: it swims there. Whoever has it there by then has
+ * won so many `seconds`, and it stops. A bar on one of the others loses `costs`.
+ */
+export interface ThreeMoment {
+  kind: 'three';
+  every: number;
+  warns: number;
+  seconds: number;
+  costs: number;
+  stops: number;
+}
+/**
+ * A star falls beside the fish each time it was held for `holds` seconds, between `near` and `far` from
+ * it. It is `drops` seconds on its way and lies there for `stays`; the bar over it is worth so many
+ * `seconds`. The last of `count` brings the others with it: twice as much, and the fish stops.
+ */
+export interface StarsMoment {
+  kind: 'stars';
+  holds: number;
+  drops: number;
+  stays: number;
+  count: number;
+  near: number;
+  far: number;
+  seconds: number;
+  stops: number;
+}
+
 export type RodMoment =
   | WaveMoment
   | ChargeMoment
@@ -419,7 +471,11 @@ export type RodMoment =
   | StrikeMoment
   | BombMoment
   | MiddleMoment
-  | KickMoment;
+  | KickMoment
+  | LinesMoment
+  | EchoMoment
+  | ThreeMoment
+  | StarsMoment;
 export type RodMomentKind = RodMoment['kind'];
 /**
  * What others are shown of a rod besides: what comes up under a cast, what it dreams of, the drink

@@ -11,6 +11,7 @@ import {
   DRAUGHTS,
   DREAMS,
   DRINKS,
+  DUSKQUILL_RULES,
   ENOUGH,
   FESTIVALS,
   FIRSTS,
@@ -46,7 +47,14 @@ import {
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
-import { type DraughtsView, type Mood, type PetView, WalkMap } from '@fishly/shared';
+import {
+  beginLesson,
+  type DraughtsView,
+  type LessonKind,
+  type Mood,
+  type PetView,
+  WalkMap,
+} from '@fishly/shared';
 import { keyWords } from '../access/keyWords';
 import { IndexPanel } from '../asks/IndexPanel';
 import { WindowPanel } from '../asks/WindowPanel';
@@ -79,6 +87,7 @@ import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
 import { PLACES } from '../scene/places';
+import { SchoolPanel } from '../school/SchoolPanel';
 import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
@@ -709,9 +718,17 @@ export function makeWindows(player: MadeUp): Opening[] {
       rod: () => canvasOf(40, 40, 2),
       wakesIn: () => 0,
       keeperName: 'Enid Marrow',
+      lessons: () => ({ low: true, high: isFull }),
     }),
   );
   altar.update(bag);
+  const lesson = add(new SchoolPanel({ request: nothing, play: nothing }));
+  const { school } = DUSKQUILL_RULES;
+  /** One round of a lesson, as the room would ask it. */
+  const teach = (kind: LessonKind): void => {
+    const { round, of, misses, task } = beginLesson(school, kind, 7);
+    lesson.set({ type: 'task', lesson: kind, round, of, misses, task });
+  };
   const shrine = add(new ShrinePanel(SHRINE, WEATHER, nothing));
   shrine.setBag(bag);
   const whisper = add(
@@ -1254,10 +1271,33 @@ export function makeWindows(player: MadeUp): Opening[] {
       name: 'altar-came',
       open: () => {
         altar.openStone();
-        altar.came(RODS[3]?.id ?? '', Object.values(bag.enchants)[0]?.first ?? '', null);
+        altar.came(RODS[3]?.id ?? '', Object.values(bag.enchants)[0]?.first ?? '', []);
       },
     },
     { name: 'altar-keeper', open: () => altar.openKeeper() },
+    { name: 'altar-table', open: () => altar.openStone('table') },
+    ...(['signs', 'kettle', 'stars', 'unwritten', 'telescope'] as const).map((kind) => ({
+      name: `lesson-${kind}`,
+      open: () => teach(kind),
+    })),
+    {
+      name: 'lesson-over',
+      open: () => {
+        teach('telescope');
+        lesson.finished({
+          type: 'ended',
+          lesson: 'telescope',
+          passed: true,
+          first: true,
+          comes: {
+            area: 'far-isles',
+            rarity: 'legendary',
+            time: ['dusk', 'night'],
+            weather: ['storm', 'rain'],
+          },
+        });
+      },
+    },
     {
       name: 'shrine',
       open: () => {

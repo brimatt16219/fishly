@@ -3,8 +3,8 @@ import type { Enchant } from './gearTypes.ts';
 const WET = ['rain', 'fog', 'storm'] as const;
 
 /**
- * What the altar under Tidelight Knoll puts on a rod, in four pools, one for each
- * relic. `words` is the whole of what a player reads, so it must be true: change
+ * What the altar under Tidelight Knoll puts on a rod, in five pools, one for each
+ * relic; the last only at the enchanting table of Duskquill Castle. `words` is the whole of what a player reads, so it must be true: change
  * it with the numbers. An enchant may be made better but never worse, because
  * players own them.
  */
@@ -388,5 +388,71 @@ export const ENCHANTS: readonly Enchant[] = [
     pool: 'second',
     words: 'Parts 50% more often, Lure +6',
     gives: { parts: 1.5, stats: { lure: 6 } },
+  },
+
+  // ---- They fill both slots: the Unwritten Relic. 8. Each a little above a Silver and a Star together.
+  {
+    id: 'foregone-conclusion',
+    name: 'Foregone Conclusion',
+    pool: 'unwritten',
+    words: 'Lure +24. Every move pulls a fish in, if you are on it',
+    gives: { strike: { chance: 1, seconds: 0.8 }, stats: { lure: 24 } },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe27a, 0xff9a3a], rate: 1.6 },
+  },
+  {
+    id: 'purple-prose',
+    name: 'Purple Prose',
+    pool: 'unwritten',
+    words: 'Coats 3 times as often, Lure +13',
+    gives: { coats: 3, stats: { lure: 13 } },
+    effect: { kind: 'petals', colors: [0xf0dcff, 0xa98bdb, 0x5c3c9c], rate: 1.5 },
+  },
+  {
+    id: 'gilt-edge',
+    name: 'Gilt Edge',
+    pool: 'unwritten',
+    words: 'Luck +30, Lure +14, Shiny and Blessed 3 times as often',
+    gives: { stats: { luck: 30, lure: 14 }, shiny: 3, blessed: 3 },
+    effect: { kind: 'glint', colors: [0xfff8e2, 0xf0c060, 0xb4824c], rate: 1.6 },
+  },
+  {
+    id: 'happy-ending',
+    name: 'Happy Ending',
+    pool: 'unwritten',
+    words: 'Lure +28, Control +12, Calm +20',
+    gives: { stats: { lure: 28, control: 12, calm: 20 } },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xffc8d8, 0xe87c9c], rate: 1.4 },
+  },
+  {
+    id: 'two-volumes',
+    name: 'In Two Volumes',
+    pool: 'unwritten',
+    words: '24% of catches bring a second fish, Lure +14',
+    gives: { second: 0.24, stats: { lure: 14 } },
+    effect: { kind: 'bubbles', colors: [0xe4fff8, 0x6ce0d8, 0x2f8f92], rate: 1.5 },
+  },
+  {
+    id: 'capital-letters',
+    name: 'Capital Letters',
+    pool: 'unwritten',
+    words: 'Fish about 30% heavier, Giants 3 times as often, Lure +8',
+    gives: { heavier: 2.2, giants: 3, stats: { lure: 8 } },
+    effect: { kind: 'embers', colors: [0xffd8d0, 0xe85c4c, 0x8c2c3c], rate: 1.5 },
+  },
+  {
+    id: 'speed-reading',
+    name: 'Speed Reading',
+    pool: 'unwritten',
+    words: 'Lure +32, Luck +14',
+    gives: { stats: { lure: 32, luck: 14 } },
+    effect: { kind: 'glint', colors: [0xffffff, 0x9cd4ff, 0x4c6cd8], rate: 1.8 },
+  },
+  {
+    id: 'once-upon-a-time',
+    name: 'Once Upon a Time',
+    pool: 'unwritten',
+    words: 'XP +40%, Lure +22, Luck +8',
+    gives: { xp: 1.4, stats: { lure: 22, luck: 8 } },
+    effect: { kind: 'drip', colors: [0xc8d4ff, 0x4c58a8, 0x1c2450], rate: 1.4 },
   },
 ];

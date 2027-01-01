@@ -9,6 +9,7 @@ import {
   noteAt,
   parryOn,
   signsOn,
+  starOn,
 } from './moments.ts';
 import {
   fishNext,
@@ -72,6 +73,11 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
       const off = kept.spot - fish;
       if (Math.abs(off) < setup.barWidth * 0.85) return off / 2;
     }
+    // And between a fish and what is remembered of it.
+    if (moment.kind === 'echo' && kept) {
+      const off = kept.spot - fish;
+      if (Math.abs(off) < setup.barWidth * 0.85) return off / 2;
+    }
     // Off a dark fish that is not real, as far as the real one lets it, once it has been on it for a while.
     if (moment.kind === 'decoy' && kept && kept.count > moment.fools * 0.3) {
       const off = kept.spot - fish;
@@ -87,7 +93,9 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
             ? ballOn(moment, kept, state.step)?.lands
             : kept && moment.kind === 'signs'
               ? signsOn(moment, kept, state.step)?.at[kept.count]
-              : undefined;
+              : kept && moment.kind === 'stars'
+                ? starOn(moment, kept, state.step)?.at
+                : undefined;
     if (mark !== undefined) {
       const off = mark - fish;
       const most = setup.barWidth * 0.3;

@@ -35,6 +35,8 @@ export { COGS, ENGINE_HALL, JETS, STACKS, STRINGS, VALVE } from '../places/burni
 export { BEDS_GROUND, CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
 export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export { EVENING_AT } from '../places/crookgable/at.ts';
+export { DUSK_SPOTS, DUSKQUILL_AT, onDuskquill } from '../places/duskquill/at.ts';
+export { SHAPE as DUSK_SHAPE } from '../places/duskquill/shape.ts';
 export {
   EBB_AT,
   EBB_BELL,

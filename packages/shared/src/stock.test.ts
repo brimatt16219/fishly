@@ -50,6 +50,20 @@ describe('what comes up beside a fish', () => {
     }
   });
 
+  it('brings relics sooner on the rod for it, and no other thing', () => {
+    const count = (id: string, relicTimes: number) => {
+      let found = 0;
+      for (let seed = 0; seed < 30_000; seed++) {
+        const drops = rollDrops(ALL, { ...SPRAT, relicTimes }, new Map(), seed);
+        if (drops.find((drop) => drop.id === id)?.found) found++;
+      }
+      return found;
+    };
+    expect(count('clay-relic', 1.5) / count('clay-relic', 1)).toBeGreaterThan(1.2);
+    expect(count('clay-relic', 1.5) / count('clay-relic', 1)).toBeLessThan(1.8);
+    expect(count('tarred-twine', 1.5)).toBe(count('tarred-twine', 1));
+  });
+
   it('is only what this fish, this water and this level bring', () => {
     const ids = (at: Parameters<typeof rollDrops>[1]): string[] =>
       rollDrops(ALL, at, new Map(), 1).map(({ id }) => id);

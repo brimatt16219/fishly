@@ -1,13 +1,13 @@
 import { RARITIES, type RodJob, type TimeOfDay, type Weather } from '@fishly/content';
 import { placeWords } from '../ui/gear';
 
-const HOURS: Record<TimeOfDay, string> = {
+export const HOURS: Record<TimeOfDay, string> = {
   dawn: 'at dawn',
   day: 'by day',
   dusk: 'at dusk',
   night: 'at night',
 };
-const SKIES: Record<Weather, string> = {
+export const SKIES: Record<Weather, string> = {
   clear: 'a clear sky',
   rain: 'rain',
   fog: 'fog',

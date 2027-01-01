@@ -36,6 +36,7 @@ import {
   DAYLIGHT,
   DRAUGHTS,
   DREAMS,
+  DUSKQUILL_RULES,
   FESTIVALS,
   FISH,
   type FishSpecies,
@@ -62,6 +63,7 @@ import {
   handActOf,
   ISLAND_PATHS,
   ISLES,
+  inRoom,
   isShowy,
   JAR,
   KITE,
@@ -119,6 +121,7 @@ import {
   SHRINE,
   SLEEPER,
   SOCIAL,
+  SPELLS,
   SPYGLASS,
   STORM,
   SUPPER_TALK,
@@ -356,6 +359,7 @@ import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
 import { DraughtsDesk } from './draughts/DraughtsDesk';
 import { DriftShow } from './drift/DriftShow';
+import { CastleShow } from './duskquill/CastleShow';
 import { GearAuras } from './effects/auras/GearAuras';
 import { effectPicture, isEffect } from './effects/auras/lookPictures';
 import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
@@ -526,6 +530,7 @@ import { SeaShoals } from './scene/SeaShoals';
 import { standingRods } from './scene/standingRods';
 import { Townsfolk } from './scene/Townsfolk';
 import { coatOnStand, Wares } from './scene/Wares';
+import { SchoolDesk } from './school/SchoolDesk';
 import { LeadShow } from './shelter/LeadShow';
 import { ShelterShow } from './shelter/ShelterShow';
 import { LetGo } from './shore/LetGo';
@@ -995,6 +1000,7 @@ async function start(): Promise<void> {
         ...(caves?.turtle.deck ?? []),
         ...(dangles?.deck ?? []),
         ...(harbour?.deck ?? []),
+        ...(castle?.deck ?? []),
       ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
@@ -1342,6 +1348,20 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (hearth) scene.add(hearth.group);
+  /** What moves within the castle school of Duskquill. */
+  const castle = world
+    ? new CastleShow({
+        rules: DUSKQUILL_RULES,
+        library: inRoom(DUSKQUILL_RULES.book.room, 0, 0),
+        ask: (request) => link.askSchool(request),
+        say: (words, lasts) => say(words, lasts),
+        stopFishing: () => loop.walk(),
+        middle: inRoom(DUSKQUILL_RULES.stairs.room, 0, 0),
+        models,
+        play: (effect, x, z) => sound.playAt(effect, x, z),
+      })
+    : undefined;
+  if (castle) scene.add(castle.group);
   if (lineShow) {
     scene.add(lineShow.group);
     const { hud } = lineShow.chase ?? {};
@@ -1397,6 +1417,7 @@ async function start(): Promise<void> {
         ...(lineShow?.backs ?? []),
         ...(harbour?.backs ?? []),
         ...(longwhile?.backs ?? []),
+        ...(castle ? [castle.book] : []),
         ...(punts?.hulls ?? []),
         opening,
       ],
@@ -2176,6 +2197,11 @@ async function start(): Promise<void> {
     parts: () => bagPanel.view?.pouch ?? {},
     came: (n) => {
       overheadDue = { kind: 'drink', n };
+    },
+    hasPassed: (lesson) => school.has(lesson),
+    said: () => {
+      const { x, y, z } = player.position;
+      specialBurst(sparks, x, y + 1.2, z, ALTAR_LIGHT, false);
     },
     changed: () => {
       if (nowPanel.isOpen) nowPanel.refresh();
@@ -3888,6 +3914,7 @@ async function start(): Promise<void> {
         child !== harbour?.group &&
         child !== longwhile?.group &&
         child !== hearth?.group &&
+        child !== castle?.group &&
         child !== punts?.group &&
         child !== lockShow?.group &&
         child !== seaFinds.group &&
@@ -4813,6 +4840,7 @@ async function start(): Promise<void> {
   const altarDesk = new AltarDesk({
     keeper: altarKeeper,
     keeperName: altarKeeper?.name ?? '',
+    lessons: () => ({ low: school.has('signs'), high: school.has('unwritten') }),
     scene: grotto,
     request: (request) => link.askAltar(request),
     bag: () => bagPanel.view,
@@ -4835,6 +4863,19 @@ async function start(): Promise<void> {
     shine: (x, y, z) => specialBurst(sparks, x, y, z, ALTAR_LIGHT, false),
   });
   document.body.append(altarDesk.panel.element);
+  // --- The castle school of Duskquill ---
+  const school: SchoolDesk = new SchoolDesk({
+    request: (request) => link.askSchool(request),
+    say: (words) => say(words),
+    play: (effect) => sound.play(effect),
+    beforePanel: () => {
+      loop.walk();
+      shutPanels();
+    },
+    quests: () => questLog.records,
+    table: (at) => altarDesk.openTable(at),
+  });
+  document.body.append(school.panel.element);
   // --- The kiln and the beds of the Ember Isles ---
   const ember = new EmberIsles({
     models,
@@ -5677,7 +5718,7 @@ async function start(): Promise<void> {
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
       raised: harbour?.isRaised === true,
-      drained: small?.open(sky.hour) ?? [],
+      drained: [...(small?.open(sky.hour) ?? []), ...(castle?.ways ?? [])],
       festival: festival.id,
     });
     const now = walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
@@ -6056,6 +6097,8 @@ async function start(): Promise<void> {
   const hasEarned = (earn: Parameters<typeof isEarned>[0]): boolean =>
     isEarned(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds());
   const social = new SocialSide({
+    spells: () => SPELLS.filter(({ spell }) => spell && school.has(spell)),
+    saySpell: (drink) => link.askDrink({ drink }),
     wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),
@@ -6127,6 +6170,7 @@ async function start(): Promise<void> {
       birdPanel,
       petPanel,
       altarDesk.panel,
+      school.panel,
       ...ember.panels,
       works.hands,
       works.scales,
@@ -6181,6 +6225,7 @@ async function start(): Promise<void> {
       birdPanel,
       petPanel,
       altarDesk.panel,
+      school.panel,
       ...ember.panels,
       works.hands,
       works.scales,
@@ -6715,6 +6760,7 @@ async function start(): Promise<void> {
       },
       use: () => link.askBell({ type: 'ring' }),
     })),
+    ...school.uses,
     {
       label: 'Make an offering',
       places: [SHRINE.altar, ...SHRINE.elsewhere],
@@ -7532,6 +7578,10 @@ async function start(): Promise<void> {
       const ride = longwhile.use(aboard.ownerId);
       return ride && { ...ride, places: [], away: 0 };
     }
+    if (aboard && castle?.carries(aboard.ownerId)) {
+      const ride = castle.use();
+      return ride && { ...ride, places: [], away: 0 };
+    }
     if (lockShow?.holds(aboard?.ownerId) || opening.carries(aboard?.ownerId)) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
@@ -7701,6 +7751,7 @@ async function start(): Promise<void> {
     harbour?.clear();
     longwhile?.clear();
     hearth?.clear();
+    castle?.clear();
     lockShow?.clear();
     ember.left();
     frost?.left();
@@ -7736,6 +7787,7 @@ async function start(): Promise<void> {
     maps.marks.setDig('Your map: dig here', undefined);
     leaveHall();
     altarDesk.left();
+    school.clear();
     works.left();
     cups?.left();
     homes?.left();
@@ -7907,6 +7959,12 @@ async function start(): Promise<void> {
     harbour: (message) => harbour?.hear(message),
     longwhile: (message) => longwhile?.hear(message),
     thunderhearth: (message) => hearth?.hear(message),
+    duskquill: (message) => {
+      if (message.type === 'stairs') castle?.hear(message);
+      else if (message.type === 'aboard' || message.type === 'ashore' || message.type === 'waits') {
+        castle?.told(message);
+      } else school.hear(message);
+    },
     line: (message) => lineShow?.hear(message, performance.now() / 1000),
     punt: (message) => punts?.hear(message),
     lock: (message) => lockShow?.hear(message, performance.now() / 1000),
@@ -8065,7 +8123,7 @@ async function start(): Promise<void> {
       }
       if (move.aboard) return;
       if (was) {
-        landAt(move.x, move.z, longwhile?.carries(was));
+        landAt(move.x, move.z, longwhile?.carries(was) || castle?.carries(was));
         const mist = mistAt(crewMists, move)?.mist;
         if (mist && !hasLight(mist)) say(mist.guest);
       } else {
@@ -8982,6 +9040,7 @@ async function start(): Promise<void> {
       pets: petShow,
       petPanel,
       altar: altarDesk,
+      school,
       grotto,
       insides,
       cups,
@@ -9340,7 +9399,11 @@ async function start(): Promise<void> {
       // The next press of anything calls the bird up, and none is a cast.
     } else if (lineShow?.chase?.isOn) {
       if (!actionWasHeld && (actionHeld || tapped)) say(LONG_WAY_DOWN.chase?.words.line ?? '');
-    } else if (harbour?.carries(crew.aboard?.ownerId) || longwhile?.carries(crew.aboard?.ownerId)) {
+    } else if (
+      harbour?.carries(crew.aboard?.ownerId) ||
+      longwhile?.carries(crew.aboard?.ownerId) ||
+      castle?.carries(crew.aboard?.ownerId)
+    ) {
       if (!actionWasHeld && (actionHeld || tapped)) say('Not from up here. Get off first.');
     } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
@@ -9681,6 +9744,7 @@ async function start(): Promise<void> {
     }
     harbour?.walk(crew.aboard?.ownerId);
     longwhile?.walk(crew.aboard?.ownerId);
+    castle?.walk();
     for (const one of lineShow?.backs ?? []) {
       if (!one.told) continue;
       if (carriedBy?.id === one.id) line.carry(one.takes);
@@ -9784,6 +9848,7 @@ async function start(): Promise<void> {
     harbour?.update(delta, seconds, player.position);
     longwhile?.update(delta, sky.hour, player.position);
     hearth?.update(delta, player.position);
+    castle?.update(player.position);
     turnSeasons(longwhile?.shift ?? 0, delta);
     seasonPaint.update(player.position);
     lineShow?.update(seconds, performance.now() / 1000, player.position, topBar.bottom + 6);
@@ -9822,6 +9887,7 @@ async function start(): Promise<void> {
           lineShow?.carries(ownerId) ||
           harbour?.carries(ownerId) ||
           longwhile?.carries(ownerId) ||
+          castle?.carries(ownerId) ||
           punts?.carries(ownerId) ||
           lockShow?.holds(ownerId);
         const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
@@ -10826,6 +10892,7 @@ async function start(): Promise<void> {
         : (lineShow?.boardUse(player.position.x, player.position.z) ??
           harbour?.boardUse(player.position.x, player.position.z) ??
           longwhile?.boardUse(player.position.x, player.position.z) ??
+          castle?.boardUse(player.position.x, player.position.z) ??
           hearth?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??

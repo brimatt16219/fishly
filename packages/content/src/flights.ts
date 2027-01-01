@@ -225,6 +225,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'duskquill',
+    line: 'All its windows are lit, and one is yours',
+    seconds: 6,
+    // In over the lane and the court, up the terraces, and round the tallest tower.
+    stops: [
+      [0, 10, 86],
+      [-6, 26, 30],
+      [-22, 62, -44],
+    ],
+  },
+  {
     place: 'rosewater',
     line: 'The sea comes in as far as the front doors',
     seconds: 5.8,
@@ -258,15 +269,6 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   { place: 'open-palm', line: 'Whose hand, nobody says', seconds: 3.6, stops: [[0, 2, -4.5]] },
-  {
-    place: 'skyglass-flats',
-    line: 'The sky, twice',
-    seconds: 4.5,
-    stops: [
-      [-6, 0, 14],
-      [0, 0, -4],
-    ],
-  },
   // Round the rock with the rails, and down to the platform.
   // Up the ropes, and over the edge of the shelf.
   {
@@ -304,28 +306,6 @@ export const FLIGHTS: readonly Flight[] = [
   },
   // Once round the rock, which is the same on every side, and in at the crack.
   // In over the copper crowns, past two of the great trees, and down to the bench.
-  // Along one arm of the chalk, over the squares, and in to the long table.
-  {
-    place: 'brushwork-cove',
-    line: 'Three strokes, and no more',
-    seconds: 4.8,
-    stops: [
-      [-16, 5, -10],
-      [-12, 4, 2],
-      [0, 3, 6],
-    ],
-  },
-  // Round the ring once, and in to the stone.
-  {
-    place: 'lodestone-rock',
-    line: 'Hold on to your buttons',
-    seconds: 4.8,
-    stops: [
-      [12, 6, -6],
-      [-11, 5, -7],
-      [0, 2, 2],
-    ],
-  },
 
   // Between two of the lines, low over the shadows, and up along the bobber.
   {
@@ -356,15 +336,6 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'swallow-porch', line: 'She has shut her mouth', seconds: 3.4, stops: [[0, 1, 2]] },
   { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
   { place: 'unlanded-gate', line: 'How big?', seconds: 3.4, stops: [[0, 1, -2]] },
-  {
-    place: 'lending-rocks',
-    line: 'Back by Thursday',
-    seconds: 3.8,
-    stops: [
-      [0, 6, -1.8],
-      [0, 1, 4],
-    ],
-  },
   { place: 'enough', line: 'And then some', seconds: 3.8, stops: [[-1.4, 1, -2]] },
 ];
 

@@ -71,7 +71,7 @@ export const QUARREL: Hunt = {
   level: 45,
   fish: 'have-it-your-way',
   begins: { by: 'meter', catches: 70, eachMore: 40, rest: 45 },
-  way: { corners: round(600, 300, 14), closed: true, speed: 0.25 },
+  way: { corners: round(740, 310, 14), closed: true, speed: 0.25 },
   stays: 600,
   form: 'together',
   thing: {

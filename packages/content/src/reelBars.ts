@@ -2671,6 +2671,99 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
 
+  // ------------------------------------------------ Duskquill: paper, glass and lamps that lie
+  // An exercise book, and the pen that will not stop.
+  'eternal-student-rod': {
+    rim: 'R',
+    track: 'K',
+    rest: 'J',
+    fill: 'w',
+    grain: 'M',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '.RRRRR/.wwwwR/.wIIwR/.wwwwR/.wIIwR/.wwwwR/.wIIwR/.wwwwR/.wIIwR/.wwwwR/.wIIwR/.wwwwR/.RRRRR',
+    ),
+    crest: [
+      art(
+        '...........WW../.........WWa.../........Wa...../.wwwwwNaawww.../.wIIIIIwwIIw.../.wwwwwwwwwww.../.RRRRRRRRRRR...',
+      ),
+      art(
+        '............WW./..........WWa../.........Wa..../.wwwwwwNaaww.../.wIIIIIIwIIw.../.wwwwwwwwwww.../.RRRRRRRRRRR...',
+      ),
+    ],
+  },
+  // Ivy, and a hook by a door.
+  'as-i-recall-rod': {
+    rim: 'A',
+    track: 'E',
+    rest: 'J',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.ripple,
+    mark: 'm',
+    fish: FISH.long,
+    cap: art(
+      '..AAA./.AaaaA/.AaiaA/.AaaaA/..AAA./.LlLA./..lLA./.LLlA./..LAA./.lLlA./..LLA./..AAA./.AAAAA',
+    ),
+    crest: [
+      art(
+        '...AAAAAAAAA.../..Aa.......aA../..A..MMM.M..A../..A.MMMMMM..A../..A..MMM.M..A../.LA.........AL./lLlLAAAAAAALlLl',
+      ),
+      art(
+        '...AAAAAAAAA.../..Aa.......aA../..A...MMM.M.A../..A..MMMMMM.A../..A...MMM.M.A../.LA.........AL./lLlLAAAAAAALlLl',
+      ),
+    ],
+  },
+  // Three lamps, and one of them means it.
+  'one-of-three-rod': {
+    rim: 'u',
+    track: 'X',
+    rest: 'D',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '...u../..uuu./.uuuuu/..ygy./.ygWgy/.ygWgy/.ygWgy/..ygy./.uuuuu/...u../...u../...u../..uuu./.uuuuu',
+    ),
+    crest: [
+      art(
+        '..u.....u.....u/.uuu...uuu...uu/.gWg...ttt...gW/.ggg...ttt...gg/..u.....u.....u/uuuuuuuuuuuuuuu',
+      ),
+      art(
+        '..u.....u.....u/.uuu...uuu...uu/.ggg...ttt...gg/.gWg...ttt...gW/..u.....u.....u/uuuuuuuuuuuuuuu',
+      ),
+    ],
+  },
+  // A night sky that somebody has left the lid off.
+  'wishful-thinking-rod': {
+    rim: 'G',
+    track: 'x',
+    rest: 'q',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.dots,
+    mark: 'W',
+    fish: FISH.finned,
+    cap: art(
+      '...g../...g../.ggWgg/..gWg./..g.g./.qqqqq/qqWqqq/qqqqWq/qWqqqq/qqqWqq/.qqqqq/..GGG./...G../..GGG.',
+    ),
+    crest: [
+      art(
+        '.W..........g../...........gWg./....W.....y.g../..qqqqqqqyqqq../.qqWqqqyqqqWqq./qqqqqqqqqqqqqqq/GGGGGGGGGGGGGGG',
+      ),
+      art(
+        '.W............./..........g..../....W....gWg.../..qqqqqqyqgqq../.qqWqqyqqqqWqq./qqqqqqqqqqqqqqq/GGGGGGGGGGGGGGG',
+      ),
+      art(
+        '.W............./.........g...../....W...gWg..../..qqqqqyqgqqq../.qqWqyqqqqqWqq./qqqqqqqqqqqqqqq/GGGGGGGGGGGGGGG',
+      ),
+    ],
+  },
+
   // ------------------------------------------------ Longwhile: what the hours are made of
   // One twig, and all four on it: blossom, leaf, maple and frost.
   'all-year-round-rod': {

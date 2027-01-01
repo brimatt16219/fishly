@@ -473,6 +473,10 @@ export const MASTER_LINES: Readonly<Record<string, string>> = {
     'You waited longer than it did. That has not happened to it since the mountain was small.',
   fulgurite:
     'A letter, from the sky, with fins. You have read it so often that it signs with your name.',
+  'second-draft': 'It has crossed out the part where you lost. It was only being fair, it says.',
+  wickerling: 'You blew on it, very gently. It is still lit. You had only wanted to know.',
+  'false-lamp': 'You knock now. It has begun to answer. Neither of you mentions it.',
+  marginalia: 'It says that you are very good at this. It has that from somebody who knows.',
   'turncoat-trout':
     'It put on its best for you: all four at once. It looked dreadful. You said so, kindly.',
   'the-thirteenth-stroke':

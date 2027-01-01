@@ -15,6 +15,7 @@ const COLOURS: Readonly<Record<Enchant['pool'], number>> = {
   strong: PALETTE.sparkAqua,
   bargain: PALETTE.coralRed,
   second: PALETTE.sunGold,
+  unwritten: PALETTE.sparkWhite,
 };
 /** The pool that they swim in: its middle, how far round they go, and the height of its water. */
 const POOL = { x: 3.2, z: 0, wide: 2, deep: 1.35, y: 0.78 } as const;

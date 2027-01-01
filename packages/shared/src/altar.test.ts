@@ -7,8 +7,10 @@ import {
   drawnAfter,
   grottoWalkMap,
   isAwake,
+  lostFor,
   readAltarRequest,
   stillIn,
+  wornAfter,
 } from './altar.ts';
 import { GROTTO_AT, HALL_AT, insideOf, isIndoors } from './hall.ts';
 import { WalkMap } from './walk.ts';
@@ -70,7 +72,31 @@ describe('what the altar gives', () => {
   });
 
   it('puts only the Star Relic in the second slot', () => {
-    expect(ENCHANT_POOLS.map(altarSlot)).toEqual(['first', 'first', 'first', 'second']);
+    expect(Object.fromEntries(ENCHANT_POOLS.map((pool) => [pool, altarSlot(pool)]))).toEqual({
+      plain: 'first',
+      strong: 'first',
+      bargain: 'first',
+      second: 'second',
+      unwritten: 'first',
+    });
+  });
+
+  it('fills both slots with an unwritten one, and names all that goes for it', () => {
+    const [unwritten] = ENCHANTS.filter(({ pool }) => pool === 'unwritten');
+    const [star] = ENCHANTS.filter(({ pool }) => pool === 'second');
+    const [plain] = ENCHANTS.filter(({ pool }) => pool === 'plain');
+    if (!unwritten || !star || !plain) throw new Error('no such enchants');
+    const both = { first: plain.id, second: star.id };
+    expect(lostFor(ENCHANTS, 'unwritten', both)).toEqual({ instead: plain.id, also: star.id });
+    expect(wornAfter(both, 'first', unwritten.id, star.id)).toEqual({ first: unwritten.id });
+    // A Star Relic after it takes it away again; a plain one only takes its place.
+    const one = { first: unwritten.id };
+    expect(lostFor(ENCHANTS, 'second', one)).toEqual({ instead: null, also: unwritten.id });
+    expect(wornAfter(one, 'second', star.id, unwritten.id)).toEqual({ second: star.id });
+    expect(lostFor(ENCHANTS, 'plain', one)).toEqual({ instead: unwritten.id, also: null });
+    // The others stay as they were: each in its slot, and nothing else goes.
+    expect(lostFor(ENCHANTS, 'second', both)).toEqual({ instead: star.id, also: null });
+    expect(wornAfter(both, 'second', 'x', null)).toEqual({ first: plain.id, second: 'x' });
   });
 });
 

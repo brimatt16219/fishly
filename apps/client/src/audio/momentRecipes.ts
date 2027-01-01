@@ -79,7 +79,17 @@ export type MomentEffect =
   | 'momentDud'
   | 'momentMiddle'
   | 'momentKick'
-  | 'momentHeld';
+  | 'momentHeld'
+  | 'momentLine'
+  | 'momentWiped'
+  | 'momentPage'
+  | 'momentEcho'
+  | 'momentThree'
+  | 'momentSafe'
+  | 'momentWrong'
+  | 'momentStar'
+  | 'momentWish'
+  | 'momentShower';
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
@@ -803,6 +813,67 @@ export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Reci
     momentHeld: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 1319, peak: 0.08, decay: 0.5 });
       return tone(kit, out, when + 0.06, { wave: 'sine', from: 1976, peak: 0.06, decay: 0.7 });
+    },
+    // A nib on paper: two short strokes, a little higher with each line.
+    momentLine: (kit, out, when, { note = 1 }) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2400 + note * 200,
+        peak: 0.07,
+        decay: 0.09,
+      });
+      return hiss(kit, out, when + 0.11, {
+        filter: 'bandpass',
+        from: 3000 + note * 200,
+        peak: 0.06,
+        decay: 0.12,
+      });
+    },
+    momentWiped: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'bandpass', from: 1500, to: 700, peak: 0.08, decay: 0.24 }),
+    momentPage: (kit, out, when) => {
+      [523, 659, 784, 1047].forEach((from, i) => {
+        tone(kit, out, when + i * 0.07, { wave: 'triangle', from, peak: 0.08, decay: 0.4 });
+      });
+      return hiss(kit, out, when + 0.3, {
+        filter: 'highpass',
+        from: 1800,
+        to: 3600,
+        peak: 0.05,
+        decay: 0.3,
+      });
+    },
+    // One note, and the same a little later and farther off.
+    momentEcho: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'sine', from: 587, peak: 0.08, decay: 0.4 });
+      tone(kit, out, when + 0.18, { wave: 'sine', from: 587, peak: 0.045, decay: 0.5 });
+      return tone(kit, out, when + 0.36, { wave: 'sine', from: 587, peak: 0.022, decay: 0.6 });
+    },
+    momentThree: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 440, peak: 0.08, decay: 0.16 });
+      tone(kit, out, when + 0.14, { wave: 'triangle', from: 440, peak: 0.08, decay: 0.16 });
+      return tone(kit, out, when + 0.28, { wave: 'triangle', from: 554, peak: 0.08, decay: 0.3 });
+    },
+    momentSafe: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 1400, to: 120, peak: 0.16, decay: 0.4 });
+      return tone(kit, out, when + 0.08, { wave: 'triangle', from: 880, peak: 0.09, decay: 0.6 });
+    },
+    momentWrong: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 3000, to: 900, peak: 0.1, decay: 0.16 });
+      return tone(kit, out, when, { wave: 'square', from: 165, to: 82, peak: 0.07, decay: 0.3 });
+    },
+    momentStar: (kit, out, when) =>
+      tone(kit, out, when, { wave: 'sine', from: 1760, to: 880, peak: 0.05, decay: 0.7 }),
+    momentWish: (kit, out, when, { note = 1 }) => {
+      const from = [784, 988, 1175, 1480][note - 1] ?? 784;
+      tone(kit, out, when, { wave: 'triangle', from, peak: 0.1, decay: 0.4 });
+      return tone(kit, out, when + 0.06, { wave: 'sine', from: from * 2, peak: 0.06, decay: 0.6 });
+    },
+    momentShower: (kit, out, when) => {
+      [1568, 1319, 1175, 988, 1175, 1568].forEach((from, i) => {
+        tone(kit, out, when + i * 0.06, { wave: 'sine', from, peak: 0.07, decay: 0.5 });
+      });
+      return tone(kit, out, when + 0.4, { wave: 'triangle', from: 784, peak: 0.1, decay: 1.1 });
     },
     momentDream: (kit, out, when) => {
       tone(kit, out, when, { wave: 'sine', from: 392, to: 494, peak: 0.07, decay: 0.8 });

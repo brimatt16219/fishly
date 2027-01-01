@@ -5,6 +5,7 @@
  * Nothing reachable from this file may import from `./secret`. A test checks
  * that, and that the client never asks for `@fishly/content/secret`.
  */
+
 import { BELLOWS_FISH } from './fish/bellows.ts';
 import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
 import { BURNISHAW_FISH } from './fish/burnishaw.ts';
@@ -18,6 +19,7 @@ import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { DULLSTONE_FISH } from './fish/dullstone.ts';
+import { DUSKQUILL_FISH } from './fish/duskquill.ts';
 import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
@@ -221,7 +223,16 @@ export type * from './daylightTypes.ts';
 export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
-export { DRINKS, type Drink, drinkPrice, FROM_THE_STRAW, POURERS } from './drinks.ts';
+export {
+  BREWERS,
+  DRINKS,
+  type Drink,
+  drinkPrice,
+  FROM_THE_STRAW,
+  POURERS,
+  SPELL_REST,
+  SPELLS,
+} from './drinks.ts';
 export { EBB, type EbbRules, type EbbTide } from './ebb.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -252,6 +263,7 @@ export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
 export type * from './driftTypes.ts';
+export * from './duskquill.ts';
 export { ENOUGH } from './enough.ts';
 export type * from './enoughTypes.ts';
 export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
@@ -563,6 +575,7 @@ export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROOT_WINDOW } from './rootWindow.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
+export * from './schoolTypes.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
 export * from './seaEvents.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
@@ -877,6 +890,7 @@ export const FISH: readonly FishSpecies[] = [
   ...GRACEFALL_FISH,
   ...LONGWHILE_FISH,
   ...THUNDERHEARTH_FISH,
+  ...DUSKQUILL_FISH,
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,

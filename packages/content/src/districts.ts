@@ -1,5 +1,6 @@
 import { SPOTS as BURN, onBurnishaw } from './places/burnishaw/at.ts';
 import { EVENING_AT, onCrookgable, STACK_AT } from './places/crookgable/at.ts';
+import { SPOTS as DUSK, onDuskquill } from './places/duskquill/at.ts';
 import { SPOTS as GRACE, onGracefall } from './places/gracefall/at.ts';
 import { SPOTS as LORN, onHighlorn } from './places/highlorn/at.ts';
 import { SPOTS as KEEL, onHollowkeel } from './places/hollowkeel/at.ts';
@@ -782,6 +783,90 @@ export const DISTRICTS: readonly District[] = [
     note: 'Where the great rod sends what it catches. The fish stand on end.',
     ...onThunderhearth(84, -44),
     radius: 13,
+  },
+  {
+    id: 'lending-rocks',
+    of: 'duskquill',
+    name: 'The Lending Rocks',
+    note: 'A library on a pile of rock. One book at a time, and bring it back.',
+    ...onDuskquill(DUSK['lending-rocks'].x, DUSK['lending-rocks'].z),
+    radius: 15,
+    trap: [9, 18],
+  },
+  {
+    id: 'brushwork-cove',
+    of: 'duskquill',
+    name: 'Brushwork Cove',
+    note: 'Lay the bones as you think they went. What you have made swims here at night.',
+    ...onDuskquill(DUSK['brushwork-cove'].x, DUSK['brushwork-cove'].z),
+    radius: 20,
+    trap: [0, -22],
+  },
+  {
+    id: 'skyglass-flats',
+    of: 'duskquill',
+    name: 'Skyglass Flats',
+    note: 'Still water that mirrors the sky. See the fish, then cast.',
+    ...onDuskquill(DUSK['skyglass-flats'].x, DUSK['skyglass-flats'].z),
+    radius: 37,
+    trap: [28, 32],
+  },
+  {
+    id: 'lodestone-rock',
+    of: 'duskquill',
+    name: 'Lodestone Rock',
+    note: 'A black stone draws all bobbers to it. Mind what yours goes past.',
+    ...onDuskquill(DUSK['lodestone-rock'].x, DUSK['lodestone-rock'].z),
+    radius: 20,
+    trap: [-18, 28],
+  },
+  {
+    id: 'midnight-oil',
+    of: 'duskquill',
+    name: 'Midnight Oil',
+    note: 'A lane of crooked houses under the wall. Nobody here has ever gone to bed on purpose.',
+    ...onDuskquill(-24, 74),
+    radius: 20,
+  },
+  {
+    id: 'the-outer-court',
+    of: 'duskquill',
+    name: 'The Outer Court',
+    note: 'New students to the lodge, boats to the stable. Not the other way round, please.',
+    ...onDuskquill(-13, 28),
+    radius: 24,
+  },
+  {
+    id: 'the-forecourt',
+    of: 'duskquill',
+    name: 'The Forecourt',
+    note: 'The great orrery goes round here. So does whoever is late.',
+    ...onDuskquill(0, -14),
+    radius: 16,
+  },
+  {
+    id: 'the-castle',
+    of: 'duskquill',
+    name: 'The Castle',
+    note: 'It grew out of the cliff, a tower at a time. Nobody counts them twice and gets the same.',
+    ...onDuskquill(-28, -62),
+    radius: 24,
+  },
+  {
+    id: 'the-lost-wing',
+    of: 'duskquill',
+    name: 'The Lost Wing',
+    note: 'It was shut for repairs once. The key is being looked for.',
+    ...onDuskquill(-82, 0),
+    radius: 20,
+  },
+  {
+    id: 'the-down',
+    of: 'duskquill',
+    name: 'The Down',
+    note: 'A beast came out of the sea and lay down. That was long ago, and the view is good.',
+    ...onDuskquill(67, -30),
+    radius: 16,
   },
 ];
 

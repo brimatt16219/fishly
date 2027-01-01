@@ -1,8 +1,9 @@
-import { DRINKS, drinkPrice, TOWNSFOLK } from '@fishly/content';
+import { DRINKS, drinkPrice, SPELLS, TOWNSFOLK } from '@fishly/content';
 import { type DrinkMessage, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { audit } from '../db/audit.ts';
 import type { Drinks } from './Drinks.ts';
+import type { School } from './School.ts';
 import { type Page, TestPages, until } from './testPages.ts';
 
 /** The drinks, through a real room and a database in memory. */
@@ -97,4 +98,39 @@ describe('a daft drink', () => {
     expect(player?.pose).toBe('');
     await page.leave();
   }, 60_000);
+});
+
+describe('a small spell of the castle school', () => {
+  const [spell] = SPELLS;
+  if (!spell?.spell) throw new Error('No spell');
+  const lesson = spell.spell;
+
+  it('is for whoever passed its lesson, costs nothing, and has to rest', async () => {
+    await rich('drinker-e', 'Speller', 50);
+    const page = await game.join('drinker-e');
+    const { school } = page.server as unknown as { school: School };
+    expect(await ask(page, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'lesson' });
+    school.force(page.seat, [lesson]);
+    await ask(page, { drink: spell.id }, 'drank');
+    expect(page.seat.bag.coins).toBe(50);
+    expect(drinksOf(page).water(page.seat.id, {})).toEqual({ wait: 0.92 });
+    expect(await ask(page, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'rests' });
+    await page.seat.saving;
+    await page.leave();
+    // Leaving and coming back gains nothing.
+    const again = await game.join('drinker-e');
+    (again.server as unknown as { school: School }).school.force(again.seat, [lesson]);
+    expect(await ask(again, { drink: spell.id }, 'refused')).toMatchObject({ problem: 'rests' });
+    await again.leave();
+  }, 60_000);
+
+  it('helps less than any potion, and does not add up with one', () => {
+    for (const { gives, price } of SPELLS) {
+      expect(price).toEqual({ base: 0, level: 0 });
+      if ('daft' in gives) continue;
+      expect(gives.luck ?? 1).toBeLessThan(1.25);
+      expect(gives.wait ?? 1).toBeGreaterThan(0.85);
+      expect(gives.giants ?? 1).toBeLessThan(1.5);
+    }
+  });
 });

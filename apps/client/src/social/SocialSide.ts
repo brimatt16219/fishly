@@ -58,6 +58,9 @@ export interface SocialWorld
   hasEarned: (earn: Earn) => boolean;
   /** Whether nothing is on the line and no other screen is open. */
   isFree: () => boolean;
+  /** The small spells of the castle school that they know, and how one is said. */
+  spells: () => readonly { id: string; name: string }[];
+  saySpell: (id: string) => void;
   /** Calls off a cast and shuts the other panels, unless a fish is on. Says whether it could. */
   makeWay: () => boolean;
   /** Looks for the aquarium of a player, at its doors. */
@@ -142,6 +145,8 @@ export class SocialSide {
         const fish = heaviest();
         if (fish) world.act({ type: 'show', itemId: fish.id, pose });
       },
+      spells: world.spells,
+      saySpell: world.saySpell,
       mayOpen: world.isFree,
       has: world.hasEarned,
       heaviest: () => heaviest()?.grams,

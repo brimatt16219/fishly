@@ -85,10 +85,13 @@ export const POD: PodRules = {
         [730, 980],
       ],
       on: [
-        // East of the ground where the machine harbour will stand, and round it.
-        [575, 345],
-        [500, 440],
-        [470, 700],
+        // Between Duskquill and the Stormcrown Isles, and round Burnishaw.
+        [650, 140],
+        [700, 230],
+        [712, 310],
+        [690, 420],
+        [590, 500],
+        [480, 700],
         [310, 800],
         [180, 900],
       ],

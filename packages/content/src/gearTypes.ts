@@ -127,6 +127,8 @@ export interface GearGives {
   bait?: { kept: number; stronger: number };
   /** Times as many parts. Never relics. */
   parts?: number;
+  /** Times as often a relic, of those that come up beside a fish. The certain one comes no sooner. */
+  relics?: number;
   /** Times as likely, for fish out of the hour, weather or season they like. */
   outOfHours?: number;
   /** In a shoal, what it multiplies the wait by, in place of the shoal's own. */
@@ -197,6 +199,11 @@ export interface GearGives {
   plays?: Instrument;
   /** The kind that was landed on it last is so many times as likely, beside the others of its rarity. */
   refrain?: number;
+  /**
+   * The chance that a fish of these rarities which its player has caught before, and which lives in the
+   * water the line is in, comes in place of a Common one.
+   */
+  recalls?: { chance: number; of: readonly RarityId[] };
   /** After every so many clean catches the next bite takes only `wait` times as long. */
   encore?: { every: number; wait: number };
   /** The chance that a fish which got away in the fight takes the very next hook that comes into its water. */
@@ -425,7 +432,7 @@ export interface Part {
     | { by: 'pit' };
 }
 
-export const ENCHANT_POOLS = ['plain', 'strong', 'bargain', 'second'] as const;
+export const ENCHANT_POOLS = ['plain', 'strong', 'bargain', 'second', 'unwritten'] as const;
 export type EnchantPool = (typeof ENCHANT_POOLS)[number];
 
 /** A small old figure of a fish. Given to the altar, it draws one enchant from its pool. */
@@ -440,6 +447,8 @@ export interface Relic {
   drop: Drop;
   /** What the altar's keeper asks for one, in coins, and from which level. Left out, it is never sold. */
   sold?: { price: number; level: number };
+  /** Only the enchanting table of Duskquill Castle takes it, and the altar does not. */
+  onlyAtTable?: true;
 }
 
 export interface StockRules {

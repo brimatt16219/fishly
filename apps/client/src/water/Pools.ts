@@ -158,7 +158,10 @@ function poolMaterial(): ToonMaterial {
 }
 
 /** Falling water. With `amount`, from 0 to 1, only so many of its strands are there: a fall that comes and goes. */
-export function fallMaterial(amount?: FloatNode): ToonMaterial {
+export function fallMaterial(
+  amount?: FloatNode,
+  colours: Record<keyof typeof FALL_COLORS, number> = FALL_COLORS,
+): ToonMaterial {
   const material = new ToonMaterial({ side: THREE.DoubleSide });
   // Across the sheet in metres, and how far it has dropped.
   const across = uv().x;
@@ -182,11 +185,11 @@ export function fallMaterial(amount?: FloatNode): ToonMaterial {
   const white = bright.max(lip).max(foot);
   material.colorNode = mix(
     mix(
-      mix(colour(FALL_COLORS.body), colour(COLD_FALL.body), cold),
-      mix(colour(FALL_COLORS.streak), colour(COLD_FALL.streak), cold),
+      mix(colour(colours.body), colour(COLD_FALL.body), cold),
+      mix(colour(colours.streak), colour(COLD_FALL.streak), cold),
       streak,
     ),
-    colour(FALL_COLORS.foam),
+    colour(colours.foam),
     white,
   );
   // Its sides are ragged, and wander as it falls.

@@ -532,6 +532,91 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['streak', 'star'], inks: [[0xc8b0ff, WHITE]] },
   },
+  'eternal-student-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['plus', 'dot'],
+        inks: [[0x9fb4ea, WHITE]],
+        count: 3,
+        from: 0.3,
+        to: 0.9,
+        reach: 8,
+        seconds: 3.4,
+        sway: 1,
+      },
+    ],
+    throws: { shapes: ['plus', 'dot'], inks: [[0x9fb4ea, WHITE]] },
+  },
+  'as-i-recall-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot'],
+        inks: [[0xdff0ff, WHITE]],
+        count: 3,
+        from: 0.4,
+        to: 0.9,
+        reach: 10,
+        seconds: 5.2,
+        tilt: 0.5,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xdff0ff, WHITE]] },
+  },
+  'one-of-three-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['plus', 'dot'],
+        inks: [
+          [0xffcf6a, WHITE],
+          [0x6ee0d0, WHITE],
+          [0xffcf6a, WHITE],
+        ],
+        count: 3,
+        from: 0.85,
+        to: 1,
+        reach: 7,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['plus', 'dot'], inks: [[0xffcf6a, WHITE]] },
+  },
+  'wishful-thinking-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['star', 'dot', 'dot'],
+        inks: [
+          [0xffe49a, WHITE],
+          [0x7a8cf0, 0xdfe8ff],
+        ],
+        count: 6,
+        from: 0.6,
+        to: 0.95,
+        reach: 14,
+        seconds: 5,
+        tilt: 0.4,
+      },
+      {
+        motion: 'rise',
+        shapes: ['plus', 'dot'],
+        inks: [[0xffe49a, WHITE]],
+        count: 4,
+        from: 0.2,
+        to: 1,
+        reach: 10,
+        seconds: 3.2,
+        sway: 2,
+      },
+    ],
+    throws: { shapes: ['star', 'plus'], inks: [[0xffe49a, WHITE]] },
+  },
   'all-year-round-rod': {
     power: 1,
     layers: [

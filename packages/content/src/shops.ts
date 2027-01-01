@@ -10,6 +10,7 @@ import { at } from './maps/quayPlaces.ts';
 import { OFFERINGS } from './offerings.ts';
 import { BURNISHAW_COUNTER, BURNISHAW_STAND } from './places/burnishawTale.ts';
 import { above, seen } from './places/dangles/at.ts';
+import { DUSKQUILL_COUNTER, DUSKQUILL_STAND, LEFT_OUT_STAND } from './places/duskquillTale.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
@@ -61,6 +62,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...GRACEFALL_COUNTER, reach: 1.9, person: 'mags-trowel' },
     // Garnet Bellweather's scales, before her stall in Emberwick on Thunderhearth.
     { area: 'lanternquay', ...THUNDERHEARTH_COUNTER, reach: 1.9, person: 'garnet-bellweather' },
+    // Letitia Bodkin's scales, before her shop in the lane of Duskquill.
+    { area: 'lanternquay', ...DUSKQUILL_COUNTER, reach: 1.9, person: 'letitia-bodkin' },
     // Barley Latterday's scales, before the stall on the Threshing Floor of Longwhile.
     { area: 'lanternquay', ...LONGWHILE_COUNTER, reach: 1.9, person: 'barley-latterday' },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
@@ -207,6 +210,26 @@ export const SHOPS: ShopRules = {
       name: 'Left ringing',
       wares: 'far-isles',
       rods: ['twice-in-one-place-rod'],
+      bags: false,
+    },
+    // Beside Letitia Bodkin's shop in the lane of Duskquill.
+    {
+      area: 'lanternquay',
+      ...DUSKQUILL_STAND,
+      reach: 1.8,
+      name: 'Top of no class',
+      wares: 'far-isles',
+      rods: ['eternal-student-rod'],
+      bags: false,
+    },
+    // In the Place Left Out, behind the odd shelf of the High Stacks.
+    {
+      area: 'lanternquay',
+      ...LEFT_OUT_STAND,
+      reach: 1.8,
+      name: 'On no plan',
+      wares: 'far-isles',
+      rods: ['wishful-thinking-rod'],
       bags: false,
     },
     // Beside Barley Latterday's stall on the Threshing Floor of Longwhile.

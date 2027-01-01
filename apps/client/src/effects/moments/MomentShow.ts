@@ -109,6 +109,10 @@ const STONE = { flies: 1.5, high: 2.6, out: 1.5, sinks: 0.5 };
 const STORM = { waits: 6, over: 3.3, strikes: 0.34, stays: 1.5 };
 const TEMPEST = { over: 3.5, stays: 4, strikes: 0.36 };
 const BOMB = { lies: 1.6, out: 0.7 };
+const PAGE = { over: 2.1, stays: 6 };
+const PALE = { stays: 1.5, round: 1.1 };
+const BEAMS = { apart: 1.7, warns: 2.2, strikes: 0.5 };
+const WISH = { falls: 1.1, from: 7, stays: 2.4, out: 1.2 };
 const ANSWER = { stays: 3.2, over: 1.5 };
 const HALF = { stays: 8, over: 2.9 };
 const WHIRL = { stays: 4.4, size: 1.9, shuts: 0.5 };
@@ -301,6 +305,18 @@ export class MomentShow {
         this.sound(n === 2 ? 'momentHeld' : 'momentKick', here, isOwn);
         if (n === 2) this.flash(here, GLASS_GREEN, 12);
         else this.options.splash(here.bobber.x, here.bobber.z, 14, 1.8);
+        break;
+      case 'lines':
+        this.page(who, n, here, isOwn);
+        break;
+      case 'echo':
+        this.pale(who, here, isOwn);
+        break;
+      case 'three':
+        this.beams(who, n, here, isOwn);
+        break;
+      case 'stars':
+        this.wishes(who, n, here, isOwn);
         break;
       case 'eclipse':
         this.eclipse(who, n, here, isOwn);
@@ -497,6 +513,148 @@ export class MomentShow {
     this.options.splash(x, z, 30, 2.8);
     this.spray(x, y + 0.4, z, 26, FIRE, { up: 3, out: 2.6 });
     if (isOwn) this.options.shake(2, 0.18);
+  }
+
+  /** A sheet of paper stands over the bobber, with one more line on it each time; once it is full it rolls up in gold. */
+  private page(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    for (const one of this.live.filter((live) => live.who === who && live.kind === 'lines')) {
+      this.drop(one);
+    }
+    this.sound(n === 0 ? 'momentWiped' : n < 9 ? 'momentLine' : 'momentPage', at, isOwn, {
+      note: n,
+    });
+    if (n === 0) return;
+    const isFull = n === 9;
+    this.add(
+      who,
+      'lines',
+      'moment-page',
+      isFull ? 4 : Math.min(3, n - 1),
+      PAGE.stays,
+      at,
+      (live) => {
+        if (isFull && live.lasts > 1.3) live.lasts = 1.3;
+        const { bobber } = live.at;
+        const pops = 1 + Math.max(0, 0.16 - live.age) * 1.4;
+        const goes = share((live.lasts - live.age) / 0.3);
+        const up = isFull ? live.age * 0.8 : 0;
+        const over = this.level(bobber) + PAGE.over + up + Math.sin(this.seconds * 1.6) * 0.07;
+        live.object.position.set(bobber.x, over, bobber.z);
+        this.faces(live.object);
+        live.object.scale.setScalar(Math.max(0.01, pops * goes));
+      },
+    );
+    if (!isFull) return;
+    const { x, y, z } = at.bobber;
+    this.flash(at, SUNNY, 14);
+    this.spray(x, y + 1.6, z, 20, SUNNY, { up: 1.8, out: 1.9 });
+  }
+
+  /** What it remembers comes up and swims once round the bobber, so pale that one sees through it. */
+  private pale(who: string, at: AtTheReel, isOwn: boolean): void {
+    if (this.live.some((one) => one.who === who && one.kind === 'echo')) return;
+    this.sound('momentEcho', at, isOwn);
+    this.options.ripple(at.bobber.x, at.bobber.z);
+    this.add(who, 'echo', 'moment-pale', 0, PALE.stays, at, (live, delta) => {
+      const { bobber } = live.at;
+      const t = live.age / live.lasts;
+      const angle = t * Math.PI * 2;
+      const high = Math.sin(t * Math.PI) * 0.7;
+      live.object.position.set(
+        bobber.x + Math.cos(angle) * PALE.round,
+        this.level(bobber) + high,
+        bobber.z + Math.sin(angle) * PALE.round,
+      );
+      live.object.rotation.y = -angle - Math.PI / 2;
+      live.object.scale.setScalar(Math.max(0.01, Math.min(1, high * 2.4)));
+      if (random() < delta * 14 * this.options.sparks.share) this.mote(live.object, GHOST);
+    });
+  }
+
+  /** Three rings of light on the water; two of them become a blow, and in the third it stays quiet. */
+  private beams(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const all = this.live.filter((one) => one.who === who && one.kind === 'three');
+    const stand = (i: number, variant: number, lasts: number): void => {
+      this.add(who, 'three', 'moment-beam', variant, lasts, at, (live) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const off = (i - 1) * BEAMS.apart;
+        const x = bobber.x + right.x * off;
+        const z = bobber.z + right.z * off;
+        live.object.position.set(x, this.level(bobber) + 0.04, z);
+        this.faces(live.object);
+        const t = live.age / live.lasts;
+        if (variant === 0) live.object.scale.setScalar(out(live.age / 0.25));
+        else live.object.scale.set(Math.max(0.01, 1 - t * 0.9), 1, Math.max(0.01, 1 - t * 0.9));
+      });
+    };
+    for (const one of all) this.drop(one);
+    if (n === 0) {
+      this.sound('momentThree', at, isOwn);
+      for (const i of [0, 1, 2]) stand(i, 0, BEAMS.warns);
+      return;
+    }
+    const isSafe = n === 1;
+    this.sound(isSafe ? 'momentSafe' : 'momentWrong', at, isOwn);
+    // The bobber is at the middle one: for whoever was right that one is safe, and else one beside it.
+    const safe = isSafe ? 1 : 2;
+    for (const i of [0, 1, 2]) stand(i, i === safe ? 2 : 1, BEAMS.strikes);
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    if (isSafe) this.spray(x, y + 0.4, z, 16, LIGHTS, { up: 2.4, out: 1.4 });
+    if (n === 2) this.options.splash(x, z, 14, 1.8);
+    if (isOwn && n !== 3) this.options.shake(1, 0.12);
+  }
+
+  /** A star comes down out of the sky beside the bobber and floats there. The last brings all the others. */
+  private wishes(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const falls = (dx: number, dz: number, waits: number, stays: number): void => {
+      const lasts = waits + WISH.falls + stays;
+      this.add(who, 'stars', 'moment-wish', 0, lasts, at, (live, delta) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const t = share((live.age - waits) / WISH.falls);
+        const left = (1 - t) * WISH.from;
+        // Down in a slant from the upper left, as they are drawn.
+        const aside = dx - left * 0.55;
+        live.object.position.set(
+          bobber.x + right.x * aside + right.z * dz,
+          this.level(bobber) + 0.25 + left + (t === 1 ? Math.sin(this.seconds * 3) * 0.05 : 0),
+          bobber.z + right.z * aside - right.x * dz,
+        );
+        this.faces(live.object);
+        const goes = share((live.lasts - live.age) / 0.25);
+        live.object.scale.setScalar(live.age < waits ? 0.01 : Math.max(0.01, goes));
+        if (t < 1 && t > 0 && random() < delta * 40 * this.options.sparks.share) {
+          this.mote(live.object, SUNNY);
+        }
+      });
+    };
+    if (n === 0) {
+      this.sound('momentStar', at, isOwn);
+      falls(WISH.out, 0, 0, WISH.stays);
+      return;
+    }
+    for (const one of this.live.filter((live) => live.who === who && live.kind === 'stars')) {
+      this.drop(one);
+    }
+    const { x, y, z } = at.bobber;
+    this.options.ripple(x, z);
+    if (n < 9) {
+      this.sound('momentWish', at, isOwn, { note: n });
+      this.spray(x, y + 0.5, z, 14, SUNNY, { up: 2.2, out: 1.6 });
+      return;
+    }
+    this.sound('momentShower', at, isOwn);
+    this.flash(at, SUNNY, 18);
+    this.spray(x, y + 0.6, z, 26, SUNNY, { up: 3, out: 2.4 });
+    if (isOwn) this.options.shake(1, 0.14);
+    // They come in a wide ring, one after another.
+    for (let i = 0; i < 7; i++) {
+      const angle = i * 2.4;
+      const off = 0.9 + i * 0.32;
+      falls(Math.cos(angle) * off, Math.sin(angle) * off, i * 0.12, 0.5);
+    }
   }
 
   /** The post: a parcel comes down on a sheet of paper, and is blown past to the shore. */
@@ -1824,7 +1982,8 @@ export class MomentShow {
   ): void {
     // Until its file is here, the sparks, the splash and the sound are all there is.
     if (!this.options.models.has(model) || !this.options.models.ready(model)) return;
-    const object = this.options.models.spawn(model, version);
+    // Lightning and stars are as bright at noon as at night, where the glass of a lamp is dull by day.
+    const object = this.options.models.spawn(model, version, undefined, true);
     // Without a shadow: it would lie on the water as a hole.
     object.traverse((one) => {
       one.castShadow = false;

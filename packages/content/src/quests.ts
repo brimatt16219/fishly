@@ -48,6 +48,7 @@ import { BRUSHWORK_QUESTS } from './places/brushworkFolk.ts';
 import { BURNISHAW_QUESTS } from './places/burnishawTale.ts';
 import { COPPERWOOD_QUESTS } from './places/copperwoodFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
+import { DUSKQUILL_QUESTS } from './places/duskquillTale.ts';
 import { EBB_QUESTS } from './places/ebbFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { ENOUGH_QUESTS } from './places/enoughFolk.ts';
@@ -1217,6 +1218,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...GRACEFALL_QUESTS,
   ...LONGWHILE_QUESTS,
   ...THUNDERHEARTH_QUESTS,
+  ...DUSKQUILL_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
   ...LASH_TALES,

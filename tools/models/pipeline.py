@@ -318,10 +318,16 @@ MODULES = (
     "place_thunderhearth_things",
     "place_thunderhearth_folk",
     "place_thunderhearth_gear",
+    "place_duskquill_gear",
+    "place_duskquill_folk",
+    "place_duskquill",
+    "place_duskquill_castle",
+    "place_duskquill_things",
     "inside_glass_engine",
     "inside_the_hush",
     "inside_longwhile",
     "inside_thunderhearth",
+    "inside_duskquill",
     "rod_moments",
 )
 COLLECTION = "Fishly models"

@@ -1115,3 +1115,51 @@ def bomb(m, v):
     m.box(0.05, 0.3, 0.05).tilt(z=-28).at(0.02, 0.88, 0).paint("boxWoodLight")
     m.ball(0.11, 0).at(0.17, 1.08, 0).paint("sunGold").use("lamp")
     m.ball(0.07).at(-0.16, 0.5, 0.34).paint("sparkWhite")
+
+
+@moment("page", 5)
+def page(m, v):
+    """The page of Eternal Student, 1.3 m high, seen from +z: one line more in each version, and in the last a gold star at the end."""
+    m.loft([[(-0.5, 0.0, z), (0.5, 0.03, z), (0.52, 1.28, z), (-0.48, 1.3, z)] for z in (-0.03, 0.03)]).paint("porcelain").use("glow")
+    m.box(0.92, 0.05, 0.05).at(0.02, 1.27, 0.03).paint("paintRed")
+    for i in range(min(4, v + 1)):
+        long = (0.72, 0.6, 0.76, 0.42)[i]
+        m.box(long, 0.07, 0.03).at(-0.38 + long / 2, 1.02 - i * 0.22, 0.05).paint("nightViolet")
+    if v == 4:
+        star = [(math.sin(math.tau * k / 10) * (0.2 if k % 2 == 0 else 0.09), math.cos(math.tau * k / 10) * (0.2 if k % 2 == 0 else 0.09)) for k in range(10)]
+        m.loft([[(x + 0.3, y + 0.3, z) for x, y in star] for z in (0.04, 0.1)]).paint("sunGold").use("lamp")
+
+
+@moment("pale")
+def pale(m, v):
+    """What As I Recall remembers: a pale fish of light, 1.2 m long, its nose towards +x."""
+    m.loft([[(x, y * s, z * s) for y, z in ((0.0, -0.1), (0.2, 0.0), (0.0, 0.1), (-0.2, 0.0))] for x, s in ((-0.36, 0.25), (-0.05, 0.9), (0.25, 1.0), (0.6, 0.12))]).paint("spiritPale").use("glow")
+    for y in (0.2, -0.2):
+        m.loft([[(-0.34, 0.0, z), (-0.66, y * 1.3, z), (-0.52, y * 0.3, z)] for z in (-0.02, 0.02)]).paint("ghostCloth").use("glow")
+    m.loft([[(0.3, 0.16, z), (-0.02, 0.36, z), (-0.14, 0.15, z)] for z in (-0.02, 0.02)]).paint("ghostCloth").use("glow")
+    m.ball(0.035, 0).at(0.4, 0.04, 0.07).paint("nightViolet")
+
+
+@moment("beam", 3)
+def beam(m, v):
+    """One of the three places of One of Three: 0 a ring of light on the water, 1 a blow that comes down in it, 2 the lamp that is true."""
+    colour = ("lantern", "paintRed", "spiritPale")[v]
+    m.lathe([(0.5, 0.0), (0.64, 0.03), (0.5, 0.06)], 12).paint(colour).use("lamp")
+    if v == 1:
+        m.lathe([(0.34, 0.0), (0.26, 1.1), (0.4, 2.5)], 8).paint("emberMid").use("lamp")
+        m.lathe([(0.2, 0.0), (0.12, 1.25), (0.24, 2.58)], 6).paint("sparkWhite").use("lamp")
+    if v == 2:
+        m.cylinder(0.05, 0.7, 6).at(0, 0.0, 0).paint("iron")
+        m.ball(0.2).at(0, 0.86, 0).paint("sparkWhite").use("lamp")
+        m.lathe([(0.24, 0.0), (0.02, 0.2)], 6).at(0, 1.02, 0).paint("iron")
+
+
+@moment("wish")
+def wish(m, v):
+    """A falling star of Wishful Thinking, 0.8 m across, seen from +z, with a tail that runs up to the left."""
+    star = [(math.sin(math.tau * k / 10) * (0.4 if k % 2 == 0 else 0.18), math.cos(math.tau * k / 10) * (0.4 if k % 2 == 0 else 0.18)) for k in range(10)]
+    m.loft([[(x * s, y * s, z) for x, y in star] for z, s in ((-0.12, 0.3), (0.0, 1.0), (0.12, 0.3))]).paint("sunGold").use("lamp")
+    m.ball(0.12, 0).at(0, 0, 0.08).paint("sparkWhite").use("lamp")
+    for off, long, colour in ((-0.14, 1.0, "crownGoldLight"), (0.02, 1.5, "sparkWhite"), (0.16, 0.8, "crownGoldLight")):
+        a = (off - 0.05, 0.2 + off * 0.4)
+        m.loft([[(a[0] - 0.05, a[1] - 0.03, z), (a[0] + 0.05, a[1] + 0.05, z), (a[0] - long * 0.5, a[1] + long * 0.86, z)] for z in (-0.02, 0.02)]).paint(colour).use("glow")

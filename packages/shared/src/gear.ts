@@ -146,6 +146,10 @@ export interface Gear {
   baitKept: number;
   baitStronger: number;
   parts: number;
+  /** Times as often a relic. */
+  relics: number;
+  /** The chance that a fish of these rarities, caught before, comes in place of a Common one. */
+  recalls: GearGives['recalls'];
   /** Times as many Tiny ones, and as many of the fish that somebody asked for. */
   tinies: number;
   asked: number;
@@ -192,11 +196,14 @@ export const MOST_GEAR = {
   giants: 4,
   second: 0.25,
   parts: 3,
+  relics: 2,
   stir: 2,
   start: 0.4,
   nap: 4,
   hold: 0.6,
 } as const;
+/** A rod and what it wears at most double the XP. Charms, pets and the like come on top, as they always did. */
+export const MOST_ROD_XP = 2;
 
 type Of = (gives: GearGives) => number | undefined;
 const times = (all: readonly GearGives[], of: Of): number =>
@@ -257,7 +264,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const pet = [...(worn.pet ? [worn.pet] : []), ...(worn.clothes ?? [])].map((gives) => ({
     gives,
   }));
-  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
+  const givenBy = ({ gives }: { gives?: GearGives | undefined }): GearGives[] =>
     gives
       ? givesNow(
           gives,
@@ -271,8 +278,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
           at.season,
           at.sky.id,
         )
-      : [],
-  );
+      : [];
+  const onRod = [rod, ...enchants].flatMap(givenBy);
+  const all = [...onRod, ...[...charms, ...(bait ? [bait] : []), ...pet].flatMap(givenBy)];
   for (const { pieces } of [...all]) {
     const now = pieces && pieceNow({ pieces }, kept);
     if (now) all.push(now.gives);
@@ -386,7 +394,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     ],
     shiny,
     blessed,
-    xp: times(all, (gives) => gives.xp),
+    xp:
+      times(all, (gives) => gives.xp) *
+      Math.min(1, MOST_ROD_XP / times(onRod, (gives) => gives.xp)),
     heavier: Math.min(
       MOST_GEAR.heavier,
       times(all, (gives) => gives.heavier) *
@@ -407,6 +417,11 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     knock: times(all, (gives) => gives.knock),
     baitKept: 1 - (1 - baitKept(loadout)) * times(all, (gives) => 1 - (gives.bait?.kept ?? 0)),
     baitStronger: stronger,
+    relics: Math.min(
+      MOST_GEAR.relics,
+      times(all, (gives) => gives.relics),
+    ),
+    recalls: all.find((gives) => gives.recalls)?.recalls,
     parts: Math.min(
       MOST_GEAR.parts,
       times(all, (gives) => gives.parts),

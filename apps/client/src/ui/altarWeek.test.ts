@@ -43,10 +43,10 @@ describe('what is said at the altar', () => {
     const left = stillToCome('clay-relic', new Set(), { first: 'quicktide' });
     expect(left).toHaveLength(28);
     const quicktide = ENCHANTS.find(({ id }) => id === 'quicktide');
-    const lines = warningLines('clay-relic', 'Reefheart Rod', left, quicktide);
+    const lines = warningLines('clay-relic', 'Reefheart Rod', left, quicktide ? [quicktide] : []);
     expect(lines[0]).toContain('one of 28 plain enchants on your Reefheart Rod');
     expect(lines[1]).toBe('It takes the place of Quicktide, which is gone for good.');
-    expect(warningLines('clay-relic', 'Reefheart Rod', left, undefined)).toHaveLength(1);
+    expect(warningLines('clay-relic', 'Reefheart Rod', left, [])).toHaveLength(1);
   });
 
   it('counts the minutes until dusk by the clock of the game', () => {
