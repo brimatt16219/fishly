@@ -3,6 +3,7 @@ import {
   INSIDE_ROOMS,
   type LineHook,
   type LineId,
+  type LineLeg,
   type LineRules,
 } from '@fishly/content';
 import {
@@ -146,6 +147,8 @@ export class LineShow {
   private readonly had = new Set<string>();
   /** The car they are on, and what was last said of it. */
   private own: CarBack | undefined;
+  /** The stretch the player was last carried along. */
+  private lastLeg: LineLeg | undefined;
   private saidLeg = 0;
   private saidStop = '';
   /** The line they last asked to get on. */
@@ -204,7 +207,8 @@ export class LineShow {
       case 'off': {
         this.had.clear();
         const words = this.words(message.line);
-        const ends = this.own?.track.leg(this.own.along.leg)?.ends;
+        const ends = this.lastLeg?.ends;
+        this.lastLeg = undefined;
         say((message.arrived ? (ends ?? words?.arrives) : words?.left) ?? '', 6);
         break;
       }
@@ -428,6 +432,8 @@ export class LineShow {
         back.along = then.leg === told.car.leg ? { leg: then.leg, s: then.s + back.off } : then;
       }
     }
+    // By the time the room says that one has arrived, the car is gone: its last stretch is kept.
+    if (this.own?.told) this.lastLeg = this.own.track.leg(this.own.along.leg);
     const { own, chase } = this;
     const chased = own?.told?.car.chase;
     chase?.walk(own && chased && this.raftOf(own, chased, now), delta);

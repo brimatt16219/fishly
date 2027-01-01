@@ -2324,7 +2324,7 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 
 | Rod                        | Level | Lure / luck / Control / Calm / kg | Coins / XP an hour | Its way                           |
 | -------------------------- | ----- | --------------------------------- | ------------------ | --------------------------------- |
-| Up All Night, showpiece    | 146   | 94 / 332 / 34 / 34 / 200,000      | 29,490 / 27,520    | 3,400,000 coins in the Last Light |
+| Up All Night, showpiece    | 146   | 90 / 340 / 34 / 34 / 200,000      | 29,110 / 27,520    | 3,400,000 coins in the Last Light |
 | Not That Way, shop         | 68    | 72 / 178 / 28 / 29 / 24,000       | 15,570 / 19,240    | 290,000 coins at Wendeline Murk's |
 | For Better or Worse, tale  | 108   | 86 / 258 / 30 / 31 / 92,000       | 21,930 / 21,900    | For Better or Worse, the tale     |
 | On Second Thoughts, errand | 90    | 80 / 236 / 31 / 32 / 48,000       | 17,610 / 20,120    | On Second Thoughts, an errand     |
