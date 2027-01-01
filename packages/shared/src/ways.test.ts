@@ -31,6 +31,7 @@ const FINISHED = [
   'gracefall',
   'longwhile',
   'nodaway',
+  'glowering',
 ];
 const walk = new WalkMap(SEA_MAP);
 const island = (id: string) => {

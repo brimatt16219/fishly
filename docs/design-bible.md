@@ -508,6 +508,61 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **The tale,** Do Not Wake It (level 205, seven steps). Something is asleep in the rock, and has kicked its blanket off. An ear to the rock; quiet, a light and a supper from the old places; the four pieces of the blanket from the drifting rocks; Ottoline sews them; tucked in, and three clean catches in the Hollow without waking it. It pays Loose Ends, 14,000 coins and 21,000 XP. What sleeps there is never seen and never named.
 - **Five fish,** one very rare. **Four rods** as in the table.
 
+#### Glowering, the high cliffs with their caverns (theme decided 2026-12-31; the name and everything below "Decided" proposed)
+
+**Decided by the owner, 2026-12-31:** luminescent caverns "with glowing and bright crystals, with vibrant, luminescent colors"; and again: "i really want to put emphasis on deep, intricite caves with beautiful lumniscent and crystals". So the caves are the island and the outside is their shell: they go down at least four levels, the most beautiful one lies at the very bottom, they are a network and no row of rooms, and they hold many kinds of light. The landmark: one crystal as tall as a tower in the sea cave that one sails into. To use: chains of light that open doors, a cart on rails with switches, water that lights up at every step and cast, and a crystal of one's own that grows over several days. The candles of Candlemouth keep a quarter. Four rods as in the table of "Rods with a moment". The name and everything else here is **proposed**. Task 5.143.
+
+```
+  N          the crown 50 m (nobody climbs it)          SECTION, from the way in down to the last light
+        .--=========================--.
+      .'   .--------------------.  ()  '-. Weeps         +24  Brow   +12 the open lake (The Overlock)
+     /    (  THE BROW 24 m  (o)  )==[]==\ ()()                 |(o) one looks down
+    |  17  '------------------'  17  \ 11 \ ()      ___________|____________________________________
+    |   []=     sheer face  |~|fall   '--.6 \      +2 | VIOLET NAVE==WET CURTAIN  UNPICKED   candle
+  W | 11   .---------------------.        |  | E       |    |  \      (behind     GARDEN      halls
+    | []  /   ring   A            \  THE  |  |         |    |   \      the fall)  /  |  \       |
+    |  6  |        PILOT LIGHT    |  OVERLOCK          -8 |  WINDING WELL--EGG   /   |   POINTS==cart
+    | PRICKLES       46 m        /  (tub, lake)          |   ((  ))---BREATHE-IN  DAMP       |  \
+     \  []==\                   /\  '--------'       -16 |    ((  ))         \   PARLOUR====='   WRONG
+      CANDLE \   ==landing     /  \  LONG LIP             |  LIT SHALLOWS=====----'   |          SIDING
+      MOUTH    UNDERLEDGE   (arch)  \                 -26 |   ~~raft~~ DARK REACH ~~~ CROSSED BEAMS
+       '-slit-'-- beach --'     \ way in               -40 |            \____ THE LAST LIGHT ____/
+                          S                                 (a lift from there up to the Pilot Light)
+```
+
+- **Where:** round (-618, -72), radius 117, where Candlemouth lay. The Overlock came over from (672, -120). **Levels:** 35 to 115 by its old places; what is new is for 65 to 150.
+- **Made way for it:** the Lantern Drift passes south of the island, and one spot of Doubtful Isle moved from -600, 120, which would now lie in that way, to -510, 240.
+- **Outside, the shell:** dark cliffs in the shape of a horseshoe, 24 m high with a crown of 50 m, round a sea cave whose roof came down long ago. One sails in under an arch. **The Pilot Light,** 46 m of crystal, stands in the water there. Quarters: the landing inside the cave, Underledge (a village that has never bought a lamp), the Prickles, the Brow with a hole that one looks down into the Nave by, the Weeps (water in three steps), the Long Lip with one foot of the arch, Candlemouth, The Overlock.
+- **Thirteen caverns under it,** beside the five halls of candles and the open lake. Each has its own family of colours, a crystal of its own shape, and its own water. The way into each wears the colour of where it leads.
+
+| Cavern               | Depth | Colours                       | Its crystal, and what else shines                      | How one gets there                                         |
+| -------------------- | ----- | ----------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| The Violet Nave      | +2    | violet, magenta, ice          | columns as in a cathedral; a shaft of day; a dark well | the ring of the sea cave; the Well; the Garden             |
+| The Wet Curtain      | 0     | deep blue, amber              | sheets that hang; veins of amber; falls                | behind the long fall outside; the Nave; the Well           |
+| The Unpicked Garden  | -2    | rose, coral, pale green       | flowers of thin plates; moss; moths                    | the Prickles; the Nave; a slide down to the Parlour        |
+| The Points           | -6    | amber, copper, teal           | cubes; lamps that carts rub alight                     | Underledge; the cart                                       |
+| The Winding Well     | -8    | from violet to teal           | needles, down a shaft with a stair round it            | the Nave and the Curtain at its top, three doors below     |
+| The Inside of an Egg | -8    | gold in a grey shell          | a geode that one stands in                             | a crawl off the Well, easily missed                        |
+| The Breathe-In       | -12   | green, turning teal           | a tight, winding passage of points; glowing moss       | the Well; it opens on a ledge high over the Shallows       |
+| The Damp Parlour     | -14   | leaf green, gold, pink        | mushrooms as high as houses, hanging threads           | the slide; the Breathe-In; the cart                        |
+| The Lit Shallows     | -20   | teal, aqua, lime              | shelves like open books; water that answers every step | the foot of the Well; the Parlour; a ladder to Candlemouth |
+| The Wrong Siding     | -18   | fire red, orange              | opal in one lump                                       | only by the cart, with both points thrown                  |
+| The Dark Reach       | -26   | ink blue, pale green stars    | threads of small lights over a black river             | only by water, on a raft from the Shallows                 |
+| The Crossed Beams    | -32   | ice white, pale gold          | beams as thick as houses that one walks along          | the raft; a long stair from the Shallows                   |
+| The Last Light       | -40   | all of them, green and violet | the root of the Pilot Light, and an aurora in the rock | a door in the Beams that only a chain of light opens       |
+
+- **One feels the depth:** the Brow has a hole with the Nave under it, the Well winds down round its own shaft with the Shallows shining up from below, the Breathe-In opens on a ledge over a hall, and under the Beams there is nothing but the glow of the last cave.
+- **Loops and short cuts:** the way back is never the way there. The ladder from the Shallows to a hatch near Candlemouth and the cage from the Last Light to the landing open from their far side, and stay open for whoever has opened them.
+- **Chains of light:** a crystal that is touched glows for a while and sounds its note, and light goes on from one to the next if it is near enough. A whole chain from a source to a door opens the door for everybody near. An easy one in the Garden opens a slide down to the Parlour, by either of two ways round; a hard one in the Beams opens the way to the Last Light, and whoever begins it with the two stones of ice, which are out again after 15 seconds, comes too late. No tune and no order: it is about which stones to choose.
+- **The cart** goes round from the Points by the Parlour and back. Two switches lie on its way, and whoever rides throws them. One pair of positions leads to the Wrong Siding.
+- **Water that answers:** in the Lit Shallows every step and every cast sends out a ring of light, and lights wander where fish are. They are drawn by the page alone and say nothing of what bites.
+- **A crystal of one's own** grows in the Unpicked Garden over five days by the clock of the room. It never dies. Each day its owner may feed it one colour, and at the end it becomes a lamp for the house, in one of several shapes.
+- **Fish:** in nearly every cave a water with a look of its own, the rarest in the last.
+- **The map of the caves:** the small map shows the rock cut open. A cave one has been in is drawn in its own light, one that a known cave leads to is a grey shape, and of the others there is nothing.
+- **Life:** moths of light, newts and crabs that light up when somebody passes, drips that ring on the water, nets of light on the walls near it.
+- **People:** Wendeline Murk of Underledge, who sells no lamps, Orson Truckle at the Points, Primrose Greenaway in the Garden, Cosmo Penhallow and Idony Bray. **The tale** For Better or Worse: two lights that wrote to each other from opposite ends of the rock. **Errands:** Lights Out and On Second Thoughts. Two hidden places, and two short cuts that count as such.
+- **Eight fish,** all with a light of their own, from the Dimlet, which is in every cave, to one that lives in the Last Light alone.
+
 #### Duskquill, the castle school (theme decided 2026-12-31; the name and what is marked so proposed)
 
 **Decided by the owner, 2026-12-31,** in place of the library of giant books, which was built, seen and turned down:
@@ -2356,6 +2411,20 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Stand Back** lays a bomb where the bar is, with the second key. It goes off 1.1 seconds later, and a fish near it is stopped and 1.6 seconds of progress are won. One that hits nothing costs nothing.
 - **Touch and Go** has hardly any bar, and its fish kicks aside; whoever still has it when it comes back wins 1.7 seconds. A stand-in lands only 23% of its catches clean and so has little XP by it. It pays in coins, heavy fish, second fish and a coat of its own, struck glass.
 - **Happy Medium** counts only the middle of its bar, which grows from 30% to 92% of it for as long as the fish is minded.
+
+**Built, the four of Glowering** (task 5.143; the four kinds decided, names, levels, ways and numbers proposed), an hour in Mistmere Fen by `pnpm places rods`, where Twice in One Place brings 28,150 coins and 27,320 XP, the Slowfrost Rod 22,920 and 18,600:
+
+| Rod                        | Level | Lure / luck / Control / Calm / kg | Coins / XP an hour | Its way                           |
+| -------------------------- | ----- | --------------------------------- | ------------------ | --------------------------------- |
+| Up All Night, showpiece    | 146   | 88 / 340 / 34 / 34 / 200,000      | 31,190 / 28,430    | 3,400,000 coins in the Last Light |
+| Not That Way, shop         | 68    | 72 / 178 / 28 / 29 / 24,000       | 15,570 / 19,240    | 290,000 coins at Wendeline Murk's |
+| For Better or Worse, tale  | 108   | 86 / 258 / 30 / 31 / 92,000       | 21,930 / 21,900    | For Better or Worse, the tale     |
+| On Second Thoughts, errand | 90    | 80 / 236 / 31 / 32 / 48,000       | 17,610 / 20,120    | On Second Thoughts, an errand     |
+
+- **Up All Night** hangs a curtain of northern lights over the water for every 1.6 seconds that the fish is held, up to three. Each has every second on the fish count for a quarter more, and a slip puts one out. With all three the sky is full: the fish stops for a second, and for four seconds none goes out.
+- **Not That Way** shuts two gates on either side of a fish that has been held for 3.4 seconds. It cannot get out for two seconds, which are worth one more.
+- **For Better or Worse** lays a spell on the track every 2.6 seconds. A round, green one is worth a second on the fish and stops it for half a second; a thorny one costs 0.8 seconds and is let go by. They differ in shape and not by colour alone.
+- **On Second Thoughts** is cross for four seconds after a slip: its bar is a quarter narrower, and every second counts 1.75 times.
 
 **Built, the four of Duskquill** (task 5.143; the four kinds decided, names, levels, ways and numbers proposed), on the Midway Isles again, where the Slowfrost Rod brings 18,800 and Dark at Noon 21,040:
 

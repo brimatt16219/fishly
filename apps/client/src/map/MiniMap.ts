@@ -33,6 +33,15 @@ export interface MiniMapNow extends Spot {
   isAboard: boolean;
 }
 
+/** What the small map shows of a place under the ground, where the sea chart would show open sea. */
+export interface UnderMap {
+  covers(x: number, z: number): boolean;
+  nameAt(x: number, z: number): string;
+  /** The picture changes when this does. */
+  keyAt(x: number, z: number, across: number): string;
+  paint(image: ImageData, x: number, z: number): void;
+}
+
 /**
  * The small map under the buttons at the top right. It is painted only when something on it has
  * moved by a whole pixel or the view has turned by a step, and its ground is drawn afresh only at
@@ -41,6 +50,8 @@ export interface MiniMapNow extends Spot {
 export class MiniMap {
   readonly element = document.createElement('div');
   way: MinimapChoice = 'turns';
+  /** Set once: the caves that have a chart of their own. */
+  under: UnderMap | undefined;
   /** Where it is on the screen, in CSS pixels, while it is shown. */
   box: { left: number; right: number; top: number; bottom: number } | undefined;
   /** How often it was painted, for measuring. */
@@ -103,6 +114,10 @@ export class MiniMap {
       this.box = undefined;
       return;
     }
+    if (this.under?.covers(now.x, now.z)) {
+      this.showUnder(this.under, now, this.image, seconds);
+      return;
+    }
     const { all } = this;
     if (this.version !== all.version) {
       this.version = all.version;
@@ -131,6 +146,22 @@ export class MiniMap {
     if (key === this.shown) return;
     this.shown = key;
     this.paint(view, placed, way);
+  }
+
+  private showUnder(under: UnderMap, { x, z }: Spot, image: ImageData, seconds: number): void {
+    if (seconds - this.marksAt >= MARKS_EVERY || seconds < this.marksAt) {
+      this.marksAt = seconds;
+      const { left, right, top, bottom } = this.element.getBoundingClientRect();
+      this.box = { left, right, top, bottom };
+      const words = under.nameAt(x, z);
+      if (this.name.textContent !== words) this.name.textContent = words;
+    }
+    const key = under.keyAt(x, z, this.size.across);
+    if (key === this.shown) return;
+    this.shown = key;
+    under.paint(image, x, z);
+    this.canvas.getContext('2d')?.putImageData(image, 0, 0);
+    this.paints++;
   }
 
   /** The step of the turn. While the view goes round, the ground is drawn anew only so often. */

@@ -36,7 +36,8 @@ describe.each(LINES)('$name', (rules) => {
   it('comes to its end in a few minutes, whichever way they lean', () => {
     for (const lean of [0, 1] as const) {
       const { seconds } = ride(track, lean);
-      expect(seconds).toBeGreaterThan(90);
+      // The cart of the Points is a short way from cave to cave, and no outing.
+      expect(seconds).toBeGreaterThan(rules.id === 'glow-cart' ? 30 : 90);
       expect(seconds).toBeLessThan(330);
     }
   });

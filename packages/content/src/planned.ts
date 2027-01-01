@@ -68,6 +68,7 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 115,
     levels: [40, 130],
   },
+  { id: 'glowering', name: 'Glowering', x: -618, z: -72, radius: 117, levels: [35, 150] },
   { id: 'duskquill', name: 'Duskquill', x: 565, z: 310, radius: 123, levels: [35, 175] },
   { id: 'nodaway', name: 'Nodaway', x: 900, z: -700, radius: 115, levels: [150, 300] },
   // The late small places.
@@ -75,8 +76,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },
   // The new kinds of places, the early ones nearest home.
-  { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
-  { id: 'overlock', name: 'The Overlock', x: 672, z: -120, radius: 45, levels: [80, 115] },
   // The second batch (`docs/research/m5-more-places.md`), the large ones first.
   {
     id: 'lashings',
@@ -109,7 +108,7 @@ export const PLANNED: readonly PlannedPlace[] = [
 
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */
 export const DOUBTFUL_SPOTS: readonly Corner[] = [
-  [-600, 120],
+  [-510, 240],
   [240, -650],
   [-410, -50],
   [370, -285],
@@ -125,8 +124,10 @@ export const DRIFT_WAY: readonly Corner[] = [
   [-1150, -580],
   [-1120, -400],
   [-960, -240],
-  [-800, -80],
-  [-640, 60],
+  // South of Glowering, and of whatever is moored there.
+  [-850, -90],
+  [-770, 60],
+  [-650, 115],
   [-480, 140],
   [-345, 262],
   [-262, 332],

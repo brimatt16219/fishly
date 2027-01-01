@@ -160,6 +160,29 @@ function momentWords(moment: RodMoment): string[] {
         `Every ${moment.every} s the fish kicks and is off to one side`,
         `Hold it through that: ${worth}`,
       ];
+    case 'grates':
+      return [
+        `${moment.holds} s on a fish, and two gates shut on either side of it`,
+        `It cannot get out for ${moment.stays} s, and that is ${worth}`,
+      ];
+    case 'temper':
+      return [
+        `Let the fish slip, and this rod is cross for ${moment.lasts} s`,
+        `The bar is ${percent(moment.narrower)} narrower then, and each slip begins it anew`,
+        `Every second on the fish counts ${(1 + moment.seconds).toFixed(2)} times meanwhile`,
+      ];
+    case 'spells':
+      return [
+        `Every ${moment.every} s a spell lies on the track, and it may be cursed`,
+        `Touch a round one: ${worth}. The fish stops for ${moment.stops} s`,
+        `Touch a thorny one, and it costs ${moment.costs} s. Let it go by`,
+      ];
+    case 'aurora':
+      return [
+        `Every ${moment.holds} s on it one more northern light hangs over the reel`,
+        `Each has every second count for ${moment.seconds} s more. A slip puts one out`,
+        `With all ${moment.count} the fish stops for ${moment.stops} s, and none goes out for ${moment.lasts} s`,
+      ];
     case 'lines':
       return [
         `Every ${moment.holds} s on a fish write one more line on a page`,

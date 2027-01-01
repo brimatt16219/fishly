@@ -16,6 +16,7 @@ import { FROST_INSIDES } from './frostInsides.ts';
 import { GEODE_INSIDE } from './geode.ts';
 import { GLASS_ENGINE } from './glassEngine.ts';
 import { GLASS_WORKS } from './glassWorks.ts';
+import { GLOWERING_INSIDE } from './gloweringInsides.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { HALF_PINT_LOWER_INSIDES } from './halfPintLowerInsides.ts';
@@ -103,6 +104,7 @@ export const INSIDES: readonly Inside[] = [
   THE_HUSH,
   LONGWHILE_INSIDE,
   THUNDERHEARTH_INSIDE,
+  GLOWERING_INSIDE,
   DUSKQUILL_INSIDE,
   ...NODAWAY_INSIDES,
   ...QUAY_SHOPS,
@@ -113,6 +115,17 @@ const FROM_Z = 3000;
 /** From the middle of one to the next, in metres: more than twice what the widest picture shows. */
 const APART = 130;
 const IN_A_ROW = 16;
+
+/**
+ * The caverns of Glowering lie by themselves, past all rows: some reach 58 m from their middle, so they
+ * stand wider apart than the rest. From the first on, row by row.
+ */
+const CAVERNS: Readonly<Record<string, { x: number; z: number }>> = Object.fromEntries(
+  GLOWERING_INSIDE.rooms.map(({ id }, i) => [
+    id,
+    { x: ((i % 5) - 2) * 180, z: 5000 + Math.floor(i / 5) * 180 },
+  ]),
+);
 
 /** How far its shell reaches from its middle. */
 const reachOf = ({ shape: { shell } }: InsideRoom): number =>
@@ -134,6 +147,7 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     ...CITY[room.id],
     ...LEDGES[room.id],
     ...SKY[room.id],
+    ...CAVERNS[room.id],
     // So does the island of gold, for whoever has all of its map.
     ...(room.id === ENOUGH_INSIDE.id && ENOUGH_AT),
     // And the beach that is shut till June, up a wrong turn under the sea.

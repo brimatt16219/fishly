@@ -360,6 +360,7 @@ import { type Afloat, Fleet } from './Fleet.ts';
 import { Fleeting } from './Fleeting.ts';
 import { Forts } from './Forts.ts';
 import { Glides } from './Glides.ts';
+import { Glowering } from './Glowering.ts';
 import { Grab, type GrabPaid } from './Grab.ts';
 import { Gracefall } from './Gracefall.ts';
 import { Grove } from './Grove.ts';
@@ -1031,6 +1032,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
     },
   );
+  /** Under Glowering: which crystals shine, which doors their light opens, and what each player grows there. */
+  private readonly glowering = new Glowering(this.around, islandSettings.content.glowering, {
+    clock: () => harbourClock(Date.now()),
+    wall: () => Date.now(),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+    grew: (seat, kind, paint, record) => {
+      if (seat.hall.isFull) return false;
+      const piece = seat.hall.addPiece(kind, paint);
+      this.write(seat, async (store, who) => {
+        await store.setQuest(who, record, { counted: true });
+        await store.buyPiece(who, piece, 0);
+      });
+      this.tellHall(seat, { type: 'bought', kind: 'piece', id: piece.id });
+      return true;
+    },
+  });
   /** The castle school of Duskquill: the stairs that swing. */
   private readonly duskquill = new Duskquill(this.around, islandSettings.content.duskquill, {
     clock: () => harbourClock(Date.now()),
@@ -1082,6 +1099,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.placeAboard(seat);
       this.showPlace(seat);
       this.sight(seat, place);
+      this.glowering.entered(seat, this.insides.at(seat.placed.x, seat.placed.z));
     },
     carried: (seat) => this.placeAboard(seat),
     snatched: (seat, hook) => this.quest(seat, { type: 'snatched', hook }),
@@ -2117,6 +2135,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.longwhile.receive(seat, message);
     });
+    this.onMessage(ROOM.glowering, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.glowering.receive(seat, message);
+    });
     this.onMessage(ROOM.thunderhearth, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.thunderhearth.receive(seat, message);
@@ -2915,6 +2937,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
+    this.glowering.arrived(seat, saved?.quests);
     this.duskquill.greet(seat);
     this.school.greet(seat);
     this.kit.arrived(seat, saved?.quests);
@@ -3562,6 +3585,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.harbour.greet(seat);
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
+    this.glowering.greet(seat);
     this.duskquill.greet(seat);
     this.school.greet(seat);
     this.tricks.greet(seat);
@@ -3670,6 +3694,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.longwhile.left(seat);
       this.ridingBook.left(seat);
       this.thunderhearth.left(seat);
+      this.glowering.left(seat);
       this.punts.left(seat);
       this.tricks.left(seat);
       this.offerings.left(seat);
@@ -4327,6 +4352,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           return;
         }
         if (side === 'a') this.caves.through(seat, door.id);
+        this.glowering.entered(seat, to.room);
         seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
         seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
         seat.firm = { x: to.x, z: to.z };
@@ -4353,6 +4379,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         plug: this.undertow.isOut,
         thirteenth: this.longwhile.isThirteenth,
         tune: this.thunderhearth.isOpen,
+        chains: this.glowering.open,
         book: this.lending.out(seat),
       }),
       (door) => this.dangles.bars(door),
@@ -8883,6 +8910,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       listeners,
       turned,
       charged,
+      glow,
       stairs,
       lessons,
       copper,
@@ -8977,6 +9005,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof turned === 'number') this.longwhile.force(turned % 4);
     if (typeof charged === 'boolean') this.thunderhearth.force(charged);
+    if (typeof glow === 'object' && glow !== null) this.glowering.force(glow);
     if (stairs === 0 || stairs === 1) this.duskquill.force(stairs);
     if (seat && Array.isArray(lessons)) {
       this.school.force(

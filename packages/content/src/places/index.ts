@@ -1,7 +1,5 @@
-import { CANDLEMOUTH } from './candlemouth.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { OPEN_PALM } from './openPalm.ts';
-import { OVERLOCK } from './overlock.ts';
 import { PLUGHOLE } from './plughole.ts';
 import type { PlaceData } from './types.ts';
 
@@ -13,10 +11,4 @@ import type { PlaceData } from './types.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [
-  OPEN_PALM,
-  THE_DANGLES,
-  CANDLEMOUTH,
-  OVERLOCK,
-  PLUGHOLE,
-];
+export const SMALL_PLACES: readonly PlaceData[] = [OPEN_PALM, THE_DANGLES, PLUGHOLE];

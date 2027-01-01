@@ -214,6 +214,17 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
   {
+    place: 'glowering',
+    line: 'Dark outside, and then not',
+    seconds: 6,
+    // In under the arch, round the great crystal, and up over the brow.
+    stops: [
+      [62, 12, 72],
+      [22, 18, 30],
+      [6, 40, -24],
+    ],
+  },
+  {
     place: 'thunderhearth',
     line: 'Struck often, and none the worse for it',
     seconds: 6,
@@ -270,17 +281,6 @@ export const FLIGHTS: readonly Flight[] = [
   },
   { place: 'open-palm', line: 'Whose hand, nobody says', seconds: 3.6, stops: [[0, 2, -4.5]] },
   // Round the rock with the rails, and down to the platform.
-  // Up the ropes, and over the edge of the shelf.
-  {
-    place: 'overlock',
-    line: 'Up and down',
-    seconds: 4.8,
-    stops: [
-      [-10, 2, 16],
-      [-10, 11, 2],
-      [2, 13, -8],
-    ],
-  },
   // From the pencil, over whatever stands on the slip, to the paint.
   // Over the brink, and round after the water.
   {
@@ -291,17 +291,6 @@ export const FLIGHTS: readonly Flight[] = [
       [18, 4, 14],
       [4, 9, 8],
       [-8, 7, 4],
-    ],
-  },
-  // Along the dripping cliff, down to the slit, and in as far as one can see.
-  {
-    place: 'candlemouth',
-    line: 'Just wide enough',
-    seconds: 4.8,
-    stops: [
-      [14, 8, 10],
-      [0, 6, 6],
-      [-12, 2, 5],
     ],
   },
   // Once round the rock, which is the same on every side, and in at the crack.

@@ -218,15 +218,19 @@ const edgesOf = ({ outline }: Pool): Edge[] =>
 
 /**
  * The edges of a pool that are a shore: all of them, but for those where it
- * runs into another pool of the same liquid beside it.
+ * runs into another pool of the same liquid beside it, or round an isle in it.
  */
 export function shoreOf(pool: Pool, others: readonly Pool[]): Edge[] {
   const beside = others.filter((other) => other !== pool && other.liquid === pool.liquid);
   const met = beside.flatMap(edgesOf);
   const same = ([ax, az]: Edge[0], [bx, bz]: Edge[0]): boolean =>
     Math.hypot(ax - bx, az - bz) < 1e-6;
-  return edgesOf(pool).filter(
-    ([a, b]) => !met.some(([c, d]) => (same(a, c) && same(b, d)) || (same(a, d) && same(b, c))),
+  const own = edgesOf(pool);
+  return own.filter(
+    ([a, b]) =>
+      !met.some(([c, d]) => (same(a, c) && same(b, d)) || (same(a, d) && same(b, c))) &&
+      // The way over to an isle in it and back again is no shore.
+      !own.some(([c, d]) => same(a, d) && same(b, c)),
   );
 }
 

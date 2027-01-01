@@ -197,9 +197,13 @@ export class Hall {
     return { ok: true, id: kind.id, price: kind.price };
   }
 
+  /** They own as many pieces as one may. */
+  get isFull(): boolean {
+    return this.pieces.size >= this.rules.pieces.most;
+  }
+
   /** Gives them a piece, put away. */
-  addPiece(kindId: string): PieceView {
-    const paint = kindOfPiece(this.rules, kindId)?.paint ?? 0;
+  addPiece(kindId: string, paint = kindOfPiece(this.rules, kindId)?.paint ?? 0): PieceView {
     const piece: PieceView = { id: randomUUID(), kind: kindId, paint };
     this.pieces.set(piece.id, piece);
     return piece;

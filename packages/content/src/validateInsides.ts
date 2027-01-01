@@ -3,6 +3,7 @@ import { Entry, repeated, show } from './entry.ts';
 import {
   DOOR_KINDS,
   type DoorSide,
+  type InsideDoor,
   type InsideRoom,
   type Opens,
   type RoomLook,
@@ -74,6 +75,11 @@ export function checkInsides(content: Content, problems: string[]): void {
       for (const { room } of content.halfPint.halls) out.add(room);
     // Whoever is carried along a line gets off wherever they are.
     if (inside.noWayOut === 'line') for (const { id } of inside.rooms) out.add(id);
+    // So does whoever is on one in a room that has doors beside.
+    for (const { id, room } of content.lines.flatMap(({ legs }) => legs)) {
+      if (id && room !== undefined && !inside.doors.some((one) => leadsTo(one, room)))
+        out.add(room);
+    }
     for (let grew = true; grew; ) {
       grew = false;
       for (const { a, b, oneWay, opens } of inside.doors) {
@@ -94,6 +100,8 @@ export function checkInsides(content: Content, problems: string[]): void {
   checkHomes(content, problems);
   checkDreams(content, problems);
 }
+
+const leadsTo = ({ a, b }: InsideDoor, room: string): boolean => a.room === room || b.room === room;
 
 /** What the giant of Emberjaw dreams of (`dreams.ts`). */
 function checkDreams({ dreams, areas, quests, insides }: Content, problems: string[]): void {
@@ -182,6 +190,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !warm &&
     !opens.thirteenth &&
     !opens.tune &&
+    !opens.chain &&
     !wave &&
     !song &&
     !moonless &&
@@ -236,10 +245,10 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
   entry.id('id', room.id);
   entry.text('name', room.name, LONGEST_NAME + 4);
   const { shape, look, pools = [], turns = [] } = room;
-  entry.range('floor', shape.floor, 0.3, 4);
-  if (!shape.isles) entry.range('wall', shape.wall, 2, 16);
+  entry.range('floor', shape.floor, 0, 4);
+  if (!shape.isles) entry.range('wall', shape.wall, 2, 26);
   for (const [name, { y }] of Object.entries(shape.raised ?? {})) {
-    entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 10);
+    entry.range(`the height of ${name}`, y, shape.floor, shape.floor + 12);
   }
   checkLook(entry, look);
   for (const { once, look: later } of turns) {

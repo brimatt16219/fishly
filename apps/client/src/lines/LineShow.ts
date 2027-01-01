@@ -3,6 +3,7 @@ import {
   INSIDE_ROOMS,
   type LineHook,
   type LineId,
+  type LineLeg,
   type LineRules,
 } from '@fishly/content';
 import {
@@ -48,7 +49,7 @@ const PROBLEMS: Readonly<Record<Exclude<LineProblem, 'none'>, string>> = {
 
 /** What a button says, and does. */
 /** Those that go by water, or on something that runs as it does. */
-const FLOATS: ReadonlySet<string> = new Set(['long-way-down', 'pumice-run']);
+const FLOATS: ReadonlySet<string> = new Set(['long-way-down', 'pumice-run', 'glow-raft']);
 
 export interface LineUse {
   label: string;
@@ -146,6 +147,8 @@ export class LineShow {
   private readonly had = new Set<string>();
   /** The car they are on, and what was last said of it. */
   private own: CarBack | undefined;
+  /** The stretch the player was last carried along. */
+  private lastLeg: LineLeg | undefined;
   private saidLeg = 0;
   private saidStop = '';
   /** The line they last asked to get on. */
@@ -204,7 +207,9 @@ export class LineShow {
       case 'off': {
         this.had.clear();
         const words = this.words(message.line);
-        say((message.arrived ? words?.arrives : words?.left) ?? '', 6);
+        const ends = this.lastLeg?.ends;
+        this.lastLeg = undefined;
+        say((message.arrived ? (ends ?? words?.arrives) : words?.left) ?? '', 6);
         break;
       }
       case 'snatched': {
@@ -341,14 +346,19 @@ export class LineShow {
 
   /** The line that goes through the room a spot is in, if one does. */
   private lineOf({ x, z }: { x: number; z: number }): LineRules | undefined {
-    const room = insideAt(INSIDE_ROOMS, x, z)?.room.id;
-    if (room === undefined) return undefined;
+    const at = insideAt(INSIDE_ROOMS, x, z);
+    const room = at?.room.id;
+    // One that has doors too is walked through like any other.
+    if (!at || at.inside.doors.some(({ a, b }) => a.room === room || b.room === room)) {
+      return undefined;
+    }
     return this.options.rules.find(({ legs }) => legs.some((leg) => leg.room === room));
   }
 
   /** Where on land somebody is who is being carried through a room: at the landing they set out from. */
   outside(at: { x: number; z: number }): { x: number; z: number } | undefined {
-    return this.lineOf(at)?.off;
+    const line = this.lineOf(at);
+    return line?.out ?? line?.off;
   }
 
   /** Where one gets on for a spot that a line goes through, for whoever is not on it. */
@@ -422,6 +432,8 @@ export class LineShow {
         back.along = then.leg === told.car.leg ? { leg: then.leg, s: then.s + back.off } : then;
       }
     }
+    // By the time the room says that one has arrived, the car is gone: its last stretch is kept.
+    if (this.own?.told) this.lastLeg = this.own.track.leg(this.own.along.leg);
     const { own, chase } = this;
     const chased = own?.told?.car.chase;
     chase?.walk(own && chased && this.raftOf(own, chased, now), delta);

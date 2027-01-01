@@ -9,10 +9,11 @@ import { edgeWalls } from '../maps/edges.ts';
 import { LAWN } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
 import shape from './candlemouth.json' with { type: 'json' };
+import { OLD_AT } from './glowering/at.ts';
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const CANDLEMOUTH_AT = { x: -598, z: -74 } as const;
+export const CANDLEMOUTH_AT = OLD_AT.candlemouth;
 /** The end of the slit, where it goes dark, and the small door beside it, round the middle of the place. */
 export const SLIT = shape.slit;
 export const CANDLE_DOOR = shape.door;

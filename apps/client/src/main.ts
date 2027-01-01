@@ -47,6 +47,7 @@ import {
   GIVEN_UP,
   GLASS_POOL,
   GLIDER_STYLES,
+  GLOWERING_RULES,
   GODSDEEP,
   GOOD_NIGHTS,
   GUESTS,
@@ -421,6 +422,8 @@ import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
 import { GLIDER_PICTURE } from './glide/GlidePanel';
 import { GlideShow } from './glide/GlideShow';
+import { CaveChart } from './glowering/CaveChart';
+import { GloweringShow } from './glowering/GloweringShow';
 import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
@@ -1357,6 +1360,27 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (hearth) scene.add(hearth.group);
+  /** The chains of light, one's own crystal and what lives in the caverns under Glowering. */
+  const glowering = world
+    ? new GloweringShow({
+        rules: GLOWERING_RULES,
+        models,
+        sparks,
+        isCalm: () => settings.lessFlashing,
+        floorAt: (x, z) => footing?.topAt(x, z) ?? 0,
+        isWater: (x, z) => walk?.poolAt(x, z) !== undefined && walk.waterAt(x, z) !== undefined,
+        isFree: (x, z) => walk?.fits(x, z, 0.2) === true,
+        ring: (x, z) => ripplePool(x, z),
+        ask: (request) => link.askGlowering(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect, x, z, note) =>
+          sound.playAt(effect, x, z, note === undefined ? {} : { note }),
+        hasFound: (id) => questLog.places.includes(id),
+        stopFishing: () => loop.walk(),
+      })
+    : undefined;
+  if (glowering) scene.add(glowering.group);
+  const caveChart = new CaveChart();
   /** What moves within the castle school of Duskquill. */
   const castle = world
     ? new CastleShow({
@@ -2344,6 +2368,7 @@ async function start(): Promise<void> {
           moonless: late.isMoonless,
           thirteenth: thirteenthAt(LONGWHILE_RULES.thirteenth, sky.hour) === 'open',
           tune: hearth?.isOpen === true,
+          chains: glowering?.open ?? [],
           slab: small?.glass.isUp === true,
           plug: small?.undertow.isPlugOut === true,
           book: small?.lending.out,
@@ -2959,6 +2984,7 @@ async function start(): Promise<void> {
         : ledTo,
   });
   const chartPanel = maps.panel;
+  maps.mini.under = caveChart;
   maps.mini.way = settings.minimap;
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
@@ -3927,6 +3953,7 @@ async function start(): Promise<void> {
         child !== harbour?.group &&
         child !== longwhile?.group &&
         child !== hearth?.group &&
+        child !== glowering?.group &&
         child !== castle?.group &&
         child !== heart?.group &&
         child !== punts?.group &&
@@ -7765,6 +7792,7 @@ async function start(): Promise<void> {
     harbour?.clear();
     longwhile?.clear();
     hearth?.clear();
+    glowering?.clear();
     castle?.clear();
     lockShow?.clear();
     ember.left();
@@ -7973,6 +8001,10 @@ async function start(): Promise<void> {
     harbour: (message) => harbour?.hear(message),
     longwhile: (message) => longwhile?.hear(message),
     thunderhearth: (message) => hearth?.hear(message),
+    glowering: (message) => {
+      glowering?.hear(message);
+      if (message.type === 'own') caveChart.know(message.seen);
+    },
     duskquill: (message) => {
       if (message.type === 'stairs') castle?.hear(message);
       else if (message.type === 'aboard' || message.type === 'ashore' || message.type === 'waits') {
@@ -9862,6 +9894,7 @@ async function start(): Promise<void> {
     harbour?.update(delta, seconds, player.position);
     longwhile?.update(delta, sky.hour, player.position);
     hearth?.update(delta, player.position);
+    glowering?.update(delta, seconds, player.position, rig.yawAngle);
     castle?.update(player.position);
     heart?.update(seconds, player.position);
     turnSeasons(longwhile?.shift ?? 0, delta);
@@ -10909,6 +10942,7 @@ async function start(): Promise<void> {
           longwhile?.boardUse(player.position.x, player.position.z) ??
           castle?.boardUse(player.position.x, player.position.z) ??
           hearth?.boardUse(player.position.x, player.position.z) ??
+          glowering?.boardUse(player.position.x, player.position.z) ??
           punts?.boardUse(player.position.x, player.position.z) ??
           ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
@@ -11632,10 +11666,18 @@ async function start(): Promise<void> {
       loop.stage === 'fighting';
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     gullsSeen = gulls;
+    // The caves under Glowering have a chart of their own, where there would be open sea.
+    const { x: inX, z: inZ } = player.position;
+    const inCaves = caveChart.covers(inX, inZ);
     maps.update(
       onSea(),
-      island && walk && isOutside && !isInTheWay
-        ? { ...onSea(), yaw: rig.yawAngle, isAboard: crew.aboard !== undefined }
+      island && walk && (isOutside || inCaves) && !isInTheWay
+        ? {
+            ...onSea(),
+            ...(inCaves && { x: inX, z: inZ }),
+            yaw: rig.yawAngle,
+            isAboard: crew.aboard !== undefined,
+          }
         : undefined,
       seconds,
     );

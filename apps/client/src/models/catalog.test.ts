@@ -81,6 +81,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'islet-longwhile-tower': 17_800,
   // Thunderhearth: what storm, fire and glass have left there, a few shapes drawn many times at once.
   'islet-thunderhearth': 1100,
+  // The caverns under Glowering: a floor with its ledges, pools and ways, of which one is drawn at a time.
+  'inside-glowering': 1000,
   // Duskquill: the houses, gate and ruins of a school, each drawn a few times.
   'islet-duskquill': 1200,
   // Its castle, seen from far out at sea: nine great pieces, one of each, some 18,000 in all.
@@ -90,6 +92,18 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
 };
 /** Land with cliffs, falls and paving of its own, in pieces that are never all in the picture. */
 const MOST_BY_LAND: Readonly<Record<string, number>> = {
+  'inside-glow-nave': 15_900,
+  'inside-glow-last': 15_500,
+  'inside-glow-curtain': 10_300,
+  'inside-glow-garden': 13_400,
+  'inside-glow-points': 15_200,
+  'inside-glow-well': 12_900,
+  'inside-glow-breathe': 8600,
+  'inside-glow-parlour': 16_700,
+  'inside-glow-shallows': 20_200,
+  'inside-glow-siding': 6100,
+  'inside-glow-reach': 12_900,
+  'inside-glow-beams': 19_900,
   'isle-longwhile-tower': 12_400,
   'isle-longwhile-west': 9000,
   'isle-longwhile-east': 7500,
@@ -155,6 +169,15 @@ const MOST_BY_MODEL: Readonly<Record<string, number>> = {
   'flint-splash': 2300,
   'flint-wreck': 2400,
   // Rods of Thunderhearth with a bundle, a hoop or a storm on them, a jar with one in it, and the storm itself.
+  // Glowering: the tower of crystal in its sea cave, an eye of rock, stairs, houses, and what stands in its caves once or twice.
+  'gl-pilot': 900,
+  'gl-eye': 700,
+  'gl-stair': 680,
+  'gl-house': 1400,
+  'nave-organ': 2050,
+  'last-curtain': 2250,
+  'for-better-or-worse-rod': 700,
+  'up-all-night-rod': 900,
   'stand-back-rod': 900,
   'back-stormjar': 680,
   'moment-tempest': 830,
@@ -332,7 +355,16 @@ describe('the model files', () => {
             /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
               model.name,
             );
-          if (isShell(model.name) && !/^inside-(longwhile|duskquill)$/.test(model.group)) {
+          if (
+            /^(islet|inside)-glowering(-|$)/.test(model.group) ||
+            model.group === 'inside-overlock'
+          ) {
+            // Cliffs of 24 m with a crown twice as high, caves with rock and dark under them, and what hangs from their roofs.
+            const isDeep = model.name === 'inside-glow-beams';
+            expect(lowY).toBeGreaterThanOrEqual(isDeep ? -14.5 : -12.6);
+            expect(highY).toBeLessThanOrEqual(model.group === 'inside-glowering' ? 32 : 51);
+            if (model.sits === 'ground') expect(lowY).toBeLessThanOrEqual(1.2);
+          } else if (isShell(model.name) && !/^inside-(longwhile|duskquill)$/.test(model.group)) {
             // Built at the height it lies at, round the middle of its room.
             // The isles of the Dangles hang in the air, with all their rock under them. The pool the Half-Pint lies in is the
             // deepest of the others, but for the halls of Candlemouth and Doubtful Isle, and Enough, which hold whole boats.
@@ -439,7 +471,7 @@ describe('the model files', () => {
           } else if (model.group === 'moments') {
             // What rods do at the reel is drawn round a bobber, half in the water, and a ship is the largest of it.
             for (const value of [...version.min, ...version.max]) {
-              expect(Math.abs(value)).toBeLessThanOrEqual(model.name === 'moment-ship' ? 8 : 2.6);
+              expect(Math.abs(value)).toBeLessThanOrEqual(model.name === 'moment-ship' ? 8 : 3);
             }
           } else if (model.group === 'ithmere') {
             // Hung on the serpent's own joints, a body's radius being one metre.

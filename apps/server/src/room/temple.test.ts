@@ -175,7 +175,11 @@ describe('two players in the same rooms at once', () => {
   /** Every list in something, however deep it lies. */
   const listsIn = (thing: unknown): unknown[][] => {
     if (typeof thing !== 'object' || thing === null) return [];
-    const inner = Object.values(thing).flatMap(listsIn);
+    // How a page's own threads hang while it turns them passes through many a pattern, and may
+    // by chance be the other's answer: the messages of the threads are looked at by themselves.
+    const inner = Object.entries(thing).flatMap(([key, one]) =>
+      key === 'tilts' ? [] : listsIn(one),
+    );
     return Array.isArray(thing) ? [thing, ...inner] : inner;
   };
 

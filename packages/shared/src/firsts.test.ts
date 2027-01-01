@@ -1,6 +1,7 @@
 import { FIRST_KINDS, FIRST_TITLES, FIRSTS, type First, PENNANT } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { placesFound } from './chart.ts';
 import {
   type FirstsKept,
   type FirstsLanded,
@@ -92,7 +93,9 @@ describe('the page of Firsts', () => {
         expect(how.least).toBeLessThanOrEqual(pets.kinds.length);
       }
       if (how.by === 'count' && how.of === 'places') {
-        expect(how.least).toBeLessThan(sea.places.length);
+        // A big island counts by its districts, as the room counts them.
+        const all = [...sea.places, ...sea.districts].map(({ id }) => id);
+        expect(how.least).toBeLessThan(placesFound(sea, all));
       }
     }
   });

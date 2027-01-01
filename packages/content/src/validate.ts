@@ -575,6 +575,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
+    case 'grown':
     case 'blown':
       break;
     // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
@@ -1716,8 +1717,8 @@ function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): v
         );
       }
     }
-    // Only the halls that boats sail into lie at the height of the sea itself.
-    const lowest = map.basins?.length ? -0.001 : 0;
+    // Only the halls that boats sail into, and the caverns under Glowering, lie as low as the sea itself.
+    const lowest = map.basins?.length ? -0.4 : 0;
     for (const pool of map.pools ?? []) {
       if (!has(pool.area ?? map.area, pool.habitat)) {
         problems.push(`${name}: a pool's ${pool.habitat} is not a habitat of the area.`);

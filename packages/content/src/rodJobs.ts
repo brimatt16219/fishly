@@ -111,6 +111,11 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'this-way-up-rod': [any(140), night(50), giants(8)],
   'some-of-each-rod': [coats(14), any(150), rare(20)],
   'heavy-hint-rod': [rare(10, 'epic'), giants(10), night(60)],
+  // ---- Glowering
+  'not-that-way-rod': [any(110), row(12), kilos(2_600)],
+  'on-second-thoughts-rod': [any(120), rare(18), giants(4)],
+  'for-better-or-worse-rod': [by(['dusk', 'night'], 45), rare(24), clean(55)],
+  'up-all-night-rod': [by(['night'], 60), rare(10, 'epic'), giants(8)],
   // ---- Duskquill
   'eternal-student-rod': [any(130), row(12), clean(60)],
   'as-i-recall-rod': [rare(22), by(['dusk', 'night'], 60), clean(55)],
