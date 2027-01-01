@@ -9,6 +9,7 @@ import {
   noteAt,
   parryOn,
   signsOn,
+  spellOn,
   starOn,
 } from './moments.ts';
 import {
@@ -82,6 +83,16 @@ function leansTo(state: ReelState, setup: ReelSetup, fish: number): number {
     if (moment.kind === 'decoy' && kept && kept.count > moment.fools * 0.3) {
       const off = kept.spot - fish;
       if (Math.abs(off) < setup.barWidth) return (off > 0 ? -1 : 1) * setup.barWidth * 0.16;
+    }
+    // To a good spell, and off a cursed one, as far as the fish lets it.
+    const spell = moment.kind === 'spells' && kept && spellOn(moment, kept, state.step);
+    if (spell && spell.left < 0.8) {
+      const off = spell.at - fish;
+      const most = setup.barWidth * 0.34;
+      if (spell.isGood && Math.abs(off) < most + setup.barWidth / 2) {
+        return Math.min(most, Math.max(-most, off));
+      }
+      if (!spell.isGood && Math.abs(off) < setup.barWidth) return off > 0 ? -most : most;
     }
     // To a piece of the rod that lies there, or to the mark that something flies at.
     const mark =

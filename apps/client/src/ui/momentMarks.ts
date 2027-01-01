@@ -2,11 +2,14 @@ import {
   ballOn,
   bombOn,
   bombReady,
+  crossLeft,
   darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
+  gratesOn,
   isFull,
+  isSkyFull,
   kickOn,
   lampsLit,
   lungesOf,
@@ -19,6 +22,7 @@ import {
   ringOn,
   signsOn,
   sleepyOf,
+  spellOn,
   starOn,
   steamLeft,
   tapsIn,
@@ -26,7 +30,7 @@ import {
   waveOn,
   whirlOn,
 } from '@fishly/shared';
-import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE } from './palette';
+import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE, VIOLET } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -65,6 +69,14 @@ export interface MomentPicture {
   middle?: { at: number; wide: number; isIn: boolean; isGrown: boolean };
   /** The fish is about to kick, or has: to which side. */
   kick?: { way: 1 | -1; isGone: boolean };
+  /** Two gates: how near they are, and while they are shut where, and what is left of that. */
+  grates?: { share: number; shut?: { from: number; to: number; left: number } };
+  /** What is left of a rod's temper, 1 to 0. */
+  cross?: number;
+  /** A spell that lies on the track, good or cursed. */
+  spell?: { at: number; isGood: boolean; isReady: boolean; isGoing: boolean };
+  /** Northern lights: how many hang there and of how many, how near the next is, and whether that is all. */
+  aurora?: { lit: number; of: number; share: number; isFull: boolean };
   /** A page: how many lines are on it, of how many, and how near the next is. */
   lines?: { done: number; of: number; share: number };
   /** Where the fish was a moment ago, and whether the bar has both. */
@@ -144,6 +156,10 @@ export interface MomentPicture {
       | 'bombs'
       | 'middle'
       | 'kicks'
+      | 'grates'
+      | 'temper'
+      | 'spells'
+      | 'aurora'
       | 'lines'
       | 'echo'
       | 'three'
@@ -294,6 +310,43 @@ export function momentPicture(
       picture.eclipse = {
         share: Math.floor(readyOf(moment, own) * FINE) / FINE,
         left: Math.ceil(darkLeft(moment, own, step) * FINE) / FINE,
+      };
+      return;
+    }
+    if (moment.kind === 'grates') {
+      const shut = gratesOn(moment, own, step);
+      const fine = (at: number): number => Math.round(at * 200) / 200;
+      picture.grates = {
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
+        ...(shut && {
+          shut: {
+            from: fine(shut.from),
+            to: fine(shut.to),
+            left: Math.ceil(shut.left * FINE) / FINE,
+          },
+        }),
+      };
+      return;
+    }
+    if (moment.kind === 'temper') {
+      const left = crossLeft(moment, own, step);
+      if (left > 0) picture.cross = Math.ceil(left * FINE) / FINE;
+      return;
+    }
+    if (moment.kind === 'spells') {
+      const spell = spellOn(moment, own, step);
+      if (spell) {
+        const { at, isGood, isReady, left } = spell;
+        picture.spell = {
+          ...{ at: Math.round(at * 200) / 200, isGood, isReady, isGoing: left < 0.25 },
+        };
+      }
+      return;
+    }
+    if (moment.kind === 'aurora') {
+      picture.aurora = {
+        ...{ lit: own.count, of: moment.count, isFull: isSkyFull(moment, own, step) },
+        share: Math.floor(readyOf(moment, own) * FINE) / FINE,
       };
       return;
     }
@@ -500,6 +553,30 @@ const SIGNAL = ['...#...', '..###..', '.#####.', '.#####.', '.#####.', '.#####.'
 /** One fork of lightning, and a bomb with its fuse. */
 const FORK = ['..##.', '.##..', '.###.', '..##.', '.##..', '.#...', '#....'];
 const BOMB = ['....#', '...#.', '.###.', '#####', '#####', '#####', '.###.'];
+/** A good spell, round as a flower, and a cursed one, all points. */
+const FLOWER = [
+  '..##.##..',
+  '.#######.',
+  '#########',
+  '#########',
+  '.#######.',
+  '#########',
+  '#########',
+  '.#######.',
+  '..##.##..',
+];
+const THORNS = [
+  '#...#...#',
+  '.#..#..#.',
+  '..#####..',
+  '..#...#..',
+  '###...###',
+  '..#...#..',
+  '..#####..',
+  '.#..#..#.',
+  '#...#...#',
+];
+const BROWS = ['#.......#', '##.....##', '.##...##.'];
 /** A place that is safe, and a line of writing. */
 const RING = ['.###.', '#...#', '#...#', '#...#', '.###.'];
 const CROSS = ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'];
@@ -639,12 +716,23 @@ export function drawMomentsUnder(
     steam,
     decoy,
     middle,
+    aurora,
+    cross,
     three,
     echo,
   }: MomentPicture,
   { left, top, room, tall }: Track,
 ): void {
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
+  if (aurora) drawAurora(sprite, aurora, { left, top, room, tall });
+  if (cross) {
+    // The whole track is hot, for as long as there is an edge to it.
+    const half = Math.round((cross * room) / 2);
+    for (const y of [top, top + tall - 1]) {
+      fill(sprite, left, y, room, 1, DARK);
+      fill(sprite, left + Math.floor(room / 2) - half, y, half * 2, 1, ORANGE);
+    }
+  }
   if (lamps) {
     // Nine little lanterns that hang from the upper edge of the track.
     const step = room / lamps.of;
@@ -782,6 +870,9 @@ export function drawMomentsOver(
     signs,
     eclipse,
     strikes,
+    grates,
+    cross,
+    spell,
     bomb,
     kick,
     lines,
@@ -857,6 +948,17 @@ export function drawMomentsOver(
   if (signs) drawSigns(sprite, signs, lies);
   if (eclipse) drawEclipse(sprite, eclipse, lies, fish);
   if (strikes) drawStrikes(sprite, strikes, lies, fish);
+  if (grates) drawGrates(sprite, grates, lies);
+  // Two brows, drawn together.
+  if (cross) edged(sprite, BROWS, ORANGE, [middle - 4, Math.max(1, top - 5)]);
+  if (spell) {
+    const x = Math.min(left + room - 9, Math.max(left, left + Math.round(spell.at * room) - 4));
+    const colour = spell.isGoing || !spell.isReady ? LIFT : spell.isGood ? GREEN : PINK;
+    const y = top + Math.max(0, Math.floor((tall - 9) / 2));
+    edged(sprite, spell.isGood ? FLOWER : THORNS, colour, [x, y]);
+    // The good one has a bright heart, and the cursed one a hole.
+    fill(sprite, x + 3, y + 3, 3, 3, spell.isGood && spell.isReady ? CREAM : DARK);
+  }
   if (bomb) drawBomb(sprite, bomb, lies, fish);
   if (lines) drawLines(sprite, lines, lies, fish);
   if (stars) drawStars(sprite, stars, lies, fish);
@@ -987,6 +1089,56 @@ function drawStrikes(
   for (let i = 0; i < of; i++) {
     const isLit = i < next && share >= 0.4;
     edged(sprite, FORK, isLit ? GOLD : LIFT, [from + i * 6, Math.max(1, top - 7)]);
+  }
+}
+
+/** Two gates over the track, and what is left of their time between them. */
+function drawGrates(
+  sprite: Sprite,
+  { share, shut }: NonNullable<MomentPicture['grates']>,
+  lies: Track,
+): void {
+  const { left, top, room, tall } = lies;
+  if (!shut) {
+    drawGauge(sprite, share, lies);
+    return;
+  }
+  // They stand clear of the fish that is between them.
+  const [from, to] = [
+    Math.max(left + 1, left + Math.round(shut.from * room) - 8),
+    Math.min(left + room - 4, left + Math.round(shut.to * room) + 6),
+  ];
+  for (const x of [from, to]) {
+    fill(sprite, x - 1, top - 3, 5, tall + 4, DARK);
+    for (const bar of [x, x + 2]) fill(sprite, bar, top - 2, 1, tall + 2, GOLD);
+    for (const y of [top, top + tall - 3]) fill(sprite, x, y, 3, 1, CREAM);
+  }
+  const room2 = to - from - 5;
+  fill(sprite, from + 4, top - 1, room2, 1, DARK);
+  fill(sprite, from + 4, top - 1, Math.max(1, Math.round(shut.left * room2)), 1, GOLD);
+}
+
+/** Folds of light that hang from the upper edge, a stretch of the track for each. */
+function drawAurora(
+  sprite: Sprite,
+  { lit, of, share, isFull }: NonNullable<MomentPicture['aurora']>,
+  lies: Track,
+): void {
+  const { left, top, room } = lies;
+  const wide = Math.floor(room / of);
+  for (let i = 0; i < of; i++) {
+    const from = left + i * wide;
+    const colour = [GREEN, BLUE, VIOLET][i % 3] ?? GREEN;
+    if (i >= lit) {
+      // The next one comes along the edge.
+      if (i === lit) fill(sprite, from, top, Math.round(share * wide), 1, colour);
+      continue;
+    }
+    for (let x = 0; x < wide - 1; x++) {
+      const long = [4, 5, 3, 4, 2, 3][(x + i * 2) % 6] ?? 3;
+      fill(sprite, from + x, top, 1, long, colour);
+      if (isFull) fill(sprite, from + x, top + long, 1, 1, CREAM);
+    }
   }
 }
 

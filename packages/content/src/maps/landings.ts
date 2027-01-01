@@ -64,6 +64,7 @@ export const LANDINGS: Readonly<Record<string, LandingMake>> = {
   glasswrack: 'salt',
   'longwhile/south': 'stone',
   'thunderhearth/south': 'slate',
+  'glowering/landing': 'slate',
   'duskquill/arrival': 'lamp',
   'owlight/bog': 'marsh',
   'rosewater/ebb': 'marble',

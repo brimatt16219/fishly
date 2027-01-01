@@ -1,5 +1,6 @@
 import type { RodMomentKind } from '@fishly/content';
 import {
+  crossLeft,
   darkLeft,
   lampsLit,
   type MomentKept,
@@ -7,6 +8,7 @@ import {
   type MomentsKept,
   readyOf,
   sleepyOf,
+  spellOn,
   tapsIn,
   waveOn,
 } from '@fishly/shared';
@@ -28,6 +30,10 @@ import {
  * - `bombs`: 0, one is laid; 1, it goes off under the fish; 2, beside it.
  * - `middle`: 0, it is as large as it gets; 1, it no longer is.
  * - `kicks`: 0 and 1, the fish flinches, to be off to the left or to the right; 2, it was held through it.
+ * - `grates`: 0, the gates come up; 1, they shut on either side of the fish; 2, they are gone.
+ * - `temper`: 0, the rod is cross; 1, it has got over it.
+ * - `spells`: 0 and 1, a good one lies there, or a cursed one; 2 and 3, it was touched; 4, it is gone.
+ * - `aurora`: how many northern lights hang there, one more or one less; the last is the full sky.
  * - `lines`: 1, 2 and so on, so many lines are on the page; 0, one was wiped away; 9, it is full.
  * - `echo`: 0, the bar has the fish and what is remembered of it.
  * - `three`: 0, three places light up; 1, they strike and the bar was on the safe one; 2, on another; 3, on none.
@@ -153,6 +159,26 @@ function eventOf(
     case 'kicks':
       if (struck) return 2;
       return after.near === step ? (after.spot > 0 ? 1 : 0) : undefined;
+    case 'grates':
+      if (struck) return 1;
+      if (step === after.near + moment.stays) return 2;
+      return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
+        ? 0
+        : undefined;
+    case 'temper':
+      // One that is cross already is not told of again.
+      if (after.near === step) return crossLeft(moment, before, step) > 0 ? undefined : 0;
+      return step === after.near + moment.lasts ? 1 : undefined;
+    case 'spells': {
+      if (struck) return after.count > 0 ? 2 : 3;
+      if (step >= moment.every && step % moment.every === 0) {
+        return spellOn(moment, after, step)?.isGood ? 0 : 1;
+      }
+      const was = spellOn(moment, before, step - 1);
+      return was && !spellOn(moment, after, step) ? 4 : undefined;
+    }
+    case 'aurora':
+      return after.count === before.count ? undefined : after.count;
     case 'lines':
       if (struck) return WHOLE;
       return after.count === before.count

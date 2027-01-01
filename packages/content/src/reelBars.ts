@@ -2671,6 +2671,96 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
 
+  // ------------------------------------------------ Glowering: rock, and what shines out of it
+  // A gate at each end, and a hand that says so.
+  'not-that-way-rod': {
+    rim: 'd',
+    track: 'Z',
+    rest: 'c',
+    fill: 'Y',
+    grain: 'y',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '.g..g./.d..d./gggggg/.d..d./.d..d./.dGGd./.d..d./.d..d./.dGGd./.d..d./.d..d./gggggg/.d..d./.d..d.',
+    ),
+    crest: [
+      art(
+        '....rrrrrrr..../...rrrrrrrrr.../..rrwwwwwwwrr../..rrwwwwwwwrr../...rrrrrrrrr.../....rrrrrrr..../......ddd......',
+      ),
+    ],
+  },
+  // A thought, and then another, larger one.
+  'on-second-thoughts-rod': {
+    rim: 'R',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.ripple,
+    mark: 'w',
+    fish: FISH.round,
+    cap: art(
+      '...r../..rr../..rpr./.rpr../.rppr./..rr../..RR../.RrrR./.RrrR./.RRRR./..RR../..RR../.RRRR./..RR..',
+    ),
+    crest: [
+      art(
+        '....wwwwww...../..wwwwwwwwww.../..wwkwkwkwww.../...wwwwwwww..../....w..w......./...ww........../...w...........',
+      ),
+      art(
+        '....pppppp...../..pprpprpppp.../..ppkpkpkppp.../...pppppppp..../....p..p......./...pp........../...p...........',
+      ),
+    ],
+  },
+  // One flower and one star, and nobody says which is which.
+  'for-better-or-worse-rod': {
+    rim: 'V',
+    track: 'x',
+    rest: 'q',
+    fill: 't',
+    grain: 'F',
+    weave: WEAVE.dots,
+    mark: 'p',
+    fish: FISH.finned,
+    cap: art(
+      '..tt../.tFFt./.tFFt./..tt../..T.../..TT../...T../..VV../..V.../.vVVv./.vppv./.vppv./.vVVv./..VV..',
+    ),
+    crest: [
+      art(
+        '..t.t......p.../.tFgFt....pPp../..tgt...pppPppp/.tFgFt...pPPPp./..t.t....pPPPp./...T.....p...p./VVVVVVVVVVVVVVV',
+      ),
+      art(
+        '..t.t....p...p./.tFgFt...pPPPp./..tgt....pPPPp./.tFgFt..pppPppp/..t.t.....pPp../...T.......p.../VVVVVVVVVVVVVVV',
+      ),
+    ],
+  },
+  // The sky, for a bar.
+  'up-all-night-rod': {
+    rim: 'u',
+    track: 'K',
+    rest: 'U',
+    fill: 't',
+    grain: 'm',
+    weave: WEAVE.slant,
+    mark: 'p',
+    fish: FISH.long,
+    cap: art(
+      '...m../..mm../..mt../.mtt../.mtT../..tT../..tT../.vTT../.vvT../..vv../..vV../.kkkk./.ANNA./.kkkk.',
+    ),
+    crest: [
+      art(
+        '.t...t..v...v../.tt..tt.vv..vv./.tT.ttT.vV.vvV./.T..T...V..V.../..............W/..W......W...../kkkkkkkkkkkkkkk',
+      ),
+      art(
+        '..t...t..v...v./.tt..tt.vv..vv./ttT..tT.vV..vV./T...T...V..V.../..............i/..i......i...../kkkkkkkkkkkkkkk',
+      ),
+      art(
+        '...t...t..v...v/..tt..tt.vv..vv/.tT..tT.vV..vV./.T..T...V..V.../..............W/..W......W...../kkkkkkkkkkkkkkk',
+      ),
+    ],
+  },
+
   // ------------------------------------------------ Duskquill: paper, glass and lamps that lie
   // An exercise book, and the pen that will not stop.
   'eternal-student-rod': {

@@ -76,6 +76,8 @@ const LIGHTS = ramp('sparkWhite', 'lantern', 'windowLit', 'paintRed');
 const GHOST = ramp('sparkWhite', 'spiritPale', 'reedGlow', 'steamGreen');
 const GLASS_GREEN = ramp('sparkWhite', 'glassPale', 'glassGreen', 'emberRose');
 const PURPLE = ramp('sparkWhite', 'snowViolet', 'paneViolet', 'nightViolet');
+const DAWN = ramp('sparkWhite', 'glowDawnPale', 'glowDawn', 'glowViolet');
+const THORN = ramp('sparkWhite', 'glowMagentaPale', 'glowMagenta', 'glowMagentaDeep');
 const STEAM = ramp('sparkWhite', 'cloudWhite', 'cloudWhite', 'ghostCloth');
 const SUNNY = ramp('sparkWhite', 'sunGold', 'lantern', 'emberMid');
 const HUSK = ramp('sparkWhite', 'reedGlow', 'steamGreen', 'iron');
@@ -108,6 +110,9 @@ const GLASS = { over: 0.75, stays: 5.5 };
 const STONE = { flies: 1.5, high: 2.6, out: 1.5, sinks: 0.5 };
 const STORM = { waits: 6, over: 3.3, strikes: 0.34, stays: 1.5 };
 const TEMPEST = { over: 3.5, stays: 4, strikes: 0.36 };
+const GATE = { apart: 0.95, waits: 6, shut: 2.6 };
+const SPELL = { out: 1.35, over: 0.75, stays: 2.4 };
+const AURORA = { over: 1.5, stays: 9 };
 const BOMB = { lies: 1.6, out: 0.7 };
 const PAGE = { over: 2.1, stays: 6 };
 const PALE = { stays: 1.5, round: 1.1 };
@@ -287,6 +292,22 @@ export class MomentShow {
         break;
       case 'strikes':
         this.forks(who, n, here, isOwn);
+        break;
+      case 'grates':
+        this.gates(who, n, here, isOwn);
+        break;
+      case 'temper':
+        this.sound(n === 0 ? 'momentCross' : 'momentCalm', here, isOwn);
+        if (n === 0) {
+          this.flash(here, FIRE, 14);
+          this.smoke(here.tip.x, here.tip.y, here.tip.z, 5);
+        }
+        break;
+      case 'spells':
+        this.spell(who, n, here, isOwn);
+        break;
+      case 'aurora':
+        this.aurora(who, n, here, isOwn);
         break;
       case 'bombs':
         this.bomb(who, n, here, isOwn);
@@ -477,6 +498,113 @@ export class MomentShow {
         this.faces(live.object);
         const t = live.age / live.lasts;
         live.object.scale.set(Math.max(0.01, 1 - t * 0.85), TEMPEST.over / 3, 1);
+      });
+    }
+  }
+
+  /** Two gates that hang over the water on either side of the bobber, and come down. */
+  private gates(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hang = this.live.filter((one) => one.who === who && one.kind === 'grates');
+    if (n === 2) {
+      for (const one of hang) one.lasts = Math.min(one.lasts, one.age + 0.4);
+      return;
+    }
+    if (n === 0 && hang.length > 0) return;
+    for (const one of hang) this.drop(one);
+    const isShut = n === 1;
+    if (isShut) {
+      this.sound('momentGate', at, isOwn);
+      const right = this.options.right();
+      for (const side of [-1, 1]) {
+        const { x, z } = at.bobber;
+        this.options.splash(
+          x + right.x * side * GATE.apart,
+          z + right.z * side * GATE.apart,
+          12,
+          1.4,
+        );
+      }
+      if (isOwn) this.options.shake(1, 0.12);
+    }
+    for (const side of [-1, 1]) {
+      const lasts = isShut ? GATE.shut : GATE.waits;
+      this.add(who, 'grates', 'moment-bars', isShut ? 1 : 0, lasts, at, (live) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const up = out(live.age / (isShut ? 0.12 : 0.7));
+        const goes = share((live.lasts - live.age) / 0.35);
+        const drop = isShut ? (1 - up) * 0.5 : (up - 1) * 1.4;
+        live.object.position.set(
+          bobber.x + right.x * side * GATE.apart,
+          this.level(bobber) + drop + (goes - 1) * 1.6,
+          bobber.z + right.z * side * GATE.apart,
+        );
+        // Turned a little, so that one looks along them and at the fish between.
+        live.object.rotation.y = turnTo(right.x * side, right.z * side) + side * 0.7;
+      });
+    }
+  }
+
+  /** A spell on the water beside the bobber: round as a flower, or all thorns. */
+  private spell(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const lie = this.live.filter((one) => one.who === who && one.kind === 'spells');
+    if (n >= 2) {
+      for (const one of lie) {
+        one.lasts = Math.min(one.lasts, one.age + (n === 4 ? 0.3 : 0.12));
+        if (n === 4) continue;
+        const { x, y, z } = one.object.position;
+        this.spray(x, y, z, 16, n === 2 ? DAWN : THORN, { up: 1.8, out: 1.8 });
+      }
+      if (n < 4) this.sound(n === 2 ? 'momentBlessed' : 'momentCursed', at, isOwn);
+      return;
+    }
+    for (const one of lie) this.drop(one);
+    const side = random() < 0.5 ? -1 : 1;
+    this.add(who, 'spells', 'moment-spell', n, SPELL.stays, at, (live) => {
+      const { bobber } = live.at;
+      const right = this.options.right();
+      const size = Math.min(out(live.age / 0.35), share((live.lasts - live.age) / 0.25));
+      live.object.position.set(
+        bobber.x + right.x * side * SPELL.out,
+        this.level(bobber) + SPELL.over + Math.sin(live.age * 2.4) * 0.08,
+        bobber.z + right.z * side * SPELL.out,
+      );
+      this.faces(live.object);
+      live.object.scale.setScalar(Math.max(0.01, size));
+    });
+  }
+
+  /** Curtains of light over the bobber, one more each time, and one less after a slip. */
+  private aurora(who: string, n: number, at: AtTheReel, isOwn: boolean): void {
+    const hang = this.live.filter((one) => one.who === who && one.kind === 'aurora');
+    const isMore = n > hang.length;
+    for (const one of hang) one.lasts = Math.max(one.lasts, one.age + AURORA.stays);
+    for (const one of hang.slice(n)) one.lasts = one.age + 0.7;
+    if (!isMore) return;
+    this.sound('momentAurora', at, isOwn, { note: n });
+    this.flash(at, DAWN, 6 + n * 4);
+    if (n >= 3) {
+      const { x, y, z } = at.bobber;
+      this.options.ripple(x, z);
+      this.spray(x, y + 1.6, z, 26, DAWN, { up: 1.2, out: 2.6 });
+    }
+    for (let i = hang.length; i < n; i++) {
+      this.add(who, 'aurora', 'moment-aurora', i % 3, AURORA.stays, at, (live) => {
+        const { bobber } = live.at;
+        const right = this.options.right();
+        const come = out(live.age / 1.2);
+        const goes = share((live.lasts - live.age) / 0.7);
+        const off = [0, -1.5, 1.5][i % 3] ?? 0;
+        // The later ones hang behind the first, seen from here.
+        const back = i === 0 ? 0 : 0.7;
+        live.object.position.set(
+          bobber.x + right.x * off + right.z * back,
+          this.level(bobber) + AURORA.over + i * 0.25,
+          bobber.z + right.z * off - right.x * back,
+        );
+        this.faces(live.object);
+        const sways = 1 + Math.sin(this.seconds * 0.9 + i * 2) * 0.07;
+        live.object.scale.set(sways, Math.max(0.01, come * goes * 0.72), 1);
       });
     }
   }

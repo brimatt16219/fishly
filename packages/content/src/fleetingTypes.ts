@@ -161,6 +161,7 @@ export interface FleetingRules {
  * Under the Half-Pint: be carried by a bump of the Corks (`halfPintCorks.ts`).
  * On Longwhile (`longwhile.ts`): pull the great lever, saw a hole in the ice, ride up in the Works.
  * On Thunderhearth (`thunderhearth.ts`): raise the great rod, ring the whole tune.
+ * Under Glowering (`glowering.ts`): bring light to a door, give one's crystal a colour, take it home.
  * On the sea of clouds: bring in a sheet of the inn (`danglesPunts.ts`).
  */
 export const ACTS = [
@@ -199,6 +200,9 @@ export const ACTS = [
   'works',
   'raise',
   'tune',
+  'chain',
+  'colour',
+  'crystal',
   'lesson-signs',
   'lesson-kettle',
   'lesson-stars',

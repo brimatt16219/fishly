@@ -5,7 +5,13 @@ import type { AreaId, Boat, Corner, Weather } from './types.ts';
  * Ninepenny Line and the rafts of the Long Way Down. A way is a row of legs, out in the
  * sea or in a room of an inside. The rules are in `packages/shared/src/line.ts`.
  */
-export const LINE_IDS = ['ninepenny-line', 'long-way-down', 'pumice-run'] as const;
+export const LINE_IDS = [
+  'ninepenny-line',
+  'long-way-down',
+  'pumice-run',
+  'glow-cart',
+  'glow-raft',
+] as const;
 export type LineId = (typeof LINE_IDS)[number];
 
 export interface LineLeg {
@@ -23,6 +29,11 @@ export interface LineLeg {
   next: readonly string[];
   /** What each side of a fork at its end is called. */
   sides?: readonly [left: string, right: string];
+  /** Where whoever gets off on it is put down, if not at the start. */
+  off?: { x: number; z: number };
+  /** It ends elsewhere than the last leg does: where those are who arrive by it, and what is said. */
+  arrives?: readonly { x: number; z: number }[];
+  ends?: string;
 }
 
 /** Something that hangs beside the way, to be snatched in passing. */
@@ -100,6 +111,8 @@ export interface LineRules {
   board: { x: number; z: number; reach: number };
   off: { x: number; z: number };
   arrives: readonly { x: number; z: number }[];
+  /** Where on land that is, if one gets on under the ground. */
+  out?: { x: number; z: number };
   legs: readonly LineLeg[];
   /** Seconds that the brake holds at most, if it has one. */
   brake?: number;

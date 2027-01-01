@@ -1,7 +1,9 @@
+import { type CaveId, caveShape } from './insides/gloweringDeep.ts';
 import { inRoom } from './insides/index.ts';
 import longWayRooms from './insides/longWayInsides.json' with { type: 'json' };
 import mineRooms from './insides/ninepennyInsides.json' with { type: 'json' };
 import type { LineHook, LineLeg, LineRules } from './lineTypes.ts';
+import { onGlowering } from './places/glowering/at.ts';
 import { NINEPENNY_AT, NINEPENNY_SHAPE } from './places/ninepennyLine.ts';
 import { RAFTS, SIMMERDOWN_AT } from './places/simmerdown/at.ts';
 import {
@@ -315,4 +317,147 @@ export const PUMICE_RUN: LineRules = {
   },
 };
 
-export const LINES: readonly LineRules[] = [NINEPENNY_LINE, LONG_WAY_DOWN, PUMICE_RUN];
+// ------------------------------------------------------------------ under Glowering
+
+/** Four spots about one, for as many as go at once. */
+const fourAbout = (room: CaveId, x: number, z: number, along: 'x' | 'z' = 'x'): Spot[] =>
+  [0, 1.1, -1.1, 2.2].map((by) =>
+    within(room)(along === 'x' ? x + by : x, along === 'z' ? z + by : z),
+  );
+const railOf = (id: string, room: CaveId, rail: string, next: readonly string[]): LineLeg => ({
+  id,
+  room,
+  path: path(caveShape(room).rails?.[rail] ?? [], within(room)),
+  y: 0,
+  next,
+});
+const streamOf = (id: string, room: CaveId, next: readonly string[]): LineLeg => ({
+  id,
+  room,
+  path: path(caveShape(room).raft ?? [], within(room)),
+  y: -0.3,
+  next,
+});
+
+/** Round from the Points by the Parlour and home, with two forks. Only both thrown lead to the Siding. */
+export const GLOW_CART: LineRules = {
+  id: 'glow-cart',
+  name: 'The Points Cart',
+  place: 'glowering',
+  area: 'far-isles',
+  cars: 4,
+  body: body({
+    id: 'glow-cart',
+    name: 'A cart of the Points',
+    description: 'Dented on every side but one. Nobody will say which side is next.',
+    length: 3,
+    beam: 1.7,
+    deck: [[-0.7, -1.3, 0.7, 1.3, 0.5]],
+  }),
+  speed: 3.4,
+  waits: 6,
+  gap: 6,
+  board: { ...within('glow-points')(-9, 11), reach: 2.6 },
+  off: within('glow-points')(-9, 12.6),
+  out: onGlowering(-22, 19),
+  arrives: fourAbout('glow-points', -9, 12.6),
+  legs: [
+    {
+      ...railOf('points-yard', 'glow-points', 'yard', ['points-out', 'points-old']),
+      sides: ['the Parlour', 'the old rails'],
+    },
+    railOf('points-out', 'glow-points', 'out', ['parlour-path']),
+    {
+      ...railOf('parlour-path', 'glow-parlour', 'path', ['points-back']),
+      name: 'The Damp Parlour',
+      says: 'Mushrooms on both sides, as high as houses. Keep your hat in.',
+      off: within('glow-parlour')(8, 14.4),
+    },
+    railOf('points-back', 'glow-points', 'back', ['points-in']),
+    {
+      ...railOf('points-old', 'glow-points', 'old', ['points-home', 'points-hole']),
+      sides: ['home', 'the hole'],
+    },
+    railOf('points-home', 'glow-points', 'home', ['points-in']),
+    railOf('points-hole', 'glow-points', 'hole', ['siding-path']),
+    {
+      ...railOf('siding-path', 'glow-siding', 'path', []),
+      name: 'The Wrong Siding',
+      says: 'The rails end here. They had their reasons.',
+      off: within('glow-siding')(6, 8),
+      arrives: fourAbout('glow-siding', 6, 8, 'z'),
+      ends: 'It stops against something soft. This is not on the map of the cart.',
+    },
+    railOf('points-in', 'glow-points', 'in', []),
+  ],
+  leans: 15,
+  hooks: [],
+  snatch: 0,
+  words: {
+    board: 'Get into the cart',
+    aboard: 'It creaks, and means it kindly. It leaves in a moment.',
+    goes: 'Off it goes. Throw the points before you come to them.',
+    off: 'Climb out',
+    left: 'You climb out, and the cart goes home without you. It knows the way.',
+    arrives: 'Round once, and back at the yard.',
+    ends: 'The rails go into the rock here, and your line comes in.',
+    fish: 'A fish! The cart waits. It has seen odder things.',
+    behind: 'There is a cart ahead. It was here first.',
+    none: 'All four carts are out. One will roll in shortly.',
+  },
+};
+
+/** From the Shallows through the Dark Reach, where nobody can walk, to the Beams. */
+export const GLOW_RAFT: LineRules = {
+  id: 'glow-raft',
+  name: 'The Dark Reach',
+  place: 'glowering',
+  area: 'far-isles',
+  cars: 4,
+  body: body({
+    id: 'glow-raft',
+    name: 'A raft of the Reach',
+    description: 'Six planks and one crystal, which does its best.',
+    length: 4.2,
+    beam: 3.2,
+    deck: [[-1.3, -1.7, 1.3, 1.7, 0.5]],
+  }),
+  speed: 1.5,
+  waits: 8,
+  gap: 7,
+  board: { ...within('glow-shallows')(26.4, 17), reach: 2.8 },
+  off: within('glow-shallows')(26.4, 18),
+  out: onGlowering(8, -11.6),
+  arrives: fourAbout('glow-beams', 26, 17.4, 'z'),
+  legs: [
+    streamOf('lit-out', 'glow-shallows', ['dark-reach']),
+    {
+      ...streamOf('dark-reach', 'glow-reach', ['beams-in']),
+      name: 'The Dark Reach',
+      says: 'Those are not stars. Do not tell them, they have been practising.',
+    },
+    { ...streamOf('beams-in', 'glow-beams', []), off: within('glow-beams')(26, 17.4) },
+  ],
+  hooks: [],
+  snatch: 0,
+  words: {
+    board: 'Step onto the raft',
+    aboard: 'It dips, and stays up. It leaves in a moment.',
+    goes: 'The water takes it from here. Cast whenever you like.',
+    off: 'Go back',
+    left: 'You wade back along the wall, to where there is light.',
+    arrives: 'Cold light, and beams as thick as houses. Mind the step.',
+    ends: 'The rock comes down low, and your line comes in.',
+    fish: 'A fish! The raft turns once, and waits.',
+    behind: 'There is a raft ahead. One can just see its crystal.',
+    none: 'All four rafts are out in the dark. One will come back up.',
+  },
+};
+
+export const LINES: readonly LineRules[] = [
+  NINEPENNY_LINE,
+  LONG_WAY_DOWN,
+  PUMICE_RUN,
+  GLOW_CART,
+  GLOW_RAFT,
+];

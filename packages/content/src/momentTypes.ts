@@ -391,6 +391,58 @@ export interface KickMoment {
 }
 
 /**
+ * A trap that bars the way: each time the fish was held for `holds` seconds, two bars come up `reach`
+ * to either side of it. For `stays` seconds it cannot get out between them, and it is worth so many
+ * `seconds` that they shut at all.
+ */
+export interface GrateMoment {
+  kind: 'grates';
+  holds: number;
+  stays: number;
+  reach: number;
+  seconds: number;
+}
+/**
+ * A second wind: let the fish slip, and the rod is cross for `lasts` seconds. The bar is narrower by
+ * that share, and every second on the fish counts for so many `seconds` more. Another slip, and it
+ * is cross anew.
+ */
+export interface TemperMoment {
+  kind: 'temper';
+  lasts: number;
+  narrower: number;
+  seconds: number;
+}
+/**
+ * Spells, good ones and cursed ones: every so many seconds one lies on the track for `stays`. The bar
+ * over a good one is worth so many `seconds` and stops the fish; over a cursed one it `costs` as many.
+ */
+export interface SpellMoment {
+  kind: 'spells';
+  every: number;
+  stays: number;
+  seconds: number;
+  costs: number;
+  stops: number;
+  near: number;
+  far: number;
+}
+/**
+ * Northern lights: for each `holds` seconds on the fish one more curtain of light hangs over the reel,
+ * and each has every second count for so many `seconds` more. With `count` of them the sky is full: the
+ * fish stops to look, and nothing falls for `lasts` seconds. Off the fish for `slips` seconds, one falls.
+ */
+export interface AuroraMoment {
+  kind: 'aurora';
+  holds: number;
+  count: number;
+  slips: number;
+  lasts: number;
+  seconds: number;
+  stops: number;
+}
+
+/**
  * A page that writes itself: every `holds` seconds on the fish put another line on it, and with
  * `count` of them it is full, which is worth so many `seconds`, and the fish stops. Off the fish for
  * `slips` seconds, and the last line is wiped away.
@@ -472,6 +524,10 @@ export type RodMoment =
   | BombMoment
   | MiddleMoment
   | KickMoment
+  | GrateMoment
+  | TemperMoment
+  | SpellMoment
+  | AuroraMoment
   | LinesMoment
   | EchoMoment
   | ThreeMoment

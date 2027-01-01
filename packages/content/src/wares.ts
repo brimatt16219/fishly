@@ -253,6 +253,31 @@ export const WARES: readonly WareStand[] = [
         ],
       }),
     ),
+  // On Glowering: beside the stall of Wendeline Murk, and in the Last Light.
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('not-that-way-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('not-that-way-rod', -1.1, -0.9), bait('lugworm', -1.5, 0.9, 'bit-jar')],
+      }),
+    ),
+  ...SHOPS.rodShops
+    .filter(({ rods }) => rods?.includes('up-all-night-rod'))
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'shop',
+        sells: 'far-isles',
+        x,
+        z,
+        reach,
+        wares: [rod('up-all-night-rod', 1.1, -0.9), bait('glow-grub', 1.5, 0.9, 'bit-jar')],
+      }),
+    ),
   // On Duskquill: beside the shop of Letitia Bodkin, and on the cradle of the Place Left Out.
   ...SHOPS.rodShops
     .filter(({ rods }) => rods?.includes('eternal-student-rod'))

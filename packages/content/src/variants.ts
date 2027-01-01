@@ -1216,6 +1216,26 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Out of For Better or Worse alone: a dull stone until one turns it over.
+      id: 'geodine',
+      name: 'Geodine',
+      price: 6.5,
+      announce: true,
+      look: {
+        colors: { back: 0x4a4458, side: 0x8a4ce0, belly: 0xf0b0ff, fin: 0x5a5068 },
+        blend: 0.92,
+        mark: 0xffffff,
+        patches: { colors: [0xf0b0ff, 0x7cf0d8], amount: 0.24, where: 'back', glows: true },
+        glow: { color: 0xb07cf8, strength: 0.32 },
+        eye: 0xffffff,
+        sparks: [0xffffff, 0xf0b0ff, 0x7cf0d8],
+        aura: [
+          { kind: 'haze', colors: [0xf0d0ff, 0x9c6cf0, 0x4a3478] },
+          { kind: 'motes', colors: [0xffffff, 0xf0b0ff, 0x7cf0d8], shape: 'shard', count: 7 },
+        ],
+      },
+    },
     // ---- One small place's own each
     ...Object.values(SMALL_COATS),
     // The ten fish with a name of their own, which are no coats.

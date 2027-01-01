@@ -221,6 +221,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   longwhile: false,
   // Nor what is done on Thunderhearth: it asks the same.
   thunderhearth: false,
+  glowering: false,
   duskquill: false,
   lock: false,
 };

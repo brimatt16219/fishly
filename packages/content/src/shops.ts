@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { storesAt } from './camps.ts';
+import { GLOWERING_COUNTER, GLOWERING_STAND, LAST_STAND } from './gloweringGear.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
 import { NETTLES_BOARDS } from './insides/crookgableTale.ts';
 import { STANDS } from './insides/danglesInsides.ts';
@@ -60,6 +61,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...HIGHLORN_COUNTER, reach: 1.9, person: 'rurik-stane' },
     // Mags Trowel's honest stone, under the garden wall at the Carriage Steps of Gracefall.
     { area: 'lanternquay', ...GRACEFALL_COUNTER, reach: 1.9, person: 'mags-trowel' },
+    // Wendeline Murk's scales, on the ledge of Glowering.
+    { area: 'lanternquay', ...GLOWERING_COUNTER, reach: 1.9, person: 'wendeline-murk' },
     // Garnet Bellweather's scales, before her stall in Emberwick on Thunderhearth.
     { area: 'lanternquay', ...THUNDERHEARTH_COUNTER, reach: 1.9, person: 'garnet-bellweather' },
     // Letitia Bodkin's scales, before her shop in the lane of Duskquill.
@@ -190,6 +193,26 @@ export const SHOPS: ShopRules = {
       name: 'Round stones',
       wares: 'midway-isles',
       rods: ['stones-throw-rod'],
+      bags: false,
+    },
+    // Beside Wendeline Murk's stall on Glowering.
+    {
+      area: 'lanternquay',
+      ...GLOWERING_STAND,
+      reach: 1.8,
+      name: 'All but lamps',
+      wares: 'far-isles',
+      rods: ['not-that-way-rod'],
+      bags: false,
+    },
+    // At the bottom of the caves, for whoever has lit the way to it.
+    {
+      area: 'lanternquay',
+      ...LAST_STAND,
+      reach: 1.8,
+      name: 'Left on',
+      wares: 'far-isles',
+      rods: ['up-all-night-rod'],
       bags: false,
     },
     // Beside Garnet Bellweather's stall in Emberwick on Thunderhearth.

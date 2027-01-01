@@ -461,6 +461,7 @@ export {
 export * from './geode.ts';
 export { GIVEN_RECORD, mayHaveGift } from './gifts.ts';
 export * from './glide.ts';
+export * from './glowering.ts';
 export * from './grab.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
@@ -770,12 +771,15 @@ export {
   blowsOf,
   bombOn,
   bombReady,
+  crossLeft,
   darkLeft,
   dodgeOn,
   fallOn,
   fooledBy,
+  gratesOn,
   isDrowsy,
   isFull,
+  isSkyFull,
   kickOn,
   lampsLit,
   lungesOf,
@@ -790,6 +794,7 @@ export {
   shotsLeft,
   signsOn,
   sleepyOf,
+  spellOn,
   starOn,
   steamLeft,
   tapsIn,

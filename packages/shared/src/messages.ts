@@ -340,6 +340,8 @@ export const ROOM = {
   longwhile: 'longwhile',
   /** Browser to room: a ThunderhearthRequest, on the island of fire and lightning. Room to browser: a ThunderhearthMessage (`thunderhearth.ts`). */
   thunderhearth: 'thunderhearth',
+  /** Browser to room: a GloweringRequest, under the high cliffs. Room to browser: a GloweringMessage (`glowering.ts`). */
+  glowering: 'glowering',
   /**
    * Both ways: a SchoolRequest from the browser, and a DuskquillMessage or a SchoolMessage from
    * the room, about the castle school (`duskquill.ts`, `school.ts`).
@@ -537,6 +539,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   turned?: number;
   /** The great rod of Thunderhearth has just been struck, or with false lies down again. */
   charged?: boolean;
+  /** Under Glowering: so many days go by in the bed of crystals, or its doors of light open or shut. */
+  glow?: { days?: number; open?: boolean };
   /** Both flights of the Stairwell of Duskquill lie the first way (0) or the second (1), since just now. */
   stairs?: 0 | 1;
   /** These lessons of Duskquill are passed for this player, until they leave. */

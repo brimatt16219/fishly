@@ -164,6 +164,51 @@ export const FURNITURE: FurnitureRules = {
       paint: 8,
     },
     {
+      id: 'damp-seat',
+      name: 'Parlour Seat',
+      description:
+        'From Glowering. A mushroom. It gives a little, and then it gives a little more.',
+      price: 20_000,
+      size: [0.9, 0.9],
+      paint: 4,
+    },
+    {
+      id: 'moss-lamp',
+      name: 'Jar of Moss',
+      description: 'From Glowering. It shines by itself. Water it when it begins to read to you.',
+      price: 28_000,
+      size: [0.5, 0.5],
+      paint: 8,
+    },
+    // Grown in the Unpicked Garden, under Glowering (`glowering.ts`): one shape for each way of feeding it.
+    {
+      id: 'own-crystal-spire',
+      name: 'Your Own Spire',
+      description: 'You grew it, in one colour or none. It took five days, and it was no trouble.',
+      price: 0,
+      size: [0.6, 0.6],
+      earn: { by: 'grown' },
+      paint: 4,
+    },
+    {
+      id: 'own-crystal-twins',
+      name: 'Your Own Twins',
+      description: 'You grew it, and it could not decide between the colours. It leans both ways.',
+      price: 0,
+      size: [0.7, 0.6],
+      earn: { by: 'grown' },
+      paint: 6,
+    },
+    {
+      id: 'own-crystal-bloom',
+      name: 'Your Own Bloom',
+      description: 'You grew it on every colour there was. It has opened, and it does not close.',
+      price: 0,
+      size: [0.8, 0.8],
+      earn: { by: 'grown' },
+      paint: 5,
+    },
+    {
       id: 'lava-lamp',
       name: 'Lava Lamp',
       description:
