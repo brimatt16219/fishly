@@ -822,8 +822,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       // Nothing laps.
       lively: 0.04,
     },
-    from: 60,
-    whole: 24,
+    from: 34,
+    whole: 12,
   },
   'moon-basin': {
     day: MOON_DAY,
@@ -838,8 +838,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       limits: [0.7, 1.9, 3.4],
       lively: 0.4,
     },
-    from: 70,
-    whole: 34,
+    from: 34,
+    whole: 14,
   },
   'toll-rock': {
     day: TOLL_DAY,
@@ -854,8 +854,8 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
       limits: [0.7, 1.9, 3.4],
       lively: 0.8,
     },
-    from: 70,
-    whole: 36,
+    from: 34,
+    whole: 14,
   },
   nodaway: {
     day: NODA_DAY,
@@ -951,10 +951,20 @@ function lookAt(look: SmallLook, hour: number): PlaceLook {
 
 const PLACED = Object.entries(LOOKS).map(([id, look]) => {
   const { x = 0, z = 0 } = placeNamed(SEA, id) ?? {};
-  return { id, x, z, look };
+  return { id, x, z, look, isDistrict: SEA.districts.some((one) => one.id === id) };
 });
 
-/** The look and the water of the small place about a spot, and how much of it there is, 0 to 1. */
+/** How much there is of a place's look at a spot, 0 to 1. */
+function shareOf({ x: atX, z: atZ, look }: (typeof PLACED)[number], x: number, z: number): number {
+  const t = (look.from - Math.hypot(x - atX, z - atZ)) / (look.from - look.whole);
+  const held = Math.min(1, Math.max(0, t));
+  return held * held * (3 - 2 * held);
+}
+
+/**
+ * The look and the water of the small place about a spot, and how much of it there is, 0 to 1.
+ * A district's own look lies over that of its island, and goes over into it.
+ */
 export function smallPlace(
   hour: number,
   x: number,
@@ -962,17 +972,21 @@ export function smallPlace(
 ):
   | { look: PlaceLook; share: number; water: PlaceWater; lamps?: number; pool?: number }
   | undefined {
-  for (const { x: atX, z: atZ, look } of PLACED) {
-    const far = Math.hypot(x - atX, z - atZ);
-    if (far >= look.from) continue;
-    const t = Math.min(1, (look.from - far) / (look.from - look.whole));
-    return {
-      look: lookAt(look, hour),
-      share: t * t * (3 - 2 * t),
-      water: look.water,
-      ...(look.lamps !== undefined && { lamps: look.lamps }),
-      ...(look.pool !== undefined && { pool: look.pool }),
-    };
-  }
-  return undefined;
+  const near = PLACED.map((one) => ({ one, share: shareOf(one, x, z) })).filter(
+    ({ share }) => share > 0,
+  );
+  const island = near.find(({ one }) => !one.isDistrict);
+  const district = near.find(({ one }) => one.isDistrict);
+  const found = island ?? district;
+  if (!found) return undefined;
+  const own = lookAt(found.one.look, hour);
+  const over = island && district;
+  const { lamps, pool, water } = found.one.look;
+  return {
+    look: over ? blend(own, lookAt(over.one.look, hour), over.share) : own,
+    share: found.share,
+    water: over && over.share > 0.5 ? over.one.look.water : water,
+    ...(lamps !== undefined && { lamps }),
+    ...(pool !== undefined && { pool }),
+  };
 }
