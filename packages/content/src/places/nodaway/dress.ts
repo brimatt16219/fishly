@@ -137,6 +137,10 @@ const STARS: readonly (readonly [number, number, number, number])[] = Array.from
 export const HANGING: readonly Row[] = [
   ...MOONS.map(([x, y, z, which], i): Row => ['nod-moon', x, y, z, 45 + i * 4, which]),
 ];
+/** The rocks over the Bay, which are walked on. */
+export const FLOATING: readonly Row[] = SHAPE.drifting.map(
+  ({ x, y, z }, i): Row => ['nod-drift', x, y, z, 0, i],
+);
 export const LANDMARK: Row = ['nod-rock', SPOTS['the-toe'].x, 0, SPOTS['the-toe'].z];
 
 export const THINGS: readonly Row[] = [
@@ -146,7 +150,6 @@ export const THINGS: readonly Row[] = [
   ...HOUSES.map(([x, z, turn, which]) => on('nod-house', x, z, turn, which)),
   ...DOORS.map(({ x, y, z, turn }, i): Row => ['nod-door', x, y, z, turn, i]),
   ['nod-rock-door', ROCK_DOOR.x, LAWN, ROCK_DOOR.z, ROCK_DOOR.turn],
-  ...SHAPE.drifting.map(({ x, y, z }, i): Row => ['nod-drift', x, y, z, 0, i]),
   ['nod-pond', HUNG.x, LAWN, HUNG.z],
   ...DROPS.map(([x, z, up, which], i) => on('nod-drop', x, z, i * 50, which, 1, up)),
   ...STARS.map(([x, z, up, which], i) => on('nod-star', x, z, i * 70, which, 1, up)),

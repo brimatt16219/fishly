@@ -186,14 +186,14 @@ const TOLL_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x2c3a50), glow: hex(0x
 
 /** Nodaway: a dream. Rose and lilac light with mint in its shadows by day, and a night that is bright with stars. */
 const NODA_DAY: PlaceLook = {
-  light: 1.04,
-  ambient: 1.14,
-  saturation: 1.1,
-  tint: [1.02, 0.98, 1.05],
-  sun: hex(0xffe4e0),
+  light: 0.9,
+  ambient: 1,
+  saturation: 1.12,
+  tint: [0.99, 0.95, 1.05],
+  sun: hex(0xffdce4),
   sunShare: 0.5,
-  sky: hex(0xc8b8f0),
-  skyShare: 0.45,
+  sky: hex(0xa48ce8),
+  skyShare: 0.55,
   shafts: 0.7,
   mist: 0.14,
   mistTop: 1.5,

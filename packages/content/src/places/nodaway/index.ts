@@ -2,7 +2,16 @@ import type { BoatDock } from '../../types.ts';
 import { jettyWalk, offJetty } from '../simmerdown/at.ts';
 import type { LargePlaceData, PlacePart } from '../types.ts';
 import { JETTIES, JETTY, NODAWAY_AT } from './at.ts';
-import { AFLOAT, HANGING, LAMPS, LANDMARK, NODAWAY_BLOCKING, STREWN, THINGS } from './dress.ts';
+import {
+  AFLOAT,
+  FLOATING,
+  HANGING,
+  LAMPS,
+  LANDMARK,
+  NODAWAY_BLOCKING,
+  STREWN,
+  THINGS,
+} from './dress.ts';
 import { BASIN, OLD_DOCKS, QUIET, TOLL } from './old.ts';
 import {
   BRIDGES,
@@ -27,7 +36,7 @@ const part = (id: PartId, more: More = {}): PlacePart => {
     id,
     box: boxOf(id),
     shore: [[`isle-nodaway-${id}`, 0, 0, 0], ...shore],
-    walkways: [...standsIn(id, [...STAIRS, ...BRIDGES]), ...walkways],
+    walkways: [...standsIn(id, [...STAIRS, ...BRIDGES, ...FLOATING]), ...walkways],
     cliffs: [...standsIn(id, HANGING), ...cliffs],
     lamps: [...standsIn(id, LAMPS), ...lamps],
     things: [...standsIn(id, STANDING), ...things],

@@ -229161,7 +229161,7 @@
    "variants": [
     {
      "node": "isle-nodaway-rock__0",
-     "triangles": 3741,
+     "triangles": 3783,
      "min": [
       -93.4,
       -6.5,
@@ -229189,7 +229189,7 @@
    "variants": [
     {
      "node": "isle-nodaway-bay__0",
-     "triangles": 4574,
+     "triangles": 4617,
      "min": [
       4.6,
       -6.5,
@@ -229217,7 +229217,7 @@
    "variants": [
     {
      "node": "isle-nodaway-moon__0",
-     "triangles": 1832,
+     "triangles": 1852,
      "min": [
       18.6,
       -6.5,
@@ -229329,7 +229329,7 @@
    "variants": [
     {
      "node": "isle-nodaway-toll__0",
-     "triangles": 1710,
+     "triangles": 1730,
      "min": [
       18.6,
       -6.5,

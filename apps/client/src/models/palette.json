@@ -490,8 +490,8 @@
   "dreamLilacDeep": "#a184d6",
   "dreamRose": "#f2b6d2",
   "dreamRoseDeep": "#dd86b6",
-  "dreamSand": "#f4e6ea",
-  "dreamSandShade": "#dcc8e0",
+  "dreamSand": "#e6d2de",
+  "dreamSandShade": "#cdb6d6",
   "dreamRock": "#8a6cc0",
   "dreamRockDark": "#5f479c",
   "dreamRockLight": "#b095dc",
@@ -506,6 +506,6 @@
   "dreamNight": "#3a2f86",
   "dreamWater": "#8fdcf0",
   "dreamWaterPale": "#d4f4fa",
-  "dreamPath": "#ead4e2",
-  "dreamPathPale": "#fbeaf0"
+  "dreamPath": "#dcc0d4",
+  "dreamPathPale": "#f2dce6"
 }

@@ -252,7 +252,7 @@ def lay(m, part, many=26):
     hills = [corners for _, _, corners in HIGH.values()]
     lawns = pieces(part, "lawn")
     for beach in pieces(part, "sand"):
-        floor(m, beach, SAND).paint("dreamSand")
+        floor(m, beach, SAND, [hole for hole in HOLES if all(inside(beach, *p) for p in hole)]).paint("dreamSand")
         sea_floor(m, beach, near=2.4, far=6.0, shallow="dreamSandShade", deep="seabedDeep")
         drifts(m, beach, SAND, ("dreamSandShade", "dreamCloud", "dreamRose"), many // 2, (1.0, 2.8), lawns)
     wide, small = TONES[part]

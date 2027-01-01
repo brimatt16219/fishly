@@ -105,8 +105,8 @@ export const BED = { x: -2, z: -84, turn: 20 } as const;
 export const ROCK_DOOR = { x: -20.4, z: -38, turn: 90 } as const;
 /** What the page moves there by itself: the huge moons over its shores, x, height, z, and which of the four. */
 export const MOONS = [
-  [-62, 34, 92, 0],
-  [96, 42, 74, 1],
-  [88, 38, -92, 2],
-  [-112, 30, -30, 3],
+  [-62, 16, 102, 0],
+  [107, 15, 60, 1],
+  [89, 15, -88, 2],
+  [-107, 12, -56, 3],
 ] as const;
