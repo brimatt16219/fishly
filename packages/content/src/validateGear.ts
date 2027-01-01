@@ -50,6 +50,8 @@ const LIMITS = {
   swaps: [1.5, 5],
   spares: [1, 3],
   parts: [1.1, 2],
+  // More would fill the pouch: relics are what the altar lives on.
+  relics: [1.1, 2],
   // Longer, and nobody would look at the bobber any more.
   hook: [1.1, 2],
   tinies: [1.1, 10],
@@ -113,6 +115,14 @@ export function checkGives(
     entry.range('gives.breathes.wide', gives.breathes.wide, 1.1, 1.5);
     entry.range('gives.breathes.narrows', gives.breathes.narrows, 1, 8);
     entry.range('gives.breathes.swells', gives.breathes.swells, 0.3, 3);
+  }
+  if (gives.recalls) {
+    const { chance, of } = gives.recalls;
+    entry.range('gives.recalls.chance', chance, 0.01, 0.15);
+    // A legendary fish or more is met, and not remembered.
+    if (of.length === 0 || of.some((one) => !['uncommon', 'rare', 'epic'].includes(one))) {
+      entry.fail('gives.recalls.of may bring back no fish rarer than an epic one');
+    }
   }
   if (gives.glints) {
     const { every, stays, seconds } = gives.glints;
@@ -587,6 +597,44 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     entry.range(`${name}.lasts`, moment.lasts, 1, 8);
     entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
     if (moment.seconds * moment.count > MOST_BROUGHT * 2) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'lines') {
+    entry.range(`${name}.holds`, moment.holds, 0.4, 2);
+    entry.whole(`${name}.count`, moment.count, 3, 6);
+    entry.range(`${name}.slips`, moment.slips, 0.2, 2);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds > moment.holds * moment.count * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
+    return;
+  }
+  if (moment.kind === 'echo') {
+    entry.range(`${name}.lags`, moment.lags, 0.3, 3);
+    if (moment.seconds > MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'three') {
+    entry.range(`${name}.every`, moment.every, 3, 10);
+    entry.range(`${name}.warns`, moment.warns, 1, 3);
+    entry.range(`${name}.costs`, moment.costs, 0.1, 1);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    // It is back where it was before the next.
+    if (moment.warns * 2 > moment.every) entry.fail(`${name} leaves the fish no time.`);
+    if (moment.seconds > moment.every * MOST_BROUGHT) entry.fail(`${name} brings too much.`);
+    return;
+  }
+  if (moment.kind === 'stars') {
+    entry.range(`${name}.holds`, moment.holds, 0.5, 5);
+    entry.range(`${name}.drops`, moment.drops, 0.4, 2);
+    entry.range(`${name}.stays`, moment.stays, 0.5, 4);
+    entry.whole(`${name}.count`, moment.count, 2, 5);
+    entry.range(`${name}.near`, moment.near, 0.02, 0.3);
+    entry.range(`${name}.far`, moment.far, moment.near, 0.4);
+    entry.range(`${name}.stops`, moment.stops, 0.2, 2.5);
+    if (moment.seconds * (moment.count + 1) > moment.holds * moment.count * MOST_BROUGHT) {
+      entry.fail(`${name} brings too much.`);
+    }
     return;
   }
   if (moment.kind === 'eclipse') {

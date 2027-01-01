@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
 import { Sleeper } from '../caldera/Sleeper';
 import { GardenEmbers } from '../cinderbloom/GardenEmbers';
+import { DuskquillShow } from '../duskquill/DuskquillShow';
 import type { Sparks } from '../effects/Sparks';
 import { KilnSmoke } from '../glasswrack/KilnSmoke';
 import { GracefallShow } from '../gracefall/GracefallShow';
@@ -117,6 +118,7 @@ export class IslesShow {
         return this.highlorn;
       }),
       ...at('thunderhearth', (place) => new FlintShow(place, events, sparks)),
+      ...at('duskquill', (place) => new DuskquillShow(models, place)),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }

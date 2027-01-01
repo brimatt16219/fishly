@@ -444,6 +444,10 @@ export const AREAS: readonly Area[] = [
       { id: 'chalk-cove', name: 'The Chalk Cove', baseXp: 30 },
       { id: 'right-beast', name: 'By One That Was', baseXp: 33 },
       { id: 'wrong-beast', name: 'By One That Never Was', baseXp: 33 },
+      { id: 'the-inkwell', name: 'The Inkwell', baseXp: 40 },
+      { id: 'river-of-ink', name: 'The River of Ink', baseXp: 38 },
+      { id: 'unlit-lake', name: 'The Unlit Lake', baseXp: 40 },
+      { id: 'drowned-aisle', name: 'The Drowned Aisle', baseXp: 40 },
     ],
   },
   {

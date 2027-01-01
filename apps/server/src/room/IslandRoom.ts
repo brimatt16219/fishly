@@ -15,6 +15,7 @@ import {
   type HiddenPlace,
   type HuntPay,
   inRoom,
+  LESSONS,
   LODESTONE,
   LONG_BENCH_SEAT,
   type MarketWare,
@@ -211,6 +212,7 @@ import {
   readMidwayRequest,
   readNetRequest,
   readQuestRequest,
+  readSchoolRequest,
   readShrineRequest,
   readSwapRequest,
   readTrapRequest,
@@ -345,6 +347,7 @@ import { Dreams } from './Dreams.ts';
 import { Drift } from './Drift.ts';
 import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
+import { Duskquill } from './Duskquill.ts';
 import { Ebb } from './Ebb.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Enough } from './Enough.ts';
@@ -423,9 +426,11 @@ import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
 import { Returning } from './Returning.ts';
 import { Rides } from './Rides.ts';
+import { RidingBook } from './RidingBook.ts';
 import { Ring } from './Ring.ts';
 import { RodWorks } from './RodWorks.ts';
 import { Round } from './Round.ts';
+import { School } from './School.ts';
 import { SeaEvents } from './SeaEvents.ts';
 import { SEA_WRITES_MS, SeaKeeping } from './SeaKeeping.ts';
 import { Shadows } from './Shadows.ts';
@@ -1043,6 +1048,44 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return true;
     },
   });
+  /** The castle school of Duskquill: the stairs that swing. */
+  private readonly duskquill = new Duskquill(this.around, islandSettings.content.duskquill, {
+    clock: () => harbourClock(Date.now()),
+    room: (id) => inRoom(id, 0, 0),
+  });
+  /** The great book that goes up and down in its Library. */
+  private readonly ridingBook = new RidingBook(this.around, islandSettings.content.duskquill.book, {
+    clock: () => harbourClock(Date.now()),
+    room: (id) => inRoom(id, 0, 0),
+    board: (seat, id, on) => this.boardAt(seat, id, on),
+    putAshore: (seat, spot, why) => {
+      this.putAshore(seat, spot, why);
+      seat.firm = { x: spot.x, z: spot.z };
+      delete seat.onPast;
+    },
+    carried: (seat) => this.placeAboard(seat),
+  });
+  /** The lessons of the castle school, its enchanting table and its telescope. */
+  private readonly school = new School(this.around, {
+    now: seconds,
+    wall: () => Date.now() + this.dateShift,
+    hour: () => this.state.hour,
+    seed: newSeed,
+    roomOf: (seat) => this.insides.roomOf(seat),
+    wage: (seat) => this.wageOf(seat),
+    pay: (seat, record, prize) => {
+      this.payFor(seat, record, prize);
+    },
+    give: (seat, record, relicId) => {
+      seat.bag.made('relic', relicId, 1);
+      const pay = { coins: 0, xp: 0, stock: { [relicId]: 1 } };
+      this.write(seat, (store, who) => store.setQuest(who, record, { counted: true, pay }));
+      this.sendBag(seat);
+    },
+    passed: (seat, lesson) =>
+      this.quest(seat, { type: 'acted', act: `lesson-${lesson}`, count: 1 }),
+    random: Math.random,
+  });
   /** The Ninepenny Line and the Long Way Down: which cars and rafts are out, and who is on them. */
   private readonly lines = new Lines(this.around, islandSettings.content.lines, {
     now: seconds,
@@ -1237,7 +1280,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roll: Math.random,
     addDecor: (seat, id) => seat.hall.addDecor(id),
   });
-  private readonly drinks = new Drinks(this.around);
+  private readonly drinks = new Drinks(this.around, undefined, undefined, (seat, lesson) =>
+    this.school.hasPassed(seat, lesson),
+  );
   private readonly toys = new Toys(this.around, {
     now: seconds,
     isOut: (seat) => this.outOfDoors(seat) === undefined,
@@ -1876,6 +1921,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...this.lines.backs,
       ...this.harbour.backs,
       ...this.longwhile.backs,
+      ...this.ridingBook.backs,
       ...this.punts.backs,
       this.opening.back,
     ];
@@ -2096,6 +2142,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.thunderhearth, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.thunderhearth.receive(seat, message);
+    });
+    this.onMessage(ROOM.duskquill, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      const request = readSchoolRequest(message);
+      if (!seat || !request) return;
+      if (request.type === 'ride') this.ridingBook.ride(seat);
+      else if (request.type === 'step off') this.ridingBook.stepOff(seat);
+      else this.school.receive(seat, request);
     });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
@@ -2852,6 +2906,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seaEvents.arrived(seat, saved?.quests);
     this.enough.arrived(seat, saved?.quests);
     this.lending.arrived(seat, saved?.quests);
+    this.school.arrived(seat, saved?.quests);
     // After what was saved of the small places is read, or a page that comes back hears of nothing kept.
     this.sendMidway(seat);
     this.cloakroom.arrived(seat, saved?.quests);
@@ -2883,6 +2938,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
     this.glowering.arrived(seat, saved?.quests);
+    this.duskquill.greet(seat);
+    this.school.greet(seat);
     this.kit.arrived(seat, saved?.quests);
     this.boatPlay.arrived(seat, saved?.quests);
     this.together.arrived(seat, saved?.quests);
@@ -2923,7 +2980,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Whether they are on something that goes by itself, from which no line goes out. */
   private isCarriedFrom(seat: Seat): boolean {
-    return this.lines.isChased(seat) || this.harbour.carries(seat) || this.longwhile.carries(seat);
+    return (
+      this.lines.isChased(seat) ||
+      this.harbour.carries(seat) ||
+      this.longwhile.carries(seat) ||
+      this.ridingBook.carries(seat)
+    );
   }
 
   /** Where on the sea somebody is who is in a room of any kind. Nothing for somebody who is out. */
@@ -2936,6 +2998,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.outside(seat) ??
       this.harbour.outside(seat) ??
       this.longwhile.outside(seat) ??
+      this.ridingBook.outside(seat) ??
       this.insides.outside(seat)
     );
   }
@@ -3523,6 +3586,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.longwhile.greet(seat);
     this.thunderhearth.greet(seat);
     this.glowering.greet(seat);
+    this.duskquill.greet(seat);
+    this.school.greet(seat);
     this.tricks.greet(seat);
     this.offerings.greet(seat);
     this.shore.greet(seat);
@@ -3627,6 +3692,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.left(seat);
       this.harbour.left(seat);
       this.longwhile.left(seat);
+      this.ridingBook.left(seat);
       this.thunderhearth.left(seat);
       this.glowering.left(seat);
       this.punts.left(seat);
@@ -3647,6 +3713,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.seaEvents.left(seat);
       this.enough.left(seat);
       this.lending.left(seat);
+      this.school.left(seat);
       this.asks.left(seat);
       this.undertow.left(seat);
       this.cloakroom.left(seat);
@@ -3832,7 +3899,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       songs: this.choir.ways,
       level: this.dangles.level,
       raised: !this.harbour.courtesy.isOpen,
-      drained: [...this.quarry.dry(this.state.hour), ...this.ebb.ways(), ...this.unmoved.ways()],
+      drained: [
+        ...this.quarry.dry(this.state.hour),
+        ...this.ebb.ways(),
+        ...this.unmoved.ways(),
+        ...this.duskquill.ways(),
+      ],
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       festival: this.festivals.id,
@@ -4139,6 +4211,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lines.outside(seat) !== undefined ||
       this.harbour.carries(seat) ||
       this.longwhile.carries(seat) ||
+      this.ridingBook.carries(seat) ||
       this.opening.isIn(seat) ||
       this.lift.holds(seat.aboard?.ownerId),
     toHallDoor: (seat) => {
@@ -5304,6 +5377,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lines.tick();
     this.harbour.tick();
     this.longwhile.tick();
+    this.ridingBook.tick();
+    this.duskquill.tick();
     if (this.state.shift !== this.longwhile.shift) this.state.shift = this.longwhile.shift;
     this.punts.tick();
     for (const seat of this.seats.values()) this.carryOn(seat);
@@ -7203,7 +7278,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     else if (request.type === 'draw') this.drawAtAltar(seat, request);
     else if (request.type === 'buy') this.buyRelics(seat, request.relicId, request.count);
     else if (request.type === 'lantern') this.buyLantern(seat);
-    else if (seat.inside === 'grotto') this.moveBetween(seat, undefined);
+    else if (request.type === 'look') {
+      if (this.school.atTable(seat)) {
+        this.tellAltar(seat, { type: 'drawn', drawn: seat.altar.drawn });
+      }
+    } else if (seat.inside === 'grotto') this.moveBetween(seat, undefined);
   }
 
   private tellAltar(seat: Seat, message: AltarMessage): void {
@@ -7278,8 +7357,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { altar, relics } = islandSettings.content;
     const relic = relics.find(({ id }) => id === relicId);
     if (!relic) return 'unknown';
-    if (!this.standsBelow(seat, altar.grotto.stone)) return 'away';
-    if (!isAwake(this.state.hour, altar)) return 'asleep';
+    if (this.school.atTable(seat)) {
+      if (!this.school.mayEnchant(seat, relic)) return 'lesson';
+    } else {
+      if (!this.standsBelow(seat, altar.grotto.stone)) return 'away';
+      if (relic.onlyAtTable) return 'table';
+      if (!isAwake(this.state.hour, altar)) return 'asleep';
+    }
     if (seat.host.level < relic.level) return 'level';
     if (this.state.players.get(seat.id)?.rod !== rodId) return 'changed';
     return seat.bag.pouch.count(relicId) < 1 ? 'relic' : undefined;
@@ -7287,13 +7371,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Gives the altar a relic for the rod in hand. The database has the last word, so nothing is said before it. */
   private drawAtAltar(seat: Seat, request: Extract<AltarRequest, { type: 'draw' }>): void {
-    const { relicId, rodId, instead } = request;
+    const { relicId, rodId, instead, also } = request;
     let drawn: Drawn | undefined;
     this.deed(seat, {
       check: () => {
         const why = this.whyNoDraw(seat, relicId, rodId);
         if (why) return { ok: false, why };
-        const result = seat.altar.draw(relicId, rodId, instead, newSeed());
+        const result = seat.altar.draw(
+          relicId,
+          rodId,
+          { instead, ...(also && { also }) },
+          newSeed(),
+        );
         if (!result.ok) return { ok: false, why: result.problem };
         drawn = result.drawn;
         return { ok: true, price: { stock: { [relicId]: 1 } } };
@@ -7304,12 +7393,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       done: () => {
         if (!drawn) return;
         seat.altar.wear(drawn);
-        this.cloakroom.hang(seat, instead);
+        this.cloakroom.hang(seat, [instead, also ?? null]);
         const { enchantId } = drawn.draw;
         const player = this.state.players.get(seat.id);
         if (player) player.glow = seat.altar.shownOn(player.rod);
         this.sendBag(seat);
-        this.tellAltar(seat, { type: 'drew', rodId, enchantId, instead, drawn: seat.altar.drawn });
+        this.tellAltar(seat, {
+          type: 'drew',
+          rodId,
+          enchantId,
+          instead,
+          ...(also && { also }),
+          drawn: seat.altar.drawn,
+        });
         // The odds the book shows are for the rod in hand and what it wears.
         this.sendBook(seat);
         this.weekly(seat, { on: 'drawn' });
@@ -8815,6 +8911,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       turned,
       charged,
       glow,
+      stairs,
+      lessons,
       copper,
       forts,
       bones16,
@@ -8908,6 +9006,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof turned === 'number') this.longwhile.force(turned % 4);
     if (typeof charged === 'boolean') this.thunderhearth.force(charged);
     if (typeof glow === 'object' && glow !== null) this.glowering.force(glow);
+    if (stairs === 0 || stairs === 1) this.duskquill.force(stairs);
+    if (seat && Array.isArray(lessons)) {
+      this.school.force(
+        seat,
+        LESSONS.filter((id) => lessons.includes(id)),
+      );
+    }
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.
     if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');

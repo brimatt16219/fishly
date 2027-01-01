@@ -60,6 +60,7 @@ const PAGES = [
   { id: 'learnt', name: 'Learnt' },
   { id: 'rest', name: 'Rest' },
   { id: 'fish', name: 'Fish' },
+  { id: 'spells', name: 'Spells' },
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
 
@@ -67,6 +68,7 @@ type PageId = (typeof PAGES)[number]['id'];
 const NOTHING: Partial<Record<PageId, string>> = {
   learnt: 'Big places, hunts and crews teach these.',
   fish: 'There is no fish in your bag to hold up.',
+  spells: 'The castle school on Duskquill teaches these.',
 };
 
 export interface TrayWorld {
@@ -75,6 +77,9 @@ export interface TrayWorld {
   fishPoses: readonly FishPose[];
   play: (id: string) => void;
   holdUp: (pose: string) => void;
+  /** The small spells they know, and how one is said. */
+  spells: () => readonly { id: string; name: string }[];
+  saySpell: (id: string) => void;
   /** Whether it may open now, as with nothing on the line. */
   mayOpen: () => boolean;
   /** Whether the player has earned one that asks for it. */
@@ -156,6 +161,10 @@ export class EmoteTray {
         return emotes.filter(({ earn }) => earn && has(earn)).map(emote);
       case 'rest':
         return emotes.filter(({ id, rests }) => rests || id === 'sit').map(emote);
+      case 'spells':
+        return this.world
+          .spells()
+          .map(({ id, name }) => ({ id, name, play: () => this.world.saySpell(id) }));
       case 'fish': {
         const grams = heaviest();
         if (grams === undefined) return [];

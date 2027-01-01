@@ -796,6 +796,27 @@ Taken 2026-12-31 at 1920 by 1080, WebGPU, 10:00, three medians in ms at each spo
 
 The Shallows had once taken 7 to 9 ms at medium. In turns with the quay (6.84, 6.07, 5.16; 6.61, 5.88, 6.00; 7.76, 7.19, 6.52) they were cheaper than it each time but for one median, so that was other work on the computer. No place of the island costs more than the quay. No phone was measured.
 
+### Duskquill beside Lanternquay (task 5.143)
+
+Taken 2026-12-31 at 1920 by 1080, WebGPU, high, three medians at each spot (`fishly.measure(40, 12)`), outside only. The computer had other work. Medium and the rooms of the castle are not measured yet.
+
+| Place                | High                |
+| -------------------- | ------------------- |
+| Old quay, at the end | 9.05, 7.03, 7.31    |
+| The market           | 13.47, 12.39, 13.19 |
+| The landing          | 7.66, 11.11, 11.87  |
+| The court            | 10.82, 10.85, 9.64  |
+| The forecourt        | 9.53, 9.33, 13.36   |
+| The castle door      | 13.95, 11.55, 11.16 |
+| The west side        | 8.60, 11.87, 10.93  |
+| The lost wing        | 10.75, 11.38, 9.43  |
+| Skyglass Flats       | 8.56, 8.49, 9.01    |
+| Down by the water    | 8.49, 8.84, 8.98    |
+| The crag             | 7.93, 7.03, 6.26    |
+| Old quay again       | 7.10, 10.82, 10.02  |
+
+The quay itself went from 7.0 to 10.8 ms within the run. Most of the island lies in that range or a little over it; the castle door and the forecourt have single values up to 14 ms and want a second run on a quiet computer.
+
 ### Thunderhearth beside Lanternquay (task 5.142)
 
 Taken 2026-12-31 at 1920 by 1080, WebGPU, 10:00, three medians at each spot (`fishly.measure(40, 12)`), with the last models. The computer had other work, and the quay itself went from 5.1 to 8.3 ms within one run, so single numbers say little here. Read each against the quay before and after.

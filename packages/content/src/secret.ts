@@ -41,6 +41,7 @@ import { DRAUGHTS } from './draughts.ts';
 import { DREAMS } from './dreams.ts';
 import { LANTERN_DRIFT } from './drift.ts';
 import { DRINKS, POURERS } from './drinks.ts';
+import { DUSKQUILL_RULES } from './duskquill.ts';
 import { ENCHANTS } from './enchants.ts';
 import { ENOUGH } from './enough.ts';
 import { FESTIVALS } from './festivals.ts';
@@ -120,6 +121,7 @@ import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
+import { DUSKQUILL_SECRETS } from './secret/duskquill.ts';
 import { EBB_STREET_SECRETS } from './secret/ebbStreet.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
@@ -390,6 +392,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LONGWHILE_SECRETS,
   ...THUNDERHEARTH_SECRETS,
   ...GLOWERING_SECRETS,
+  ...DUSKQUILL_SECRETS,
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
@@ -476,6 +479,7 @@ export const CONTENT: Content = {
   longwhile: LONGWHILE_RULES,
   thunderhearth: THUNDERHEARTH_RULES,
   glowering: GLOWERING_RULES,
+  duskquill: DUSKQUILL_RULES,
   fleeting: FLEETING,
   halfMade: HALF_MADE,
   drift: LANTERN_DRIFT,

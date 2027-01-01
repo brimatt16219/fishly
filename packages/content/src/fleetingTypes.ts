@@ -203,5 +203,9 @@ export const ACTS = [
   'chain',
   'colour',
   'crystal',
+  'lesson-signs',
+  'lesson-kettle',
+  'lesson-stars',
+  'lesson-unwritten',
 ] as const;
 export type ActId = (typeof ACTS)[number];

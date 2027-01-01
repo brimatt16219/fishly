@@ -11,11 +11,18 @@ export function checkDrinks(
     if (townsfolk.people.some(({ id }) => id === person)) continue;
     new Entry('Drinks', problems).fail(`${show(person)} pours them, who does not exist.`);
   }
-  for (const { id, price, brew, seconds, gives, words, byRod } of drinks) {
+  for (const { id, price, brew, seconds, gives, words, byRod, spell } of drinks) {
     const entry = new Entry(`Drink ${show(id)}`, problems);
     if (ids.has(id)) entry.fail('is there twice.');
     ids.add(id);
-    if (!byRod) {
+    if (spell) {
+      if (price.base > 0 || price.level > 0) entry.fail('is a spell, and those are free.');
+      if (!('daft' in gives)) {
+        entry.range('luck', gives.luck ?? 1, 1, 1.15);
+        entry.range('wait', gives.wait ?? 1, 0.9, 1);
+        entry.range('giants', gives.giants ?? 1, 1, 1.25);
+      }
+    } else if (!byRod) {
       entry.range('price.base', price.base, 1, 1_000);
       entry.range('price.level', price.level, 0, 50);
     }

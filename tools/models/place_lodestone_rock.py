@@ -29,41 +29,6 @@ def here(name, variants=1, sits="ground"):
     return model(name, GROUP, variants=variants, sits=sits)
 
 
-@here("isle-lodestone-rock", sits="water")
-def isle_lodestone_rock(m, v):
-    """The ring: slate at the foot, pale rock on top with streaks of rust that all run inwards, and a deep round pool."""
-    land = [tuple(c) for c in SHAPE["land"]]
-    pool = [tuple(c) for c in SHAPE["lagoon"]]
-    m.land(m.uneven(grow(land, 4), 6, 0.7), -1.6, -6, 6).paint("seabedDeep")
-    m.land(m.uneven(grow(land, 1.4), 4, 0.4), -0.2, -2.6, 1.6).paint("stormSlateDark")
-    slab(m, grow(land, 0.4), LAWN - 0.35, 1.6, [grow(pool, 0.2)]).paint("stormSlate")
-    slab(m, land, LAWN, 0.4, [grow(pool, 0.1)]).paint("stormSlateTop")
-    slab(m, grow(pool, 0.5), LAWN + 0.04, 0.1, [pool]).paint("rustStone")
-    slab(m, grow(pool, 0.2), LAWN + 0.08, 0.08, [grow(pool, -0.06)]).paint("stormSlateLight")
-    # Its bed goes in rings, darker to the stone. All of it lies above the sea, which would foam over it.
-    for by, y, colour in ((0.2, -0.8, "stormShallow"), (-2.2, -0.78, "stormSea"), (-5.0, -0.76, "stormSlateDeep"), (-7.6, -0.74, "blackSandDark")):
-        slab(m, grow(pool, by), LAWN + y, 0.16).paint(colour)
-    # Rust, washed off everything, in streaks towards the middle.
-    for i in range(34):
-        a = i * math.tau / 34 + m.between(-0.06, 0.06)
-        q = m.between(12.6, 15.4)
-        x, z = q * math.sin(a), q * math.cos(a)
-        m.box(m.between(0.16, 0.34), 0.05, m.between(0.9, 2.0)).turn(math.degrees(a)).at(x, LAWN, z).paint(m.pick(("rustStone", "rustStoneTop", "stormSlateLight")))
-    # Tacks and needles in the ground, leaning in.
-    for i in range(24):
-        a = i * 2.399
-        q = m.between(12.4, 15.6)
-        if abs(math.sin(a) * q) < 2.4 and math.cos(a) > 0:
-            continue
-        m.pyramid(0.12, m.between(0.3, 0.5), 0.12).tilt(x=-34).turn(math.degrees(a)).at(q * math.sin(a), LAWN - 0.04, q * math.cos(a)).paint(m.pick(("iron", "stormSlateDeep", "rockLight")))
-    for (ax, az), (bx, bz) in zip(land, land[1:] + land[:1]):
-        for t in (0.25, 0.75):
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            if z > 14 and abs(x) < 5:
-                continue
-            m.rock(m.between(0.7, 1.3), 0.24).at(x * 1.05, -0.4, z * 1.05).paint(m.pick(("stormSlate", "stormSlateDark", "stormSlateLight")))
-
-
 def _bristle(m, x, y, z, turn, lean, long, thick=0.1):
     """A nail that stands out of something: a shank and a head."""
     with m.group().tilt(x=lean).turn(turn).at(x, y, z):

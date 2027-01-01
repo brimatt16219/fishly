@@ -132,13 +132,20 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['feinter', 'circler'], tempo: 0.62, stamina: 0.7 },
   },
   'shelf-minnow': {
-    habitats: ['upper-lake'],
+    habitats: ['upper-lake', 'unlit-lake', 'drowned-aisle', 'river-of-ink', 'the-inkwell'],
     share: 1,
     prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.26, stamina: 0.34 },
   },
   'mossback-chub': {
-    habitats: ['upper-lake', 'lift-drip'],
+    habitats: [
+      'upper-lake',
+      'lift-drip',
+      'unlit-lake',
+      'drowned-aisle',
+      'river-of-ink',
+      'the-inkwell',
+    ],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['sulker'], tempo: 0.26, stamina: 0.38 },

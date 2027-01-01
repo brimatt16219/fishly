@@ -155,7 +155,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | The stones that listen | A ruined palace with hedges, long water and statues that walk: overgrown and peaceful, grand and sad (the owner, 2026-12-30)                                    | A great broken dome, seen from far out at sea                           |
 | The island of hours    | Four seasons at once, a quarter each, with clocks and sundials between them                                                                                     | Follows from the theme                                                  |
 | Fire and lightning     | Volcanic storm land: black sand, lava, burning flowers, trees of glass and copper under a purple storm                                                          | The volcano                                                             |
-| The scholars' island   | A school of magic, a lost overgrown library and an observatory, all three in one                                                                                | A library as big as a cliff                                             |
+| The scholars' island   | A castle school of magic with academics, cosy and mysterious, with a lost overgrown wing and an observatory (the owner, 2026-12-31)                             | A castle grown from a huge cliff, with many towers and lit windows      |
 | The high cliffs        | Crystal and candle caves, mostly inside the rock                                                                                                                | A cave below that one sails into, and the lake above, open to the sky   |
 | The late island        | Dreamlike and strange                                                                                                                                           | A fallen asteroid, in the place of The Toe                              |
 
@@ -168,7 +168,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 - **The last five islands, decided by the owner in advance, 2026-12-31,** so that nothing has to be asked before they are built:
   - **The island of hours:** dreamy, quiet and magical. Landmark: an enormous clock tower where the four seasons meet, whose hands show the game's real time. To use: a great lever that makes the four quarters change places for a few minutes, for everybody, with other fish; the inside of the tower with turning cogs and moving platforms, up to the hands; fishing through a hole cut in the ice of the winter quarter; and the hour that is not there, a thirteenth stroke once a game day that opens a hidden place for a minute.
   - **Fire and lightning:** wild and beautiful, awe and not danger. Landmark: a huge volcano that lightning strikes again and again, with glowing flowers round it. To use: a copper rod raised in the storm, so that the next strike charges the water and better fish bite for a while (inside the cap on luck); a lake of lava with fish of its own, for heat-proof rods or a rented one; glass trees that ring, and a tune that opens a hidden place; a raft of stone down the river of lava to the sea.
-  - **The scholars' island:** all three moods in one, because the owner likes them all: a living school, grand and busy; cosy and magical, with candles and floating books; and an old wing, lost and overgrown, where books whisper. Landmark: a library as big as a cliff with the observatory's dome on top. To use: a few small harmless spells while fishing (inside the caps); a big book to ride between the floors; a telescope with another picture of stars each night, which gives a small reward and tells when rare fish come; short lessons and an exam, with a school robe as its prize.
+  - **The scholars' island** (changed by the owner, 2026-12-31): a castle school of magic, grown from a huge cliff, dark stone and warm light, with one big connected castle inside. This takes the place of the library as big as a cliff. All of it is under "Duskquill, the castle school".
   - **The high cliffs:** luminescent caverns, with bright crystals that glow in vibrant colours (the owner's own words). Landmark (proposed): one crystal as tall as a tower in the sea cave that one sails into, and its light on everything. To use: crystals that glow and sound when touched, whose chains of light open doors; a cart on rails through the caves, with switches; water that lights up at every step and cast, with the fish as moving lights (never which fish); a crystal of one's own that grows over several days and becomes a glowing thing for the house. The candles of Candlemouth keep a quarter.
   - **The late island:** a beautiful dream, soft and weightless: drifting rocks, stars even by day, huge moons, water that hangs in the air. Landmark: the fallen asteroid. To use: long floating jumps between the rocks; fishing over the edge into the starry sky; the hollow inside of the asteroid, where something still glows, with the island's best fishing; doors that stand alone and lead to another spot each night.
   - **Their rods** are the twenty of the table in "Rods with a moment", all kept. The owner judges them in play.
@@ -524,6 +524,59 @@ A city of warm, faded plaster and pale stone, always half under water, because i
 - **Life:** moths of light, newts and crabs that light up when somebody passes, drips that ring on the water, nets of light on the walls near it.
 - **People:** Wendeline Murk of Underledge, who sells no lamps, Orson Truckle at the Points, Primrose Greenaway in the Garden, Cosmo Penhallow and Idony Bray. **The tale** For Better or Worse: two lights that wrote to each other from opposite ends of the rock. **Errands:** Lights Out and On Second Thoughts. Two hidden places, and two short cuts that count as such.
 - **Eight fish,** all with a light of their own, from the Dimlet, which is in every cave, to one that lives in the Last Light alone.
+
+#### Duskquill, the castle school (theme decided 2026-12-31; the name and what is marked so proposed)
+
+**Decided by the owner, 2026-12-31,** in place of the library of giant books, which was built, seen and turned down:
+
+- **The scholars' island is a castle school of magic.** Its landmark is a castle grown from a huge cliff, with many towers, bridges and lit windows. The great library is its heart, inside; the observatory's dome sits on the tallest tower.
+- **Its look:** dark blue-grey stone, steep dark roofs, hundreds of golden windows, ivy and lanterns. Cosy and mysterious.
+- **Inside it is one big connected castle:** ten to twelve rooms on five levels, from cellars with a lake over a great hall, the library and classrooms to the towers and the dome. One walks from one to the next through halls and moving stairs.
+- **Three lessons with professors,** each a short game of its own: enchanting, potions, stars.
+- **An enchanting table in the castle, open by day too.** Whoever wants to use it must first pass the lesson in enchanting. The altar under Tidelight Knoll stays as it is.
+- **A new tier of relic,** after the manner of Fisch's tiers, with a lesson of its own that gives access to it (the owner said "maybe", and it was then settled as yes).
+- **Four secrets:** stairs that move, and never swing while somebody stands on them; a hidden room, shown only to whoever solves a riddle spread through the castle, with the island's strongest rod in it; the lost old wing, where books whisper, locked at first and opened by the story; and a dark, glowing lake under the castle with fish of its own and something very large and very rare.
+- **A story as a new student:** a letter invites the player, who gets a robe, takes the lessons, passes a last test and graduates. That opens the lost wing and the hidden room.
+- **No school houses,** and no points between any.
+- **Still wanted from before:** a few small harmless spells while fishing, inside the caps on luck; a big book to ride, now between the levels of the castle; a telescope with other stars each night, which gives a small reward and tells when rare fish come; and the four rods of the table in "Rods with a moment".
+
+Everything below is **proposed**. Built in task 5.143.
+
+```
+   N     the sea, 15 m and more below
+     .------------------------------.      COVE (Brushwork)
+    | DOME   great hall    keep      |        .--U--.
+    | (  )=###===#####==#####==[ ]   | ~ink  |      |
+    |  ##     castle on its cliff    | falls  '-.   |
+    |  ==bridge==  .----- '----------'       |  CHALK DOWN 8 m    Lending
+ W  |  ##   ||     | terraces, stair |(Inkwell)( bones of a )==Rocks  E
+    |  west range  |  .------------. |  ||      ( sea beast  )
+ THE LOST WING     |  | FORECOURT  | |  =||= bridge
+ (ruined, ivy,     '--'            '-'   ||     .----------.
+  a tree in it)    .--------------.      ||    |  SKYGLASS  |
+    '--- way ------| OUTER COURT  |     =||=   |   FLATS    |
+   LODESTONE       | gatehouse    |      ||    |            |
+   CRAG 5.6 m      | glasshouse   |      ||     '----------'
+  (pool)           | boat stable  |      ||
+                   '---- gate ----'     =||=
+      '------- village lane --- landing ---'|
+                          S            river of ink
+```
+
+- **Where:** round (565, 310), radius 123, between the old Lending Rocks and Skyglass Flats and clear of its neighbours.
+- **The castle outside** stands on the topmost of three terraces of slate, 15 m up. The rock goes on inside its walls, so that nobody sees where the cliff ends and the masons began. Two ranges meet at the great tower, about 95 m over the sea with the green dome on it; a high bridge joins them across the terraces.
+- **Ink** falls from the foot of the east range into the Inkwell and runs through the island to the sea, under three bridges.
+- **Ten quarters:** the landing and the village lane; the outer court with its gatehouse, glasshouse and boat stable; the forecourt with an orrery; the castle on its terraces; the Lost Wing, ruined and overgrown; Lodestone Crag; Skyglass Flats; the chalk down under the bones of a sea beast; Brushwork Cove; and Lending Rocks off the east shore.
+- **Twelve rooms on five levels.** Cellars: the Undercroft with the Unlit Lake, and the Stillroom, where potions are taught. Ground: the Stairwell, which is the middle of everything, and the Great Hall. Above: the Library, and the Scriptorium with the enchanting table. Then the upper stacks and the long schoolroom. In the towers: the Head's study and the hidden room. At the top: the dome. And behind its own door, the Lost Wing.
+- **The way up:** two flights in the Stairwell swing between landings by the clock, the same for everybody, and wait while anybody stands on them. The Riding Book goes up and down between the floors of the Library.
+- **The story, A Place Has Been Kept for You:** the letter, the robe (a student's gown in ink blue, unlike the Robe of the wardrobe and the Order robe of the Unlanded), three lessons, and **the Long Question** as the last test, since "exam" belongs to the rods.
+- **The lessons:** in potions one stirs, heats and stops at the right moment by the sound and colour of the kettle, and may then brew what `drinks.ts` pours, with no new luck above the cap; in enchanting one traces signs in the order the table shows them; in stars one joins the picture of the night.
+- **The Unwritten Relic,** above Silver and Star. It gives one of eight enchants that fill **both** slots of a rod and are worth about 40% an hour, a little above Silver and Star together (about 35%), so that nobody's enchants lose worth. Each shows on the rod for others. About 1 in 10,000 fish from level 120, certain at three times that, and one for passing the advanced lesson; never sold. Only at the castle's table, and only after the advanced lesson in enchanting. The pool is emptied before anything comes twice, as with every relic, and before one goes the page names what is lost from both slots.
+- **What a lesson teaches on the side:** each of the three first ones gives a small spell, said from the emotes for nothing: After You (bites 8% sooner), Second Helping (Giants a fifth more often) and Borrowed Light (a tenth more luck, under the cap of twice). Each helps for two minutes, then none can be said for ten. They help less than any potion and never add up with one.
+- **The telescope,** from 18 to 5 o'clock for whoever has passed the lesson in stars: two pictures to join. The first night of a day pays six minutes of play, and the stars tell of one rare fish: how rare it is, in which sea, and what hour or weather it waits for, never which one.
+- **Each room has lamps of its own,** along its walls and beside its things. The Great Hall is the grandest: three long tables with students at them, the teachers' high table on its dais, a hearth as high as two people, long banners between tall windows, and sixty-six candles that float.
+- **The Unlit Lake is lit from below,** and now and then something very large goes by in the light.
+- **Four old places** keep their play, fish, people, errands and ids: Lending Rocks, Brushwork Cove, Skyglass Flats and Lodestone Rock.
 
 - **Three characters to an account.** Each has its own name, look, level, coins, fish, rods, boats, quests and guild. Friends, blocks, settings, bans and whatever is ever bought with money belong to the account. All three are free from the start. After signing in, the player chooses whom to play. A character can be deleted: its name has to be typed, and it can be taken back for seven days. Only one of them plays at a time. **Built** in task 5.130: see "Who will you play?" under Onboarding.
 - **A clothes shop with a dressing room** takes the place of the wardrobe in the lane: a building at Lanternquay that players walk into, with somebody who keeps it, clothes on show and a curtain. Behind it they see themselves large, try on everything, buy and change. What they own is changed for free. A wardrobe for their own house lets them change into what they own there. **Built** in task 5.131.
@@ -2335,6 +2388,21 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **For Better or Worse** lays a spell on the track every 2.6 seconds. A round, green one is worth a second on the fish and stops it for half a second; a thorny one costs 0.8 seconds and is let go by. They differ in shape and not by colour alone.
 - **On Second Thoughts** is cross for four seconds after a slip: its bar is a quarter narrower, and every second counts 1.75 times.
 
+**Built, the four of Duskquill** (task 5.143; the four kinds decided, names, levels, ways and numbers proposed), on the Midway Isles again, where the Slowfrost Rod brings 18,800 and Dark at Noon 21,040:
+
+| Rod                         | Level | Lure / luck / Control / Calm / kg | Coins an hour         | Its way                               |
+| --------------------------- | ----- | --------------------------------- | --------------------- | ------------------------------------- |
+| Wishful Thinking, showpiece | 124   | 90 / 312 / 33 / 34 / 145,000      | 20,080                | 2,400,000 coins in the Place Left Out |
+| Eternal Student, shop       | 84    | 84 / 190 / 31 / 32 / 38,000       | 12,440, and 39,300 XP | 440,000 coins in the castle           |
+| As I Recall, tale           | 84    | 80 / 236 / 31 / 32 / 50,000       | 15,300                | A Place Is Kept, the tale             |
+| One of Three, the fourth    | 106   | 82 / 254 / 33 / 33 / 76,000       | 14,600                | Two of Them Are Lying, an errand      |
+
+- **Wishful Thinking** brings a star down beside the fish for every 1.4 seconds that it is held. With the bar over the star, 0.65 seconds of progress are won. The third brings the rest: twice that, and the fish stops. It brings relics half as often again.
+- **Eternal Student** writes one more line on a page for every 0.9 seconds on the fish. Four fill it: 1.5 seconds won, and the fish stops. Off the fish for 0.8 seconds, the last line is wiped away. It pays in XP and not in coins. A rod and its enchants together at most double the XP (proposed), so an XP enchant adds little to it; charms and the like come on top.
+- **As I Recall** has a pale fish swim where the real one was 0.8 seconds ago; with the bar over both, every second counts 1.45 times. In 12% of bites a Rare or Epic fish that its player has caught in this water before comes in place of a Common one.
+- **One of Three** lights three places on the track every 4.4 seconds. Two strike, and one is safe. The fish knows which: whoever goes there with it wins 2 seconds.
+- **What rods do at the reel is as bright by day as at night** (lightning, stars, sparks). Before, it took the dull colour of lamp glass by day.
+
 - **The whirlpool:** 3.6 seconds on the fish open it where the bar is. For 3.2 seconds it draws the fish to its eye, up to a third of the track from its way. With the bar on the fish as it closes, 1.7 seconds of progress are won. One catch in four brings a second fish.
 - **Finds:** after eight clean catches something comes up with the ninth: a crate (90 to 240 coins), one time in five a bottle with a map, one in ten a chest (1,100 to 2,600). They count towards the same twelve an hour as what floats by a boat, so it is no second purse beside it.
 - **Gifts:** after six catches the next plain one, up to rare, goes to as many as four who fish within 25 m, by the bounds of Likewise: plain, no XP, book or record, never copied again, never a first catch or what an errand asks for, and nothing between two who have blocked each other. Nobody is given more than one in two minutes, whoever gives it, so at most 30 an hour or about 1,200 coins.
@@ -2412,8 +2480,8 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **The stone is awake from dusk to dawn,** 18:00 to 5:00: 11 of the day's 24 minutes, with 13 to wait at most.
 - **Giving a relic.** The panel shows the rod in hand, each relic, and how many of its enchants are still to come. Before a relic goes, the page says that one of so many will come, each as likely as the next, and what the rod wears that will be gone for good. The relic sinks, and after a second one plain line says what came. Nothing spins and no names run past.
 - **The pool is the player's, not the rod's.** A rod remembers nothing, so what has been drawn counts across all rods: nothing comes twice before all of it has come, whichever rods it went on. What the rod in hand wears never comes again for it.
-- **Four relics:** Clay (29 plain enchants, about 1 in 350 fish from level 20, 2,500 coins from level 30), Silver (8 strong ones, 1 in 2,000 from level 45, 40,000 coins from level 60), Two-Faced (7 with a price attached, 1 in 1,200 from level 45, never sold) and Star (8 small ones for the second slot, 1 in 10,000, from level 100, never sold). Each is certain by three times its average.
-- **What they are worth.** A middling plain enchant adds about 10% to coins or XP an hour, a strong one about 25%, one with a price about 20% and one for the second slot about 8%, measured by `pnpm gear`, which stops when a pool leaves its band. None changes a sale price but by a coat, and none is temporary luck, so both caps hold. Two coats come only from enchants: Ropebound and Forgemarked.
+- **Five relics:** Clay (29 plain enchants, about 1 in 350 fish from level 20, 2,500 coins from level 30), Silver (8 strong ones, 1 in 2,000 from level 45, 40,000 coins from level 60), Two-Faced (7 with a price attached, 1 in 1,200 from level 45, never sold) and Star (8 small ones for the second slot, 1 in 10,000, from level 100, never sold), and the Unwritten Relic of Duskquill (8 that fill both slots, 1 in 10,000, from level 120, never sold, and only at the castle's table: see "Duskquill, the castle school"). Each is certain by three times its average.
+- **What they are worth.** A middling plain enchant adds about 10% to coins or XP an hour, a strong one about 25%, one with a price about 20% one for the second slot about 8% and an unwritten one, which takes the place of two, about 40%, measured by `pnpm gear`, which stops when a pool leaves its band. None changes a sale price but by a coat, and none is temporary luck, so both caps hold. Two coats come only from enchants: Ropebound and Forgemarked.
 - **A strong enchant shows:** the rod gives off sparks of its own colour that others see too.
 
 ### Quests and tasks

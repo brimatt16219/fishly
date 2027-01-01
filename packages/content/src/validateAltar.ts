@@ -16,7 +16,13 @@ const LONGEST_COST = 24;
 const LONGEST_NAME = 24;
 const LONGEST_TALK_LINE = 120;
 /** How many enchants the owner decided on for each relic. */
-const POOL_SIZES: Record<EnchantPool, number> = { plain: 29, strong: 8, bargain: 7, second: 8 };
+const POOL_SIZES: Record<EnchantPool, number> = {
+  plain: 29,
+  strong: 8,
+  bargain: 7,
+  second: 8,
+  unwritten: 8,
+};
 
 // ---------------------------------------------------------------- enchants
 
@@ -104,6 +110,7 @@ function checkAltar({ altar, relics, levels, keyThings, townsfolk }: Content, pr
   if (!gift) entry.fail('gives a relic that does not exist.');
   else if (gift.level > altar.level) entry.fail('gives a relic that cannot be used yet.');
   for (const relic of relics) {
+    if (relic.onlyAtTable && relic.sold) entry.fail(`sells ${relic.id}, which nobody may.`);
     if (relic.level < altar.level) entry.fail(`takes ${relic.id} below its own level.`);
   }
   for (const [what, { x, z }] of Object.entries({

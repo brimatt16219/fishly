@@ -9,6 +9,7 @@ import { type CaveEffect, caveRecipes } from './caveRecipes';
 import { type ChoirEffect, choirRecipes } from './choirRecipes';
 import { type DanglesEffect, danglesRecipes } from './danglesRecipes';
 import { type DaylightEffect, daylightRecipes } from './daylightRecipes';
+import { type DuskquillEffect, duskquillRecipes } from './duskquillRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type FightEffect, fightRecipes } from './fightRecipes';
 import { type GloweringEffect, gloweringRecipes } from './gloweringRecipes';
@@ -222,6 +223,7 @@ export type Effect =
   | WorksEffect
   | HarbourEffect
   | LongwhileEffect
+  | DuskquillEffect
   | ThunderhearthEffect
   | GloweringEffect
   | CalderaEffect
@@ -815,6 +817,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...worksRecipes(tone, hiss),
   ...harbourRecipes(tone, hiss),
   ...longwhileRecipes(tone, hiss),
+  ...duskquillRecipes(tone, hiss),
   ...thunderhearthRecipes(tone, hiss),
   ...gloweringRecipes(tone, hiss),
 };

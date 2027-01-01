@@ -1,4 +1,5 @@
 import type { Corner } from '../types.ts';
+import { OLD_AT } from './duskquill/at.ts';
 import shape from './skyglassFlats.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
@@ -59,8 +60,7 @@ export const SKYGLASS_FLATS: PlaceData = {
     id: 'skyglass-flats',
     name: 'Skyglass Flats',
     note: 'Still water that mirrors the sky. See the fish, then cast.',
-    x: 388,
-    z: 300,
+    ...OLD_AT.flats,
     radius: 40,
   },
   area: 'far-isles',

@@ -14,9 +14,12 @@ export {
   drawnAfter,
   grottoWalkMap,
   isAwake,
+  type Lost,
+  lostFor,
   type RodEnchants,
   readAltarRequest,
   stillIn,
+  wornAfter,
 } from './altar.ts';
 export {
   archOver,
@@ -331,6 +334,7 @@ export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export * from './drift.ts';
 export * from './drinks.ts';
+export * from './duskquill.ts';
 export * from './ebb.ts';
 export {
   type BedView,
@@ -791,8 +795,10 @@ export {
   signsOn,
   sleepyOf,
   spellOn,
+  starOn,
   steamLeft,
   tapsIn,
+  threeOn,
   waveOn,
   whirlOn,
 } from './moments.ts';
@@ -1093,6 +1099,7 @@ export {
   type ScalesRequest,
   stoneGrams,
 } from './scales.ts';
+export * from './school.ts';
 export * from './seaEvents.ts';
 export {
   aheadOf,

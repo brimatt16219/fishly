@@ -8,7 +8,7 @@ import type { Choice } from '../ui/NoticePanel';
 import { thingInPouch } from '../ui/pouchWords';
 
 export interface AltarDeskOptions
-  extends Pick<AltarPanelOptions, 'level' | 'rodInUse' | 'rod' | 'keeperName'> {
+  extends Pick<AltarPanelOptions, 'level' | 'rodInUse' | 'rod' | 'keeperName' | 'lessons'> {
   keeper: Townsperson | undefined;
   scene: GrottoScene | undefined;
   request: (request: AltarRequest) => void;
@@ -48,16 +48,19 @@ export class AltarDesk {
   /** The first visit's gift, whose words wait until the grotto can be seen. */
   private gift: string | undefined;
   private isBelow = false;
+  /** Where the light comes from at the castle, while one is not in the grotto. */
+  private table: { x: number; y: number; z: number } | undefined;
   /** The relic given last, for the picture of it sinking. */
   private given: string | undefined;
 
   constructor(private readonly options: AltarDeskOptions) {
-    const { level, rodInUse, rod, keeperName, request } = options;
+    const { level, rodInUse, rod, keeperName, lessons, request } = options;
     this.panel = new AltarPanel({
       level,
       rodInUse,
       rod,
       keeperName,
+      lessons,
       request: (asked) => {
         if (asked.type === 'draw') this.given = asked.relicId;
         request(asked);
@@ -134,6 +137,14 @@ export class AltarDesk {
     return all.filter(({ away, reach }) => away <= reach).sort((a, b) => a.away - b.away)[0];
   }
 
+  /** At the table of Duskquill Castle, which stands in for the stone. `at` is where it gives its light. */
+  openTable(at: { x: number; y: number; z: number }): void {
+    this.table = at;
+    this.options.beforePanel();
+    this.options.request({ type: 'look' });
+    this.panel.openStone('table');
+  }
+
   private open(what: 'stone' | 'keeper'): void {
     this.options.beforePanel();
     if (what === 'stone') this.panel.openStone();
@@ -148,20 +159,25 @@ export class AltarDesk {
         this.panel.setDrawn(message.drawn);
         if (message.gift) this.gift = message.gift;
         break;
+      case 'drawn':
+        this.panel.setDrawn(message.drawn);
+        break;
       case 'left':
         this.left();
         break;
       case 'drew': {
-        const { rodId, enchantId, instead, drawn } = message;
+        const { rodId, enchantId, instead, also, drawn } = message;
         const relicId = this.given;
-        if (relicId) scene?.give(relicId, seconds());
+        if (relicId && this.isBelow) scene?.give(relicId, seconds());
         sound('whisper');
         // It is told once the relic has sunk. Nothing runs past in the meantime.
         setTimeout(() => {
           const { x, z } = ALTAR.grotto.stone;
           this.panel.setDrawn(drawn);
-          this.options.shine(GROTTO_AT.x + x, 1.1, GROTTO_AT.z + z);
-          this.panel.came(rodId, enchantId, instead);
+          if (this.isBelow) this.options.shine(GROTTO_AT.x + x, 1.1, GROTTO_AT.z + z);
+          else if (this.table) this.options.shine(this.table.x, this.table.y, this.table.z);
+          const gone = [instead, also].flatMap((id) => id ?? []);
+          this.panel.came(rodId, enchantId, gone);
         }, SINK_SECONDS * 1000);
         break;
       }

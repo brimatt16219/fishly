@@ -42,10 +42,12 @@ const VIA: readonly (readonly Corner[])[] = [
     [597, -150],
     [597, -80],
   ],
-  // Round the Lending Rocks, and past Coral Steps.
+  // Round Duskquill by the west, and past Coral Steps.
   [
-    [505, 165],
-    [420, 405],
+    [565, 138],
+    [470, 160],
+    [421, 250],
+    [410, 400],
     [205, 445],
   ],
   // Round the Sunken Choir.

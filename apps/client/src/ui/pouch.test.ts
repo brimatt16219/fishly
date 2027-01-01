@@ -22,7 +22,7 @@ describe('the pouch on the page', () => {
       for (const cell of icon.cells) expect(cell).toBeLessThan(GEAR_COLORS.length);
       const dark = darkIcon(id) ?? never(id);
       const shape = [dark.width, ...dark.cells].join(' ');
-      // The four relics are one kind of thing, and share a shape.
+      // The five relics are one kind of thing, and share a shape.
       if (!RELICS.some((one) => one.id === id)) expect(shapes.get(shape), id).toBeUndefined();
       shapes.set(shape, id);
     }
@@ -83,6 +83,8 @@ describe('what gear gives, in words', () => {
     peg: { at: 0.5, dart: 0.45, stops: 1.2, times: 3 },
     follows: 0.2,
     moments: RODS.flatMap(({ gives }) => gives?.moments ?? []),
+    recalls: { chance: 0.12, of: ['rare', 'epic'] },
+    relics: 1.5,
     brick: { wide: 1.45, slow: 0.62 },
     asks: 5,
     luckier: 1.4,

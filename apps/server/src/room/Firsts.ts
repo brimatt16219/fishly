@@ -11,6 +11,7 @@ import {
   type CaughtFish,
   type Deeds,
   dayOf,
+  districtAt,
   FIRSTS_RECORD,
   type FirstsKept,
   type FirstsMessage,
@@ -174,6 +175,7 @@ export class Firsts {
     const now: FirstsNow = {
       ...this.world.sky(),
       place: placeAt(this.room.content.sea, x, z)?.id,
+      district: districtAt(this.room.content.sea, x, z)?.id,
       boat: this.boatOf(seat),
       own: seat.aboard?.ownerId === seat.id,
       helm: this.room.isAtHelm(seat),

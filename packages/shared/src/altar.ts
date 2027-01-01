@@ -19,7 +19,11 @@ import { WalkMap } from './walk.ts';
  * slot for good. A rod remembers nothing; what has been drawn is the player's.
  */
 
-/** What a rod wears: from the altar's first three pools in the first slot, the Star Relic's in the second. */
+/**
+ * What a rod wears: from the altar's first three pools in the first slot, the Star Relic's in
+ * the second. One from the Unwritten Relic stands in the first and fills both, so the second is
+ * empty beside it: what is saved is what it always was.
+ */
 export interface RodEnchants {
   first?: string;
   second?: string;
@@ -28,6 +32,33 @@ export interface RodEnchants {
 /** The slot a pool's enchants go in. */
 export const altarSlot = (pool: EnchantPool): keyof RodEnchants =>
   pool === 'second' ? 'second' : 'first';
+
+/** What of a rod's enchants goes for good when a relic of a pool is given. */
+export interface Lost {
+  /** What stood in the slot itself. */
+  instead: string | null;
+  /** What goes with it out of the other slot, because one of the two fills both. */
+  also: string | null;
+}
+
+export function lostFor(
+  enchants: readonly Enchant[],
+  pool: EnchantPool,
+  { first, second }: RodEnchants = {},
+): Lost {
+  if (pool === 'unwritten') return { instead: first ?? null, also: second ?? null };
+  if (pool !== 'second') return { instead: first ?? null, also: null };
+  const fills = enchants.find(({ id }) => id === first)?.pool === 'unwritten';
+  return { instead: second ?? null, also: fills ? (first ?? null) : null };
+}
+
+/** What a rod wears once it has drawn, with everything gone that had to go. */
+export const wornAfter = (
+  worn: RodEnchants | undefined,
+  slot: keyof RodEnchants,
+  enchantId: string,
+  also: string | null,
+): RodEnchants => (also === null ? { ...worn, [slot]: enchantId } : { [slot]: enchantId });
 
 const inPool = (enchants: readonly Enchant[], pool: EnchantPool): Enchant[] =>
   enchants.filter((one) => one.pool === pool);
@@ -130,11 +161,20 @@ export type AltarRequest =
   /** At the arch, for a candle, and at the foot of the steps. */
   | { type: 'enter' }
   | { type: 'leave' }
+  /** At the table of Duskquill Castle: what is still to come. */
+  | { type: 'look' }
   /**
-   * At the stone: give a relic for the rod in hand. `instead` is what the page shows it
+   * At the stone, or at the table of Duskquill Castle: give a relic for the rod in hand. `instead` is what the page shows it
    * wearing, so that nobody loses an enchant they were not asked about.
    */
-  | { type: 'draw'; relicId: string; rodId: string; instead: string | null }
+  | {
+      type: 'draw';
+      relicId: string;
+      rodId: string;
+      instead: string | null;
+      /** The same, for what goes out of the other slot with it. */
+      also?: string;
+    }
   /** From the keeper. */
   | { type: 'buy'; relicId: string; count: number }
   | { type: 'lantern' };
@@ -150,6 +190,10 @@ export type AltarProblem =
   | 'fishing'
   | 'level'
   | 'asleep'
+  /** Only the table of the castle takes this relic. */
+  | 'table'
+  /** The lesson in enchanting, or the one after it, comes first. */
+  | 'lesson'
   | 'relic'
   | 'coins'
   | 'changed'
@@ -163,8 +207,17 @@ export type AltarMessage =
   /** Down in the grotto: what of each pool has been drawn, by id. `gift`: the relic of the first visit. */
   | { type: 'altar'; drawn: string[]; gift?: string }
   | { type: 'left' }
+  /** The same, at the table of the castle. */
+  | { type: 'drawn'; drawn: string[] }
   /** A relic is spent and the rod wears this. `instead` is what it had. */
-  | { type: 'drew'; rodId: string; enchantId: string; instead: string | null; drawn: string[] }
+  | {
+      type: 'drew';
+      rodId: string;
+      enchantId: string;
+      instead: string | null;
+      also?: string;
+      drawn: string[];
+    }
   | { type: 'bought'; id: string; count: number }
   | { type: 'refused'; problem: AltarProblem };
 
@@ -174,15 +227,17 @@ const isId = (id: unknown): id is string => typeof id === 'string' && CONTENT_ID
 /** A request from a browser, or nothing if it is not one. */
 export function readAltarRequest(value: unknown): AltarRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, relicId, rodId, instead, count } = value as Record<string, unknown>;
+  const { type, relicId, rodId, instead, also, count } = value as Record<string, unknown>;
   switch (type) {
     case 'enter':
     case 'leave':
+    case 'look':
     case 'lantern':
       return { type };
     case 'draw':
       if (!isId(relicId) || !isId(rodId) || !(instead === null || isId(instead))) return undefined;
-      return { type, relicId, rodId, instead };
+      if (!(also === undefined || isId(also))) return undefined;
+      return { type, relicId, rodId, instead, ...(also && { also }) };
     case 'buy': {
       const many = Number.isInteger(count) ? (count as number) : 0;
       if (!isId(relicId) || many < 1 || many > MOST_AT_ONCE) return undefined;

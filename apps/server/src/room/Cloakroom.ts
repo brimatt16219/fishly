@@ -78,11 +78,12 @@ export class Cloakroom {
     this.kept.delete(seat.id);
   }
 
-  /** A rod has given this up for another. */
-  hang(seat: Seat, enchantId: string | null): void {
+  /** A rod has given these up for another. */
+  hang(seat: Seat, given: readonly (string | null)[]): void {
     const kept = this.kept.get(seat.id);
-    if (!kept || enchantId === null) return;
-    const cloaks = hangUp(kept.cloaks, [enchantId]);
+    if (!kept) return;
+    const ids = given.filter((id) => id !== null);
+    const cloaks = hangUp(kept.cloaks, ids);
     if (cloaks === kept.cloaks) return;
     kept.cloaks = cloaks;
     const record = this.record(cloaks);

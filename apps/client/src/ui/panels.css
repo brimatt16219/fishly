@@ -510,6 +510,20 @@
 #grab .list {
   touch-action: none;
 }
+.school-boards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+
+.school-board {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
 #grab .tray {
   display: block;
   margin: 0 auto;

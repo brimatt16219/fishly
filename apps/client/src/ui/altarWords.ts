@@ -4,6 +4,7 @@ import {
   altarSlot,
   asleepFor,
   isAwake,
+  lostFor,
   type RodEnchants,
   stillIn,
 } from '@fishly/shared';
@@ -15,6 +16,8 @@ export const ALTAR_PROBLEMS: Readonly<Record<AltarProblem, string>> = {
   aboard: 'Step ashore first.',
   fishing: 'Bring your line in first.',
   level: 'You are not far enough for that yet.',
+  table: 'The stone turns it over, and gives it back. It is for the table at Duskquill Castle.',
+  lesson: 'The table wants to see your lesson first.',
   asleep: 'The stone is asleep. It wakes at dusk.',
   relic: 'You have none of those.',
   coins: 'Not enough coins.',
@@ -31,6 +34,16 @@ export const POOL_WORDS: Readonly<Record<EnchantPool, string>> = {
   strong: 'strong enchants',
   bargain: 'enchants with a price attached',
   second: 'small enchants for the second slot',
+  unwritten: 'unwritten enchants, which fill both slots',
+};
+
+/** The same on one line of a row, which is some 24 letters wide. */
+export const POOL_SHORT: Readonly<Record<EnchantPool, string>> = {
+  plain: 'Plain enchants',
+  strong: 'Strong enchants',
+  bargain: 'Each has its price',
+  second: 'For the 2nd slot',
+  unwritten: 'Fills both slots',
 };
 
 export const enchantOf = (id: string | undefined): Enchant | undefined =>
@@ -71,13 +84,30 @@ export function warningLines(
   relicId: string,
   rodName: string,
   left: readonly Enchant[],
-  instead: Enchant | undefined,
+  lost: readonly Enchant[],
+  /** Who gives it: the stone under the knoll, or the table of the castle. */
+  by: 'stone' | 'table' = 'stone',
 ): string[] {
   const pool = RELICS.find(({ id }) => id === relicId)?.pool ?? 'plain';
   return [
     left.length === 1
-      ? `The stone puts ${left[0]?.name} on your ${rodName}: nothing else is left.`
-      : `The stone puts one of ${left.length} ${POOL_WORDS[pool]} on your ${rodName}, each as likely as the next.`,
-    ...(instead ? [`It takes the place of ${instead.name}, which is gone for good.`] : []),
+      ? `The ${by} puts ${left[0]?.name} on your ${rodName}: nothing else is left.`
+      : `The ${by} puts one of ${left.length} ${POOL_WORDS[pool]} on your ${rodName}, each as likely as the next.`,
+    ...(pool === 'unwritten' ? ['It fills both slots of the rod.'] : []),
+    ...(lost.length === 1
+      ? [`It takes the place of ${lost[0]?.name}, which is gone for good.`]
+      : lost.length > 1
+        ? [
+            `It takes the place of ${lost.map(({ name }) => name).join(' and ')}. Both are gone for good.`,
+          ]
+        : []),
   ];
+}
+
+/** What a rod loses to a relic, by id for the room and whole for the page. */
+export function goesFor(relicId: string, worn: RodEnchants = {}) {
+  const pool = RELICS.find(({ id }) => id === relicId)?.pool ?? 'plain';
+  const { instead, also } = lostFor(ENCHANTS, pool, worn);
+  const lost = [instead, also].flatMap((id) => enchantOf(id ?? undefined) ?? []);
+  return { instead, also, lost };
 }

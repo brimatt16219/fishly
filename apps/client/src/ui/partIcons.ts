@@ -626,4 +626,6 @@ export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
   'silver-relic': figure('i', 's', 'w'),
   'two-faced-relic': figure('k', 'w', 'r', 'v'),
   'star-relic': figure('b', 'a', 'y', 'w'),
+  // Blank as a page that nobody has written on.
+  'unwritten-relic': figure('v', 'w', 'y', 'w'),
 };

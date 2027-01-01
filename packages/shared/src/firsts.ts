@@ -51,6 +51,8 @@ export interface FirstsNow {
   season: Season;
   hour: number;
   place?: string | undefined;
+  /** The district of a big island: an old place that has grown together with others. */
+  district?: string | undefined;
   /** The boat they are aboard, and whether it is their own and they steer it. */
   boat?: string | undefined;
   own?: boolean;
@@ -115,7 +117,7 @@ export function isStood({ how }: First, now: FirstsNow): boolean {
     (how.weather === undefined || how.weather === now.weather) &&
     (how.season === undefined || how.season === now.season) &&
     (how.hours === undefined || within(how.hours, now.hour)) &&
-    (how.place === undefined || how.place === now.place) &&
+    (how.place === undefined || how.place === now.place || how.place === now.district) &&
     (how.boat === undefined || how.boat === boat) &&
     (!how.afloat || boat !== undefined) &&
     (!how.helm || now.helm === true) &&

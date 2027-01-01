@@ -17,5 +17,7 @@ export const PERSUASIONS: Readonly<Record<string, Persuasion>> = {
     by: 'rounds',
     goes: [['small-fish'], ['supper'], ['came-back'], ['listen'], ['watch-it']],
   },
+  // What she says to everybody who listens: how to look, how to wait, and how to begin again.
+  'a-place-is-kept': { by: 'rounds', goes: [['look'], ['wait'], ['again']] },
   'thirteen-plates': { by: 'case', case: 'thirteen-plates' },
 };

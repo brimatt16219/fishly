@@ -138,6 +138,37 @@ export type MomentStep =
       brings: number;
       stops: number;
     }
+  | {
+      kind: 'lines';
+      holds: number;
+      count: number;
+      slips: number;
+      brings: number;
+      stops: number;
+    }
+  /** `lags` is the share of the way to the fish that the pale one swims in a step. */
+  | { kind: 'echo'; lags: number; brings: number }
+  /** `swims` is how far the fish goes aside in a step, at most. */
+  | {
+      kind: 'three';
+      every: number;
+      warns: number;
+      swims: number;
+      brings: number;
+      costs: number;
+      stops: number;
+    }
+  | {
+      kind: 'stars';
+      holds: number;
+      drops: number;
+      stays: number;
+      count: number;
+      near: number;
+      far: number;
+      brings: number;
+      stops: number;
+    }
   /** `left`: steps of it from the start, let go before this fight. */
   | { kind: 'steam'; lasts: number; brings: number; left: number }
   | {
@@ -160,6 +191,10 @@ export type MomentStep =
       sleeps: number;
       brings: number;
     };
+
+/** The three places of `three`, and how far a fish can get to the safe one while they are lit. */
+const PLACES = [0.2, 0.5, 0.8] as const;
+const SHELTERS = 0.7;
 
 const NEVER = Number.NEGATIVE_INFINITY;
 /** How fast a second fish can swim, in track lengths a second. */
@@ -315,6 +350,43 @@ export function momentSteps(
           slips: steps(one.slips),
           lasts: steps(one.lasts),
           brings: fill * one.seconds,
+          stops: steps(one.stops),
+        };
+      case 'lines':
+        return {
+          kind: 'lines',
+          holds: steps(one.holds),
+          count: one.count,
+          slips: steps(one.slips),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'echo':
+        return {
+          kind: 'echo',
+          lags: 1 / Math.max(1, one.lags * rate),
+          brings: fill * one.seconds,
+        };
+      case 'three':
+        return {
+          kind: 'three',
+          every: steps(one.every),
+          warns: steps(one.warns),
+          swims: SHELTERS / Math.max(1, one.warns * rate),
+          brings,
+          costs: fill * rate * one.costs,
+          stops: steps(one.stops),
+        };
+      case 'stars':
+        return {
+          kind: 'stars',
+          holds: steps(one.holds),
+          drops: steps(one.drops),
+          stays: steps(one.stays),
+          count: one.count,
+          near: one.near,
+          far: one.far,
+          brings,
           stops: steps(one.stops),
         };
       case 'stabs':
@@ -587,6 +659,8 @@ export const readyOf = (
     | 'strikes'
     | 'grates'
     | 'aurora'
+    | 'lines'
+    | 'stars'
   >,
   { held }: Pick<MomentKept, 'held'>,
 ): number => Math.min(1, held / holds);
@@ -814,6 +888,35 @@ export const isSkyFull = (
   step: number,
 ): boolean => lit === count && step - at < lasts;
 
+/** Three places that are lit on a step: where, which of them is safe, and how near the stroke is, 0 to 1. */
+export function threeOn(
+  { every, warns }: Of<'three'>,
+  { spot }: Pick<MomentKept, 'spot'>,
+  step: number,
+): { at: readonly number[]; safe: number; near: number } | undefined {
+  if (step < every) return undefined;
+  const age = step % every;
+  return age < warns
+    ? { at: PLACES, safe: PLACES.indexOf(spot as 0.5), near: age / warns }
+    : undefined;
+}
+
+/** The star that falls or lies on the track on a step: how high it still is, 1 to 0, and what is left of its time. */
+export function starOn(
+  { drops, stays }: Of<'stars'>,
+  { near, spot }: Pick<MomentKept, 'near' | 'spot'>,
+  step: number,
+): { at: number; high: number; left: number } | undefined {
+  const age = step - near;
+  if (age < 0 || age >= drops + stays) return undefined;
+  const lies = age - drops;
+  return {
+    at: spot,
+    high: lies >= 0 ? 0 : 1 - age / drops,
+    left: lies < 0 ? 1 : 1 - lies / stays,
+  };
+}
+
 /** Small fish that still lie ready. */
 export const shotsLeft = ({ most }: Of<'shots'>, { done }: Pick<MomentKept, 'done'>): number =>
   Math.max(0, most - done);
@@ -843,7 +946,7 @@ const EDGE = 0.07;
 const inTrack = (at: number): number => Math.min(1 - EDGE, Math.max(EDGE, at));
 
 function spotFor(
-  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry' | 'bounce' | 'spells'>,
+  { near, far }: Of<'falls' | 'dodge' | 'breaks' | 'parry' | 'bounce' | 'spells' | 'stars'>,
   n: number,
   place: number,
 ): number {
@@ -902,6 +1005,7 @@ export function playMoments(
       }
       if (moment.kind === 'aurora') given.brings += moment.brings * own.count;
     }
+    if (moment.kind === 'echo' && follows(moment, own, now)) given.brings += moment.brings;
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += worthOf(moment, own);
@@ -909,11 +1013,13 @@ export function playMoments(
     const isLast =
       moment.kind === 'taps'
         ? tapsIn(moment, own) === 0
-        : moment.kind === 'strikes'
+        : moment.kind === 'strikes' || moment.kind === 'stars'
           ? own.count === moment.count
           : moment.kind === 'spells'
             ? own.count > 0
-            : moment.kind !== 'stabs' || own.count === 0;
+            : moment.kind === 'three'
+              ? own.count === SAFE
+              : moment.kind !== 'stabs' || own.count === 0;
     const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
@@ -928,6 +1034,9 @@ export function playMoments(
   const grates = moments.findIndex((one) => one.kind === 'grates');
   const [grate, caught] = [moments[grates], kept.each[grates]];
   if (grate?.kind === 'grates' && caught) pen(grate, caught, kept, now);
+  const three = moments.findIndex((one) => one.kind === 'three');
+  const [lit, safe] = [moments[three], kept.each[three]];
+  if (lit?.kind === 'three' && safe) shelter(lit, safe, kept, now);
   // Every other step the fish waits, which is half its speed.
   if (given.stops === 0 && now.step < kept.burnsUntil && now.step % 2 === 1 && !now.inTheAir) {
     given.stops = 1;
@@ -944,6 +1053,11 @@ function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   if (moment.kind === 'steam' || moment.kind === 'eclipse' || moment.kind === 'middle') return 0;
   if (moment.kind === 'temper' || moment.kind === 'aurora') return 0;
   if (moment.kind === 'spells') return count > 0 ? moment.brings : -moment.costs;
+  // What it remembers counts for as long as it is held, and not for being found.
+  if (moment.kind === 'echo') return 0;
+  if (moment.kind === 'three') return count === SAFE ? moment.brings : -moment.costs;
+  // The last of them brings the others with it.
+  if (moment.kind === 'stars') return moment.brings * (count === moment.count ? 2 : 1);
   // Sent back, or not.
   if (moment.kind === 'parry') return count > 0 ? moment.brings : -moment.costs;
   // Fooled on this step, or not.
@@ -960,6 +1074,16 @@ function minds(moment: Of<'middle'>, own: MomentKept, now: MomentNow): number {
   }
   own.held = Math.max(0, own.held - moment.grows);
   return now.inside ? -moment.costs : 0;
+}
+
+/** Which of the three a bar was on as they struck. */
+const SAFE = 1;
+const STRUCK = 2;
+
+/** The pale fish swims after the real one. Whether the bar is over both of them. */
+function follows(moment: Of<'echo'>, own: MomentKept, now: MomentNow): boolean {
+  own.spot += (now.place - own.spot) * moment.lags;
+  return now.inside && now.helped && !now.inTheAir && Math.abs(own.spot - now.bar) <= now.half;
 }
 
 /** How much of its time a fish that is all but asleep stands. */
@@ -1369,6 +1493,70 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       own.done++;
       return true;
     }
+    case 'lines':
+      if (!holds) {
+        // One line for each time that it slips, and not one for each step.
+        if (step - own.near > moment.slips) {
+          own.held = 0;
+          own.count = Math.max(0, own.count - 1);
+          own.near = step;
+        }
+        return false;
+      }
+      own.near = step;
+      if (++own.held < moment.holds) return false;
+      own.held = 0;
+      if (++own.count < moment.count) return false;
+      own.count = 0;
+      own.done++;
+      return true;
+    // It is followed in `follows`; here is only whether it has just been found.
+    case 'echo': {
+      const both = holds && Math.abs(own.spot - bar) <= half ? 1 : 0;
+      if (both === own.count) return false;
+      own.count = both;
+      if (both === 0) return false;
+      own.done++;
+      return true;
+    }
+    case 'three': {
+      if (step < moment.every) return false;
+      const age = step % moment.every;
+      if (age === 0) {
+        const n = step / moment.every;
+        const here = place < 0.35 ? 0 : place < 0.65 ? 1 : 2;
+        const beside = here === 1 ? (spread(n * 3 + 1) < 0.5 ? 0 : 2) : 1;
+        own.spot = PLACES[spread(n) < 0.4 ? here : beside];
+        own.near = step;
+        own.count = 0;
+      }
+      if (age !== moment.warns || inTheAir || !helped) return false;
+      const covers = (at: number): boolean => Math.abs(at - bar) <= half;
+      if (covers(own.spot)) {
+        if (!inside) return false;
+        own.count = SAFE;
+        own.done++;
+        return true;
+      }
+      if (!PLACES.some(covers)) return false;
+      own.count = STRUCK;
+      return true;
+    }
+    case 'stars': {
+      const star = starOn(moment, own, step);
+      if (star) {
+        if (star.high > 0 || !helped || inTheAir || Math.abs(star.at - bar) > half) return false;
+        own.near = NEVER;
+        own.count = (own.count % moment.count) + 1;
+        own.done++;
+        return true;
+      }
+      if (!holds || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.spot = spotFor(moment, step % 97, place);
+      own.near = step;
+      return false;
+    }
     case 'steam':
       if (!now.pressed || !isFull(moment, own)) return false;
       own.done = 1;
@@ -1454,6 +1642,19 @@ function pen(grates: Of<'grates'>, own: MomentKept, kept: MomentsKept, now: Mome
   }
   const most = Math.max(0.002, grates.reach / Math.max(1, grates.stays * FINDS_BACK));
   kept.shift -= Math.min(most, Math.max(-most, kept.shift));
+}
+
+/** The fish makes for the one place that is safe, stays there until they have struck, and goes back. */
+function shelter(
+  three: Of<'three'>,
+  own: MomentKept,
+  kept: MomentsKept,
+  { step, place, inTheAir }: MomentNow,
+): void {
+  if (inTheAir) return;
+  const goal = threeOn(three, own, step) ? own.spot - (place - kept.shift) : 0;
+  const off = goal - kept.shift;
+  kept.shift += Math.min(three.swims, Math.max(-three.swims, off));
 }
 
 /** The share of its time in which a whirlpool has drawn the fish in, from as far as it can reach. */

@@ -268,7 +268,7 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
       water.y >= (shape.raised?.[water.behind ?? '']?.y ?? shape.floor)
     )
       entry.fail('its water stands over its floor.');
-    for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
+    for (const name of ['rim', 'deep', 'light'] as const) entry.color(`glow.${name}`, glow[name]);
     // The water is the lamp: brighter at its rim than anything round it.
     if (bright(glow.rim) < 0.55) entry.fail('its water is too dark to be the lamp of the room.');
     // Whoever is there as it fills again has to have somewhere to be put.

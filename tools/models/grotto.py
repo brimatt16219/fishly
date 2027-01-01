@@ -218,10 +218,10 @@ def grotto_candles(m, v):
 
 
 # What a relic looks like as it sinks into the stone, in the order of the game data.
-CLAYS = (("kilnBrick", "roof"), ("fishSilver", "ice"), ("ivoryLight", "clothNavy"), ("sunGold", "sparkWhite"))
+CLAYS = (("kilnBrick", "roof"), ("fishSilver", "ice"), ("ivoryLight", "clothNavy"), ("sunGold", "sparkWhite"), ("duskPage", "inkIndigo"))
 
 
-@piece("relic", variants=4)
+@piece("relic", variants=5)
 def relic(m, v):
     """A small old figure of a fish, larger than life so that it can be seen."""
     main, other = CLAYS[v]
@@ -230,5 +230,10 @@ def relic(m, v):
     m.land([(-0.24, 0), (-0.45, -0.17), (-0.4, 0), (-0.45, 0.17)], 0.11, 0.01).paint(other)
     if v == 2:
         m.land([(x, max(z, 0)) for x, z in side], 0.135, 0.01).paint(other)
-    m.box(0.07, 0.02, 0.07).at(0.2, 0.13, -0.02).paint("eye" if v != 3 else "clothPurple")
+    m.box(0.07, 0.02, 0.07).at(0.2, 0.13, -0.02).paint("clothPurple" if v == 3 else "eye")
     m.box(0.04, 0.02, 0.18).at(0.02, 0.13, 0).paint(other)
+    if v == 4:
+        # Lines in ink from head to tail, and the last of them breaks off.
+        for i, long in enumerate((0.3, 0.26, 0.12)):
+            m.box(long, 0.015, 0.02).at(-0.2 + long / 2, 0.135, -0.07 + i * 0.07).paint(other)
+        m.ball(0.035).at(-0.02, 0.15, 0.07).paint("paneViolet").use("glow")

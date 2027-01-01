@@ -60,6 +60,7 @@ import {
   type DreamRequest,
   type DrinkMessage,
   type DrinkRequest,
+  type DuskquillMessage,
   type EmberMessage,
   type EmberRequest,
   type FestivalMessage,
@@ -153,6 +154,8 @@ import {
   readHeld,
   type ScalesMessage,
   type ScalesRequest,
+  type SchoolMessage,
+  type SchoolRequest,
   type ServerMessage,
   type ShoreMessage,
   type ShoreRequest,
@@ -515,6 +518,8 @@ export interface RoomEvents {
   longwhile(message: LongwhileMessage): void;
   /** The chains of light under Glowering, and a crystal of one's own. */
   glowering(message: GloweringMessage): void;
+  /** The castle school of Duskquill. */
+  duskquill(message: DuskquillMessage | SchoolMessage): void;
   /** The great rod, the trees that ring and the tongs of Thunderhearth. */
   thunderhearth(message: ThunderhearthMessage): void;
   /** The cars and rafts that carry players, and the lift of the Overlock. */
@@ -729,6 +734,11 @@ export class Connection implements FishingLink {
   /** Raises the great rod of Thunderhearth, rings the tree one stands by, or borrows the tongs. */
   askThunderhearth(request: ThunderhearthRequest): void {
     if (this.available) this.room?.send(ROOM.thunderhearth, request);
+  }
+
+  /** Takes a lesson at the castle school of Duskquill, or looks through its telescope. */
+  askSchool(request: SchoolRequest): void {
+    if (this.available) this.room?.send(ROOM.duskquill, request);
   }
 
   /** Pulls the lever of Longwhile, saws its ice, or steps on or off a platform of the Works. */
@@ -1223,6 +1233,9 @@ export class Connection implements FishingLink {
     on(ROOM.longwhile, (message: LongwhileMessage) => this.events.longwhile(message));
     on(ROOM.glowering, (message: GloweringMessage) => this.events.glowering(message));
     on(ROOM.thunderhearth, (message: ThunderhearthMessage) => this.events.thunderhearth(message));
+    on(ROOM.duskquill, (message: DuskquillMessage | SchoolMessage) =>
+      this.events.duskquill(message),
+    );
     on(ROOM.line, (message: LineMessage) => this.events.line(message));
     on(ROOM.lock, (message: LockMessage) => this.events.lock(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));

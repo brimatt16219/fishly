@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { ALTAR, ENCHANTS, LOOKS, RELICS } from '@fishly/content';
+import { ALTAR, DUSKQUILL_RULES, ENCHANTS, INSIDE_ROOMS, LOOKS, RELICS } from '@fishly/content';
 import {
   type AltarMessage,
   type AltarRequest,
@@ -22,6 +22,7 @@ import type { Altar } from './Altar.ts';
 import type { Bag } from './Bag.ts';
 import type { IslandState } from './IslandState.ts';
 import type { Placed } from './movement.ts';
+import type { School } from './School.ts';
 
 /** The altar under Tidelight Knoll, through a real room, into a database in memory. */
 let database: OpenDatabase;
@@ -112,8 +113,8 @@ async function join(devKey: string, { coins = 1_000_000, xp = 5_000_000, relics 
     await until(() => seat.inside === 'grotto' && heard.length >= told);
     stand(below(grotto.stone));
   };
-  const draw = (relicId: string, instead: string | null, rodId = ROD) =>
-    ask({ type: 'draw', relicId, rodId, instead });
+  const draw = (relicId: string, instead: string | null, rodId = ROD, also?: string) =>
+    ask({ type: 'draw', relicId, rodId, instead, ...(also && { also }) });
   const saved = async () => {
     await seat.deeds;
     await seat.saving;
@@ -234,6 +235,48 @@ describe('a relic', () => {
     // Others see the sparks of a strong one.
     expect(page.inside.state.players.get(page.room.sessionId)?.glow).toBe(second.enchantId);
   });
+
+  it('of the castle fills both slots of a rod that has two from an old save, by day, after its lesson', async () => {
+    const before = await join('altar-castle', { xp: 60_000_000, relics: 2 });
+    await before.goDown();
+    const old = await before.draw('silver-relic', null);
+    const star = await before.draw('star-relic', null);
+    if (old?.type !== 'drew' || star?.type !== 'drew') throw new Error('nothing drawn');
+    // At the old stone it is not taken at all.
+    expect(await before.draw('unwritten-relic', old.enchantId)).toMatchObject({ type: 'refused' });
+    await before.saved();
+    await before.room.leave();
+
+    const page = await join('altar-castle', { coins: 0, xp: 0 });
+    const { school } = page.inside as unknown as { school: School };
+    page.inside.state.hour = NOON;
+    expect(page.view().enchants).toEqual({
+      [ROD]: { first: old.enchantId, second: star.enchantId },
+    });
+    const { table } = DUSKQUILL_RULES.school;
+    const sea = INSIDE_ROOMS.find(({ room }) => room.id === table.room)?.sea;
+    if (!sea) throw new Error('No room');
+    page.stand({ x: sea.x + table.x, z: sea.z + table.z });
+    expect(await page.draw('unwritten-relic', old.enchantId)).toMatchObject({ type: 'refused' });
+    school.force(page.seat as never, ['signs']);
+    expect(await page.draw('unwritten-relic', old.enchantId)).toMatchObject({ type: 'refused' });
+    school.force(page.seat as never, ['signs', 'unwritten']);
+    const held = page.seat.bag.pouch.count('unwritten-relic');
+    // Whoever was not shown that both would go is asked again first.
+    expect(await page.draw('unwritten-relic', old.enchantId)).toMatchObject({ problem: 'changed' });
+    const high = await page.draw('unwritten-relic', old.enchantId, ROD, star.enchantId);
+    if (high?.type !== 'drew') throw new Error(JSON.stringify(high));
+    expect(ENCHANTS.find(({ id }) => id === high.enchantId)?.pool).toBe('unwritten');
+    expect(page.seat.bag.pouch.count('unwritten-relic')).toBe(held - 1);
+    // Both are gone, on the rod and in the save.
+    const saved = await page.saved();
+    expect(saved.enchants[ROD]?.first).toBe(high.enchantId);
+    expect(saved.enchants[ROD]?.second).toBeUndefined();
+    // A plain one after it leaves only that.
+    const plain = await page.draw('clay-relic', high.enchantId);
+    if (plain?.type !== 'drew') throw new Error(JSON.stringify(plain));
+    expect((await page.saved()).enchants[ROD]).toEqual({ first: plain.enchantId });
+  }, 60_000);
 
   it('is taken only at the stone, by night, by somebody who has one and the level for it', async () => {
     const page = await join('altar-refused', { xp: 400_000 });

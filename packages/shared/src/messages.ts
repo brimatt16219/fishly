@@ -342,6 +342,11 @@ export const ROOM = {
   thunderhearth: 'thunderhearth',
   /** Browser to room: a GloweringRequest, under the high cliffs. Room to browser: a GloweringMessage (`glowering.ts`). */
   glowering: 'glowering',
+  /**
+   * Both ways: a SchoolRequest from the browser, and a DuskquillMessage or a SchoolMessage from
+   * the room, about the castle school (`duskquill.ts`, `school.ts`).
+   */
+  duskquill: 'duskquill',
   /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
   lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
@@ -536,6 +541,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   charged?: boolean;
   /** Under Glowering: so many days go by in the bed of crystals, or its doors of light open or shut. */
   glow?: { days?: number; open?: boolean };
+  /** Both flights of the Stairwell of Duskquill lie the first way (0) or the second (1), since just now. */
+  stairs?: 0 | 1;
+  /** These lessons of Duskquill are passed for this player, until they leave. */
+  lessons?: string[];
   /** The great tree of Copperwood that is struck next, by its number (0 to 5). */
   copper?: number;
   /** The kettle of Fort Pretend is so many hits warm (0 to 7; it boils at 8). */

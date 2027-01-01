@@ -68,9 +68,11 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   glowering: { x: -618 + 12, z: -72 + 42 },
   // From the landing below Emberwick.
   thunderhearth: { x: 753, z: -352 + 86 },
+  // From the jetty of Duskquill.
+  duskquill: { x: 565 - 4, z: 310 + 94 },
   overlock: { x: -618 + 82, z: -72 + 15.2 },
   plughole: { x: -640 + 4, z: 600 + 13 },
-  'lending-rocks': { x: 560, z: 200 + 13 },
+  'lending-rocks': { x: 664, z: 277 },
   'tidelight-knoll': { x: 180, z: -262.8 },
 };
 const nothing: Done = { records: [], places: [] };
