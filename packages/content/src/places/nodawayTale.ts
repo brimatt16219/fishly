@@ -441,7 +441,7 @@ export const NODAWAY_RODS: readonly Rod[] = [
     level: 230,
     stats: { lure: 88, luck: 340, control: 34, calm: 34, strength: 395_000 },
     gives: {
-      heavier: 2,
+      heavier: 2.3,
       second: 0.25,
       again: 0.25,
       moments: [
