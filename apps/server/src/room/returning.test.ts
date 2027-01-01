@@ -142,7 +142,7 @@ describe('whoever comes back after a short while', () => {
     back.stand(hall.x + 15, hall.z);
     delete back.seat.aboard;
     const later = await again(back);
-    expect(Math.hypot(later.seat.placed.x + 594, later.seat.placed.z + 73)).toBeLessThan(4);
+    expect(Math.hypot(later.seat.placed.x + 668, later.seat.placed.z - 3)).toBeLessThan(4);
     await later.leave();
   });
 

@@ -1223,7 +1223,7 @@ export const VARIANTS: VariantRules = {
       price: 6.5,
       announce: true,
       look: {
-        colors: { back: 0x4a4458, side: 0x7a4fd0, belly: 0xf0b0ff, fin: 0x5a5068 },
+        colors: { back: 0x4a4458, side: 0x8a4ce0, belly: 0xf0b0ff, fin: 0x5a5068 },
         blend: 0.92,
         mark: 0xffffff,
         patches: { colors: [0xf0b0ff, 0x7cf0d8], amount: 0.24, where: 'back', glows: true },

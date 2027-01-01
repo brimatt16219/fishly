@@ -40,12 +40,15 @@ export function gloweringRecipes(tone: Tone, hiss: Hiss): Record<GloweringEffect
       return swell(kit, out, when + 0.12, noteOf((note ?? 0) + 2), 0.07);
     },
     petalsOpen: (kit, out, when) => {
-      for (const [i, note] of [0, 3, 5, 7, 8].entries()) {
-        swell(kit, out, when + i * 0.09, noteOf(note), 0.06);
-      }
-      return hiss(kit, out, when + 0.1, {
+      hiss(kit, out, when + 0.1, {
         ...{ filter: 'bandpass', from: 1400, to: 3200, peak: 0.05, attack: 0.3, decay: 0.9 },
       });
+      // The last petal rings the longest.
+      let end = when;
+      for (const [i, note] of [0, 3, 5, 7, 8].entries()) {
+        end = swell(kit, out, when + i * 0.09, noteOf(note), 0.06);
+      }
+      return end;
     },
     // A slab as thick as a wall goes aside, and the note of what lies behind it.
     rockOpens: (kit, out, when) => {
