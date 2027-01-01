@@ -12,11 +12,13 @@ import {
   JETTY,
   LEVEL,
   MOONS,
+  NODAWAY_AT,
   ROCK_DOOR,
   SHOP,
   SPOTS,
   SQUARE,
 } from './at.ts';
+import { LEAPS } from './leaps.ts';
 import { BELLS, PICNIC } from './old.ts';
 import {
   BAY,
@@ -167,6 +169,10 @@ export const HANGING: readonly Row[] = [
 export const FLOATING: readonly Row[] = SHAPE.drifting.map(
   ({ x, y, z }, i): Row => ['nod-drift', x, y, z, 0, i],
 );
+/** The stones one leaps from, a little over the ground that they stand on. */
+const PADS = Object.values(LEAPS).map(
+  ({ from: [x, y, z], turn }): Row => ['nod-pad', x - NODAWAY_AT.x, y, z - NODAWAY_AT.z, turn],
+);
 export const LANDMARK: Row = ['nod-rock', SPOTS['the-toe'].x, 0, SPOTS['the-toe'].z];
 
 export const THINGS: readonly Row[] = [
@@ -177,6 +183,7 @@ export const THINGS: readonly Row[] = [
   ...DOORS.map(({ x, y, z, turn }, i): Row => ['nod-door', x, y, z, turn, i]),
   ['nod-rock-door', ROCK_DOOR.x, LAWN, ROCK_DOOR.z, ROCK_DOOR.turn],
   ['nod-pond', HUNG.x, LAWN, HUNG.z],
+  ...PADS,
   on('nod-moonrise', MOONRISE.x, MOONRISE.z),
   ...ISLETS.map(([x, z, , which], i) =>
     on('nod-shade', x, z, i * 50, which === 0 ? 1 : which === 2 ? 2 : 0),
@@ -479,7 +486,7 @@ const WASHED = strewn(
 /** On the rocks over the Bay, as much as there is room for beside the stones one leaps from. */
 const ALOFT = ROCKS.flatMap(({ outline }, i) => {
   const { x = 0, z = 0 } = SHAPE.drifting[i] ?? {};
-  return strewn(outline, [['nod-bell', 4]], 5, 951 + i, [0.8, 1.1], 0.5, [clear(x, z, 2.2)], 0.2);
+  return strewn(outline, [['nod-bell', 4]], 5, 951 + i, [0.8, 1.1], 0.5, [clear(x, z, 1.4)], 0.2);
 });
 /** Stars in the shade of the groves, by day as well. */
 const SHADES = GROVES.filter(
@@ -499,6 +506,7 @@ export const STREWN: readonly Row[] = [
     !insideOutline(clear(MOONRISE.x, MOONRISE.z, 10.4), x, z),
 );
 
+/** What stands in the way, and how much of its breadth. What is not named here is walked over, or under. */
 export const NODAWAY_BLOCKING: Readonly<Record<string, number>> = {
   'nod-lamp': 0.5,
   'nod-tree': 0.18,
@@ -515,14 +523,4 @@ export const NODAWAY_BLOCKING: Readonly<Record<string, number>> = {
   'nod-hammock': 0.9,
   'nod-stack': 0.8,
   'nod-moonrise': 0.95,
-  'nod-ribbon': 0,
-  'nod-islet': 0,
-  'nod-shade': 0,
-  'nod-star': 0,
-  'nod-drop': 0,
-  'nod-drift': 0,
-  'nod-pond': 0,
-  'nod-moon': 0,
-  'nod-rock': 0,
-  'nod-stitch': 0,
 };

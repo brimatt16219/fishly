@@ -27,7 +27,7 @@ import { buildOf, dress, type Limb, SUIT_PIECE, type WornLibrary } from './dress
 import { emotePose, GROUND_HIPS, hasEmote, STONE, sitDown } from './emotes';
 import { armsHold } from './holding';
 import type { CharacterLook } from './look';
-import { HANG, REST_AT } from './moreEmotes';
+import { HANG, LEAP, REST_AT } from './moreEmotes';
 import { NET_SECONDS, swingOver } from './net';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
 
@@ -304,7 +304,7 @@ export class Character {
     const emote = SOCIAL.emotes.find((one) => one.id === id);
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
-    this.hidesRod = id === STONE || id === HANG || (emote?.handsFree ?? false);
+    this.hidesRod = id === STONE || id === HANG || id === LEAP || (emote?.handsFree ?? false);
     this.take(emote?.holds);
     this.rod.visible = !this.hidesRod && !this.pole.visible;
     this.harden(id === STONE);
@@ -340,16 +340,17 @@ export class Character {
   }
 
   /** Hangs by both hands, from a glider once there is one to be seen. */
-  hangOn(wing?: THREE.Object3D): void {
+  hangOn(wing?: THREE.Object3D, isLeap = false): void {
     if (wing) this.wing.add(wing);
-    if (this.doing?.id !== HANG) this.act(HANG);
+    const pose = isLeap ? LEAP : HANG;
+    if (this.doing?.id !== pose) this.act(pose);
   }
 
   /** Lets go of it, and stands. */
   letGo(): void {
     this.wing.clear();
     this.bank = 0;
-    if (this.doing?.id === HANG) this.act(undefined);
+    if (this.doing?.id === HANG || this.doing?.id === LEAP) this.act(undefined);
   }
 
   /** The arms go to a fish that is held up in one of the ways there are, or come down. */

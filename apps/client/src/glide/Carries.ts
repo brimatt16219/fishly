@@ -16,6 +16,10 @@ const STEPS = 12;
 const OVER_FEET = 2.02;
 const THICK = 0.09;
 const PIECES = 28;
+/** A leap is shown by a row of small stars along its way, lit one after another. */
+const DOTS = 14;
+/** Only from about here on: there are many of them, and nobody leaps from farther off. */
+const LEAP_WITHIN = 26;
 
 interface Column {
   course: CarryCourse;
@@ -28,6 +32,7 @@ export class Carries {
   readonly group = new THREE.Group();
   private readonly columns: Column[] = [];
   private readonly ropes: { course: CarryCourse; mesh: THREE.InstancedMesh }[] = [];
+  private readonly leaps: { course: CarryCourse; mesh: THREE.InstancedMesh }[] = [];
   private readonly matrix = new THREE.Matrix4();
   private readonly spot = new THREE.Vector3();
   private readonly turn = new THREE.Quaternion();
@@ -39,6 +44,7 @@ export class Carries {
     const box = new THREE.BoxGeometry(1, 1, 1);
     const pale = new ToonMaterial({ color: PALETTE.cloudWhite });
     const cord = new ToonMaterial({ color: PALETTE.rope });
+    const star = new THREE.MeshBasicNodeMaterial({ color: PALETTE.dreamSeamHot });
     const leaves = [PALETTE.snow, PALETTE.stormMossLight, PALETTE.cloudWhite].map(
       (hex) => new THREE.Color(hex),
     );
@@ -52,6 +58,10 @@ export class Carries {
     for (const course of GLIDES.carries) {
       if (course.kind === 'rope') {
         this.ropes.push({ course, mesh: this.hung(course, many(cord, PIECES)) });
+        continue;
+      }
+      if (course.kind === 'leap') {
+        this.leaps.push({ course, mesh: many(star, DOTS) });
         continue;
       }
       const flecks = many(new ToonMaterial({ color: 0xffffff }), FLECKS);
@@ -95,12 +105,33 @@ export class Carries {
       DRAWN_WITHIN;
     for (const { course, mesh } of this.ropes) mesh.visible = near(course);
     const t = Math.floor(seconds * STEPS) / STEPS;
+    for (const { course, mesh } of this.leaps) {
+      mesh.visible = Math.hypot(course.from[0] - x, course.from[2] - z) < LEAP_WITHIN;
+      if (mesh.visible) this.light(course, mesh, t);
+    }
     for (const { course, flecks, lines } of this.columns) {
       const isNear = near(course);
       flecks.visible = isNear;
       lines.visible = isNear;
       if (isNear) this.blow(course, flecks, lines, t);
     }
+  }
+
+  /** The way of a leap: small stars, the one that is lit going ahead along it. */
+  private light(course: CarryCourse, mesh: THREE.InstancedMesh, t: number): void {
+    const path = GLIDE_PATHS.get(course.id);
+    if (!path) return;
+    for (let i = 0; i < DOTS; i++) {
+      const share = (i + 1) / (DOTS + 1);
+      const { x, y, z } = path.at(path.seconds * (0.16 + share * 0.72));
+      const behind = (t * 0.5 - share + 2) % 1;
+      const size = behind < 0.14 ? 0.24 : behind < 0.28 ? 0.16 : 0.09;
+      this.turn.setFromEuler(this.tilt.set(Math.PI / 4, 0, Math.PI / 4));
+      // At the height of their middle, not of their feet.
+      this.spot.set(x, y + 0.8, z);
+      mesh.setMatrixAt(i, this.matrix.compose(this.spot, this.turn, this.size.setScalar(size)));
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   }
 
   private blow(

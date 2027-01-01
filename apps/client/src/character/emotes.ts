@@ -1,5 +1,5 @@
 import { idlePose } from './animations';
-import { HANG, hangPose, MORE_EMOTES } from './moreEmotes';
+import { HANG, hangPose, LEAP, leapPose, MORE_EMOTES } from './moreEmotes';
 import { type Pose, poseOf } from './pose';
 
 /**
@@ -336,12 +336,13 @@ const STATUE: Partial<Pose> = {
 
 /** Whether there is a pose for an emote. */
 export const hasEmote = (id: string): boolean =>
-  id === STONE || id === HANG || Object.hasOwn(EMOTES, id);
+  id === STONE || id === HANG || id === LEAP || Object.hasOwn(EMOTES, id);
 
 /** An emote `t` seconds after it began; `bank` is for the one of gliding. The rod stays in the right hand unless the pose moves it. */
 export function emotePose(id: string, t: number, bank = 0): Pose {
   if (id === STONE) return poseOf(STATUE);
   if (id === HANG) return poseOf(hangPose(t, bank));
+  if (id === LEAP) return poseOf(leapPose(t));
   const { armRSwing, armRElbow, armROut, rodTilt } = idlePose(t);
   return poseOf({ armRSwing, armRElbow, armROut, rodTilt, ...EMOTES[id]?.(t) });
 }
