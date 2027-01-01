@@ -184,24 +184,24 @@ function momentWords(moment: RodMoment): string[] {
       ];
     case 'hole':
       return [
-        `${moment.holds} s on a fish, and a hole opens that pulls it in for ${moment.lasts} s`,
-        `Every second on it counts ${(1 + moment.seconds).toFixed(1)} times meanwhile`,
-        `As it shuts on the fish it is worth ${moment.gulp} s on the fish, and the fish stops for ${moment.stops} s`,
+        `${moment.holds} s on a fish open a hole that pulls it in for ${moment.lasts} s`,
+        `While it is open every second on it counts ${(1 + moment.seconds).toFixed(1)} times`,
+        `Bar over it as it shuts: worth ${moment.gulp} s on it, and it stops for ${moment.stops} s`,
       ];
     case 'upside':
       return [
-        `Every ${moment.every} s it all turns over for ${moment.lasts} s: rocks, hats and the fish. Your hand does not`,
-        `On the fish as it comes down: ${worth}, and the fish stops for ${moment.stops} s`,
+        `Every ${moment.every} s all but your hand turns over, for ${moment.lasts} s`,
+        `Bar over the fish as it lands: ${worth}, and it stops for ${moment.stops} s`,
       ];
     case 'seams':
       return [
-        `Every ${moment.every} s a seam bursts by the fish. Draw the middle of your bar along it: ${worth}`,
-        `With seam number ${moment.count} a rag doll gets up: twice that, and the fish stops for ${moment.stops} s`,
+        `Every ${moment.every} s a seam bursts. Sew it with the middle of your bar: ${worth}`,
+        `Seam ${moment.count} makes a doll: twice that, and the fish stops for ${moment.stops} s`,
       ];
     case 'colours':
       return [
-        `Every ${moment.holds} s on a fish brings one more of seven colours`,
-        `They take turns: ${worth}, or the fish stops for ${moment.stops} s. The seventh does both`,
+        `Every ${moment.holds} s on a fish bring one more of seven colours`,
+        `By turns ${worth}, or the fish stops for ${moment.stops} s. The last: both`,
       ];
     case 'eclipse':
       return [

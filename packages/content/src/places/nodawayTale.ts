@@ -439,18 +439,19 @@ export const NODAWAY_RODS: readonly Rod[] = [
     soldIn: 'far-isles',
     price: 12_500_000,
     level: 230,
-    stats: { lure: 90, luck: 338, control: 34, calm: 34, strength: 395_000 },
+    stats: { lure: 88, luck: 340, control: 34, calm: 34, strength: 395_000 },
     gives: {
-      heavier: 1.45,
+      heavier: 2,
       second: 0.25,
+      again: 0.25,
       moments: [
         {
           kind: 'hole',
-          holds: 3.2,
+          holds: 2.8,
           lasts: 2.2,
           pulls: 0.22,
           seconds: 0.5,
-          gulp: 1.4,
+          gulp: 1.8,
           stops: 1.2,
         },
       ],

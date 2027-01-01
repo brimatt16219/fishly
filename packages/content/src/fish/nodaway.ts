@@ -18,7 +18,7 @@ export const NODAWAY_FISH: readonly FishSpecies[] = [
     hint: 'It has everything a star has but the height.',
     fact: 'A starfish has no brain and no blood. Sea water does the work.',
     weight: { min: 0.3, max: 2.4 },
-    pricePerKg: 46,
+    pricePerKg: 15,
     look: {
       length: 0.34,
       depth: 0.5,
@@ -48,7 +48,7 @@ export const NODAWAY_FISH: readonly FishSpecies[] = [
     hint: 'It has been about to come down for years.',
     fact: 'A climbing perch can live for days out of the water, if it stays damp.',
     weight: { min: 0.8, max: 4.6 },
-    pricePerKg: 30,
+    pricePerKg: 15,
     look: {
       length: 0.46,
       depth: 0.4,
@@ -78,7 +78,7 @@ export const NODAWAY_FISH: readonly FishSpecies[] = [
     hint: 'It is out of its depth, and does not mind.',
     fact: 'Some seas glow white at night over a patch so wide that it shows from space.',
     weight: { min: 5, max: 26 },
-    pricePerKg: 21,
+    pricePerKg: 14,
     look: {
       length: 1.02,
       depth: 0.24,
@@ -113,7 +113,7 @@ export const NODAWAY_FISH: readonly FishSpecies[] = [
     hint: 'Somebody has to turn the stars round.',
     fact: 'On a reef the day fish go to bed at dusk, and the night fish take their places.',
     weight: { min: 30, max: 120 },
-    pricePerKg: 9,
+    pricePerKg: 7.4,
     look: {
       length: 1.3,
       depth: 0.44,

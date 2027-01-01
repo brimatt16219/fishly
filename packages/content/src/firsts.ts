@@ -228,9 +228,9 @@ const SEEN: readonly Row[] = [
   [
     'thirty-shores',
     'Ask Me the Way',
-    'Thirty shores. People have begun to ask you.',
-    'Go ashore at thirty places.',
-    count('places', 30),
+    'Twenty-five shores. People have begun to ask you.',
+    'Go ashore at twenty-five places.',
+    count('places', 25),
   ],
   [
     'the-steps',
