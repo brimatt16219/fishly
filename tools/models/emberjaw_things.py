@@ -95,15 +95,19 @@ def cradlerail(m, v):
     for z in (0.4, 1.76):
         ring_on(m, z, "brass", 0.085, 0.07)
     # The hood of the cradle.
-    bent(m, [(0.42, 0.02), (0.56, 0.24), (0.86, 0.37), (1.2, 0.37), (1.5, 0.25), (1.72, 0.03)], "brass", 0.052)
+    bent(m, [(0.42, 0.02), (0.54, 0.28), (0.84, 0.44), (1.22, 0.44), (1.54, 0.29), (1.74, 0.03)], "brass", 0.055)
+    # Its rails, and a small light at the head of each.
+    for z, high in ((0.7, 0.33), (0.96, 0.42), (1.22, 0.42), (1.46, 0.3)):
+        stick(m, (z, 0), (z, high), "sunGold", 0.03)
+        m.box(0.1, 0.1, 0.1).at(0, high - 0.05, z).paint("glowAmberPale").use("glow")
     # What hangs over it.
     for z in (0.7, 1.12, 1.52):
         stick(m, (z, 0), (z, -0.16), "canvas", 0.046)
-    for piece in crescent(m, 0.7, -0.3, 0.165, "moonWhite", 0.1, 0.5, 115, 5, 20):
-        piece.use("flame")
-    star(m, 1.12, -0.29, 5, 0.19, 0.08, "sunGold", 0.1, 90).use("flame")
+    for piece in crescent(m, 0.7, -0.31, 0.18, "moonWhite", 0.1, 0.5, 115, 5, 20):
+        piece.use("glow")
+    star(m, 1.12, -0.29, 5, 0.21, 0.09, "sunGold", 0.1, 90).use("glow")
     m.lathe([(0.13, 0), (0.09, 0.07), (0.07, 0.16), (0.03, 0.2)], 6).at(0, -0.36, 1.52).paint("brass")
-    m.ball(0.045).at(0, -0.44, 1.52).paint("canvasRed")
+    m.ball(0.05).at(0, -0.44, 1.52).paint("glowCoral").use("flame")
     reel(m, "brass", "clothNavy", 0.105, 0.2, -0.14)
 
 
@@ -114,11 +118,10 @@ def hundredheat(m, v):
     straw, plum and blue to the point, its edge run in and out by a hundred fires.
     """
     colors = ["coralYellow", "coralOrange", "coralMagenta", "clothPurple", "paintBlue", "canvasBlue", "ice"]
-    edges = [(0.42, 0.14), (0.64, 0.21), (0.84, 0.14), (1.04, 0.2), (1.24, 0.13), (1.44, 0.17), (1.64, 0.08), (1.8, 0.045)]
+    edges = [(0.42, 0.18), (0.62, 0.3), (0.82, 0.19), (1.04, 0.28), (1.24, 0.17), (1.46, 0.22), (1.66, 0.1), (1.8, 0.045)]
     for i, ((z0, w0), (z1, w1)) in enumerate(zip(edges, edges[1:])):
         part = plate(m, [(z0, w0), (z1, w1), (z1, -w1), (z0, -w0)], colors[i], 0.09)
-        if i < 2 or i == 6:
-            part.use("flame")
+        part.use("glow" if i % 2 == 0 else "flame")
     # The groove down its middle, still hot.
     for z0, z1, color in ((0.4, 0.8, "sparkWhite"), (0.8, 1.2, "coralYellow"), (1.2, 1.5, "coralPink")):
         m.box(0.12, 0.05, z1 - z0).at(0, -0.025, (z0 + z1) / 2).paint(color).use("flame")
@@ -127,7 +130,10 @@ def hundredheat(m, v):
     for side in (-1, 1):
         stick(m, (0.34, 0), (0.36, side * 0.34), "iron", 0.075, 0.062)
         stick(m, (0.36, side * 0.34), (0.52, side * 0.42), "iron", 0.062, 0.05)
-        m.ball(0.05).at(0, side * 0.42 - 0.05, 0.52).paint("coralOrange").use("flame")
+        m.ball(0.07).at(0, side * 0.41 - 0.07, 0.53).paint("lavaGold").use("glow")
+        # Sparks that the last hammer struck, and that have stayed.
+        for z, y in ((0.84, 0.36), (1.26, 0.33), (1.52, 0.3)):
+            m.box(0.08, 0.08, 0.08).at(0, side * y - 0.04, z).paint("lavaOrange").use("glow")
     length(m, 0.06, 0.08, 0.12, 0.36, "iron")
     grip(m, "eye", 0.062)
     for z in (-0.18, -0.04):

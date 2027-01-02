@@ -18,7 +18,7 @@ import math
 
 from aquarium import decor
 from kit import model
-from rods import BUTT, TIP, grip, length, reel, ring_on, rod, shaft
+from rods import BUTT, TIP, grip, length, reel, ring_on, rod, shaft, stick
 
 GROUP = "orrowen"
 
@@ -337,23 +337,32 @@ def lamp(m, v):
 @rod("orrowen-rod")
 def listening_bough(m, v):
     """A tine of antler for a shaft, with buds of ice on it, and one small lamp hung where the hand is."""
-    shaft(m, 0.064, 0.045, ["snow", "iceSheet", "snow", "ice", "snow", "iceSheet", "snow"], pieces=7)
+    shaft(m, 0.064, 0.045, ["snow", "iceSheet", "snow", "ice", "snow", "iceSheet", "snow"], pieces=7, sides=5)
     # Two short tines that look ahead, and buds along the rest.
     for s, z, long in ((1, 0.5, 0.34), (-1, 0.86, 0.28), (1, 1.2, 0.2)):
         tube(m, [(0, 0.02, z), (s * long * 0.55, 0.12, z + long * 0.35), (s * long * 0.7, 0.24, z + long * 0.9)], [0.045, 0.038, 0.03], 4, "iceSheet")
         spike(m, (s * long * 0.7, 0.24, z + long * 0.9), (s * long * 0.6, 0.34, z + long * 1.35), 0.034, "marrowGlow", "flame")
     for i, z in enumerate((0.34, 0.7, 1.04, 1.4, 1.62)):
-        m.ball(0.032, 1).at((-0.05, 0.05)[i % 2], 0.03, z).paint("springPale" if i % 2 else "marrowGlow").use("flame")
+        m.box(0.07, 0.07, 0.07).at((-0.05, 0.05)[i % 2], 0.03, z).paint("springPale" if i % 2 else "marrowGlow").use("flame")
+    # The crown of the antler, seen from either side: it forks as the old bull's does, and its points are lit.
+    for side, z, long in ((1, 1.02, 1.0), (-1, 1.16, 0.85)):
+        knee, top = (z + 0.16, side * 0.2 * long), (z + 0.2, side * 0.44 * long)
+        stick(m, (z, 0), knee, "snow", 0.062, 0.055)
+        stick(m, knee, top, "iceSheet", 0.055, 0.046)
+        stick(m, knee, (z + 0.46, side * 0.34 * long), "iceSheet", 0.05, 0.046)
+        stick(m, (z + 0.07, side * 0.09 * long), (z - 0.1, side * 0.3 * long), "snow", 0.05, 0.046)
+        for pz, py in (top, (z + 0.48, side * 0.35 * long), (z - 0.11, side * 0.31 * long)):
+            m.box(0.1, 0.1, 0.1).at(0, py - 0.05, pz).paint("marrowGlow").use("glow")
     grip(m, "nightIce", 0.062)
     for z in (-0.2, 0.02):
         ring_on(m, z, "snow", 0.074, 0.05)
     m.lathe([(0.1, 0), (0.12, 0.05), (0.05, 0.1)], 6).tilt(x=-90).at(0, 0, BUTT + 0.08).paint("iceBlue")
     # The lamp, in a cage of two ribs.
-    m.ball(0.075, 1).at(0, -0.27, 0.24).paint("lantern").use("flame")
-    for x in (-0.09, 0.09):
+    m.ball(0.1, 1).at(0, -0.29, 0.24).paint("lantern").use("glow")
+    for x in (-0.11, 0.11):
         m.box(0.03, 0.2, 0.05).at(x, -0.28, 0.24).paint("iceSheet")
-    m.box(0.21, 0.035, 0.07).at(0, -0.09, 0.24).paint("nightIceLight")
-    m.box(0.21, 0.035, 0.07).at(0, -0.3, 0.24).paint("nightIceLight")
+    m.box(0.25, 0.035, 0.07).at(0, -0.09, 0.24).paint("nightIceLight")
+    m.box(0.25, 0.035, 0.07).at(0, -0.3, 0.24).paint("nightIceLight")
     m.ball(0.04, 1).at(0, -0.045, TIP - 0.04).paint("marrowGlow").use("flame")
 
 

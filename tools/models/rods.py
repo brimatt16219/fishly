@@ -317,24 +317,24 @@ def reefheart(m, v):
     grip(m, "ivoryLight", 0.058)
     # Branches, thickest by the hand, each forked, with pale growing ends.
     for z, side, long, color, x in (
-        (0.42, 1, 1.0, "coralRed", 0.06),
-        (0.74, -1, 0.95, "coralPink", -0.07),
-        (0.96, 1, 1.0, "coralPink", -0.06),
-        (1.26, -1, 0.7, "coralOrange", 0.06),
-        (1.42, 1, 0.62, "coralOrange", 0.05),
+        (0.42, 1, 1.06, "coralRed", 0.06),
+        (0.74, -1, 1.05, "coralPink", -0.07),
+        (0.96, 1, 1.08, "coralPink", -0.06),
+        (1.22, -1, 0.95, "coralOrange", 0.06),
+        (1.42, 1, 0.8, "coralOrange", 0.05),
     ):
         knee = (z + 0.13 * long, side * 0.2 * long)
         stick(m, (z, 0), knee, color, 0.056, 0.05, 4, 0, x)
         for dz, dy in ((-0.06, 0.2), (0.2, 0.15)):
             end = (knee[0] + dz * long, knee[1] + side * dy * long)
             stick(m, knee, end, color, 0.05, 0.046, 4, x, x)
-            m.box(0.09, 0.07, 0.09).at(x, end[1] - (0.02 if side > 0 else 0.05), end[0]).paint("coralYellow")
+            m.box(0.11, 0.1, 0.11).at(x, end[1] - (0.03 if side > 0 else 0.07), end[0]).paint("glowCoralPale").use("glow")
     # The heart: a cage of stone in place of a reel, with something lit in it.
-    m.ball(0.1, 1).at(0, -0.25, 0.24).paint("coralYellow").use("flame")
+    m.ball(0.14, 1).at(0, -0.3, 0.24).paint("glowRose").use("glow")
     for x in (-0.09, 0.09):
-        m.box(0.045, 0.2, 0.08).at(x, -0.25, 0.24).paint("poolDeep")
-    m.box(0.22, 0.05, 0.14).at(0, -0.08, 0.24).paint("poolTurquoise")
-    m.box(0.16, 0.04, 0.12).at(0, -0.29, 0.24).paint("poolTurquoise")
+        m.box(0.045, 0.28, 0.08).at(x * 1.45, -0.31, 0.24).paint("poolDeep")
+    m.box(0.3, 0.05, 0.14).at(0, -0.08, 0.24).paint("poolTurquoise")
+    m.box(0.3, 0.05, 0.14).at(0, -0.36, 0.24).paint("poolTurquoise")
 
 
 # Mistmere Fen: Jory's five, each grown or dug up rather than made.
@@ -369,12 +369,17 @@ def ferrypole(m, v):
     # The hook: a spike to push with and a claw to pull with.
     ring_on(m, 1.54, "iron", 0.085, 0.14)
     length(m, 0.06, 0.042, 1.58, TIP, "iron", 5)
-    bent(m, [(1.58, 0), (1.72, -0.15), (1.7, -0.31), (1.55, -0.38), (1.42, -0.31)], "iron", 0.058, 0.046)
+    bent(m, [(1.58, 0), (1.72, -0.15), (1.7, -0.31), (1.55, -0.36), (1.42, -0.28)], "iron", 0.058, 0.046)
     # The lamp stands up over the pole on a post, as on the bow of a punt.
     m.box(0.07, 0.17, 0.07).at(0, 0, 0.62).paint("iron")
-    m.box(0.2, 0.04, 0.2).at(0, 0.15, 0.62).paint("bogWood")
-    m.box(0.15, 0.17, 0.15).at(0, 0.18, 0.62).paint("lantern").use("lamp")
-    m.pyramid(0.26, 0.12, 0.26).at(0, 0.34, 0.62).paint("bogWood")
+    m.box(0.26, 0.04, 0.26).at(0, 0.12, 0.62).paint("bogWood")
+    m.box(0.2, 0.2, 0.2).at(0, 0.16, 0.62).paint("glowAmberPale").use("glow")
+    for x in (-0.11, 0.11):
+        m.box(0.03, 0.2, 0.05).at(x, 0.16, 0.62).paint("iron")
+    m.pyramid(0.34, 0.13, 0.34).at(0, 0.36, 0.62).paint("bogWood")
+    # And a second one, that the claw brought up: it was never let go out.
+    stick(m, (1.44, -0.3), (1.44, -0.36), "iron", 0.03)
+    m.ball(0.09, 1).at(0, -0.4, 1.4).paint("glowTeal").use("glow")
     # Weed it has brought up.
     plate(m, [(1.02, 0), (1.14, 0), (1.12, -0.24), (1.06, -0.18)], "fenMoss", 0.06)
     plate(m, [(1.14, 0), (1.22, 0), (1.2, -0.15)], "fenMossSun", 0.06)
@@ -426,10 +431,14 @@ def moonrake(m, v):
         ring_on(m, z, "moonWhite", 0.072, 0.05)
     # The head of the rake is a new moon, its horns forward on either side of the line.
     for piece in crescent(m, 1.44, 0, 0.47, "moonWhite", 0.1, 0.5, 122, 9):
-        piece.use("flame")
+        piece.use("glow")
     # Its teeth, which have never yet brought the moon up.
     for y in (-0.2, 0.2):
-        stick(m, (1.04, y), (0.86, y * 1.1), "ghostWall", 0.06, 0.046)
+        stick(m, (1.04, y), (0.86, y * 1.1), "ghostWall", 0.06, 0.05)
+        m.ball(0.07, 1).at(0, y * 1.1 - 0.07, 0.84).paint("wisp").use("glow")
+    # The stars it brought up instead, on threads of the mere.
+    for z, y, out in ((1.5, 0.2, 0.11), (1.68, -0.17, 0.09), (1.3, -0.12, 0.07)):
+        star(m, z, y, 4, out, out * 0.4, "sparkWhite", 0.09).use("flame")
     # A drop of the mere that kept its reflection.
     m.ball(0.085, 1).at(0, -0.09, BUTT - 0.05).paint("moonWhite").use("flame")
     m.box(0.16, 0.04, 0.05).at(0, -0.02, BUTT + 0.05).paint("fishSilver")
@@ -558,18 +567,22 @@ def fourth_face(m, v):
     # The great one, seen from either side: chipped at the brow, and joined down the crack with gold.
     front = [(1.24, 0.12), (1.32, 0.38), (1.42, 0.28), (1.48, 0.44), (1.6, 0.34), (1.67, 0.1), (1.62, -0.18), (1.46, -0.46), (1.3, -0.2)]
     plate(m, front, "porcelain", 0.12)
+    # A ring of the black water stands behind it, and lights up where it was broken.
+    halo = around(1.46, 0.0, 0.45, 10, 50, 310)
+    for i, (one, two) in enumerate(zip(halo, halo[1:])):
+        stick(m, one, two, "finEdge" if i % 2 else "inkIndigo", 0.046).use("glow" if i % 2 else "flame")
     for z, y in ((1.36, 0.1), (1.54, 0.1)):
         m.box(0.14, 0.09, 0.11).at(0, y - 0.045, z).paint("voidBlack")
-        m.box(0.15, 0.04, 0.045).at(0, y - 0.02, z).paint("wisp").use("flame")
+        m.box(0.15, 0.04, 0.045).at(0, y - 0.02, z).paint("wisp").use("glow")
     m.box(0.14, 0.05, 0.16).at(0, -0.24, 1.46).paint("inkRed")
     bent(m, [(1.42, 0.28), (1.46, 0.04), (1.42, -0.12)], "sunGold", 0.09)
     # Halves of the other two, one looking up and one down.
     plate(m, [(0.44, 0.0), (0.82, 0.0), (0.82, 0.18), (0.68, 0.32), (0.6, 0.17), (0.48, 0.22)], "porcelain", 0.12)
-    m.box(0.14, 0.07, 0.1).at(0, 0.09, 0.72).paint("inkIndigo")
+    m.box(0.14, 0.07, 0.1).at(0, 0.09, 0.72).paint("wisp").use("glow")
     plate(m, [(0.72, 0.0), (1.06, 0.0), (1.03, -0.18), (0.95, -0.13), (0.84, -0.32)], "porcelainShade", 0.12)
-    m.box(0.14, 0.07, 0.09).at(0, -0.14, 0.9).paint("sunGold")
+    m.box(0.14, 0.07, 0.09).at(0, -0.14, 0.9).paint("glowAmberPale").use("glow")
     # A small moon for a reel.
-    m.ball(0.11, 1).at(0, -0.26, 0.22).paint("moonlight").use("flame")
+    m.ball(0.13, 1).at(0, -0.3, 0.22).paint("moonlight").use("glow")
     m.box(0.04, 0.12, 0.05).at(0, -0.1, 0.22).paint("sunGold")
     plate(m, [(BUTT, 0.02), (BUTT + 0.18, 0.02), (BUTT, 0.24), (BUTT - 0.14, 0.28)], "finViolet", 0.06)
 

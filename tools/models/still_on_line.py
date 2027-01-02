@@ -280,18 +280,21 @@ def sinker_length(m, v):
 @rod("still-on-line-rod")
 def let_go(m, v):
     """A splinter of a rod that was a whole pine, mended with red thread. The hook at its reel is closed: it holds nothing any more."""
-    shaft(m, 0.09, 0.03, ["boxWoodLight", "boxWood"], pieces=8, sides=6)
+    shaft(m, 0.09, 0.03, ["boxWoodLight", "boxWood"], pieces=6, sides=6)
     # Rings as large as cartwheels were, for something else.
-    for z, r in ((0.62, 0.17), (1.0, 0.14), (1.36, 0.11)):
-        round_plate(m, z, 0.16, r, "brass", 0.05, 8)
-        round_plate(m, z, 0.16, r * 0.6, "inkIndigo", 0.07, 8)
+    for z, r in ((0.6, 0.22), (1.02, 0.18), (1.38, 0.14)):
+        round_plate(m, z, 0.22, r, "brass", 0.06, 8)
+        round_plate(m, z, 0.22, r * 0.62, "deepInk", 0.08, 8)
+        # Far down in each of them, something looks up.
+        m.box(0.14, r * 0.6, r * 0.6).at(0, 0.22 - r * 0.3, z).paint("spongeGlow").use("glow")
     for z in (0.4, 0.46, 0.8, 0.86, 1.18):
         round_plate(m, z, 0, 0.085, "canvasRed", 0.17, 5)
     # The little one that went home, asleep along the shaft.
     plate(m, [(0.72, -0.1), (0.86, -0.26), (1.1, -0.3), (1.32, -0.2), (1.42, -0.1), (1.56, -0.02), (1.54, -0.2), (1.4, -0.16), (1.1, -0.08)], "inkIndigo", 0.18)
+    plate(m, [(1.0, -0.3), (1.16, -0.29), (1.02, -0.46), (0.94, -0.42)], "inkIndigo", 0.12)
     plate(m, [(0.78, -0.17), (0.88, -0.27), (1.1, -0.31), (1.26, -0.24), (1.08, -0.22)], "pillowWhite", 0.2)
-    plate(m, [(0.84, -0.17), (0.92, -0.17), (0.92, -0.14), (0.84, -0.14)], "spongeGlow", 0.22).use("flame")
-    m.ball(0.06, 1).at(0, 0.0, TIP - 0.09).paint("spongeGlow").use("flame")
+    plate(m, [(0.84, -0.17), (0.92, -0.17), (0.92, -0.14), (0.84, -0.14)], "spongeGlow", 0.22).use("glow")
+    m.box(0.11, 0.11, 0.11).at(0, 0.0, TIP - 0.09).paint("spongeGlow").use("flame")
     stick(m, (TIP - 0.1, 0.0), (TIP, 0.0), "brass", 0.05, 0.02)
     grip(m, "wallPink", 0.09)
     reel(m, "coatWoolDark", "brass", 0.13)

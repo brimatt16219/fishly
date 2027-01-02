@@ -235,14 +235,18 @@ def said_twice(m, v):
     """A bell rope wound round a shaft of bronze; a bell hangs from it, and a smaller one that says it again."""
     shaft(m, 0.07, 0.03, ["bellBronze", "copperGreen", "bellBronze"], pieces=8, sides=6)
     for z in (0.46, 0.56, 0.66, 0.76):
-        round_plate(m, z, 0, 0.098, "choirWhite" if z in (0.46, 0.66) else "paneRose", 0.17, 8)
+        round_plate(m, z, 0, 0.098, "choirWhite" if z in (0.46, 0.66) else "paneRose", 0.17, 7)
     # The crab has a hold of it, and will not say why.
     bent(m, [(0.98, 0.05), (1.08, 0.2), (1.24, 0.24)], "crabRose", 0.05, 0.045)
     plate(m, [(1.22, 0.17), (1.4, 0.14), (1.54, 0.2), (1.38, 0.24), (1.52, 0.3), (1.34, 0.34), (1.2, 0.3)], "crabRose", 0.12)
-    for z, size, colour in ((1.0, 1.0, "choirGold"), (1.4, 0.6, "choirGoldPale")):
+    m.ball(0.06).at(0, 0.36, 1.42).paint("paneRose").use("glow")
+    for z, size, colour in ((0.98, 1.22, "choirGold"), (1.46, 0.86, "choirGoldPale")):
         stick(m, (z, -0.02), (z, -0.1), "rope", 0.018)
         plate(m, [(z - 0.13 * size, -0.1 - 0.27 * size), (z + 0.13 * size, -0.1 - 0.27 * size), (z + 0.08 * size, -0.1 - 0.12 * size), (z + 0.04 * size, -0.1), (z - 0.04 * size, -0.1), (z - 0.08 * size, -0.1 - 0.12 * size)], colour, 0.17 * size)
-        plate(m, [(z - 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.26 * size), (z - 0.03 * size, -0.1 - 0.26 * size)], "bellBronzeDark", 0.06)
+        plate(m, [(z - 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.26 * size), (z - 0.03 * size, -0.1 - 0.26 * size)], "glowAmberPale", 0.1).use("glow")
+        # What it says, still in the air on both sides of it.
+        for s in (-1, 1):
+            bent(m, around(z, -0.1 - 0.2 * size, 0.22 * size, 2, 90 - s * 65, 90 - s * 115), "oddGold", 0.042)[0].use("glow")
     stick(m, (TIP - 0.16, 0.0), (TIP, 0.0), "choirGoldPale", 0.055, 0.02)
     grip(m, "bootLeatherDark", 0.09)
     reel(m, "bellBronzeDark", "choirGold", 0.12)

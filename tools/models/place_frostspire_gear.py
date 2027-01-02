@@ -101,19 +101,21 @@ def slowfrost(m, v):
     """
     shaft(m, 0.064, 0.046, ["inkIndigo", "nightIce", "nightIceLight", "iceBlue", "iceSheet"], pieces=5, sides=5)
     # The fern, its fronds longest in the middle, all leaning forward.
-    for i, long in enumerate((0.3, 0.42, 0.46, 0.4, 0.3, 0.18)):
+    for i, long in enumerate((0.34, 0.48, 0.44, 0.48, 0.36, 0.22)):
         z = 0.5 + i * 0.19
         color = "moonlight" if i % 2 else "iceSheet"
         for side in (-1, 1):
             tip = (z + 0.2, side * long)
             plate(m, [(z - 0.07, 0), (z + 0.07, 0), tip], color, 0.08, side * 0.02)
+            if i % 2 == 0:
+                m.box(0.09, 0.09, 0.09).at(0, tip[1] - 0.045, tip[0] - 0.03).paint("marrowGlow").use("glow")
             if long > 0.35:
                 plate(m, [(z + 0.06, side * long * 0.5), (z + 0.12, side * long * 0.66), (z + 0.25, side * long * 0.55)], "iceBlue", 0.07, side * 0.02)
     # The heart, and one like it at the end.
-    m.ball(0.11, 1).at(0, -0.09, 0.3).paint("marrowGlow").use("flame")
+    m.ball(0.15, 1).at(0, -0.13, 0.32).paint("marrowGlow").use("glow")
     for a in range(3):
         with m.group() as bar:
-            m.box(0.04, 0.07, 0.3).at(0, 0.1, 0).paint("iceSheet")
+            m.box(0.04, 0.07, 0.36).at(0, 0.14, 0).paint("iceSheet")
         bar.tilt(z=a * 120).at(0, 0.02, 0.3)
     m.ball(0.07, 1).at(0, -0.07, TIP - 0.13).paint("marrowGlow").use("flame")
     # A shard of the lake for a butt.
