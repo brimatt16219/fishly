@@ -1,7 +1,7 @@
 import { ASLANT_FLOOR, HOOK_FLOOR, onIsle } from './danglesTown.ts';
 import { inRoom } from './insides/index.ts';
 import { levelOf, onDangles } from './places/dangles/at.ts';
-import type { HiddenPlace, Quest, Title } from './types.ts';
+import type { HiddenPlace, QuestDraft, Title } from './types.ts';
 
 /**
  * The tale of the Dangles, its errands, the deed for Skyhook and its secrets (task 5.68.3).
@@ -18,7 +18,7 @@ export const GARDEN = { right: -3.2, away: 2.4 } as const;
 const garden = { ...onIsle('loose', GARDEN.right, GARDEN.away), y: LOOSE, turn: 45 };
 const BOBBER_FLOOR = 1;
 
-export const DANGLES_QUESTS: readonly Quest[] = [
+export const DANGLES_QUESTS: readonly QuestDraft[] = [
   {
     id: 'let-go',
     name: 'Let Go',
@@ -160,7 +160,7 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 145_000, xp: 115_000, rod: 'second-bite-rod' },
+    prize: { rod: 'second-bite-rod' },
   },
   {
     id: 'ballast-for-a-bride',
@@ -221,7 +221,6 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 11_000, xp: 16_000 },
   },
   {
     id: 'the-one-reply',
@@ -277,7 +276,6 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
   {
     id: 'quite-crooked',
@@ -337,7 +335,6 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 14_000 },
   },
   {
     id: 'three-pieces-of-luggage',
@@ -398,12 +395,11 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
 ];
 
 /** The deed for Skyhook, which stands with the others in `deeds.ts`. */
-export const SKYHOOK_DEED: Quest = {
+export const SKYHOOK_DEED: QuestDraft = {
   id: 'one-fall-through-three',
   name: 'One Fall Through Three',
   kind: 'deed',
@@ -450,7 +446,6 @@ export const SKYHOOK_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 20_000, xp: 25_000 },
 };
 
 const island = 'the-dangles';

@@ -1,5 +1,5 @@
 import type { Hints, Reply } from './talkTypes.ts';
-import type { Quest } from './types.ts';
+import type { QuestDraft } from './types.ts';
 
 /**
  * What the older quests have learnt from the newer ones (task 5.104): three
@@ -330,7 +330,7 @@ export const HINTED: readonly { quest: string; step: number }[] = Object.entries
 export const ANSWERED: readonly string[] = Object.keys(ANSWERS);
 
 /** A quest with the hints of its steps, and with something to answer its giver. */
-export function withHints(quest: Quest): Quest {
+export function withHints(quest: QuestDraft): QuestDraft {
   const hints = HINTS[quest.id];
   const answers = ANSWERS[quest.id];
   if (!hints && !answers) return quest;

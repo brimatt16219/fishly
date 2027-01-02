@@ -7,7 +7,7 @@ import {
   STOP_PORCH,
 } from './insides/halfPintLowerInsides.ts';
 import { inRoom } from './insides/index.ts';
-import type { Bobber, Flight, HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { Bobber, Flight, HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who is met in the lower two layers under the Half-Pint (`halfPintLower.ts`): the keeper of
@@ -87,7 +87,7 @@ export const HALF_PINT_LOWER_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const HALF_PINT_LOWER_QUESTS: readonly Quest[] = [
+export const HALF_PINT_LOWER_QUESTS: readonly QuestDraft[] = [
   {
     id: 'trimmed-and-filled',
     name: 'Trimmed and Filled',
@@ -147,7 +147,6 @@ export const HALF_PINT_LOWER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 11_000, xp: 15_000 },
   },
   {
     id: 'or-thereabouts',
@@ -223,7 +222,6 @@ export const HALF_PINT_LOWER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 17_000, xp: 26_000 },
   },
 ];
 

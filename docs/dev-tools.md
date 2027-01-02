@@ -9,7 +9,7 @@ pnpm check      Lint, typecheck, test and build. Run before every commit
 pnpm test       Unit tests only
 pnpm format     Apply lint and format fixes
 pnpm pacing     Print hours, XP and coins per area, and how the written fish compare (`pnpm pacing open-sea` for the sea's)
-pnpm economy    Play the whole climb and print coins in and out per hour, and the first 20 hours (`pnpm economy 1` for one hour a day, `pnpm economy 2 xp` with the enchants for XP, `2 none` with none)
+pnpm economy    Play the whole climb and print coins in and out per hour, and the first 20 hours (`pnpm economy 1` for one hour a day, `pnpm economy 2 xp` with the enchants for XP, `2 none` with none). `pnpm economy pace` prints only how the climb goes and what part of it is quests, `pnpm economy quests` every quest with its level, minutes and prize. Fights once played are kept in `tools/balance/.kept/` until a fish, a rod, an enchant or the reel changes; `KEPT=no` plays them all, `WORKERS=2` leaves the computer to others
 pnpm boss       Play whole fights with Ithmere with stand-in players: who wins, how long it takes, hits (`pnpm boss orrowen` and `pnpm boss weatherback` for the others)
 pnpm anglers    What fishing for somebody who would like one of three fish is worth, beside plain fishing
 pnpm unlanded   How many players have a card of the Unlanded by a level, and that losing fish on purpose never pays
@@ -38,7 +38,7 @@ pnpm release    Push main to live: the test copy's version goes to players. Only
 ```
 
 - Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
-- Rerun `pnpm economy` after changing a price, a level need, the XP curve or what the aquarium earns, and copy what changed into section 11 of the design bible. The owner chose to keep the aquarium at Fisch's rates, so price later areas against its income as well as fishing's.
+- Rerun `pnpm economy` after changing a price, a quest's prize (`STAGES` in `packages/content/src/questWorth.ts`), a level need, the XP curve or what the aquarium earns, and copy what changed into section 11 of the design bible. The owner chose to keep the aquarium at Fisch's rates, so price later areas against its income as well as fishing's.
 - Rerun `pnpm gear` after changing an enchant, a rod players enchant or the reel. An enchant may be made better but never worse, because players own them.
 - Rerun `pnpm load` and `pnpm load slow` after changing what the room sends or how often, or the reel's late allowance, and write the numbers in section 6 of `docs/results.md`.
 - Rerun `pnpm boss`, `pnpm boss orrowen` and `pnpm boss weatherback` after changing how a boss fights (`packages/content/src/secret/bosses.ts`) and copy the table into the design bible. The tempo is the touchiest number: a slow player alone must still win.

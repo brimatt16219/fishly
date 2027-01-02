@@ -1,4 +1,4 @@
-import type { BoatDock, HiddenPlace, Puzzle, Quest, Townsperson } from '../types.ts';
+import type { BoatDock, HiddenPlace, Puzzle, QuestDraft, Townsperson } from '../types.ts';
 import { CANDLE_LEDGE } from './candleInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -90,7 +90,7 @@ export const CANDLE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const CANDLE_QUESTS: readonly Quest[] = [
+export const CANDLE_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'A Warm Wall',
@@ -198,7 +198,7 @@ export const CANDLE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1200, xp: 1500, bait: { id: 'glow-grub', count: 15 } },
+    prize: { bait: { id: 'glow-grub', count: 15 } },
   },
 ];
 

@@ -1,6 +1,6 @@
 import { inRoom } from '../insides/index.ts';
 import { HUSH_FLOOR, HUSH_ROOM } from '../insides/theHush.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onHighlorn } from './highlorn/at.ts';
 
 /**
@@ -174,7 +174,7 @@ export const HIGHLORN_MIRROR = onHighlorn(-1.6, 15);
 export const HIGHLORN_STAND = onHighlorn(8.6, 16.6);
 
 /** The tale: two bells, and somebody who does not know that they are still being asked. */
-const AN_ANSWER: Quest = {
+const AN_ANSWER: QuestDraft = {
   id: TALE,
   name: 'An Answer',
   kind: 'chain',
@@ -382,7 +382,7 @@ const AN_ANSWER: Quest = {
       },
     },
   ],
-  prize: { coins: 7_500, xp: 10_500, rod: 'far-answer-rod' },
+  prize: { rod: 'far-answer-rod' },
 };
 
 const stone = (x: number, z: number, y: number, n: number) => ({
@@ -392,7 +392,7 @@ const stone = (x: number, z: number, y: number, n: number) => ({
 });
 
 /** The secret: five standing stones, and what they are standing there for. */
-const THOSE_WHO_WAIT: Quest = {
+const THOSE_WHO_WAIT: QuestDraft = {
   id: SECRET,
   name: 'Those Who Wait',
   kind: 'riddle',
@@ -460,11 +460,10 @@ const THOSE_WHO_WAIT: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 3_500 },
 };
 
 /** Something has come loose from the storm that never begins, and has followed somebody. */
-const SMALL_AND_GREY: Quest = {
+const SMALL_AND_GREY: QuestDraft = {
   id: STORM,
   name: 'Something Small and Grey',
   kind: 'riddle',
@@ -548,11 +547,11 @@ const SMALL_AND_GREY: Quest = {
       },
     },
   ],
-  prize: { coins: 12_000, xp: 17_000, rod: 'weather-permitting-rod' },
+  prize: { rod: 'weather-permitting-rod' },
 };
 
 /** The other half of a pair of curtains: the morning, which went off in a wind (`ONE_OF_TWO` on Owlight). */
-const GONE_AHEAD: Quest = {
+const GONE_AHEAD: QuestDraft = {
   id: HALF,
   name: 'Gone Ahead',
   kind: 'riddle',
@@ -591,10 +590,10 @@ const GONE_AHEAD: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 5_000, rod: 'wide-awake-rod' },
+  prize: { rod: 'wide-awake-rod' },
 };
 
-export const HIGHLORN_QUESTS: readonly Quest[] = [
+export const HIGHLORN_QUESTS: readonly QuestDraft[] = [
   AN_ANSWER,
   THOSE_WHO_WAIT,
   SMALL_AND_GREY,

@@ -1,6 +1,6 @@
 import { emberjaw } from '../caldera.ts';
 import { SAND } from '../maps/rows.ts';
-import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft, Rod } from '../types.ts';
 import { BEDS_GROUND, CINDERBLOOM_AT, OWN_BED_AT } from './cinderbloomBeds.ts';
 import { GLASSWRACK_AT, WRACK_GROUND } from './glasswrack.ts';
 import { BLUFF, KITEHOOK_AT } from './kitehookBluff.ts';
@@ -12,7 +12,7 @@ const at = (middle: { x: number; z: number }, x: number, z: number) => ({
 });
 
 /** What is asked for on the Ember Isles, by the rules of `quests.ts`. */
-export const EMBER_QUESTS: readonly Quest[] = [
+export const EMBER_QUESTS: readonly QuestDraft[] = [
   {
     // From its end on a bobber costs a third at the kiln (`glasswrackKiln.ts`).
     id: 'a-coal-that-kept',
@@ -52,7 +52,6 @@ export const EMBER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1200, xp: 2200 },
   },
   {
     // Clears the player's own bed, for good (`cinderbloom.ts`).
@@ -108,7 +107,6 @@ export const EMBER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 500, xp: 1200 },
   },
   {
     id: 'three-callers',
@@ -150,7 +148,6 @@ export const EMBER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1800, xp: 3200 },
   },
   {
     id: 'three-heights',
@@ -189,7 +186,6 @@ export const EMBER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 2600 },
   },
   {
     id: 'what-the-wind-had',
@@ -230,7 +226,7 @@ export const EMBER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1300, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
 ];
 

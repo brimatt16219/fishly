@@ -1,5 +1,5 @@
 import { DECK, LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { UPBEAT_AT, UPBEAT_UP } from './theUpbeat.ts';
 
 /** Who is at the Upbeat: a man with one note to play, who has not been told when. */
@@ -51,7 +51,7 @@ export const UPBEAT_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const UPBEAT_QUESTS: readonly Quest[] = [
+export const UPBEAT_QUESTS: readonly QuestDraft[] = [
   {
     id: NOTE,
     name: 'One Note',
@@ -112,7 +112,7 @@ export const UPBEAT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 1600, bait: { id: 'glow-grub', count: 8 } },
+    prize: { bait: { id: 'glow-grub', count: 8 } },
   },
 ];
 

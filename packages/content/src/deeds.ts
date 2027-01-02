@@ -15,7 +15,7 @@ import { KETTLE, KETTLE_ROCK_AT } from './places/simmerdown/at.ts';
 import { SEA } from './sea.ts';
 import { PRONG_DEED } from './stormTale.ts';
 import { RAINSTICK_DEED } from './swelterTale.ts';
-import type { Quest } from './types.ts';
+import type { QuestDraft } from './types.ts';
 
 const fen = placeNamed(SEA, 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
@@ -46,7 +46,7 @@ const SPIRE = byRibs(28.6, 18.4);
  *
  * How to write one is told in the README, under "Adding a rod".
  */
-export const DEEDS: readonly Quest[] = [
+export const DEEDS: readonly QuestDraft[] = [
   {
     id: 'a-lamp-for-the-late',
     name: 'A Lamp for the Late',
@@ -106,7 +106,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 60, xp: 200 },
   },
   {
     id: 'how-the-stair-is',
@@ -221,7 +220,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 150, xp: 450 },
   },
   {
     id: 'its-face-to-the-wall',
@@ -312,7 +310,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 800 },
   },
   {
     id: 'the-last-crossing',
@@ -396,7 +393,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 700, xp: 2_000 },
   },
   {
     id: 'raking-for-the-moon',
@@ -487,7 +483,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_500, xp: 3_500 },
   },
   {
     id: 'one-bar-of-a-cradle',
@@ -561,7 +556,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_500, xp: 5_500 },
   },
   {
     id: 'the-last-three',
@@ -657,7 +651,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 5_000, xp: 10_000 },
   },
   {
     id: 'do-not-let-go',
@@ -734,7 +727,6 @@ export const DEEDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8_000, xp: 14_000 },
   },
   PRONG_DEED,
   ROSE_DEED,

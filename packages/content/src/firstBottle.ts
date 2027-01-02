@@ -2,7 +2,7 @@ import { placeNamed } from './districts.ts';
 import { at } from './maps/quayPlaces.ts';
 import { SAND } from './maps/rows.ts';
 import { SEA } from './sea.ts';
-import type { Quest } from './types.ts';
+import type { QuestDraft } from './types.ts';
 
 const steps = placeNamed(SEA, 'coral-steps') ?? { x: 0, z: 0 };
 
@@ -11,7 +11,7 @@ const steps = placeNamed(SEA, 'coral-steps') ?? { x: 0, z: 0 };
  * for everybody on the bit of sand behind the first pier. What is in it begins a small
  * errand, which leads whoever has no boat yet to the first island worth having one for.
  */
-export const FIRST_BOTTLE: Quest & Required<Pick<Quest, 'starts'>> = {
+export const FIRST_BOTTLE: QuestDraft & Required<Pick<QuestDraft, 'starts'>> = {
   id: 'to-whoever-finds-this',
   name: 'To Whoever Finds This',
   kind: 'errand',
@@ -54,5 +54,5 @@ export const FIRST_BOTTLE: Quest & Required<Pick<Quest, 'starts'>> = {
       },
     },
   ],
-  prize: { coins: 250, xp: 200, bait: { id: 'shore-shrimp', count: 15 } },
+  prize: { bait: { id: 'shore-shrimp', count: 15 } },
 };

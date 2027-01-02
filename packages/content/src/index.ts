@@ -6,112 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 
-import { BELLOWS_FISH } from './fish/bellows.ts';
-import { BRUSHWORK_FISH } from './fish/brushworkCove.ts';
-import { BURNISHAW_FISH } from './fish/burnishaw.ts';
-import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
-import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
-import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
-import { COPPERWOOD_FISH } from './fish/copperwood.ts';
-import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
-import { CROOKGABLE_FISH } from './fish/crookgable.ts';
-import { DANGLES_FISH } from './fish/dangles.ts';
-import { DAWDLER_FISH } from './fish/dawdler.ts';
-import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
-import { DULLSTONE_FISH } from './fish/dullstone.ts';
-import { DUSKQUILL_FISH } from './fish/duskquill.ts';
-import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
-import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
-import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
-import { ENOUGH_FISH } from './fish/enough.ts';
-import { EVENING_FISH } from './fish/everybodysEvening.ts';
-import { FESTIVAL_FISH } from './fish/festivals.ts';
-import { FLEETING_FISH } from './fish/fleeting.ts';
-import { FORT_FISH } from './fish/fortPretend.ts';
-import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
-import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
-import { GLOWERING_FISH } from './fish/glowering.ts';
-import { GODSDEEP_FISH } from './fish/godsdeep.ts';
-import { GRACEFALL_FISH } from './fish/gracefall.ts';
-import { GREAT_FISH } from './fish/greatFish.ts';
-import { HALF_MADE_FISH } from './fish/halfMadeIsland.ts';
-import { HALF_PINT_FISH } from './fish/halfPint.ts';
-import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
-import { HALF_PINT_UPPER_FISH } from './fish/halfPintUpper.ts';
-import { HIGHLORN_FISH } from './fish/highlorn.ts';
-import { HOLLOWKEEL_FISH } from './fish/hollowkeel.ts';
-import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
-import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
-import { DRIFT_FISH } from './fish/lanternDrift.ts';
-import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
-import { LASHINGS_FISH } from './fish/lashings.ts';
-import { LASHINGS_BELOW_FISH } from './fish/lashingsBelow.ts';
-import { LATE_GIANTS } from './fish/lateGiants.ts';
-import { LATE_FISH } from './fish/lateIsles.ts';
-import { LENDING_FISH } from './fish/lendingRocks.ts';
-import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
-import { LONG_LEGS_FISH } from './fish/longLegs.ts';
-import { LONG_WAY_DOWN_FISH } from './fish/longWayDown.ts';
-import { LONGWHILE_FISH } from './fish/longwhile.ts';
-import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
-import { LOW_HOLD_FISH } from './fish/lowHold.ts';
-import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
-import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
-import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
-import { NINEPENNY_LINE_FISH } from './fish/ninepennyLine.ts';
-import { NODAWAY_FISH } from './fish/nodaway.ts';
-import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
-import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
-import { OLD_ISLANDS_FISH } from './fish/oldIslands.ts';
-import { ONCE_FISH } from './fish/once.ts';
-import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
-import { OPEN_PALM_FISH } from './fish/openPalm.ts';
-import { OPEN_SEA_FISH } from './fish/openSea.ts';
-import { OVERLOCK_FISH } from './fish/overlock.ts';
 import { WOOD_FISH } from './fish/overnightWood.ts';
-import { OWLIGHT_FISH } from './fish/owlight.ts';
-import { PAINTBOX_FISH } from './fish/paintbox.ts';
-import { PLUGHOLE_FISH } from './fish/plughole.ts';
-import { POD_FISH } from './fish/pod.ts';
-import { POT_LUCK_FISH } from './fish/potLuck.ts';
-import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
-import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
-import { REHEARSAL_FISH } from './fish/rehearsal.ts';
-import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
-import { ROSEWATER_FISH } from './fish/rosewater.ts';
-import { SCULLERY_FISH } from './fish/scullery.ts';
-import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
-import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
-import { SIMMERDOWN_FISH } from './fish/simmerdown.ts';
-import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
-import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
-import { RESTS_FISH } from './fish/smallRests.ts';
-import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
-import { STOPCLOCK_FISH } from './fish/stopclock.ts';
-import { STORMCROWN_FISH } from './fish/stormcrown.ts';
-import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
-import { STRAY_FISH } from './fish/strays.ts';
-import { SUNKEN_CHOIR_FISH } from './fish/sunkenChoir.ts';
-import { SWALLOW_FISH } from './fish/swallow.ts';
-import { SWELTER_FISH } from './fish/swelter.ts';
-import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
-import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
-import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
-import { UNMOVED_FISH } from './fish/theUnmoved.ts';
-import { UPBEAT_FISH } from './fish/theUpbeat.ts';
-import { THUNDERHEARTH_FISH } from './fish/thunderhearth.ts';
-import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
-import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
-import { UNDERSOLD_FISH } from './fish/undersold.ts';
-import { UNLANDED_FISH } from './fish/unlanded.ts';
-import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
-import { FLEET_FISH } from './fish/uprightFleet.ts';
-import { UPTURNED_GLASS_FISH, WILD_STREAM_FISH } from './fish/upturnedGlass.ts';
-import { WAYFARER_FISH } from './fish/wayfarers.ts';
-import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
-import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
-import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
-import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
@@ -255,12 +150,14 @@ export type {
 } from './festivalTypes.ts';
 export { FIRST_BOTTLE } from './firstBottle.ts';
 export * from './firsts.ts';
+export { FISH } from './fish/index.ts';
 export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export * from './askTypes.ts';
 export { BRUSHWORK, type BrushRules, type BrushSlot } from './brushwork.ts';
 export { HARBOUR } from './burnishaw.ts';
+export { CLAMS, type Clam, type ClamRules } from './clams.ts';
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
 export { DISTRICTS, OLD_PLACES, placeNamed } from './districts.ts';
 export { DRIFT_SPOTS, LANTERN_DRIFT } from './drift.ts';
@@ -358,6 +255,7 @@ export {
   type MazeSide,
   TURNABOUT,
 } from './gracefall.ts';
+export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -375,6 +273,17 @@ export {
   PRIZE_CHOICES,
   type PrizeChoice,
 } from './hallGuests.ts';
+export {
+  HAND_HELPS,
+  HANDS,
+  type HandAct,
+  type HandHelp,
+  type HandMove,
+  type HandRules,
+  type HandSound,
+  type HandSparks,
+  handActOf,
+} from './handActs.ts';
 export * from './harbourTypes.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
@@ -455,6 +364,7 @@ export {
   SEA_MAP,
 } from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
+export { MASTER_LINES } from './masterLines.ts';
 export type {
   ChargeMoment,
   DodgeMoment,
@@ -481,6 +391,7 @@ export { NOTICES } from './notices.ts';
 export { NUISANCE } from './nuisance.ts';
 export { OFFERINGS, type Offering } from './offerings.ts';
 export { OLD_MOMENTS } from './oldMoments.ts';
+export { ONCE, type OnceRules } from './onceFish.ts';
 export { OPENING } from './opening.ts';
 export {
   FRUIT_IDS,
@@ -491,6 +402,7 @@ export {
 } from './orchard.ts';
 export { type LockRules, OVERLOCK_RULES } from './overlock.ts';
 export { PARTS, STOCK } from './parts.ts';
+export { RIDER_NECKS } from './passengers.ts';
 export { PASSERS } from './passers.ts';
 export { OUTLINE_IDS, type Outline, type OutlineId, type PasserRules } from './passerTypes.ts';
 export {
@@ -570,6 +482,9 @@ export { POUR } from './pour.ts';
 export type * from './pourTypes.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { LATER_LINES, laterLine } from './questsClosed.ts';
+export { homeLevel, levelAtSpot, questMinutes, taskMinutes } from './questWorth.ts';
+export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { isWonder, pageOf, RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
@@ -591,13 +506,23 @@ export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROOT_WINDOW } from './rootWindow.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
+export { SCHOOL_NET, type SchoolNetRules } from './schoolNet.ts';
 export * from './schoolTypes.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
+export {
+  SEA_ANIMALS,
+  type SeaAnimal,
+  type SeaAnimalRules,
+  seaAnimalOf,
+} from './seaAnimals.ts';
 export * from './seaEvents.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
 export { SHADOWS } from './shadows.ts';
+export { SHELTER } from './shelter.ts';
+export { SHINY_OWN } from './shinyOwn.ts';
 export { SHOPS, sellsRod } from './shops.ts';
 export { SHRINE } from './shrine.ts';
+export type { Companion, HourLook, ShinyOwn, SkinPicture } from './skinTypes.ts';
 export { CRUST } from './slagwaterCut.ts';
 export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
@@ -810,152 +735,6 @@ export { UNLANDED } from './unlanded.ts';
 export type * from './unlandedTypes.ts';
 export { type GardenHedge, type GardenPlan, UNMOVED, type UnmovedRules } from './unmoved.ts';
 export { UNPAID_BILL } from './unpaidBill.ts';
-export { VARIANTS } from './variants.ts';
-export type * from './wanderTypes.ts';
-export { WARES, type Ware, type WareStand } from './wares.ts';
-export { WEATHER } from './weather.ts';
-export { WEEK } from './week.ts';
-export { WEIGHHOUSE } from './weighhouse.ts';
-export { REAL_STRENGTH, WHIRL } from './whirlpools.ts';
-export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
-export { WORLD_RULES } from './world.ts';
-
-/** Every species, area by area. A new area adds its list here. */
-export const FISH: readonly FishSpecies[] = [
-  ...LANTERNQUAY_FISH,
-  ...CORAL_STEPS_FISH,
-  ...OLD_ISLANDS_FISH,
-  ...MISTMERE_FEN_FISH,
-  ...EMBERJAW_CALDERA_FISH,
-  ...FROSTSPIRE_REACH_FISH,
-  ...SWELTER_FISH,
-  ...OLD_DAYLIGHT_FISH,
-  ...DANGLES_FISH,
-  ...STORMCROWN_FISH,
-  ...STORMCROWN_BASIN_FISH,
-  ...SUNKEN_CHOIR_FISH,
-  ...GODSDEEP_FISH,
-  ...PAINTBOX_FISH,
-  ...SWELTER_BASIN_FISH,
-  ...SWELTER_HUFF_FISH,
-  ...SWELTER_CAVE_FISH,
-  ...ROOM_BELOW_FISH,
-  ...SCULLERY_FISH,
-  ...MISTMERE_WITHIN_FISH,
-  ...EMBERJAW_WITHIN_FISH,
-  ...LOW_HARBOUR_FISH,
-  ...UNDERSOLD_FISH,
-  ...SWALLOW_FISH,
-  ...HALF_PINT_FISH,
-  ...UNLANDED_FISH,
-  ...HALF_PINT_UPPER_FISH,
-  ...HALF_PINT_LOWER_FISH,
-  ...ONE_ROOT_FISH,
-  ...OPEN_SEA_FISH,
-  ...POT_LUCK_FISH,
-  ...OFF_THE_TOP_FISH,
-  ...WINDFALL_ORCHARD_FISH,
-  ...LONG_LEGS_FISH,
-  ...MOTHWICK_WOOD_FISH,
-  ...SEVEN_ALONE_FISH,
-  ...TOADSTOOLS_FISH,
-  ...RESTS_FISH,
-  ...DULLSTONE_FISH,
-  ...CANDLEMOUTH_FISH,
-  ...LONG_WAY_DOWN_FISH,
-  ...NINEPENNY_LINE_FISH,
-  ...OVERLOCK_FISH,
-  ...UPTURNED_GLASS_FISH,
-  ...EBB_STREET_FISH,
-  ...UNMOVED_FISH,
-  ...COPPERWOOD_FISH,
-  ...LODESTONE_FISH,
-  ...FORT_FISH,
-  ...EVENING_FISH,
-  ...UPBEAT_FISH,
-  ...BRUSHWORK_FISH,
-  ...WOOD_FISH,
-  ...FLEETING_FISH,
-  ...WILD_STREAM_FISH,
-  ...CLOAKROOM_FISH,
-  ...TIDY_FLAT_FISH,
-  ...LATE_FISH,
-  ...HALF_MADE_FISH,
-  ...DRIFT_FISH,
-  ...ENOUGH_FISH,
-  ...LENDING_FISH,
-  ...PLUGHOLE_FISH,
-  ...REHEARSAL_FISH,
-  ...FLEET_FISH,
-  ...QUARTERHOLM_FISH,
-  ...LASHINGS_FISH,
-  ...LASHINGS_BELOW_FISH,
-  ...UNPAID_BILL_FISH,
-  ...WHISTLING_ARCHES_FISH,
-  ...DAWDLER_FISH,
-  ...DRIZZLE_END_FISH,
-  ...KETTLE_ROCK_FISH,
-  ...SIMMERDOWN_FISH,
-  ...SNUFFED_LIGHT_FISH,
-  ...HOLLOWKEEL_FISH,
-  ...CROOKGABLE_FISH,
-  ...OWLIGHT_FISH,
-  ...ROSEWATER_FISH,
-  ...BURNISHAW_FISH,
-  ...HIGHLORN_FISH,
-  ...GRACEFALL_FISH,
-  ...LONGWHILE_FISH,
-  ...THUNDERHEARTH_FISH,
-  ...GLOWERING_FISH,
-  ...DUSKQUILL_FISH,
-  ...NODAWAY_FISH,
-  ...OPEN_PALM_FISH,
-  ...SKYGLASS_FLATS_FISH,
-  ...LOW_HOLD_FISH,
-  ...SLAGWATER_CUT_FISH,
-  ...BELLOWS_FISH,
-  ...GLASSWRACK_FISH,
-  ...CINDERBLOOM_BEDS_FISH,
-  ...KITEHOOK_BLUFF_FISH,
-  ...STOPCLOCK_FISH,
-  ...WEIGHHOUSE_FISH,
-  ...RAFTMARKET_FISH,
-  ...GREAT_FISH,
-  ...WAYFARER_FISH,
-  ...STRAY_FISH,
-  ...POD_FISH,
-  ...ONCE_FISH,
-  ...SEA_ANIMAL_FISH,
-  ...LATE_GIANTS,
-  ...FESTIVAL_FISH,
-];
-export { CLAMS, type Clam, type ClamRules } from './clams.ts';
-export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
-export {
-  HAND_HELPS,
-  HANDS,
-  type HandAct,
-  type HandHelp,
-  type HandMove,
-  type HandRules,
-  type HandSound,
-  type HandSparks,
-  handActOf,
-} from './handActs.ts';
-export { MASTER_LINES } from './masterLines.ts';
-export { ONCE, type OnceRules } from './onceFish.ts';
-export { RIDER_NECKS } from './passengers.ts';
-export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
-export { SCHOOL_NET, type SchoolNetRules } from './schoolNet.ts';
-export {
-  SEA_ANIMALS,
-  type SeaAnimal,
-  type SeaAnimalRules,
-  seaAnimalOf,
-} from './seaAnimals.ts';
-export { SHELTER } from './shelter.ts';
-export { SHINY_OWN } from './shinyOwn.ts';
-export type { Companion, HourLook, ShinyOwn, SkinPicture } from './skinTypes.ts';
 export {
   DREAMT,
   dreamOf,
@@ -967,4 +746,13 @@ export {
   type NightRules,
   UNDREAMT,
 } from './unquietNight.ts';
+export { VARIANTS } from './variants.ts';
+export type * from './wanderTypes.ts';
+export { WARES, type Ware, type WareStand } from './wares.ts';
+export { WEATHER } from './weather.ts';
+export { WEEK } from './week.ts';
+export { WEIGHHOUSE } from './weighhouse.ts';
+export { REAL_STRENGTH, WHIRL } from './whirlpools.ts';
+export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
+export { WORLD_RULES } from './world.ts';
 export type { WornShape, WornThing } from './wornTypes.ts';

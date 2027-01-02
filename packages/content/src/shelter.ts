@@ -3,7 +3,7 @@ import { LIE_DOWN_AT, LIE_DOWN_BEDS, LIE_DOWN_LIST, LIE_DOWN_STOVE } from './ins
 import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import type { ShelterRules } from './shelterTypes.ts';
-import type { Quest, Title, Townsperson } from './types.ts';
+import type { QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * The Lie-Down of Lanternquay (task 5.52). Whoever helps in a hunt is followed home by
@@ -238,7 +238,7 @@ export const SHELTER_FOLK: readonly Townsperson[] = [
 
 const SHED = { x: STEP.x, z: STEP.z, reach: 2.6 } as const;
 
-const NOT_QUITE_DRY: Quest = {
+const NOT_QUITE_DRY: QuestDraft = {
   id: 'not-quite-dry',
   name: 'Not Quite Dry',
   kind: 'errand',
@@ -308,7 +308,6 @@ const NOT_QUITE_DRY: Quest = {
       },
     },
   ],
-  prize: { coins: 260, xp: 320 },
   leaves: [
     { id: 'dry-crab', model: 'painted-crab', x: SHED_X - 1.4, y: LAWN, z: SHED_Z + 2.3, turn: 20 },
   ],
@@ -317,9 +316,9 @@ const NOT_QUITE_DRY: Quest = {
 const counted = (
   { id, name, level, before }: { id: string; name: string; level: number; before: string },
   count: number,
-  words: Pick<Quest, 'ask' | 'replies' | 'no' | 'off' | 'soon' | 'prize' | 'leaves'>,
+  words: Pick<QuestDraft, 'ask' | 'replies' | 'no' | 'off' | 'soon' | 'prize' | 'leaves'>,
   { goal, waiting, lines }: { goal: string; waiting: string; lines: readonly string[] },
-): Quest => ({
+): QuestDraft => ({
   id,
   name,
   kind: 'errand',
@@ -358,7 +357,6 @@ const SOMEBODY_BEHIND_YOU = counted(
     ],
     no: 'Then I shall keep the lamp on. It is on anyway.',
     off: 'Look BEHIND you!',
-    prize: { coins: 300, xp: 400 },
     leaves: [
       { id: 'step-bowl', model: 'step-bowl', x: SHED_X + 1.1, y: LAWN, z: SHED_Z + 2.05, turn: 0 },
     ],
@@ -398,7 +396,6 @@ const SEVEN_AND_ONE_SNORES = counted(
     ],
     no: 'Then another blanket each. We do have blankets.',
     off: 'I shall write to the STOVE!',
-    prize: { coins: 1200, xp: 1500 },
     leaves: [
       {
         id: 'lie-stove',
@@ -441,7 +438,6 @@ const FULL_HOUSE = counted(
     ],
     no: 'No hurry, I said. I meant it.',
     off: 'Go SLOWLY!',
-    prize: { coins: 12000, xp: 14000 },
     leaves: [
       { id: 'full-lamps', model: 'full-lamps', x: SHED_X, y: LAWN, z: SHED_Z + 1.8, turn: 0 },
     ],
@@ -460,7 +456,7 @@ const FULL_HOUSE = counted(
 const PIER = { ...at.boatDock(-0.6, 1.2), y: DECK, turn: 170 } as const;
 const STACK = { x: -34.6, y: 0.95, z: 326.4, turn: -20 } as const;
 
-const ONLY_FOR_THE_EVENING: Quest = {
+const ONLY_FOR_THE_EVENING: QuestDraft = {
   id: 'only-for-the-evening',
   name: 'Only for the Evening',
   kind: 'errand',
@@ -581,10 +577,9 @@ const ONLY_FOR_THE_EVENING: Quest = {
       },
     },
   ],
-  prize: { coins: 800, xp: 900 },
 };
 
-export const SHELTER_QUESTS: readonly Quest[] = [
+export const SHELTER_QUESTS: readonly QuestDraft[] = [
   NOT_QUITE_DRY,
   SOMEBODY_BEHIND_YOU,
   SEVEN_AND_ONE_SNORES,

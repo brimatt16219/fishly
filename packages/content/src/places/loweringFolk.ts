@@ -1,6 +1,6 @@
 import { inRoom } from '../insides/index.ts';
 import { SNAP_FLOOR, SNAP_FOUND } from '../insides/snapHouse.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { KEEPSTONE, LOWERING_AT, QUARRY_HEIGHTS } from './theLowering.ts';
 
 /**
@@ -89,7 +89,7 @@ export const LOWERING_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const LOWERING_QUESTS: readonly Quest[] = [
+export const LOWERING_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'A Finger at a Time',
@@ -157,7 +157,7 @@ export const LOWERING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1400, xp: 1500, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
 ];
 

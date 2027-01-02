@@ -3,7 +3,7 @@ import { LAWN } from './maps/rows.ts';
 import { HUSH_TREE } from './places/hush.ts';
 import { HUSH_AT, lateSpot, MOON_AT, TOE_AT, TOLL_AT } from './places/lateAt.ts';
 import { MOON_PAN } from './places/moonBasin.ts';
-import type { Flight, HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { Flight, HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who lives on the last small places, what they ask for, and what is hidden there and in the
@@ -110,7 +110,7 @@ export const LATE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const LATE_QUESTS: readonly Quest[] = [
+export const LATE_QUESTS: readonly QuestDraft[] = [
   {
     id: 'not-a-word',
     name: 'Not a Word',
@@ -163,7 +163,6 @@ export const LATE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 17_000 },
   },
   {
     id: 'seven-on-their-hooks',
@@ -213,7 +212,6 @@ export const LATE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 15_000, xp: 21_000 },
   },
   {
     id: 'a-quite-ordinary-hill',
@@ -262,7 +260,6 @@ export const LATE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 14_000, xp: 20_000 },
   },
 ];
 

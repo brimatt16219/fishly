@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { FISH, QUESTS, SHOPS, TOWNSFOLK } from '@fishly/content';
+import { FISH, QUESTS, RODS, SHOPS, TOWNSFOLK } from '@fishly/content';
 import { type BagProblem, FINDINGS_RECORD, type QuestMessage, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Page, SPRAT, TestPages, until } from './testPages.ts';
@@ -73,7 +73,8 @@ describe('the Lamplighter Rod', () => {
     const playerId = await pages.player('deed-owner');
     await pages.store.give(playerId, [{ kind: 'rod', id: 'moonrake-rod' }] as never);
     const page = await pages.join('deed-owner');
-    expect(page.seat.host.level).toBeLessThan(5);
+    const asks = RODS.find(({ id }) => id === 'moonrake-rod')?.level ?? 0;
+    expect(page.seat.host.level).toBeLessThan(asks);
     expect(page.seat.bag.owns('moonrake-rod')).toBe(true);
     page.room.send(ROOM.fishing, { type: 'equip', rodId: 'moonrake-rod' });
     await until(() => page.count(ROOM.fishing, 'equipped') === 1, 'the rod in hand');

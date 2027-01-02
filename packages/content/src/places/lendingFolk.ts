@@ -2,7 +2,7 @@ import { inRoom } from '../insides/index.ts';
 import { LENDING_FLOOR, LENDING_SPOTS } from '../insides/lendingInsides.ts';
 import { LENDING } from '../lending.ts';
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { ROCKS_AT, ROCKS_TROLLEY } from './lendingRocks.ts';
 
 /** The keeper of the Lending Rocks (task 5.12), who has a rule for everything and knows who broke each. */
@@ -52,7 +52,7 @@ export const LENDING_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const LENDING_QUESTS: readonly Quest[] = [
+export const LENDING_QUESTS: readonly QuestDraft[] = [
   {
     id: WRITES,
     name: 'Somebody Writes in Them',
@@ -139,7 +139,7 @@ export const LENDING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4000, xp: 4400, bait: { id: 'silver-minnow', count: 14 } },
+    prize: { bait: { id: 'silver-minnow', count: 14 } },
   },
 ];
 

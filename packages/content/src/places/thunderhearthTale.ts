@@ -1,5 +1,5 @@
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onThunderhearth, SHOP } from './thunderhearth/at.ts';
 
 /**
@@ -142,7 +142,7 @@ export const THUNDERHEARTH_STAND = onThunderhearth(-9.6, 53.4);
 export const RINGING_STAND = inRoom('the-ringing-room', 3.6, 4.4);
 
 /** The tale: somebody ought to write back. */
-const ANSWER: Quest = {
+const ANSWER: QuestDraft = {
   id: TALE,
   name: 'Answer by Return',
   kind: 'chain',
@@ -314,11 +314,11 @@ const ANSWER: Quest = {
       },
     },
   ],
-  prize: { coins: 15_000, xp: 22_000, rod: 'touch-and-go-rod' },
+  prize: { rod: 'touch-and-go-rod' },
 };
 
 /** The secret: after the light somebody else always comes, and is always late. */
-const COMES_AFTER: Quest = {
+const COMES_AFTER: QuestDraft = {
   id: SECRET,
   name: 'The One Who Comes After',
   kind: 'riddle',
@@ -394,11 +394,10 @@ const COMES_AFTER: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000 },
 };
 
 /** The errand of the rafts: whoever wants to stay dry stands in the middle. */
-const NEITHER: Quest = {
+const NEITHER: QuestDraft = {
   id: LUKEWARM,
   name: 'Neither Hot Nor Cold',
   kind: 'errand',
@@ -488,10 +487,10 @@ const NEITHER: Quest = {
       },
     },
   ],
-  prize: { coins: 11_000, xp: 16_000, rod: 'happy-medium-rod' },
+  prize: { rod: 'happy-medium-rod' },
 };
 
-export const THUNDERHEARTH_QUESTS: readonly Quest[] = [ANSWER, COMES_AFTER, NEITHER];
+export const THUNDERHEARTH_QUESTS: readonly QuestDraft[] = [ANSWER, COMES_AFTER, NEITHER];
 
 export const THUNDERHEARTH_RODS: readonly Rod[] = [
   // It says so on it, twice.

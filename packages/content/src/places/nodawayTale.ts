@@ -1,6 +1,6 @@
 import { inRoom } from '../insides/index.ts';
 import { CUPBOARD, CUPBOARD_FOUND, HOLLOW } from '../insides/nodawayInsides.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { HUSH_AT, TOLL_AT } from './lateAt.ts';
 import { BED, COUNT, DRIFTING, LEVEL, onNodaway, ROCK_DOOR, SHOP } from './nodaway/at.ts';
 import { TOLL_FACE } from './tollRock.ts';
@@ -158,7 +158,7 @@ const onStone = (i: number, dx: number, dz: number) => {
 const earAt = onNodaway(ROCK_DOOR.x + 3.4, ROCK_DOOR.z + 1.2);
 
 /** The tale: a blanket, four stones, and somebody very large who should sleep on. */
-const DO_NOT_WAKE_IT: Quest = {
+const DO_NOT_WAKE_IT: QuestDraft = {
   id: TALE,
   name: 'Do Not Wake It',
   kind: 'chain',
@@ -347,7 +347,7 @@ const DO_NOT_WAKE_IT: Quest = {
       },
     },
   ],
-  prize: { coins: 14_000, xp: 21_000, rod: 'loose-ends-rod' },
+  prize: { rod: 'loose-ends-rod' },
 };
 
 function onNodawayFrom(
@@ -357,7 +357,7 @@ function onNodawayFrom(
   return { x: at.x + x, z: at.z + z };
 }
 
-export const NODAWAY_QUESTS: readonly Quest[] = [DO_NOT_WAKE_IT];
+export const NODAWAY_QUESTS: readonly QuestDraft[] = [DO_NOT_WAKE_IT];
 
 export const NODAWAY_RODS: readonly Rod[] = [
   // What Ottoline had over, and the doll that came of it.

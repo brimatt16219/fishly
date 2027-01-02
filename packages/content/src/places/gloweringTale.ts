@@ -1,6 +1,6 @@
 import type { CaveId } from '../insides/gloweringDeep.ts';
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { LEVEL, onGlowering } from './glowering/at.ts';
 
 /**
@@ -161,7 +161,7 @@ export const GLOWERING_FOLK: readonly Townsperson[] = [
 ];
 
 /** The tale: two halves of one crystal, and forty metres of rock that have heard everything twice. */
-const BETTER_OR_WORSE: Quest = {
+const BETTER_OR_WORSE: QuestDraft = {
   id: TALE,
   name: 'For Better or Worse',
   kind: 'chain',
@@ -307,11 +307,11 @@ const BETTER_OR_WORSE: Quest = {
       },
     },
   ],
-  prize: { coins: 14_500, xp: 21_000, rod: 'for-better-or-worse-rod' },
+  prize: { rod: 'for-better-or-worse-rod' },
 };
 
 /** The secret: what is there when the light is not. */
-const LIGHTS_OUT: Quest = {
+const LIGHTS_OUT: QuestDraft = {
   id: SECRET,
   name: 'Lights Out',
   kind: 'riddle',
@@ -388,11 +388,10 @@ const LIGHTS_OUT: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000 },
 };
 
 /** The errand of the points: somebody who has thought about one switch for thirty years. */
-const SECOND_THOUGHTS: Quest = {
+const SECOND_THOUGHTS: QuestDraft = {
   id: THOUGHTS,
   name: 'On Second Thoughts',
   kind: 'errand',
@@ -464,10 +463,14 @@ const SECOND_THOUGHTS: Quest = {
       },
     },
   ],
-  prize: { coins: 10_000, xp: 14_500, rod: 'on-second-thoughts-rod' },
+  prize: { rod: 'on-second-thoughts-rod' },
 };
 
-export const GLOWERING_QUESTS: readonly Quest[] = [BETTER_OR_WORSE, LIGHTS_OUT, SECOND_THOUGHTS];
+export const GLOWERING_QUESTS: readonly QuestDraft[] = [
+  BETTER_OR_WORSE,
+  LIGHTS_OUT,
+  SECOND_THOUGHTS,
+];
 
 export const GLOWERING_HIDDEN: readonly HiddenPlace[] = [
   {

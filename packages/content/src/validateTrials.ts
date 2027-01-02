@@ -1,14 +1,10 @@
 import { Entry, show } from './entry.ts';
+import { EXAM_PAYS } from './questWorth.ts';
 import type { Content, TrialRule, TrialTask } from './types.ts';
 
 /** Trials at the reel, and an exam for each main rod that hangs on nothing else. */
 
 const LONGEST_LINE = 110;
-/** The largest coins of an exam, as a share of what its rod costs: an honour, and no way to earn. */
-const EXAM_PAYS = 0.15;
-/** Under this a rod is too cheap for a share of it to say anything. */
-const CHEAP = 1_000;
-
 function checkRule(entry: Entry, rule: TrialRule): void {
   switch (rule.by) {
     case 'handsOff':
@@ -90,7 +86,8 @@ export function checkExams({ quests, rods }: Content, problems: string[]): void 
     }
     if (trials.length !== 1) entry.fail('an exam ends with a trial.');
     if (prize.rod || prize.gear || prize.trap) entry.fail('an exam gives no gear.');
-    if (prize.coins > Math.max(CHEAP, rod.price) * EXAM_PAYS) entry.fail('it pays too much.');
+    if (prize.coins > Math.max(EXAM_PAYS.least, rod.price) * EXAM_PAYS.share)
+      entry.fail('it pays too much.');
   }
   for (const rod of rods) {
     if (rod.path !== 'main' && rod.twin === undefined) continue;

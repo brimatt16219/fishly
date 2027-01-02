@@ -1,6 +1,6 @@
 import { onSwelter } from './places/swelter/at.ts';
 import { LEVEL } from './places/swelter/shape.ts';
-import type { Bait, Quest, Rod } from './types.ts';
+import type { Bait, QuestDraft, Rod } from './types.ts';
 
 /**
  * What somebody gives away for love (task 5.61). Three people in three towns each love one
@@ -83,7 +83,7 @@ export const CUTTING_ROD: Rod = {
   effect: { kind: 'embers', colors: [0xfff0c0, 0xf08a3c, 0x8a3a30], rate: 1.4, burst: 12 },
 };
 
-export const LOVED_QUESTS: readonly Quest[] = [
+export const LOVED_QUESTS: readonly QuestDraft[] = [
   {
     id: 'what-a-mason-wants',
     name: 'What a Mason Wants',
@@ -111,7 +111,7 @@ export const LOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 160, xp: 260, bait: { id: 'round-pebble', count: TIN } },
+    prize: { bait: { id: 'round-pebble', count: TIN } },
   },
   {
     id: 'slow-company',
@@ -142,7 +142,7 @@ export const LOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 420, xp: 700, bait: { id: 'road-crumb', count: TIN } },
+    prize: { bait: { id: 'road-crumb', count: TIN } },
   },
   {
     id: 'one-end-of-it',
@@ -171,7 +171,7 @@ export const LOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3_000, xp: 5_000, bait: { id: 'end-of-wool', count: TIN } },
+    prize: { bait: { id: 'end-of-wool', count: TIN } },
   },
   {
     id: 'wants-ashes',
@@ -239,6 +239,6 @@ export const LOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 5_000, xp: 9_000, rod: 'cutting-rod' },
+    prize: { rod: 'cutting-rod' },
   },
 ];

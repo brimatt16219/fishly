@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { CLOAK_FLOOR, COUNTER } from './cloakroom.ts';
 import { inRoom } from './index.ts';
 
@@ -40,7 +40,7 @@ export const CLOAKROOM_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const CLOAKROOM_QUESTS: readonly Quest[] = [
+export const CLOAKROOM_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'Nothing to Collect',
@@ -90,7 +90,7 @@ export const CLOAKROOM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1100, bait: { id: 'glow-grub', count: 12 } },
+    prize: { bait: { id: 'glow-grub', count: 12 } },
   },
 ];
 

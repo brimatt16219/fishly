@@ -1,6 +1,6 @@
 import { inRoom } from '../insides/index.ts';
 import { SLACK_FLOOR } from '../insides/slackTide.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { EBB_AT, EBB_HEIGHTS, EBB_LAMPS } from './ebbStreet.ts';
 
 /**
@@ -86,7 +86,7 @@ export const EBB_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const EBB_QUESTS: readonly Quest[] = [
+export const EBB_QUESTS: readonly QuestDraft[] = [
   {
     id: POST,
     name: 'Three for Ebb Street',
@@ -171,7 +171,7 @@ export const EBB_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2000, xp: 2200, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
   {
     id: LAMPS,
@@ -241,7 +241,7 @@ export const EBB_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2400, xp: 2600, bait: { id: 'glow-grub', count: 14 } },
+    prize: { bait: { id: 'glow-grub', count: 14 } },
   },
 ];
 

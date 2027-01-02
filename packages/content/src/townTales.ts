@@ -5,7 +5,7 @@ import { QUAY_FLOOR } from './insides/quayInsides.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { at } from './maps/quayPlaces.ts';
 import { LAWN, SAND } from './maps/rows.ts';
-import type { GatherPart, Puzzle, Quest, Title } from './types.ts';
+import type { GatherPart, Puzzle, QuestDraft, Title } from './types.ts';
 
 /**
  * The tales of three old towns (task 5.117.1): why the light of Lanternquay is dim, why
@@ -29,7 +29,7 @@ const SCRATCHED: Readonly<Record<number, string>> = {
   8: 'Beside this one stands "sorry".',
 };
 
-const ONE_NOTCH: Quest = {
+const ONE_NOTCH: QuestDraft = {
   id: LONG_BEAM_QUEST,
   name: 'One Notch',
   kind: 'main',
@@ -245,7 +245,7 @@ const ONE_NOTCH: Quest = {
       },
     },
   ],
-  prize: { coins: 900, xp: 1_100, rod: 'latelight-rod' },
+  prize: { rod: 'latelight-rod' },
 };
 
 // ---------------------------------------------------------------- Coral Steps
@@ -265,7 +265,7 @@ const rolled = (id: string, x: number, z: number, tells: string) => ({
   tells: [tells],
 });
 
-const IT_ROLLS_TO_THE_LEFT: Quest = {
+const IT_ROLLS_TO_THE_LEFT: QuestDraft = {
   id: 'it-rolls-to-the-left',
   name: 'It Rolls to the Left',
   kind: 'main',
@@ -492,7 +492,7 @@ const IT_ROLLS_TO_THE_LEFT: Quest = {
       },
     },
   ],
-  prize: { coins: 1_500, xp: 1_700, rod: 'eighth-cup-rod' },
+  prize: { rod: 'eighth-cup-rod' },
   leaves: [{ id: 'folded-list', model: 'folded-list', ...onCoral(-19, 16.3), y: SAND, turn: 0 }],
 };
 
@@ -508,7 +508,7 @@ const wrongClock = (id: string, at: { x: number; z: number }, y: number, tells: 
   tells: [tells],
 });
 
-const THE_TICK: Quest = {
+const THE_TICK: QuestDraft = {
   id: 'the-tick',
   name: 'The Tick',
   kind: 'main',
@@ -648,7 +648,7 @@ const THE_TICK: Quest = {
       },
     },
   ],
-  prize: { coins: 12_000, xp: 12_000, rod: 'snooze-rod' },
+  prize: { rod: 'snooze-rod' },
   leaves: [
     { id: 'town-clock', model: 'town-clock', ...emberjaw(-24.6, -28), y: JAW.face, turn: 45 },
   ],
@@ -680,7 +680,7 @@ const stamp = (id: string, goal: string, person: string, line: string): GatherPa
 });
 
 /** It goes no farther than eight stamps until there is somebody at the bottom of the sea to send it down to. */
-const STILL_UP: Quest = {
+const STILL_UP: QuestDraft = {
   id: 'to-whoever-is-still-up',
   name: 'To Whoever Is Still Up',
   kind: 'chain',
@@ -775,7 +775,6 @@ const STILL_UP: Quest = {
       },
     },
   ],
-  prize: { coins: 6_000, xp: 6_500 },
   leaves: [
     {
       id: 'stamped-parcel',
@@ -787,9 +786,14 @@ const STILL_UP: Quest = {
   ],
 };
 
-export const TOWN_TALES: readonly Quest[] = [ONE_NOTCH, IT_ROLLS_TO_THE_LEFT, THE_TICK, STILL_UP];
+export const TOWN_TALES: readonly QuestDraft[] = [
+  ONE_NOTCH,
+  IT_ROLLS_TO_THE_LEFT,
+  THE_TICK,
+  STILL_UP,
+];
 
-const forQuest = (id: string, name: string, quest: Quest): Title => ({
+const forQuest = (id: string, name: string, quest: QuestDraft): Title => ({
   id,
   name,
   earn: { by: 'quest', quest: quest.id },

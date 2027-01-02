@@ -2,7 +2,15 @@ import { THAW } from './frostFolk.ts';
 import { FROST_BEDS, FROST_CELLS, FROST_FLOOR, FROST_LISTEN } from './insides/frostInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { byRibs, LEVEL, onBoot, onHand, onReach } from './places/frostspireReach/at.ts';
-import type { HiddenPlace, Passage, Puzzle, Quest, QuestSpot, Requester, Title } from './types.ts';
+import type {
+  HiddenPlace,
+  Passage,
+  Puzzle,
+  QuestDraft,
+  QuestSpot,
+  Requester,
+  Title,
+} from './types.ts';
 
 const { vamp: VAMP, top: TOP, welt: WELT, arm1: ONE, arm3: THREE, palm: PALM } = LEVEL;
 const ICE = TOP + 0.1;
@@ -29,7 +37,7 @@ const LACES = [
 ];
 const SITTING_STONE = onReach(-41, -4.4);
 
-export const FROST_QUESTS: readonly Quest[] = [
+export const FROST_QUESTS: readonly QuestDraft[] = [
   {
     // Teaches the cold, by somebody who knows it.
     id: 'as-far-as-your-breath',
@@ -69,7 +77,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_500, xp: 3_000, bait: { id: 'hot-crumb', count: 20 } },
+    prize: { bait: { id: 'hot-crumb', count: 20 } },
   },
   {
     id: 'the-last-forty-steps',
@@ -231,7 +239,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 45_000, xp: 40_000, rod: 'fortieth-step-rod' },
+    prize: { rod: 'fortieth-step-rod' },
     leaves: [
       { ...spot(ROD, { id: 'rod-gone', y: ICE }), model: 'rod-hollow' },
       { ...spot(onHand(-3.4, 9.6), { id: 'chair', y: PALM }, 20), model: 'hjalmar-chair' },
@@ -294,7 +302,6 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 16_000, xp: 12_000 },
     leaves: [
       { ...spot(onReach(62.2, 20.4), { id: 'kettle-one', y: TOP }), model: 'hut-kettle' },
       { ...spot(onReach(30, 31.4), { id: 'kettle-two', y: TOP }), model: 'hut-kettle' },
@@ -362,7 +369,6 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 14_000, xp: 11_000 },
     leaves: [{ ...spot(onBoot(0, 5.8), { id: 'new-lace', y: VAMP }), model: 'red-lace' }],
   },
   {
@@ -428,7 +434,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6_500, xp: 7_000, bait: { id: 'goldleaf-minnow', count: 10 } },
+    prize: { bait: { id: 'goldleaf-minnow', count: 10 } },
     leaves: [{ ...spot(CHALK, { id: 'chalk-done', y: TOP }), model: 'chalk-smile' }],
   },
   {
@@ -479,7 +485,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 18_000, xp: 15_000, bait: { id: 'marrow-dab', count: 40 } },
+    prize: { bait: { id: 'marrow-dab', count: 40 } },
   },
   {
     // The other way to the Down Suit (`hazards.ts`).
@@ -548,7 +554,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_000, xp: 14_000, gear: 'down-suit' },
+    prize: { gear: 'down-suit' },
   },
   {
     id: 'something-green',
@@ -596,7 +602,6 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 11_000 },
   },
   {
     id: 'what-the-marrow-hums',
@@ -627,7 +632,6 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 15_000, xp: 13_000 },
   },
 ];
 

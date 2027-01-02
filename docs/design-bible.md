@@ -1620,7 +1620,7 @@ From `tools/balance/pacing.mjs`, for active play only:
 - The last area opens at about 430 hours.
 - The level cap of 300 arrives at about 645 hours for a player who only fishes. The aquarium's XP shortens that a great deal: see the economy script in section 11.
 - Collections continue past 1,000 hours (see mastery below).
-- XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
+- XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly. Since 2027-01-01 the first levels ask for less: 40% of it at level 1, rising smoothly to all of it at level 80 (`LEVELS.ease`). It may be eased further, and never made steeper.
 
 The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. Since task 4.13 which fish bites, its weight and its coats are worked out exactly and only the fight is played, so every number is good to about 1%, and the script says how good. For Lanternquay's 17 fish:
 
@@ -2584,7 +2584,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Decided (2026-12-22, later the same day):**
   - One relic gives one enchant. The new one takes the place of the last for good: a rod does not remember what it had, and nothing is carried to the next rod.
   - The altar is made in the manner of Fisch's two altars, the Keepers' Altar and the Statue of Sovereignty, with Fishly's own names, looks and place. The first enchant is at level 30.
-  - The climb to level 300 may get shorter by what gear, traps, weekly tasks and enchants add. The XP levels ask for stays as it is.
+  - The climb to level 300 may get shorter by what gear, traps, weekly tasks and enchants add. What XP the levels ask for stayed as it was until the owner eased the first 80 on 2027-01-01.
   - Crafting and crab traps take over every idea on Fisch's own pages about them that fits, with names of our own: crafted rods too, none better than the best rod sold at its level; traps are made once and kept, and can hold a Shiny at the plain odds. Nets cannot.
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
@@ -4464,9 +4464,9 @@ Rules:
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
 
-### Balancing the quests (decided 2026-12-29, not built)
+### Balancing the quests (decided 2026-12-29, built with task 5.147)
 
-The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Proposed: each asks for the level of its place, with a line that says to come back later; what they pay stays. `pnpm economy` pays them out without the time they take, so its hours up to level 95 are far too few.
+The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Now each asks for the level of its place, and what they pay is worked out by rule: see "Quests and the climb" below.
 
 ### What the economy script shows (task 2.17, taken again in 4.13)
 
@@ -4474,72 +4474,99 @@ The quests are balanced once the big islands and their quests are final, not bef
 
 One who plays 2 hours a day. Coins are for each hour in the game:
 
-| Levels     | Hours | From fish | Aquarium | Traps, nets | Week, errands | Aquarium's share | Spent   |
-| ---------- | ----- | --------- | -------- | ----------- | ------------- | ---------------- | ------- |
-| Collector  |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.5   | 3,133     | 531      | 59          | 889           | 12%              | 4,378   |
-| 15 to 35   | 7.7   | 3,910     | 2,422    | 447         | 2,063         | 27%              | 7,485   |
-| 35 to 60   | 13.8  | 7,404     | 7,221    | 764         | 3,031         | 39%              | 17,589  |
-| 60 to 95   | 28.8  | 7,994     | 11,606   | 1,015       | 3,741         | 48%              | 20,538  |
-| 95 to 135  | 42.8  | 31,500    | 22,728   | 1,013       | 1,971         | 40%              | 59,880  |
-| 135 to 180 | 59.5  | 44,016    | 26,764   | 1,013       | 4,157         | 35%              | 73,742  |
-| 180 to 235 | 54.3  | 60,868    | 87,700   | 1,013       | 9,300         | 55%              | 146,708 |
-| 235 to 300 | 75.7  | 84,104    | 111,769  | 1,013       | 20,229        | 51%              | 194,801 |
-| Fisher     |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.8   | 3,390     | 448      | 63          | 840           | 9%               | 2,875   |
-| 15 to 35   | 7.3   | 5,082     | 2,705    | 457         | 2,153         | 26%              | 8,210   |
-| 35 to 60   | 11.9  | 12,527    | 3,675    | 795         | 3,420         | 18%              | 15,884  |
-| 60 to 95   | 22.2  | 19,948    | 15,895   | 1,025       | 4,575         | 38%              | 41,112  |
-| 95 to 135  | 43.4  | 31,500    | 27,055   | 1,013       | 1,971         | 44%              | 28,067  |
-| 135 to 180 | 41.6  | 44,016    | 67,237   | 1,013       | 4,157         | 58%              | 73,461  |
-| 180 to 235 | 52.8  | 60,868    | 101,636  | 1,013       | 9,300         | 59%              | 131,126 |
-| 235 to 300 | 70.8  | 84,104    | 128,032  | 1,013       | 20,229        | 55%              | 143,767 |
+| Levels     | Hours | From fish | Aquarium | Traps, nets | Week, requests | Quests | Quests' share | Spent   |
+| ---------- | ----- | --------- | -------- | ----------- | -------------- | ------ | ------------- | ------- |
+| Collector  |       |           |          |             |                |        |               |         |
+| 1 to 15    | 1.0   | 2,254     | 82       | 78          | 269            | 1,170  | 30%           | 3,666   |
+| 15 to 35   | 2.9   | 2,986     | 967      | 412         | 407            | 2,648  | 36%           | 7,143   |
+| 35 to 60   | 11.4  | 3,090     | 2,340    | 864         | 586            | 9,439  | 58%           | 15,880  |
+| 60 to 95   | 30.4  | 4,090     | 6,574    | 1,133       | 943            | 19,393 | 60%           | 32,120  |
+| 95 to 135  | 39.1  | 8,375     | 18,057   | 1,045       | 1,971          | 25,762 | 47%           | 50,447  |
+| 135 to 180 | 42.5  | 14,211    | 30,099   | 1,137       | 4,157          | 35,871 | 42%           | 88,712  |
+| 180 to 235 | 61.1  | 24,774    | 41,854   | 1,417       | 9,300          | 46,173 | 37%           | 123,862 |
+| 235 to 300 | 102.2 | 33,511    | 91,624   | 1,527       | 20,229         | 15,548 | 10%           | 158,385 |
+| Fisher     |       |           |          |             |                |        |               |         |
+| 1 to 15    | 1.1   | 2,205     | 89       | 70          | 249            | 1,654  | 39%           | 3,806   |
+| 15 to 35   | 2.8   | 2,850     | 907      | 558         | 406            | 4,115  | 46%           | 5,091   |
+| 35 to 60   | 10.2  | 7,246     | 2,355    | 785         | 582            | 9,331  | 46%           | 18,505  |
+| 60 to 95   | 26.0  | 10,520    | 11,069   | 1,010       | 929            | 19,539 | 45%           | 36,771  |
+| 95 to 135  | 35.8  | 21,208    | 24,001   | 1,017       | 1,957          | 31,379 | 39%           | 62,792  |
+| 135 to 180 | 43.9  | 28,206    | 43,232   | 969         | 4,157          | 36,496 | 32%           | 120,429 |
+| 180 to 235 | 58.3  | 26,078    | 53,239   | 1,054       | 9,300          | 47,839 | 35%           | 88,559  |
+| 235 to 300 | 135.3 | 28,111    | 53,802   | 1,054       | 20,229         | 11,264 | 10%           | 130,187 |
 
-**Quests and the climb (decided by the owner, 2027-01-01; task 5.147).** Measured then: the quests pay 2.64 million XP and 2.33 million coins. Those for players under level 95 pay about as much XP as the whole climb from 15 to 95 needs, and 94 well-paid ones ask for no level.
+**Quests and the climb (decided by the owner, 2027-01-01; task 5.147, built).** The quests paid 2.64 million XP and 2.33 million coins, and 94 well-paid ones asked for no level. Those below level 95 paid about as much XP as the climb from 15 to 95 asks for, which sounded as if nobody had to fish there. That misled: the script paid quests out without the time they take. Measured with it, quests brought 21 to 61% of the XP there, and the climb was **slower** than it had been believed:
 
-- **Quests are about a third of what levels a player at each stage,** and fishing carries the rest. Most under level 95 pay about half of today's XP.
-- **Their coins are cut less,** to about half of what comes in at each stage. What else a quest gives, a rod, clothes or a thing for the house, is never touched. Prices of rods stay.
-- **Too low for a quest: seen, but closed.** The person talks and says at which level to come back, the level of their island, and the quest stands grey in the book with that level. One that is under way already goes on.
-- **The pace:** level 15 after about an hour, 35 after 4 to 5, 60 after about 15, 100 after about 45, and 300 after about 300.
-- `pnpm economy` has to count the time that a quest takes. Until it does, it has 15 to 95 in under an hour.
+| Hours to level               | 15        | 35         | 60          | 100         | 300       |
+| ---------------------------- | --------- | ---------- | ----------- | ----------- | --------- |
+| Wanted                       | 1         | 4 to 5     | 15          | 45          | 300       |
+| Before, collector and fisher | 2.7 / 2.0 | 10.2 / 9.2 | 25.5 / 22.5 | 49.8 / 45.2 | 320 / 335 |
+| Now, collector and fisher    | 1.0 / 1.1 | 3.9 / 3.9  | 15.3 / 14.1 | 50.1 / 44.7 | 291 / 313 |
 
-When each has the main rods, by level and hour:
+What part of all XP and coins comes from quests (`pnpm economy pace`), collector and fisher:
 
-| Rod         | Coins     | Fisher        | Collector     |
-| ----------- | --------- | ------------- | ------------- |
-| Quayside    | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
-| Stairwright | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
-| Reefheart   | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
-| Ferrypole   | 75,000    | 44, in 12 h   | 65, in 22 h   |
-| Moonrake    | 200,000   | 69, in 23 h   | 98, in 48 h   |
-| Cradlerail  | 400,000   | 88, in 34 h   | 133, in 91 h  |
-| Hundredheat | 800,000   | 112, in 54 h  | 157, in 122 h |
-| Slowfrost   | 1,600,000 | 143, in 77 h  | 203, in 170 h |
-| Crown Prong | 3,500,000 | 182, in 135 h | 244, in 226 h |
-| Rose Window | 7,000,000 | 240, in 210 h | 295, in 298 h |
+| Levels     | XP before | XP now   | Coins before | Coins now |
+| ---------- | --------- | -------- | ------------ | --------- |
+| 1 to 15    | 18 / 15%  | 22 / 32% | 20 / 24%     | 30 / 39%  |
+| 15 to 35   | 21 / 25%  | 15 / 22% | 27 / 28%     | 36 / 46%  |
+| 35 to 60   | 41 / 29%  | 41 / 38% | 42 / 21%     | 58 / 46%  |
+| 60 to 95   | 61 / 48%  | 41 / 37% | 57 / 34%     | 60 / 45%  |
+| 95 to 135  | 48 / 57%  | 28 / 31% | 44 / 36%     | 47 / 39%  |
+| 135 to 180 | 15 / 16%  | 32 / 34% | 11 / 7%      | 42 / 32%  |
+| 180 to 235 | 13 / 13%  | 32 / 32% | 9 / 8%       | 37 / 35%  |
+| 235 to 300 | 4 / 4%    | 9 / 9%   | 2 / 2%       | 10 / 10%  |
+
+- **The fast start.** Told these numbers, the owner chose the quick pace, so the first 80 levels ask for less XP (section 7). No level asks for more than before, and no save loses one: an older save stands some levels higher when it is next opened, with no banner, and nothing is paid for it, since a level pays nothing. After the release it cannot be made steeper again.
+- **Quests are about a third of what levels a player at each stage,** and fishing carries the rest. Between 15 and 35 they are less, since every place found pays XP too and there are many within reach. Paying more there would have one quest lift a player nine levels.
+- **Their coins are about half of what comes in** between levels 15 and 135 (36 to 60%), and less before and after. What else a quest gives, a rod, clothes or a thing for the house, is as it was. Prices of rods stay.
+- **In all, quests pay more than before:** 4.10 million XP in place of 2.64, and 8.20 million coins in place of 2.33. Between 35 and 135 their XP went down; most of the rest is past level 135, where they used to bring only a tenth or less.
+- **What a quest pays is worked out** from its level and the minutes it takes, with more for tales, riddles and steps that can go wrong (`packages/content/src/questWorth.ts`), so a new one comes out right by itself. An exam still pays no more than 15% of its rod's price.
+- **Proposed: no quest pays for more than an hour and a half of play.** Past level 235 there are only 11 quests, about an hour of doing, and a third of the XP there would be some three hours of play for each. So the last stage stays at a tenth until it has more quests.
+- **Too low for a quest: seen, but closed.** From level 10 on each asks for the level of its place or its rod, unless its writer gave it another: 111 more than before have one. The person says at which level to come back, in words of their own or one of fourteen lines, and the quest stands grey under "Not yet" in the book, once they have been met. One that is under way already goes on.
+- **What is assumed:** the player gives half of their time to quests while there is one; the minutes of walking, looking and waiting are guesses, while catches are played through the real rules. Somebody who does nothing but quests is quicker at first.
+
+When each has the main rods, by level and hour. The collector, who buys one of everything, did not buy the Reefheart in this run:
+
+| Rod         | Coins     | Fisher          | Collector       |
+| ----------- | --------- | --------------- | --------------- |
+| Quayside    | 500       | 6, in 0.2 h     | 6, in 0.2 h     |
+| Lamplighter | 2,500     | 13, in 1.0 h    | 19, in 1.7 h    |
+| Stairwright | 10,000    | 31, in 3.0 h    | 41, in 6.1 h    |
+| Reefheart   | 30,000    | 39, in 5.6 h    |                 |
+| Ferrypole   | 75,000    | 52, in 10.6 h   | 79, in 28.3 h   |
+| Moonrake    | 200,000   | 73, in 22.1 h   | 107, in 56.7 h  |
+| Cradlerail  | 400,000   | 87, in 33.5 h   | 138, in 86.2 h  |
+| Hundredheat | 800,000   | 105, in 50.1 h  | 179, in 126.4 h |
+| Slowfrost   | 1,600,000 | 144, in 79.7 h  | 231, in 183.3 h |
+| Crown Prong | 3,500,000 | 176, in 115.8 h | 295, in 282.5 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 
 | Main rod    | Asks for level | Fishes, no tanks | The fisher | An hour of an evening | An hour a day, every tank for nothing |
 | ----------- | -------------- | ---------------- | ---------- | --------------------- | ------------------------------------- |
-| Quayside    | none           | 4                | 4          | 4                     | 4                                     |
-| Lamplighter | 6              | 8                | 8          | 8                     | 8                                     |
-| Stairwright | 15             | 19               | 17         | 17                    | 16                                    |
-| Reefheart   | 24             | 28               | 30         | 29                    | 27                                    |
-| Ferrypole   | 38             | 44               | 44         | 43                    | 39                                    |
-| Moonrake    | 60             | 74               | 69         | 72                    | 60                                    |
-| Cradlerail  | 78             | 93               | 88         | 86                    | 80                                    |
-| Hundredheat | 98             | 118              | 112        | 107                   | 100                                   |
-| Slowfrost   | 126            | 152              | 143        | 142                   | 131                                   |
-| Crown Prong | 150            |                  |            | 174                   | 163                                   |
+| Quayside    | none           | 6                | 6          | 6                     | 6                                     |
+| Lamplighter | 6              | 12               | 13         | 13                    | 13                                    |
+| Stairwright | 15             | 29               | 31         | 31                    | 29                                    |
+| Reefheart   | 24             | 39               | 39         | 39                    | 39                                    |
+| Ferrypole   | 38             | 52               | 52         | 52                    | 51                                    |
+| Moonrake    | 60             | 74               | 73         | 74                    | 68                                    |
+| Cradlerail  | 78             | 89               | 87         | 88                    | 84                                    |
+| Hundredheat | 98             | 112              | 105        | 105                   | 99                                    |
+| Slowfrost   | 126            | 145              | 144        | 141                   | 124                                   |
+| Crown Prong | 150            |                  | 176        | 179                   | 159                                   |
+| Rose Window | 190            |                  |            |                       |                                       |
+| Night Light | 245            |                  |            |                       |                                       |
 
 So whoever fishes has the level before the coins, and a level only ever stands in the way of coins that came out of tanks. The last player is one nobody can be, with every tank their level opens given to them. The script now takes the time of each deed as well, 4 to 20 minutes in which nothing is caught.
 
-- **The climb.** Level 300 comes after 255 hours for the fisher at two hours a day, and 287 for the collector; before the deeds it was 254 and 284. It was 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
-- **Every hour has something to save for,** for the collector to the very end and for the fisher all but one or two. Both end with 2 to 12 million coins of the 32 to 34 million they earned, where the old numbers left 474 of 611 million unspent.
-- **Where the coins go:** rods 48% for the collector and 60% for the fisher, the aquarium 36 and 30%, boats, bags and bobbers 14 and 8%. Offerings and guilds are not in it.
-- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. No place shuts anybody out by a level, but the Caldera's own rods are bought at its end and not in its middle.
+- **The climb.** Level 300 comes after 291 hours for the collector and 313 for the fisher at two hours a day, with the time of quests counted (task 5.147).
+- **Every hour has something to save for,** for the collector to the very end and for the fisher all but 13 of 314. The fisher's long waits are for the two great tanks, not for rods.
+- **Where the coins go:** rods 61% for the collector and 21% for the fisher, the aquarium 20 and 71%, boats, bags and bobbers 18 and 6%. Offerings are not in it.
+- **Out of step since the climb was eased (for the owner to decide; no price was changed).** A main rod should be in hand within about ten levels of the level it asks for. No level holds anybody up, but the coins for some rods come late:
+  - **Stairwright** (10,000, from level 15) is bought at 31 by the fisher and 41 by the collector, and **Reefheart** (30,000, from 24) at 39. Levels come faster there than coins, and a third to a half more coins from the quests moved them by one or two levels only. Proposed: 6,000 and 20,000.
+  - **Ferrypole** (75,000, from 38) and **Moonrake** (200,000, from 60) come at 52 and 73, about 14 levels late. Proposed: leave them, unless players complain.
+  - **Crown Prong** (3,500,000, from 150) comes at 176 and 295. Proposed: leave it, since a last great rod may take long.
+  - **Rose Window** (7,000,000, from 190) and **Night Light** (14,000,000, from 245) are bought by neither before level 300, as before. Proposed: about 5,000,000 and 9,000,000, or keep them as goals past the last level.
 - **Nothing makes coins out of nothing (task 4.13).** Raftmarket's stalls take fish worth 0.95 to 1.35 times what their bait costs in a shop, and no stall buys bait, bobbers or decorations back. Moths are bait that cannot be sold. The Weighhouse and the kiln take fish and give fishing time and looks. The gold out of lava needs a fish landed there. A loose scale costs nothing, and gives one fish in 1.5 to 16 hours, at the best a Legendary worth about 850 coins. A trap on the long rope of a winch earns what one by the best dock does, about 200 coins an hour.
 - **Enchants and the Tide Table (tasks 3.9 and 3.12)** are in the tables: a liked plain enchant from level 30 and a liked strong one from 60, a Clay Relic a week and a Silver one every other week, and every job of the week done.
 - **Traps and nets (task 3.11):** every place the level opens works four fifths of the time and is full once each night, and three tenths of the hours with a boat go by at sea, at seven hauls an hour. They bring 2 to 8% of what comes in up to level 95.
@@ -4547,7 +4574,7 @@ So whoever fishes has the level before the coins, and a level only ever stands i
   - From the middle of the climb the aquarium brings in about as much as fishing does, mostly from Mythics. It stops growing once ten of them swim in it: about 12,600 coins an hour, day and night, before food. **All seven of today's bring 9,500 an hour,** so for one who plays two hours a day the hall is worth five times their fishing once every Mythic is in it.
   - Its XP shortens the climb a great deal, from the 645 hours of section 7. The owner has accepted that. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
   - Prices of later areas must be set against this income, not against fishing alone.
-- **The first 20 hours,** in the places that exist: every hour ends with something to save for, the Fen is reached in the 11th, and in every one of them something opens or is bought.
+- **The first 20 hours,** in the places that exist, take the collector to level 68: every hour ends with something to save for, and in every one of them something opens or is bought.
 - **For the owner to decide:** a win over Ithmere pays 6,000 coins and 5,000 XP every time, and one player's own catches wake it about every hour and a half. That makes the Fen the best place for coins and XP together until a Hundredheat is in hand: about a third more than fishing there alone. It was left as it is.
 
 ## 12. Money

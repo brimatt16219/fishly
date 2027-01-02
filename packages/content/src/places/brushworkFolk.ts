@@ -1,5 +1,5 @@
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { BRUSHWORK_AT } from './brushworkCove.ts';
 
 /**
@@ -79,7 +79,7 @@ export const BRUSHWORK_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const BRUSHWORK_QUESTS: readonly Quest[] = [
+export const BRUSHWORK_QUESTS: readonly QuestDraft[] = [
   {
     id: THINK,
     name: 'As You Think They Went',
@@ -143,7 +143,7 @@ export const BRUSHWORK_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2600, xp: 2600, bait: { id: 'silver-minnow', count: 10 } },
+    prize: { bait: { id: 'silver-minnow', count: 10 } },
   },
   {
     id: ONE,
@@ -197,7 +197,7 @@ export const BRUSHWORK_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3000, xp: 3000, bait: { id: 'glow-grub', count: 14 } },
+    prize: { bait: { id: 'glow-grub', count: 14 } },
   },
 ];
 

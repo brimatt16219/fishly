@@ -2,7 +2,7 @@ import { HALL_FLOOR, SMALL_CHANGE_HALL } from './insides/halfPintInside.ts';
 import { inRoom } from './insides/index.ts';
 import { LAWN } from './maps/rows.ts';
 import { yardSpot } from './places/halfPintAt.ts';
-import type { Flight, HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { Flight, HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who has to do with the Half-Pint (`halfPint.ts`): her engineer, who is very good
@@ -85,7 +85,7 @@ export const HALF_PINT_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const HALF_PINT_QUESTS: readonly Quest[] = [
+export const HALF_PINT_QUESTS: readonly QuestDraft[] = [
   {
     id: 'the-size-of-a-bath',
     name: 'The Size of a Bath',
@@ -144,7 +144,6 @@ export const HALF_PINT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1800, xp: 3200 },
   },
 ];
 

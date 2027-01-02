@@ -83,6 +83,7 @@ import { UNMOVED_QUESTS } from './places/unmovedFolk.ts';
 import { UPBEAT_QUESTS } from './places/upbeatFolk.ts';
 import { POSTHASTE_QUESTS } from './posthaste.ts';
 import { withHints } from './questHints.ts';
+import { withWorth } from './questWorth.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { SHELTER_QUESTS } from './shelter.ts';
 import { STORM_QUESTS } from './stormTale.ts';
@@ -91,7 +92,7 @@ import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import { TOWN_ERRANDS } from './townErrands.ts';
 import { TALE_PUZZLES, TOWN_TALES } from './townTales.ts';
 import { TRIALS } from './trials.ts';
-import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
+import type { Passage, Puzzle, Quest, QuestDraft, RequestRules } from './types.ts';
 import { UNDERTOW_QUESTS } from './undertowFolk.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -122,7 +123,7 @@ const LET_IN = { quests: ['a-light-that-answers'] } as const;
  * asks for nothing that needs luck without an end. The coins are up to a few
  * times what fishing for as long would bring, and no more.
  */
-const ALL_QUESTS: readonly Quest[] = [
+const ALL_QUESTS: readonly QuestDraft[] = [
   ...ISLES_QUESTS,
   // ------------------------------------------------------------ Lanternquay
   {
@@ -164,7 +165,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 120, xp: 150, bait: { id: 'shore-shrimp', count: 15 } },
+    prize: { bait: { id: 'shore-shrimp', count: 15 } },
   },
   {
     id: 'supper-for-six',
@@ -188,7 +189,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 150, xp: 160 },
   },
   {
     id: 'clean-hands',
@@ -231,7 +231,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 100, xp: 200, bait: { id: 'lugworm', count: 20 } },
+    prize: { bait: { id: 'lugworm', count: 20 } },
   },
   {
     id: 'the-shy-pond',
@@ -267,7 +267,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 60, xp: 180 },
   },
   {
     id: 'a-good-axe',
@@ -321,7 +320,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 180, xp: 180 },
   },
   {
     id: 'the-curators-eye',
@@ -348,7 +346,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 320 },
   },
   {
     id: 'a-parcel-for-tamsin',
@@ -375,7 +372,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 350, xp: 300, bait: { id: 'eel-strip', count: 10 } },
+    prize: { bait: { id: 'eel-strip', count: 10 } },
   },
   {
     id: 'the-old-watchers',
@@ -420,7 +417,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 500, xp: 700 },
   },
   {
     // The way into Mistmere Fen: from its third step on, the mist lets the player by (`sea.ts`).
@@ -475,7 +471,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2500, xp: 1800 },
   },
   // ------------------------------------------------------------ Coral Steps
   {
@@ -532,7 +527,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 250, xp: 200 },
   },
   {
     id: 'out-of-blue',
@@ -561,7 +555,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 250 },
   },
   {
     id: 'the-other-foot',
@@ -598,7 +591,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 600, xp: 500 },
   },
   {
     id: 'the-jugs-song',
@@ -646,7 +638,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 900 },
   },
   ...CUP_QUESTS,
   ...QUAY_QUESTS,
@@ -738,7 +729,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9000, xp: 6000 },
   },
   {
     id: 'good-night-mistmere',
@@ -782,7 +772,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3500, xp: 2200 },
   },
   {
     id: 'one-fish-short',
@@ -823,7 +812,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2500, xp: 1500 },
   },
   {
     id: 'what-grandmother-hid',
@@ -860,7 +848,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2200, xp: 1400 },
   },
   {
     id: 'a-new-doormat',
@@ -885,7 +872,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 900 },
     // It lies on the pale patch before her counter, where the old one was.
     leaves: [
       { ...inFen(34.86, 20.15, { id: 'sole', y: 0.62, turn: 45 }), model: 'doormat', variant: 1 },
@@ -1072,7 +1058,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 25_000, xp: 12_000, rod: 'tenth-lamp-rod' },
+    prize: { rod: 'tenth-lamp-rod' },
   },
   // ------------------------------------------------------------ The Whistling Arches
   {
@@ -1105,7 +1091,6 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 250, xp: 420 },
   },
   {
     id: 'before-the-echo',
@@ -1137,7 +1122,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 400, xp: 700, rod: 'windpipe-rod' },
+    prize: { rod: 'windpipe-rod' },
   },
   // ------------------------------------------------------------ The Dawdler
   {
@@ -1168,7 +1153,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 180, xp: 340, bait: { id: 'bread-crust', count: 12 } },
+    prize: { bait: { id: 'bread-crust', count: 12 } },
   },
   {
     id: 'post-from-the-dawdler',
@@ -1207,7 +1192,7 @@ const ALL_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
+    prize: { rod: 'slowcoach-rod' },
   },
   ...NEAR_QUESTS,
   ...SIMMER_QUESTS,
@@ -1291,8 +1276,11 @@ const ALL_QUESTS: readonly Quest[] = [
   ...GUEST_QUESTS,
 ];
 
-/** Every quest, the older ones with their hints and answers (`questHints.ts`). */
-export const QUESTS: readonly Quest[] = ALL_QUESTS.map(withHints);
+/**
+ * Every quest, the older ones with their hints and answers (`questHints.ts`), and each with
+ * its level and what it pays (`questWorth.ts`).
+ */
+export const QUESTS: readonly Quest[] = ALL_QUESTS.map(withHints).map(withWorth);
 
 /**
  * Things in the world to turn or strike. How each is solved is in

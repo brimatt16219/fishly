@@ -1,5 +1,5 @@
 import type { KeyThing } from '../gearTypes.ts';
-import type { Quest, Title, Townsperson } from '../types.ts';
+import type { QuestDraft, Title, Townsperson } from '../types.ts';
 import { LONG_LEGS_AT, LONG_LEGS_DECKS, LOOKOUT_PERCH } from './longLegs.ts';
 
 const at = (x: number, z: number) => ({
@@ -63,7 +63,7 @@ export const LOOKOUT_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const LOOKOUT_QUESTS: readonly Quest[] = [
+export const LOOKOUT_QUESTS: readonly QuestDraft[] = [
   {
     id: 'long-service',
     name: 'Long Service',
@@ -142,7 +142,7 @@ export const LOOKOUT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 450, xp: 900, gear: 'plummet' },
+    prize: { gear: 'plummet' },
   },
 ];
 

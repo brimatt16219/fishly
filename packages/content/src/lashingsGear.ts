@@ -1,5 +1,5 @@
 import { aboard, parts, see, tell, word } from './places/crews/steps.ts';
-import type { Bait, Quest, Rod } from './types.ts';
+import type { Bait, QuestDraft, Rod } from './types.ts';
 
 /**
  * The gear of Lashings (task 5.67.5), all of it Proposed. Tully Splice sells two rods from a
@@ -86,7 +86,7 @@ export const LASHINGS_BAITS: readonly Bait[] = [
 ];
 
 /** The deed for the Jury Rig, which stands with the others in `deeds.ts`. */
-export const JURY_RIG_DEED: Quest = {
+export const JURY_RIG_DEED: QuestDraft = {
   id: 'seven-of-anything',
   name: 'Seven of Anything',
   kind: 'deed',
@@ -164,5 +164,4 @@ export const JURY_RIG_DEED: Quest = {
       'Each will want its turn, so let it. It has a price, I am afraid. I shall need another ladle for Nettie.',
     ),
   ],
-  prize: { coins: 6_000, xp: 9_000 },
 };

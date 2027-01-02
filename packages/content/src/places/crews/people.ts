@@ -1,6 +1,6 @@
 import type { ParrotRules } from '../../crewTypes.ts';
 import { at as quay } from '../../maps/quayPlaces.ts';
-import type { Quest, QuestSpot, Townsperson } from '../../types.ts';
+import type { QuestDraft, QuestSpot, Townsperson } from '../../types.ts';
 import { onShip, QUAY } from '../lashings/at.ts';
 import { wreckAngle } from '../lashings/ships.ts';
 import { aboard, at, onQuay } from './steps.ts';
@@ -151,7 +151,7 @@ export const CREW_FOLK: readonly Townsperson[] = [
 /** Step from which the Purser sits on one's shoulder, and the one at which he is home. */
 const [COMES, HOME] = [4, 6];
 
-export const CREW_QUESTS: readonly Quest[] = [
+export const CREW_QUESTS: readonly QuestDraft[] = [
   {
     id: 'nothing-to-declare',
     name: 'Nothing to Declare',
@@ -203,7 +203,7 @@ export const CREW_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 180, xp: 200, bait: { id: 'bread-crust', count: 25 } },
+    prize: { bait: { id: 'bread-crust', count: 25 } },
   },
   {
     id: 'somebody-tells-the-parrot',
@@ -392,7 +392,7 @@ export const CREW_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_200, xp: 1_100, bait: { id: 'peeler-crab', count: 30 } },
+    prize: { bait: { id: 'peeler-crab', count: 30 } },
   },
 ];
 

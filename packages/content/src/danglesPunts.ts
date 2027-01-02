@@ -1,6 +1,6 @@
 import { above, lineAbove, onDangles, SHAPE } from './places/dangles/at.ts';
 import { BOBBER } from './places/dangles/index.ts';
-import type { Boat, Corner, HiddenPlace, Quest, Title } from './types.ts';
+import type { Boat, Corner, HiddenPlace, QuestDraft, Title } from './types.ts';
 
 /**
  * The sea of clouds (task 5.123.4). The floor of cloud between the isles of the Dangles can be
@@ -130,7 +130,7 @@ export const PUNTS: PuntRules = {
   outside: onDangles(BOBBER.x, BOBBER.z),
 };
 
-export const PUNT_QUESTS: readonly Quest[] = [
+export const PUNT_QUESTS: readonly QuestDraft[] = [
   {
     id: 'four-sheets',
     name: 'Four Sheets to the Wind',
@@ -180,7 +180,6 @@ export const PUNT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
 ];
 

@@ -1,5 +1,5 @@
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onLongwhile } from './longwhile/at.ts';
 
 /**
@@ -203,7 +203,7 @@ export const LONGWHILE_STAND = onLongwhile(-11.8, 75.6);
 export const SPARE_STAND = inRoom('the-spare-hour', 6.2, 5.2);
 
 /** The tale: whose hour is it that Old Punctual strikes at noon? */
-const THE_HOUR: Quest = {
+const THE_HOUR: QuestDraft = {
   id: TALE,
   name: 'The Hour Nobody Had',
   kind: 'chain',
@@ -363,11 +363,11 @@ const THE_HOUR: Quest = {
       },
     },
   ],
-  prize: { coins: 14_000, xp: 20_000, rod: 'in-that-order-rod' },
+  prize: { rod: 'in-that-order-rod' },
 };
 
 /** The secret: a stopped clock is right twice a day, for whoever stands before it just then. */
-const RIGHT_TWICE: Quest = {
+const RIGHT_TWICE: QuestDraft = {
   id: SECRET,
   name: 'Right Twice a Day',
   kind: 'riddle',
@@ -464,11 +464,10 @@ const RIGHT_TWICE: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000 },
 };
 
 /** The errand: a parcel goes from neighbour to neighbour, and everybody was out. */
-const WHOEVER_IS_IN: Quest = {
+const WHOEVER_IS_IN: QuestDraft = {
   id: PARCEL,
   name: 'To Whoever Is In',
   kind: 'errand',
@@ -572,10 +571,10 @@ const WHOEVER_IS_IN: Quest = {
       },
     },
   ],
-  prize: { coins: 10_500, xp: 15_000, rod: 'left-with-a-neighbour-rod' },
+  prize: { rod: 'left-with-a-neighbour-rod' },
 };
 
-export const LONGWHILE_QUESTS: readonly Quest[] = [THE_HOUR, RIGHT_TWICE, WHOEVER_IS_IN];
+export const LONGWHILE_QUESTS: readonly QuestDraft[] = [THE_HOUR, RIGHT_TWICE, WHOEVER_IS_IN];
 
 export const LONGWHILE_RODS: readonly Rod[] = [
   // It has four minds.

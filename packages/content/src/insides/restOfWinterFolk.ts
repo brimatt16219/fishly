@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { WINTER_FLOOR } from './restOfWinter.ts';
 
@@ -78,7 +78,7 @@ export const WINTER_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const WINTER_QUESTS: readonly Quest[] = [
+export const WINTER_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'Keep It In',
@@ -139,7 +139,7 @@ export const WINTER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 5200, xp: 5200, bait: { id: 'silver-minnow', count: 16 } },
+    prize: { bait: { id: 'silver-minnow', count: 16 } },
   },
 ];
 

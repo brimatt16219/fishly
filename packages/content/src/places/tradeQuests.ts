@@ -1,15 +1,17 @@
 import { SAND } from '../maps/rows.ts';
-import type { Bobber, Quest, Rod } from '../types.ts';
+import type { Bobber, QuestDraft, Rod } from '../types.ts';
 import { SHRINE_Y, LEVEL as SIMMER } from './simmerdown/at.ts';
 
 /** What is asked for on Stopclock and at the Weighhouse, by the rules of `quests.ts`. */
-export const TRADE_QUESTS: readonly Quest[] = [
+export const TRADE_QUESTS: readonly QuestDraft[] = [
   {
     // Opens the setting of the hands (`stopclock.ts`).
     id: 'what-stopped-the-clock',
     name: 'What Stopped the Clock',
     kind: 'errand',
     giver: 'ottilie',
+    // All Hours waits for it, and its rod is for this level.
+    needs: { level: 26 },
     ask: [
       'It is not broken. It is only missing its hands, and the key. They went over the side in the great storm.',
       'I have had word of all three. The short hand is stuck in Gullwing Bar, where they take it for a mast.',
@@ -64,7 +66,6 @@ export const TRADE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 2_200 },
   },
   {
     id: 'all-hours',
@@ -95,7 +96,7 @@ export const TRADE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 700, xp: 1_800, rod: 'pendulum-rod' },
+    prize: { rod: 'pendulum-rod' },
   },
   {
     id: 'the-cats-share',
@@ -123,7 +124,6 @@ export const TRADE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 350, xp: 900 },
   },
   {
     id: 'on-the-level',
@@ -151,7 +151,6 @@ export const TRADE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 600, xp: 1_600 },
   },
 ];
 

@@ -1,5 +1,5 @@
 import type { CardRules } from './askTypes.ts';
-import type { Bobber, Quest } from './types.ts';
+import type { Bobber, QuestDraft } from './types.ts';
 
 const QUEST = 'twelve-cards-without-a-name';
 
@@ -73,7 +73,7 @@ export const NAMELESS_CARDS: CardRules = {
   },
 };
 
-export const CARD_QUESTS: readonly Quest[] = [
+export const CARD_QUESTS: readonly QuestDraft[] = [
   {
     id: QUEST,
     name: 'Twelve Nameless Cards',
@@ -115,7 +115,6 @@ export const CARD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 1700 },
   },
 ];
 

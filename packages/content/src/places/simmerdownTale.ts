@@ -1,4 +1,4 @@
-import type { HiddenPlace, Puzzle, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, Puzzle, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { KETTLE, LEVEL, onSimmerdown, SHRINE_Y, SPOTS } from './simmerdown/at.ts';
 import { BATHHOUSE_AT, SHOP_AT } from './simmerdown/village.ts';
 
@@ -147,7 +147,7 @@ export const SIMMER_FOLK: readonly Townsperson[] = [
  * in the big boiling over, went down the river, and was put to use; and the baths have been
  * getting cooler ever since, so slowly that only their keeper noticed.
  */
-const OFF_THE_BOIL: Quest = {
+const OFF_THE_BOIL: QuestDraft = {
   id: TALE,
   name: 'Off the Boil',
   kind: 'chain',
@@ -322,10 +322,10 @@ const OFF_THE_BOIL: Quest = {
       },
     },
   ],
-  prize: { coins: 1_000, xp: 1_700, rod: 'long-dipper' },
+  prize: { rod: 'long-dipper' },
 };
 
-const ONE_SHORT: Quest = {
+const ONE_SHORT: QuestDraft = {
   id: TOWELS,
   name: 'Eleven Hundred Towels',
   kind: 'errand',
@@ -369,10 +369,9 @@ const ONE_SHORT: Quest = {
       },
     },
   ],
-  prize: { coins: 240, xp: 340 },
 };
 
-const OTHER_SLIPPER: Quest = {
+const OTHER_SLIPPER: QuestDraft = {
   id: 'the-other-slipper',
   name: 'The Other Slipper',
   kind: 'errand',
@@ -397,10 +396,9 @@ const OTHER_SLIPPER: Quest = {
       },
     },
   ],
-  prize: { coins: 180, xp: 260 },
 };
 
-const HEELS_FIRST: Quest = {
+const HEELS_FIRST: QuestDraft = {
   id: 'heels-first',
   name: 'Heels First',
   kind: 'errand',
@@ -428,7 +426,6 @@ const HEELS_FIRST: Quest = {
       },
     },
   ],
-  prize: { coins: 420, xp: 560 },
 };
 
 const SOAK = { x: 33, z: 17 } as const;
@@ -436,12 +433,12 @@ const SOAK = { x: 33, z: 17 } as const;
 const STAFF_BATH = { x: -36.6, z: -56.4 } as const;
 
 /** The secret of the island: where its keeper goes after midnight. It begins by itself, at night. */
-const AFTER_HOURS: Quest = {
+const AFTER_HOURS: QuestDraft = {
   id: 'after-hours',
   name: 'After Hours',
   kind: 'riddle',
   giver: 'bettina',
-  needs: { level: 15, quests: [TALE] },
+  needs: { level: 18, quests: [TALE] },
   starts: {
     ...onSimmerdown(SOAK.x, SOAK.z),
     reach: 2.4,
@@ -499,11 +496,10 @@ const AFTER_HOURS: Quest = {
       },
     },
   ],
-  prize: { coins: 600, xp: 900 },
 };
 
 /** How one comes by the lid: the smith shut the steam off, once, and has been sorry about it since. */
-const UNDER_PRESSURE: Quest = {
+const UNDER_PRESSURE: QuestDraft = {
   id: 'under-pressure',
   name: 'Under Pressure',
   kind: 'errand',
@@ -541,11 +537,11 @@ const UNDER_PRESSURE: Quest = {
       },
     },
   ],
-  prize: { coins: 4_000, xp: 9_000, rod: 'kettle-lid-rod' },
+  prize: { rod: 'kettle-lid-rod' },
 };
 
 /** Gerda's own: what beats eleven hundred towels, and has nothing to do now that it leaks. */
-const UP_AND_DOWN: Quest = {
+const UP_AND_DOWN: QuestDraft = {
   id: 'up-and-down',
   name: 'Up and Down',
   kind: 'errand',
@@ -592,10 +588,10 @@ const UP_AND_DOWN: Quest = {
       },
     },
   ],
-  prize: { coins: 1_800, xp: 3_600, rod: 'elbow-grease-rod' },
+  prize: { rod: 'elbow-grease-rod' },
 };
 
-export const SIMMER_QUESTS: readonly Quest[] = [
+export const SIMMER_QUESTS: readonly QuestDraft[] = [
   OFF_THE_BOIL,
   ONE_SHORT,
   OTHER_SLIPPER,

@@ -1,7 +1,7 @@
 import { ENOUGH } from '../enough.ts';
 import { ENOUGH_GROUND, ENOUGH_SPOTS } from '../insides/enoughInside.ts';
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 
 /** The one man on Enough (task 5.123.2), who has been rich for forty years, and what he would like. */
 const POTATO = 'one-potato';
@@ -50,7 +50,7 @@ export const ENOUGH_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const ENOUGH_QUESTS: readonly Quest[] = [
+export const ENOUGH_QUESTS: readonly QuestDraft[] = [
   {
     id: POTATO,
     name: 'One Potato',
@@ -125,7 +125,7 @@ export const ENOUGH_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 12_000, bait: { id: 'silver-minnow', count: 20 } },
+    prize: { bait: { id: 'silver-minnow', count: 20 } },
   },
 ];
 

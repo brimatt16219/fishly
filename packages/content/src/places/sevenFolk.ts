@@ -1,5 +1,5 @@
 import { SAND } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, QuestStep, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, QuestStep, Townsperson } from '../types.ts';
 import {
   atSupper,
   onRock,
@@ -282,7 +282,7 @@ const post = (rock: number, goal: string, waiting: string): QuestStep => {
   };
 };
 
-export const SEVEN_QUESTS: readonly Quest[] = [
+export const SEVEN_QUESTS: readonly QuestDraft[] = [
   {
     id: SEVEN_QUEST,
     name: 'To Whom It May Concern',
@@ -417,7 +417,7 @@ export const SEVEN_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 650, xp: 900, bait: { id: 'shore-shrimp', count: 12 } },
+    prize: { bait: { id: 'shore-shrimp', count: 12 } },
   },
 ];
 

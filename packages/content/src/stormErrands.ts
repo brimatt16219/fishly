@@ -1,7 +1,7 @@
 import { inRoom } from './insides/index.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { LEVEL } from './places/stormcrown/shape.ts';
-import type { HiddenPlace, PaperMove, Quest, Title } from './types.ts';
+import type { HiddenPlace, PaperMove, QuestDraft, Title } from './types.ts';
 
 const { town: TOWN } = LEVEL;
 /** The floor of every room. */
@@ -18,7 +18,7 @@ const INTO_THE_WIND: readonly PaperMove[] = [
 ];
 
 /** What came to Lee Harbour with its second half (task 5.22): its trial, a chain and two errands. */
-export const STORM_ERRANDS: readonly Quest[] = [
+export const STORM_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'lean-on-it',
     name: 'Lean on It',
@@ -64,7 +64,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 14_000 },
   },
   {
     id: 'against-the-letter',
@@ -106,7 +105,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 14_000 },
   },
   {
     id: 'before-it-lands',
@@ -138,7 +136,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 14_000, xp: 20_000 },
   },
   {
     id: 'one-in-five',
@@ -255,7 +252,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 11_000, xp: 16_000 },
   },
   {
     id: 'frills',
@@ -375,7 +371,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
   {
     id: 'the-finger',
@@ -443,7 +438,6 @@ export const STORM_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 16_000, xp: 24_000 },
   },
 ];
 

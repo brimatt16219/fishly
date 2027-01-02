@@ -2,7 +2,7 @@ import { FLEETING } from '../fleeting.ts';
 import { BRIGHT_GROUND, DOUBTFUL_GROUND } from '../insides/fleetingInsides.ts';
 import { inRoom } from '../insides/index.ts';
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { WOOD_AT } from './overnightWood.ts';
 import { LEVEL } from './simmerdown/at.ts';
 
@@ -165,7 +165,7 @@ export const FLEETING_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const FLEETING_QUESTS: readonly Quest[] = [
+export const FLEETING_QUESTS: readonly QuestDraft[] = [
   {
     id: WOOD,
     name: 'As the Wood Goes',
@@ -212,7 +212,7 @@ export const FLEETING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1300, xp: 1500, bait: { id: 'glow-grub', count: 12 } },
+    prize: { bait: { id: 'glow-grub', count: 12 } },
   },
   {
     // The nights of the wood from its summer on, of which he will not hear.
@@ -262,7 +262,7 @@ export const FLEETING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2200, xp: 2600, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
   {
     id: BOWL,
@@ -299,7 +299,7 @@ export const FLEETING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 700, xp: 800, bait: { id: 'shore-shrimp', count: 15 } },
+    prize: { bait: { id: 'shore-shrimp', count: 15 } },
   },
   {
     id: TEA,
@@ -356,7 +356,7 @@ export const FLEETING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2200, xp: 2400, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
   {
     id: LIGHTS,
@@ -397,7 +397,7 @@ export const FLEETING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2600, xp: 2800, bait: { id: 'silver-minnow', count: 14 } },
+    prize: { bait: { id: 'silver-minnow', count: 14 } },
   },
 ];
 

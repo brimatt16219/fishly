@@ -1,5 +1,5 @@
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { FORTS_AT, FORTS_CHAIR } from './simmerdown/at.ts';
 
 /**
@@ -113,7 +113,7 @@ export const FORT_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const FORT_QUESTS: readonly Quest[] = [
+export const FORT_QUESTS: readonly QuestDraft[] = [
   {
     id: WAR,
     name: 'The Kettle War',
@@ -166,7 +166,7 @@ export const FORT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 140, xp: 220, bait: { id: 'lugworm', count: 10 } },
+    prize: { bait: { id: 'lugworm', count: 10 } },
   },
   {
     id: TEA,
@@ -230,7 +230,7 @@ export const FORT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 420, bait: { id: 'glow-grub', count: 10 } },
+    prize: { bait: { id: 'glow-grub', count: 10 } },
   },
 ];
 

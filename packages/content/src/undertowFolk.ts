@@ -2,7 +2,7 @@ import { inRoom } from './insides/index.ts';
 import { PLUG_BED, PLUG_DRAIN, PLUG_MIDDLE } from './insides/plugholeInsides.ts';
 import { REHEARSAL_FLOOR } from './insides/rehearsalInside.ts';
 import { FLEET_FLOOR } from './insides/uprightFleet.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who has to do with the places round the Sunken Choir (task 5.26): the woman who minds a
@@ -82,7 +82,7 @@ export const UNDERTOW_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const UNDERTOW_QUESTS: readonly Quest[] = [
+export const UNDERTOW_QUESTS: readonly QuestDraft[] = [
   {
     id: PLUG,
     name: 'Whoever Had It Out',
@@ -145,7 +145,7 @@ export const UNDERTOW_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9000, xp: 9500, bait: { id: 'silver-minnow', count: 16 } },
+    prize: { bait: { id: 'silver-minnow', count: 16 } },
   },
   {
     id: TUNE,
@@ -193,7 +193,7 @@ export const UNDERTOW_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9500, xp: 10000, bait: { id: 'glow-grub', count: 18 } },
+    prize: { bait: { id: 'glow-grub', count: 18 } },
   },
   {
     id: FLEET,
@@ -256,7 +256,7 @@ export const UNDERTOW_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10000, xp: 10500, bait: { id: 'eel-strip', count: 18 } },
+    prize: { bait: { id: 'eel-strip', count: 18 } },
   },
 ];
 

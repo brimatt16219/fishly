@@ -6,7 +6,7 @@ import { onJaw } from './jawTown.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { SAND } from './maps/rows.ts';
 import { LEVEL, onBoot, onReach } from './places/frostspireReach/at.ts';
-import type { Quest, Title } from './types.ts';
+import type { QuestDraft, Title } from './types.ts';
 
 /**
  * The errands of the people who came to Mistmere Fen, Emberjaw Caldera and
@@ -19,7 +19,7 @@ import type { Quest, Title } from './types.ts';
 /** Number Nine, Lower Street: the reedcutters' house, whose door is there while the bell rings. */
 const NINE = HOMES.houses.find(({ house }) => house === 'reedcutters') ?? { x: 0, z: 0, y: 0 };
 
-const FEN_ERRANDS: readonly Quest[] = [
+const FEN_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'return-to-sender',
     name: 'Return to Sender',
@@ -82,7 +82,7 @@ const FEN_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_500, xp: 1_700, bait: { id: 'glow-grub', count: 10 } },
+    prize: { bait: { id: 'glow-grub', count: 10 } },
   },
   {
     id: 'the-foreman',
@@ -213,7 +213,7 @@ const FEN_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_400, xp: 1_600, bait: { id: 'eel-strip', count: 12 } },
+    prize: { bait: { id: 'eel-strip', count: 12 } },
   },
   {
     id: 'say-it-was-the-damp',
@@ -292,7 +292,7 @@ const FEN_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_200, xp: 1_400, bait: { id: 'lugworm', count: 25 } },
+    prize: { bait: { id: 'lugworm', count: 25 } },
   },
   {
     id: 'the-one-who-is-not-there',
@@ -401,16 +401,11 @@ const FEN_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: {
-      coins: 3_200,
-      xp: 3_600,
-      bait: { id: 'goldleaf-minnow', count: 5 },
-      rod: 'borrowed-reed-rod',
-    },
+    prize: { bait: { id: 'goldleaf-minnow', count: 5 }, rod: 'borrowed-reed-rod' },
   },
 ];
 
-const JAW_ERRANDS: readonly Quest[] = [
+const JAW_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'a-letter-that-is-not-toast',
     name: 'Not Toast',
@@ -519,7 +514,7 @@ const JAW_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_700, xp: 2_100, bait: { id: 'eel-strip', count: 12 } },
+    prize: { bait: { id: 'eel-strip', count: 12 } },
   },
   {
     id: 'the-second-blanket',
@@ -615,7 +610,7 @@ const JAW_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_500, xp: 1_900, bait: { id: 'shore-shrimp', count: 25 } },
+    prize: { bait: { id: 'shore-shrimp', count: 25 } },
   },
   {
     id: 'a-hill-with-labels',
@@ -686,11 +681,11 @@ const JAW_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_700, xp: 2_000, bait: { id: 'silver-minnow', count: 12 } },
+    prize: { bait: { id: 'silver-minnow', count: 12 } },
   },
 ];
 
-const FROST_ERRANDS: readonly Quest[] = [
+const FROST_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'somebody-has-tipped-the-world',
     name: 'The World Has Tipped',
@@ -780,7 +775,7 @@ const FROST_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_800, xp: 2_300, bait: { id: 'hot-crumb', count: 10 } },
+    prize: { bait: { id: 'hot-crumb', count: 10 } },
   },
   {
     id: 'one-toe-over',
@@ -877,7 +872,7 @@ const FROST_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_500, xp: 2_000, bait: { id: 'marrow-dab', count: 10 } },
+    prize: { bait: { id: 'marrow-dab', count: 10 } },
   },
   {
     id: 'what-are-they-laughing-at',
@@ -967,11 +962,11 @@ const FROST_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_600, xp: 2_100, bait: { id: 'hot-crumb', count: 10 } },
+    prize: { bait: { id: 'hot-crumb', count: 10 } },
   },
 ];
 
-export const FAR_TOWN_ERRANDS: readonly Quest[] = [
+export const FAR_TOWN_ERRANDS: readonly QuestDraft[] = [
   ...FEN_ERRANDS,
   ...JAW_ERRANDS,
   ...FROST_ERRANDS,

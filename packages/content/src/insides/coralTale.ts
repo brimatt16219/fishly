@@ -1,5 +1,5 @@
 import { SAND } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { CORAL_AT, FLOOR, SCULLERY_LAMPS, SOAP, STRAINER } from './coralInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -103,7 +103,7 @@ const lamps = SCULLERY_LAMPS.map(({ id, x, z }) => ({
   y: FLOOR,
 }));
 
-export const CUP_QUESTS: readonly Quest[] = [
+export const CUP_QUESTS: readonly QuestDraft[] = [
   {
     // From its third step on the back door of the cup maker's house is open (`coralInsides.ts`).
     id: 'cups-that-went-under',
@@ -176,7 +176,6 @@ export const CUP_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 800, xp: 750 },
     leaves: [
       {
         id: 'home',

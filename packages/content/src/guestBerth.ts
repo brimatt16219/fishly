@@ -1,7 +1,7 @@
 import { VISITOR_FOLK, VISITOR_QUESTS } from './berthVisitors.ts';
 import { at } from './maps/quayPlaces.ts';
 import { LAWN, type Row } from './maps/rows.ts';
-import type { Quest, Townsperson } from './types.ts';
+import type { QuestDraft, Townsperson } from './types.ts';
 
 /**
  * The guest berth of Lanternquay (task 5.116.1): a mooring in the harbour with a bench
@@ -25,7 +25,7 @@ export const BERTH_BLOCKING: Readonly<Record<string, number>> = {
 /** What he came in: it lies before the bench. */
 export const BERTH_AFLOAT: readonly Row[] = [['guest-boat', BERTH.x - 1.7, 0, BERTH.z + 5.2, 100]];
 
-const MEETING: Quest = {
+const MEETING: QuestDraft = {
   id: 'one-word',
   name: 'One Word',
   kind: 'errand',
@@ -106,7 +106,7 @@ const MEETING: Quest = {
       },
     },
   ],
-  prize: { coins: 160, xp: 220, bait: { id: 'shore-shrimp', count: 10 } },
+  prize: { bait: { id: 'shore-shrimp', count: 10 } },
 };
 
 const learnt = (days: number) => ({ done: MEETING.id, days });
@@ -163,4 +163,4 @@ export const GUEST_FOLK: readonly Townsperson[] = [
   ...VISITOR_FOLK,
 ];
 
-export const GUEST_QUESTS: readonly Quest[] = [MEETING, ...VISITOR_QUESTS];
+export const GUEST_QUESTS: readonly QuestDraft[] = [MEETING, ...VISITOR_QUESTS];

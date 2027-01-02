@@ -1,5 +1,5 @@
 import { LAWN, SAND } from '../maps/rows.ts';
-import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft, Rod } from '../types.ts';
 import { MUD, onQuarterholm } from './quarterholm.ts';
 
 const at = onQuarterholm;
@@ -7,7 +7,7 @@ const spot = (id: string, x: number, z: number) => ({ id, ...at(x, z), y: LAWN }
 const far = 'far-isles';
 
 /** What is asked for on Quarterholm, by the rules of `quests.ts`. */
-export const QUARTERHOLM_QUESTS: readonly Quest[] = [
+export const QUARTERHOLM_QUESTS: readonly QuestDraft[] = [
   {
     // Teaches the round. Whoever does it in one go has the basin open at its last step.
     id: 'once-round',
@@ -59,7 +59,7 @@ export const QUARTERHOLM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1400, bait: { id: 'silver-minnow', count: 8 } },
+    prize: { bait: { id: 'silver-minnow', count: 8 } },
   },
   {
     id: 'five-good-questions',
@@ -156,7 +156,7 @@ export const QUARTERHOLM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1200, xp: 2200, rod: 'contrary-rod' },
+    prize: { rod: 'contrary-rod' },
   },
 ];
 

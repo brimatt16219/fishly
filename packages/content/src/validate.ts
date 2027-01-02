@@ -1124,6 +1124,8 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   const level = new Entry('Levels', problems);
   level.whole('cap', levels.cap, 2, 10_000);
   level.range('scale', levels.scale, 1, 1_000_000);
+  level.range('ease.least', levels.ease.least, 0.1, 1);
+  level.whole('ease.until', levels.ease.until, 2, levels.cap);
   const ends = Math.max(0, ...areas.map((area) => area.levels?.to ?? 0));
   if (ends !== levels.cap) {
     level.fail(`cap is ${levels.cap} but the last area ends at level ${ends}.`);

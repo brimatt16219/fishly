@@ -1,7 +1,7 @@
 import { WORKS_FLOOR } from '../insides/glassWorks.ts';
 import { inRoom } from '../insides/index.ts';
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { GLASS_AT } from './upturnedGlass.ts';
 
 /**
@@ -81,7 +81,7 @@ export const GLASS_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const GLASS_QUESTS: readonly Quest[] = [
+export const GLASS_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'The Other Wheel',
@@ -143,7 +143,7 @@ export const GLASS_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4200, xp: 4200, bait: { id: 'silver-minnow', count: 14 } },
+    prize: { bait: { id: 'silver-minnow', count: 14 } },
   },
 ];
 

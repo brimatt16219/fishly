@@ -30,7 +30,13 @@ export function catchXp(
 
 /** XP needed to go from a level to the next. */
 export function xpToNext(level: number, levels: Levels): number {
-  return Math.round(levels.scale * (level + (level * level) / 100));
+  return Math.round(levels.scale * (level + (level * level) / 100) * easeAt(level, levels));
+}
+
+/** How much of its XP a level asks for: less at the beginning, and level at both ends of the rise. */
+function easeAt(level: number, { ease }: Levels): number {
+  const part = Math.min(1, (level - 1) / (ease.until - 1));
+  return ease.least + (1 - ease.least) * part * part * (3 - 2 * part);
 }
 
 /** Total XP needed to reach a level from level 1. */

@@ -250,7 +250,10 @@ describe('talking to somebody', () => {
     if (!soon) throw new Error('She says nothing of it');
     lists([]);
     meet('morwen');
-    expect(panel.lines).toEqual([...personOf('morwen').lines, soon]);
+    const { lines } = personOf('morwen');
+    expect(panel.lines.slice(0, -1)).toEqual([...lines, soon]);
+    // And the level of the one that waits for nothing else.
+    expect(panel.lines.at(-1)).toMatch(/level \d/i);
     lists([at('a-light-that-answers')]);
     meet('morwen');
     expect(panel.lines).not.toContain(soon);
@@ -263,9 +266,10 @@ describe('talking to somebody', () => {
     expect(panel.lines).toEqual(personOf('nell').lines);
     expect(panel.buttons).toEqual(['Quest: What the Tide Took*', 'Goodbye']);
     panel.press('Quest: What the Tide Took');
+    const { ask, prize } = questOf('what-the-tide-took');
     expect(panel.lines).toEqual([
-      ...questOf('what-the-tide-took').ask,
-      'Pays 120 coins, 150 XP, 15 Shore Shrimp.',
+      ...ask,
+      `Pays ${prize.coins} coins, ${prize.xp} XP, 15 Shore Shrimp.`,
       'One of two things for a tank: choose at the aquarium, from Ambrose.',
     ]);
     const answers = questOf('what-the-tide-took').replies?.map(({ say }) => say) ?? [];
@@ -591,7 +595,8 @@ describe('people who notice', () => {
 
   it('tells a stranger everything, and somebody they know only what is new', () => {
     const { panel, sees, lists, meet, leaves } = island();
-    lists([]);
+    // Nothing that she would ask later, either.
+    lists(QUESTS.filter(({ giver }) => giver === 'hattie').map(({ id }) => finished(id)));
     sees.weather = 'storm';
     const { line } = says('hattie', 'knocking');
     meet('hattie');
