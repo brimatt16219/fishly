@@ -256,7 +256,11 @@ describe('at the helm', () => {
       seen: GREEN.swims[0]?.kind,
       wait: HALF_PINT.wait,
     });
-    expect((await heard(page, 'charms', 1)).charms[0]?.until).toBeGreaterThan(now + 60);
+    // Other word of the shoals may come before the one of this fish.
+    await until(
+      () => (page.last<Said<'charms'>>(ROOM.halfPint, 'charms')?.charms[0]?.until ?? 0) > now + 60,
+      'the fish to stay by the line',
+    );
     // In open water it is a line like any other.
     pint(page).choose(page.seat, { go: 'green', at: [0, 79] });
     expect(pint(page).water(page.seat)).toEqual({ area: 'half-pint', habitat: 'the-green' });

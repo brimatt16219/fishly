@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { BONES, FLOOR, onHim, WHORL } from './emberInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -85,7 +85,7 @@ const word = (habitat: string) => ({
   habitat,
 });
 
-export const EAR_QUESTS: readonly Quest[] = [
+export const EAR_QUESTS: readonly QuestDraft[] = [
   {
     // From its sixth step on the drum gives way (`emberInsides.ts`), and at its end he can be told good night.
     id: 'in-one-ear',
@@ -171,7 +171,6 @@ export const EAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 11_000 },
   },
   {
     id: 'one-giant-lower-front',
@@ -214,7 +213,6 @@ export const EAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_000, xp: 4_000 },
     leaves: [{ id: 'notice', model: 'tooth-notice', ...onHim(2.3, 21.5), y: JAW, turn: 45 }],
   },
 ];

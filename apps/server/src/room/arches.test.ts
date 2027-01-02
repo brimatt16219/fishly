@@ -30,8 +30,8 @@ interface Inside {
 const inside = (page: Page): Inside => page.server as unknown as Inside;
 
 /** A page of a player who owns a rowboat. */
-async function sailor(key: string): Promise<Page> {
-  const id = await pages.player(key);
+async function sailor(key: string, xp = 0): Promise<Page> {
+  const id = await pages.player(key, undefined, { xp });
   await pages.store.give(id, [{ kind: 'boat', id: 'rowboat' }]);
   return pages.join(key);
 }
@@ -114,7 +114,8 @@ describe('the course through the Whistling Arches', () => {
   }, 20_000);
 
   it('takes a time already on the slate when the errand is taken after it', async () => {
-    const page = await sailor('arch-early');
+    // Far enough for the errand.
+    const page = await sailor('arch-early', 5_000_000);
     await atHelm(page, 'rowboat');
     for (let gate = 0; gate < ARCHES.course.length; gate++) await through(page, gate);
     await until(() => page.count(ROOM.course, 'finished') === 1, 'a time');

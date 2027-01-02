@@ -2,7 +2,7 @@ import { LAWN } from '../maps/rows.ts';
 import { NINEPENNY_AT } from '../places/ninepennyLine.ts';
 import { OVERLOCK_AT } from '../places/overlock.ts';
 import { LEVEL, SIMMERDOWN_AT } from '../places/simmerdown/at.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { OVERLOCK_LEDGE } from './overlockInsides.ts';
 
@@ -151,7 +151,7 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const CARRIED_QUESTS: readonly Quest[] = [
+export const CARRIED_QUESTS: readonly QuestDraft[] = [
   {
     id: RAFTS,
     name: 'Who Brings Them Up',
@@ -237,7 +237,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 700, xp: 900, bait: { id: 'lugworm', count: 20 } },
+    prize: { bait: { id: 'lugworm', count: 20 } },
   },
   {
     id: FIRST,
@@ -297,7 +297,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1200, bait: { id: 'lugworm', count: 20 } },
+    prize: { bait: { id: 'lugworm', count: 20 } },
   },
   {
     id: POTS,
@@ -377,7 +377,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1600, xp: 2100, bait: { id: 'glow-grub', count: 15 } },
+    prize: { bait: { id: 'glow-grub', count: 15 } },
   },
   {
     id: HALFWAY,
@@ -472,7 +472,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2600, xp: 3400, bait: { id: 'glow-grub', count: 25 } },
+    prize: { bait: { id: 'glow-grub', count: 25 } },
   },
 ];
 

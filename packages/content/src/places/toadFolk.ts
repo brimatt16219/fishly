@@ -1,5 +1,5 @@
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { CAP_REST, STEM_DOOR, TOAD_CAPS, TOADSTOOLS_AT, WIDOW_AT } from './toadstools.ts';
 
 /**
@@ -166,7 +166,7 @@ export const TOAD_FOLK: readonly Townsperson[] = [
 
 const BROAD = middleOf('broad');
 
-export const TOAD_QUESTS: readonly Quest[] = [
+export const TOAD_QUESTS: readonly QuestDraft[] = [
   {
     id: 'rent-in-arrears',
     name: 'Rent in Arrears',
@@ -215,7 +215,7 @@ export const TOAD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 520, xp: 650, bait: { id: 'glow-grub', count: 12 } },
+    prize: { bait: { id: 'glow-grub', count: 12 } },
   },
 ];
 

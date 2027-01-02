@@ -3,7 +3,7 @@ import { STEPS } from './maps/coralSteps.ts';
 import { SHORT_TABLE } from './maps/coralTownThings.ts';
 import { at } from './maps/quayPlaces.ts';
 import { SAND } from './maps/rows.ts';
-import type { Quest, Title } from './types.ts';
+import type { QuestDraft, Title } from './types.ts';
 
 /**
  * The errands of the people who came to Lanternquay and Coral Steps as the two
@@ -14,7 +14,7 @@ import type { Quest, Title } from './types.ts';
 
 const { step1: ONE } = STEPS;
 
-const LANTERNQUAY_ERRANDS: readonly Quest[] = [
+const LANTERNQUAY_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'one-bed-too-many',
     name: 'One Bed Too Many',
@@ -92,7 +92,7 @@ const LANTERNQUAY_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 320, bait: { id: 'lugworm', count: 15 } },
+    prize: { bait: { id: 'lugworm', count: 15 } },
   },
   {
     id: 'a-card-for-linus',
@@ -215,11 +215,11 @@ const LANTERNQUAY_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 180, xp: 220, bait: { id: 'shore-shrimp', count: 10 } },
+    prize: { bait: { id: 'shore-shrimp', count: 10 } },
   },
 ];
 
-const CORAL_ERRANDS: readonly Quest[] = [
+const CORAL_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'uphill',
     name: 'Uphill',
@@ -339,7 +339,7 @@ const CORAL_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 520, xp: 560, bait: { id: 'glow-grub', count: 8 } },
+    prize: { bait: { id: 'glow-grub', count: 8 } },
   },
   {
     id: 'nearly',
@@ -439,7 +439,7 @@ const CORAL_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 460, xp: 500, bait: { id: 'shore-shrimp', count: 20 } },
+    prize: { bait: { id: 'shore-shrimp', count: 20 } },
   },
   {
     id: 'a-short-leg',
@@ -528,11 +528,11 @@ const CORAL_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 480, xp: 520, bait: { id: 'lugworm', count: 20 } },
+    prize: { bait: { id: 'lugworm', count: 20 } },
   },
 ];
 
-export const TOWN_ERRANDS: readonly Quest[] = [...LANTERNQUAY_ERRANDS, ...CORAL_ERRANDS];
+export const TOWN_ERRANDS: readonly QuestDraft[] = [...LANTERNQUAY_ERRANDS, ...CORAL_ERRANDS];
 
 export const TOWN_TITLES: readonly Title[] = [
   { id: 'fourth-bed', name: 'Expected', earn: { by: 'quest', quest: 'one-bed-too-many' } },

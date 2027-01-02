@@ -1,7 +1,7 @@
 import { LAMP_ROUND } from '../lamps.ts';
 import { at } from '../maps/quayPlaces.ts';
 import { LAWN, SAND } from '../maps/rows.ts';
-import type { Bobber, HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { GRATING, LOW_DOOR, LOW_LIGHTS, OWN_HOOK, QUAY_FLOOR } from './quayInsides.ts';
 import { KEEPERS, SHOP_FLOOR } from './quayShops.ts';
@@ -184,7 +184,7 @@ const doorLamps = [-0.72, 0, 0.72].map((along, i) => ({
   turn: LOW_DOOR.turn,
 }));
 
-export const QUAY_QUESTS: readonly Quest[] = [
+export const QUAY_QUESTS: readonly QuestDraft[] = [
   {
     id: 'nine-lamps',
     name: 'Nine Lamps',
@@ -214,7 +214,7 @@ export const QUAY_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 180, xp: 220, bait: { id: 'lugworm', count: 10 } },
+    prize: { bait: { id: 'lugworm', count: 10 } },
   },
   {
     id: 'unclaimed',
@@ -278,7 +278,7 @@ export const QUAY_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 300, bait: { id: 'shore-shrimp', count: 15 } },
+    prize: { bait: { id: 'shore-shrimp', count: 15 } },
     leaves: [
       { id: 'toy-boat', model: 'toy-boat', ...at.pond(-1.2, -1.2), y: 0, turn: 70 },
       { id: 'tin-cock', model: 'tin-cock', ...at.woodcutter(1.8), y: LAWN + 4.25, turn: 20 },
@@ -387,7 +387,6 @@ export const QUAY_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 9_000 },
   },
 ];
 

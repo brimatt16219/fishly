@@ -1,5 +1,5 @@
 import { PAPER_WAYS } from './trials.ts';
-import type { GatherPart, PaperMove, Quest, QuestTask, TrialTask } from './types.ts';
+import type { GatherPart, PaperMove, QuestDraft, QuestTask, TrialTask } from './types.ts';
 
 /**
  * An exam for each main rod (task 5.118.2): two small things on the water with that rod and
@@ -24,10 +24,9 @@ interface Exam {
   waiting: string;
   goal: string;
   trial: Pick<TrialTask, 'rule' | 'lands' | 'path' | 'says' | 'lost' | 'lines'>;
-  pays: readonly [coins: number, xp: number];
 }
 
-function exam({ rod, id, name, giver, ask, waiting, goal, trial, pays, ...tasks }: Exam): Quest {
+function exam({ rod, id, name, giver, ask, waiting, goal, trial, ...tasks }: Exam): QuestDraft {
   const part = (which: 'first' | 'second'): GatherPart => {
     const { goal: words, ...fish } = tasks[which];
     return { id: which, goal: words, task: { by: 'catch', ...fish, rod } };
@@ -48,7 +47,6 @@ function exam({ rod, id, name, giver, ask, waiting, goal, trial, pays, ...tasks 
       },
       { goal, task: { by: 'trial', person: giver, rod, ...trial } },
     ],
-    prize: { coins: pays[0], xp: pays[1] },
   };
 }
 
@@ -61,7 +59,7 @@ const INSIDE: readonly PaperMove[] = [
   [0.54, 1.1, 0.5],
 ];
 
-export const EXAMS: readonly Quest[] = [
+export const EXAMS: readonly QuestDraft[] = [
   exam({
     rod: 'driftwood-rod',
     id: 'driftwood',
@@ -87,7 +85,6 @@ export const EXAMS: readonly Quest[] = [
         'PASSED! I have made a gold star for it. It is a yellow star. It is gold if you squint.',
       ],
     },
-    pays: [30, 60],
   }),
   exam({
     rod: 'quayside-rod',
@@ -114,7 +111,6 @@ export const EXAMS: readonly Quest[] = [
         'Passed, with nothing done to perfection. I shall gild the mark myself. I have the leaf in a drawer.',
       ],
     },
-    pays: [60, 120],
   }),
   exam({
     rod: 'lamplighter-rod',
@@ -142,7 +138,6 @@ export const EXAMS: readonly Quest[] = [
         'That is it. That is forty years. I shall put a bit of gold on her. She will pretend not to notice.',
       ],
     },
-    pays: [150, 260],
   }),
   exam({
     rod: 'stairwright-rod',
@@ -169,7 +164,6 @@ export const EXAMS: readonly Quest[] = [
         'Not a creak. I shall sleep tonight. Here, it gets the gold pin. I make one of those a year.',
       ],
     },
-    pays: [350, 550],
   }),
   exam({
     rod: 'reefheart-rod',
@@ -196,7 +190,6 @@ export const EXAMS: readonly Quest[] = [
         'Look, a new bud, just now, there! Gold. I have never had a gold one. It must be you.',
       ],
     },
-    pays: [600, 900],
   }),
   exam({
     rod: 'ferrypole-rod',
@@ -223,7 +216,6 @@ export const EXAMS: readonly Quest[] = [
         'Dry feet, all of them. Even the goat. Father gave a gold nail for that. So shall I.',
       ],
     },
-    pays: [1_400, 2_000],
   }),
   exam({
     rod: 'moonrake-rod',
@@ -250,7 +242,6 @@ export const EXAMS: readonly Quest[] = [
         'And did you get it? You DID. Look, there is a bit of it stuck to the tines. It is quite yellow.',
       ],
     },
-    pays: [3_000, 3_800],
   }),
   exam({
     rod: 'cradlerail-rod',
@@ -277,7 +268,6 @@ export const EXAMS: readonly Quest[] = [
         'Not a sound. I nearly went off myself. I have put a gold ring on it, where Mother had her thumb.',
       ],
     },
-    pays: [5_000, 5_500],
   }),
   exam({
     rod: 'hundredheat-rod',
@@ -308,7 +298,6 @@ export const EXAMS: readonly Quest[] = [
         'There. A hundred and one. It rings right now. I have let some gold run into the mark.',
       ],
     },
-    pays: [8_000, 9_000],
   }),
   exam({
     rod: 'slowfrost-rod',
@@ -335,7 +324,6 @@ export const EXAMS: readonly Quest[] = [
         'That was nearly nothing at all. That was perfect. I have set some gold in it. It will show in time.',
       ],
     },
-    pays: [12_000, 12_000],
   }),
   exam({
     rod: 'jury-rig-rod',
@@ -362,7 +350,6 @@ export const EXAMS: readonly Quest[] = [
         'Seven of them, and not one looked down. I have put a gold whipping on the end. Now it is an end.',
       ],
     },
-    pays: [12_000, 12_000],
   }),
   exam({
     rod: 'rainstick-rod',
@@ -389,7 +376,6 @@ export const EXAMS: readonly Quest[] = [
         '... There. Did you hear? Nobody. That was nobody at all. Let me put some gold where your hand was not.',
       ],
     },
-    pays: [12_000, 12_000],
   }),
   exam({
     rod: 'crown-prong-rod',
@@ -417,7 +403,6 @@ export const EXAMS: readonly Quest[] = [
         'There! Straight through, and not one hair. I have let some gold run into the grip, where it went by.',
       ],
     },
-    pays: [14_000, 15_000],
   }),
   exam({
     rod: 'amberline-rod',
@@ -445,7 +430,6 @@ export const EXAMS: readonly Quest[] = [
         'There. For a moment one could have put a lid on you. I have let a little gold run in, behind the fly.',
       ],
     },
-    pays: [14_000, 15_000],
   }),
   exam({
     rod: 'rose-window-rod',
@@ -472,7 +456,6 @@ export const EXAMS: readonly Quest[] = [
         'Not a chip. (He breathes out.) I have run gold down the leads, so that people see where to hold it.',
       ],
     },
-    pays: [18_000, 20_000],
   }),
   exam({
     rod: 'skyhook-rod',
@@ -499,7 +482,6 @@ export const EXAMS: readonly Quest[] = [
         'On the tug, every one. I have let a bit of evening into the bend, where it catches on things.',
       ],
     },
-    pays: [18_000, 20_000],
   }),
   exam({
     rod: 'night-light-rod',
@@ -524,6 +506,5 @@ export const EXAMS: readonly Quest[] = [
         '(You both listen. There is no bell. He lets go of his breath.) It hung straight all the way.',
       ],
     },
-    pays: [24_000, 26_000],
   }),
 ];

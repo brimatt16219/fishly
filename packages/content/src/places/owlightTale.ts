@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onOwlight, SPOTS } from './owlight/at.ts';
 import { SHAPE } from './owlight/shape.ts';
 import { BED, CURTAIN_POLE, OWLS, PERCH_DOOR, SHOP } from './owlight/wood.ts';
@@ -201,7 +201,7 @@ export const EIDERDOWNS_COUNTER = turned(3.6, -1.4);
 export const EIDERDOWNS_MIRROR = turned(3.2, 2.4);
 
 /** The tale of the wood: what it lacks is not a hero but somebody to ask the night in. */
-const A_CHAIR_FOR_THE_NIGHT: Quest = {
+const A_CHAIR_FOR_THE_NIGHT: QuestDraft = {
   id: TALE,
   name: 'A Chair for the Night',
   kind: 'chain',
@@ -356,11 +356,11 @@ const A_CHAIR_FOR_THE_NIGHT: Quest = {
       },
     },
   ],
-  prize: { coins: 6_000, xp: 6_500, rod: 'sit-up-late-rod' },
+  prize: { rod: 'sit-up-late-rod' },
 };
 
 /** The secret: a bed that somebody has turned down, and five owls who will not go to theirs. */
-const PAST_BEDTIME: Quest = {
+const PAST_BEDTIME: QuestDraft = {
   id: SECRET,
   name: 'Past Bedtime',
   kind: 'riddle',
@@ -437,11 +437,10 @@ const PAST_BEDTIME: Quest = {
       },
     },
   ],
-  prize: { coins: 2_500, xp: 3_000 },
 };
 
 /** What the five do once they have slept: each hums one note of a tune that nobody has written down. */
-const HUM_IT_BACK: Quest = {
+const HUM_IT_BACK: QuestDraft = {
   id: 'hum-it-back',
   name: 'Hum It Back',
   kind: 'riddle',
@@ -510,14 +509,14 @@ const HUM_IT_BACK: Quest = {
       },
     },
   ],
-  prize: { coins: 7_000, xp: 9_000, rod: 'lullaby-rod' },
+  prize: { rod: 'lullaby-rod' },
 };
 
 /** Where somebody has hung one curtain of two, before nothing at all: under the pole of `wood.ts`. */
 const CURTAIN_AT = { x: CURTAIN_POLE.x, z: CURTAIN_POLE.z + 1 } as const;
 
 /** Nobody points to it: half a pair of curtains, on a pole among the trees, far from any way. */
-const ONE_OF_TWO: Quest = {
+const ONE_OF_TWO: QuestDraft = {
   id: 'one-of-two',
   name: 'One of Two',
   kind: 'riddle',
@@ -554,10 +553,10 @@ const ONE_OF_TWO: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 5_000, rod: 'curtains-drawn-rod' },
+  prize: { rod: 'curtains-drawn-rod' },
 };
 
-export const OWL_QUESTS: readonly Quest[] = [
+export const OWL_QUESTS: readonly QuestDraft[] = [
   A_CHAIR_FOR_THE_NIGHT,
   PAST_BEDTIME,
   HUM_IT_BACK,

@@ -1,11 +1,11 @@
-import type { Bobber, HiddenPlace, Quest } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft } from '../types.ts';
 import { REEF_HATCH } from './reefHatch.ts';
 import { FLATS, SKYGLASS_FLATS } from './skyglassFlats.ts';
 
 const flats = SKYGLASS_FLATS.sea;
 
 /** What is asked for on the Far Isles, by the rules of `quests.ts`. */
-export const FAR_QUESTS: readonly Quest[] = [
+export const FAR_QUESTS: readonly QuestDraft[] = [
   {
     id: 'three-shadows',
     name: 'Three Shadows',
@@ -45,7 +45,6 @@ export const FAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1500 },
   },
 ];
 

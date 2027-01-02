@@ -340,10 +340,10 @@ export class QuestPanel extends ListPanel {
       .sort((a, b) => hasDeed(b) - hasDeed(a));
     const quests: (Row | HTMLElement)[] = log.underWay().map((one) => this.questRow(one));
     if (quests.length === 0) quests.push(this.text(noneWords(isGuided, askers.length)));
-    if (askers.length === 0) return quests;
+    const closed = isGuided ? [] : log.closed();
     return [
       ...quests,
-      this.group('People asking'),
+      ...(askers.length > 0 ? [this.group('People asking')] : []),
       ...askers.map((person) => {
         const deed = offers.find(({ giver, opens }) => giver === person.id && opens);
         const rod = RODS.find(({ id }) => id === deed?.opens);
@@ -352,6 +352,17 @@ export class QuestPanel extends ListPanel {
           picture: this.options.face(person),
           name: person.name,
           details: [...about, roleWords(person)],
+        };
+      }),
+      ...(closed.length > 0 ? [this.group('Not yet')] : []),
+      ...closed.map(({ quest, level }): Row => {
+        const giver = this.person(quest.giver);
+        return {
+          key: quest.id,
+          picture: giver && this.options.face(giver),
+          name: quest.name,
+          details: [`From level ${level}`, ...(giver ? [giver.name] : [])],
+          locked: true,
         };
       }),
     ];

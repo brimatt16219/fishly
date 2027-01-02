@@ -13,7 +13,7 @@ import {
   UNDERCROFT,
 } from '../insides/duskquillInsides.ts';
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { JETTY, LEVEL, onDuskquill, SHOP } from './duskquill/at.ts';
 
 /**
@@ -230,7 +230,7 @@ export const DUSKQUILL_MIRROR = onDuskquill(SHOP.x - 3.4, SHOP.z + 2.2);
 export const LEFT_OUT_STAND = inRoom(LEFT_OUT, 0, -1.2);
 
 /** The letter that went to look for whoever it was for. */
-const ON_FOOT: Quest = {
+const ON_FOOT: QuestDraft = {
   id: LETTER,
   name: 'A Letter on Foot',
   kind: 'errand',
@@ -265,11 +265,10 @@ const ON_FOOT: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 5_000 },
 };
 
 /** The tale: a place kept for longer than anybody can remember, and what it was kept from. */
-const A_PLACE: Quest = {
+const A_PLACE: QuestDraft = {
   id: TALE,
   name: 'A Place Is Kept',
   kind: 'chain',
@@ -530,11 +529,11 @@ const A_PLACE: Quest = {
       },
     },
   ],
-  prize: { coins: 11_000, xp: 17_000, rod: 'as-i-recall-rod' },
+  prize: { rod: 'as-i-recall-rod' },
 };
 
 /** The riddle: whoever lays the four lines of it side by side knows that there is a room too few. */
-const LEAVES_OUT: Quest = {
+const LEAVES_OUT: QuestDraft = {
   id: RIDDLE,
   name: 'What the Plans Leave Out',
   kind: 'riddle',
@@ -604,11 +603,10 @@ const LEAVES_OUT: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000 },
 };
 
 /** The errand of the Stillroom: three lights in the lake, and only one of them is a lamp. */
-const LYING: Quest = {
+const LYING: QuestDraft = {
   id: THREE,
   name: 'Two of Them Are Lying',
   kind: 'errand',
@@ -673,10 +671,10 @@ const LYING: Quest = {
       },
     },
   ],
-  prize: { coins: 12_500, xp: 18_000, rod: 'one-of-three-rod' },
+  prize: { rod: 'one-of-three-rod' },
 };
 
-export const DUSKQUILL_QUESTS: readonly Quest[] = [ON_FOOT, A_PLACE, LEAVES_OUT, LYING];
+export const DUSKQUILL_QUESTS: readonly QuestDraft[] = [ON_FOOT, A_PLACE, LEAVES_OUT, LYING];
 
 export const DUSKQUILL_RODS: readonly Rod[] = [
   // It has been through every class there is.

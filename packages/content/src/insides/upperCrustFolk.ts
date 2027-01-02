@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { CRUST_FLOOR } from './upperCrust.ts';
 
@@ -80,7 +80,7 @@ export const CRUST_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const CRUST_QUESTS: readonly Quest[] = [
+export const CRUST_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'The S-Word',
@@ -144,7 +144,7 @@ export const CRUST_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 420, xp: 480, bait: { id: 'bread-crust', count: 20 } },
+    prize: { bait: { id: 'bread-crust', count: 20 } },
   },
 ];
 

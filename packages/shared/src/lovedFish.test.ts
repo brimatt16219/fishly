@@ -50,8 +50,8 @@ describe('a bait that one fish alone wants', () => {
   });
 
   it('comes twenty to a tin, from three people in three towns', () => {
-    const givers = LOVED_QUESTS.filter(({ prize }) => prize.bait);
-    expect(givers.map(({ prize }) => prize.bait?.count)).toEqual([20, 20, 20]);
+    const givers = LOVED_QUESTS.filter(({ prize }) => prize?.bait);
+    expect(givers.map(({ prize }) => prize?.bait?.count)).toEqual([20, 20, 20]);
     expect(new Set(givers.map(({ needs }) => needs?.visited)).size).toBe(3);
     expect(new Set(givers.map(({ giver }) => giver)).size).toBe(3);
   });

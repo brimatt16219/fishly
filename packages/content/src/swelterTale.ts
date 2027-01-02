@@ -3,7 +3,7 @@ import { TEMPLE_FLOOR } from './insides/swelterInsides.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import { LEVEL } from './places/swelter/shape.ts';
 import { PAPER_WAYS } from './trials.ts';
-import type { HiddenPlace, Puzzle, Quest, Title, Townsperson } from './types.ts';
+import type { HiddenPlace, Puzzle, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * The people of Swelter who came after the first four (`swelterFolk.ts`), the tale of
@@ -339,7 +339,7 @@ export const SWELTER_MORE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const SWELTER_MORE_QUESTS: readonly Quest[] = [
+export const SWELTER_MORE_QUESTS: readonly QuestDraft[] = [
   {
     id: 'one-moment-please',
     name: 'One Moment, Please',
@@ -500,7 +500,7 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 45_000, xp: 40_000, rod: 'sprig-rod' },
+    prize: { rod: 'sprig-rod' },
     leaves: [
       { id: 'asking-bowl-left', ...onSwelter(29.6, -88.2), y: COURT, turn: 0, model: 'left-bowl' },
       { id: 'right-way-up', ...onSwelter(-12.9, 91.6), y: TOWN + 0.72, turn: 30, model: 'dry-cup' },
@@ -587,7 +587,7 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 18_000, xp: 15_000, bait: { id: 'nectar-drop', count: 25 } },
+    prize: { bait: { id: 'nectar-drop', count: 25 } },
     leaves: [
       { id: 'cousins-flower', ...onSwelter(-59.4, -52), y: LOW, turn: 20, model: 'cousins-flower' },
     ],
@@ -632,7 +632,6 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_000, xp: 5_000 },
   },
   {
     id: 'a-jar-of-dust',
@@ -672,7 +671,6 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3_500, xp: 5_000 },
     leaves: [{ id: 'tucks-jar', ...onSwelter(-4.8, 82.3), y: TOWN, turn: 40, model: 'dust-jar' }],
   },
   {
@@ -713,7 +711,7 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_500, xp: 6_000, bait: { id: 'hot-crumb', count: 15 } },
+    prize: { bait: { id: 'hot-crumb', count: 15 } },
   },
   {
     id: 'good-evening-roots',
@@ -765,7 +763,7 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_000, xp: 6_000, bait: { id: 'nectar-drop', count: 10 } },
+    prize: { bait: { id: 'nectar-drop', count: 10 } },
   },
   {
     // The trial at the reel.
@@ -818,12 +816,11 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 12_000 },
   },
 ];
 
 /** The deed for the Rainstick, which stands with the others in `deeds.ts`. */
-export const RAINSTICK_DEED: Quest = {
+export const RAINSTICK_DEED: QuestDraft = {
   id: 'what-falls-out-last',
   name: 'What Falls Out Last',
   kind: 'deed',
@@ -886,7 +883,6 @@ export const RAINSTICK_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 8_000, xp: 14_000 },
 };
 
 /** The five worn stones in the court, each with the sign of one door. */

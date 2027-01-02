@@ -179,6 +179,47 @@ describe('what the room has said of quests', () => {
     expect(offered()).not.toContain('the-old-watchers');
   });
 
+  it('shows what waits for a level alone, of people the player has met', () => {
+    const { log, player, tell } = page();
+    const quest = questOf('a-light-that-answers');
+    const level = quest.needs?.level ?? 0;
+    player.visited.push('coral-steps');
+    const closed = () => log.closed().find((one) => one.quest === quest)?.level;
+    expect(log.closed()).toEqual([]);
+    player.level = level - 1;
+    tell([]);
+    expect(closed()).toBeUndefined();
+    log.greeted(quest.giver);
+    expect(closed()).toBe(level);
+    expect(log.closed().every((one) => one.level > player.level)).toBe(true);
+    // One that is under way goes on, whatever level it asks for now.
+    tell([at(quest.id)]);
+    log.greeted(quest.giver);
+    expect(closed()).toBeUndefined();
+    expect(log.underWay().map((one) => one.quest)).toEqual([quest]);
+    tell([]);
+    log.greeted(quest.giver);
+    player.level = level;
+    expect(closed()).toBeUndefined();
+    expect(log.offers()).toContain(quest);
+  });
+
+  it('has everybody name the level, once, in their own words or in those of the many', () => {
+    const { log, player, tell } = page();
+    player.level = 1;
+    tell([]);
+    for (const { id } of TOWNSFOLK.people) log.greeted(id);
+    for (const { quest } of log.closed()) {
+      const said = log.soon(quest.giver);
+      const levels = log.closed().filter((one) => one.quest.giver === quest.giver);
+      const next = Math.min(...levels.map((one) => one.level));
+      expect([quest.id, said.filter((line) => line.includes(` ${next}`)).length]).toEqual([
+        quest.id,
+        1,
+      ]);
+    }
+  });
+
   it('offers an exam to whoever has the rod, and a passed trial again for nothing', () => {
     const { log, player, tell } = page();
     Object.assign(player, { rods: ['driftwood-rod'] });

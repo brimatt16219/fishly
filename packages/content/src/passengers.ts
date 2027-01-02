@@ -6,7 +6,7 @@ import { at } from './maps/quayPlaces.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import { onLegs } from './places/longLegs.ts';
 import { LONG_BEAM_QUEST } from './townTales.ts';
-import type { Quest, Townsperson } from './types.ts';
+import type { QuestDraft, Townsperson } from './types.ts';
 
 /**
  * The people who are taken along by boat (task 5.117.6), each with the place they want
@@ -65,7 +65,7 @@ export const PASSENGERS: readonly Townsperson[] = [
   },
 ];
 
-const SOFTLY: Quest = {
+const SOFTLY: QuestDraft = {
   id: 'softly-please',
   name: 'Softly, Please',
   kind: 'errand',
@@ -138,10 +138,9 @@ const SOFTLY: Quest = {
       },
     },
   ],
-  prize: { coins: 640, xp: 700 },
 };
 
-const IN_PERSON: Quest = {
+const IN_PERSON: QuestDraft = {
   id: 'no-in-person',
   name: 'No, in Person',
   kind: 'errand',
@@ -219,13 +218,13 @@ const IN_PERSON: Quest = {
       },
     },
   ],
-  prize: { coins: 700, xp: 760, bait: { id: 'silver-minnow', count: 8 } },
+  prize: { bait: { id: 'silver-minnow', count: 8 } },
 };
 
 /** Where Wren comes to lie, at the very end of the old quay. */
 const QUAY_END = { ...at.pier(-1.1, 19.2), y: 0.8, turn: 160 } as const;
 
-const KEEPS_STILL: Quest = {
+const KEEPS_STILL: QuestDraft = {
   id: 'it-keeps-still',
   name: 'It Keeps Still',
   kind: 'errand',
@@ -324,10 +323,10 @@ const KEEPS_STILL: Quest = {
       },
     },
   ],
-  prize: { coins: 900, xp: 1_000, bait: { id: 'glow-grub', count: 10 } },
+  prize: { bait: { id: 'glow-grub', count: 10 } },
 };
 
-const LATE_POST: Quest = {
+const LATE_POST: QuestDraft = {
   id: 'a-hundred-years-late',
   name: 'A Hundred Years Late',
   kind: 'errand',
@@ -400,13 +399,13 @@ const LATE_POST: Quest = {
       },
     },
   ],
-  prize: { coins: 1_800, xp: 2_100, bait: { id: 'glow-grub', count: 12 } },
+  prize: { bait: { id: 'glow-grub', count: 12 } },
 };
 
 /** The landing under the leaf, where Win gets out. */
 const UNDER_THE_LEAF = { x: 492, z: -818 } as const;
 
-const DRY_MINUTE: Quest = {
+const DRY_MINUTE: QuestDraft = {
   id: 'one-dry-minute',
   name: 'One Dry Minute',
   kind: 'errand',
@@ -493,10 +492,10 @@ const DRY_MINUTE: Quest = {
       },
     },
   ],
-  prize: { coins: 5_000, xp: 6_000, bait: { id: 'nectar-drop', count: 10 } },
+  prize: { bait: { id: 'nectar-drop', count: 10 } },
 };
 
-export const RIDE_QUESTS: readonly Quest[] = [
+export const RIDE_QUESTS: readonly QuestDraft[] = [
   SOFTLY,
   IN_PERSON,
   KEEPS_STILL,

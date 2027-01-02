@@ -13,6 +13,17 @@
 // under ASSUMED, the targets of the areas with no fish yet (targets.mjs), and that those
 // will have fish like those of Coral Steps, at the price that their rarity has everywhere.
 //
+// A quest takes its time (`questTime.mjs`): its catches as long as they do with the rod of its
+// level, and the talking, walking, sailing, looking and waiting as the game data guesses them.
+// The player takes a quest from its level on, the lowest first, and gives half of the time to
+// quests for as long as there is one, and the rest to fishing where they like. While a quest
+// has them fish, the fish count as on any other day. Whoever does nothing but quests is
+// quicker at first and slower later; nobody knows yet what people will do.
+//
+// `pnpm economy pace` prints only how the climb goes, and `pnpm economy quests` every quest with
+// its level, minutes and prize. What was played stays on the disk (`kept.mjs`), so that a run
+// after a change to prices or prizes takes a minute or two, and only the first of all several.
+//
 // `pnpm economy 2 xp` puts the enchants on the rod that bring most XP, in place of
 // those that bring coins, and `pnpm economy 2 none` plays without any.
 //
@@ -31,14 +42,18 @@ import {
   BOOK,
   ENCHANTS,
   FLOTSAM,
+  homeLevel,
   LEVELS,
+  levelAtSpot,
   MARKET,
   NETS,
   pageOf,
+  placeNamed,
   QUESTS,
   RECIPES,
   RELICS,
   RODS,
+  SEA,
   TRAPS,
   WEEK,
   WINCHES,
@@ -48,6 +63,7 @@ import {
   averageGrams,
   DAY_PARTS,
   deedFor,
+  findingsOf,
   fishLength,
   hallRates,
   hoursKept,
@@ -58,14 +74,20 @@ import {
   unlocksReached,
   variantPrices,
 } from '../../packages/shared/src/index.ts';
+import { keep, playKept } from './kept.mjs';
 import { tellLooks } from './looks.mjs';
 import { hourOf, PLACES, watersOf } from './places.mjs';
-import { NOTHING, playAll } from './play.mjs';
+import { NOTHING } from './play.mjs';
+import { questTimes } from './questTime.mjs';
 import { AREAS, isWritten, LEVEL_CAP, ROD_PRICES, TARGETS, xpToNext } from './targets.mjs';
+
+/** What to print besides everything: `pace` or `quests`, which may stand anywhere. */
+const ONLY = ['pace', 'quests'].find((word) => process.argv.includes(word));
+const asked = process.argv.slice(2).filter((word) => word !== ONLY);
 
 const ASSUMED = {
   /** Hours a player is in the game each day. */
-  hoursADay: Number(process.argv[2] ?? 2),
+  hoursADay: Number(asked[0] ?? 2),
   /** Of the hours in the game with a boat, how many go by under way. */
   sailing: 0.1,
   /** Of the time in the game, how much a trap out is not standing full. */
@@ -81,15 +103,16 @@ const ASSUMED = {
   /** Fish brought in an hour to those who ask for one, and what each pays over the stall. */
   requests: 1.5,
   requestPays: 200,
-  /** Minutes the deed of a main rod takes, by its place on the path from the Lamplighter on, and those not written yet. */
-  deeds: [4, 7, 8, 9, 14, 13, 20, 8, 6, 12],
+  /** Of the time in the game, how much goes to quests while there is one to do. */
+  questing: 0.5,
+  /** Minutes the deed of a main rod that is not written yet takes. */
   deedToCome: 20,
   /** What the rod wears from the altar's level on, and from the level Silver Relics are sold. */
   enchants: {
     coins: ['quicktide', 'full-sail'],
     xp: ['old-hand', 'labour-of-love'],
     none: [],
-  }[process.argv[3] ?? 'coins'],
+  }[asked[1] ?? 'coins'],
   /** Relics bought and trips down paid for in a week, by the pool they are of, once each is for sale. */
   relicsAWeek: { plain: 1, strong: 0.5 },
   tripsAWeek: 2,
@@ -140,7 +163,7 @@ async function prepare(places, rods, enchants) {
     .flatMap((place) => rods.map((rod) => ({ place, rod, key: keyOf(place, rod, enchants) })))
     .filter(({ key }) => !fishing.has(key));
   if (jobs.length === 0) return;
-  const played = await playAll(
+  const played = await playKept(
     jobs.map(({ place, rod }) => ({
       ...watersOf(place),
       rod,
@@ -180,6 +203,7 @@ function hourAt(place, rod, enchants, landed) {
 
 /** The same for an area with no fish yet, at its target, with fish like those of Coral Steps. */
 async function plannedHours(enchants) {
+  if (ALL_PLACES.every(({ planned }) => !planned)) return undefined;
   const like = PLACES.find(({ area }) => area === LIKE);
   const rod = mainRods.at(-1);
   await prepare([like], [rod], []);
@@ -213,28 +237,26 @@ function weekIn(level) {
   return { coins: band.coins * anHour, xp: band.xp * anHour };
 }
 
-/** The level a quest is really for: its own, that of the area it begins in, or that of the rod it is an exam of. */
-const levelOf = ({ id, needs }) =>
+/** From which level on a quest is done: what it asks for, or else the level of its place or its rod; and never before those it waits for. */
+const questById = new Map(QUESTS.map((quest) => [quest.id, quest]));
+const levelOf = (quest) =>
   Math.max(
-    needs?.level ?? 0,
-    AREAS.find((area) => area.id === needs?.visited)?.from ?? 0,
-    RODS.find((rod) => id === `exam-${rod.id.replace(/-rod$/, '')}`)?.level ?? 0,
+    quest.needs?.level ?? homeLevel(quest),
+    ...(quest.needs?.quests ?? []).map((id) => levelOf(questById.get(id))),
   );
-/** Past this level a prize comes with its own quest, and not on the curve of the early ones. */
-const LATE = 95;
-const sumOf = (quests) =>
-  quests.reduce(
-    (sum, { prize }) => ({ coins: sum.coins + (prize.coins ?? 0), xp: sum.xp + (prize.xp ?? 0) }),
-    { coins: 0, xp: 0 },
-  );
-const EARLY = sumOf(QUESTS.filter((quest) => levelOf(quest) < LATE));
-const LATER = QUESTS.filter((quest) => levelOf(quest) >= LATE);
-/** What errands and tales have paid by a level: the early ones little at first, the late ones five levels in. */
-function prizesBy(level) {
-  const share = Math.min(1, Math.max(0, (level - 5) / 90)) ** 2;
-  const late = sumOf(LATER.filter((quest) => level >= levelOf(quest) + 5));
-  return { coins: EARLY.coins * share + late.coins, xp: EARLY.xp * share + late.xp };
-}
+const TIMES = await questTimes(levelOf);
+/** Every quest in the order a player comes to them. */
+const IN_ORDER = QUESTS.map((quest) => ({
+  quest,
+  level: levelOf(quest),
+  ...TIMES.get(quest.id),
+})).sort((a, b) => a.level - b.level);
+
+/** What there is XP in that is only found: each place, from the level it is meant for on. */
+const FOUND = findingsOf(
+  { ...CONTENT, levels: LEVELS, sea: SEA },
+  { visited: [...SEA.places, ...SEA.districts].map(({ id }) => id), rods: [], caught: [] },
+).map(({ id, xp }) => ({ xp, level: levelAtSpot(placeNamed(SEA, id)) ?? 1 }));
 
 /** What an hour takes for relics and candles, spread over the week. */
 function altarIn(level) {
@@ -247,9 +269,8 @@ function altarIn(level) {
 }
 
 /** An average fish out of a trap, or of a haul: its coins and its XP. */
-const caught = new Map();
 function averageOf(key, roll) {
-  if (!caught.has(key)) {
+  return keep(key, () => {
     let [coins, xp, count] = [0, 0, 0];
     for (let number = 0; number < 1200; number++) {
       const fish = roll(number);
@@ -260,9 +281,8 @@ function averageOf(key, roll) {
       xp += fish.xp;
       count++;
     }
-    caught.set(key, { coins: coins / count, xp: xp / count });
-  }
-  return caught.get(key);
+    return { coins: coins / count, xp: xp / count };
+  });
 }
 
 /** The best of a kind of thing that the bench makes by a level. */
@@ -338,6 +358,8 @@ const FULL = {
   ],
 };
 const speciesById = new Map(FULL.fish.map((species) => [species.id, species]));
+/** The fish on each page of the book. */
+const PAGES = new Map(FULL.areas.map(({ id }) => [id, pageOf(FULL.fish, id)]));
 
 /** What a hall with these tanks earns an hour, with a fish of each species landed, each in the smallest tank with room. */
 function hallWith(tankIds, landed) {
@@ -366,8 +388,6 @@ function hallWith(tankIds, landed) {
 // ---------------------------------------------------------------------------
 // What there is to buy.
 
-const DEEDS_IN_ORDER = mainRods.map(({ id }) => id).filter((id) => deedFor(id, QUESTS));
-const deedMinutes = ({ id }) => ASSUMED.deeds[DEEDS_IN_ORDER.indexOf(id)];
 /** `sink` is the row of PLANNED it belongs to; `main` things are all the fisher buys. */
 const WARES = [
   ...RODS.filter((rod) => rod.price > 0).map((rod) => ({
@@ -379,7 +399,7 @@ const WARES = [
     sink: 'rods and crafting',
     main: rod.path === 'main',
     rod,
-    minutes: deedMinutes(rod),
+    deed: deedFor(rod.id, QUESTS)?.id,
   })),
   // The main path goes on past the rods that are written, one or two an area.
   ...plannedRods(),
@@ -488,11 +508,17 @@ async function climb(
     rod: mainRods[0],
     /** Every rod they have for lava, for places that ask for one. */
     heatproof: [],
+    rods: new Set(mainRods.filter(({ price }) => price === 0).map(({ id }) => id)),
     owned: new Set(),
     tanks: AQUARIUM.tanks.filter((tank) => tank.price === 0).map((tank) => tank.id),
     /** How many of each species are expected to have been landed. */
     landed: new Map(),
     boat: false,
+    /** Quests done, by id, and the one in hand with the minutes of it that are left. */
+    done: new Set(),
+    quest: undefined,
+    found: new Set(),
+    pages: new Set(),
   };
   const newSpend = () => Object.fromEntries(Object.keys(PLANNED).map((sink) => [sink, 0]));
   const newPart = ({ name }) => ({
@@ -503,6 +529,11 @@ async function climb(
     finds: 0,
     traps: 0,
     week: 0,
+    quests: 0,
+    done: 0,
+    questing: 0,
+    /** XP, by where it comes from. */
+    xp: { fishing: 0, quests: 0, week: 0, rest: 0 },
     spent: newSpend(),
     left: 0,
   });
@@ -510,6 +541,8 @@ async function climb(
   /** Hours at each place, by its name. */
   const been = new Map();
   const log = [];
+  /** The hour at which each level was reached. */
+  const reachedAt = new Map();
   const bought = [];
   const mainPath = [];
   /** When they first had the coins for each main rod, and its page, whatever its level says. */
@@ -517,9 +550,11 @@ async function climb(
   let hall = { coins: 0, xp: 0 };
   let hallAge = 1;
   let hours = 0;
+  /** The places, rods and enchants that were last made ready. */
+  let ready = '';
 
   const shareOf = (areaId) => {
-    const local = pageOf(FULL.fish, areaId);
+    const local = PAGES.get(areaId);
     return (
       local.filter((species) => (player.landed.get(species.id) ?? 0) >= 1).length / local.length
     );
@@ -565,6 +600,46 @@ async function climb(
       .sort((a, b) => (place.area === page && fresh(b) - fresh(a)) || b.coins - a.coins)[0];
   };
 
+  /** The next quest there is to do: the lowest of those that are open. */
+  const nextQuest = () =>
+    IN_ORDER.find(
+      ({ quest, level }) =>
+        level <= player.level &&
+        !player.done.has(quest.id) &&
+        (player.boat || level < 5) &&
+        (quest.exams === undefined || player.rods.has(quest.exams)) &&
+        !(quest.opens && player.rods.has(quest.opens)) &&
+        (quest.needs?.quests ?? []).every((id) => player.done.has(id)),
+    );
+  /** So many minutes of questing. Gives how many of them no line was in the water. */
+  const doQuests = (minutes, part) => {
+    let [left, off] = [minutes, 0];
+    while (left > 1e-9) {
+      player.quest ??= nextQuest() && { ...nextQuest() };
+      const { quest } = player;
+      if (!quest) break;
+      const whole = quest.fishing + quest.other;
+      const share = whole === 0 ? 1 : Math.min(1, left / whole);
+      off += quest.other * share;
+      left -= whole * share;
+      quest.fishing *= 1 - share;
+      quest.other *= 1 - share;
+      if (share < 1) break;
+      finish(quest.quest, part);
+      player.quest = undefined;
+    }
+    part.questing += (minutes - left) / 60;
+    return off;
+  };
+  const finish = ({ id, prize }, part) => {
+    player.done.add(id);
+    player.coins += prize.coins;
+    player.into += prize.xp;
+    part.quests += prize.coins;
+    part.xp.quests += prize.xp;
+    part.done++;
+  };
+
   while (player.level < LEVEL_CAP && hours < until) {
     for (const { rod: id, level, page } of GIVEN) {
       const rod = RODS.find((one) => one.id === id);
@@ -577,7 +652,10 @@ async function climb(
     }
     const enchants = enchantsAt(player.level);
     const open = places.filter(isOpen);
-    await prepare(open, [player.rod, ...player.heatproof], enchants);
+    const hands = [player.rod, ...player.heatproof];
+    const inHand = [...hands, ...enchants].map(({ id }) => id).join(' ') + open.length;
+    if (inHand !== ready) await prepare(open, hands, enchants);
+    ready = inHand;
     const planned = await plannedHours(enchants);
     const page = pageWanted();
     const { place, water } = chooses(
@@ -594,7 +672,7 @@ async function climb(
     now.places.add(place.name);
 
     const sailing = player.boat ? ASSUMED.sailing * STEP : 0;
-    const active = STEP - sailing;
+    const active = Math.max(0, STEP - sailing - doQuests(STEP * 60 * ASSUMED.questing, part) / 60);
     const casts = water.casts * active;
     for (const [id, chance] of water.chances) {
       const before = player.landed.get(id) ?? 0;
@@ -632,10 +710,24 @@ async function climb(
 
     player.coins +=
       fromFish + fromHall + fromFinds + fromTraps + fromWeek - forBait - forFood - forAltar;
-    player.into +=
-      water.xp * active +
-      hall.xp * food.multiplier * hallHours +
-      (traps.xp + nets.xp + jobs.xp) * STEP;
+    const fished = water.xp * active;
+    let besides = hall.xp * food.multiplier * hallHours + (traps.xp + nets.xp) * STEP;
+    // Each place once, as the level for it comes, and each page that is full.
+    FOUND.forEach(({ xp, level }, at) => {
+      if (player.found.has(at) || level > player.level || !player.boat) return;
+      player.found.add(at);
+      besides += xp;
+    });
+    for (const { area } of open) {
+      if (player.pages.has(area) || shareOf(area) < 1) continue;
+      player.pages.add(area);
+      const { baseXp } = FULL.areas.find(({ id }) => id === area);
+      besides += PAGES.get(area).length * baseXp * LEVELS.found.page.perFish;
+    }
+    player.into += fished + besides + jobs.xp * STEP;
+    part.xp.fishing += fished;
+    part.xp.week += jobs.xp * STEP;
+    part.xp.rest += besides;
     part.hours += STEP;
     part.fish += fromFish;
     part.hall += fromHall;
@@ -652,10 +744,7 @@ async function climb(
       player.level++;
     }
     if (player.level > before) {
-      const [had, has] = [prizesBy(before), prizesBy(player.level)];
-      player.coins += has.coins - had.coins;
-      player.into += has.xp - had.xp;
-      part.week += has.coins - had.coins;
+      for (let at = before + 1; at <= player.level; at++) reachedAt.set(at, hours);
       now.opened.push(
         ...unlocksReached(before, player.level, {
           levels: LEVELS,
@@ -682,8 +771,15 @@ async function climb(
     }
 
     for (let goal = nextGoal(); goal && goal.price <= player.coins; goal = nextGoal()) {
-      // Its deed first. Nothing is caught meanwhile, and what else goes on is not counted.
-      if (goal.minutes) hours += goal.minutes / 60;
+      // Its deed first, if it is not done yet. Nothing is caught meanwhile.
+      const deed = IN_ORDER.find(({ quest }) => quest.id === goal.deed);
+      if (deed && !player.done.has(goal.deed)) {
+        const minutes = (deed.fishing + deed.other) / 60;
+        hours += minutes;
+        part.hours += minutes;
+        part.questing += minutes;
+        finish(deed.quest, part);
+      } else if (goal.minutes) hours += goal.minutes / 60;
       player.coins -= goal.price;
       player.owned.add(goal);
       part.spent[goal.sink] += goal.price;
@@ -700,10 +796,15 @@ async function climb(
         });
       }
       if (goal.boat) player.boat = true;
-      if (goal.xp) player.into += goal.xp;
+      if (goal.xp) {
+        player.into += goal.xp;
+        part.xp.rest += goal.xp;
+      }
       if (goal.rod) {
+        player.rods.add(goal.rod.id);
         const { least, perLevel } = LEVELS.found.rod;
         player.into += least + perLevel * goal.rod.level;
+        part.xp.rest += least + perLevel * goal.rod.level;
       }
       if (goal.tank) player.tanks.push(goal.tank);
       bought.push({ at: hours, name: goal.name });
@@ -722,6 +823,8 @@ async function climb(
     log,
     bought,
     mainPath,
+    reachedAt,
+    done: player.done,
     hours,
     coins: player.coins,
     owned: player.owned,
@@ -753,8 +856,62 @@ const players = [
     },
   },
 ];
+if (ONLY === 'quests') {
+  console.table(
+    IN_ORDER.map(({ quest, level, fishing, other, guessed }) => ({
+      quest: quest.id,
+      kind: quest.kind,
+      level,
+      asks: quest.needs?.level ?? '',
+      fishing: fishing.toFixed(1),
+      guessed: guessed.toFixed(1),
+      'all else': other.toFixed(1),
+      XP: quest.prize.xp,
+      coins: quest.prize.coins,
+    })),
+  );
+  process.exit();
+}
 const climbs = [];
 for (const player of players) climbs.push({ ...player, ...(await climb(player)) });
+
+/** Hours that the owner wants the climb to take, by level (`docs/design-bible.md`). */
+const PACE = [15, 35, 60, 100, 300];
+console.log('When each level is reached, in hours.');
+console.table(
+  Object.fromEntries(
+    climbs.map(({ name, reachedAt }) => [
+      name.split(',')[0],
+      Object.fromEntries(PACE.map((level) => [level, reachedAt.get(level)?.toFixed(1)])),
+    ]),
+  ),
+);
+for (const { name, stages } of climbs) {
+  console.log(
+    `\n${name.split(',')[0]}: where XP and coins come from, and the time that goes to quests.`,
+  );
+  console.table(
+    stages.map((part) => {
+      const xp = Object.values(part.xp).reduce((sum, one) => sum + one, 0);
+      const coins = part.fish + part.hall + part.finds + part.traps + part.week + part.quests;
+      return {
+        levels: part.name,
+        hours: part.hours.toFixed(1),
+        'XP an hour': fmt(xp / part.hours),
+        'XP fishing': share(part.xp.fishing, xp),
+        'XP quests': share(part.xp.quests, xp),
+        'XP week': share(part.xp.week, xp),
+        'XP else': share(part.xp.rest, xp),
+        'coins an hour': fmt(coins / part.hours),
+        'coins quests': share(part.quests, coins),
+        'coins aquarium': share(part.hall, coins),
+        'quests done': part.done,
+        'time for quests': share(part.questing, part.hours),
+      };
+    }),
+  );
+}
+if (ONLY === 'pace') process.exit();
 
 console.log(
   `Playing ${ASSUMED.hoursADay} hours a day. Areas after Emberjaw Caldera have no fish yet: what fishing brings there is a target.`,
@@ -764,7 +921,7 @@ for (const { name, stages, been, mainPath, hours, coins, owned, wants } of climb
   console.table(
     stages.map((part) => {
       const spent = Object.values(part.spent).reduce((sum, one) => sum + one, 0);
-      const earned = part.fish + part.hall + part.finds + part.traps + part.week;
+      const earned = part.fish + part.hall + part.finds + part.traps + part.week + part.quests;
       return {
         levels: part.name,
         hours: part.hours.toFixed(1),
@@ -772,10 +929,12 @@ for (const { name, stages, been, mainPath, hours, coins, owned, wants } of climb
         aquarium: fmt(part.hall / part.hours),
         finds: fmt(part.finds / part.hours),
         'traps, nets': fmt(part.traps / part.hours),
-        'week, quests': fmt(part.week / part.hours),
+        'week, requests': fmt(part.week / part.hours),
+        quests: fmt(part.quests / part.hours),
         'coins in': fmt(earned / part.hours),
         'coins out': fmt(spent / part.hours),
         'aquarium share': share(part.hall, earned),
+        'quests share': share(part.quests, earned),
         'left at the end': fmt(part.left),
       };
     }),
@@ -874,7 +1033,7 @@ console.table(
         waits.map(({ name, mainPath }) => {
           const got = mainPath.find((one) => one.rod === rod);
           if (!got?.able) return [name, '-'];
-          const minutes = Math.round((got.at - got.able.at) * 60 - (deedMinutes(rod) ?? 0));
+          const minutes = Math.round((got.at - got.able.at) * 60);
           return [name, `${got.able.level}${minutes > 3 ? `, ${minutes} min` : ''}`];
         }),
       ),
@@ -923,7 +1082,7 @@ tellLooks(
   Object.fromEntries(
     collector.stages.map((part) => [
       part.name,
-      (part.fish + part.hall + part.finds + part.traps + part.week) / part.hours,
+      (part.fish + part.hall + part.finds + part.traps + part.week + part.quests) / part.hours,
     ]),
   ),
 );

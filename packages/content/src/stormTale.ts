@@ -2,7 +2,7 @@ import { onCrown } from './places/stormcrown/at.ts';
 import { BENCH, EYE } from './places/stormcrown/eye.ts';
 import { LEVEL } from './places/stormcrown/shape.ts';
 import { STORM_ERRAND_TITLES, STORM_ERRANDS } from './stormErrands.ts';
-import type { Quest, Title } from './types.ts';
+import type { QuestDraft, Title } from './types.ts';
 
 const { town: TOWN, one: ONE, three: THREE, five: TOP } = LEVEL;
 /** Before the worn half of the bench. */
@@ -21,7 +21,7 @@ const PIM_BY_THE_BENCH = {
  * without a coin, its tale, and the errand about a cat. Every step can be done at any
  * time: what comes with the seventh wave or a strike comes again in under two minutes.
  */
-export const STORM_QUESTS: readonly Quest[] = [
+export const STORM_QUESTS: readonly QuestDraft[] = [
   {
     id: 'ringing-in',
     name: 'Ringing It In',
@@ -64,7 +64,7 @@ export const STORM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6_000, xp: 9_000, gear: 'oilskins' },
+    prize: { gear: 'oilskins' },
   },
   {
     id: 'glass-for-clogs',
@@ -107,7 +107,7 @@ export const STORM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8_000, xp: 12_000, gear: 'glass-clogs' },
+    prize: { gear: 'glass-clogs' },
   },
   {
     id: 'somebody-sat-here',
@@ -301,7 +301,7 @@ export const STORM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 70_000, xp: 60_000, rod: 'count-of-seven-rod' },
+    prize: { rod: 'count-of-seven-rod' },
     leaves: [
       {
         id: 'cup-for-one',
@@ -416,13 +416,13 @@ export const STORM_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 14_000, rod: 'weatherwise-rod' },
+    prize: { rod: 'weatherwise-rod' },
   },
   ...STORM_ERRANDS,
 ];
 
 /** The deed for the Crown Prong, which stands with the others in `deeds.ts`. */
-export const PRONG_DEED: Quest = {
+export const PRONG_DEED: QuestDraft = {
   id: 'hold-it-up',
   name: 'Hold It Up',
   kind: 'deed',
@@ -468,7 +468,6 @@ export const PRONG_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 12_000, xp: 20_000 },
 };
 
 export const STORM_TITLES: readonly Title[] = [

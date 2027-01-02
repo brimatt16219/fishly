@@ -2,7 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { SAND } from './maps/rows.ts';
 import { OPEN_PALM, PALM } from './places/openPalm.ts';
-import type { HiddenPlace, Puzzle, Quest, Title } from './types.ts';
+import type { HiddenPlace, Puzzle, QuestDraft, Title } from './types.ts';
 
 const { sea: palm } = OPEN_PALM;
 
@@ -29,7 +29,7 @@ const LAST_TEETH: readonly (readonly [id: string, x: number, z: number, turn: nu
 ];
 
 /** What is asked for on Emberjaw Caldera, by the rules of `quests.ts`. */
-export const CALDERA_QUESTS: readonly Quest[] = [
+export const CALDERA_QUESTS: readonly QuestDraft[] = [
   {
     id: 'under-the-pillow',
     name: 'Under the Pillow',
@@ -85,7 +85,6 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_400, xp: 2_600 },
   },
   {
     id: 'something-loud',
@@ -137,7 +136,6 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3_200, xp: 3_000 },
   },
   {
     id: 'he-said-hm',
@@ -189,7 +187,7 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 7_000, xp: 6_000, bait: { id: 'eel-strip', count: 20 } },
+    prize: { bait: { id: 'eel-strip', count: 20 } },
   },
   {
     id: 'thirty-teeth',
@@ -231,7 +229,7 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_500, xp: 4_500, bait: { id: 'shore-shrimp', count: 40 } },
+    prize: { bait: { id: 'shore-shrimp', count: 40 } },
   },
   {
     // The lullaby has a second half, and there is a reason why nobody has played it.
@@ -350,7 +348,6 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 18_000, xp: 14_000 },
     leaves: [spot(HAND.x, HAND.z, { id: 'rag-whale', model: 'rag-whale', y: SAND }, -28)],
   },
 ];

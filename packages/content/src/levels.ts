@@ -1,7 +1,9 @@
 import type { Levels } from './types.ts';
 
 /**
- * Level 300 is meant to arrive at roughly 650 hours of active play.
+ * Level 300 is meant to arrive after about 300 hours of play, and level 15 after one. The first
+ * levels were eased in January 2027 (`ease`): no number here may ever ask for more XP again, or
+ * a saved player would lose a level (`climb.test.ts` in packages/shared).
  *
  * `unlocks` holds no more than two to a level. Rods, baits, bags and what a workbench makes
  * say themselves which level they need, and the banner finds them there.
@@ -9,6 +11,7 @@ import type { Levels } from './types.ts';
 export const LEVELS: Levels = {
   cap: 300,
   scale: 135,
+  ease: { least: 0.35, until: 80 },
   unlocks: [
     { level: 8, words: 'Your own aquarium hall' },
     { level: 10, words: 'Your first charm slot' },

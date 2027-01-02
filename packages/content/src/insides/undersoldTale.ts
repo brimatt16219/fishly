@@ -1,5 +1,5 @@
 import { at } from '../maps/quayPlaces.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { MARKET_FLOOR, SMALL_DOOR, STALL_SPOTS } from './undersoldInsides.ts';
 
@@ -261,7 +261,7 @@ export const UNDERSOLD_FOLK: readonly Townsperson[] = [
 ];
 
 /** Each of them wants one odd thing. */
-export const UNDERSOLD_QUESTS: readonly Quest[] = [
+export const UNDERSOLD_QUESTS: readonly QuestDraft[] = [
   {
     id: 'who-is-it',
     name: 'Who Is It',
@@ -302,7 +302,6 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 320 },
   },
   {
     id: 'the-first-one',
@@ -340,7 +339,7 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 350, xp: 380, bait: { id: 'glow-grub', count: 12 } },
+    prize: { bait: { id: 'glow-grub', count: 12 } },
   },
   {
     id: 'a-bow-for-lady-pell',
@@ -376,7 +375,6 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 320, xp: 340 },
   },
   {
     id: 'told-in-confidence',
@@ -412,7 +410,7 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 340, bait: { id: 'warm-rumour', count: 10 } },
+    prize: { bait: { id: 'warm-rumour', count: 10 } },
   },
   {
     id: 'fresh-with-the-lid-on',
@@ -451,7 +449,6 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 360, xp: 360 },
   },
   {
     id: 'it-was-in-one-of-them',
@@ -481,7 +478,6 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 420, xp: 480 },
   },
   {
     id: 'one-with-something-to-say',
@@ -507,7 +503,6 @@ export const UNDERSOLD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 380, xp: 420 },
   },
 ];
 

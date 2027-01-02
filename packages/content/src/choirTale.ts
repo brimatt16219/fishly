@@ -7,7 +7,7 @@ import { SPIRE } from './places/choir/index.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { WAVE_BELL } from './places/stormcrown/harbour.ts';
-import type { PaperMove, Quest, Title } from './types.ts';
+import type { PaperMove, QuestDraft, Title } from './types.ts';
 
 const [ANVIL = { x: 0, z: 0 }] = SLEEPER.anvils;
 const nave = (x: number, z: number) => ({ ...inRoom('choir-nave', x, z), y: HIGH });
@@ -43,7 +43,7 @@ const sound = (
  * and its tale. Every step can be done at any time: what waits for a song waits four
  * minutes at the most.
  */
-export const CHOIR_QUESTS: readonly Quest[] = [
+export const CHOIR_QUESTS: readonly QuestDraft[] = [
   {
     id: 'five-parts',
     name: 'Five Parts of a Suit',
@@ -102,7 +102,7 @@ export const CHOIR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8_000, xp: 12_000, gear: 'canvas-suit' },
+    prize: { gear: 'canvas-suit' },
   },
   {
     id: 'a-bell-that-walks',
@@ -169,7 +169,7 @@ export const CHOIR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 18_000, gear: 'brass-suit' },
+    prize: { gear: 'brass-suit' },
   },
   {
     id: 'the-missing-note',
@@ -371,12 +371,12 @@ export const CHOIR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 140_000, xp: 110_000, rod: 'spare-verse-rod' },
+    prize: { rod: 'spare-verse-rod' },
   },
 ];
 
 /** The deed of the main rod (`deeds.ts`): it wants every pane of its glass sung to. */
-export const ROSE_DEED: Quest = {
+export const ROSE_DEED: QuestDraft = {
   id: 'pane-by-pane',
   name: 'Pane by Pane',
   kind: 'deed',
@@ -415,7 +415,6 @@ export const ROSE_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 20_000, xp: 25_000 },
 };
 
 export const CHOIR_TITLES: readonly Title[] = [

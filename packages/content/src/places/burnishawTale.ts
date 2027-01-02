@@ -1,6 +1,6 @@
 import { ENGINE_FLOOR, ENGINE_ROOM } from '../insides/glassEngine.ts';
 import { inRoom } from '../insides/index.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onBurnishaw, SPOTS } from './burnishaw/at.ts';
 import { COURTESY, STOPS, type StopId } from './burnishaw/shape.ts';
 import { SHOP } from './burnishaw/town.ts';
@@ -218,7 +218,7 @@ export const BURNISHAW_MIRROR = onBurnishaw(SHOP.door.x, SHOP.door.z - 5.4);
 export const BURNISHAW_STAND = onBurnishaw(56.8, 13.6);
 
 /** The tale: a crane that stumbles once a round, and the smallest part of it. */
-const ONE_TOOTH_SHORT: Quest = {
+const ONE_TOOTH_SHORT: QuestDraft = {
   id: TALE,
   name: 'One Tooth Short',
   kind: 'chain',
@@ -375,7 +375,7 @@ const ONE_TOOTH_SHORT: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_500, rod: 'on-the-dot-rod' },
+  prize: { rod: 'on-the-dot-rod' },
 };
 
 const platform = (id: StopId): { x: number; z: number } => {
@@ -387,7 +387,7 @@ const platform = (id: StopId): { x: number; z: number } => {
 };
 
 /** The secret: five stops, and six bells by night. */
-const THE_SIXTH_STOP: Quest = {
+const THE_SIXTH_STOP: QuestDraft = {
   id: SECRET,
   name: 'The Sixth Stop',
   kind: 'riddle',
@@ -453,11 +453,10 @@ const THE_SIXTH_STOP: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 3_500 },
 };
 
 /** What the Glass Engine is for. */
-const A_FULL_HEAD: Quest = {
+const A_FULL_HEAD: QuestDraft = {
   id: STEAM,
   name: 'A Full Head',
   kind: 'riddle',
@@ -539,11 +538,11 @@ const A_FULL_HEAD: Quest = {
       },
     },
   ],
-  prize: { coins: 10_000, xp: 15_000, rod: 'head-of-steam-rod' },
+  prize: { rod: 'head-of-steam-rod' },
 };
 
 /** Goodwin Latch, and what comes down on him. */
-const NOT_KNOWN_HERE: Quest = {
+const NOT_KNOWN_HERE: QuestDraft = {
   id: PARCELS,
   name: 'Not Known Here',
   kind: 'errand',
@@ -605,10 +604,10 @@ const NOT_KNOWN_HERE: Quest = {
       },
     },
   ],
-  prize: { coins: 8_000, xp: 12_500, rod: 'return-to-sender-rod' },
+  prize: { rod: 'return-to-sender-rod' },
 };
 
-export const BURNISHAW_QUESTS: readonly Quest[] = [
+export const BURNISHAW_QUESTS: readonly QuestDraft[] = [
   ONE_TOOTH_SHORT,
   THE_SIXTH_STOP,
   A_FULL_HEAD,

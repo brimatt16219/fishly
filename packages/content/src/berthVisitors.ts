@@ -1,7 +1,7 @@
 import type { YearDay } from './festivalTypes.ts';
 import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
-import type { Quest, Townsperson } from './types.ts';
+import type { QuestDraft, Townsperson } from './types.ts';
 
 /**
  * Who comes to the guest berth of Lanternquay beside Mr Boat, and goes again (task 5.73.9):
@@ -143,7 +143,7 @@ export const VISITOR_FOLK: readonly Townsperson[] = [
 ];
 
 /** One small errand each: they want to see a fish, and keep nothing but the thought of it. */
-export const VISITOR_QUESTS: readonly Quest[] = [
+export const VISITOR_QUESTS: readonly QuestDraft[] = [
   {
     id: 'fuller-bath',
     name: 'A Fuller Bath',
@@ -172,7 +172,7 @@ export const VISITOR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 320, bait: { id: 'shore-shrimp', count: 12 } },
+    prize: { bait: { id: 'shore-shrimp', count: 12 } },
   },
   {
     id: 'seed-carrier',
@@ -201,7 +201,7 @@ export const VISITOR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 220, xp: 300, bait: { id: 'shore-shrimp', count: 12 } },
+    prize: { bait: { id: 'shore-shrimp', count: 12 } },
   },
   {
     id: 'seventh-colour',
@@ -231,6 +231,6 @@ export const VISITOR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 340, xp: 420, bait: { id: 'glow-grub', count: 6 } },
+    prize: { bait: { id: 'glow-grub', count: 6 } },
   },
 ];

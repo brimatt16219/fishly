@@ -899,6 +899,7 @@ export {
   ABOARD,
   BEGINS,
   bellHolds,
+  closedUntil,
   comesNow,
   deedFor,
   drawnOrder,

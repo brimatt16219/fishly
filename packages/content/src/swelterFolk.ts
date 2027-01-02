@@ -1,6 +1,6 @@
 import { onSwelter } from './places/swelter/at.ts';
 import { LEVEL } from './places/swelter/shape.ts';
-import type { HiddenPlace, Quest, Townsperson } from './types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from './types.ts';
 
 const { town: TOWN, low: LOW, court: COURT } = LEVEL;
 
@@ -172,7 +172,7 @@ export const SWELTER_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const SWELTER_QUESTS: readonly Quest[] = [
+export const SWELTER_QUESTS: readonly QuestDraft[] = [
   {
     // Shows whoever has just landed the way up, and what the rain does.
     id: 'how-was-it-up-there',
@@ -219,7 +219,7 @@ export const SWELTER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_500, xp: 3_000, bait: { id: 'glow-grub', count: 20 } },
+    prize: { bait: { id: 'glow-grub', count: 20 } },
   },
 ];
 

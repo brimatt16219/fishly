@@ -1,7 +1,7 @@
-import type { Quest } from '../types.ts';
+import type { QuestDraft } from '../types.ts';
 
 /** What the people of the small places ask for (`quests.ts`). */
-export const ISLES_QUESTS: readonly Quest[] = [
+export const ISLES_QUESTS: readonly QuestDraft[] = [
   {
     id: 'what-fell-today',
     name: 'What Fell Today',
@@ -42,7 +42,7 @@ export const ISLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 420, xp: 450, bait: { id: 'glow-grub', count: 10 } },
+    prize: { bait: { id: 'glow-grub', count: 10 } },
   },
   {
     id: 'something-to-put-in-it',
@@ -71,7 +71,7 @@ export const ISLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 150, xp: 250, bait: { id: 'lugworm', count: 10 }, trap: 'wicker-pot' },
+    prize: { bait: { id: 'lugworm', count: 10 }, trap: 'wicker-pot' },
   },
   {
     id: 'the-long-rope',
@@ -113,7 +113,7 @@ export const ISLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 600, xp: 700, bait: { id: 'peeler-crab', count: 15 } },
+    prize: { bait: { id: 'peeler-crab', count: 15 } },
   },
   // The net is lent the moment this is taken (`MOTHS.quest`), and never asked back.
   {
@@ -121,6 +121,8 @@ export const ISLES_QUESTS: readonly Quest[] = [
     name: 'A Borrowed Net',
     kind: 'errand',
     giver: 'eudora',
+    // Five Colours waits for it, and its rod is for this level.
+    needs: { level: 15 },
     ask: [
       'You are holding a rod in a wood. Either you are lost, or you want bait that nobody sells.',
       'Take one of my nets. Bring me three moths, any three, so I can see that you do it gently.',
@@ -143,7 +145,7 @@ export const ISLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 250, xp: 400, bait: { id: 'dusk-moth', count: 5 } },
+    prize: { bait: { id: 'dusk-moth', count: 5 } },
   },
   {
     id: 'five-colours',
@@ -191,6 +193,6 @@ export const ISLES_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 1600, rod: 'mothwing-rod' },
+    prize: { rod: 'mothwing-rod' },
   },
 ];

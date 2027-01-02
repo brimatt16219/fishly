@@ -526,7 +526,7 @@ The price is shown beside the gain, always, before and after it is taken. None i
 | Rude Awakening | Luck +30, Shiny and Blessed 3 times as often | Calm -16 | stats { luck 30, calm -16 }; shiny 3; blessed 3 | `gearOf`, `rollVariant` | +34/+2 c-7 ; +35/+4 | +30/-1 c-13 ; +32/+3 | +25/-4 c-17 ; +27/0 | +17/-6 c-13 ; +17/-4 | own |
 | Haste and Waste | Lure +26 | Fish about 15% lighter | stats { lure 26 }; heavier 0.65 | `gearOf`, `rollWeight` | +6/+24 ; +12/+31 | +5/+24 ; +14/+35 | +8/+27 ; +19/+41 | +8/+28 ; +17/+39 | own |
 | Labour of Love | XP +60% | Lure -12 | xp 1.6; stats { lure -12 } | `catchXp`, `gearOf` | -8/+47 ; -10/+44 | -8/+47 ; -11/+43 | -9/+46 ; -12/+41 | -10/+45 ; -12/+41 | own |
-| Bull at a Gate | Lure +12. Every move pulls a fish in, if you are on it | Calm -20 | strike { chance 1, seconds 0.8 }; stats { lure 12, calm -20 } | `createFishPath`, `stepReel`, `gearOf` | +19/+19 c-4 ; +15/+15 | +18/+16 c-7 ; +15/+15 | +20/+17 c-10 ; +18/+17 | +31/+30 c-5 ; +27/+27 | Rage |
+| Bull at a Gate | Lure +12 (+14 since 2027-01-02). Every move pulls a fish in, if you are on it | Calm -20 | strike { chance 1, seconds 0.8 }; stats { lure 12, calm -20 } | `createFishPath`, `stepReel`, `gearOf` | +19/+19 c-4 ; +15/+15 | +18/+16 c-7 ; +15/+15 | +20/+17 c-10 ; +18/+17 | +31/+30 c-5 ; +27/+27 | Rage |
 | Fool's Gold | Coats 3 times as often | XP -20% | coats 3; xp 0.8 | `gearOf`, `catchXp` | +30/-20 ; +30/-20 | +29/-20 ; +30/-20 | +22/-20 ; +22/-20 | +22/-20 ; +22/-20 | own |
 
 **For the second slot: the Star Relic (8)**

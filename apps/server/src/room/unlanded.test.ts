@@ -87,6 +87,8 @@ describe('the Unlanded', () => {
     // The page is never told which it was.
     expect(JSON.stringify(page.heard[ROOM.unlanded])).not.toContain(RARE);
     expect(await take(page)).toEqual({ type: 'card', is: 'taken' });
+    // Whoever has only just begun gets the quest as well.
+    expect([...page.seat.quests.taken].map(({ quest }) => quest)).toContain(UNLANDED.quest);
     expect(await take(page)).toEqual({ type: 'refused', problem: 'none' });
     await lose(page, EPIC);
     expect(page.count(ROOM.unlanded, 'card')).toBe(2);

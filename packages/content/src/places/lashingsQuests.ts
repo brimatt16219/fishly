@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Title } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title } from '../types.ts';
 import { inSea, KEEL, LEVEL, onShip, QUAY, SHAPE } from './lashings/at.ts';
 import { type WreckId, wreckAngle } from './lashings/ships.ts';
 
@@ -8,7 +8,7 @@ const on = (id: WreckId, u: number, v: number) => inSea(onShip(wreckAngle(id)).a
 const KEEL_END = 8 * SHAPE.keelson.long;
 
 /** What the town asks for: once round it, down with a grab, and after a map. */
-export const LASHINGS_QUESTS: readonly Quest[] = [
+export const LASHINGS_QUESTS: readonly QuestDraft[] = [
   {
     id: 'three-corks',
     name: 'Three Corks',
@@ -55,7 +55,7 @@ export const LASHINGS_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 260, bait: { id: 'shore-shrimp', count: 12 } },
+    prize: { bait: { id: 'shore-shrimp', count: 12 } },
   },
   {
     id: 'up-she-comes',
@@ -103,7 +103,7 @@ export const LASHINGS_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 340, xp: 360, bait: { id: 'ships-biscuit', count: 20 } },
+    prize: { bait: { id: 'ships-biscuit', count: 20 } },
   },
   {
     id: 'four-corners',
@@ -153,7 +153,7 @@ export const LASHINGS_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_100, xp: 1_200, bait: { id: 'ships-biscuit', count: 30 } },
+    prize: { bait: { id: 'ships-biscuit', count: 30 } },
   },
 ];
 

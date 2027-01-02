@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { LODE_GROUND, LODESTONE_AT, LODESTONE_SHAPE } from './lodestoneRock.ts';
 
 /**
@@ -78,7 +78,7 @@ export const LODESTONE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const LODESTONE_QUESTS: readonly Quest[] = [
+export const LODESTONE_QUESTS: readonly QuestDraft[] = [
   {
     id: PASSING,
     name: 'Just Passing',
@@ -157,7 +157,7 @@ export const LODESTONE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 7500, xp: 7800, bait: { id: 'peeler-crab', count: 18 } },
+    prize: { bait: { id: 'peeler-crab', count: 18 } },
   },
   {
     id: BUTTON,
@@ -226,7 +226,7 @@ export const LODESTONE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8000, xp: 8200, bait: { id: 'silver-minnow', count: 18 } },
+    prize: { bait: { id: 'silver-minnow', count: 18 } },
   },
 ];
 

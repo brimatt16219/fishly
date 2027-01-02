@@ -16,6 +16,8 @@ const at = (x: number, z: number) => {
   const [toX, toZ] = turned(x, z);
   return { x: place.x + toX, z: place.z + toZ };
 };
+/** Past every level that a tale here asks for. */
+const FAR = { xp: 5_000_000 };
 const beside = (page: Page, person: string) => {
   const one = TOWNSFOLK.people.find(({ id }) => id === person);
   if (!one) throw new Error(`No ${person}`);
@@ -45,9 +47,12 @@ describe('the tale of what he held', () => {
   const tale = 'something-to-hold';
 
   it('goes on for everybody who is there when he is sung to sleep, and for nobody far away', async () => {
-    const singer = await pages.join('singer');
-    const listener = await pages.join('listener');
-    const absent = await pages.join('absent');
+    // His tale asks for the level of the Caldera.
+    const keys = ['held-singer', 'held-listener', 'held-absent'] as const;
+    for (const key of keys) await pages.player(key, key, FAR);
+    const singer = await pages.join(keys[0]);
+    const listener = await pages.join(keys[1]);
+    const absent = await pages.join(keys[2]);
     for (const page of [singer, listener, absent]) {
       beside(page, 'barnaby');
       await page.ask(ROOM.quest, { type: 'take', quest: tale }, 'quests');

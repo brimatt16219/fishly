@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import {
   OVER_THE_GATE,
@@ -163,13 +163,15 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const UNLANDED_QUESTS: readonly Quest[] = [
+export const UNLANDED_QUESTS: readonly QuestDraft[] = [
   // The card begins it, wherever its player stands (`apps/server/src/room/Unlanded.ts`).
   {
     id: UNLANDED_QUEST,
     name: 'This Big',
     kind: 'main',
     giver: 'hodge',
+    // A fish gets away at any level, and the card begins it there and then.
+    needs: { level: 1 },
     ask: ['Did you lose one? Then you have a card. Everybody has a card.'],
     steps: [
       {
@@ -198,7 +200,6 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 600 },
   },
   {
     id: 'a-very-thin-line',
@@ -260,7 +261,6 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1200, xp: 1600 },
     leaves: [
       {
         id: 'true-size',

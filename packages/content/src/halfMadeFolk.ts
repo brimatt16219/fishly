@@ -1,7 +1,7 @@
 import { HALF_MADE } from './halfMade.ts';
 import { LAWN } from './maps/rows.ts';
 import { HALF_AT, HALF_SPOTS } from './places/halfMadeIsland.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who has to do with the Half-Made Island (task 5.117.4): the surveyor, who has measured
@@ -74,7 +74,7 @@ export const HALF_MADE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const HALF_MADE_QUESTS: readonly Quest[] = [
+export const HALF_MADE_QUESTS: readonly QuestDraft[] = [
   {
     id: HANDS,
     name: 'Many Hands',
@@ -139,7 +139,7 @@ export const HALF_MADE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1500, xp: 1700, bait: { id: 'silver-minnow', count: 10 } },
+    prize: { bait: { id: 'silver-minnow', count: 10 } },
   },
 ];
 

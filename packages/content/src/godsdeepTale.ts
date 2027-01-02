@@ -2,7 +2,7 @@ import { HIGH, LOW, TRAY } from './insides/godsdeepInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, SOUNDINGS } from './places/godsdeep/index.ts';
-import type { GatherPart, Quest, Title } from './types.ts';
+import type { GatherPart, QuestDraft, Title } from './types.ts';
 
 const spot = (id: string, room: string, x: number, z: number, y: number = LOW) => ({
   id,
@@ -18,7 +18,7 @@ const depth = (id: string, goal: string, habitat: string): GatherPart => ({
 });
 
 /** The tale of the Godsdeep (task 5.27). Nobody is ever woken, and nothing in it is an end. */
-export const GODSDEEP_QUESTS: readonly Quest[] = [
+export const GODSDEEP_QUESTS: readonly QuestDraft[] = [
   {
     id: 'how-deep-is-it',
     name: 'How Deep Is It',
@@ -197,12 +197,12 @@ export const GODSDEEP_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 190_000, xp: 150_000, rod: 'not-today-rod' },
+    prize: { rod: 'not-today-rod' },
   },
 ];
 
 /** The deed of the main rod (`deeds.ts`): it is a light, and wants to be left on. */
-export const NIGHT_DEED: Quest = {
+export const NIGHT_DEED: QuestDraft = {
   id: 'a-light-left-on',
   name: 'A Light Left On',
   kind: 'deed',
@@ -255,7 +255,6 @@ export const NIGHT_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 26_000, xp: 32_000 },
 };
 
 export const GODSDEEP_TITLES: readonly Title[] = [

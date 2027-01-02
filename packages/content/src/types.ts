@@ -1291,10 +1291,16 @@ export interface OwnMoveRules {
   gift?: { seconds: number; parts: number };
 }
 
-/** XP from level L to L+1 is `scale * (L + L * L / 100)`, rounded. */
+/** XP from level L to L+1 is `scale * (L + L * L / 100)`, times what `ease` leaves of it, rounded. */
 export interface Levels {
   cap: number;
   scale: number;
+  /**
+   * The first levels ask for less: for this share of it at the very beginning, rising smoothly
+   * to all of it at level `until`. It may be eased further and never made steeper: a player's
+   * level is worked out from their XP, and nobody may lose one.
+   */
+  ease: { least: number; until: number };
   /**
    * What reaching a level opens, besides rods, which say their own level.
    * A level gives nothing else: no coins or items (design bible, section 7).
@@ -2889,6 +2895,14 @@ export interface Quest {
   /** What stands in the world from then on, for whoever has finished it. */
   leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }
+
+/**
+ * A quest as it is written down. Its coins and its XP are worked out from its level and its
+ * length, and if it pays well so is the level it asks for, where it says none (`questWorth.ts`).
+ */
+export type QuestDraft = Omit<Quest, 'prize'> & {
+  prize?: Omit<QuestPrize, 'coins' | 'xp'>;
+};
 
 /**
  * Things standing in the world that a player turns or strikes. Each player has

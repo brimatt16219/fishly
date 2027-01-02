@@ -1,5 +1,5 @@
 import { at } from './maps/quayPlaces.ts';
-import type { Quest, Title } from './types.ts';
+import type { QuestDraft, Title } from './types.ts';
 
 /** The first errands with something to show, to wait for, to ask of several people and to keep still for. */
 
@@ -7,7 +7,7 @@ const STATUES = at.guilds();
 /** The last boards of the old quay, over open water. */
 const QUAY_END = at.pier(-0.1, 18.6);
 
-export const NOTICING_QUESTS: readonly Quest[] = [
+export const NOTICING_QUESTS: readonly QuestDraft[] = [
   {
     id: 'still-wet',
     name: 'Still Wet',
@@ -73,7 +73,7 @@ export const NOTICING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 500, xp: 550, bait: { id: 'glow-grub', count: 10 } },
+    prize: { bait: { id: 'glow-grub', count: 10 } },
   },
   {
     id: 'nobody-in-particular',
@@ -179,7 +179,7 @@ export const NOTICING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 380, xp: 420, bait: { id: 'lugworm', count: 15 } },
+    prize: { bait: { id: 'lugworm', count: 15 } },
   },
   {
     id: 'the-old-stick',
@@ -257,7 +257,7 @@ export const NOTICING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 320, bait: { id: 'shore-shrimp', count: 15 } },
+    prize: { bait: { id: 'shore-shrimp', count: 15 } },
   },
 ];
 

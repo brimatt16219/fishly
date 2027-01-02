@@ -15,3 +15,6 @@ Thumbs.db
 tools/models/out/
 tools/models/.venv/
 __pycache__/
+
+# What the balance tools have played already (tools/balance/kept.mjs)
+tools/balance/.kept/

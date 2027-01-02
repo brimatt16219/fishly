@@ -86,6 +86,13 @@ export function mayTake(
   return (needs?.quests ?? []).every((id) => recordOf(records, id)?.done);
 }
 
+/** The level a quest waits for, if that is all that keeps a player from taking it. */
+export function closedUntil(quest: Quest, standing: QuestStanding): number | undefined {
+  const level = quest.needs?.level;
+  if (level === undefined || standing.level >= level) return undefined;
+  return mayTake(quest, { ...standing, level }) ? level : undefined;
+}
+
 /** Whether a task takes something from the player that they would have to find again: fish or coins. */
 const takes = (task: QuestTask): boolean =>
   task.by === 'bring' || (task.by === 'talk' && (task.coins ?? 0) > 0);
