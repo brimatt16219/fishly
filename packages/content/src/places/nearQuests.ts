@@ -1,5 +1,5 @@
 import { ROCK } from '../maps/rows.ts';
-import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft, Rod } from '../types.ts';
 import { STACK_AT } from './crookgable/at.ts';
 import { SNUFFED_LIGHT_AT } from './hollowkeel/at.ts';
 import { OPEN_PALM, PALM } from './openPalm.ts';
@@ -7,7 +7,7 @@ import { OPEN_PALM, PALM } from './openPalm.ts';
 const light = SNUFFED_LIGHT_AT;
 
 /** What is asked for on the Near Isles, by the rules of `quests.ts`. */
-export const NEAR_QUESTS: readonly Quest[] = [
+export const NEAR_QUESTS: readonly QuestDraft[] = [
   {
     id: 'about-to-stop',
     name: 'About to Stop',
@@ -47,7 +47,7 @@ export const NEAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 120, xp: 180, bait: { id: 'lugworm', count: 10 } },
+    prize: { bait: { id: 'lugworm', count: 10 } },
   },
   {
     // The first heat-proof rod, free (decided by the owner, 2026-12-23).
@@ -79,7 +79,7 @@ export const NEAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 250, xp: 900, rod: 'pothook-rod' },
+    prize: { rod: 'pothook-rod' },
   },
   {
     // Fills the lamp of the Snuffed Light, for this player for good (`isles.ts`).
@@ -138,7 +138,6 @@ export const NEAR_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 200, xp: 350 },
   },
 ];
 

@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { CHEST, inChest } from './bellows.ts';
 
 /** Who works in the Bellows. Every line must be true of the game, as in `townsfolk.ts`. */
@@ -48,7 +48,7 @@ export const BELLOWS_FOLK: readonly Townsperson[] = [
 ];
 
 /** What is asked for in the Bellows, by the rules of `quests.ts`. */
-export const BELLOWS_QUESTS: readonly Quest[] = [
+export const BELLOWS_QUESTS: readonly QuestDraft[] = [
   {
     id: 'say-ninety-nine',
     name: 'Say Ninety-Nine',
@@ -107,7 +107,7 @@ export const BELLOWS_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2500, xp: 4500, rod: 'held-breath-rod' },
+    prize: { rod: 'held-breath-rod' },
   },
 ];
 

@@ -1,5 +1,5 @@
 import { MOSS, onMoss } from '../maps/highMoss.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from '../types.ts';
 import { FEN_AT, FLOOR, LANDING, LITTLE_BOAT, TOP_SHELF } from './fenInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -89,7 +89,7 @@ export const KITCHEN_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const FEN_TALE: readonly Quest[] = [
+export const FEN_TALE: readonly QuestDraft[] = [
   {
     // What is put up on the shelf in the past is there now: the kitchen in both of its times.
     id: 'the-house-under-the-kettle',
@@ -217,7 +217,6 @@ export const FEN_TALE: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3_600, xp: 2_600 },
     leaves: [
       {
         id: 'sailing',
@@ -266,7 +265,7 @@ export const FEN_TALE: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_400, xp: 1_600, bait: { id: 'glow-grub', count: 15 } },
+    prize: { bait: { id: 'glow-grub', count: 15 } },
   },
   {
     id: 'put-by',
@@ -324,7 +323,7 @@ export const FEN_TALE: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_600, xp: 1_700, bait: { id: 'goldleaf-minnow', count: 4 } },
+    prize: { bait: { id: 'goldleaf-minnow', count: 4 } },
   },
 ];
 

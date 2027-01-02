@@ -5,7 +5,7 @@ import { SHOP_AT } from '../places/hollowkeel/row.ts';
 import { DIGGER_CAMP } from '../places/hollowkeel/sands.ts';
 import { SHIPS_BELL } from '../places/hollowkeel/ship.ts';
 import shape from '../places/hollowkeel.json' with { type: 'json' };
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { KEEL_FLOOR, NEST_GLASS, SLATE } from './hollowkeelInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -254,7 +254,7 @@ export const KEEL_FOLK: readonly Townsperson[] = [
  * nobody asked, a table for two, a fish out of the rain and a bell. It ends with the
  * mate, who gives the half of a rod that he has kept, and the half that she sent.
  */
-const PORT_OR_STARBOARD: Quest = {
+const PORT_OR_STARBOARD: QuestDraft = {
   id: TALE,
   name: 'Port or Starboard',
   kind: 'chain',
@@ -402,10 +402,10 @@ const PORT_OR_STARBOARD: Quest = {
       },
     },
   ],
-  prize: { coins: 900, xp: 1_400, rod: 'compromise-rod' },
+  prize: { rod: 'compromise-rod' },
 };
 
-const NOBODYS_IN: Quest = {
+const NOBODYS_IN: QuestDraft = {
   id: 'nobodys-in',
   name: "Nobody's In",
   kind: 'errand',
@@ -471,10 +471,9 @@ const NOBODYS_IN: Quest = {
       },
     },
   ],
-  prize: { coins: 350, xp: 520 },
 };
 
-const ELEVEN_MAPS: Quest = {
+const ELEVEN_MAPS: QuestDraft = {
   id: 'eleven-maps',
   name: 'Eleven Maps',
   kind: 'errand',
@@ -517,10 +516,9 @@ const ELEVEN_MAPS: Quest = {
       },
     },
   ],
-  prize: { coins: 420, xp: 600 },
 };
 
-const NAVIGATION_BY_FISH: Quest = {
+const NAVIGATION_BY_FISH: QuestDraft = {
   id: 'navigation-by-fish',
   name: 'Navigation by Fish',
   kind: 'errand',
@@ -547,13 +545,12 @@ const NAVIGATION_BY_FISH: Quest = {
       },
     },
   ],
-  prize: { coins: 520, xp: 700 },
 };
 
 const OPEN_GRAVE = { x: -44.8, z: -50.6 } as const;
 
 /** The secret of the hill: the one grave that nobody asks about. It begins by itself, at night. */
-const THIRTEENTH: Quest = {
+const THIRTEENTH: QuestDraft = {
   id: 'the-thirteenth-grave',
   name: 'The Thirteenth Grave',
   kind: 'riddle',
@@ -613,10 +610,9 @@ const THIRTEENTH: Quest = {
       },
     },
   ],
-  prize: { coins: 600, xp: 900 },
 };
 
-export const KEEL_QUESTS: readonly Quest[] = [
+export const KEEL_QUESTS: readonly QuestDraft[] = [
   PORT_OR_STARBOARD,
   NOBODYS_IN,
   ELEVEN_MAPS,

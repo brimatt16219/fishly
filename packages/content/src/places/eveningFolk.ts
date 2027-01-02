@@ -1,5 +1,5 @@
 import { LAWN } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { EVENING_AT } from './crookgable/at.ts';
 
 /**
@@ -152,7 +152,7 @@ export const EVENING_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const EVENING_QUESTS: readonly Quest[] = [
+export const EVENING_QUESTS: readonly QuestDraft[] = [
   {
     id: GAP,
     name: 'A Gap in the Tune',
@@ -214,7 +214,7 @@ export const EVENING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 300, xp: 420, bait: { id: 'glow-grub', count: 10 } },
+    prize: { bait: { id: 'glow-grub', count: 10 } },
   },
   {
     id: LAST,
@@ -289,7 +289,7 @@ export const EVENING_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 380, xp: 520, bait: { id: 'peeler-crab', count: 12 } },
+    prize: { bait: { id: 'peeler-crab', count: 12 } },
   },
 ];
 

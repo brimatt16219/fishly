@@ -1,6 +1,6 @@
 import { LAWN } from '../maps/rows.ts';
 import { DULLSTONE_AT } from '../places/dullstone.ts';
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { FLAT_ONE, GEODE_FLOOR } from './geode.ts';
 import { inRoom } from './index.ts';
 
@@ -81,7 +81,7 @@ export const GEODE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const GEODE_QUESTS: readonly Quest[] = [
+export const GEODE_QUESTS: readonly QuestDraft[] = [
   {
     id: TALE,
     name: 'Nothing to Remark',
@@ -165,7 +165,7 @@ export const GEODE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6200, xp: 6200, bait: { id: 'silver-minnow', count: 16 } },
+    prize: { bait: { id: 'silver-minnow', count: 16 } },
   },
 ];
 

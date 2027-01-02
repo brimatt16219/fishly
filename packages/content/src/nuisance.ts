@@ -1,7 +1,7 @@
 import type { DaftRules } from './askTypes.ts';
 import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
-import type { Quest, Title, Townsperson } from './types.ts';
+import type { QuestDraft, Title, Townsperson } from './types.ts';
 
 const QUEST = 'nobody-at-the-door';
 
@@ -188,7 +188,7 @@ export const DOORMAN: readonly Townsperson[] = [
   },
 ];
 
-export const DOORMAN_QUESTS: readonly Quest[] = [
+export const DOORMAN_QUESTS: readonly QuestDraft[] = [
   {
     id: QUEST,
     name: 'Nobody at the Door',
@@ -249,7 +249,7 @@ export const DOORMAN_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 260, xp: 300, bait: { id: 'bread-crust', count: 20 } },
+    prize: { bait: { id: 'bread-crust', count: 20 } },
   },
 ];
 

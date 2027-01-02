@@ -1,5 +1,5 @@
 import { LISTENERS } from '../gracefall.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onGracefall } from './gracefall/at.ts';
 
 /**
@@ -173,7 +173,7 @@ export const GRACEFALL_MIRROR = onGracefall(5, 52.6);
 export const GRACEFALL_STAND = onGracefall(13.6, 53);
 
 /** The tale: who was it that never answered? */
-const REGRETS_ONLY: Quest = {
+const REGRETS_ONLY: QuestDraft = {
   id: TALE,
   name: 'Regrets Only',
   kind: 'chain',
@@ -334,7 +334,7 @@ const REGRETS_ONLY: Quest = {
       },
     },
   ],
-  prize: { coins: 14_000, xp: 20_000, rod: 'shall-we-rod' },
+  prize: { rod: 'shall-we-rod' },
 };
 
 /** Under each statue's feet a line is cut, to be read only while nobody stands on it. */
@@ -352,7 +352,7 @@ const UNDER_THEM: readonly string[] = [
 ];
 
 /** The secret: ten plinths and six who stand on them. What somebody hides under their feet is for whoever does not stare. */
-const NOBODY_STOOD_HERE: Quest = {
+const NOBODY_STOOD_HERE: QuestDraft = {
   id: SECRET,
   name: 'Nobody Stood Here',
   kind: 'riddle',
@@ -420,11 +420,10 @@ const NOBODY_STOOD_HERE: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000 },
 };
 
 /** Somebody is in all of the pictures who was not asked, and has nobody's face. */
-const ONE_TOO_MANY: Quest = {
+const ONE_TOO_MANY: QuestDraft = {
   id: FACE,
   name: 'One Too Many',
   kind: 'riddle',
@@ -506,10 +505,14 @@ const ONE_TOO_MANY: Quest = {
       },
     },
   ],
-  prize: { coins: 11_000, xp: 16_000, rod: 'pretender-rod' },
+  prize: { rod: 'pretender-rod' },
 };
 
-export const GRACEFALL_QUESTS: readonly Quest[] = [REGRETS_ONLY, NOBODY_STOOD_HERE, ONE_TOO_MANY];
+export const GRACEFALL_QUESTS: readonly QuestDraft[] = [
+  REGRETS_ONLY,
+  NOBODY_STOOD_HERE,
+  ONE_TOO_MANY,
+];
 
 export const GRACEFALL_RODS: readonly Rod[] = [
   // Every one of them has a number.

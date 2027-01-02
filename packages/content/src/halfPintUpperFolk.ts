@@ -1,6 +1,6 @@
 import { inRoom } from './insides/index.ts';
 import { SHUT_BEACH, SHUT_LANDS, SHUT_SAND, SHUT_SPOTS } from './insides/shutBeachInside.ts';
-import type { Flight, HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { Flight, HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Who has to do with the Corks and with the wrong turn of the Half-Pint (task 5.123.4): Effie
@@ -52,7 +52,7 @@ export const HALF_PINT_UPPER_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const HALF_PINT_UPPER_QUESTS: readonly Quest[] = [
+export const HALF_PINT_UPPER_QUESTS: readonly QuestDraft[] = [
   {
     id: 'pass-it-on',
     name: 'Pass It On',
@@ -102,7 +102,6 @@ export const HALF_PINT_UPPER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 5000, xp: 8000 },
   },
   {
     id: 'shut-till-june',
@@ -193,7 +192,6 @@ export const HALF_PINT_UPPER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8000, xp: 11_000 },
   },
 ];
 

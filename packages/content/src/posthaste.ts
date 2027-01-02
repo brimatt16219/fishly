@@ -1,7 +1,7 @@
 import { at } from './maps/quayPlaces.ts';
 import { LAWN } from './maps/rows.ts';
 import { QUAY_WATER } from './passengers.ts';
-import type { Quest, Title, Townsperson } from './types.ts';
+import type { QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * Posthaste, a snail and an explorer (task 5.105): the hero who comes home with one. He left the
@@ -52,7 +52,7 @@ export const POSTHASTE: readonly Townsperson[] = [
   },
 ];
 
-export const POSTHASTE_QUESTS: readonly Quest[] = [
+export const POSTHASTE_QUESTS: readonly QuestDraft[] = [
   {
     id: POSTHASTE_QUEST,
     name: 'The Voyage of Posthaste',
@@ -218,7 +218,6 @@ export const POSTHASTE_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 520, xp: 620 },
   },
 ];
 

@@ -1620,7 +1620,7 @@ From `tools/balance/pacing.mjs`, for active play only:
 - The last area opens at about 430 hours.
 - The level cap of 300 arrives at about 645 hours for a player who only fishes. The aquarium's XP shortens that a great deal: see the economy script in section 11.
 - Collections continue past 1,000 hours (see mastery below).
-- XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
+- XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly. Since 2027-01-01 the first levels ask for less: 40% of it at level 1, rising smoothly to all of it at level 80 (`LEVELS.ease`). It may be eased further, and never made steeper.
 
 The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. Since task 4.13 which fish bites, its weight and its coats are worked out exactly and only the fight is played, so every number is good to about 1%, and the script says how good. For Lanternquay's 17 fish:
 
@@ -2550,7 +2550,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Decided (2026-12-22, later the same day):**
   - One relic gives one enchant. The new one takes the place of the last for good: a rod does not remember what it had, and nothing is carried to the next rod.
   - The altar is made in the manner of Fisch's two altars, the Keepers' Altar and the Statue of Sovereignty, with Fishly's own names, looks and place. The first enchant is at level 30.
-  - The climb to level 300 may get shorter by what gear, traps, weekly tasks and enchants add. The XP levels ask for stays as it is.
+  - The climb to level 300 may get shorter by what gear, traps, weekly tasks and enchants add. What XP the levels ask for stayed as it was until the owner eased the first 80 on 2027-01-01.
   - Crafting and crab traps take over every idea on Fisch's own pages about them that fits, with names of our own: crafted rods too, none better than the best rod sold at its level; traps are made once and kept, and can hold a Shiny at the plain odds. Nets cannot.
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
@@ -4430,9 +4430,9 @@ Rules:
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
 
-### Balancing the quests (decided 2026-12-29, not built)
+### Balancing the quests (decided 2026-12-29, built with task 5.147)
 
-The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Proposed: each asks for the level of its place, with a line that says to come back later; what they pay stays. `pnpm economy` pays them out without the time they take, so its hours up to level 95 are far too few.
+The quests are balanced once the big islands and their quests are final, not before. About 48 quests that pay 2,000 XP or more name no need of their own. Some are exams, which ask for the rod; the others are open to a beginner who sails there, and _Or Thereabouts_ pays 26,000 XP where the levels 1 to 15 take 15,500 in all. Now each asks for the level of its place, and what they pay is worked out by rule: see "Quests and the climb" below.
 
 ### What the economy script shows (task 2.17, taken again in 4.13)
 

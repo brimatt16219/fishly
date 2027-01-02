@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { UNMOVED_AT, UNMOVED_LAST, UNMOVED_SHAPE, UNMOVED_Y } from './theUnmoved.ts';
 
 /**
@@ -86,7 +86,7 @@ export const UNMOVED_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const UNMOVED_QUESTS: readonly Quest[] = [
+export const UNMOVED_QUESTS: readonly QuestDraft[] = [
   {
     id: WALK,
     name: 'After You, Madam',
@@ -168,7 +168,7 @@ export const UNMOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6000, xp: 6200, bait: { id: 'silver-minnow', count: 16 } },
+    prize: { bait: { id: 'silver-minnow', count: 16 } },
   },
   {
     id: LAST,
@@ -238,7 +238,7 @@ export const UNMOVED_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 7000, xp: 7000, bait: { id: 'glow-grub', count: 18 } },
+    prize: { bait: { id: 'glow-grub', count: 18 } },
   },
 ];
 

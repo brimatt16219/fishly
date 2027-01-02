@@ -1,7 +1,7 @@
 import type { DriftRules } from './driftTypes.ts';
 import shapes from './places/lanternDrift.json' with { type: 'json' };
 import { DRIFT_HALF, DRIFT_WAY } from './planned.ts';
-import type { Corner, DeckPiece, DeckPost, HiddenPlace, Quest, Title } from './types.ts';
+import type { Corner, DeckPiece, DeckPost, HiddenPlace, QuestDraft, Title } from './types.ts';
 
 type Spot = readonly [x: number, y: number, z: number];
 
@@ -129,7 +129,7 @@ export const LANTERN_DRIFT: DriftRules = {
   ],
 };
 
-export const DRIFT_QUESTS: readonly Quest[] = [
+export const DRIFT_QUESTS: readonly QuestDraft[] = [
   {
     id: ERRAND,
     name: 'One Street Long',
@@ -181,7 +181,7 @@ export const DRIFT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9000, xp: 9500, bait: { id: 'silver-minnow', count: 16 } },
+    prize: { bait: { id: 'silver-minnow', count: 16 } },
   },
 ];
 

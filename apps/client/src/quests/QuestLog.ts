@@ -9,6 +9,7 @@ import {
   INSIDE_ROOMS,
   LAMP_ROUND,
   LONG_WAY_DOWN,
+  laterLine,
   MOTHS,
   NINEPENNY_LINE,
   ONCE_GIFTS,
@@ -40,6 +41,7 @@ import {
   type BagFish,
   bellHolds,
   type CaseView,
+  closedUntil,
   dayOf,
   freshPuzzle,
   holdsNow,
@@ -438,6 +440,19 @@ export class QuestLog {
     return this.options.quests.filter((quest) => !quest.starts && mayTake(quest, standing));
   }
 
+  /** The quests of people the player has met that wait for nothing but a level, the next one first. */
+  closed(): { quest: Quest; level: number }[] {
+    if (!this.heard) return [];
+    const standing = this.standing();
+    return this.options.quests
+      .flatMap((quest) => {
+        if (quest.starts || !this.met.has(quest.giver)) return [];
+        const level = closedUntil(quest, standing);
+        return level === undefined ? [] : [{ quest, level }];
+      })
+      .sort((a, b) => a.level - b.level);
+  }
+
   /** The quests finished, and how many of the game's days ago each was; and those under way, by id. */
   get days(): { done: Map<string, number>; doing: string[] } {
     const now = this.options.now() + this.clockOffset;
@@ -490,14 +505,21 @@ export class QuestLog {
   soon(person: string): string[] {
     if (!this.heard) return [];
     const standing = this.standing();
-    return this.options.quests.flatMap((quest) =>
-      quest.giver === person &&
-      quest.soon !== undefined &&
-      !this.taken.some((one) => one.quest === quest) &&
-      !mayTake(quest, standing)
-        ? [quest.soon]
-        : [],
+    const theirs = this.options.quests.filter(
+      (quest) =>
+        quest.giver === person &&
+        !this.taken.some((one) => one.quest === quest) &&
+        !mayTake(quest, standing),
     );
+    const said = theirs.flatMap(({ soon }) => soon ?? []);
+    // And the level of the next one, unless they have named that one in their own words.
+    const [next] = theirs
+      .filter(({ starts }) => !starts)
+      .flatMap((quest) => ({ quest, level: closedUntil(quest, standing) ?? 0 }))
+      .filter(({ level }) => level > 0)
+      .sort((a, b) => a.level - b.level);
+    if (!next || said.some((line) => line.split(/\D+/).includes(String(next.level)))) return said;
+    return [...said, laterLine(next.quest.id, next.level)];
   }
 
   /** How things stand with somebody who asks for fish. Undefined for anybody else. */

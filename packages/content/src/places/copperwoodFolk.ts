@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { COPPER_GROUND, COPPERWOOD_AT, COPPERWOOD_SHAPE } from './copperwood.ts';
 
 /**
@@ -79,7 +79,7 @@ export const COPPERWOOD_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const COPPERWOOD_QUESTS: readonly Quest[] = [
+export const COPPERWOOD_QUESTS: readonly QuestDraft[] = [
   {
     id: TUNE,
     name: 'A Note Ahead',
@@ -135,7 +135,7 @@ export const COPPERWOOD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 8500, xp: 9000, bait: { id: 'silver-minnow', count: 18 } },
+    prize: { bait: { id: 'silver-minnow', count: 18 } },
   },
   {
     id: TWICE,
@@ -186,7 +186,7 @@ export const COPPERWOOD_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9000, xp: 9500, bait: { id: 'glow-grub', count: 20 } },
+    prize: { bait: { id: 'glow-grub', count: 20 } },
   },
 ];
 

@@ -1,4 +1,4 @@
-import type { PaperMove, Quest, Rod } from './types.ts';
+import type { PaperMove, QuestDraft, Rod } from './types.ts';
 
 /**
  * The trials at the reel, one in each large town (task 5.118.2), and the four rods of the
@@ -87,7 +87,7 @@ export const PAPER_WAYS = {
   BETWEEN_DRUMS,
 } as const;
 
-export const TRIALS: readonly Quest[] = [
+export const TRIALS: readonly QuestDraft[] = [
   {
     id: 'hands-in-your-pockets',
     name: 'Hands in Your Pockets',
@@ -135,7 +135,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 220, xp: 320 },
   },
   {
     id: 'as-things-roll',
@@ -183,7 +182,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 700, xp: 900 },
   },
   {
     id: 'every-other-second',
@@ -232,7 +230,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2_000, xp: 2_600 },
   },
   {
     id: 'when-the-hammer-falls',
@@ -280,7 +277,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6_000, xp: 6_500 },
   },
   {
     id: 'no-hook-at-all',
@@ -328,7 +324,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 9_000 },
   },
   {
     id: 'a-steady-tray',
@@ -376,7 +371,6 @@ export const TRIALS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 1_800, xp: 2_200 },
   },
 ];
 

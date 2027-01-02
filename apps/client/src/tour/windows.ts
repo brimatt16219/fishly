@@ -201,6 +201,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     now: () => Date.now(),
   });
   log.set(player.quests);
+  // A beginner who has met everybody: the book lists all that is still closed to them.
+  if (!isFull) for (const { id } of TOWNSFOLK.people) log.greeted(id);
   const [card, otherCard] = guildCards;
   const longestFish = [...FISH].sort((a, b) => b.name.length - a.name.length)[0];
   const privacy = {

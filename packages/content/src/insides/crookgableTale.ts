@@ -2,7 +2,7 @@ import { LEVEL, onCrookgable } from '../places/crookgable/at.ts';
 import { WATCH_BOX } from '../places/crookgable/quay.ts';
 import { CISTERN, ROOF_STALL } from '../places/crookgable/slates.ts';
 import { TOWER } from '../places/crookgable/story.ts';
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { BOOK, CITY_FLOOR, CITY_STALLS, MARK, THIRD_CHAIR } from './crookgableInsides.ts';
 import { inRoom } from './index.ts';
 
@@ -318,7 +318,7 @@ export const CITY_FOLK: readonly Townsperson[] = [
 ];
 
 /** The first job: a fish with something in it, past the only man who looks. */
-const A_FISH_FOR_NOBODY: Quest = {
+const A_FISH_FOR_NOBODY: QuestDraft = {
   id: 'a-fish-for-nobody',
   name: 'A Fish for Nobody',
   kind: 'errand',
@@ -373,13 +373,12 @@ const A_FISH_FOR_NOBODY: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 4_500 },
 };
 
 const PARCEL_AT = { x: -73.6, z: -24.4 } as const;
 
 /** The second: something that Tamsin Rook has never had, for somebody who never gets it. */
-const A_PARCEL: Quest = {
+const A_PARCEL: QuestDraft = {
   id: 'nobody-asks',
   name: 'Nobody Asks',
   kind: 'errand',
@@ -442,14 +441,13 @@ const A_PARCEL: Quest = {
       },
     },
   ],
-  prize: { coins: 4_000, xp: 6_000 },
 };
 
 /** Beside a lamp on the way over the roofs, from the lowest to the last. */
 const lamp = (id: string, x: number, y: number, z: number) => ({ id, ...onCrookgable(x, z), y });
 
 /** The third: over the roofs at night. It ends with the mark, which opens the market for good. */
-const THE_WAY_OVER: Quest = {
+const THE_WAY_OVER: QuestDraft = {
   id: MARK,
   name: 'The Way Over',
   kind: 'errand',
@@ -510,14 +508,13 @@ const THE_WAY_OVER: Quest = {
       },
     },
   ],
-  prize: { coins: 5_000, xp: 7_500 },
 };
 
 /**
  * The tale of the guild: somebody sells names to the Watch. What ties the three jobs together
  * is all in it: the key out of the fish, the purple ink, and the way over the roofs.
  */
-const THE_QUIET_HANDS: Quest = {
+const THE_QUIET_HANDS: QuestDraft = {
   id: TALE,
   name: 'The Quiet Hands',
   kind: 'chain',
@@ -667,11 +664,11 @@ const THE_QUIET_HANDS: Quest = {
       },
     },
   ],
-  prize: { coins: 12_000, xp: 14_000, rod: 'softshoe-rod' },
+  prize: { rod: 'softshoe-rod' },
 };
 
 /** The secret: the lamp in the top window. Nobody lights it, and this does not say who does. */
-const THE_TENTH_FLOOR: Quest = {
+const THE_TENTH_FLOOR: QuestDraft = {
   id: SECRET,
   name: 'The Tenth Floor',
   kind: 'riddle',
@@ -746,11 +743,10 @@ const THE_TENTH_FLOOR: Quest = {
       },
     },
   ],
-  prize: { coins: 4_000, xp: 5_000 },
 };
 
 /** She dyes nothing in this one: she takes the look of a fish, and gives the fish back. */
-const THE_SAME_IN_GREY: Quest = {
+const THE_SAME_IN_GREY: QuestDraft = {
   id: 'the-same-in-grey',
   name: 'The Same, in Grey',
   kind: 'errand',
@@ -816,10 +812,10 @@ const THE_SAME_IN_GREY: Quest = {
       },
     },
   ],
-  prize: { coins: 12_000, xp: 16_000, rod: 'likewise-rod' },
+  prize: { rod: 'likewise-rod' },
 };
 
-export const CITY_QUESTS: readonly Quest[] = [
+export const CITY_QUESTS: readonly QuestDraft[] = [
   A_FISH_FOR_NOBODY,
   A_PARCEL,
   THE_WAY_OVER,

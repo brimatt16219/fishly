@@ -529,6 +529,32 @@ describe('steps to show, wait, gather and keep still, in the room', () => {
   }, 60_000);
 });
 
+describe('a quest that asks for a level', () => {
+  const closed = CONTENT.quests.find(({ id }) => id === 'a-light-that-answers');
+  const level = closed?.needs?.level ?? 0;
+  const standing = (at: number) => ({ level: at, visited: [], rods: [] });
+
+  it('is not given to anybody under it, whatever their page asks', () => {
+    const quests = new Quests(CONTENT, () => 1, { quests: [], requests: [] });
+    expect(level).toBeGreaterThan(1);
+    expect(quests.take('a-light-that-answers', standing(level - 1))).toBeUndefined();
+    expect(quests.stepOf('a-light-that-answers')).toBeUndefined();
+    expect(quests.take('a-light-that-answers', standing(level))).toBeDefined();
+  });
+
+  it('goes on where it was under way before it asked, and what is done stays done', () => {
+    const quests = new Quests(CONTENT, () => 1, {
+      quests: [
+        { ...newQuest('a-light-that-answers'), step: 1 },
+        { ...newQuest('supper-for-six'), done: true },
+      ],
+      requests: [],
+    });
+    expect(quests.stepOf('a-light-that-answers')?.step).toBe(closed?.steps[1]);
+    expect(quests.take('supper-for-six', standing(300))).toBeUndefined();
+  });
+});
+
 describe('a puzzle half solved', () => {
   const asked = (quest: string, found: string[] = []) =>
     new Quests(CONTENT, () => 1, {

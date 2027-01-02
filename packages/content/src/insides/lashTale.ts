@@ -4,7 +4,7 @@ import { onShip } from '../places/lashings/at.ts';
 import { wreckAngle } from '../places/lashings/ships.ts';
 import { onQuarterholm } from '../places/quarterholm.ts';
 import type { Say } from '../talkTypes.ts';
-import type { HiddenPlace, Quest, QuestSpot, Title, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, QuestSpot, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { BILL, CABINS, HOLD, LOCK_SPOTS, LONG_TABLE, THIRTEENTH } from './lashInsides.ts';
 
@@ -458,7 +458,7 @@ const ask = (person: string, goal: string, ...lines: string[]) => ({
 });
 const HOW = 'And how would you know that?';
 
-export const LASH_TALES: readonly Quest[] = [
+export const LASH_TALES: readonly QuestDraft[] = [
   {
     id: 'thirteen-plates',
     name: 'Thirteen Plates',
@@ -579,7 +579,7 @@ export const LASH_TALES: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 800, xp: 850, bait: { id: 'shore-shrimp', count: 20 } },
+    prize: { bait: { id: 'shore-shrimp', count: 20 } },
   },
   {
     id: 'owing',
@@ -759,7 +759,7 @@ export const LASH_TALES: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 13_013, xp: 11_000, rod: 'long-splice-rod' },
+    prize: { rod: 'long-splice-rod' },
     leaves: [
       {
         id: 'captains-supper',

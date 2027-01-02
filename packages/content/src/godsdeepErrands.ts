@@ -3,7 +3,7 @@ import { HEM } from './insides/godsdeepLater.ts';
 import { inRoom } from './insides/index.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { BOOK, CAGE, SOUNDINGS } from './places/godsdeep/index.ts';
-import type { PaperMove, Quest, QuestSpot, Title } from './types.ts';
+import type { PaperMove, QuestDraft, QuestSpot, Title } from './types.ts';
 
 /**
  * What came to the Godsdeep with its second round: the wrinkle that is a draught, a coin
@@ -39,7 +39,7 @@ const TURNS_OVER: readonly PaperMove[] = [
   [0.44, 0.5],
 ];
 
-export const GODSDEEP_ERRANDS: readonly Quest[] = [
+export const GODSDEEP_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'a-wrinkle',
     name: 'A Wrinkle',
@@ -110,7 +110,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 14_000, xp: 20_000 },
   },
   {
     id: 'the-first-coin',
@@ -215,7 +214,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 13_000, xp: 19_000 },
   },
   {
     id: 'one-rivet-left-over',
@@ -317,7 +315,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 13_000, xp: 19_000 },
   },
   {
     id: 'without-waking-it',
@@ -362,7 +359,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 18_000 },
   },
   {
     id: 'once-round-soundings',
@@ -406,7 +402,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 11_000, xp: 16_000 },
   },
   {
     id: 'before-it-sinks',
@@ -438,7 +433,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 16_000, xp: 22_000 },
   },
   {
     id: 'kindly-disregard',
@@ -713,7 +707,6 @@ export const GODSDEEP_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 38_000, xp: 46_000 },
   },
 ];
 

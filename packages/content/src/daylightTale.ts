@@ -4,7 +4,7 @@ import { inRoom } from './insides/index.ts';
 import { BRUSHWORK_AT } from './places/brushworkCove.ts';
 import { onDaylight } from './places/oldDaylight/at.ts';
 import { LEVEL } from './places/oldDaylight/shape.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from './types.ts';
+import type { HiddenPlace, QuestDraft, Title, Townsperson } from './types.ts';
 
 /**
  * The people of Old Daylight who came after the first three (`daylightFolk.ts`), the tale
@@ -219,7 +219,7 @@ export const DAYLIGHT_MORE_FOLK: readonly Townsperson[] = [
   },
 ];
 
-export const DAYLIGHT_QUESTS: readonly Quest[] = [
+export const DAYLIGHT_QUESTS: readonly QuestDraft[] = [
   {
     id: 'the-thirteenth-place',
     name: 'The Thirteenth Place',
@@ -421,7 +421,7 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 70_000, xp: 60_000, rod: 'elder-rod' },
+    prize: { rod: 'elder-rod' },
   },
   {
     id: 'one-leg-more',
@@ -477,7 +477,7 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 16_000, xp: 14_000, bait: { id: 'amber-fly', count: 15 } },
+    prize: { bait: { id: 'amber-fly', count: 15 } },
   },
   {
     id: 'a-quieter-kettle',
@@ -531,7 +531,6 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 4_000, xp: 6_000 },
   },
   {
     id: 'three-hats',
@@ -592,7 +591,6 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 5_000, xp: 6_500 },
   },
   {
     id: 'and-one-more',
@@ -631,7 +629,6 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 3_500, xp: 5_000 },
   },
   {
     // The scholar's one evening. He has had their bones for a lifetime, and has never seen one.
@@ -735,12 +732,12 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 6_000, xp: 8_000, bait: { id: 'amber-fly', count: 8 } },
+    prize: { bait: { id: 'amber-fly', count: 8 } },
   },
 ];
 
 /** The deed for Amberline, which stands with the others in `deeds.ts`. */
-export const AMBERLINE_DEED: Quest = {
+export const AMBERLINE_DEED: QuestDraft = {
   id: 'the-last-piece',
   name: 'The Last Piece',
   kind: 'deed',
@@ -803,7 +800,6 @@ export const AMBERLINE_DEED: Quest = {
       },
     },
   ],
-  prize: { coins: 8_000, xp: 16_000 },
 };
 
 export const DAYLIGHT_HIDDEN: readonly HiddenPlace[] = [

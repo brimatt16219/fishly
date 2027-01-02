@@ -1,4 +1,4 @@
-import type { HiddenPlace, Quest, Rod, Townsperson } from '../types.ts';
+import type { HiddenPlace, QuestDraft, Rod, Townsperson } from '../types.ts';
 import { LEVEL, onRosewater, SPOTS } from './rosewater/at.ts';
 import { ROSES, SHOP } from './rosewater/town.ts';
 
@@ -207,7 +207,7 @@ export const ROSE_COUNTER = onRosewater(SHOP.door.x, SHOP.door.z + 0.6);
 export const ROSE_MIRROR = onRosewater(SHOP.x - 5, SHOP.door.z + 0.4);
 
 /** The tale of the city: a light washed pale, and what it takes to make it rose again. */
-const A_LIGHT_FOR_THE_CANALS: Quest = {
+const A_LIGHT_FOR_THE_CANALS: QuestDraft = {
   id: TALE,
   name: 'A Light for the Canals',
   kind: 'chain',
@@ -362,11 +362,11 @@ const A_LIGHT_FOR_THE_CANALS: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 12_000, rod: 'one-for-each-rod' },
+  prize: { rod: 'one-for-each-rod' },
 };
 
 /** The secret: at night a window is lit in the tower in the water, and dark in the other. */
-const WHAT_THE_WATER_SHOWS: Quest = {
+const WHAT_THE_WATER_SHOWS: QuestDraft = {
   id: SECRET,
   name: 'What the Water Shows',
   kind: 'riddle',
@@ -432,11 +432,10 @@ const WHAT_THE_WATER_SHOWS: Quest = {
       },
     },
   ],
-  prize: { coins: 3_000, xp: 3_500 },
 };
 
 /** What the ones below do all night, and nobody up here has ever been asked to. */
-const THE_OTHER_BALL: Quest = {
+const THE_OTHER_BALL: QuestDraft = {
   id: DANCE,
   name: 'The Other Ball',
   kind: 'riddle',
@@ -512,11 +511,11 @@ const THE_OTHER_BALL: Quest = {
       },
     },
   ],
-  prize: { coins: 9_000, xp: 14_000, rod: 'slow-waltz-rod' },
+  prize: { rod: 'slow-waltz-rod' },
 };
 
 /** Hector Boom has had an idea, and nobody to tell it to. */
-const THE_EVENING_GUN: Quest = {
+const THE_EVENING_GUN: QuestDraft = {
   id: GUN,
   name: 'The Evening Gun',
   kind: 'errand',
@@ -578,10 +577,10 @@ const THE_EVENING_GUN: Quest = {
       },
     },
   ],
-  prize: { coins: 8_000, xp: 12_000, rod: 'evening-gun-rod' },
+  prize: { rod: 'evening-gun-rod' },
 };
 
-export const ROSE_QUESTS: readonly Quest[] = [
+export const ROSE_QUESTS: readonly QuestDraft[] = [
   A_LIGHT_FOR_THE_CANALS,
   WHAT_THE_WATER_SHOWS,
   THE_OTHER_BALL,

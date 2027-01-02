@@ -2,7 +2,7 @@ import { DARK_LAMPS } from './choirQuarters.ts';
 import { HIGH, LOW } from './insides/choirInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { ORCHARD_AT as orchard } from './places/windfallOrchard.ts';
-import type { Quest, QuestStep, Title } from './types.ts';
+import type { QuestDraft, QuestStep, Title } from './types.ts';
 
 /**
  * What came to the Sunken Choir with its second half (task 5.25): the five dark lamps of
@@ -38,7 +38,7 @@ const quarter = (
 
 const ROUND_LEVEL = 180;
 
-export const CHOIR_ERRANDS: readonly Quest[] = [
+export const CHOIR_ERRANDS: readonly QuestDraft[] = [
   {
     id: 'who-put-out-the-lamps',
     name: 'Who Put Out the Lamps',
@@ -179,7 +179,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 24_000, xp: 32_000 },
   },
   {
     id: 'just-leaving',
@@ -263,7 +262,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
   {
     id: 'number-eight',
@@ -390,7 +388,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 11_000, xp: 16_000 },
   },
   {
     id: 'autumn-two-jars',
@@ -479,7 +476,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 10_000, xp: 15_000 },
   },
   {
     id: 'both-ends-of-a-note',
@@ -568,7 +564,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 12_000, xp: 18_000 },
   },
   {
     id: 'on-one-breath',
@@ -612,7 +607,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 9_000, xp: 14_000 },
   },
   {
     id: 'half-a-breath',
@@ -644,7 +638,6 @@ export const CHOIR_ERRANDS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 14_000, xp: 20_000 },
   },
 ];
 

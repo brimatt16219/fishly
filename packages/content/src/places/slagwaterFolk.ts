@@ -1,4 +1,4 @@
-import type { Bobber, HiddenPlace, Quest, Townsperson } from '../types.ts';
+import type { Bobber, HiddenPlace, QuestDraft, Townsperson } from '../types.ts';
 import { CUT, inCut } from './slagwaterCut.ts';
 
 /** Who lives at Slagwater Cut. Every line must be true of the game, as in `townsfolk.ts`. */
@@ -46,7 +46,7 @@ export const SLAGWATER_FOLK: readonly Townsperson[] = [
 ];
 
 /** What is asked for at Slagwater Cut, by the rules of `quests.ts`. The first needs no rod for lava. */
-export const SLAGWATER_QUESTS: readonly Quest[] = [
+export const SLAGWATER_QUESTS: readonly QuestDraft[] = [
   {
     id: 'a-step-away',
     name: 'A Step Away',
@@ -75,7 +75,6 @@ export const SLAGWATER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 900, xp: 1400 },
   },
   {
     id: 'while-it-grins',
@@ -106,7 +105,7 @@ export const SLAGWATER_QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 2200, xp: 3500, bait: { id: 'goldleaf-minnow', count: 5 } },
+    prize: { bait: { id: 'goldleaf-minnow', count: 5 } },
   },
 ];
 
