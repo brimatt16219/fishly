@@ -22,7 +22,7 @@
 //
 // `pnpm economy pace` prints only how the climb goes, and `pnpm economy quests` every quest with
 // its level, minutes and prize. What was played stays on the disk (`kept.mjs`), so that a run
-// after a change to prices or prizes takes seconds.
+// after a change to prices or prizes takes a minute or two, and only the first of all several.
 //
 // `pnpm economy 2 xp` puts the enchants on the rod that bring most XP, in place of
 // those that bring coins, and `pnpm economy 2 none` plays without any.
@@ -74,7 +74,7 @@ import {
   unlocksReached,
   variantPrices,
 } from '../../packages/shared/src/index.ts';
-import { playKept } from './kept.mjs';
+import { keep, playKept } from './kept.mjs';
 import { tellLooks } from './looks.mjs';
 import { hourOf, PLACES, watersOf } from './places.mjs';
 import { NOTHING } from './play.mjs';
@@ -269,9 +269,8 @@ function altarIn(level) {
 }
 
 /** An average fish out of a trap, or of a haul: its coins and its XP. */
-const caught = new Map();
 function averageOf(key, roll) {
-  if (!caught.has(key)) {
+  return keep(key, () => {
     let [coins, xp, count] = [0, 0, 0];
     for (let number = 0; number < 1200; number++) {
       const fish = roll(number);
@@ -282,9 +281,8 @@ function averageOf(key, roll) {
       xp += fish.xp;
       count++;
     }
-    caught.set(key, { coins: coins / count, xp: xp / count });
-  }
-  return caught.get(key);
+    return { coins: coins / count, xp: xp / count };
+  });
 }
 
 /** The best of a kind of thing that the bench makes by a level. */
@@ -360,6 +358,8 @@ const FULL = {
   ],
 };
 const speciesById = new Map(FULL.fish.map((species) => [species.id, species]));
+/** The fish on each page of the book. */
+const PAGES = new Map(FULL.areas.map(({ id }) => [id, pageOf(FULL.fish, id)]));
 
 /** What a hall with these tanks earns an hour, with a fish of each species landed, each in the smallest tank with room. */
 function hallWith(tankIds, landed) {
@@ -550,9 +550,11 @@ async function climb(
   let hall = { coins: 0, xp: 0 };
   let hallAge = 1;
   let hours = 0;
+  /** The places, rods and enchants that were last made ready. */
+  let ready = '';
 
   const shareOf = (areaId) => {
-    const local = pageOf(FULL.fish, areaId);
+    const local = PAGES.get(areaId);
     return (
       local.filter((species) => (player.landed.get(species.id) ?? 0) >= 1).length / local.length
     );
@@ -650,7 +652,10 @@ async function climb(
     }
     const enchants = enchantsAt(player.level);
     const open = places.filter(isOpen);
-    await prepare(open, [player.rod, ...player.heatproof], enchants);
+    const hands = [player.rod, ...player.heatproof];
+    const inHand = [...hands, ...enchants].map(({ id }) => id).join(' ') + open.length;
+    if (inHand !== ready) await prepare(open, hands, enchants);
+    ready = inHand;
     const planned = await plannedHours(enchants);
     const page = pageWanted();
     const { place, water } = chooses(
@@ -717,7 +722,7 @@ async function climb(
       if (player.pages.has(area) || shareOf(area) < 1) continue;
       player.pages.add(area);
       const { baseXp } = FULL.areas.find(({ id }) => id === area);
-      besides += pageOf(FULL.fish, area).length * baseXp * LEVELS.found.page.perFish;
+      besides += PAGES.get(area).length * baseXp * LEVELS.found.page.perFish;
     }
     player.into += fished + besides + jobs.xp * STEP;
     part.xp.fishing += fished;

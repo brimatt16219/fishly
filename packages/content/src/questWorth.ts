@@ -414,9 +414,9 @@ interface Pay {
   coins: number;
 }
 const STAGES: readonly Stage[] = [
-  { level: 1, play: { xp: 5_000, coins: 3_000 }, times: { xp: 0.3, coins: 0.5 } },
-  { level: 15, play: { xp: 9_000, coins: 6_000 }, times: { xp: 1.5, coins: 2.2 } },
-  { level: 35, play: { xp: 13_000, coins: 11_000 }, times: { xp: 0.8, coins: 1.8 } },
+  { level: 1, play: { xp: 5_000, coins: 3_000 }, times: { xp: 0.4, coins: 0.6 } },
+  { level: 15, play: { xp: 9_000, coins: 6_000 }, times: { xp: 1.5, coins: 3.4 } },
+  { level: 35, play: { xp: 13_000, coins: 11_000 }, times: { xp: 0.8, coins: 2.4 } },
   { level: 60, play: { xp: 19_000, coins: 22_000 }, times: { xp: 0.42, coins: 1.05 } },
   { level: 95, play: { xp: 30_000, coins: 45_000 }, times: { xp: 0.72, coins: 1.4 } },
   { level: 135, play: { xp: 45_000, coins: 70_000 }, times: { xp: 3.3, coins: 5 } },

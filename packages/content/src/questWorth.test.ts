@@ -69,7 +69,7 @@ describe('what a quest pays', () => {
     if (!first) throw new Error('It has no step');
     expect(pay({ steps: [...quest.steps, ...quest.steps] })).toBeGreaterThan(pay({}));
     expect(pay({ kind: 'riddle' })).toBeGreaterThan(pay({ kind: 'errand' }));
-    const hidden = quest.steps.map((step) => ({ ...step, hidden: true }));
+    const hidden = quest.steps.map((step) => ({ ...step, hidden: true as const }));
     expect(pay({ steps: hidden })).toBeGreaterThan(pay({}));
     expect(pay({ needs: { level: 200 } })).toBeGreaterThan(pay({ needs: { level: 100 } }));
   });

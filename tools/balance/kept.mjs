@@ -2,7 +2,7 @@
 //
 // Most changes that `pnpm economy` is run for are to a price or a prize, and then not one
 // fight goes another way: playing them all again took most of its minutes. A result is kept
-// under the rules it came from: all of the game data that a cast can read, and the text of
+// under the rules it came from: all of the game data that a cast can read, what was worn, and the text of
 // every file that decides one. Change a fish, a rod, a rule or the reel and nothing kept fits
 // any more, so it is played anew. `KEPT=no pnpm economy` plays everything in any case.
 
@@ -13,8 +13,9 @@ import { playAll } from './play.mjs';
 
 const FOLDER = new URL('./.kept/', import.meta.url);
 const SHARED = new URL('../../packages/shared/src/', import.meta.url);
-/** Of the game data, what no cast and no fight looks at. */
+/** Of the game data, what no cast and no fight looks at. An enchant comes with the job that wears it. */
 const APART = new Set([
+  'enchants',
   'quests',
   'puzzles',
   'answers',
@@ -67,6 +68,16 @@ const keyOf = (job, sure) =>
     .update(JSON.stringify([job, sure]))
     .digest('hex')
     .slice(0, 20);
+
+/** Something else worked out of the same rules, by a name that says all that it hangs on. */
+export function keep(name, work) {
+  const key = `own ${name}`;
+  if (!kept.has(key)) {
+    kept.set(key, work());
+    isNew = true;
+  }
+  return kept.get(key);
+}
 
 /** As `playAll`, for what is not kept yet. */
 export async function playKept(jobs, sure) {

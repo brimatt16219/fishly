@@ -11,7 +11,7 @@ import type { Levels } from './types.ts';
 export const LEVELS: Levels = {
   cap: 300,
   scale: 135,
-  ease: { least: 0.4, until: 80 },
+  ease: { least: 0.35, until: 80 },
   unlocks: [
     { level: 8, words: 'Your own aquarium hall' },
     { level: 10, words: 'Your first charm slot' },

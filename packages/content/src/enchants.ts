@@ -319,9 +319,9 @@ export const ENCHANTS: readonly Enchant[] = [
     id: 'bull-at-a-gate',
     name: 'Bull at a Gate',
     pool: 'bargain',
-    words: 'Lure +12. Every move pulls a fish in, if you are on it',
+    words: 'Lure +14. Every move pulls a fish in, if you are on it',
     cost: 'Calm -20',
-    gives: { strike: { chance: 1, seconds: 0.8 }, stats: { lure: 12, calm: -20 } },
+    gives: { strike: { chance: 1, seconds: 0.8 }, stats: { lure: 14, calm: -20 } },
   },
   {
     id: 'fools-gold',
