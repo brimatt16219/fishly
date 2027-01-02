@@ -1,5 +1,4 @@
-import { MOMENT_LOOKS, OLD_MOMENTS, RODS } from '@fishly/content';
-import { CONTENT } from '@fishly/content/secret';
+import { MOMENT_LOOKS, OLD_MOMENTS, REEL_RULES, RODS } from '@fishly/content';
 import { NO_HELP, reelSetup, startReel, stepReel } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { lookSounds } from '../audio/lookSounds';
@@ -15,7 +14,7 @@ function played(id: string) {
   const moments = (rod.gives?.moments ?? []).map((one) =>
     one.kind === 'wisps' ? { ...one, left: one.most } : one,
   );
-  const setup = reelSetup(1, rod.stats, CONTENT.reel, { ...NO_HELP, moments });
+  const setup = reelSetup(1, rod.stats, REEL_RULES, { ...NO_HELP, moments });
   const state = startReel(setup);
   const told: { kind: string; n: number }[] = [];
   const pictures = new Set<string>();

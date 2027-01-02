@@ -13,28 +13,28 @@ export const OLD_MOMENTS: Readonly<Record<string, readonly RodMoment[]>> = {
   'wishribbon-rod': [
     { kind: 'ribbons', look: 'wish', every: 2.6, crosses: 1.8, seconds: 1, stops: 0.8 },
   ],
-  'spillway-rod': [{ kind: 'pours', look: 'spate', lasts: 3, seconds: 0.4 }],
+  'spillway-rod': [{ kind: 'pours', look: 'spate', lasts: 3, seconds: 0.28 }],
   'pothook-rod': [
-    { kind: 'works', look: 'ladle', holds: 2.6, seconds: 0.7, stops: 0.3, slows: 1.6 },
+    { kind: 'works', look: 'ladle', holds: 2.6, seconds: 0.4, stops: 0.3, slows: 0.5 },
   ],
   'reefheart-rod': [
-    { kind: 'lamps', look: 'coral', count: 6, each: 0.5, seconds: 0.9, stops: 0.8 },
+    { kind: 'lamps', look: 'coral', count: 6, each: 0.5, seconds: 0.75, stops: 0.6 },
   ],
   'bogoak-rod': [{ kind: 'stains', look: 'bogwater', grows: 5, seconds: 0.6 }],
-  'strayfire-rod': [{ kind: 'wisps', look: 'strays', most: 5, seconds: 0.055 }],
+  'strayfire-rod': [{ kind: 'wisps', look: 'strays', most: 5, seconds: 0.041 }],
   'ferrypole-rod': [
     { kind: 'poles', look: 'ferry', every: 2.4, pushes: 0.16, takes: 0.25, seconds: 0.6 },
   ],
   'toothpick-rod': [{ kind: 'pricks', look: 'pins', rests: 1.5, seconds: 0.6, stops: 0.5 }],
-  'tenth-lamp-rod': [{ kind: 'foresees', look: 'lamplight', from: 0.6, ahead: 0.6, seconds: 0.35 }],
+  'tenth-lamp-rod': [{ kind: 'foresees', look: 'lamplight', from: 0.6, ahead: 0.6, seconds: 0.28 }],
   'ithmere-rod': [{ kind: 'masks', look: 'faces', each: 1.2, quick: 0.4, seconds: 0.7 }],
-  'quickmatch-rod': [{ kind: 'echo', look: 'trail', lags: 0.5, seconds: 0.08 }],
+  'quickmatch-rod': [{ kind: 'echo', look: 'trail', lags: 0.8, seconds: 0.03 }],
   'moonrake-rod': [{ kind: 'works', look: 'rake', holds: 2.4, seconds: 0.65, stops: 0.6 }],
   'cradlerail-rod': [{ kind: 'works', look: 'cradle', holds: 2, seconds: 0.6, stops: 1.5 }],
   'hundredheat-rod': [
     { kind: 'works', look: 'whiteheat', holds: 2.2, seconds: 0.6, stops: 0.4, slows: 1 },
   ],
-  'orrowen-rod': [{ kind: 'works', look: 'hush', holds: 3, seconds: 0.2, stops: 0.7 }],
+  'orrowen-rod': [{ kind: 'works', look: 'hush', holds: 3, seconds: 0.1, stops: 0.4 }],
   'slowfrost-rod': [
     { kind: 'closes', look: 'icing', holds: 2.6, to: 0.26, seconds: 0, stops: 1.4, frosts: 0.1 },
   ],

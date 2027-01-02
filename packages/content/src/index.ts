@@ -328,6 +328,14 @@ export {
 } from './gearTypes.ts';
 export { GEMS, type GemRules, type GemSeam } from './gems.ts';
 export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
+export {
+  GIFT_SIGNS,
+  type GiftSign,
+  OWN_SCENES,
+  SIGN_TIMES,
+  type SignTime,
+  type SignVoice,
+} from './giftSigns.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export {
   type CarryCourse,
