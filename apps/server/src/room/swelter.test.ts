@@ -64,7 +64,9 @@ describe('the river of Swelter', () => {
 
 describe('How Was It Up There?', () => {
   it('sends whoever has landed up to the temple, and pays nothing before the river has been fished', async () => {
-    const page = await pages.join('sent-up');
+    // Far enough for Swelter.
+    await pages.player('sent-up-there', undefined, { xp: 5_000_000 });
+    const page = await pages.join('sent-up-there');
     const quest = 'how-was-it-up-there';
     const ask = (request: QuestRequest, ...types: string[]) =>
       page.ask(ROOM.quest, request, ...types);

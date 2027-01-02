@@ -89,7 +89,8 @@ describe('a saved player in the room', () => {
     await store.changeCoins(player.id, 500, 'test');
     await store.buyItem(player.id, 'rod', 'quayside-rod', 500);
     const first = await join('saving-test-key');
-    expect(first.welcome.standing).toMatchObject({ level: 1, species: 0 });
+    // What they own already has brought a little XP.
+    expect(first.welcome.standing).toMatchObject({ level: 2, species: 0 });
     const name = first.name();
     change(first.server, first.room.sessionId, { type: 'catch', fish: sprat });
     change(first.server, first.room.sessionId, { type: 'rod', rodId: 'quayside-rod' });

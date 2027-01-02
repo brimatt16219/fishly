@@ -243,7 +243,8 @@ describe('the Dawdler in the room', () => {
   }, 20_000);
 
   it('has somebody aboard who can be talked to there and nowhere else', async () => {
-    await pages.player('shell-caller-by');
+    // Far enough for the errand.
+    await pages.player('shell-caller-by', undefined, { xp: 5_000_000 });
     const page = await pages.join('shell-caller-by');
     const [gardener] = DAWDLER.people;
     if (!gardener) throw new Error('Nobody aboard');
