@@ -1462,7 +1462,7 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
           [0xffc2d4, WHITE],
           [0xffd9a0, WHITE],
         ],
-        count: 4,
+        count: 3,
         from: 0.1,
         to: 0.9,
         reach: 16,

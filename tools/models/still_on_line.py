@@ -294,7 +294,7 @@ def let_go(m, v):
     plate(m, [(1.0, -0.3), (1.16, -0.29), (1.02, -0.46), (0.94, -0.42)], "inkIndigo", 0.12)
     plate(m, [(0.78, -0.17), (0.88, -0.27), (1.1, -0.31), (1.26, -0.24), (1.08, -0.22)], "pillowWhite", 0.2)
     plate(m, [(0.84, -0.17), (0.92, -0.17), (0.92, -0.14), (0.84, -0.14)], "spongeGlow", 0.22).use("glow")
-    m.box(0.11, 0.11, 0.11).at(0, 0.0, TIP - 0.09).paint("spongeGlow").use("flame")
+    m.box(0.1, 0.1, 0.1).at(0, -0.05, TIP - 0.09).paint("spongeGlow").use("flame")
     stick(m, (TIP - 0.1, 0.0), (TIP, 0.0), "brass", 0.05, 0.02)
     grip(m, "wallPink", 0.09)
     reel(m, "coatWoolDark", "brass", 0.13)

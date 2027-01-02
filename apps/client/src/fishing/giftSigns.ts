@@ -185,22 +185,25 @@ const ONCE: readonly FightGift[] = ['ends', 'swaps'];
 /** Seconds from one sign of a fight to the next. */
 const APART = 1.5;
 
+export interface SignsOptions {
+  /** What the rod in hand gives, or nothing for one that has its own moment. */
+  gives: () => GearGives | undefined;
+  now: () => Omit<SignsNow, 'missed' | 'shoal' | 'kept'> & { kept: RodKept | undefined };
+  seconds: () => number;
+  show: (sign: GiftSign, gift: Gift) => void;
+}
+
 /** Shows the signs of the rod in hand, through what the page has for it. */
 export class GiftSigns {
+  private readonly options: SignsOptions;
   private told = new Set<Gift>();
   private lastAt = Number.NEGATIVE_INFINITY;
   private missed = false;
   private now: SignsNow | undefined;
 
-  constructor(
-    private readonly options: {
-      /** What the rod in hand gives, or nothing for one that has its own moment. */
-      gives: () => GearGives | undefined;
-      now: () => Omit<SignsNow, 'missed' | 'shoal' | 'kept'> & { kept: RodKept | undefined };
-      seconds: () => number;
-      show: (sign: GiftSign, gift: Gift) => void;
-    },
-  ) {}
+  constructor(options: SignsOptions) {
+    this.options = options;
+  }
 
   cast(shoal: boolean): void {
     this.told.clear();

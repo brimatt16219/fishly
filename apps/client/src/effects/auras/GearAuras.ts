@@ -69,7 +69,10 @@ interface Sign {
   began: number;
 }
 /** Steps it stands, pixels over its place as it comes and as it goes, and how far its sparks fly. */
-const SIGN = { stands: 13, from: 7, up: 5, sparks: 4, flies: 9 };
+const SIGN = { stands: 18, from: 8, up: 5, flash: 2, sparks: 6, flies: 7 };
+/** What the picture of a sign lies on, so that it can be read before snow, sails and lamps. */
+const SIGN_FLASH: AuraInk = [0xffffff, 0xffffff];
+const SIGN_BACK: AuraInk = [0x1c2438, 0x1c2438];
 
 /** What flies with a cast, or stands up round a fish as it comes out: over in a moment. */
 interface Flourish {
@@ -385,13 +388,20 @@ export class GearAuras {
     const spot = sign.place();
     const life = age / SIGN.stands;
     const up = SIGN.from + (this.calm ? 0 : Math.round(SIGN.up * Math.min(1, life * 2)));
-    this.draw(spot, 0, up, APART, sign.shape, sign.ink, 1, pixelsPerMetre);
+    // A flash, and out of it the mark.
+    const isFlash = age < SIGN.flash && !this.calm;
+    if (isFlash) this.draw(spot, 0, up, APART, 'bigStar', SIGN_FLASH, 1, pixelsPerMetre);
+    else {
+      this.draw(spot, 0, up, APART, 'moon', SIGN_BACK, 1, pixelsPerMetre);
+      this.draw(spot, 0, up, APART, sign.shape, sign.ink, 1, pixelsPerMetre);
+    }
     if (this.calm || age > SIGN.flies) return;
-    const out = 4 + age;
+    const out = 5 + age;
     for (let i = 0; i < SIGN.sparks; i++) {
-      const dx = (i % 2 === 0 ? 1 : -1) * out;
-      const dy = up + (i < 2 ? 1 : -1) * Math.round(out * 0.6);
-      this.draw(spot, dx, dy, APART, 'dot', sign.ink, 1, pixelsPerMetre);
+      const way = (i / SIGN.sparks) * Math.PI * 2;
+      const dx = Math.round(Math.cos(way) * out);
+      const dy = up + Math.round(Math.sin(way) * out);
+      this.draw(spot, dx, dy, APART, age < 3 ? 'plus' : 'dot', sign.ink, 1, pixelsPerMetre);
     }
   }
 

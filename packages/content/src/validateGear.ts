@@ -566,7 +566,8 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     entry.range(`${name}.strays`, moment.strays, 0.15, 0.45);
     return;
   }
-  entry.range(`${name}.seconds`, moment.seconds, 0.05, 5);
+  // An echo comes many times in a fight, and so each may bring very little.
+  entry.range(`${name}.seconds`, moment.seconds, moment.kind === 'echo' ? 0.02 : 0.05, 5);
   if (moment.kind === 'steam') {
     entry.range(`${name}.lasts`, moment.lasts, 20, 90);
     // It has to be earned with many fish, and so it may bring more than what is there all the time.

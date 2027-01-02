@@ -7961,13 +7961,13 @@ async function start(): Promise<void> {
       showInfo();
     },
     arrived: (id, view) => {
-      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare(view.rod);
       others.arrive(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
       showInfo();
     },
     changed: (id, view) => {
-      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare(view.rod);
       others.change(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
     },
@@ -11448,7 +11448,7 @@ async function start(): Promise<void> {
       loop.two !== undefined ||
         (loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup)),
     );
-    if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
+    if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare(loop.rodId);
     if (overheadDue && !(shown || held || cardDue || landed || card.visible)) {
       rodMoments.show(link.id ?? '', overheadDue.kind, overheadDue.n, true);
       overheadDue = undefined;

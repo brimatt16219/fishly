@@ -240,7 +240,7 @@ def said_twice(m, v):
     bent(m, [(0.98, 0.05), (1.08, 0.2), (1.24, 0.24)], "crabRose", 0.05, 0.045)
     plate(m, [(1.22, 0.17), (1.4, 0.14), (1.54, 0.2), (1.38, 0.24), (1.52, 0.3), (1.34, 0.34), (1.2, 0.3)], "crabRose", 0.12)
     m.ball(0.06).at(0, 0.36, 1.42).paint("paneRose").use("glow")
-    for z, size, colour in ((0.98, 1.22, "choirGold"), (1.46, 0.86, "choirGoldPale")):
+    for z, size, colour in ((0.98, 1.2, "choirGold"), (1.46, 0.86, "choirGoldPale")):
         stick(m, (z, -0.02), (z, -0.1), "rope", 0.018)
         plate(m, [(z - 0.13 * size, -0.1 - 0.27 * size), (z + 0.13 * size, -0.1 - 0.27 * size), (z + 0.08 * size, -0.1 - 0.12 * size), (z + 0.04 * size, -0.1), (z - 0.04 * size, -0.1), (z - 0.08 * size, -0.1 - 0.12 * size)], colour, 0.17 * size)
         plate(m, [(z - 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.33 * size), (z + 0.03 * size, -0.1 - 0.26 * size), (z - 0.03 * size, -0.1 - 0.26 * size)], "glowAmberPale", 0.1).use("glow")

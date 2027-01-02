@@ -319,7 +319,7 @@ def reefheart(m, v):
     for z, side, long, color, x in (
         (0.42, 1, 1.06, "coralRed", 0.06),
         (0.74, -1, 1.05, "coralPink", -0.07),
-        (0.96, 1, 1.08, "coralPink", -0.06),
+        (0.96, 1, 1.06, "coralPink", -0.06),
         (1.22, -1, 0.95, "coralOrange", 0.06),
         (1.42, 1, 0.8, "coralOrange", 0.05),
     ):

@@ -1,4 +1,4 @@
-import type { MomentLook, RodSight } from '@fishly/content';
+import { type MomentLook, OLD_MOMENTS, type RodSight } from '@fishly/content';
 import { twoOutOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MomentEffect } from '../../audio/momentRecipes';
@@ -69,6 +69,8 @@ interface Live {
 
 /** One of the models, whose file is sent for once somebody near holds a rod that needs it. */
 const FIRST = 'moment-wave';
+/** And one of those that only the older rods need. */
+const FIRST_OLD = 'moment-pole';
 
 const ramp = (...paints: Paint[]): THREE.Color[] =>
   paints.map((paint) => new THREE.Color(PALETTE[paint]));
@@ -207,12 +209,13 @@ export class MomentShow {
   }
 
   /** Sends for the models. Call when a rod that does such things comes near. */
-  prepare(): void {
-    if (this.options.models.has(FIRST)) this.options.models.ready(FIRST);
+  prepare(rod = ''): void {
+    const first = OLD_MOMENTS[rod] ? FIRST_OLD : FIRST;
+    if (this.options.models.has(first)) this.options.models.ready(first);
   }
 
   show(who: string, kind: ShownMoment, n: number, isOwn: boolean): void {
-    this.prepare();
+    if (!(kind in SCENES)) this.prepare();
     if (kind === 'drink' || kind === 'copy' || kind === 'gift' || kind === 'find') {
       this.overhead(who, kind, n, isOwn);
       return;
