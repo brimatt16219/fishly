@@ -66,23 +66,23 @@ def spare_verse(m, v):
 def rose_window(m, v):
     """The great window on a handle: twelve panes in gold leads, a white eye, and leaded glass down to the grip."""
     shaft(m, 0.08, 0.05, ["choirGold", "choirGoldPale", "choirGold"], pieces=7, sides=6)
-    mid_z, mid_y, out = 1.05, 0.13, 0.36
+    mid_z, mid_y, out = 1.02, 0.06, 0.43
     plate(m, around(mid_z, mid_y, out, 12), "choirGold", 0.08)
     panes = ("paneRose", "paneAmber", "paneBlue", "paneTeal", "paneViolet", "paneRose")
     for i in range(12):
         a0, a1 = math.radians(i * 30 + 4), math.radians(i * 30 + 26)
         corners = [
             (mid_z + r * math.cos(a), mid_y + r * math.sin(a))
-            for r, a in ((0.14, a0), (0.31, a0), (0.31, a1), (0.14, a1))
+            for r, a in ((0.16, a0), (0.38, a0), (0.38, a1), (0.16, a1))
         ]
-        plate(m, corners, panes[i % 6], 0.13).use("flame")
-    star(m, mid_z, mid_y, 6, 0.13, 0.07, "choirGoldPale", 0.17)
-    m.ball(0.06, 1).at(0, mid_y - 0.06, mid_z).paint("paintWhite").use("flame")
+        plate(m, corners, panes[i % 6], 0.13).use("glow" if i % 2 else "flame")
+    star(m, mid_z, mid_y, 6, 0.15, 0.08, "choirGoldPale", 0.17)
+    m.ball(0.09, 1).at(0, mid_y - 0.09, mid_z).paint("sparkWhite").use("glow")
     # Three pinnacles stand over the way to the tip, each lower than the last.
-    for z, high in ((1.47, 0.36), (1.58, 0.28), (1.69, 0.2)):
+    for z, high in ((1.5, 0.44), (1.6, 0.33), (1.7, 0.22)):
         plate(m, [(z - 0.035, 0), (z - 0.035, high - 0.1), (z, high), (z + 0.035, high - 0.1), (z + 0.035, 0)], "choirPale", 0.08)
     # And they are seen again below, as in water.
-    for z, high in ((1.47, 0.26), (1.58, 0.18)):
+    for z, high in ((1.5, 0.3), (1.6, 0.2)):
         plate(m, [(z - 0.035, 0), (z, -high), (z + 0.035, 0)], "choirShade", 0.08)
     # The point of a spire at the tip.
     plate(m, [(1.5, 0.09), (TIP, 0.0), (1.5, -0.09)], "choirWhite", 0.11)

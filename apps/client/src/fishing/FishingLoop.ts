@@ -32,6 +32,7 @@ import {
   type TrialEnd,
   type TwoShadows,
 } from '@fishly/shared';
+import { beforeGifts, type FightGift, giftsAtWork } from './giftSigns';
 import { beforeStep, type MomentEvent, momentEvents } from './momentEvents.ts';
 
 const TOO_SLOW = 'Too slow. It took the bait and left.';
@@ -128,6 +129,14 @@ export interface FishingEvents {
   gift?: (what: 'glint' | 'post') => void;
   /** The fish has grown calmer, and the bar wider. */
   settled?: () => void;
+  /** The cast is good, and the line lies in the water: in a shoal, or not. */
+  lies?: (shoal: boolean) => void;
+  /** A quiet gift did its work in the fight, whoever gives it: the rod, a charm or an enchant. */
+  works?: (gift: FightGift) => void;
+  /** The line parted, and is spliced. */
+  parted?: () => void;
+  /** A bite was let go by. */
+  missed?: () => void;
   /** A heart was spent, and the fish is still on. */
   saved?: (left: number) => void;
   /** The rod in hand or the player's standing changed. */
@@ -369,6 +378,7 @@ export class FishingLoop {
           this.events.note('You cast into what somebody left here. Fish bite sooner.');
         }
         if (message.ship) this.events.ship?.();
+        this.events.lies?.(message.shoal === true);
         if (message.dream !== undefined) this.events.dream?.(message.dream);
         if (message.beside) this.events.half?.(message.beside);
         if (message.seen) this.events.beside?.(message.seen);
@@ -400,6 +410,7 @@ export class FishingLoop {
       case 'missed':
         if (this.stage === 'bite' || this.stage === 'hooking') {
           this.events.note(TOO_SLOW);
+          this.events.missed?.();
           this.bringBack();
         }
         break;
@@ -441,6 +452,7 @@ export class FishingLoop {
           // The fish is off, and the line is whole again: it waits for the hand once more.
           this.spliced = message.splice;
           this.enter('bite');
+          this.events.parted?.();
           if (this.tell) this.events.bite(this.tell, this.told);
           this.events.note('The line parts, and is spliced. Take it up again!');
         } else {
@@ -497,6 +509,13 @@ export class FishingLoop {
     }
   }
 
+  /** Where the marker will be in so many steps, as far as its path is here and it is not in the air then. */
+  fishIn(steps: number): number | undefined {
+    const { reel } = this;
+    const lies = reel && this.path[pathStep(reel.state) + steps];
+    return reel && lies !== undefined && !isInTheAir(lies) ? placeOf(reel.state, lies) : undefined;
+  }
+
   /** Plays the fight forward by the time that has passed, one fixed step at a time. */
   private fight(deltaSeconds: number): void {
     const reel = this.reel;
@@ -523,6 +542,7 @@ export class FishingLoop {
       const moments = beforeStep(reel.state.moments);
       const before = reel.sign;
       const calm = calmOf(reel.state, reel.setup);
+      const gifts = beforeGifts(reel.state, reel.held);
       const given = reel.state.ways?.givenAt;
       reel.fish = placeOf(reel.state, fish);
       reel.sign = signOf(fish);
@@ -549,6 +569,8 @@ export class FishingLoop {
         reel.struckAt = reel.state.step;
         this.events.struck?.(reel.state.inside);
       }
+      for (const gift of giftsAtWork(gifts, reel.state, reel.setup, fish))
+        this.events.works?.(gift);
       this.owed -= stepSeconds;
       played++;
       if (reel.state.outcome !== 'fighting') {

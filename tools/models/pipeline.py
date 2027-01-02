@@ -339,6 +339,7 @@ MODULES = (
     "inside_duskquill",
     "inside_nodaway",
     "rod_moments",
+    "old_moments",
     "place_glowering_gear",
 )
 COLLECTION = "Fishly models"

@@ -1,4 +1,4 @@
-import type { RodSight } from '@fishly/content';
+import { type MomentLook, OLD_MOMENTS, type RodSight } from '@fishly/content';
 import { twoOutOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MomentEffect } from '../../audio/momentRecipes';
@@ -10,12 +10,15 @@ import { PALETTE, type Paint } from '../../models/palette';
 import { createRandom } from '../../util/random';
 import type { Sparks } from '../Sparks';
 import type { ShapeName } from '../sparkShapes';
+import { type Piece, SCENES } from './looks';
 
 /*
  * What a rod does at the reel, on the water and in the hand (task 5.136): the wave that
  * crosses, the shot and its fire, dumplings, lanterns, the lid, the hand and its ship, crumbs
  * and conkers, slippers, a second fish, a grapnel, five owls and their moon, and dreams. The
  * same for whoever fishes and for everybody near. What each `n` means: `fishing/momentEvents.ts`.
+ *
+ * Those of the older rods (task 5.145) are a list in `looks.ts`, which `look` plays.
  *
  * It is a look alone. A new kind is one more method here and one more in `moments`.
  */
@@ -66,6 +69,8 @@ interface Live {
 
 /** One of the models, whose file is sent for once somebody near holds a rod that needs it. */
 const FIRST = 'moment-wave';
+/** And one of those that only the older rods need. */
+const FIRST_OLD = 'moment-pole';
 
 const ramp = (...paints: Paint[]): THREE.Color[] =>
   paints.map((paint) => new THREE.Color(PALETTE[paint]));
@@ -163,6 +168,12 @@ const SUN = { over: 2.7, waits: 5, dark: 2.8 };
 const POST = { drops: 2.2, from: 7 };
 const SHIP = { off: 5.2, rises: 1.8, stays: 7.5 };
 
+const isLook = (kind: ShownMoment): kind is MomentLook => kind in SCENES;
+/** The colours that fly in each of them. */
+const LOOK_RAMPS = new Map<ShownMoment, THREE.Color[]>(
+  Object.entries(SCENES).map(([look, scene]) => [look as MomentLook, ramp(...scene.ramp)]),
+);
+
 type OverHead = 'drink' | 'copy' | 'gift' | 'find';
 const OVER_HEAD: Record<OverHead, { model: string; sound: MomentEffect; ramp: THREE.Color[] }> = {
   drink: { model: 'moment-drink', sound: 'momentDrink', ramp: FOAM },
@@ -198,12 +209,13 @@ export class MomentShow {
   }
 
   /** Sends for the models. Call when a rod that does such things comes near. */
-  prepare(): void {
-    if (this.options.models.has(FIRST)) this.options.models.ready(FIRST);
+  prepare(rod = ''): void {
+    const first = OLD_MOMENTS[rod] ? FIRST_OLD : FIRST;
+    if (this.options.models.has(first)) this.options.models.ready(first);
   }
 
   show(who: string, kind: ShownMoment, n: number, isOwn: boolean): void {
-    this.prepare();
+    if (!(kind in SCENES)) this.prepare();
     if (kind === 'drink' || kind === 'copy' || kind === 'gift' || kind === 'find') {
       this.overhead(who, kind, n, isOwn);
       return;
@@ -380,6 +392,8 @@ export class MomentShow {
       case 'answer':
         this.answer(who, here, isOwn);
         break;
+      default:
+        this.look(who, kind, n, here, isOwn);
     }
   }
 
@@ -412,6 +426,115 @@ export class MomentShow {
       }
       one.move(one, delta);
     }
+  }
+
+  // ---------------------------------------------------------------- the older rods
+
+  /** One beat of a moment out of the list. */
+  private look(who: string, kind: ShownMoment, n: number, at: AtTheReel, isOwn: boolean): void {
+    if (!isLook(kind)) return;
+    const beat = SCENES[kind].beat(n);
+    const colours = LOOK_RAMPS.get(kind) ?? FOAM;
+    const { x, y, z } = at.bobber;
+    this.sound(`${kind}${beat.isDone ? 'Does' : 'Comes'}`, at, isOwn, { note: beat.note ?? 0 });
+    if (!beat.adds) {
+      for (const one of this.live.filter((live) => live.who === who && live.kind === kind)) {
+        this.drop(one);
+      }
+    }
+    if (beat.flash) this.flash(at, colours, beat.flash);
+    if (beat.spray) this.spray(x, y + 0.25, z, beat.spray, colours, { up: 2.2, out: 1.9 });
+    if (beat.smoke) this.smoke(x, y + 0.3, z, beat.smoke);
+    if (beat.splash) {
+      this.options.splash(x, z, beat.splash, 1.2 + beat.splash * 0.03);
+      this.options.ripple(x, z);
+    }
+    if (beat.shake && isOwn) this.options.shake(beat.shake, 0.16);
+    for (const piece of beat.pieces ?? []) {
+      this.add(who, kind, piece.model, piece.version ?? 0, piece.lasts, at, (live) =>
+        this.moves(live, piece),
+      );
+    }
+  }
+
+  /** Where a thing out of the list is at its age. */
+  private moves({ object, at: { bobber }, age, lasts }: Live, piece: Piece): void {
+    const { moves, comes = 0.3, size = 1, over = 0, far = 1, turn = 0, z = 0 } = piece;
+    const come = out(age / comes);
+    const goes = share((lasts - age) / 0.35);
+    const rocks = Math.sin(this.seconds * 1.7 + (piece.x ?? 0)) * 0.05;
+    let x = piece.x ?? 0;
+    let back = z;
+    let high = over + rocks;
+    let scale = size * goes;
+    object.rotation.set(0, 0, 0);
+    if (moves !== 'lies' && moves !== 'shrinks') this.faces(object);
+    switch (moves) {
+      case 'rises':
+        high = over - (1 - Math.min(come, goes)) * 1.6;
+        scale = size * Math.min(1, 0.4 + come * 0.6);
+        break;
+      case 'drops':
+        high = over + (1 - come) * far - (1 - goes) * 1.4;
+        scale = size;
+        break;
+      case 'hangs':
+        scale = size * come * goes;
+        break;
+      case 'leans':
+        // It tips once it is there, and stays so.
+        object.rotateZ(out((age - comes) / 0.35) * 1.1);
+        break;
+      case 'swings':
+        object.rotateZ(Math.sin(this.seconds * 4.4) * 0.3);
+        scale = size * come * goes;
+        break;
+      case 'closes':
+        x = far + (x - far) * come;
+        high = -(1 - Math.min(1, age / 0.4, goes)) * 1.6;
+        scale = size;
+        break;
+      case 'crosses': {
+        const t = age / lasts;
+        x = (t * 2 - 1) * far;
+        high = over + Math.sin(t * 9) * 0.22;
+        object.rotateZ(Math.sin(t * 9 + 1) * 0.2);
+        scale = size * Math.min(1, age / 0.2, (lasts - age) / 0.2);
+        break;
+      }
+      case 'round':
+      case 'flees': {
+        const angle = (turn + this.seconds * 0.12) * Math.PI * 2;
+        const wide = moves === 'flees' ? far + age * 5 : far * (2.2 - come * 1.2);
+        x = Math.cos(angle) * wide;
+        back = Math.sin(angle) * wide;
+        high = over + Math.sin(this.seconds * 2.3 + turn * 9) * 0.12;
+        scale = size * come * goes;
+        break;
+      }
+      case 'lies':
+        high = 0.04;
+        scale = size * goes * (far < 1 ? far + (1 - far) * come : come);
+        break;
+      case 'strikes':
+        high = 0;
+        break;
+      case 'shrinks':
+        high = 0.12 + rocks;
+        object.rotation.y = this.seconds * 0.9;
+        scale = size * goes * (far + (1 - far) * come);
+        break;
+    }
+    const right = this.options.right();
+    // The screen's right along the ground, and from there a quarter turn towards whoever looks.
+    object.position.set(
+      bobber.x + right.x * x - right.z * back,
+      this.level(bobber) + high,
+      bobber.z + right.z * x + right.x * back,
+    );
+    const most = Math.max(0.01, scale);
+    object.scale.set(piece.flip ? -most : most, most, most);
+    if (moves === 'strikes') object.scale.x = Math.max(0.01, 1 - (age / lasts) * 0.85);
   }
 
   // ---------------------------------------------------------------- the four of Gracefall

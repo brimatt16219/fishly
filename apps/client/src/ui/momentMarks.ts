@@ -14,6 +14,7 @@ import {
   kickOn,
   lampsLit,
   lungesOf,
+  type MomentStep,
   middleOf,
   notesOn,
   parryOn,
@@ -33,6 +34,7 @@ import {
   waveOn,
   whirlOn,
 } from '@fishly/shared';
+import { drawLooks, type LookPicture, lookPicture } from './lookMarks';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK, SHADE, VIOLET } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
@@ -43,6 +45,8 @@ import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
  */
 
 export interface MomentPicture {
+  /** What an older rod does (`lookMarks.ts`). */
+  looks?: LookPicture[];
   /** A front that crosses, and which way it runs. */
   wave?: { at: number; way: 1 | -1; isLeaves?: true };
   /** What falls: how high it still is, 1 to 0, and whether it is about to go. */
@@ -190,15 +194,36 @@ export interface MomentPicture {
 const BURST = 0.45;
 /** Steps in which a share is shown, so that the picture is not drawn anew each frame. */
 const FINE = 20;
+type OfOldRods = Extract<
+  MomentStep,
+  {
+    kind:
+      | 'works'
+      | 'closes'
+      | 'stairs'
+      | 'ribbons'
+      | 'pours'
+      | 'stains'
+      | 'wisps'
+      | 'poles'
+      | 'pricks'
+      | 'foresees'
+      | 'masks';
+  }
+>;
+/** Kinds that only the older rods have: every one of them has a look, and is drawn by it. */
+const isOfOldRods = (moment: MomentStep): moment is OfOldRods => moment.look !== undefined;
+
 /** Seconds before a note that it is first seen, and that a blow is. */
 const AHEAD = 1.15;
 const HIT = 0.3;
 
-/** `fish`: where the marker is now. */
+/** `fish`: where the marker is now. `ahead`: where it will be in so many steps, if the page knows. */
 export function momentPicture(
   state: ReelState,
   setup: ReelSetup,
   fish = state.bar,
+  ahead?: (steps: number) => number | undefined,
 ): MomentPicture | undefined {
   const { moments, stepsPerSecond } = setup;
   const kept = state.moments;
@@ -208,6 +233,13 @@ export function momentPicture(
   moments.forEach((moment, i) => {
     const own = kept.each[i];
     if (!own) return;
+    if (moment.look) {
+      const will = moment.kind === 'foresees' ? ahead?.(moment.ahead) : undefined;
+      const look = lookPicture(moment, own, state, stepsPerSecond, will);
+      if (look) picture.looks = [...(picture.looks ?? []), look];
+      return;
+    }
+    if (isOfOldRods(moment)) return;
     const since = (step - own.at) / (BURST * stepsPerSecond);
     if (moment.kind === 'wave') {
       const front = waveOn(moment, step);
@@ -823,9 +855,12 @@ export function drawMomentsUnder(
     hole,
     seams,
     upside,
+    looks,
   }: MomentPicture,
   { left, top, room, tall }: Track,
+  fish: Box,
 ): void {
+  if (looks) drawLooks(sprite, looks, 'under', { left, top, room, tall }, fish);
   if (whirl) drawWhirl(sprite, whirl, { left, top, room, tall });
   if (hole) drawHole(sprite, hole, { left, top, room, tall });
   if (upside !== undefined) {
@@ -991,10 +1026,12 @@ export function drawMomentsOver(
     upside,
     seams,
     colours,
+    looks,
   }: MomentPicture,
   lies: Track,
   fish: Box,
 ): void {
+  if (looks) drawLooks(sprite, looks, 'over', lies, fish);
   const { left, top, room, tall } = lies;
   const middle = fish.left + Math.floor(fish.width / 2);
   if (burns !== undefined) {

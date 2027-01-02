@@ -13,6 +13,7 @@ import { KEEL_RODS } from './insides/hollowkeelTale.ts';
 import { LASHINGS_RODS } from './lashingsGear.ts';
 import { LATE_RODS } from './lateGear.ts';
 import { CUTTING_ROD } from './lovedFish.ts';
+import { withOldMoment } from './oldMoments.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
 import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { BURNISHAW_RODS } from './places/burnishawTale.ts';
@@ -46,16 +47,7 @@ import type { Rod } from './types.ts';
 import { UNDERSOLD_RODS } from './undersoldGear.ts';
 import { WEATHERBACK_RODS } from './weatherbackGear.ts';
 
-/**
- * Lanternquay sells three rods, each simply better than the last. Coral Steps
- * sells five: three specialists, each the best at one thing and poor at
- * another, and two all-round ones on the main path. The dearest shows what
- * later rods bring: a coat of its own for the fish it lands, and more light.
- * Mistmere Fen sells five more in the same way, and Emberjaw Caldera too (`calderaGear.ts`).
- * Quest and boss rods come later. Each is a Blender model of the same name as
- * its id (`tools/models/rods.py`). Names are placeholders.
- */
-export const RODS: readonly Rod[] = [
+const ALL_RODS: readonly Rod[] = [
   {
     id: 'driftwood-rod',
     name: 'Driftwood Rod',
@@ -390,3 +382,14 @@ export const RODS: readonly Rod[] = [
   // For passing the trials at the reel of the old towns.
   ...TRIAL_RODS,
 ];
+
+/**
+ * Lanternquay sells three rods, each simply better than the last. Coral Steps
+ * sells five: three specialists, each the best at one thing and poor at
+ * another, and two all-round ones on the main path. The dearest shows what
+ * later rods bring: a coat of its own for the fish it lands, and more light.
+ * Mistmere Fen sells five more in the same way, and Emberjaw Caldera too (`calderaGear.ts`).
+ * Quest and boss rods come later. Each is a Blender model of the same name as
+ * its id (`tools/models/rods.py`). Names are placeholders.
+ */
+export const RODS: readonly Rod[] = ALL_RODS.map(withOldMoment);

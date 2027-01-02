@@ -65,21 +65,26 @@ def count_of_seven(m, v):
 @rod("crown-prong-rod")
 def crown_prong(m, v):
     """A splinter of the crown: gold, bent outwards at its tip, a red stone in it, and lightning that has not left yet."""
-    shaft(m, 0.09, 0.06, ["crownGoldDark", "crownGold", "crownGoldLight", "crownGold"], pieces=7, sides=6)
+    shaft(m, 0.09, 0.06, ["crownGoldDark", "crownGold", "crownGoldLight", "crownGold"], pieces=6, sides=6)
     # The point itself, broad at its shoulder.
     plate(m, [(1.08, 0.2), (1.34, 0.17), (1.56, 0.2), (1.8, 0.44), (1.7, 0.1), (1.6, -0.08), (1.34, -0.17), (1.08, -0.2), (1.18, 0.0)], "crownGold", 0.13)
     plate(m, [(1.3, 0.08), (1.62, 0.12), (1.7, 0.33), (1.62, 0.06), (1.34, -0.08)], "crownGoldLight", 0.17)
-    m.ball(0.1, 1).at(0, 0.0, 1.3).paint("stormGem").use("flame")
+    m.ball(0.14, 1).at(0, -0.14, 1.3).paint("glowRose").use("glow")
+    # A second point, lower, that the first was broken from.
+    plate(m, [(0.98, 0.1), (1.2, 0.18), (1.38, 0.46), (1.3, 0.14)], "crownGoldDark", 0.1)
+    plate(m, [(0.98, -0.1), (1.2, -0.18), (1.44, -0.44), (1.3, -0.14)], "crownGoldDark", 0.1)
     # Two that broke off short, on either side of it.
     for s in (-1, 1):
         m.loft([[(s * 0.05, 0.06, 1.0), (s * 0.05, -0.06, 1.0), (s * 0.13, -0.04, 1.08), (s * 0.13, 0.04, 1.08)], [(s * 0.3, 0.08, 1.42)] * 4]).paint("crownGoldPale")
     # Forked light down the whole of it, on both faces.
     for y in (0.13, -0.13):
-        bent(m, [(1.5, y * 1.5), (1.26, y * 1.9), (1.16, y * 1.1), (0.86, y * 1.7), (0.76, y), (0.5, y * 1.5)], "lampYellow", 0.035)
-        stick(m, (0.86, y * 1.7), (0.66, y * 2.7), "sparkWhite", 0.03)
+        bent(m, [(1.5, y * 1.5), (1.26, y * 1.9), (1.16, y * 1.1), (0.86, y * 1.7), (0.76, y), (0.5, y * 1.5)], "glowAmberPale", 0.045)
+        for z in (1.5, 0.5):
+            m.box(0.1, 0.1, 0.1).at(0, y * 1.5 - 0.05, z).paint("sparkWhite").use("glow")
+        stick(m, (0.86, y * 1.7), (0.66, y * 2.7), "sparkWhite", 0.045).use("flame")
     for z in (0.32, 0.62, 0.94):
         ring_on(m, z, "wetCopper", 0.11, 0.06)
-    m.ball(0.08, 1).at(0, 0, BUTT - 0.03).paint("stormGem")
+    m.ball(0.08).at(0, -0.08, BUTT - 0.03).paint("stormGem")
     grip(m, "hairDark", 0.07)
     ring_on(m, 0.12, "crownGoldLight", 0.11, 0.06)
     reel(m, "stormSlateDeep", "lampYellow", 0.12)

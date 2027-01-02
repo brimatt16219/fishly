@@ -68,17 +68,18 @@ def night_light(m, v):
     shaft(m, 0.08, 0.05, ["blanketBlueDark", "blanketBlue", "blanketBlueDark"], pieces=7, sides=6)
     mid = 1.16
     # The shade, pleated, and what shines from under it, upwards and downwards.
-    plate(m, [(mid - 0.38, 0.12), (mid + 0.38, 0.12), (mid + 0.24, 0.45), (mid - 0.24, 0.45)], "spongeGlow", 0.24).use("flame")
+    plate(m, [(mid - 0.38, 0.12), (mid + 0.38, 0.12), (mid + 0.24, 0.45), (mid - 0.24, 0.45)], "spongeGlow", 0.24).use("glow")
     for k in range(3):
         z = mid - 0.24 + k * 0.24
         plate(m, [(z - 0.025, 0.12), (z + 0.025, 0.12), (mid + (z - mid) * 0.55 + 0.02, 0.44), (mid + (z - mid) * 0.55 - 0.02, 0.44)], "emberGold", 0.27)
     plate(m, [(mid - 0.41, 0.07), (mid + 0.41, 0.07), (mid + 0.39, 0.14), (mid - 0.39, 0.14)], "pillowWhite", 0.28)
     plate(m, [(mid - 0.21, 0.42), (mid + 0.21, 0.42), (mid + 0.21, 0.48), (mid - 0.21, 0.48)], "pillowWhite", 0.26)
-    m.ball(0.1, 1).at(0, 0.0, mid).paint("lampPaper").use("flame")
+    m.ball(0.12, 1).at(0, -0.08, mid).paint("lampPaper").use("glow")
     # The moon hangs below, and a star on each side of it.
-    crescent(m, mid, -0.31, 0.16, "choirGoldPale", 0.12, 0.42, 120, 7, 200)
-    star(m, mid - 0.44, -0.2, 5, 0.1, 0.045, "paintWhite", 0.1)
-    star(m, mid + 0.44, -0.3, 5, 0.1, 0.045, "paintWhite", 0.1)
+    for piece in crescent(m, mid, -0.31, 0.18, "choirGoldPale", 0.12, 0.45, 120, 6, 200):
+        piece.use("glow")
+    star(m, mid - 0.44, -0.22, 5, 0.15, 0.065, "sparkWhite", 0.1).use("glow")
+    star(m, mid + 0.44, -0.3, 5, 0.15, 0.065, "sparkWhite", 0.1).use("glow")
     for z in (mid - 0.44, mid, mid + 0.44):
         stick(m, (z, -0.02), (z, -0.14), "brass", 0.04)
     # Along the way to it, buttons of brass, as on a quilt.

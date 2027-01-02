@@ -598,8 +598,11 @@ export function stepReel(
       inTheAir: isInTheAir(fish),
       tapped,
       progress: state.progress,
+      isClean: state.outsideSteps <= setup.cleanSteps,
     });
     state.progress += given.brings;
+    if (setup.frost && given.frosts > 0) state.frost = Math.min(1, state.frost + given.frosts);
+    if (given.pushes !== 0) state.bar = Math.min(1 - half, Math.max(half, bar + given.pushes));
     if (given.stops > state.asleep) {
       state.asleep = given.stops;
       state.listening = false;

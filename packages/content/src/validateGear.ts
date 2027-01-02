@@ -465,7 +465,98 @@ function checkMoods(entry: Entry, { forms, risk, dreams, luckier }: GearGives, l
 /** Each brings no more than 0.62 of the seconds on the fish that it takes, or it would be the fight. */
 const MOST_BROUGHT = 0.62;
 
+type OldKind =
+  | 'works'
+  | 'closes'
+  | 'stairs'
+  | 'ribbons'
+  | 'pours'
+  | 'stains'
+  | 'wisps'
+  | 'poles'
+  | 'pricks'
+  | 'foresees'
+  | 'masks';
+
+/** Those that only older rods have (`oldMoments.ts`). Says whether it was one of them. */
+function checkOldMoment(
+  entry: Entry,
+  moment: RodMoment,
+  name: string,
+): moment is Extract<RodMoment, { kind: OldKind }> {
+  const range = (key: string, value: number, least: number, most: number) =>
+    entry.range(`${name}.${key}`, value, least, most);
+  /** No more than its share of the seconds on the fish that it takes. */
+  const brings = (seconds: number, takes: number): void => {
+    range('seconds', seconds, 0, 5);
+    if (seconds > takes * MOST_BROUGHT + 0.001) entry.fail(`${name} brings too much.`);
+  };
+  switch (moment.kind) {
+    case 'works':
+      range('holds', moment.holds, 1, 8);
+      range('stops', moment.stops, 0.2, 2.5);
+      range('slows', moment.slows ?? 0, 0, 4);
+      brings(moment.seconds, moment.holds);
+      return true;
+    case 'closes':
+      range('holds', moment.holds, 1, 10);
+      range('to', moment.to, 0.1, 0.35);
+      range('stops', moment.stops ?? 0, 0, 2.5);
+      range('frosts', moment.frosts ?? 0, 0, 0.5);
+      brings(moment.seconds, moment.holds);
+      return true;
+    case 'stairs':
+      entry.whole(`${name}.count`, moment.count, 3, 8);
+      // Any longer, and no fish would ever be lost on it.
+      range('bears', moment.bears, 0.5, 4);
+      brings(moment.seconds, 1);
+      return true;
+    case 'ribbons':
+      range('every', moment.every, 1.5, 8);
+      range('crosses', moment.crosses, 0.8, moment.every);
+      range('stops', moment.stops, 0.2, 2.5);
+      brings(moment.seconds, moment.every * 2);
+      return true;
+    case 'pours':
+      range('lasts', moment.lasts, 1, 5);
+      brings(moment.seconds, 1);
+      return true;
+    case 'stains':
+      range('grows', moment.grows, 2, 12);
+      brings(moment.seconds, 1);
+      return true;
+    case 'wisps':
+      entry.whole(`${name}.most`, moment.most, 2, 9);
+      brings(moment.seconds * moment.most, 1);
+      return true;
+    case 'poles':
+      range('every', moment.every, 1.5, 8);
+      range('pushes', moment.pushes, 0.05, 0.25);
+      range('takes', moment.takes, 0.1, 0.5);
+      brings(moment.seconds, moment.every);
+      return true;
+    case 'pricks':
+      range('rests', moment.rests, 1, 6);
+      range('stops', moment.stops, 0.2, 2);
+      brings(moment.seconds, moment.rests);
+      return true;
+    case 'foresees':
+      range('from', moment.from, 0.4, 0.95);
+      range('ahead', moment.ahead, 0.2, 1);
+      brings(moment.seconds, 1);
+      return true;
+    case 'masks':
+      range('each', moment.each, 0.6, 4);
+      range('quick', moment.quick, 0, MOST_BROUGHT);
+      brings(moment.seconds, moment.each * 3);
+      return true;
+    default:
+      return false;
+  }
+}
+
 function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
+  if (checkOldMoment(entry, moment, name)) return;
   if (moment.kind === 'tiptoe') {
     entry.range(`${name}.from`, moment.from, 0.6, 0.95);
     return;
@@ -475,7 +566,8 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     entry.range(`${name}.strays`, moment.strays, 0.15, 0.45);
     return;
   }
-  entry.range(`${name}.seconds`, moment.seconds, 0.1, 5);
+  // An echo comes many times in a fight, and so each may bring very little.
+  entry.range(`${name}.seconds`, moment.seconds, moment.kind === 'echo' ? 0.02 : 0.05, 5);
   if (moment.kind === 'steam') {
     entry.range(`${name}.lasts`, moment.lasts, 20, 90);
     // It has to be earned with many fish, and so it may bring more than what is there all the time.
@@ -676,7 +768,7 @@ function checkMoment(entry: Entry, moment: RodMoment, name: string): void {
     return;
   }
   if (moment.kind === 'eclipse') {
-    entry.range(`${name}.holds`, moment.holds, 2, 10);
+    entry.range(`${name}.holds`, moment.holds, moment.look ? 1 : 2, 10);
     entry.range(`${name}.lasts`, moment.lasts, 1, 6);
     if (moment.seconds * moment.lasts > (moment.holds + moment.lasts) * MOST_BROUGHT) {
       entry.fail(`${name} brings too much.`);

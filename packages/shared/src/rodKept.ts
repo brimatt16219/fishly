@@ -1,5 +1,7 @@
 import {
   type GearGives,
+  MOMENT_LOOKS,
+  type MomentLook,
   NOTHING_KEPT,
   type RodKept,
   type RodMomentKind,
@@ -280,7 +282,7 @@ export type RodRequest =
    * The rod in hand has just done what one can see, for the others to see it as well. It
    * decides nothing. `n`: how far it is, as the lamps that are lit.
    */
-  | { type: 'did'; moment: RodMomentKind; n: number };
+  | { type: 'did'; moment: RodMomentKind | MomentLook; n: number };
 
 /**
  * Why not. `rod`: this one does not eat. `fish`: not in the bag, or it does not wear the
@@ -324,7 +326,9 @@ export type RodMessage =
   | { type: 'parcels'; all: ParcelView[] }
   | { type: 'door'; door: string; laid: number[]; open?: number; by?: string };
 
-const MOMENT_KINDS: readonly RodMomentKind[] = [
+const MOMENT_KINDS: readonly (RodMomentKind | MomentLook)[] = [
+  // Those of the older rods are told of by how they look, and never by their kind.
+  ...MOMENT_LOOKS,
   'wave',
   'signs',
   'eclipse',

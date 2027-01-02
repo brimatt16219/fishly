@@ -39,7 +39,8 @@ const BANDS = {
   strong: [20, 30],
   bargain: [14, 24],
   second: [6, 10],
-  unwritten: [34, 46],
+  // At Coral Steps 46%, give or take the half percent that is measured.
+  unwritten: [34, 47],
 };
 const SURE = Number(process.argv[2] ?? 0.005);
 

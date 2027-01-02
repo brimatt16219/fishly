@@ -61,6 +61,19 @@ interface Held extends AuraHolder {
   distance: number;
 }
 
+/** One picture that says a gift of the rod is at work (`packages/content/src/giftSigns.ts`). */
+interface Sign {
+  shape: GearAuraShape;
+  ink: AuraInk;
+  place: () => THREE.Vector3;
+  began: number;
+}
+/** Steps it stands, pixels over its place as it comes and as it goes, and how far its sparks fly. */
+const SIGN = { stands: 18, from: 8, up: 5, flash: 2, sparks: 6, flies: 7 };
+/** What the picture of a sign lies on, so that it can be read before snow, sails and lamps. */
+const SIGN_FLASH: AuraInk = [0xffffff, 0xffffff];
+const SIGN_BACK: AuraInk = [0x1c2438, 0x1c2438];
+
 /** What flies with a cast, or stands up round a fish as it comes out: over in a moment. */
 interface Flourish {
   aura: GearAura;
@@ -134,6 +147,7 @@ export class GearAuras {
   private readonly near: Held[] = [];
   private readonly flourishes: Flourish[] = [];
   private readonly dropped: Dropped[] = [];
+  private sign: Sign | undefined;
   /** Per picture: which it is, and how much is left of it. */
   private readonly looks = new Float32Array(MOST_MOTES * 2);
   private readonly mains = new Float32Array(MOST_MOTES * 3);
@@ -248,6 +262,12 @@ export class GearAuras {
     });
   }
 
+  /** A gift of the player's own rod is at work. There is never more than one sign: a new one takes its place. */
+  showSign(shape: GearAuraShape, ink: AuraInk, place: () => THREE.Vector3): void {
+    if (this.hushed) return;
+    this.sign = { shape, ink, place, began: Math.floor(this.clock * AURA_CLOCK) };
+  }
+
   /** Leaves a picture of a trail where somebody walked (`trails.ts`). */
   drop(trail: Trail, at: THREE.Vector3, own: boolean): void {
     if (this.hushed) return;
@@ -293,6 +313,7 @@ export class GearAuras {
     });
     this.drawFlourishes(step, pixelsPerMetre);
     this.drawDropped(step, pixelsPerMetre);
+    this.drawSign(step, pixelsPerMetre);
 
     this.mesh.count = this.count;
     this.mesh.visible = this.count > 0;
@@ -352,6 +373,35 @@ export class GearAuras {
       // Just over the ground, and before nothing: whoever stands there covers it.
       const up = 1 + Math.round(this.calm ? 0 : rise * life);
       this.draw(at, 0, up, GROUND_NEARER, shape, ink, 1, pixelsPerMetre);
+    }
+  }
+
+  /** Up from the tip of the rod, with a few dots that fly off it. Without them for whoever asked for less. */
+  private drawSign(step: number, pixelsPerMetre: number): void {
+    const { sign } = this;
+    if (!sign) return;
+    const age = step - sign.began;
+    if (age > SIGN.stands || this.hushed) {
+      this.sign = undefined;
+      return;
+    }
+    const spot = sign.place();
+    const life = age / SIGN.stands;
+    const up = SIGN.from + (this.calm ? 0 : Math.round(SIGN.up * Math.min(1, life * 2)));
+    // A flash, and out of it the mark.
+    const isFlash = age < SIGN.flash && !this.calm;
+    if (isFlash) this.draw(spot, 0, up, APART, 'bigStar', SIGN_FLASH, 1, pixelsPerMetre);
+    else {
+      this.draw(spot, 0, up, APART, 'moon', SIGN_BACK, 1, pixelsPerMetre);
+      this.draw(spot, 0, up, APART, sign.shape, sign.ink, 1, pixelsPerMetre);
+    }
+    if (this.calm || age > SIGN.flies) return;
+    const out = 5 + age;
+    for (let i = 0; i < SIGN.sparks; i++) {
+      const way = (i / SIGN.sparks) * Math.PI * 2;
+      const dx = Math.round(Math.cos(way) * out);
+      const dy = up + Math.round(Math.sin(way) * out);
+      this.draw(spot, dx, dy, APART, age < 3 ? 'plus' : 'dot', sign.ink, 1, pixelsPerMetre);
     }
   }
 

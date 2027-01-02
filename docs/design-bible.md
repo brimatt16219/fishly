@@ -2502,6 +2502,40 @@ As in Fisch, about a third of the rods put on a show and the rest have a quiet g
 | Still on the Line | 240   | Something huge below pulls on the player's side                                 |
 | Night Light       | 245   | The sea goes dark but for the lamp, and sleepers come to it                     |
 
+**Built** (task 5.145; the ideas are the owner's, all numbers proposed). Coins an hour without and with the moment, in waters of the rod's level, for a player who has mastered nothing, sure to about 1.5%:
+
+| Rod               | Where measured   | Before | With it | Coins | XP    |
+| ----------------- | ---------------- | ------ | ------- | ----- | ----- |
+| Buttress          | Coral Steps      | 3,010  | 3,150   | 4.5%  | 7.8%  |
+| Stairwright       | Coral Steps      | 4,250  | 4,560   | 7.4%  | 11.5% |
+| Wishribbon        | Coral Steps      | 4,740  | 5,130   | 8.4%  | 11.6% |
+| Spillway          | Coral Steps      | 4,820  | 5,140   | 6.5%  | 10.0% |
+| Pothook           | Coral Steps      | 3,840  | 4,020   | 4.7%  | 10.0% |
+| Reefheart         | Mistmere Fen     | 8,960  | 9,510   | 6.1%  | 10.3% |
+| Bogoak            | Mistmere Fen     | 7,170  | 7,690   | 7.2%  | 8.1%  |
+| Strayfire         | Mistmere Fen     | 10,230 | 10,820  | 5.7%  | 8.6%  |
+| Ferrypole         | Mistmere Fen     | 9,940  | 10,660  | 7.2%  | 10.2% |
+| Toothpick         | Mistmere Fen     | 8,170  | 8,660   | 6.1%  | 7.3%  |
+| Tenth Lamp        | Mistmere Fen     | 12,910 | 13,830  | 7.1%  | 11.8% |
+| Ithmere           | Mistmere Fen     | 11,800 | 12,570  | 6.5%  | 8.1%  |
+| Quickmatch        | Mistmere Fen     | 12,010 | 12,650  | 5.3%  | 12.3% |
+| Moonrake          | Mistmere Fen     | 15,060 | 15,550  | 3.2%  | 4.9%  |
+| Cradlerail        | Emberjaw Caldera | 19,070 | 20,690  | 8.5%  | 9.0%  |
+| Hundredheat       | Emberjaw Caldera | 22,680 | 24,990  | 10.2% | 11.8% |
+| Orrowen           | Emberjaw Caldera | 7,620  | 8,130   | 6.6%  | 11.1% |
+| Slowfrost         | Frostspire Reach | 35,620 | 39,390  | 10.6% | 2.9%  |
+| Weatherback       | Stormcrown Isles | 11,610 | 12,790  | 10.1% | 11.4% |
+| Crown Prong       | Stormcrown Isles | 39,000 | 42,890  | 10.0% | 11.1% |
+| Clamorne          | Sunken Choir     | 15,480 | 16,010  | 3.4%  | 3.8%  |
+| Rose Window       | Sunken Choir     | 55,510 | 58,880  | 6.1%  | 6.3%  |
+| Still on the Line | Godsdeep         | 25,770 | 28,340  | 10.0% | 10.0% |
+| Night Light       | Godsdeep         | 88,890 | 97,950  | 10.2% | 10.3% |
+
+- **Kept small on purpose:** Moonrake, Clamorne and Rose Window. With a full tenth they would have passed newer rods that cost more (Not That Way, Some of Each, Heavy Hint). All Year Round (73), which was level with Moonrake in the fen, is now 3% behind it there, averaged over its seasons. Side rods with another use than coins, such as the Pinhook or the Magpie Shelf, were behind before and stay so.
+- **Nobody wins by doing nothing:** every moment counts only while the bar is on the fish, and a test plays all 24 with a hand that never steers.
+- **Signs (proposed):** each quiet gift has a mark, a colour, a sound and a time of its own in one table: at the cast, the bite, the hook, in the fight, when the fish gets away, or when it is landed. One sign at a time, over the tip of the rod, and only its own player sees it. A gift for heavier fish or more XP says nothing at the landing if something was told at the cast. No sign shows before the landing what is on the hook.
+- **Grander models:** the nine main-path rods from Reefheart to Night Light and the five boss rods have larger shapes with lit parts that sway or breathe, and ten of them one more layer of light and particles. None has more than 600 triangles.
+
 **Five Kings, the boss rod** (name decided). Level 245, made at the workbench of 6 pieces from each of the five great bosses and 1,000,000 coins. The five boss rods are kept. In each fight one of the five comes up as a huge shadow and helps in its own way, and nobody knows which: Ithmere's masks calm the fish, Orrowen has it stand still, the Weatherback's wind pushes it to the player, each toll of Clamorne is worth seconds, and the last one pulls the line once, enormously.
 
 **The Crown, the best rod of the game** (name decided). For level 300, nine tenths of the book without the secret and the rarest fish, every main-path rod and Five Kings: meant for 400 to 500 hours (changed from a whole book and every rod, which would take well over 1,000). About 15% over Night Light. **The sea bows:** in every fight the water round the bobber goes gold and a few fish bow. For a Legendary or rarer the whole sea goes flat and gold, every fish near rises and bows, and everybody near sees it. Which rarities are left out of the nine tenths is proposed: Secret, Exotic, Prismatic and Divine. Whoever has to come back for a festival's fish has the last tenth for it.

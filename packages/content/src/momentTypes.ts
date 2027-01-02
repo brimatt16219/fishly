@@ -112,6 +112,7 @@ export interface TuneMoment {
 /** Lamps along the track that light one after another while the fish is held. All of them are a burst. */
 export interface LampMoment {
   kind: 'lamps';
+  look?: MomentLook;
   count: number;
   /** Seconds on the fish for each. A slip puts none of them out. */
   each: number;
@@ -289,6 +290,7 @@ export interface BoltMoment {
  */
 export interface StabMoment {
   kind: 'stabs';
+  look?: MomentLook;
   holds: number;
   count: number;
   apart: number;
@@ -334,6 +336,7 @@ export interface SignMoment {
  */
 export interface EclipseMoment {
   kind: 'eclipse';
+  look?: MomentLook;
   holds: number;
   lasts: number;
   seconds: number;
@@ -346,6 +349,7 @@ export interface EclipseMoment {
  */
 export interface StrikeMoment {
   kind: 'strikes';
+  look?: MomentLook;
   holds: number;
   count: number;
   slips: number;
@@ -434,6 +438,7 @@ export interface SpellMoment {
  */
 export interface AuroraMoment {
   kind: 'aurora';
+  look?: MomentLook;
   holds: number;
   count: number;
   slips: number;
@@ -461,6 +466,7 @@ export interface LinesMoment {
  */
 export interface EchoMoment {
   kind: 'echo';
+  look?: MomentLook;
   lags: number;
   seconds: number;
 }
@@ -545,7 +551,160 @@ export interface ColourMoment {
   stops: number;
 }
 
+/**
+ * How a moment of one of the older rods looks and sounds, on the track, on the water and to others
+ * (task 5.145). The rule is that of its kind; the picture, the model and the sound go by this.
+ */
+export const MOMENT_LOOKS = [
+  'blocks',
+  'stairway',
+  'wish',
+  'spate',
+  'ladle',
+  'coral',
+  'bogwater',
+  'strays',
+  'ferry',
+  'pins',
+  'lamplight',
+  'faces',
+  'trail',
+  'rake',
+  'cradle',
+  'whiteheat',
+  'hush',
+  'icing',
+  'weather',
+  'crown',
+  'bell',
+  'panes',
+  'deep',
+  'sleepers',
+] as const;
+export type MomentLook = (typeof MOMENT_LOOKS)[number];
+
+/**
+ * Each time the fish was held for so many seconds the rod does its work: it brings `seconds`, stops
+ * the fish, and for `slows` after it goes at half its speed. It asks for no press.
+ */
+export interface WorkMoment {
+  kind: 'works';
+  look: MomentLook;
+  holds: number;
+  seconds: number;
+  stops: number;
+  slows?: number;
+}
+/**
+ * Something closes in from both ends of the track while the fish is held, as far as `to` of it from
+ * each, and the fish cannot swim into it. Off the fish it goes back half as fast. Closed it brings
+ * `seconds`. With `stops` the fish is caught in it, and it begins anew; without, it stays. `frosts`:
+ * on a rod that freezes its fish, so much of the fish is covered at once.
+ */
+export interface CloseMoment {
+  kind: 'closes';
+  look: MomentLook;
+  holds: number;
+  to: number;
+  seconds: number;
+  stops?: number;
+  frosts?: number;
+}
+/**
+ * The catch goes up a stair of so many steps, each worth `seconds`, and for somebody with a hand on
+ * the reel it does not slip below the last one it has reached for `bears` seconds of each slip.
+ */
+export interface StairMoment {
+  kind: 'stairs';
+  look: MomentLook;
+  count: number;
+  bears: number;
+  seconds: number;
+}
+/** Every so many seconds a ribbon floats by. As the bar with the fish on it meets it, it brings `seconds`, or stops the fish, by turns. */
+export interface RibbonMoment {
+  kind: 'ribbons';
+  look: MomentLook;
+  every: number;
+  crosses: number;
+  seconds: number;
+  stops: number;
+}
+/** The first so many seconds on the fish each count for so many `seconds` more. */
+export interface PourMoment {
+  kind: 'pours';
+  look: MomentLook;
+  lasts: number;
+  seconds: number;
+}
+/** The longer the fish is held the more each second counts, up to so many `seconds` more after `grows`. Off it, that fades half as fast. */
+export interface StainMoment {
+  kind: 'stains';
+  look: MomentLook;
+  grows: number;
+  seconds: number;
+}
+/**
+ * One small light for each clean catch in a row before this one, up to `most`. Each has every second
+ * on the fish count for so many `seconds` more. They flee once the catch is clean no longer. `left`
+ * is how many there are, which the room says.
+ */
+export interface WispMoment {
+  kind: 'wisps';
+  look: MomentLook;
+  most: number;
+  seconds: number;
+  left?: number;
+}
+/** Every so many seconds the bar is pushed to the fish, by up to `pushes` of the track in `takes` seconds. On the fish, it brings `seconds`. */
+export interface PoleMoment {
+  kind: 'poles';
+  look: MomentLook;
+  every: number;
+  pushes: number;
+  takes: number;
+  seconds: number;
+}
+/** As the fish turns round on the bar it is pricked, and stops: once in `rests` seconds at the most. */
+export interface PrickMoment {
+  kind: 'pricks';
+  look: MomentLook;
+  rests: number;
+  seconds: number;
+  stops: number;
+}
+/** Once so much of the catch is done, a lamp shows where the fish will be `ahead` seconds later, and every second on it counts for so many `seconds` more. */
+export interface ForeseeMoment {
+  kind: 'foresees';
+  look: MomentLook;
+  from: number;
+  ahead: number;
+  seconds: number;
+}
+/**
+ * Three masks by turns, each for so many seconds on the fish. Under the calm one it goes at half its
+ * speed, under the quick one each second counts for `quick` more, and the golden one brings `seconds` as it goes.
+ */
+export interface MaskMoment {
+  kind: 'masks';
+  look: MomentLook;
+  each: number;
+  quick: number;
+  seconds: number;
+}
+
 export type RodMoment =
+  | WorkMoment
+  | CloseMoment
+  | StairMoment
+  | RibbonMoment
+  | PourMoment
+  | StainMoment
+  | WispMoment
+  | PoleMoment
+  | PrickMoment
+  | ForeseeMoment
+  | MaskMoment
   | WaveMoment
   | ChargeMoment
   | FallMoment
@@ -595,6 +754,7 @@ export type RodMomentKind = RodMoment['kind'];
  */
 export type RodSight =
   | RodMomentKind
+  | MomentLook
   | 'ship'
   | 'parcel'
   | 'dream'

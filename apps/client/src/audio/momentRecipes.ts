@@ -1,7 +1,10 @@
+import { type LookSound, lookSounds } from './lookSounds';
 import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
 
 /** What rods do at the reel that one can see, and hears as well (`effects/moments`). */
 export type MomentEffect =
+  | 'giftSign'
+  | LookSound
   | 'momentWave'
   | 'momentFull'
   | 'momentShot'
@@ -120,6 +123,27 @@ const LULLABY = [880, 784, 659, 523, 587, 523, 587, 659, 784, 1047];
 
 export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Recipe> {
   return {
+    ...lookSounds(tone, hiss),
+    // A quiet gift at work: soft, for it may come with every cast.
+    giftSign: (kit, out, when, { of, note = 0 }) => {
+      const from = 660 * ([1, 1.125, 1.25, 1.5, 1.667][note] ?? 1);
+      if (of === 'air') {
+        const breath = { from: from * 1.5, to: from * 2.2, attack: 0.05, decay: 0.28 };
+        return hiss(kit, out, when, { ...breath, filter: 'bandpass', q: 3, peak: 0.1 });
+      }
+      if (of === 'tap') {
+        const tap = { from: from / 2, to: from / 2.6, decay: 0.09, peak: 0.12 };
+        tone(kit, out, when, { ...tap, wave: 'triangle' });
+        return tone(kit, out, when + 0.09, { ...tap, wave: 'triangle', peak: 0.08 });
+      }
+      tone(kit, out, when, { wave: 'sine', from, decay: 0.3, peak: 0.07 });
+      return tone(kit, out, when + 0.08, {
+        wave: 'sine',
+        from: from * 1.5,
+        decay: 0.4,
+        peak: 0.05,
+      });
+    },
     momentWave: (kit, out, when) =>
       hiss(kit, out, when, {
         filter: 'bandpass',

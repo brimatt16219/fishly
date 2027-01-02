@@ -202,18 +202,19 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, post + 1, top + 1, 1, TRACK_HEIGHT - 2, GOLD);
   }
 
-  if (picture.moments) drawMomentsUnder(sprite, picture.moments, lies);
-  if (picture.onTrack) drawOnTrack(sprite, picture.onTrack, lies);
-  if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
-  const plain = isOn ? DARK : mark;
   // On its back, while everything is.
   const rows = picture.moments?.upside === undefined ? inks.fish : [...inks.fish].reverse();
-  const isDrawn = fight && drawFish(sprite, fight, lies, { share: picture.fish, ink: plain, rows });
+  const plain = isOn ? DARK : mark;
   const fish = shape(picture.inTheAir ? LANDING : rows, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
   const fishTop = top + Math.floor((TRACK_HEIGHT - fish.height) / 2);
+  const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
+  if (picture.moments) drawMomentsUnder(sprite, picture.moments, lies, box);
+  if (picture.onTrack) drawOnTrack(sprite, picture.onTrack, lies);
+  if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
+  const isDrawn = fight && drawFish(sprite, fight, lies, { share: picture.fish, ink: plain, rows });
   if (picture.beat) {
     const track = { left: 2, right: 2 + room, top: top + 2, height: TRACK_HEIGHT - 4 };
     drawBeat(sprite, picture.beat, { left: fishLeft, width: fishWide }, track);
@@ -223,7 +224,6 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? lit : track);
   }
   const over = (): Sprite => {
-    const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
     if (picture.moments) drawMomentsOver(sprite, picture.moments, lies, box);
     return sprite;
   };
@@ -242,7 +242,6 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   }
   overlay(sprite, fish, fishLeft, fishTop);
   if (fight) {
-    const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
     drawAbout(sprite, fight, lies, { ...box, ink: plain });
   }
   const { frost = 0 } = picture;

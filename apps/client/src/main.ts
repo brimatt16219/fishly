@@ -416,6 +416,7 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop, type Reel } from './fishing/FishingLoop';
 import { catchLines, catchStamp, formatWeight, standingLine } from './fishing/format';
+import { GiftSigns } from './fishing/giftSigns';
 import { ParcelShow } from './fishing/ParcelShow';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
@@ -3614,6 +3615,7 @@ async function start(): Promise<void> {
   const right = new THREE.Vector3();
   const move = new THREE.Vector3();
   const rodTip = new THREE.Vector3();
+  const signTip = new THREE.Vector3();
   /** Seconds that the tip of the rod still leaves a ribbon, after a throw with some strength in it. */
   let whipFor = 0;
   const castTarget = new THREE.Vector3();
@@ -3661,7 +3663,7 @@ async function start(): Promise<void> {
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     const next = nextWay(reel.state, reel.setup);
     const lies = onTrack(reel.state, reel.setup);
-    const moments = momentPicture(reel.state, reel.setup, reel.fish);
+    const moments = momentPicture(reel.state, reel.setup, reel.fish, (steps) => loop.fishIn(steps));
     return {
       ...(beat && { beat }),
       ...(pips && { pips }),
@@ -7959,13 +7961,13 @@ async function start(): Promise<void> {
       showInfo();
     },
     arrived: (id, view) => {
-      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare(view.rod);
       others.arrive(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
       showInfo();
     },
     changed: (id, view) => {
-      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare();
+      if (SHOWY_RODS.has(view.rod)) rodMoments.prepare(view.rod);
       others.change(id, view, pageSeconds());
       boats.carry(id, view.net, view.towing);
     },
@@ -8748,6 +8750,34 @@ async function start(): Promise<void> {
 
   /** The player has been told how to choose between two shadows. Once is enough: on a phone the line lies over them. */
   let toldTwo = false;
+  /** Small signs over the rod, when a quiet gift of it does its work. Its own moment says enough by itself. */
+  const giftSigns: GiftSigns = new GiftSigns({
+    gives: () => {
+      const gives = tackle.working(loop.rodId)?.gives;
+      return gives?.moments?.length ? undefined : gives;
+    },
+    now: () => {
+      const water = AREAS.find(({ habitats }) => habitats.some(({ id }) => id === loop.habitat));
+      return {
+        ...(water && { area: water.id }),
+        ...(loop.habitat !== undefined && { water: loop.habitat }),
+        time: timeOfDay(sky.hour),
+        weather: weatherSeen(),
+        season: seasonSeen(),
+        company: others.floating().some(({ x, z }) => {
+          const { radius = 0 } = tackle.working(loop.rodId)?.gives?.company ?? {};
+          return Math.hypot(x - line.bobberPosition.x, z - line.bobberPosition.z) <= radius;
+        }),
+        bait: bagPanel.view?.bait !== undefined,
+        kept: loop.kept,
+      };
+    },
+    seconds: () => seconds,
+    show: ({ shape, ink, voice }, gift) => {
+      gearAuras.showSign(shape, ink, () => character.rodTip(signTip));
+      sound.play('giftSign', { of: voice, note: gift.length % 5 });
+    },
+  });
   const loop = new FishingLoop(
     (message) => link.send(message),
     () => link.available,
@@ -8801,6 +8831,10 @@ async function start(): Promise<void> {
         if (!line.isFlown) sound.play('cast', { size: 1 + loop.charge * 2 });
         character.throwCast();
       },
+      lies: (shoal) => giftSigns.cast(shoal),
+      works: (gift) => giftSigns.works(gift),
+      parted: () => giftSigns.due('parted'),
+      missed: () => giftSigns.letBy(),
       nibble: () => {
         nibbleAt = seconds;
         sound.play('nibble');
@@ -8824,9 +8858,11 @@ async function start(): Promise<void> {
         for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
         rodSparks.burst(rodEffect, character.rodTip(rodTip));
         bobberSparks.burst(bobberEffect, line.bobberPosition);
+        giftSigns.due('bite');
       },
       hooked: () => {
         sound.play('hook');
+        giftSigns.due('hooked');
         character.startReel();
       },
       pullIn: () => bringLineIn(false),
@@ -8923,6 +8959,7 @@ async function start(): Promise<void> {
         }
         landed = fish;
         landedAt = seconds;
+        if (fish.letGo === undefined) giftSigns.due('landed', fish);
         const opinion = small?.events.opinion();
         if (opinion) cameUp(`It says: “${opinion}”`);
         const design = designNow(species);
@@ -11411,7 +11448,7 @@ async function start(): Promise<void> {
       loop.two !== undefined ||
         (loop.stage === 'fighting' && loop.reel !== undefined && hasSecond(loop.reel.setup)),
     );
-    if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare();
+    if (SHOWY_RODS.has(loop.rodId ?? '')) rodMoments.prepare(loop.rodId);
     if (overheadDue && !(shown || held || cardDue || landed || card.visible)) {
       rodMoments.show(link.id ?? '', overheadDue.kind, overheadDue.n, true);
       overheadDue = undefined;

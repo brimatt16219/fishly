@@ -4,6 +4,7 @@ import {
   BAND,
   type BaitClass,
   type GearGives,
+  type MomentLook,
   type RodMoment,
   type StatChange,
   VARIANTS,
@@ -77,10 +78,130 @@ const FALLS = {
   parcel: 'a parcel',
 } as const;
 
+/** What the older rods do once the fish was held for long enough. */
+const WORKS: Partial<Record<MomentLook, string>> = {
+  ladle: 'a full ladle pours',
+  rake: 'the moon is raked up',
+  cradle: 'the track rocks it to sleep',
+  whiteheat: 'the bar is white hot',
+  hush: 'the great one listens',
+  crown: 'a ring of storm closes',
+};
+/** How much every second counts while something lasts. */
+const counts = (more: number): string => `counts ${(1 + more).toFixed(2).replace(/0$/, '')} times`;
+
+/** Kinds that the newer rods have as well, in the words of the older ones. */
+function lookWords(moment: RodMoment): string[] | undefined {
+  if (!('look' in moment) || !moment.look) return undefined;
+  switch (moment.kind) {
+    case 'lamps': {
+      const [one, all] =
+        moment.look === 'coral'
+          ? ['A branch of coral grows', 'branches bloom at once']
+          : ['A pane of glass lights up', 'make the whole window'];
+      return [
+        `${one} for each ${moment.each} s on a fish`,
+        `All ${moment.count} ${all}: worth ${moment.seconds} s, and it stops for ${moment.stops} s`,
+      ];
+    }
+    case 'echo':
+      return [
+        'The fish leaves a burning trail behind it',
+        `With your bar on fish and trail, every second ${counts(moment.seconds)}`,
+      ];
+    case 'strikes':
+      return [
+        `Each ${moment.holds} s on a fish its weather breaks: wind, rain, lightning`,
+        `Worth ${moment.seconds} s, then twice, then three times as much`,
+        `The lightning stops the fish for ${moment.stops} s`,
+      ];
+    case 'stabs':
+      return [
+        `${moment.holds} s on a fish, and a great bell rings: worth ${moment.seconds} s`,
+        `Its echo is worth as much again, and stops the fish for ${moment.stops} s`,
+      ];
+    case 'eclipse':
+      return [
+        `${moment.holds} s on a fish, and something huge below pulls with you`,
+        `For ${moment.lasts} s every second on it ${counts(moment.seconds)}`,
+      ];
+    case 'aurora':
+      return [
+        `It grows dark. Each ${moment.holds} s on a fish a sleeper comes to the lamp`,
+        `Each has every second count for ${moment.seconds} s more. A slip sends one off`,
+        `With all ${moment.count} the fish stops for ${moment.stops} s`,
+      ];
+    default:
+      return undefined;
+  }
+}
+
 /** What can be seen of a rod in a fight, and what the player does for it. */
 function momentWords(moment: RodMoment): string[] {
+  const old = lookWords(moment);
+  if (old) return old;
   const worth = 'seconds' in moment ? `worth ${moment.seconds} s on it` : '';
   switch (moment.kind) {
+    case 'works':
+      return [
+        `${moment.holds} s on a fish, and ${WORKS[moment.look] ?? 'it does its work'}: ${worth}`,
+        `The fish stops for ${moment.stops} s${moment.slows ? `, then goes at half its speed for ${moment.slows} s` : ''}`,
+      ];
+    case 'closes':
+      return moment.look === 'icing'
+        ? [
+            'Ice creeps in from both ends while you hold the fish',
+            `After ${moment.holds} s it is caught in it, and stops for ${moment.stops ?? 0} s`,
+          ]
+        : [
+            'Blocks of stone close in from both ends while you hold the fish',
+            `After ${moment.holds} s they stand, and the fish has half the room: ${worth}`,
+          ];
+    case 'stairs':
+      return [
+        `The catch goes up ${moment.count} stairs, each ${worth}`,
+        `As you slip, it holds on the last one for ${moment.bears} s`,
+      ];
+    case 'ribbons':
+      return [
+        `Every ${moment.every} s a loose ribbon floats by`,
+        `As your bar with the fish meets it, it grants a small wish:`,
+        `One is ${worth}, the next stops the fish for ${moment.stops} s`,
+      ];
+    case 'pours':
+      return [`The first ${moment.lasts} s on a fish pour in: each ${counts(moment.seconds)}`];
+    case 'stains':
+      return [
+        'Bog water stains the fish, darker with each second you hold it',
+        `After ${moment.grows} s every second on it ${counts(moment.seconds)}`,
+      ];
+    case 'wisps':
+      return [
+        `A little light for each clean catch in a row, up to ${moment.most}`,
+        `With all of them every second ${counts(moment.seconds * moment.most)}`,
+        'They flee as the fish slips off your bar',
+      ];
+    case 'poles':
+      return [
+        `Every ${moment.every} s the pole pushes your bar towards the fish`,
+        `On the fish, the push is ${worth}`,
+      ];
+    case 'pricks':
+      return [
+        `Pricks the fish as it turns round on your bar: ${worth}`,
+        `It stops for ${moment.stops} s. Once in ${moment.rests} s at most`,
+      ];
+    case 'foresees':
+      return [
+        `From ${Math.round(moment.from * 100)}% of the catch a lamp shows where the fish goes next`,
+        `By its light every second on the fish ${counts(moment.seconds)}`,
+      ];
+    case 'masks':
+      return [
+        `Three masks take turns, each for ${moment.each} s on the fish`,
+        `The calm one slows it. Under the quick one a second ${counts(moment.quick)}`,
+        `The golden one is ${worth} as it goes`,
+      ];
     case 'wave':
       return [
         `Every ${moment.every} s ${moment.of ? 'a gust of leaves' : 'a wave'} crosses the track, from each side in turn`,

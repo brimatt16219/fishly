@@ -348,6 +348,8 @@ export function gearOf(worn: Worn, at: Moment): Gear {
         kind !== 'strikes' || !every.slice(i + 1).some((later) => later.kind === kind),
     )
     .flatMap((moment): RodMoment[] => {
+      // Small lights that have gathered with the clean catches before this one.
+      if (moment.kind === 'wisps') return [{ ...moment, left: Math.min(moment.most, at.streak) }];
       if (moment.kind !== 'steam') return [moment];
       if (steam > 0) return [{ ...moment, left: Math.min(moment.lasts, steam) }];
       // There is nothing to let go of until the tank is full.
