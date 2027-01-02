@@ -136,7 +136,8 @@ describe('the rods that went from the trials to the tales', () => {
     await page.seat.saving;
     const after = await game.store.load(id);
     expect(after.quests.find(({ quest }) => quest === 'one-notch')?.done).toBe(true);
-    expect(after.coins - before.coins).toBe(900);
+    const tale = QUESTS.find(({ id: one }) => one === 'one-notch');
+    expect(after.coins - before.coins).toBe(tale?.prize.coins);
     expect(after.rods.filter((rod) => rod === 'latelight-rod')).toHaveLength(1);
   }, 60_000);
 

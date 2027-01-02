@@ -186,6 +186,10 @@ describe('the moths of Mothwick Wood', () => {
   });
 
   it('are for whoever has the net, and for the first to swing it', async () => {
+    // The errand that lends the net asks for a level.
+    const atLevel = { xp: xpToReach(30, CONTENT.levels) };
+    await pages.player('moth-ann', 'Moth Ann', atLevel);
+    await pages.player('moth-bob', 'Moth Bob', atLevel);
     const [ann, bob] = [await pages.join('moth-ann'), await pages.join('moth-bob')];
     ann.room.send(ROOM.clock, { hour: 23, paused: true });
     const moths = mothsOf(ann);

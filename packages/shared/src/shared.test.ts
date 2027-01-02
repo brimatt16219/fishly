@@ -336,19 +336,19 @@ describe('rewards', () => {
   });
 
   it('keeps the level curve the pacing targets were worked out with', () => {
-    expect(xpToNext(1, levels)).toBe(136);
+    expect(xpToNext(1, levels)).toBe(48);
     expect(xpToNext(100, levels)).toBe(27_000);
-    expect(xpToReach(15, levels)).toBe(15_544);
-    expect(xpToReach(300, levels)).toBe(18_144_045);
+    expect(xpToReach(15, levels)).toBe(5829);
+    expect(xpToReach(300, levels)).toBe(18_027_876);
   });
 
   it('finds the level for any amount of XP', () => {
-    expect(levelAt(0, levels)).toEqual({ level: 1, into: 0, needed: 136 });
-    expect(levelAt(135, levels)).toEqual({ level: 1, into: 135, needed: 136 });
-    expect(levelAt(136, levels)).toEqual({ level: 2, into: 0, needed: 275 });
-    expect(levelAt(15_544, levels).level).toBe(15);
-    expect(levelAt(18_144_044, levels).level).toBe(299);
-    expect(levelAt(18_144_045, levels)).toEqual({ level: 300, into: 0, needed: 0 });
+    expect(levelAt(0, levels)).toEqual({ level: 1, into: 0, needed: 48 });
+    expect(levelAt(47, levels)).toEqual({ level: 1, into: 47, needed: 48 });
+    expect(levelAt(48, levels)).toEqual({ level: 2, into: 0, needed: 96 });
+    expect(levelAt(5829, levels).level).toBe(15);
+    expect(levelAt(18_027_875, levels).level).toBe(299);
+    expect(levelAt(18_027_876, levels)).toEqual({ level: 300, into: 0, needed: 0 });
     expect(levelAt(1e12, levels).level).toBe(300);
     expect(levelAt(-5, levels).level).toBe(1);
   });

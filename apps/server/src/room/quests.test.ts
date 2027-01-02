@@ -532,7 +532,7 @@ describe('steps to show, wait, gather and keep still, in the room', () => {
 describe('a quest that asks for a level', () => {
   const closed = CONTENT.quests.find(({ id }) => id === 'a-light-that-answers');
   const level = closed?.needs?.level ?? 0;
-  const standing = (at: number) => ({ level: at, visited: [], rods: [] });
+  const standing = (at: number) => ({ level: at, visited: ['coral-steps'], rods: [] });
 
   it('is not given to anybody under it, whatever their page asks', () => {
     const quests = new Quests(CONTENT, () => 1, { quests: [], requests: [] });
