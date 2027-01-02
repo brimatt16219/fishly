@@ -361,7 +361,7 @@ export class QuestPanel extends ListPanel {
           key: quest.id,
           picture: giver && this.options.face(giver),
           name: quest.name,
-          details: [`From level ${level}`, ...(giver ? [giverWords(giver)] : [])],
+          details: [`From level ${level}`, ...(giver ? [giver.name] : [])],
           locked: true,
         };
       }),
