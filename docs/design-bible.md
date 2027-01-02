@@ -2234,7 +2234,7 @@ The owner found our rods dull beside Fisch's. All 293 of theirs were read and lo
 
 **Decided by the owner:**
 
-- **Every rod after the first three has a moment** one can see and hear: on the bar, on the water and in the hand. The old rods too, area by area. The 12 plain ones among them that are not in the first table below get an ability. No rod gets weaker.
+- **A moment** is one thing that a rod does during the fight and that one sees and hears: on the bar, on the water and in the hand. Every new rod has one. Of the old rods 24 get one, and the others a small sign (changed by the owner, 2027-01-01: see "The old rods" below). No rod gets weaker.
 - **Looks:** our own funny things stay, no swords in their place. The late ones become grand: larger, lit, and moving.
 - **Three rods to each big island:** one in its shop, one from its tale or a puzzle, and one hard showpiece. **The showpiece is clearly the strongest rod of its level** (this changes "no better than others of its level").
 - **Strikes come by themselves, but only while the bar is on the fish.** No rod wins a fight for whoever does nothing: `pnpm reel` holds that.
@@ -2462,10 +2462,49 @@ Lightning, whirlpools and traps wait for the volcano and the water city. Day Job
 - **Shots:** up to three small fish of the bag, under 2.5 kg, are loaded at the bite, and the page says which. With 1.6 seconds on the fish the second button fires one: the big fish is stopped for 0.8 seconds and 1.8 seconds of progress are won. What is fired is gone. Never loaded: a favourite, what an errand wants, rare or better, or one of a kind. One that is marked or sold meanwhile is spared.
 
 - **Dark at Noon (idea decided, the rest proposed):** a dull old sundial on a stick. In an eclipse it opens into a black sun with a ring of fire and is awake for about twelve minutes, also if the eclipse was wished for at a shrine: bites come much sooner, fish are heavier, it gives a coat of its own and now and then a second fish, and its bar is very small.
-- **Not on an island:** the boss rod, made at the workbench of what great bosses leave; and the crown, the best rod of the game, for a finished book and every rod found.
-- **For the 12 plain old rods:** squeeze and pour, poison that builds with each second on the fish, little animals that gather with clean catches and flee at a slip, and what else suits each. They are gone through area by area.
+- **Not on an island:** the boss rod and the crown. Both are described under "The old rods" below.
 - **Bounds:** what copies, gives or doubles fish is counted in coins an hour, copies cannot be copied again, and whoever has blocked somebody gives them nothing. The drink is no alcohol. Temporary luck, from a sky or a drink, stays inside the ceiling of 2 times.
 - **Left out on purpose:** controls turned round, gambles with coins, fish that come to whoever does nothing, scares, and a pet that drags its owner about.
+
+### The old rods, the boss rod and the crown (decided by the owner, 2027-01-01; tasks 5.145 and 5.146)
+
+As in Fisch, about a third of the rods put on a show and the rest have a quiet gift. 24 old rods get a moment, which makes 67 of 144 with those of the islands. The first three stay plain.
+
+- **They work by themselves** while the bar is on the fish. None of the 24 asks for aim or timing, and none wins a fight for whoever does nothing.
+- **A little stronger:** up to about 10% more coins an hour with its moment than today. Newer and dearer rods stay better.
+- **The other 74** keep their gift as it is and show it: a small flash, a mark and a sound as it works.
+- **Looks:** the main-path and boss rods, about 15, get new, grander models that are lit and move. The others get light and particles on the model they have.
+
+| Rod                     | Level | Its moment (ideas decided, numbers proposed)                                             |
+| ----------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| Buttress                | 12    | Blocks of stone close in from the ends of the track, and the fish has less room          |
+| Stairwright             | 15    | The catch climbs stairs, and never slips below the last one                              |
+| Wishribbon              | 16    | A loose ribbon floats by, and as the bar meets it a small wish comes true                |
+| Spillway                | 16    | The first three seconds pour like a waterfall, very fast                                 |
+| Pothook                 | 20    | A ladle fills while the fish is held, then pours, and the fish is slowed                 |
+| Reefheart               | 24    | Coral grows along the track, then blooms all at once                                     |
+| Bogoak                  | 32    | Bog water stains the fish, stronger with each second                                     |
+| Strayfire               | 35    | Little lights gather with clean catches, and flee at a slip                              |
+| Ferrypole               | 38    | Every few seconds the pole pushes the bar to the fish                                    |
+| Toothpick               | 44    | Pricks the fish as it turns, and it stops                                                |
+| Tenth Lamp              | 45    | Near the end a lamp shows where the fish goes next                                       |
+| Ithmere                 | 45    | Three masks take turns: calm, quick, golden                                              |
+| Quickmatch              | 50    | The fish leaves a burning trail, and the bar on it goes faster                           |
+| Moonrake                | 60    | Rakes the moon's reflection out of the water                                             |
+| Cradlerail              | 78    | The whole track rocks, and the fish nods off                                             |
+| Hundredheat             | 98    | The bar heats to white, then hisses into the sea                                         |
+| Orrowen                 | 100   | The great one stands still and listens, and so does the fish                             |
+| Slowfrost               | 126   | Ice creeps over the track until the fish is caught in it                                 |
+| Weatherback             | 145   | Its own weather breaks over the fish                                                     |
+| Crown Prong             | 150   | A ring of storm closes, and lightning ends it                                            |
+| Clamorne                | 188   | A bell rings, and its echo pulls a second time                                           |
+| Rose Window             | 190   | Panes light up one by one into a whole window                                            |
+| Still on the Line       | 240   | Something huge below pulls on the player's side                                          |
+| Night Light             | 245   | The sea goes dark but for the lamp, and sleepers come to it                              |
+
+**Five Kings, the boss rod** (name decided). Level 245, made at the workbench of 6 pieces from each of the five great bosses and 1,000,000 coins. The five boss rods are kept. In each fight one of the five comes up as a huge shadow and helps in its own way, and nobody knows which: Ithmere's masks calm the fish, Orrowen has it stand still, the Weatherback's wind pushes it to the player, each toll of Clamorne is worth seconds, and the last one pulls the line once, enormously.
+
+**The Crown, the best rod of the game** (name decided). For level 300, nine tenths of the book without the secret and the rarest fish, every main-path rod and Five Kings: meant for 400 to 500 hours (changed from a whole book and every rod, which would take well over 1,000). About 15% over Night Light. **The sea bows:** in every fight the water round the bobber goes gold and a few fish bow. For a Legendary or rarer the whole sea goes flat and gold, every fish near rises and bows, and everybody near sees it. Which rarities are left out of the nine tenths is proposed: Secret, Exotic, Prismatic and Divine. Whoever has to come back for a festival's fish has the last tenth for it.
 
 ### Collection book
 
@@ -4421,6 +4460,14 @@ One who plays 2 hours a day. Coins are for each hour in the game:
 | 135 to 180 | 41.6  | 44,016    | 67,237   | 1,013       | 4,157         | 58%              | 73,461  |
 | 180 to 235 | 52.8  | 60,868    | 101,636  | 1,013       | 9,300         | 59%              | 131,126 |
 | 235 to 300 | 70.8  | 84,104    | 128,032  | 1,013       | 20,229        | 55%              | 143,767 |
+
+**Quests and the climb (decided by the owner, 2027-01-01; task 5.147).** Measured then: the quests pay 2.64 million XP and 2.33 million coins. Those for players under level 95 pay about as much XP as the whole climb from 15 to 95 needs, and 94 well-paid ones ask for no level.
+
+- **Quests are about a third of what levels a player at each stage,** and fishing carries the rest. Most under level 95 pay about half of today's XP.
+- **Their coins are cut less,** to about half of what comes in at each stage. What else a quest gives, a rod, clothes or a thing for the house, is never touched. Prices of rods stay.
+- **Too low for a quest: seen, but closed.** The person talks and says at which level to come back, the level of their island, and the quest stands grey in the book with that level. One that is under way already goes on.
+- **The pace:** level 15 after about an hour, 35 after 4 to 5, 60 after about 15, 100 after about 45, and 300 after about 300.
+- `pnpm economy` has to count the time that a quest takes. Until it does, it has 15 to 95 in under an hour.
 
 When each has the main rods, by level and hour:
 
