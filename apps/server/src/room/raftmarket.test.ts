@@ -263,6 +263,8 @@ describe('the stalls of Raftmarket', () => {
   });
 
   it('has a cat that is fed only there', async () => {
+    // Far enough for the errand.
+    await pages.player('raft-cat-friend', undefined, { xp: 5_000_000 });
     const page = await pages.join('raft-cat-friend');
     const quest = 'the-cats-share';
     page.stand(0, 0);

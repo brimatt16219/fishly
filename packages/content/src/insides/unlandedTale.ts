@@ -170,6 +170,8 @@ export const UNLANDED_QUESTS: readonly QuestDraft[] = [
     name: 'This Big',
     kind: 'main',
     giver: 'hodge',
+    // A fish gets away at any level, and the card begins it there and then.
+    needs: { level: 1 },
     ask: ['Did you lose one? Then you have a card. Everybody has a card.'],
     steps: [
       {

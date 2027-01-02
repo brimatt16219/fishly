@@ -488,12 +488,19 @@ function prizeAt(quest: QuestDraft, level: number): Pay {
   return { xp: pays('xp'), coins: Math.min(most, pays('coins')) };
 }
 
-/** A quest as it is written, with the level it asks for and the coins and XP it pays. */
+/**
+ * A quest as it is written, with the level it asks for and the coins and XP it pays. Level 1
+ * is how its writer says that it is for everybody, wherever it leads: it asks for none then.
+ */
 export function withWorth(quest: QuestDraft): Quest {
-  const level = levelAsked(quest);
+  const asked = levelAsked(quest);
+  const level = asked === 1 ? undefined : asked;
+  const { level: _, ...others } = quest.needs ?? {};
+  const needs = { ...others, ...(level !== undefined && { level }) };
+  const { needs: __, ...rest } = quest;
   return {
-    ...quest,
-    ...(level !== undefined && { needs: { ...quest.needs, level } }),
+    ...rest,
+    ...(Object.keys(needs).length > 0 && { needs }),
     prize: { ...quest.prize, ...prizeAt(quest, level ?? homeLevel(quest)) },
   };
 }

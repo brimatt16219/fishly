@@ -14,6 +14,7 @@ import {
   startReel,
   stepReel,
   weatherKind,
+  xpToNext,
 } from '@fishly/shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -565,7 +566,9 @@ describe('the fight', () => {
     if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
     expect(result.fish.isNew).toBe(false);
     expect(result.standing.species).toBe(1);
-    expect(result.standing.into).toBe(result.fish.xp * 2);
+    // The two of them reach level 2.
+    expect(result.standing.level).toBe(2);
+    expect(result.standing.into).toBe(result.fish.xp * 2 - xpToNext(1, CONTENT.levels));
   });
 
   it('shows bystanders the line, the bite and the fight, and the fish only after its catcher', () => {
@@ -600,7 +603,8 @@ describe('the fight', () => {
     const rod = CONTENT.rods[0];
     if (!rod) throw new Error('Need a rod');
     // One XP short of level 2.
-    const game = world(7, () => HARBOUR, { progress: { xp: 135, book: [], rodId: rod.id } });
+    const xp = xpToNext(1, CONTENT.levels) - 1;
+    const game = world(7, () => HARBOUR, { progress: { xp, book: [], rodId: rod.id } });
     game.cast();
     game.advance(FLIGHT + rolled(7).fish.waitMs);
     game.host.receive({ type: 'hook' });

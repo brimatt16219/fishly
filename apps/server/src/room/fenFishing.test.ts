@@ -164,6 +164,7 @@ describe('the tale of the lantern', () => {
       await until(() => done.length > before);
       expect(done.at(-1)).toBe(answer);
     };
+    room.send(ROOM.clock, { give: { level: 20 } });
     // Morwen asks it of nobody who has not set foot on Coral Steps.
     await goTo(personAt('morwen'));
     await ask({ type: 'take', quest: id }, 'unknown');
