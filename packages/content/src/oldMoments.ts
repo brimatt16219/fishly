@@ -4,8 +4,9 @@ import type { Rod } from './types.ts';
 /**
  * What 24 of the older rods do in a fight that one can see (task 5.145), decided by the owner on
  * 2027-01-01; the numbers are proposed. All of them work by themselves while the bar is on the fish:
- * none asks for a second button, for aim or for timing. Each brings its rod up to about a tenth more
- * coins an hour than without (the table is in the design bible, "The old rods"), never less.
+ * none asks for a second button, for aim or for timing. Each brings its rod 3 to 11% more coins
+ * an hour than without (the table is in the design bible, "The old rods"), never less. Moonrake,
+ * Clamorne and Rose Window have the least, so that newer rods which cost more stay ahead of them.
  */
 export const OLD_MOMENTS: Readonly<Record<string, readonly RodMoment[]>> = {
   'buttress-rod': [{ kind: 'closes', look: 'blocks', holds: 4, to: 0.26, seconds: 2 }],
