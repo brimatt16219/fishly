@@ -497,6 +497,13 @@ export class FishingLoop {
     }
   }
 
+  /** Where the marker will be in so many steps, as far as its path is here and it is not in the air then. */
+  fishIn(steps: number): number | undefined {
+    const { reel } = this;
+    const lies = reel && this.path[pathStep(reel.state) + steps];
+    return reel && lies !== undefined && !isInTheAir(lies) ? placeOf(reel.state, lies) : undefined;
+  }
+
   /** Plays the fight forward by the time that has passed, one fixed step at a time. */
   private fight(deltaSeconds: number): void {
     const reel = this.reel;

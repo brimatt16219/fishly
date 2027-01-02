@@ -1,4 +1,4 @@
-import type { RodMomentKind } from '@fishly/content';
+import type { MomentLook, RodMomentKind } from '@fishly/content';
 import {
   crossLeft,
   darkLeft,
@@ -6,6 +6,7 @@ import {
   type MomentKept,
   type MomentStep,
   type MomentsKept,
+  maskOn,
   readyOf,
   sleepyOf,
   spellOn,
@@ -58,9 +59,19 @@ import {
  * - `bolt`: 0, it grumbles; 1, it strikes.
  * - `taps`: how many have counted since the fish was last wrung out; 0, it is wrung out now.
  * - `tune`: 0 to 9, the note that was hit; 12, the fish has fallen asleep.
+ *
+ * Those of the older rods are told of by their look instead of their kind. By their rules:
+ *
+ * - `works` and `closes`: 0, it comes; 1, it does its work, or has closed.
+ * - `stairs`: 1, 2 and so on, that one is climbed. `stains`: 1 to 4, so dark it is.
+ * - `ribbons`: 0, one floats by; 1, it brings the fish nearer; 2, it stops it.
+ * - `pours`: 0, it begins; 1, it is through.
+ * - `wisps`: so many little lights are there; 0, they flee.
+ * - `poles`, `pricks` and `foresees`: 1, it pushes, it pricks, it is lit.
+ * - `masks`: 0 to 2, that one looks on; 3, the golden one has paid.
  */
 export interface MomentEvent {
-  kind: RodMomentKind;
+  kind: RodMomentKind | MomentLook;
   n: number;
 }
 
@@ -94,6 +105,31 @@ function eventOf(
 ): number | undefined {
   const struck = after.at === step;
   switch (moment.kind) {
+    case 'works':
+    case 'closes':
+      if (struck) return 1;
+      return readyOf(moment, before) < SHOWS_AT && readyOf(moment, after) >= SHOWS_AT
+        ? 0
+        : undefined;
+    case 'stairs':
+    case 'stains':
+      return struck ? after.count : undefined;
+    case 'ribbons':
+      if (struck) return after.count > 0 ? 1 : 2;
+      return step >= moment.every && step % moment.every === 0 ? 0 : undefined;
+    case 'pours':
+      return struck ? 1 : after.near === step ? 0 : undefined;
+    case 'wisps':
+      if (struck) return after.count;
+      return after.near === step ? 0 : undefined;
+    case 'poles':
+    case 'pricks':
+    case 'foresees':
+      return struck ? 1 : undefined;
+    case 'masks':
+      if (struck) return 3;
+      if (before.held === 0 && after.held > 0) return 0;
+      return after.near === step ? maskOn(moment, after).face : undefined;
     case 'wave': {
       const gust = moment.of ? 3 : 0;
       if (struck || after.near === step) return gust + 2;
@@ -251,6 +287,6 @@ export function momentEvents(
   return (moments ?? []).flatMap((moment, i) => {
     const [was, is] = [before[i], kept?.each[i]];
     const n = was && is && eventOf(moment, was, is, step);
-    return n === undefined ? [] : { kind: moment.kind, n };
+    return n === undefined ? [] : { kind: moment.look ?? moment.kind, n };
   });
 }

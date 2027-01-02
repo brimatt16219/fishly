@@ -1,7 +1,9 @@
+import { type LookSound, lookSounds } from './lookSounds';
 import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
 
 /** What rods do at the reel that one can see, and hears as well (`effects/moments`). */
 export type MomentEffect =
+  | LookSound
   | 'momentWave'
   | 'momentFull'
   | 'momentShot'
@@ -120,6 +122,7 @@ const LULLABY = [880, 784, 659, 523, 587, 523, 587, 659, 784, 1047];
 
 export function momentRecipes(tone: Tone, hiss: Hiss): Record<MomentEffect, Recipe> {
   return {
+    ...lookSounds(tone, hiss),
     momentWave: (kit, out, when) =>
       hiss(kit, out, when, {
         filter: 'bandpass',

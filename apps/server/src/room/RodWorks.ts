@@ -1,6 +1,7 @@
 import {
   allMoments,
   type GearGives,
+  type MomentLook,
   type RodKept,
   type RodMomentKind,
   type RodSight,
@@ -168,9 +169,13 @@ export class RodWorks {
    * A rod did something at the reel that one can see. It is a look and decides nothing, so the
    * room asks only whether it can be: a fish is on the line, and the rod does such things.
    */
-  private did(seat: Seat, moment: RodMomentKind, n: number): void {
+  private did(seat: Seat, moment: RodMomentKind | MomentLook, n: number): void {
     const { gives } = seat.host.working;
-    if (!seat.host.fights || !allMoments(gives).some(({ kind }) => kind === moment)) return;
+    // Those of the older rods go by their look.
+    const does = allMoments(gives).some(
+      (one) => (('look' in one && one.look) || one.kind) === moment,
+    );
+    if (!seat.host.fights || !does) return;
     const now = this.now();
     const [before, last] = this.didAt.get(seat.id) ?? [-BETWEEN, -BETWEEN];
     if (now - before < BETWEEN) return;

@@ -2475,32 +2475,32 @@ As in Fisch, about a third of the rods put on a show and the rest have a quiet g
 - **The other 74** keep their gift as it is and show it: a small flash, a mark and a sound as it works.
 - **Looks:** the main-path and boss rods, about 15, get new, grander models that are lit and move. The others get light and particles on the model they have.
 
-| Rod                     | Level | Its moment (ideas decided, numbers proposed)                                             |
-| ----------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| Buttress                | 12    | Blocks of stone close in from the ends of the track, and the fish has less room          |
-| Stairwright             | 15    | The catch climbs stairs, and never slips below the last one                              |
-| Wishribbon              | 16    | A loose ribbon floats by, and as the bar meets it a small wish comes true                |
-| Spillway                | 16    | The first three seconds pour like a waterfall, very fast                                 |
-| Pothook                 | 20    | A ladle fills while the fish is held, then pours, and the fish is slowed                 |
-| Reefheart               | 24    | Coral grows along the track, then blooms all at once                                     |
-| Bogoak                  | 32    | Bog water stains the fish, stronger with each second                                     |
-| Strayfire               | 35    | Little lights gather with clean catches, and flee at a slip                              |
-| Ferrypole               | 38    | Every few seconds the pole pushes the bar to the fish                                    |
-| Toothpick               | 44    | Pricks the fish as it turns, and it stops                                                |
-| Tenth Lamp              | 45    | Near the end a lamp shows where the fish goes next                                       |
-| Ithmere                 | 45    | Three masks take turns: calm, quick, golden                                              |
-| Quickmatch              | 50    | The fish leaves a burning trail, and the bar on it goes faster                           |
-| Moonrake                | 60    | Rakes the moon's reflection out of the water                                             |
-| Cradlerail              | 78    | The whole track rocks, and the fish nods off                                             |
-| Hundredheat             | 98    | The bar heats to white, then hisses into the sea                                         |
-| Orrowen                 | 100   | The great one stands still and listens, and so does the fish                             |
-| Slowfrost               | 126   | Ice creeps over the track until the fish is caught in it                                 |
-| Weatherback             | 145   | Its own weather breaks over the fish                                                     |
-| Crown Prong             | 150   | A ring of storm closes, and lightning ends it                                            |
-| Clamorne                | 188   | A bell rings, and its echo pulls a second time                                           |
-| Rose Window             | 190   | Panes light up one by one into a whole window                                            |
-| Still on the Line       | 240   | Something huge below pulls on the player's side                                          |
-| Night Light             | 245   | The sea goes dark but for the lamp, and sleepers come to it                              |
+| Rod               | Level | Its moment (ideas decided, numbers proposed)                                    |
+| ----------------- | ----- | ------------------------------------------------------------------------------- |
+| Buttress          | 12    | Blocks of stone close in from the ends of the track, and the fish has less room |
+| Stairwright       | 15    | The catch climbs stairs, and never slips below the last one                     |
+| Wishribbon        | 16    | A loose ribbon floats by, and as the bar meets it a small wish comes true       |
+| Spillway          | 16    | The first three seconds pour like a waterfall, very fast                        |
+| Pothook           | 20    | A ladle fills while the fish is held, then pours, and the fish is slowed        |
+| Reefheart         | 24    | Coral grows along the track, then blooms all at once                            |
+| Bogoak            | 32    | Bog water stains the fish, stronger with each second                            |
+| Strayfire         | 35    | Little lights gather with clean catches, and flee at a slip                     |
+| Ferrypole         | 38    | Every few seconds the pole pushes the bar to the fish                           |
+| Toothpick         | 44    | Pricks the fish as it turns, and it stops                                       |
+| Tenth Lamp        | 45    | Near the end a lamp shows where the fish goes next                              |
+| Ithmere           | 45    | Three masks take turns: calm, quick, golden                                     |
+| Quickmatch        | 50    | The fish leaves a burning trail, and the bar on it goes faster                  |
+| Moonrake          | 60    | Rakes the moon's reflection out of the water                                    |
+| Cradlerail        | 78    | The whole track rocks, and the fish nods off                                    |
+| Hundredheat       | 98    | The bar heats to white, then hisses into the sea                                |
+| Orrowen           | 100   | The great one stands still and listens, and so does the fish                    |
+| Slowfrost         | 126   | Ice creeps over the track until the fish is caught in it                        |
+| Weatherback       | 145   | Its own weather breaks over the fish                                            |
+| Crown Prong       | 150   | A ring of storm closes, and lightning ends it                                   |
+| Clamorne          | 188   | A bell rings, and its echo pulls a second time                                  |
+| Rose Window       | 190   | Panes light up one by one into a whole window                                   |
+| Still on the Line | 240   | Something huge below pulls on the player's side                                 |
+| Night Light       | 245   | The sea goes dark but for the lamp, and sleepers come to it                     |
 
 **Five Kings, the boss rod** (name decided). Level 245, made at the workbench of 6 pieces from each of the five great bosses and 1,000,000 coins. The five boss rods are kept. In each fight one of the five comes up as a huge shadow and helps in its own way, and nobody knows which: Ithmere's masks calm the fish, Orrowen has it stand still, the Weatherback's wind pushes it to the player, each toll of Clamorne is worth seconds, and the last one pulls the line once, enormously.
 

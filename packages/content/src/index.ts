@@ -455,6 +455,7 @@ export type {
   GrapnelMoment,
   HandMoment,
   LampMoment,
+  MomentLook,
   PairMoment,
   RodMoment,
   RodMomentKind,
@@ -464,12 +465,14 @@ export type {
   TuneMoment,
   WaveMoment,
 } from './momentTypes.ts';
+export { MOMENT_LOOKS } from './momentTypes.ts';
 export { MORE_BOATS } from './moreBoats.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NAMELESS_CARDS } from './namelessCards.ts';
 export { NOTICES } from './notices.ts';
 export { NUISANCE } from './nuisance.ts';
 export { OFFERINGS, type Offering } from './offerings.ts';
+export { OLD_MOMENTS } from './oldMoments.ts';
 export { OPENING } from './opening.ts';
 export {
   FRUIT_IDS,

@@ -170,6 +170,12 @@ const plucks = (state: ReelState, setup: ReelSetup, reactionSteps: number): bool
     );
   }) ?? false;
 
+/** Whether a lamp shows where the fish is going. */
+const foresees = (state: ReelState, setup: ReelSetup): boolean =>
+  setup.moments?.some(
+    (moment, i) => moment.kind === 'foresees' && (state.moments?.each[i]?.count ?? 0) > 0,
+  ) ?? false;
+
 export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number): BotRun {
   const state = startReel(setup);
   const seen: number[] = [];
@@ -181,13 +187,15 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     fish = fishNext(state, path, fish);
     const place = placeOf(state, fish);
     seen.push(place);
-    const saw = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? place;
-    const late = setup.moments ? saw + leansTo(state, setup, saw) : saw;
+    // Whoever is shown where the fish will be is half as late.
+    const late = foresees(state, setup) ? Math.round(reactionSteps / 2) : reactionSteps;
+    const saw = seen[Math.max(0, seen.length - 1 - late)] ?? place;
+    const aim = setup.moments ? saw + leansTo(state, setup, saw) : saw;
 
     // Where the bar would come to rest if the input changed now.
     const braking = state.barSpeed >= 0 ? setup.drift : setup.push;
     const coast = (state.barSpeed * Math.abs(state.barSpeed)) / (2 * braking);
-    const want = setup.swaps ? wantsSwap(state, setup, late) : late > state.bar + coast;
+    const want = setup.swaps ? wantsSwap(state, setup, aim) : aim > state.bar + coast;
     if (want !== holding) {
       holding = want;
       toggles.push(state.step);

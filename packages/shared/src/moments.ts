@@ -1,4 +1,4 @@
-import type { RodMoment, RodMomentKind } from '@fishly/content';
+import type { MomentLook, RodMoment, RodMomentKind } from '@fishly/content';
 
 /**
  * What a rod does in a fight that one can see (`RodMoment` in packages/content): waves that
@@ -13,7 +13,32 @@ import type { RodMoment, RodMomentKind } from '@fishly/content';
  */
 
 /** The numbers of each, worked out per step. `brings` is what it adds to the catch. */
-export type MomentStep =
+export type MomentStep = MomentRule & { look?: MomentLook };
+
+type MomentRule =
+  | { kind: 'works'; holds: number; brings: number; stops: number; slows: number }
+  /** `stops`: 0 if it stays closed, and `melts` is how much of it goes in a step after it has caught the fish. */
+  | {
+      kind: 'closes';
+      holds: number;
+      to: number;
+      brings: number;
+      stops: number;
+      melts: number;
+      frosts: number;
+    }
+  | { kind: 'stairs'; count: number; bears: number; brings: number }
+  | { kind: 'ribbons'; every: number; crosses: number; brings: number; stops: number }
+  /** For these, what a step on the fish adds. */
+  | { kind: 'pours'; lasts: number; brings: number }
+  | { kind: 'stains'; grows: number; brings: number }
+  | { kind: 'wisps'; left: number; brings: number }
+  | { kind: 'foresees'; from: number; ahead: number; brings: number }
+  /** `pushes` is how far the bar goes in a step. */
+  | { kind: 'poles'; every: number; takes: number; pushes: number; brings: number }
+  | { kind: 'pricks'; rests: number; brings: number; stops: number }
+  /** `quick` is what a step adds under the second mask, and `brings` what the third pays. */
+  | { kind: 'masks'; each: number; quick: number; brings: number }
   | {
       kind: 'wave';
       every: number;
@@ -214,6 +239,8 @@ export type MomentStep =
       brings: number;
     };
 
+/** Seconds in which ice that has caught its fish goes back to the ends of the track. */
+const MELTS = 0.5;
 /** The three places of `three`, and how far a fish can get to the safe one while they are lit. */
 const PLACES = [0.2, 0.5, 0.8] as const;
 const SHELTERS = 0.7;
@@ -263,6 +290,52 @@ export function momentSteps(
   const inSteps = (one: RodMoment): MomentStep => {
     const brings = 'seconds' in one ? fill * rate * one.seconds : 0;
     switch (one.kind) {
+      case 'works':
+        return {
+          kind: 'works',
+          holds: steps(one.holds),
+          brings,
+          stops: steps(one.stops),
+          slows: steps(one.slows ?? 0),
+        };
+      case 'closes': {
+        const holds = steps(one.holds);
+        const melts = holds / Math.max(1, steps(MELTS));
+        const [stops, frosts] = [steps(one.stops ?? 0), one.frosts ?? 0];
+        return { kind: 'closes', holds, to: one.to, brings, stops, melts, frosts };
+      }
+      case 'stairs':
+        return { kind: 'stairs', count: one.count, bears: steps(one.bears), brings };
+      case 'ribbons':
+        return {
+          kind: 'ribbons',
+          every: steps(one.every),
+          crosses: steps(one.crosses),
+          brings,
+          stops: steps(one.stops),
+        };
+      case 'pours':
+        return { kind: 'pours', lasts: steps(one.lasts), brings: fill * one.seconds };
+      case 'stains':
+        return { kind: 'stains', grows: steps(one.grows), brings: fill * one.seconds };
+      case 'wisps':
+        return { kind: 'wisps', left: one.left ?? 0, brings: fill * one.seconds };
+      case 'foresees':
+        return {
+          kind: 'foresees',
+          from: one.from,
+          ahead: steps(one.ahead),
+          brings: fill * one.seconds,
+        };
+      case 'poles': {
+        const takes = steps(one.takes);
+        const pushes = one.pushes / Math.max(1, takes);
+        return { kind: 'poles', every: steps(one.every), takes, pushes, brings };
+      }
+      case 'pricks':
+        return { kind: 'pricks', rests: steps(one.rests), brings, stops: steps(one.stops) };
+      case 'masks':
+        return { kind: 'masks', each: steps(one.each), quick: fill * one.quick, brings };
       case 'wave':
         return {
           kind: 'wave',
@@ -592,14 +665,41 @@ export function momentSteps(
         };
     }
   };
-  return moments.map(inSteps);
+  return moments.map((one) => {
+    const look = 'look' in one ? one.look : undefined;
+    return look ? { ...inSteps(one), look } : inSteps(one);
+  });
 }
 
 type Of<K extends RodMomentKind> = Extract<MomentStep, { kind: K }>;
 
+/** How much of the track is closed at each end. */
+export const closedBy = ({ holds, to }: Of<'closes'>, { held }: Pick<MomentKept, 'held'>): number =>
+  to * Math.min(1, held / holds);
+/** How dark the stain on a fish is, 0 to 1. */
+export const stainOf = ({ grows }: Of<'stains'>, { held }: Pick<MomentKept, 'held'>): number =>
+  Math.min(1, held / grows);
+/** Which of the three masks looks on, 0 to 2, and how much of its time is over. */
+export function maskOn(
+  { each }: Of<'masks'>,
+  { held }: Pick<MomentKept, 'held'>,
+): { face: number; share: number } {
+  const n = Math.floor(held / each);
+  return { face: n % 3, share: held / each - n };
+}
+/** The ribbon that floats by on a step, if it has not been met yet. */
+export function ribbonOn(
+  ribbons: Of<'ribbons'>,
+  { done }: Pick<MomentKept, 'done'>,
+  step: number,
+): { n: number; at: number; way: 1 | -1 } | undefined {
+  const front = waveOn(ribbons, step);
+  return front && front.n > done ? front : undefined;
+}
+
 /** The front that crosses the track on a step: where it is, and which way it runs, 1 to the right. */
 export function waveOn(
-  { every, crosses }: Of<'wave'>,
+  { every, crosses }: Pick<Of<'wave'>, 'every' | 'crosses'>,
   step: number,
 ): { n: number; at: number; way: 1 | -1 } | undefined {
   const n = Math.floor(step / every);
@@ -683,6 +783,7 @@ export const isDrowsy = (
   (step <= kept.burnsUntil ||
     (moments?.some((moment, i) => {
       const own = kept.each[i];
+      if (moment.kind === 'masks') return own && maskOn(moment, own).face === 0;
       return moment.kind === 'tune' && own && own.held > 0 && own.held < moment.sleeps;
     }) ??
       false));
@@ -696,6 +797,8 @@ export const readyOf = (
   {
     holds,
   }: Of<
+    | 'works'
+    | 'closes'
     | 'bolt'
     | 'charge'
     | 'slam'
@@ -1064,15 +1167,17 @@ export interface MomentNow {
   tapped: boolean;
   /** How much of the catch is done. */
   progress: number;
+  /** The fish has hardly left the bar so far. */
+  isClean: boolean;
 }
 
-/** Plays one step of all of them: what is added to the catch, and for how many steps the fish stands. */
+/** Plays one step of all of them: what is added to the catch, for how many steps the fish stands, and how far the bar is pushed. */
 export function playMoments(
   moments: readonly MomentStep[],
   kept: MomentsKept,
   now: MomentNow,
-): { brings: number; stops: number } {
-  const given = { brings: 0, stops: 0 };
+): { brings: number; stops: number; pushes: number; frosts: number } {
+  const given = { brings: 0, stops: 0, pushes: 0, frosts: 0 };
   moments.forEach((moment, i) => {
     const own = kept.each[i];
     if (!own) return;
@@ -1094,9 +1199,12 @@ export function playMoments(
       if (moment.kind === 'aurora') given.brings += moment.brings * own.count;
     }
     if (moment.kind === 'echo' && follows(moment, own, now)) given.brings += moment.brings;
+    given.brings += seeps(moment, own, now);
+    if (moment.kind === 'poles') given.pushes = poled(moment, own, now);
     if (!plays(moment, own, kept, now)) return;
     own.at = now.step;
     given.brings += worthOf(moment, own);
+    if (moment.kind === 'closes') given.frosts = moment.frosts;
     // Taps add up to one good wring.
     const isLast =
       moment.kind === 'taps'
@@ -1109,10 +1217,15 @@ export function playMoments(
               ? own.count > 0
               : moment.kind === 'three'
                 ? own.count === SAFE
-                : moment.kind !== 'stabs' || own.count === 0;
+                : moment.kind === 'ribbons'
+                  ? own.count === 0
+                  : moment.kind !== 'stabs' || own.count === 0;
     const stops = 'stops' in moment && isLast;
     if (stops) given.stops = Math.max(given.stops, moment.stops);
   });
+  const closes = moments.findIndex((one) => one.kind === 'closes');
+  const [closing, closed] = [moments[closes], kept.each[closes]];
+  if (closing?.kind === 'closes' && closed) confine(closing, closed, kept, now);
   const wave = moments.find((one) => one.kind === 'wave');
   if (wave) carry(wave, kept, now);
   const whirl = moments.findIndex((one) => one.kind === 'whirl' || one.kind === 'hole');
@@ -1143,6 +1256,11 @@ function worthOf(moment: MomentStep, { count, at, near }: MomentKept): number {
   if (moment.kind === 'steam' || moment.kind === 'eclipse' || moment.kind === 'middle') return 0;
   if (moment.kind === 'temper' || moment.kind === 'aurora') return 0;
   if (moment.kind === 'spells') return count > 0 ? moment.brings : -moment.costs;
+  // These count with every step, and not for having begun or ended.
+  if (moment.kind === 'pours' || moment.kind === 'stains' || moment.kind === 'wisps') return 0;
+  if (moment.kind === 'foresees') return 0;
+  // By turns: a little nearer, or a fish that stops.
+  if (moment.kind === 'ribbons') return count > 0 ? moment.brings : 0;
   // What it remembers counts for as long as it is held, and not for being found.
   if (moment.kind === 'echo') return 0;
   if (moment.kind === 'three') return count === SAFE ? moment.brings : -moment.costs;
@@ -1170,6 +1288,36 @@ function minds(moment: Of<'middle'>, own: MomentKept, now: MomentNow): number {
   return now.inside ? -moment.costs : 0;
 }
 
+/** What those add that count with every step on the fish, and what a stair holds up. */
+function seeps(moment: MomentStep, own: MomentKept, now: MomentNow): number {
+  if (!now.helped || now.inTheAir) return 0;
+  if (moment.kind === 'stairs') {
+    // `held`: for how long the stair it stands on has borne it in this slip.
+    const lowest = own.count / moment.count;
+    if (now.inside || own.count === 0 || own.held >= moment.bears) return 0;
+    return Math.max(0, lowest - now.progress);
+  }
+  if (!now.inside) return 0;
+  if (moment.kind === 'pours') return own.held < moment.lasts ? moment.brings : 0;
+  if (moment.kind === 'stains') return moment.brings * stainOf(moment, own);
+  if (moment.kind === 'wisps') return moment.brings * own.count;
+  if (moment.kind === 'foresees') return own.count > 0 ? moment.brings : 0;
+  if (moment.kind === 'masks') return maskOn(moment, own).face === 1 ? moment.quick : 0;
+  return 0;
+}
+
+/** How far a pole pushes the bar on a step, to the middle of the fish and no farther. */
+function poled(
+  poles: Of<'poles'>,
+  own: MomentKept,
+  { step, bar, place, ...now }: MomentNow,
+): number {
+  if (!now.helped || now.inTheAir || step < poles.every) return 0;
+  if (step % poles.every >= poles.takes) return 0;
+  own.near = step;
+  return Math.min(poles.pushes, Math.max(-poles.pushes, place - bar));
+}
+
 /** Which of the three a bar was on as they struck. */
 const SAFE = 1;
 const STRUCK = 2;
@@ -1192,6 +1340,8 @@ function stands(moment: MomentStep, own: MomentKept, now: MomentNow): boolean {
     own.near = now.step;
     return true;
   }
+  // Every other step, which is half its speed.
+  if (moment.kind === 'masks') return maskOn(moment, own).face === 0 && now.step % 2 === 1;
   if (moment.kind !== 'tune' || own.held === 0) return false;
   if (own.held >= moment.sleeps) return true;
   own.spot += NODS * sleepyOf(moment, own);
@@ -1232,11 +1382,119 @@ const STARTS = 0.3;
 const SEWS = 0.6;
 const BURSTS = 1.5;
 
+/** The least that a fish has to swim in a step for anybody to say which way it goes. */
+const GOES = 0.0006;
+/** A stain is told of by quarters. */
+const SHADES = 4;
+
 /** Whether one of them does what it does on this step. */
 function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: MomentNow): boolean {
   const { step, bar, half, place, inside, helped, inTheAir } = now;
   const holds = inside && helped && !inTheAir;
   switch (moment.kind) {
+    case 'works':
+      if (!holds || ++own.held < moment.holds) return false;
+      own.held = 0;
+      own.done++;
+      if (moment.slows > 0) all.burnsUntil = step + moment.stops + moment.slows;
+      return true;
+    case 'closes':
+      // `count`: it has closed. Ice then goes back, and a wall stays for as long as the fish is held.
+      if (own.count > 0 && moment.stops > 0) {
+        own.held = Math.max(0, own.held - moment.melts);
+        if (own.held === 0) own.count = 0;
+        return false;
+      }
+      if (!holds) {
+        if (!inTheAir) own.held = Math.max(0, own.held - 0.5);
+        return false;
+      }
+      own.held = Math.min(moment.holds, own.held + 1);
+      if (own.count > 0 || own.held < moment.holds) return false;
+      own.count = 1;
+      own.done++;
+      return true;
+    case 'stairs': {
+      if (inside) own.held = 0;
+      else if (!inTheAir && helped && own.count / moment.count >= now.progress) own.held++;
+      // Let go of for too long, and it is the stair below that bears it next.
+      while (own.count > 0 && now.progress < (own.count - 0.5) / moment.count) own.count--;
+      if (!holds || own.count >= moment.count - 1) return false;
+      if (now.progress < (own.count + 1) / moment.count) return false;
+      own.count++;
+      if (own.count <= own.done) return false;
+      own.done = own.count;
+      return true;
+    }
+    case 'ribbons': {
+      const ribbon = ribbonOn(moment, own, step);
+      if (!ribbon || !holds || Math.abs(ribbon.at - bar) > half) return false;
+      own.done = ribbon.n;
+      own.count = own.count > 0 ? 0 : 1;
+      return true;
+    }
+    case 'pours':
+      if (!holds || own.held >= moment.lasts) return false;
+      if (own.near === NEVER) own.near = step;
+      if (++own.held < moment.lasts) return false;
+      own.done++;
+      return true;
+    case 'stains': {
+      if (inTheAir) return false;
+      if (!holds) {
+        own.held = Math.max(0, own.held - 0.5);
+        own.count = Math.min(own.count, Math.floor(stainOf(moment, own) * SHADES));
+        return false;
+      }
+      own.held = Math.min(moment.grows, own.held + 1);
+      const shade = Math.floor(stainOf(moment, own) * SHADES);
+      if (shade <= own.count) return false;
+      own.count = shade;
+      own.done++;
+      return true;
+    }
+    case 'wisps':
+      if (own.done === 0) {
+        own.done = 1;
+        own.count = moment.left;
+        return own.count > 0;
+      }
+      if (now.isClean || own.count === 0) return false;
+      own.count = 0;
+      own.near = step;
+      return false;
+    case 'poles':
+      if (step < moment.every || step % moment.every !== 0 || !holds) return false;
+      own.done++;
+      return true;
+    case 'pricks': {
+      // `spot` is where it was, and `count` which way it went: 1 to the right, -1 to the left.
+      const gone = place - own.spot;
+      own.spot = place;
+      if (Math.abs(gone) < GOES) return false;
+      const way = gone > 0 ? 1 : -1;
+      const hasTurned = own.count !== 0 && way !== own.count;
+      own.count = way;
+      if (!hasTurned || !holds || step - own.at < moment.rests) return false;
+      own.done++;
+      return true;
+    }
+    case 'foresees':
+      if (own.count > 0 || !holds || now.progress < moment.from) return false;
+      own.count = 1;
+      own.done++;
+      return true;
+    case 'masks': {
+      if (!holds) return false;
+      const before = maskOn(moment, own).face;
+      own.held++;
+      if (maskOn(moment, own).face === before) return false;
+      own.near = step;
+      // The golden one pays as it goes.
+      if (before !== 2) return false;
+      own.done++;
+      return true;
+    }
     case 'wave': {
       const front = waveOn(moment, step);
       if (!front || front.n <= own.done) return false;
@@ -1739,6 +1997,20 @@ function plays(moment: MomentStep, own: MomentKept, all: MomentsKept, now: Momen
       return true;
     }
   }
+}
+
+/** The fish swims as it would, but not into what has closed in from the ends. */
+function confine(
+  closes: Of<'closes'>,
+  own: MomentKept,
+  kept: MomentsKept,
+  { place, inTheAir }: MomentNow,
+): void {
+  if (inTheAir) return;
+  const ends = closedBy(closes, own);
+  const path = place - kept.shift;
+  // At the very ends of the track nothing is closed yet, and nothing is moved.
+  kept.shift = ends === 0 ? 0 : Math.min(1 - ends, Math.max(ends, path)) - path;
 }
 
 /** Moves the marker as a wave carries it, and lets it back to its own path after. */

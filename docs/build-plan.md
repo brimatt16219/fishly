@@ -818,9 +818,9 @@ The decisions are in section 2 of the design bible, under "Fewer and bigger isla
 | 5.132 | The story opening: in with Old Bascombe at dawn, and the first fish from his boat                                                                                                                           | M    |
 | 5.133 | The 46 small places as 13 big islands, one island at a time, each asked about first                                                                                                                         | L    |
 | 5.136 | Rods with a moment: the twelve of the four finished islands and what they need at the reel, then the old rods area by area. the twelve and the fourth rods of the four islands stand, the old rods are next | L    |
-| 5.145 | The old rods: 24 moments that work by themselves, a small sign for the other 74, grander models for the main path and the bosses | L |
-| 5.146 | Five Kings, the boss rod, and The Crown, the best rod of the game | M |
-| 5.147 | Quests and the climb balanced: a third of the XP from quests, levels on all that pay well, and the pace decided on 2027-01-01 | M |
+| 5.145 | The old rods: 24 moments that work by themselves, a small sign for the other 74, grander models for the main path and the bosses                                                                            | L    |
+| 5.146 | Five Kings, the boss rod, and The Crown, the best rod of the game                                                                                                                                           | M    |
+| 5.147 | Quests and the climb balanced: a third of the XP from quests, levels on all that pay well, and the pace decided on 2027-01-01                                                                               | M    |
 
 **Only the owner can:** have the legal texts reviewed; check that the name Fishly is free and buy an address; play each late area, the whirlpool's pull and the three boats before the next step; and say when it opens.
 

@@ -468,7 +468,7 @@ describe('the model files', () => {
             for (const value of [lowX, highX, lowY, highY]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(0.5);
             }
-          } else if (model.group === 'moments') {
+          } else if (model.group === 'moments' || model.group === 'moments-old') {
             // What rods do at the reel is drawn round a bobber, half in the water, and a ship is the largest of it.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(model.name === 'moment-ship' ? 8 : 3);
